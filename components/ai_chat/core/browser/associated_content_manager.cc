@@ -30,7 +30,6 @@
 #include "brave/components/ai_chat/core/browser/associated_archive_content.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
-#include "brave/components/ai_chat/core/browser/mcp_server_associated_content.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
@@ -64,14 +63,6 @@ AssociatedContentManager::AssociatedContentManager(
     ConversationHandler* conversation)
     : conversation_(conversation) {}
 
-AssociatedContentManager::FetchedContentTools::FetchedContentTools() = default;
-AssociatedContentManager::FetchedContentTools::FetchedContentTools(
-    FetchedContentTools&&) noexcept = default;
-AssociatedContentManager::FetchedContentTools&
-AssociatedContentManager::FetchedContentTools::operator=(
-    FetchedContentTools&&) noexcept = default;
-AssociatedContentManager::FetchedContentTools::~FetchedContentTools() = default;
-
 AssociatedContentManager::~AssociatedContentManager() {
   DVLOG(1) << __func__;
 
@@ -86,10 +77,10 @@ void AssociatedContentManager::LoadArchivedContent(
            << ", archive size: " << archive->associated_content.size();
 
   // Remove all owned content - it should be reloaded from the DB. Workspaces
-  // removed here are restored below, so their data mustn't be deleted. MCP
-  // servers are never stored, so they stay.
+  // removed here are restored below, so their data mustn't be deleted.
+  // Content that isn't a page is never stored, so it stays.
   for (int i = owned_content_.size() - 1; i >= 0; --i) {
-    if (IsMCPServer(owned_content_[i].get())) {
+    if (!owned_content_[i]->IsPageContent()) {
       continue;
     }
     RemoveContentWithoutNotifying(owned_content_[i].get());
@@ -217,11 +208,8 @@ void AssociatedContentManager::AddContent(AssociatedContentDelegate* delegate,
     delegate->OnAssociatedWithConversation();
 
     // Discover whether this content exposes tools so it can be attached and
-    // surfaced in the tools pill without waiting for a generation loop. An MCP
-    // server's tools are attached whatever it offers.
-    if (!IsMCPServer(delegate)) {
-      DetectContentTools(delegate);
-    }
+    // surfaced in the tools pill without waiting for a generation loop.
+    DetectContentTools(delegate);
   }
 
   if (notify_updated) {
@@ -236,19 +224,9 @@ void AssociatedContentManager::AddOwnedContent(
   AddContent(owned_content_.back().get(), notify_updated);
 }
 
-void AssociatedContentManager::AddMCPServer(
-    std::unique_ptr<MCPServerAssociatedContent> server) {
-  MCPServerAssociatedContent* delegate = server.get();
-  mcp_server_ids_.emplace(delegate->uuid(), delegate->server_id());
-  AddOwnedContent(std::move(server), /*notify_updated=*/false);
-  // Tells the conversation, and adds the tools to the current loop.
-  delegate->set_tools_attached(true);
-}
-
-bool AssociatedContentManager::HasMCPServer(std::string_view server_id) const {
-  return std::ranges::contains(
-      mcp_server_ids_, server_id,
-      [](const auto& entry) -> const std::string& { return entry.second; });
+bool AssociatedContentManager::HasContent(std::string_view content_uuid) const {
+  return std::ranges::contains(content_delegates_, content_uuid,
+                               [](const auto& ptr) { return ptr->uuid(); });
 }
 
 void AssociatedContentManager::RemoveContent(
@@ -273,7 +251,6 @@ std::optional<GURL> AssociatedContentManager::RemoveContentWithoutNotifying(
                               [](const auto& ptr) { return ptr; });
   url::Origin origin;
   std::optional<GURL> workspace_url;
-  std::vector<std::string> later_mcp_servers;
   if (it != content_delegates_.end()) {
     // Captured now, as erasing owned content below may delete |delegate|.
     origin = delegate->GetOrigin();
@@ -281,15 +258,11 @@ std::optional<GURL> AssociatedContentManager::RemoveContentWithoutNotifying(
         mojom::ContentType::Workspace) {
       workspace_url = delegate->url();
     }
-    if (IsMCPServer(delegate)) {
-      later_mcp_servers = GetMCPServersFrom(delegate, /*inclusive=*/false);
-    }
     // Let the content know it isn't associated with this conversation
     // anymore.
     content_observations_.RemoveObservation(delegate);
     content_delegates_.erase(it);
     tools_attachment_overridden_.erase(delegate->uuid());
-    mcp_server_ids_.erase(delegate->uuid());
     RunContentToolsAddedCallbacks(delegate->uuid(), 0);
   }
 
@@ -302,7 +275,6 @@ std::optional<GURL> AssociatedContentManager::RemoveContentWithoutNotifying(
   }
 
   MaybeResetToolPermissionsForOrigin(origin);
-  PushMCPServerToolInfos(later_mcp_servers);
 
   return workspace_url;
 }
@@ -361,33 +333,9 @@ void AssociatedContentManager::GetToolInfos(std::string_view content_uuid,
     return;
   }
 
-  if (!IsMCPServer(*it)) {
-    (*it)->GetContentTools(
-        base::BindOnce(&AssociatedContentManager::OnToolInfosFetched,
-                       weak_ptr_factory_.GetWeakPtr(), (*it)->GetOrigin(),
-                       std::move(callback)));
-    return;
-  }
-
-  // The cap across MCP servers cuts a server's tools after those of the
-  // servers attached before it, so they're fetched too.
-  std::vector<AssociatedContentDelegate*> servers;
-  for (AssociatedContentDelegate* delegate : content_delegates_) {
-    if (delegate == *it) {
-      servers.push_back(delegate);
-      break;
-    }
-    if (IsMCPServer(delegate) && delegate->tools_attached()) {
-      servers.push_back(delegate);
-    }
-  }
-  auto barrier = base::BarrierCallback<FetchedContentTools>(
-      servers.size(),
-      base::BindOnce(&AssociatedContentManager::OnMCPServerToolInfosFetched,
-                     weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
-  for (size_t i = 0; i < servers.size(); ++i) {
-    FetchContentTools(servers[i], i, barrier);
-  }
+  (*it)->GetContentTools(base::BindOnce(
+      &AssociatedContentManager::OnToolInfosFetched,
+      weak_ptr_factory_.GetWeakPtr(), (*it)->GetOrigin(), std::move(callback)));
 }
 
 void AssociatedContentManager::OnToolInfosFetched(
@@ -403,36 +351,6 @@ void AssociatedContentManager::OnToolInfosFetched(
         mojom::ToolInfo::New(std::string(tool->DisplayName()),
                              std::string(tool->DisplayDescription()),
                              GetToolPermission(origin, *tool)));
-  }
-  std::move(callback).Run(std::move(infos));
-}
-
-void AssociatedContentManager::OnMCPServerToolInfosFetched(
-    GetToolInfosCallback callback,
-    std::vector<FetchedContentTools> fetched) {
-  std::ranges::sort(fetched, {}, &FetchedContentTools::index);
-  std::vector<mojom::ToolInfoPtr> infos;
-  size_t mcp_tool_count = 0;
-  for (FetchedContentTools& server : fetched) {
-    const bool is_listed = &server == &fetched.back();
-    server.tools.resize(std::min(server.tools.size(), kMaxToolsPerContent));
-    // Counted as AddToolsForGenerationLoop() counts them, but blocked tools
-    // are listed too, so the user can see and undo the choice.
-    for (const std::unique_ptr<Tool>& tool : server.tools) {
-      const mojom::ToolPermission permission =
-          GetToolPermission(server.origin, *tool);
-      if (permission != mojom::ToolPermission::kNeverAllow) {
-        if (mcp_tool_count >= kMaxMCPToolsPerGenerationLoop) {
-          break;
-        }
-        ++mcp_tool_count;
-      }
-      if (is_listed) {
-        infos.push_back(mojom::ToolInfo::New(
-            std::string(tool->DisplayName()),
-            std::string(tool->DisplayDescription()), permission));
-      }
-    }
   }
   std::move(callback).Run(std::move(infos));
 }
@@ -476,7 +394,10 @@ void AssociatedContentManager::SetToolPermission(
   // The choice is conversation-wide, so tell every UI bound to the
   // conversation rather than leaving the one it was made from to update
   // itself.
-  PushToolInfos(*it);
+  GetToolInfos(content_uuid,
+               base::BindOnce(
+                   &AssociatedContentManager::NotifyContentToolsChanged,
+                   weak_ptr_factory_.GetWeakPtr(), std::string(content_uuid)));
 }
 
 void AssociatedContentManager::SetToolPermissionForModelToolName(
@@ -541,7 +462,8 @@ void AssociatedContentManager::DetectContentTools(
 void AssociatedContentManager::OnContentToolsDetected(
     base::WeakPtr<AssociatedContentDelegate> delegate,
     std::vector<std::unique_ptr<Tool>> tools) {
-  if (!delegate) {
+  // An explicit choice stands, even one made while the tools were fetched.
+  if (!delegate || tools_attachment_overridden_.contains(delegate->uuid())) {
     return;
   }
   bool tools_attached = !tools.empty();
@@ -559,17 +481,16 @@ bool AssociatedContentManager::IsEligibleForAutoToolsUpdate(
 
 void AssociatedContentManager::OnContentToolsChanged(
     AssociatedContentDelegate* delegate) {
-  // An MCP server's tools stay attached whatever it offers, so what changes is
-  // the list the UI shows, and the loop if it went without them.
-  if (IsMCPServer(delegate)) {
-    PushToolInfos(delegate);
-    MaybeFetchToolsForGenerationLoop(delegate);
-    return;
+  // Every UI bound to the conversation lists the tools as they are now.
+  GetToolInfos(
+      delegate->uuid(),
+      base::BindOnce(&AssociatedContentManager::NotifyContentToolsChanged,
+                     weak_ptr_factory_.GetWeakPtr(), delegate->uuid()));
+  // Tools that arrive after the loop started without any of them join it.
+  MaybeFetchToolsForGenerationLoop(delegate);
+  if (IsEligibleForAutoToolsUpdate(delegate->uuid())) {
+    DetectContentTools(delegate);
   }
-  if (!IsEligibleForAutoToolsUpdate(delegate->uuid())) {
-    return;
-  }
-  DetectContentTools(delegate);
 }
 
 void AssociatedContentManager::ClearContent() {
@@ -595,7 +516,7 @@ void AssociatedContentManager::AssociateUnsentContentWithTurn(
 
   for (const auto& content : content_delegates_) {
     if (content_uuid_to_conversation_turns_.contains(content->uuid()) ||
-        IsMCPServer(content)) {
+        !content->IsPageContent()) {
       continue;
     }
     content_uuid_to_conversation_turns_[content->uuid()] = {
@@ -610,7 +531,7 @@ bool AssociatedContentManager::AssociateContentWithTurn(
 
   auto it = std::ranges::find(content_delegates_, content_uuid,
                               [](const auto& ptr) { return ptr->uuid(); });
-  if (it == content_delegates_.end() || IsMCPServer(*it)) {
+  if (it == content_delegates_.end() || !(*it)->IsPageContent()) {
     return false;
   }
   const bool inserted =
@@ -682,8 +603,9 @@ AssociatedContentManager::GetAssociatedContent() const {
     content->content_type = cached_page_content.content_type;
     content->tools_attached = delegate->tools_attached();
 
-    // An MCP server sends nothing, so takes nothing from the budget.
-    if (IsMCPServer(delegate)) {
+    // Content that isn't a page sends nothing, so takes nothing from the
+    // budget.
+    if (!delegate->IsPageContent()) {
       content->content_used_percentage = 100;
       result.push_back(std::move(content));
       continue;
@@ -942,10 +864,9 @@ bool AssociatedContentManager::HasAssociatedContent() const {
 }
 
 bool AssociatedContentManager::HasPageContent() const {
-  return std::ranges::any_of(content_delegates_,
-                             [this](const AssociatedContentDelegate* delegate) {
-                               return !IsMCPServer(delegate);
-                             });
+  return std::ranges::any_of(content_delegates_, [](const auto& delegate) {
+    return delegate->IsPageContent();
+  });
 }
 
 bool AssociatedContentManager::IsVideo() const {
@@ -978,17 +899,12 @@ void AssociatedContentManager::OnRequestArchive(
   CreateArchiveContent(delegate);
 }
 
-void AssociatedContentManager::OnNewPage(AssociatedContentDelegate* delegate) {
-  // A tab's content is archived, and so no longer observed, before it tells of
-  // a new page. An MCP server tells of one when it moves to another endpoint,
-  // where the choices made about its tools don't apply, nor does an answer to
-  // a prompt about one of them from before. It tells of its tools there once
-  // it has them.
-  if (!IsMCPServer(delegate)) {
-    return;
-  }
+void AssociatedContentManager::OnRequestToolPermissionsReset(
+    AssociatedContentDelegate* delegate) {
   const url::Origin origin = delegate->GetOrigin();
   content_tool_permissions_.erase(origin);
+  // An answer to a prompt about one of its tools from before isn't recorded
+  // either, as the user was asked about the tool as it was.
   for (GenerationLoopTool& entry : tools_) {
     if (entry.origin == origin) {
       entry.records_choice = false;
@@ -1008,11 +924,6 @@ void AssociatedContentManager::OnToolsAttachedChanged(
   // Content attached after the generation loop started (e.g. added by a tool)
   // has its tools added to that loop too, rather than waiting for the next.
   MaybeFetchToolsForGenerationLoop(delegate);
-  // Whether its tools count against the cap across servers changes what the
-  // servers after it offer.
-  if (IsMCPServer(delegate)) {
-    PushMCPServerToolInfos(GetMCPServersFrom(delegate, /*inclusive=*/false));
-  }
 
   conversation_->OnAssociatedContentUpdated();
 }
@@ -1025,9 +936,11 @@ void AssociatedContentManager::UpdateToolsForNewGenerationLoop(
 
   // Only load tools from content the user has attached.
   std::vector<AssociatedContentDelegate*> attached_delegates;
-  for (AssociatedContentDelegate* content : content_delegates_) {
-    if (content->tools_attached() && CanFetchTools(content)) {
-      attached_delegates.push_back(content);
+  if (CanFetchTools()) {
+    for (AssociatedContentDelegate* content : content_delegates_) {
+      if (content->tools_attached()) {
+        attached_delegates.push_back(content);
+      }
     }
   }
 
@@ -1036,62 +949,24 @@ void AssociatedContentManager::UpdateToolsForNewGenerationLoop(
     return;
   }
 
-  // The tools are added once all the content has answered, in the order it was
-  // attached, so that which MCP tools the cap drops doesn't depend on which
-  // server answers first.
-  auto barrier = base::BarrierCallback<FetchedContentTools>(
-      attached_delegates.size(),
-      base::BindOnce(&AssociatedContentManager::OnGenerationLoopToolsFetched,
-                     weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
-                     std::move(on_updated)));
-  for (size_t i = 0; i < attached_delegates.size(); ++i) {
-    FetchContentTools(attached_delegates[i], i, barrier);
+  auto barrier =
+      base::BarrierClosure(attached_delegates.size(), std::move(on_updated));
+  for (auto* content : attached_delegates) {
+    content->GetContentTools(base::BindOnce(
+        [](base::WeakPtr<AssociatedContentManager> self,
+           uint64_t generation_loop_id,
+           base::WeakPtr<AssociatedContentDelegate> content, url::Origin origin,
+           base::RepeatingClosure done,
+           std::vector<std::unique_ptr<Tool>> tools) {
+          if (self && self->generation_loop_id_ == generation_loop_id) {
+            self->OnGenerationLoopContentToolsFetched(content, origin,
+                                                      std::move(tools));
+          }
+          done.Run();
+        },
+        weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
+        content->GetWeakPtr(), content->GetOrigin(), barrier));
   }
-}
-
-void AssociatedContentManager::FetchContentTools(
-    AssociatedContentDelegate* content,
-    size_t index,
-    base::RepeatingCallback<void(FetchedContentTools)> done) {
-  FetchedContentTools fetched;
-  fetched.index = index;
-  fetched.content_uuid = content->uuid();
-  fetched.origin = content->GetOrigin();
-  fetched.is_mcp_server = IsMCPServer(content);
-  content->GetContentTools(base::BindOnce(
-      [](base::RepeatingCallback<void(FetchedContentTools)> done,
-         FetchedContentTools fetched,
-         std::vector<std::unique_ptr<Tool>> tools) {
-        fetched.tools = std::move(tools);
-        done.Run(std::move(fetched));
-      },
-      std::move(done), std::move(fetched)));
-}
-
-void AssociatedContentManager::OnGenerationLoopToolsFetched(
-    uint64_t generation_loop_id,
-    base::OnceClosure on_updated,
-    std::vector<FetchedContentTools> fetched) {
-  // A loop that's been replaced isn't waited for.
-  if (generation_loop_id != generation_loop_id_) {
-    return;
-  }
-  std::ranges::sort(fetched, {}, &FetchedContentTools::index);
-  for (FetchedContentTools& content : fetched) {
-    // Left out if it's been detached since, or its tools have been added by
-    // another fetch, as when it's detached and attached again.
-    auto delegate_it =
-        std::ranges::find(content_delegates_, content.content_uuid,
-                          [](const auto& ptr) { return ptr->uuid(); });
-    if (delegate_it == content_delegates_.end() ||
-        !(*delegate_it)->tools_attached() ||
-        loop_content_uuids_.contains(content.content_uuid)) {
-      continue;
-    }
-    AddToolsForGenerationLoop(content.content_uuid, content.origin,
-                              content.is_mcp_server, std::move(content.tools));
-  }
-  std::move(on_updated).Run();
 }
 
 void AssociatedContentManager::RunWhenContentToolsAdded(
@@ -1116,6 +991,23 @@ void AssociatedContentManager::RunWhenContentToolsAdded(
       std::move(callback));
 }
 
+void AssociatedContentManager::OnGenerationLoopContentToolsFetched(
+    base::WeakPtr<AssociatedContentDelegate> content,
+    const url::Origin& origin,
+    std::vector<std::unique_ptr<Tool>> tools) {
+  // Dropped if the content has gone or been detached since, or its tools have
+  // been added by another fetch, as when it's detached and attached again.
+  // Matched on the content itself, as content attached again can be another
+  // object under the same uuid.
+  if (!content || !content->tools_attached() ||
+      std::ranges::find(content_delegates_, content.get()) ==
+          content_delegates_.end() ||
+      loop_content_uuids_.contains(content->uuid())) {
+    return;
+  }
+  AddToolsForGenerationLoop(content->uuid(), origin, std::move(tools));
+}
+
 void AssociatedContentManager::OnAttachedContentToolsFetched(
     base::WeakPtr<AssociatedContentDelegate> delegate,
     uint64_t generation_loop_id,
@@ -1132,17 +1024,14 @@ void AssociatedContentManager::OnAttachedContentToolsFetched(
     return;
   }
   AddToolsForGenerationLoop(delegate->uuid(), delegate->GetOrigin(),
-                            IsMCPServer(delegate.get()), std::move(tools));
+                            std::move(tools));
 }
 
 void AssociatedContentManager::AddToolsForGenerationLoop(
     const std::string& content_uuid,
     const url::Origin& origin,
-    bool is_mcp_server,
     std::vector<std::unique_ptr<Tool>> tools) {
   const size_t initial_tool_count = tools_.size();
-  size_t mcp_tool_count = static_cast<size_t>(
-      std::ranges::count(tools_, true, &GenerationLoopTool::is_mcp_server));
   loop_content_uuids_.insert(content_uuid);
 
   // Cap before filtering so the list the model sees is a subset of the one the
@@ -1155,15 +1044,8 @@ void AssociatedContentManager::AddToolsForGenerationLoop(
     if (permission == mojom::ToolPermission::kNeverAllow) {
       continue;
     }
-    // The servers attached first keep their tools.
-    if (is_mcp_server) {
-      if (mcp_tool_count >= kMaxMCPToolsPerGenerationLoop) {
-        break;
-      }
-      ++mcp_tool_count;
-    }
     tool->SetUserPermissionStrategy(permission);
-    tools_.push_back({std::move(tool), origin, is_mcp_server});
+    tools_.push_back({std::move(tool), origin});
   }
 
   RunContentToolsAddedCallbacks(content_uuid,
@@ -1216,84 +1098,41 @@ void AssociatedContentManager::DetachContent() {
   content_delegates_.clear();
   owned_content_.clear();
   tools_attachment_overridden_.clear();
-  mcp_server_ids_.clear();
   content_tool_permissions_.clear();
-}
-
-bool AssociatedContentManager::IsMCPServer(
-    const AssociatedContentDelegate* delegate) const {
-  return mcp_server_ids_.contains(delegate->uuid());
 }
 
 std::vector<AssociatedContentDelegate*>
 AssociatedContentManager::GetPageContentDelegates() const {
   std::vector<AssociatedContentDelegate*> page_content;
   for (AssociatedContentDelegate* delegate : content_delegates_) {
-    if (!IsMCPServer(delegate)) {
+    if (delegate->IsPageContent()) {
       page_content.push_back(delegate);
     }
   }
   return page_content;
 }
 
-bool AssociatedContentManager::CanFetchTools(
-    const AssociatedContentDelegate* delegate) const {
-  // An MCP server's are fetched from the server, so only for a model that can
-  // use them.
-  return !IsMCPServer(delegate) ||
-         conversation_->GetCurrentModel().supports_tools;
+bool AssociatedContentManager::CanFetchTools() const {
+  // Content tools are withheld from a model that can't use them, and fetching
+  // them can take a request to a server.
+  return conversation_->GetCurrentModel().supports_tools;
 }
 
 void AssociatedContentManager::MaybeFetchToolsForGenerationLoop(
     AssociatedContentDelegate* delegate) {
   if (!delegate->tools_attached() ||
-      GetLoopToolCount(delegate->GetOrigin()) > 0 || !CanFetchTools(delegate)) {
+      GetLoopToolCount(delegate->GetOrigin()) > 0) {
+    return;
+  }
+  if (!CanFetchTools()) {
+    // None of its tools join the loop, so nothing should wait for them.
+    RunContentToolsAddedCallbacks(delegate->uuid(), 0);
     return;
   }
   delegate->GetContentTools(
       base::BindOnce(&AssociatedContentManager::OnAttachedContentToolsFetched,
                      weak_ptr_factory_.GetWeakPtr(), delegate->GetWeakPtr(),
                      generation_loop_id_));
-}
-
-std::vector<std::string> AssociatedContentManager::GetMCPServersFrom(
-    const AssociatedContentDelegate* delegate,
-    bool inclusive) const {
-  std::vector<std::string> uuids;
-  auto it = std::ranges::find(content_delegates_, delegate,
-                              [](const auto& ptr) { return ptr.get(); });
-  if (it != content_delegates_.end() && !inclusive) {
-    ++it;
-  }
-  for (; it != content_delegates_.end(); ++it) {
-    if (IsMCPServer(*it)) {
-      uuids.push_back((*it)->uuid());
-    }
-  }
-  return uuids;
-}
-
-void AssociatedContentManager::PushToolInfos(
-    const AssociatedContentDelegate* delegate) {
-  if (!IsMCPServer(delegate)) {
-    GetToolInfos(
-        delegate->uuid(),
-        base::BindOnce(&AssociatedContentManager::NotifyContentToolsChanged,
-                       weak_ptr_factory_.GetWeakPtr(), delegate->uuid()));
-    return;
-  }
-  // The cap across servers cuts the tools of the servers after it, once its own
-  // are counted.
-  PushMCPServerToolInfos(GetMCPServersFrom(delegate, /*inclusive=*/true));
-}
-
-void AssociatedContentManager::PushMCPServerToolInfos(
-    const std::vector<std::string>& server_uuids) {
-  for (const std::string& uuid : server_uuids) {
-    GetToolInfos(uuid, base::BindOnce(
-                           &AssociatedContentManager::NotifyContentToolsChanged,
-                           weak_ptr_factory_.GetWeakPtr(), uuid));
-  }
 }
 
 bool AssociatedContentManager::HasLiveContentForOrigin(

@@ -532,16 +532,16 @@ TEST_F(MCPServerAssociatedContentTest, AttachAndDetach) {
       AddServer("Server", "https://mcp.example.com/mcp", {"search"});
   ConversationHandler* conversation = ai_chat_service_->CreateConversation();
   EXPECT_TRUE(GetMCPServers(conversation).empty());
-  EXPECT_FALSE(Manager(conversation).HasMCPServer(server->id));
+  EXPECT_FALSE(Manager(conversation).HasContent(server->id));
 
   Attach(conversation, *server);
   EXPECT_THAT(GetMCPServerTitles(conversation), ElementsAre("Server"));
-  EXPECT_TRUE(Manager(conversation).HasMCPServer(server->id));
+  EXPECT_TRUE(Manager(conversation).HasContent(server->id));
   EXPECT_THAT(RunGenerationLoop(conversation), ElementsAre("search"));
 
   Detach(conversation, "Server");
   EXPECT_TRUE(GetMCPServers(conversation).empty());
-  EXPECT_FALSE(Manager(conversation).HasMCPServer(server->id));
+  EXPECT_FALSE(Manager(conversation).HasContent(server->id));
   EXPECT_TRUE(RunGenerationLoop(conversation).empty());
 }
 
@@ -565,6 +565,35 @@ TEST_F(MCPServerAssociatedContentTest, RejectsUnknownDisabledAndDuplicates) {
   // An unknown conversation is ignored.
   ai_chat_service_->AssociateMCPServer(enabled->id, "unknown");
   EXPECT_THAT(GetMCPServerTitles(conversation), ElementsAre("Enabled"));
+}
+
+// A server is attached at most once, under its id.
+TEST_F(MCPServerAssociatedContentTest, AttachedOnceUnderItsId) {
+  mojom::MCPServerPtr server =
+      AddServer("Server", "https://mcp.example.com/mcp", {"search"});
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  Attach(conversation, *server);
+  Attach(conversation, *server);
+  std::vector<mojom::AssociatedContentPtr> servers =
+      GetMCPServers(conversation);
+  ASSERT_EQ(servers.size(), 1u);
+  EXPECT_EQ(servers[0]->uuid, server->id);
+}
+
+// A server is attached to the conversation rather than to what it's about, so
+// it stays when the page content is cleared.
+TEST_F(MCPServerAssociatedContentTest, ClearContentKeepsServers) {
+  mojom::MCPServerPtr server =
+      AddServer("Server", "https://mcp.example.com/mcp", {"search"});
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  Attach(conversation, *server);
+  EXPECT_FALSE(Manager(conversation).HasPageContent());
+
+  NiceMock<MockAssociatedContent> page;
+  Manager(conversation).AddContent(&page);
+  Manager(conversation).ClearContent();
+  EXPECT_THAT(GetMCPServerTitles(conversation), ElementsAre("Server"));
+  EXPECT_FALSE(Manager(conversation).HasPageContent());
 }
 
 TEST_F(MCPServerAssociatedContentTest, ToolsAttachedToggle) {
@@ -783,73 +812,6 @@ TEST_F(MCPServerAssociatedContentTest, CapsToolsPerServer) {
   std::vector<std::string> tools = RunGenerationLoop(conversation);
   EXPECT_EQ(tools.size(), 30u);
   EXPECT_EQ(tools.back(), "tool_29");
-}
-
-TEST_F(MCPServerAssociatedContentTest, CapsToolsAcrossServers) {
-  mojom::MCPServerPtr first = AddServer(
-      "First", "https://first.example.com/mcp", NumberedToolNames("first", 30));
-  mojom::MCPServerPtr second =
-      AddServer("Second", "https://second.example.com/mcp",
-                NumberedToolNames("second", 30));
-  mojom::MCPServerPtr third = AddServer(
-      "Third", "https://third.example.com/mcp", NumberedToolNames("third", 30));
-  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
-  Attach(conversation, *first);
-  Attach(conversation, *second);
-  Attach(conversation, *third);
-  // Other content's tools don't count against the servers' cap.
-  NiceMock<MockAssociatedContent> page;
-  page.SetUrl(GURL("https://page.example.com"));
-  EXPECT_CALL(page, GetContentTools)
-      .WillRepeatedly(
-          [](AssociatedContentDelegate::GetContentToolsCallback cb) {
-            std::vector<std::unique_ptr<Tool>> tools;
-            tools.push_back(std::make_unique<NiceMock<MockTool>>("page_tool"));
-            std::move(cb).Run(std::move(tools));
-          });
-  Manager(conversation).AddContent(&page);
-  ASSERT_TRUE(page.tools_attached());
-
-  // The servers attached first keep their tools.
-  std::vector<std::string> expected = NumberedToolNames("first", 30);
-  for (std::string& name : NumberedToolNames("second", 30)) {
-    expected.push_back(std::move(name));
-  }
-  expected.push_back("page_tool");
-  EXPECT_EQ(RunGenerationLoop(conversation), expected);
-  EXPECT_EQ(expected.size(), kMaxMCPToolsPerGenerationLoop + 1);
-
-  // The tools listed for each server are those the model is offered.
-  EXPECT_EQ(GetToolInfos(conversation, GetMCPServerUuid(conversation, "Second"))
-                .size(),
-            30u);
-  EXPECT_TRUE(
-      GetToolInfos(conversation, GetMCPServerUuid(conversation, "Third"))
-          .empty());
-
-  Manager(conversation).RemoveContent(&page);
-}
-
-// Detaching a server moves where the cap cuts the tools of those after it, and
-// their tool lists are pushed again.
-TEST_F(MCPServerAssociatedContentTest, CapMovesWhenAnEarlierServerIsDetached) {
-  mojom::MCPServerPtr first = AddServer(
-      "First", "https://first.example.com/mcp", NumberedToolNames("first", 30));
-  mojom::MCPServerPtr second =
-      AddServer("Second", "https://second.example.com/mcp",
-                NumberedToolNames("second", 30));
-  mojom::MCPServerPtr third = AddServer(
-      "Third", "https://third.example.com/mcp", NumberedToolNames("third", 30));
-  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
-  TestConversationUI ui(*conversation);
-  Attach(conversation, *first);
-  Attach(conversation, *second);
-  Attach(conversation, *third);
-  const std::string third_uuid = GetMCPServerUuid(conversation, "Third");
-  ASSERT_TRUE(GetToolInfos(conversation, third_uuid).empty());
-
-  Detach(conversation, "First");
-  ui.WaitForPushedTools(third_uuid, NumberedToolNames("third", 30));
 }
 
 TEST_F(MCPServerAssociatedContentTest, ServerRemovedWhileAttached) {
@@ -1276,12 +1238,16 @@ TEST_F(MCPServerAssociatedContentTest, NoFetchForAModelWithoutTools) {
   conversation->ChangeModel("chat-qwen");
   ASSERT_FALSE(conversation->GetCurrentModel().supports_tools);
   Attach(conversation, *server);
+  // Attaching looks for its tools, as for any content. The cache would
+  // answer a loop's fetch without a request, so it's let expire.
+  task_environment_.FastForwardBy(kMCPToolsCacheTtl);
+  const size_t request_count = mcp_server_.RequestCount();
 
   base::test::TestFuture<void> done;
   Manager(conversation).UpdateToolsForNewGenerationLoop(done.GetCallback());
   EXPECT_TRUE(done.IsReady());
   EXPECT_TRUE(GetLoopToolNames(conversation).empty());
-  EXPECT_EQ(mcp_server_.RequestCount(), 0u);
+  EXPECT_EQ(mcp_server_.RequestCount(), request_count);
 }
 
 }  // namespace ai_chat

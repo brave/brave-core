@@ -64,7 +64,9 @@ MCPServerAssociatedContent::MCPServerAssociatedContent(
       endpoint_origin_(url::Origin::Create(server.endpoint)),
       permission_origin_(GetPermissionOrigin(server.id)),
       client_(host.GetClient(server.id)) {
-  set_uuid(base::Uuid::GenerateRandomV4().AsLowercaseString());
+  // Content uuids need only be unique within a conversation, which a server is
+  // attached to at most once.
+  set_uuid(server.id);
   // Only the origin, as a server's path or query can hold a key.
   set_url(endpoint_origin_.GetURL());
   SetTitle(base::UTF8ToUTF16(server.name));
@@ -102,6 +104,10 @@ url::Origin MCPServerAssociatedContent::GetOrigin() const {
   return permission_origin_;
 }
 
+bool MCPServerAssociatedContent::IsPageContent() const {
+  return false;
+}
+
 void MCPServerAssociatedContent::OnMCPClientsChanged() {
   mojom::MCPServerPtr server;
   base::WeakPtr<MCPClient> client;
@@ -126,12 +132,10 @@ void MCPServerAssociatedContent::OnMCPClientsChanged() {
     if (renamed) {
       SetTitle(base::UTF8ToUTF16(server_->name));
     }
-    // Told of as a new page, so that the conversation drops the choices made
-    // about its tools, as another endpoint can be another author's server,
-    // even at the same origin. Observers are told of its tools there once its
-    // client is set.
+    // Another endpoint can be another author's server, even at the same
+    // origin. Observers are told of its tools there once its client is set.
     if (moved) {
-      NotifyNewPage();
+      RequestToolPermissionsReset();
     }
   }
 

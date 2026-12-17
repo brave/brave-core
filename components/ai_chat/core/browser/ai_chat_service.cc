@@ -2059,7 +2059,9 @@ void AIChatService::AddToolProvidersToConversation(
 
 void AIChatService::AttachMCPServer(ConversationHandler& conversation,
                                     const mojom::MCPServer& server) {
-  if (conversation.associated_content_manager()->HasMCPServer(server.id)) {
+  // The server's id is its content's uuid.
+  AssociatedContentManager* manager = conversation.associated_content_manager();
+  if (manager->HasContent(server.id)) {
     return;
   }
   auto content =
@@ -2067,7 +2069,10 @@ void AIChatService::AttachMCPServer(ConversationHandler& conversation,
   if (!CanAssociateContent(content.get())) {
     return;
   }
-  conversation.associated_content_manager()->AddMCPServer(std::move(content));
+  // The user chose it for its tools, so they're attached whatever it offers.
+  // Attaching them tells the conversation of the server.
+  manager->AddOwnedContent(std::move(content), /*notify_updated=*/false);
+  manager->SetToolsAttached(server.id, /*tools_attached=*/true);
 }
 
 void AIChatService::CreateTabOrganizationEngineIfNeeded() {

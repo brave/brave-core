@@ -35,12 +35,6 @@
 namespace ai_chat {
 
 class ConversationHandler;
-class MCPServerAssociatedContent;
-
-// Every tool's definition is sent with each request, and a model chooses worse
-// from too many, so MCP servers together offer at most this many, leaving room
-// for the built-in tools.
-inline constexpr size_t kMaxMCPToolsPerGenerationLoop = 60;
 
 using PageContents = std::vector<std::reference_wrapper<const PageContent>>;
 using PageContentsMap = base::flat_map<std::string, PageContents>;
@@ -81,12 +75,9 @@ class AssociatedContentManager : public ToolProvider,
   void AddOwnedContent(std::unique_ptr<AssociatedContentDelegate> delegate,
                        bool notify_updated = true);
 
-  // Attaches one of the user's MCP servers. The user chose it for its tools,
-  // so they're attached straight away.
-  void AddMCPServer(std::unique_ptr<MCPServerAssociatedContent> server);
-
-  // Whether the user's MCP server |server_id| is attached.
-  bool HasMCPServer(std::string_view server_id) const;
+  // Whether the content with |content_uuid| is associated with the
+  // conversation.
+  bool HasContent(std::string_view content_uuid) const;
 
   // Removes a content delegate from the list of content delegates. The
   // conversation is told if it was a workspace, so the workspace's data can be
@@ -105,7 +96,7 @@ class AssociatedContentManager : public ToolProvider,
 
   // Fetches the tools the content with |content_uuid| exposes, described for
   // display to the user. Empty if there's no such content. Capped at the same
-  // limits as the tools handed to the LLM, so the UI doesn't overpromise.
+  // limit as the tools handed to the LLM, so the UI doesn't overpromise.
   using GetToolInfosCallback =
       base::OnceCallback<void(std::vector<mojom::ToolInfoPtr>)>;
   void GetToolInfos(std::string_view content_uuid,
@@ -131,19 +122,18 @@ class AssociatedContentManager : public ToolProvider,
   void SetToolPermissionForModelToolName(std::string_view model_tool_name,
                                          mojom::ToolPermission permission);
 
-  // Clears all content from the conversation, apart from MCP servers, which
-  // are attached to the conversation rather than to what it's about.
+  // Clears all page content from the conversation. Content that isn't a page
+  // (see AssociatedContentDelegate::IsPageContent()) stays.
   void ClearContent();
 
-  // Associates all content which hasn't been associated with a turn with
-  // |turn|. Note: |turn| must have a non-empty |uuid| field. MCP servers are
-  // never associated with a turn, so they're never persisted.
+  // Associates all page content which hasn't been associated with a turn with
+  // |turn|. Note: |turn| must have a non-empty |uuid| field.
   void AssociateUnsentContentWithTurn(const mojom::ConversationTurnPtr& turn);
 
   // Associates the content with |content_uuid| with the turn with |turn_uuid|,
   // e.g. content a tool added during an assistant turn. Returns false (and does
-  // nothing) if there's no such content, or it's already associated with a
-  // turn.
+  // nothing) if there's no such page content, or it's already associated with
+  // a turn.
   bool AssociateContentWithTurn(std::string_view content_uuid,
                                 std::string_view turn_uuid);
 
@@ -196,8 +186,9 @@ class AssociatedContentManager : public ToolProvider,
   bool HasOpenAIChatPermission() const;
   bool HasLiveContent() const;
   bool HasAssociatedContent() const;
-  // Whether there's content other than MCP servers. An MCP server only offers
-  // tools, so it has nothing to send, summarize or take screenshots of.
+  // Whether there's page content (see
+  // AssociatedContentDelegate::IsPageContent()), which is what's sent,
+  // summarized and shown in screenshots.
   bool HasPageContent() const;
 
   // Determines if the content for this conversation is a single video.
@@ -205,7 +196,7 @@ class AssociatedContentManager : public ToolProvider,
   // TODO(fallaciousreasoning): Remove this method.
   bool IsVideo() const;
 
-  // The number of content delegates, apart from MCP servers.
+  // The number of page content delegates.
   size_t GetPageContentCount() const;
 
   // Runs |callback| once the tools of the content with |content_uuid| are in
@@ -213,8 +204,9 @@ class AssociatedContentManager : public ToolProvider,
   // added as soon as they're attached, so content added after the loop started
   // (e.g. by a tool) can be used without waiting for the next loop. Runs
   // straight away if the content is already attached (with the number of its
-  // origin's tools in the loop), and with 0 if there's no such content, or it's
-  // removed first. Always posted, and not run if this is destroyed.
+  // origin's tools in the loop), and with 0 if there's no such content, it's
+  // removed first, or the model can't use tools. Always posted, and not run if
+  // this is destroyed.
   using ContentToolsAddedCallback = base::OnceCallback<void(size_t)>;
   void RunWhenContentToolsAdded(std::string_view content_uuid,
                                 ContentToolsAddedCallback callback);
@@ -226,8 +218,9 @@ class AssociatedContentManager : public ToolProvider,
 
   // AssociatedContentDelegate::Observer:
   void OnRequestArchive(AssociatedContentDelegate* delegate) override;
+  void OnRequestToolPermissionsReset(
+      AssociatedContentDelegate* delegate) override;
   void OnDestroyed(AssociatedContentDelegate* delegate) override;
-  void OnNewPage(AssociatedContentDelegate* delegate) override;
   void OnTitleChanged(AssociatedContentDelegate* delegate) override;
   void OnToolsAttachedChanged(AssociatedContentDelegate* delegate) override;
   void OnContentToolsChanged(AssociatedContentDelegate* delegate) override;
@@ -237,34 +230,6 @@ class AssociatedContentManager : public ToolProvider,
   }
 
  private:
-  // Tools fetched for a generation loop from the content at |index| in the
-  // attached content, which they're added in the order of.
-  struct FetchedContentTools {
-    FetchedContentTools();
-    FetchedContentTools(FetchedContentTools&&) noexcept;
-    FetchedContentTools& operator=(FetchedContentTools&&) noexcept;
-    ~FetchedContentTools();
-
-    size_t index = 0;
-    std::string content_uuid;
-    url::Origin origin;
-    bool is_mcp_server = false;
-    std::vector<std::unique_ptr<Tool>> tools;
-  };
-
-  // Fetches the tools of |content|, at |index| in the order they're added in,
-  // for |done|.
-  void FetchContentTools(
-      AssociatedContentDelegate* content,
-      size_t index,
-      base::RepeatingCallback<void(FetchedContentTools)> done);
-
-  // Adds the tools fetched for generation loop |generation_loop_id|, then runs
-  // |on_updated|, unless the loop has been replaced.
-  void OnGenerationLoopToolsFetched(uint64_t generation_loop_id,
-                                    base::OnceClosure on_updated,
-                                    std::vector<FetchedContentTools> fetched);
-
   void DetachContent();
 
   // Removes |delegate| without notifying the conversation of anything.
@@ -275,20 +240,12 @@ class AssociatedContentManager : public ToolProvider,
   // The URLs of the workspaces in |content_delegates_|.
   base::flat_set<GURL> GetWorkspaceUrls() const;
 
-  bool IsMCPServer(const AssociatedContentDelegate* delegate) const;
   std::vector<AssociatedContentDelegate*> GetPageContentDelegates() const;
-  bool CanFetchTools(const AssociatedContentDelegate* delegate) const;
+  // Whether content tools are fetched for the generation loop.
+  bool CanFetchTools() const;
   // Fetches the tools of |delegate| for the current loop, if it's attached and
   // none of its origin's are in the loop yet.
   void MaybeFetchToolsForGenerationLoop(AssociatedContentDelegate* delegate);
-  // The uuids of the MCP servers attached after |delegate|, and of |delegate|
-  // too if |inclusive|.
-  std::vector<std::string> GetMCPServersFrom(
-      const AssociatedContentDelegate* delegate,
-      bool inclusive) const;
-  // Tells every UI bound to the conversation what |delegate| offers now.
-  void PushToolInfos(const AssociatedContentDelegate* delegate);
-  void PushMCPServerToolInfos(const std::vector<std::string>& server_uuids);
 
   // Fetches the tools |delegate| exposes, updating its tools_attached state via
   // OnContentToolsDetected().
@@ -308,9 +265,6 @@ class AssociatedContentManager : public ToolProvider,
   void OnToolInfosFetched(const url::Origin& origin,
                           GetToolInfosCallback callback,
                           std::vector<std::unique_ptr<Tool>> tools);
-  // Lists the tools of the last of |fetched|, which are MCP servers.
-  void OnMCPServerToolInfosFetched(GetToolInfosCallback callback,
-                                   std::vector<FetchedContentTools> fetched);
 
   // Invoked with the result of GetToolInfos(), to push the list every UI bound
   // to this conversation should now be showing.
@@ -329,6 +283,13 @@ class AssociatedContentManager : public ToolProvider,
   // that attaching the site again starts from the kAsk default.
   void MaybeResetToolPermissionsForOrigin(const url::Origin& origin);
 
+  // Invoked with the result of GetContentTools() for |content|, at |origin|,
+  // which was attached as the current generation loop started.
+  void OnGenerationLoopContentToolsFetched(
+      base::WeakPtr<AssociatedContentDelegate> content,
+      const url::Origin& origin,
+      std::vector<std::unique_ptr<Tool>> tools);
+
   // Invoked with the result of GetContentTools() for |delegate| having been
   // attached during generation loop |generation_loop_id|.
   void OnAttachedContentToolsFetched(
@@ -338,11 +299,9 @@ class AssociatedContentManager : public ToolProvider,
 
   // Takes ownership of the tools the content with |content_uuid| (and
   // |origin|) exposes for the current loop, dropping the ones the user has
-  // blocked, and an MCP server's beyond kMaxMCPToolsPerGenerationLoop, then
-  // runs its RunWhenContentToolsAdded() callbacks.
+  // blocked, then runs its RunWhenContentToolsAdded() callbacks.
   void AddToolsForGenerationLoop(const std::string& content_uuid,
                                  const url::Origin& origin,
-                                 bool is_mcp_server,
                                  std::vector<std::unique_ptr<Tool>> tools);
 
   // Posts the RunWhenContentToolsAdded() callbacks for |content_uuid| with
@@ -360,7 +319,6 @@ class AssociatedContentManager : public ToolProvider,
   struct GenerationLoopTool {
     std::unique_ptr<Tool> tool;
     url::Origin origin;
-    bool is_mcp_server = false;
     // Cleared once the choices about its origin's tools are reset, as the
     // user was asked about the tool as it was before.
     bool records_choice = true;
@@ -407,9 +365,6 @@ class AssociatedContentManager : public ToolProvider,
 
   // uuids whose tools attachment the user explicitly set.
   base::flat_set<std::string> tools_attachment_overridden_;
-
-  // uuid -> server id, for the MCP servers among |content_delegates_|.
-  base::flat_map<std::string, std::string> mcp_server_ids_;
 
   // Used for ownership - still stored in the above array.
   // This includes:

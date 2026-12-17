@@ -65,6 +65,10 @@ class AssociatedContentDelegate {
     // so it is not safe to call any virtual methods.
     virtual void OnDestroyed(AssociatedContentDelegate* delegate) {}
     virtual void OnRequestArchive(AssociatedContentDelegate* delegate) {}
+    // The choices made about the content's tools no longer apply, e.g. an MCP
+    // server moved to another endpoint, which may be another author's server.
+    virtual void OnRequestToolPermissionsReset(
+        AssociatedContentDelegate* delegate) {}
     virtual void OnNewPage(AssociatedContentDelegate* delegate) {}
     virtual void OnTitleChanged(AssociatedContentDelegate* delegate) {}
     virtual void OnToolsAttachedChanged(AssociatedContentDelegate* delegate) {}
@@ -99,6 +103,11 @@ class AssociatedContentDelegate {
   // Called by AssociatedContentManager when this content is attached to a
   // conversation.
   virtual void OnAssociatedWithConversation() {}
+
+  // False for content that only offers tools to the conversation, such as an
+  // MCP server: it has nothing to send or summarize, isn't associated with a
+  // turn (so it's never stored), and stays when the page content is cleared.
+  virtual bool IsPageContent() const;
 
   base::WeakPtr<AssociatedContentDelegate> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();
@@ -139,6 +148,9 @@ class AssociatedContentDelegate {
   virtual void OnNewPage(int64_t navigation_id);
 
   void NotifyContentToolsChanged();
+  // Tells observers that the choices made about the content's tools no longer
+  // apply. They learn of the tools again from NotifyContentToolsChanged().
+  void RequestToolPermissionsReset();
 
   void set_uuid(std::string uuid) { uuid_ = std::move(uuid); }
   void NotifyNewPage();

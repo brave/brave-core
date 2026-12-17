@@ -31,6 +31,10 @@ url::Origin MockAssociatedContent::GetOrigin() const {
   return origin_ ? *origin_ : AssociatedContentDelegate::GetOrigin();
 }
 
+bool MockAssociatedContent::IsPageContent() const {
+  return is_page_content_;
+}
+
 void MockAssociatedContent::GetContent(GetPageContentCallback callback) {
   set_cached_page_content(PageContent(
       text_content_,

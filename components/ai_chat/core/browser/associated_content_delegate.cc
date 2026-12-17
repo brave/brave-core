@@ -75,6 +75,10 @@ void AssociatedContentDelegate::GetContentTools(
   std::move(callback).Run({});
 }
 
+bool AssociatedContentDelegate::IsPageContent() const {
+  return true;
+}
+
 void AssociatedContentDelegate::set_tools_attached(bool tools_attached) {
   if (tools_attached_ == tools_attached) {
     return;
@@ -108,6 +112,10 @@ void AssociatedContentDelegate::RemoveObserver(Observer* observer) {
 
 void AssociatedContentDelegate::NotifyContentToolsChanged() {
   observers_.Notify(&Observer::OnContentToolsChanged, this);
+}
+
+void AssociatedContentDelegate::RequestToolPermissionsReset() {
+  observers_.Notify(&Observer::OnRequestToolPermissionsReset, this);
 }
 
 }  // namespace ai_chat
