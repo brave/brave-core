@@ -73,7 +73,7 @@ import {
   getAccountLabel,
 } from '../../../../utils/account-utils'
 import { makeNetworkAsset } from '../../../../options/asset-options'
-import { openTab } from '../../../../utils/routes-utils'
+import { openBlockExplorerTab } from '../../../../utils/block-explorer-utils'
 import {
   errorTxTypes,
   getGate3EffectiveStatus,
@@ -676,7 +676,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                   <Button
                     onClick={
                       swapStatus?.explorerUrl
-                        ? () => openTab(swapStatus.explorerUrl)
+                        ? () => openBlockExplorerTab(swapStatus.explorerUrl)
                         : onClickViewOnBlockExplorer(
                             transaction.swapInfo?.provider
                               === BraveWallet.SwapProvider.kLiFi

@@ -25,7 +25,7 @@ import {
 } from '../../../../utils/tx-utils'
 import { getCoinFromTxDataUnion } from '../../../../utils/network-utils'
 import { getAddressLabel } from '../../../../utils/account-utils'
-import { openTab } from '../../../../utils/routes-utils'
+import { openBlockExplorerTab } from '../../../../utils/block-explorer-utils'
 import Amount from '../../../../utils/amount'
 
 // Queries
@@ -432,7 +432,7 @@ export const TransactionIntent = (props: Props) => {
   const onExplorerClick = React.useCallback(() => {
     // Use swap explorer URL if provided
     if (swapStatus?.explorerUrl) {
-      openTab(swapStatus.explorerUrl)
+      openBlockExplorerTab(swapStatus.explorerUrl)
       return
     }
     // Fallback to existing block explorer logic

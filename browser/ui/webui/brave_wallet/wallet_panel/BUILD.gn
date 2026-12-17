@@ -19,6 +19,7 @@ source_set("wallet_panel") {
   ]
   deps = [
     "//brave/browser/brave_wallet",
+    "//brave/browser/ui/webui/brave_wallet:wallet_tab_navigator",
     "//brave/browser/brave_wallet:tab_helper",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_rewards/core/buildflags",

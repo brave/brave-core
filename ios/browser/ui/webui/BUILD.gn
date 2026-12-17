@@ -73,6 +73,7 @@ source_set("unit_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_recap/common",
+    "//brave/components/brave_wallet/common/buildflags",
     "//ios/chrome/browser/shared/model/profile/test",
     "//ios/chrome/test:test_support",
     "//ios/web/public/test",
@@ -81,6 +82,10 @@ source_set("unit_tests") {
     "//testing/gtest",
     "//url",
   ]
+
+  if (enable_brave_wallet) {
+    deps += [ "//brave/components/brave_wallet/common:common_constants" ]
+  }
 }
 
 source_set("data_sources") {

@@ -242,6 +242,7 @@ public class AppState {
       (Web3DomainHandler.path, Web3DomainHandler()),
       (BlockedDomainHandler.path, BlockedDomainHandler()),
       (HTTPBlockedHandler.path, HTTPBlockedHandler()),
+      (WalletRedirectHandler.path, WalletRedirectHandler()),
     ]
 
     responders.forEach { (path, responder) in
