@@ -93,8 +93,11 @@ ui::MouseEvent CreateRelease(const views::View& view) {
 
 }  // namespace
 
-PinnedTabResetBrowserTest::PinnedTabResetBrowserTest()
-    : feature_list_(tabs::kBraveSharedPinnedTabs) {}
+// Reset doesn't depend on the shared pinned tabs flag, so test it with the flag
+// off. PinnedTabResetSharedPinnedTabsBrowserTest turns it on.
+PinnedTabResetBrowserTest::PinnedTabResetBrowserTest() {
+  feature_list_.InitAndDisableFeature(tabs::kBraveSharedPinnedTabs);
+}
 
 PinnedTabResetBrowserTest::~PinnedTabResetBrowserTest() = default;
 
@@ -402,8 +405,8 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   EXPECT_EQ(failing_url, pinned_tab_reset::GetPinnedUrl(pinned));
 }
 
-// The startup pinned tabs pref keeps the last visited URL, so turning the
-// feature off reopens it there, and adds the pinned URL used with it on.
+// The startup pinned tabs pref keeps upstream's last visited URL, and adds the
+// pinned URL the tab reopens at.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
                        StartupPinnedTabsOpenAtPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
@@ -532,16 +535,22 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetUpstreamVerticalTabsBrowserTest,
   ExpectPinnedTabReset();
 }
 
-// Turns the shared pinned tab pref on, to cover the interaction between a
-// shared pinned tab's dummy contents in other windows and pinned tab reset.
+// Turns shared pinned tabs on, to cover the interaction between a shared pinned
+// tab's dummy contents in other windows and pinned tab reset.
 class PinnedTabResetSharedPinnedTabsBrowserTest
     : public PinnedTabResetBrowserTest {
  public:
+  PinnedTabResetSharedPinnedTabsBrowserTest()
+      : feature_list_(tabs::kBraveSharedPinnedTabs) {}
+
   void SetUpOnMainThread() override {
     PinnedTabResetBrowserTest::SetUpOnMainThread();
     browser()->GetProfile()->GetPrefs()->SetBoolean(
         brave_tabs::kSharedPinnedTab, true);
   }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
 };
 
 // The dummy contents a shared pinned tab leaves in other windows must not
