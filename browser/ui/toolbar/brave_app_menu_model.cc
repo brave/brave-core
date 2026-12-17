@@ -114,23 +114,25 @@ void BraveAppMenuModel::Build() {
   BuildSaveAndShareSubmenu();
 
   ApplyLeoIcons(this);
-  ApplyLeoIcons(bookmark_sub_menu_model());
 
   for (const auto& submenu : sub_menus()) {
     ApplyLeoIcons(submenu.get());
   }
 
   // TODO(simonhong): apply Nala icons recursively.
-  // Can be null in tests.
-  if (!bookmark_sub_menu_model()) {
+  // Absent in tests and guest sessions.
+  const auto bookmarks_index = GetIndexOfCommandId(kBookmarksMenuPlaceholder);
+  if (!bookmarks_index) {
     return;
   }
+  auto* bookmark_sub_menu_model =
+      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(*bookmarks_index));
 
   if (const auto reading_list_submenu_index =
-          bookmark_sub_menu_model()->GetIndexOfCommandId(
+          bookmark_sub_menu_model->GetIndexOfCommandId(
               kReadingListMenuPlaceholder)) {
-    auto* reading_list_submenu = bookmark_sub_menu_model()->GetSubmenuModelAt(
-        *reading_list_submenu_index);
+    auto* reading_list_submenu =
+        bookmark_sub_menu_model->GetSubmenuModelAt(*reading_list_submenu_index);
     CHECK(reading_list_submenu);
     ApplyLeoIcons(static_cast<ui::SimpleMenuModel*>(reading_list_submenu));
   }
