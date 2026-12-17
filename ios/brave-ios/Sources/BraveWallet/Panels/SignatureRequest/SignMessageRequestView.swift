@@ -35,6 +35,12 @@ struct SignMessageRequestView: View {
     signEnabledRequestId != request.id
   }
 
+  /// Dismissing the warning swaps `Continue` for `Sign` in place, so the step
+  /// is part of the key to make `Sign` wait out its own delay.
+  private var signDelayKey: String {
+    "\(request.id)-\(isWarningShown)"
+  }
+
   @Environment(\.sizeCategory) private var sizeCategory
   @ScaledMetric private var blockieSize = 54
   private let maxBlockieSize: CGFloat = 108
@@ -137,7 +143,7 @@ struct SignMessageRequestView: View {
     .onAppear {
       isWarningShown = request.signData.isWarningsNeeded
     }
-    .task(id: request.id) {
+    .task(id: signDelayKey) {
       try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
       guard !Task.isCancelled else { return }
       signEnabledRequestId = request.id
@@ -163,6 +169,7 @@ struct SignMessageRequestView: View {
       cancelButton
       Button {  // Continue
         guard !isSignDelayed else { return }
+        signEnabledRequestId = nil
         isWarningShown = false
       } label: {
         Text(Strings.Wallet.continueButtonTitle)

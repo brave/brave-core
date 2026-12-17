@@ -95,6 +95,12 @@ struct SignTransactionView: View {
     signEnabledRequestId != currentRequestId
   }
 
+  /// Dismissing the warning swaps `Continue` for `Sign` in place, so the step
+  /// is part of the key to make `Sign` wait out its own delay.
+  private var signDelayKey: String {
+    "\(currentRequestId)-\(showWarning)"
+  }
+
   init(
     networkStore: NetworkStore,
     requests: [SignTransactionRequestItem],
@@ -406,7 +412,7 @@ struct SignTransactionView: View {
     .navigationBarTitleDisplayMode(.inline)
     .navigationTitle(Text(navigationTitle))
     .background(Color(.systemGroupedBackground).edgesIgnoringSafeArea(.all))
-    .task(id: currentRequestId) {
+    .task(id: signDelayKey) {
       let requestId = currentRequestId
       try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
       guard !Task.isCancelled else { return }
@@ -431,6 +437,7 @@ struct SignTransactionView: View {
       cancelButton
       Button {  // Continue
         guard !isSignDelayed else { return }
+        signEnabledRequestId = nil
         showWarning = false
       } label: {
         Text(Strings.Wallet.continueButtonTitle)
