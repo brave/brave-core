@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_UI_TABS_TEST_PINNED_TAB_RESET_BROWSERTEST_H_
 
 #include "base/location.h"
+#include "base/test/scoped_feature_list.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "url/gurl.h"
 
@@ -35,6 +36,9 @@ class PinnedTabResetBrowserTest : public InProcessBrowserTest {
 
   GURL pinned_url_;
   GURL other_url_;
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
 };
 
 #endif  // BRAVE_BROWSER_UI_TABS_TEST_PINNED_TAB_RESET_BROWSERTEST_H_

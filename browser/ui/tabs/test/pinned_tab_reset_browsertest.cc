@@ -93,7 +93,11 @@ ui::MouseEvent CreateRelease(const views::View& view) {
 
 }  // namespace
 
-PinnedTabResetBrowserTest::PinnedTabResetBrowserTest() = default;
+// Reset doesn't depend on the shared pinned tabs flag, so test it with the flag
+// off. PinnedTabResetSharedPinnedTabsBrowserTest turns it on.
+PinnedTabResetBrowserTest::PinnedTabResetBrowserTest() {
+  feature_list_.InitAndDisableFeature(tabs::kBraveSharedPinnedTabs);
+}
 
 PinnedTabResetBrowserTest::~PinnedTabResetBrowserTest() = default;
 
