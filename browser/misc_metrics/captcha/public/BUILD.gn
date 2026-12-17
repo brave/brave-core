@@ -1,0 +1,12 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Headers-only boot API for captcha P3A. Types in this header are incomplete;
+# consumers must not need tabs / page_load_metrics targets to include it.
+source_set("public") {
+  sources = [ "captcha_metrics_service.h" ]
+
+  public_deps = [ "//base" ]
+}

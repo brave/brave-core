@@ -1,0 +1,56 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+
+source_set("internal") {
+  visibility = [
+    "//brave/browser:core",
+    "//brave/browser/misc_metrics/captcha:*",
+  ]
+
+  sources = [
+    "brave_captcha_page_load_metrics_observer.cc",
+    "brave_captcha_page_load_metrics_observer.h",
+    "captcha_detection_service.cc",
+    "captcha_detection_service.h",
+    "captcha_interactive_rate_metrics.cc",
+    "captcha_interactive_rate_metrics.h",
+    "captcha_metrics.cc",
+    "captcha_metrics.h",
+    "captcha_metrics_service.cc",
+    "captcha_observer.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/brave_stats",
+    "//brave/browser/misc_metrics/captcha/public",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_vpn/common/buildflags",
+    "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils",
+    "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/page_load_metrics",
+    "//chrome/browser/profiles",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/tabs:tabs_public",
+    "//components/content_settings/core/browser",
+    "//components/page_load_metrics/browser",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//third_party/blink/public/common",
+    "//url",
+  ]
+
+  if (enable_brave_vpn) {
+    deps += [
+      "//brave/browser/brave_vpn",
+      "//brave/components/brave_vpn/browser",
+    ]
+  }
+}

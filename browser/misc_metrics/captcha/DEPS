@@ -1,0 +1,15 @@
+include_rules = [
+  "+brave/components/brave_shields",
+  "+brave/components/brave_vpn",
+  "+brave/components/misc_metrics",
+  "+brave/components/p3a_utils",
+  "+brave/components/time_period_storage",
+  "+chrome/browser/content_settings",
+  "+chrome/browser/page_load_metrics",
+  "+chrome/browser/profiles",
+  "+chrome/browser/ui/tabs",
+  "+components/content_settings",
+  "+components/page_load_metrics",
+  "+components/prefs",
+  "+components/tabs",
+]

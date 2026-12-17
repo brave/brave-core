@@ -5,9 +5,12 @@
 
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 
+#include <memory>
+
 #include "base/feature_list.h"
 #include "base/metrics/histogram_macros.h"
-#include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/brave_browser_process.h"
+#include "brave/browser/misc_metrics/captcha/public/captcha_metrics_service.h"
 #include "brave/browser/misc_metrics/doh_metrics.h"
 #include "brave/browser/misc_metrics/media_session_metrics_impl.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
@@ -16,6 +19,8 @@
 #include "brave/components/misc_metrics/default_browser_monitor.h"
 #include "brave/components/misc_metrics/features.h"
 #include "brave/components/misc_metrics/image_metadata_stripper_metrics.h"
+#include "chrome/browser/profiles/profile.h"
+#include "components/page_load_metrics/browser/page_load_metrics_observer.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
@@ -54,7 +59,8 @@ ProcessMiscMetrics::ProcessMiscMetrics(PrefService* local_state)
   tab_metrics_ = std::make_unique<TabMetrics>(local_state);
 #endif
   if (base::FeatureList::IsEnabled(features::kCaptchaMetricsCollection)) {
-    captcha_metrics_ = std::make_unique<CaptchaMetrics>(local_state);
+    captcha_metrics_service_ =
+        std::make_unique<CaptchaMetricsService>(local_state);
   }
   image_metadata_stripper_metrics_ =
       std::make_unique<ImageMetadataStripperMetrics>(local_state);
@@ -108,8 +114,8 @@ MediaSessionMetricsImpl* ProcessMiscMetrics::media_session_metrics() {
   return media_session_metrics_.get();
 }
 
-CaptchaMetrics* ProcessMiscMetrics::captcha_metrics() {
-  return captcha_metrics_.get();
+CaptchaMetricsService* ProcessMiscMetrics::captcha_metrics_service() {
+  return captcha_metrics_service_.get();
 }
 
 ImageMetadataStripperMetrics*
@@ -140,7 +146,7 @@ void ProcessMiscMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
   PrivacyHubMetrics::RegisterPrefs(registry);
   TabMetrics::RegisterPrefs(registry);
 #endif
-  CaptchaMetrics::RegisterPrefs(registry);
+  CaptchaMetricsService::RegisterPrefs(registry);
   ImageMetadataStripperMetrics::RegisterPrefs(registry);
   DohMetrics::RegisterPrefs(registry);
   MediaSessionMetricsImpl::RegisterPrefs(registry);
@@ -149,3 +155,20 @@ void ProcessMiscMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
 }
 
 }  // namespace misc_metrics
+
+std::unique_ptr<page_load_metrics::PageLoadMetricsObserverInterface>
+BraveCreateCaptchaPageLoadMetricsObserver(Profile* profile) {
+  if (!g_brave_browser_process ||
+      !g_brave_browser_process->process_misc_metrics()) {
+    return nullptr;
+  }
+
+  misc_metrics::CaptchaMetricsService* service =
+      g_brave_browser_process->process_misc_metrics()
+          ->captcha_metrics_service();
+  if (!service) {
+    return nullptr;
+  }
+
+  return service->CreatePageLoadMetricsObserver(profile);
+}

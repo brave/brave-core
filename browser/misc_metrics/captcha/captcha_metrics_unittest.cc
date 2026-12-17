@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/misc_metrics/captcha/internal/captcha_metrics.h"
 
 #include <memory>
 #include <optional>
@@ -13,6 +13,7 @@
 #include "base/test/values_test_util.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "brave/browser/misc_metrics/captcha/internal/captcha_detection_service.h"
 #include "brave/components/misc_metrics/pref_names.h"
 #include "brave/components/p3a_utils/test_event_relay_observer.h"
 #include "components/prefs/testing_pref_service.h"
@@ -51,8 +52,10 @@ class CaptchaMetricsTest : public testing::Test {
 
   void SetUp() override {
     CaptchaMetrics::RegisterPrefs(pref_service_.registry());
-    metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_);
-    metrics_->EnsureDefaultCaptchaProviders();
+    detection_service_ = std::make_unique<CaptchaDetectionService>();
+    CaptchaDetectionService::EnsureDefaultCaptchaProviders();
+    metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_,
+                                                detection_service_.get());
 
     // Construction sets last-report time to t=0 without emitting. Events
     // recorded at t=0 would be dropped when the timer fires at t=24h
@@ -76,6 +79,7 @@ class CaptchaMetricsTest : public testing::Test {
  protected:
   content::BrowserTaskEnvironment task_environment_;
   TestingPrefServiceSimple pref_service_;
+  std::unique_ptr<CaptchaDetectionService> detection_service_;
   std::unique_ptr<CaptchaMetrics> metrics_;
   base::HistogramTester histogram_tester_;
   base::test::ScopedCommandLine scoped_command_line_;
@@ -102,7 +106,8 @@ TEST_F(CaptchaMetricsTest, DoesNotRecordNonCaptchaUrl) {
 }
 
 TEST_F(CaptchaMetricsTest, DoesNotRereportOnRestartWithinInterval) {
-  metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_);
+  metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_,
+                                              detection_service_.get());
 
   ExpectNoSamples();
 }

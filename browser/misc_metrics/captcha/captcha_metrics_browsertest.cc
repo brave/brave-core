@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/misc_metrics/captcha/internal/captcha_metrics.h"
 
 #include <memory>
 #include <optional>
@@ -17,6 +17,7 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/misc_metrics/captcha/public/captcha_metrics_service.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/components/misc_metrics/features.h"
 #include "brave/components/misc_metrics/pref_names.h"
@@ -162,8 +163,8 @@ class CaptchaMetricsBrowserTest : public CaptchaMetricsBrowserTestBase {
 
   void SetUpOnMainThread() override {
     CaptchaMetricsBrowserTestBase::SetUpOnMainThread();
-    ASSERT_TRUE(
-        g_brave_browser_process->process_misc_metrics()->captcha_metrics());
+    ASSERT_TRUE(g_brave_browser_process->process_misc_metrics()
+                    ->captcha_metrics_service());
   }
 
   // P3A emits on a 24h wall-clock timer. Backdate the last-report pref so
@@ -172,8 +173,8 @@ class CaptchaMetricsBrowserTest : public CaptchaMetricsBrowserTestBase {
     g_browser_process->local_state()->SetTime(
         kMiscMetricsCaptchaLastRecordTime, base::Time::Now() - base::Days(1));
     g_brave_browser_process->process_misc_metrics()
-        ->captcha_metrics()
-        ->MaybeReport();
+        ->captcha_metrics_service()
+        ->ReportCountsForTesting();
   }
 
   // Fetches a Cloudflare javascript-detection script from the current page and
@@ -217,8 +218,8 @@ class CaptchaMetricsDisabledBrowserTest : public CaptchaMetricsBrowserTestBase {
 
 IN_PROC_BROWSER_TEST_F(CaptchaMetricsDisabledBrowserTest,
                        DoesNotCreateMetricsWhenDisabled) {
-  EXPECT_FALSE(
-      g_brave_browser_process->process_misc_metrics()->captcha_metrics());
+  EXPECT_FALSE(g_brave_browser_process->process_misc_metrics()
+                   ->captcha_metrics_service());
 
   NavigateAndWaitForLoad(GoogleCaptchaUrl());
 

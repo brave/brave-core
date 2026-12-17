@@ -117,6 +117,7 @@ brave_chrome_browser_deps = [
   "//brave/browser/metrics/buildflags",
   "//brave/browser/misc_metrics",
   "//brave/browser/misc_metrics:misc_metrics_impl",
+  "//brave/browser/misc_metrics/captcha/internal",
   "//brave/browser/net",
   "//brave/browser/net:features",
   "//brave/browser/net:impl",

@@ -1,0 +1,58 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+group("captcha") {
+  public_deps = [ "//brave/browser/misc_metrics/captcha/public" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [
+    "captcha_interactive_rate_metrics_unittest.cc",
+    "captcha_metrics_unittest.cc",
+  ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser/misc_metrics/captcha/internal",
+    "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils:test_support",
+    "//chrome/browser/page_load_metrics",
+    "//components/prefs:test_support",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "captcha_metrics_browsertest.cc" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser:browser_process",
+    "//brave/browser/misc_metrics",
+    "//brave/browser/misc_metrics/captcha/internal",
+    "//brave/browser/misc_metrics/captcha/public",
+    "//brave/components/misc_metrics",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/page_load_metrics",
+    "//chrome/browser/profiles:profile",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:in_process_browser_test",
+    "//components/page_load_metrics/browser:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

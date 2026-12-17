@@ -44,8 +44,6 @@ static_library("misc_metrics_impl") {
   }
 
   sources = [
-    "//brave/browser/misc_metrics/captcha_metrics.cc",
-    "//brave/browser/misc_metrics/captcha_metrics.h",
     "//brave/browser/misc_metrics/doh_metrics.cc",
     "//brave/browser/misc_metrics/doh_metrics.h",
     "//brave/browser/misc_metrics/fingerprint_frequency_metrics.cc",
@@ -66,6 +64,7 @@ static_library("misc_metrics_impl") {
     "//brave/browser/brave_search",
     "//brave/browser/brave_stats",
     "//brave/browser/misc_metrics",
+    "//brave/browser/misc_metrics/captcha/public",
     "//brave/browser/profiles:util",
     "//brave/browser/search_engines",
     "//brave/browser/serp_metrics",
@@ -85,7 +84,6 @@ static_library("misc_metrics_impl") {
     "//chrome/browser/bookmarks",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/history",
-    "//chrome/browser/page_load_metrics",
     "//chrome/browser/profiles",
     "//chrome/browser/profiles:profile_util",
     "//chrome/browser/search_engines",
@@ -190,7 +188,6 @@ source_set("unit_tests") {
   testonly = true
 
   sources = [
-    "captcha_metrics_unittest.cc",
     "doh_metrics_unittest.cc",
     "fingerprint_frequency_metrics_unittest.cc",
     "media_session_metrics_impl_unittest.cc",
@@ -251,10 +248,7 @@ source_set("unit_tests") {
 source_set("browser_tests") {
   testonly = true
 
-  sources = [
-    "captcha_metrics_browsertest.cc",
-    "fingerprint_frequency_metrics_browsertest.cc",
-  ]
+  sources = [ "fingerprint_frequency_metrics_browsertest.cc" ]
 
   # The web3 proxy is only injected alongside a wallet provider.
   if (enable_brave_wallet) {

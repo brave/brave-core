@@ -34,7 +34,7 @@ class SplitViewMetrics;
 class PrivacyHubMetrics;
 class TabMetrics;
 #endif
-class CaptchaMetrics;
+class CaptchaMetricsService;
 class DefaultBrowserMonitor;
 class DohMetrics;
 class ImageMetadataStripperMetrics;
@@ -65,7 +65,7 @@ class ProcessMiscMetrics {
   DefaultBrowserMonitor* default_browser_monitor();
   UptimeMonitorImpl* uptime_monitor();
   MediaSessionMetricsImpl* media_session_metrics();
-  CaptchaMetrics* captcha_metrics();
+  CaptchaMetricsService* captcha_metrics_service();
   ImageMetadataStripperMetrics* image_metadata_stripper_metrics();
 
   serp_metrics::SerpMetricsP3A* serp_metrics_p3a();
@@ -88,7 +88,7 @@ class ProcessMiscMetrics {
   std::unique_ptr<TabMetrics> tab_metrics_;
 #endif
   std::unique_ptr<DefaultBrowserMonitor> default_browser_monitor_;
-  std::unique_ptr<CaptchaMetrics> captcha_metrics_;
+  std::unique_ptr<CaptchaMetricsService> captcha_metrics_service_;
   std::unique_ptr<DohMetrics> doh_metrics_;
   std::unique_ptr<UptimeMonitorImpl> uptime_monitor_;
   std::unique_ptr<MediaSessionMetricsImpl> media_session_metrics_;

@@ -111,7 +111,8 @@ inline constexpr char kMiscMetricsFingerprintReportFrameStartTime[] =
 inline constexpr char kMiscMetricsFingerprintLastExecutionTime[] =
     "brave.misc_metrics.fp_last_execution_time";
 
-// Recorded in page_load_metrics_initialize.cc via captcha_metrics.cc
+// Recorded via CaptchaMetrics in
+// brave/browser/misc_metrics/captcha/.
 inline constexpr char kMiscMetricsCaptchaDictionaryPref[] =
     "brave.misc_metrics.captcha_dict";
 // This helps in respecting the 24 hours boundary from the last time the
@@ -119,11 +120,15 @@ inline constexpr char kMiscMetricsCaptchaDictionaryPref[] =
 // process which keeps track of a 24 hour timer in-memory. So, if the
 // process dies and restarted again within the 24h mark, we wouldn't want to
 // emit the histogram again. So, keeping this last track timer helps to keep
-// that window tight across process restarts. See captcha_metrics.cc for
-// implementation details.
+// that window tight across process restarts.
 inline constexpr char kMiscMetricsCaptchaLastRecordTime[] =
     "brave.misc_metrics.captcha_last_record_time";
-
+// Recorded via CaptchaInteractiveRateMetrics (weekly interactive rates).
+inline constexpr char kCaptchaRatesDictPref[] =
+    "brave.misc_metrics.captcha_rates";
+// Similar to `kMiscMetricsCaptchaLastRecordTime` but for 7 days instead.
+inline constexpr char kCaptchaRatesLastRecordTime[] =
+    "brave.misc_metrics.captcha_rates_last_record_time";
 }  // namespace misc_metrics
 
 #endif  // BRAVE_COMPONENTS_MISC_METRICS_PREF_NAMES_H_

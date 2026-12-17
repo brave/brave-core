@@ -11,11 +11,13 @@
 #include "base/check_deref.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #include "brave/browser/brave_tab_helpers.h"
 #include "brave/browser/image_metadata_stripper/file_upload_controller.h"
-#include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/misc_metrics/captcha/public/captcha_metrics_service.h"
 #include "brave/browser/misc_metrics/page_metrics_tab_helper.h"
+#include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/onboarding/onboarding_tab_helper.h"
 #include "brave/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/browser/ui/side_panel/brave_side_panel_utils.h"
@@ -325,8 +327,12 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
 
   if (base::FeatureList::IsEnabled(
           misc_metrics::features::kCaptchaMetricsCollection)) {
-    cloudflare_js_detection_tab_helper_ = misc_metrics::CaptchaMetrics::
-        CloudflareJsDetectionTabHelper::MaybeCreate(tab);
+    if (auto* captcha_metrics_service =
+            g_brave_browser_process->process_misc_metrics()
+                ->captcha_metrics_service()) {
+      cloudflare_js_detection_tab_helper_ =
+          captcha_metrics_service->CreateCloudflareJsDetectionTabHelper(tab);
+    }
   }
 
   page_metrics_tab_helper_ =
