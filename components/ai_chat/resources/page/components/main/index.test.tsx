@@ -141,4 +141,49 @@ describe('Main', () => {
     expect(result.queryByText('close list')).toBeNull()
     expect(reportConversationIsVisible.mock.calls).toEqual([[true]])
   })
+
+  describe('tools menu', () => {
+    // Puts `text` in the input with the cursor at its end, as if `inputType`
+    // (e.g. typing or pasting) just put `data` there.
+    const enterText = async (
+      result: ReturnType<typeof render>,
+      text: string,
+      init: InputEventInit,
+    ) => {
+      const editor = result.getByTestId('leo-input')
+      await act(async () => {
+        editor.textContent = text
+        const range = document.createRange()
+        range.setStart(editor.firstChild!, text.length)
+        window.getSelection()!.removeAllRanges()
+        window.getSelection()!.addRange(range)
+        editor.dispatchEvent(
+          new InputEvent('input', { bubbles: true, ...init }),
+        )
+      })
+    }
+
+    const getToolsMenu = (result: ReturnType<typeof render>) =>
+      result.container
+        .querySelector('.toolsMenuFooter')!
+        .closest('leo-buttonmenu')
+
+    it('opens when a / is typed at the start of the input', async () => {
+      const { result } = await renderMain(false)
+
+      await enterText(result, '/', { inputType: 'insertText', data: '/' })
+
+      await waitFor(() =>
+        expect(getToolsMenu(result)).toHaveProperty('isOpen', true),
+      )
+    })
+
+    it('stays closed when text starting with a / is pasted', async () => {
+      const { result } = await renderMain(false)
+
+      await enterText(result, '/usr/bin', { inputType: 'insertFromPaste' })
+
+      expect(getToolsMenu(result)).toHaveProperty('isOpen', false)
+    })
+  })
 })
