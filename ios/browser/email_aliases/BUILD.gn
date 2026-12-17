@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
+
+source_set("email_aliases") {
+  sources = [
+    "email_aliases_feature_bridge.h",
+    "email_aliases_feature_bridge.mm",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/email_aliases/buildflags",
+    "//brave/ios/components/prefs",
+  ]
+
+  if (enable_email_aliases) {
+    deps += [ "//brave/components/email_aliases:features" ]
+  }
+
+  frameworks = [ "Foundation.framework" ]
+}

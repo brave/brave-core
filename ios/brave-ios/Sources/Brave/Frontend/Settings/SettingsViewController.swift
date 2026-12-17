@@ -314,6 +314,23 @@ class SettingsViewController: TableViewController {
       )
     }
 
+    if IsEmailAliasesEnabled(braveCore.profile.prefs) {
+      rows.append(
+        Row(
+          text: L10nUtils.string(messageId: .SETTINGS_EMAIL_ALIASES_LABEL),
+          selection: { [unowned self] in
+            let page = EmailAliasesWebUIController(profile: braveCore.profile)
+            (navigationController ?? self).present(
+              UINavigationController(rootViewController: page),
+              animated: true
+            )
+          },
+          image: UIImage(braveSystemNamed: "leo.email.shield"),
+          accessory: .disclosureIndicator
+        )
+      )
+    }
+
     rows.append(
       contentsOf: [
         Row(
