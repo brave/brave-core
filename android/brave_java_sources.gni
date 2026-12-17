@@ -258,6 +258,7 @@ brave_java_sources = [
   "../../brave/android/java/org/chromium/chrome/browser/multiwindow/BraveMultiWindowUtils.java",
   "../../brave/android/java/org/chromium/chrome/browser/native_page/BraveContextMenuManager.java",
   "../../brave/android/java/org/chromium/chrome/browser/native_page/BraveNtpDelegate.java",
+  "../../brave/android/java/org/chromium/chrome/browser/native_page/BraveSponsoredSiteMenuDelegate.java",
   "../../brave/android/java/org/chromium/chrome/browser/night_mode/settings/BraveRadioButtonGroupThemePreference.java",
   "../../brave/android/java/org/chromium/chrome/browser/notifications/BraveNotificationPlatformBridge.java",
   "../../brave/android/java/org/chromium/chrome/browser/notifications/BraveNotificationWarningDialog.java",
