@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">જ્યારે એપ બહાર નીકળે</translation>
 <translation id="9140049656798805345">હવે સાઇટ ડેટા કાચરાઓ</translation>
 <translation id="1680858055899097121">બ્રાઉઝિંગ સત્રોની વચ્ચે ટૅબ્સ ચાલુ રાખતા નહીં</translation>
+<translation id="3640032588085310280">બ્રાઉઝર લૉક</translation>
+<translation id="6801669043381499140">ખાનગી ટૅબ્સ લૉક કરેલા છે</translation>
+<translation id="3923670775625289769">ખાનગી ટૅબ્સ અનલૉક કરો</translation>
+<translation id="1898641817963032998">સામાન્ય ટૅબ્સ ખોલો</translation>
+<translation id="7948624720465979899">તમારા ડિવાઇસના સ્ક્રીન લૉક વડે ખાનગી ટૅબ્સ અથવા સમગ્ર Brave એપ્લિકેશનને લૉક કરો</translation>
 <translation id="7142548388914389999">ગોપનીયતા જાળવતા પ્રોડક્ટ એનાલિટિક્સને મંજૂરી આપો (P3A)</translation>
 <translation id="5254037869598726291">અનામિક P3A માહિતી Braveને કુલ ઉપયોગનો અંદાજ લગાવવા, અને લોકપ્રિય સુવિધાઓ સુધારાયલી સુનિશ્ચિત કરવા માટે મદદ કરે છે.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">બ્રાઉઝરને તમારી પસંદ મુજબ કસ્ટમાઇઝ કરો: થીમ, એડ્રેસ બારની સ્થિતિ, શૉર્ટકટ અને ઘણું બધું.</translation>
 <translation id="7180865173735832675">કસ્ટમાઇઝ કરો</translation>
 <translation id="4485415417734000333">ડિફોલ્ટ ઉપયોગ કરો</translation>
+<translation id="142389341645668510">Brave કસ્ટમાઇઝ કરો</translation>
+<translation id="157768355422369573">આગળ: ટૂલબાર શૉર્ટકટ</translation>
+<translation id="3267408532523306551">આગળ: મેનુને વૈવિધ્યસભર બનાવો</translation>
+<translation id="7192842096576108479">આગળ: થીમ</translation>
+<translation id="2453860139492968684">સમાપ્ત</translation>
+<translation id="4869146460927742717">એડ્રેસ બારનું સ્થાન</translation>
+<translation id="8595331512840078460">નીચેનો ટૂલબાર બતાવો</translation>
 <translation id="7818938154803162778">ચોક્કસ, હું મદદ કરીશ</translation>
 <translation id="5298784657468199167">ક્રેશ રિપોર્ટ્સ મોકલો</translation>
 <translation id="6188781052835527980">જો તમને કોઈ ક્રેશ થવા કે અટકવાનો અનુભવ થાય તો અનામી ડાયગ્નોસ્ટિક્સ રિપોર્ટ મોકલો.</translation>
@@ -394,8 +406,8 @@
 <translation id="3974348661685061050">7 દિવસ માટે મફતમાં અજમાવો</translation>
 <translation id="5789441016350810005">તેણે Brave એડ્સ મોકલ્યું છે જ્યારે બ્રાઉઝર બૅકગ્રાઉન્ડમાં છે</translation>
 <translation id="7781069478569868053">નવું ટૅબ પેજ</translation>
-<translation id="5927196110206824867">પ્રાયોજિત બૅકગ્રાઉન્ડ ઇમેજ Braveના સ્વતંત્ર, વપરાશકર્તા-પ્રથમ વેબ બનાવવાના મિશનને સપોર્ટ કરે છે. અને Big Techથી વિપરીત, અમે તમારી ગોપનીયતા જાળવવા માટે અનામી રીતે જાહેરાત પ્રદર્શનને માપીએ છીએ.</translation>
-<translation id="6165508094623778733">વધુ જાણો</translation>
+<translation id="1368293912421988271">પ્રાયોજિત</translation>
+<translation id="4087245663782762873">Sponsored Ads સાથે એક સ્વતંત્ર, વપરાશકર્તા-પ્રથમ વેબ બનાવવાના Braveના મિશનને સહાય કરો. અમે તમને ઓળખ્યા વગર, ખાનગી રીતે એડ પ્રદર્શન માપીએ છીએ. <ph name="BEGIN_LINK"/>વધુ જાણો/ઑપ્ટ-આઉટ વિકલ્પો<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">પૃષ્ઠભૂમિ છબીઓ</translation>
 <translation id="8522669544471808198">બૅકગ્રાઉન્ડ ઇમેજ બતાવો</translation>
 <translation id="6258554626602400736">નવી ટેબ પેજ એડ્સ બતાવો</translation>
@@ -490,7 +502,6 @@
 <translation id="8903462729414407077">સાપ્તાહિક અપડેટ્સ મેળવો</translation>
 <translation id="7450323860390658083">તમે જે વેબસાઇટ્સની મુલાકાત લો છો તેમાંથી શેમાં સૌથી વધુ ગોપનિયતાના હુમલા થાય છે તે વિશે માહિતગાર રહો.\n\nઆ ગોપનિયતાના આંકડા ફક્ત તમે જ જોઈ શકો છો. તમારા ડિવાઇસ પર Brave બ્રાઉઝરમાંથી ક્યારેય કોઈ વ્યક્તિગત ડેટા અથવા બ્રાઉઝિંગ ઇતિહાસ બહાર જતો નથી.</translation>
 <translation id="6170159749517116894">ગોપનિયતા રિપોર્ટ ચાલુ કરો</translation>
-<translation id="1669047024429367828">દૃશ્યતા</translation>
 <translation id="5966707198760109579">અઠવાડિયું</translation>
 <translation id="8987927404178983737">મહિનો</translation>
 <translation id="4302754476737420523">3 મહિના</translation>
@@ -526,9 +537,16 @@
 <translation id="8710601165725654801">ડાયનૅમિક રંગો</translation>
 <translation id="7865194971711852999">એપ થીમ વૉલપેપર રંગો સાથે મેળ ખાય છે</translation>
 <translation id="1383876407941801731">શોધો</translation>
+<translation id="6165508094623778733">વધુ જાણો</translation>
 <translation id="13296465911709339">તમારો ટેક્સ્ટ ક્લિપબોર્ડમાં નકલ કરવામાં આવ્યો છે.</translation>
 <translation id="2735834606413553397">જાહેર સરનામું ક્લિપબોર્ડમાં નકલ કરવામાં આવ્યું છે.</translation>
 <translation id="2977461003134694205">ગોપનિયતા આંકડા</translation>
+<translation id="5596627076506792578">વધુ વિકલ્પો</translation>
+<translation id="3679710115586761518">ગોપનિયતા રિપોર્ટ</translation>
+<translation id="1339885674700561397">Brave રીકૅપ શરૂ કરો</translation>
+<translation id="8967142489858814610">ગોપનિયતા આંકડા છુપાવો</translation>
+<translation id="2600529277811550000">તમારી શિલ્ડ્સ રીકૅપ તૈયાર છે</translation>
+<translation id="8429031532928230614">Brave તમારા માટે ખરાબ સામગ્રીને બ્લૉક કરવામાં વ્યસ્ત રહ્યું છે! <ph name="BEGIN_LINK"/>તમારી રીકૅપ જુઓ<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">પ્રાઇવસી પોલિસી</translation>
 <translation id="5705882733397021510">પાછા જાઓ</translation>
 <translation id="8450375131309292971">રિફ્રેશ કરવા ખેંચો</translation>
@@ -801,9 +819,6 @@
 <translation id="4945690646623486292">નેટવર્ક પસંદ કરો</translation>
 <translation id="8006088103295786154">Brave Wallet નો ઉપયોગ કરો</translation>
 <translation id="5308380583665731573">કનેક્ટ કરો</translation>
-<translation id="8030169304546394654">ડિસ્કનેક્ટેડ</translation>
-<translation id="3423275441470187644">વિશ્વાસ</translation>
-<translation id="2391762656119864333">રદબાતલ કરો</translation>
 <translation id="3432029672560911238">વપરાશકર્તા એકાઉન્ટ</translation>
 <translation id="5753378322046059140">એકાઉન્ટ સ્વિચ કરો</translation>
 <translation id="3897092660631435901">મેનૂ</translation>
@@ -927,6 +942,7 @@
 <translation id="616021855350068202">ટોકનને આરંભણી કરો</translation>
 <translation id="4377316227435786423">એકાઉન્ટને આરંભણી કરો</translation>
 <translation id="7474306790151660826">મલ્ટિસિગને આરંભણી કરો</translation>
+<translation id="2391762656119864333">રદબાતલ કરો</translation>
 <translation id="363258595406850968">સત્તા સેટ કરો</translation>
 <translation id="2091563464450586155">ટોકન તરફ</translation>
 <translation id="1252941298291625577">બર્ન</translation>
@@ -959,7 +975,7 @@
 <translation id="7751715172931488388">વિજેટ ઉમેરો</translation>
 <translation id="7285167584112910782">Brave ક્વિક ઍક્શન શોધ</translation>
 <translation id="2326703104633309781">Brave ટ્રાન્સલેટનો ઉપયોગ કરો</translation>
-<translation id="5802752138057422257">NON-ASCII અક્ષરો મળ્યા!</translation>
+<translation id="6980520267116175375">અનપેક્ષિત અક્ષરો મળ્યા</translation>
 <translation id="442709594176931966">અસલ મેસેજ જુઓ</translation>
 <translation id="2239252396088484499">ASCII એન્કોડિંગમાં મેસેજ જુઓ</translation>
 <translation id="4530494379350999373">મૂળ</translation>
@@ -1128,11 +1144,18 @@
 <translation id="1336494649091412226">શું તમે Braveમાંથી બહાર નીકળવા માટે ખાતરી કરો છો?</translation>
 <translation id="6061635824229591714">આ સાઇટ ડેટાને કાચરાઓ?</translation>
 <translation id="1265051174491933207">કાચરાવવાની કાર્યવાહીમાં સાઇટ ડેટા મિટી જઈને તમામ '<ph name="SITE_NAME"/>' ટૅબ બંધ થઈ જશે. આ પ્રક્રિયાને પાછું ફેરવી શકાય તેમ નથી.</translation>
+<translation id="6723018374385654082">આંતરિક પેજ પર એક્સટેન્શન ઉપલબ્ધ નથી</translation>
+<translation id="7139930474949607640">ઇન્સ્ટૉલ કરેલા એક્સટેન્શન</translation>
+<translation id="5734827796031203983">એક્સટેન્શન સેટિંગ</translation>
+<translation id="4477067049793511066">એક્સટેન્શન સેટિંગ</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> આ પેજ પર ચાલી શકતું નથી</translation>
+<translation id="2695943520968279338">એક્સટેન્શન શોધો</translation>
+<translation id="5600670687554041027">એક્સટેન્શન સપોર્ટ હજુ પ્રાયોગિક છે. કેટલાક એક્સટેન્શન મોબાઇલ માટે બનાવાયેલા નથી, તેથી તે અપેક્ષા મુજબ કામ ન પણ કરે.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> માટે વધુ વિકલ્પો</translation>
+<translation id="4350065043422286972">પિન કરેલ</translation>
 <translation id="4426990318287827331">ડેટા કાચરો કરો</translation>
 <translation id="7942415993090181327">ચેટનો ઇતિહાસ</translation>
 <translation id="6859935199732075666">સેફ બ્રાઉઝિંગ ભૂલો બતાવો</translation>
-<translation id="2735247450315842119">ખાનગી ટેબ્સમાં સ્ક્રીનશૉટને મંજૂરી આપો</translation>
-<translation id="8420414929552321089">મંજૂર છે તો, અનેક એપ્લિકેશનો ખુલ્લી રમતી વખતે ખાનગી ટેબ્સ પણ દેખાશે.</translation>
 <translation id="7956713633345437162">મોબાઇલ બુકમાર્ક્સ</translation>
 <translation id="7984508421152399880">હવે ખરીદો</translation>
 <translation id="6261139507111008244">અમારા મિશન અને ઓપન-સોર્સ કાર્યને ટેકો આપો</translation>

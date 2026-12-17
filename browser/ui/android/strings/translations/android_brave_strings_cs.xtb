@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Když se aplikace ukončí</translation>
 <translation id="9140049656798805345">Smazat data stránky nyní</translation>
 <translation id="1680858055899097121">Nesetrvávat v kartách mezi relacemi prohlížení</translation>
+<translation id="3640032588085310280">Zámek prohlížeče</translation>
+<translation id="6801669043381499140">Soukromé karty jsou zamčeny</translation>
+<translation id="3923670775625289769">Odemknout soukromé karty</translation>
+<translation id="1898641817963032998">Otevřít běžné karty</translation>
+<translation id="7948624720465979899">Zamkněte soukromé karty nebo celou aplikaci Brave pomocí zámku obrazovky zařízení</translation>
 <translation id="7142548388914389999">Umožnit analýzu produktů se zachováním soukromí (P3A)</translation>
 <translation id="5254037869598726291">Anonymizované informace P3A pomáhají společnosti Brave odhadnout celkové využití a zajistit, abychom mohli oblíbené funkce stále vylepšovat.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Přizpůsobte si prohlížeč podle sebe: motiv, umístění adresního řádku, zkratky a další.</translation>
 <translation id="7180865173735832675">Přizpůsobit</translation>
 <translation id="4485415417734000333">Použít výchozí</translation>
+<translation id="142389341645668510">Přizpůsobit Brave</translation>
+<translation id="157768355422369573">Další: Zástupce na panelu nástrojů</translation>
+<translation id="3267408532523306551">Další: Přizpůsobit nabídku</translation>
+<translation id="7192842096576108479">Další: Motiv</translation>
+<translation id="2453860139492968684">Dokončit</translation>
+<translation id="4869146460927742717">Pozice adresního řádku</translation>
+<translation id="8595331512840078460">Zobrazit spodní panel nástrojů</translation>
 <translation id="7818938154803162778">Jistě, pomohu vám</translation>
 <translation id="5298784657468199167">Odeslat zprávy o pádech</translation>
 <translation id="6188781052835527980">Pokud dojde k pádu nebo zamrznutí, odešlete diagnostické hlášení.</translation>
@@ -387,8 +399,8 @@ Jste si jisti, že chcete tuto akci provést?</translation>
 <translation id="3974348661685061050">Vyzkoušejte si to zdarma na 7 dnů</translation>
 <translation id="5789441016350810005">Brave Ads odesílané, když je prohlížeč na pozadí</translation>
 <translation id="7781069478569868053">Stránka nové karty</translation>
-<translation id="5927196110206824867">Sponzorované obrázky na pozadí podporují poslání společnosti Brave budovat nezávislý web zaměřený na uživatele. Na rozdíl od velkých technologických společností měříme výkon reklamy anonymně, abychom zachovali vaše soukromí.</translation>
-<translation id="6165508094623778733">Zjistěte více.</translation>
+<translation id="1368293912421988271">Sponzorováno</translation>
+<translation id="4087245663782762873">Pomozte podpořit misi Brave vybudovat nezávislý web, který dává uživatele na první místo, prostřednictvím sponzorovaných reklam. Výkon reklam měříme soukromě, aniž bychom vás identifikovali. <ph name="BEGIN_LINK"/>Zjistit více/Možnosti odhlášení<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Obrázky na pozadí</translation>
 <translation id="8522669544471808198">Zobrazit pozadí</translation>
 <translation id="6258554626602400736">Zobrazovat reklamy na nové stránce</translation>
@@ -483,7 +495,6 @@ Jste si jisti, že chcete tuto akci provést?</translation>
 <translation id="8903462729414407077">Získejte týdenní aktualizace</translation>
 <translation id="7450323860390658083">Získejte informace o tom, které webové stránky, jež jste navštívili, nejvíce narušují soukromí.\n\nTyto statistiky ochrany osobních údajů můžete vidět pouze vy. Žádné osobní údaje ani historie prohlížení nikdy neopustí prohlížeč Brave ve vašem zařízení.</translation>
 <translation id="6170159749517116894">Zapnout hlášení o porušení soukromí</translation>
-<translation id="1669047024429367828">Viditelnost</translation>
 <translation id="5966707198760109579">Týden</translation>
 <translation id="8987927404178983737">Měsíc</translation>
 <translation id="4302754476737420523">3 měsíce</translation>
@@ -519,9 +530,16 @@ Jste si jisti, že chcete tuto akci provést?</translation>
 <translation id="8710601165725654801">Dynamické barvy</translation>
 <translation id="7865194971711852999">Motiv aplikace odpovídá barvám tapety</translation>
 <translation id="1383876407941801731">Hledat</translation>
+<translation id="6165508094623778733">Zjistěte více.</translation>
 <translation id="13296465911709339">Váš text byl zkopírován do schránky.</translation>
 <translation id="2735834606413553397">Veřejná adresa byla zkopírována do schránky.</translation>
 <translation id="2977461003134694205">Statistiky soukromí</translation>
+<translation id="5596627076506792578">Další možnosti</translation>
+<translation id="3679710115586761518">Zpráva o soukromí</translation>
+<translation id="1339885674700561397">Spustit přehled Brave</translation>
+<translation id="8967142489858814610">Skrýt statistiky soukromí</translation>
+<translation id="2600529277811550000">Váš přehled Štítů je připraven</translation>
+<translation id="8429031532928230614">Brave pro vás měl napilno s blokováním nežádoucího obsahu! <ph name="BEGIN_LINK"/>Zobrazit přehled<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Zásady ochrany osobních údajů</translation>
 <translation id="5705882733397021510">Přejít zpět</translation>
 <translation id="8450375131309292971">Přetažením obnovit</translation>
@@ -796,9 +814,6 @@ Pokud tuto žádost nepřijmete, síť VPN se znovu nepřipojí a vaše připoje
 <translation id="4945690646623486292">Zvolit síť</translation>
 <translation id="8006088103295786154">Otevřít peněženku Brave</translation>
 <translation id="5308380583665731573">Propojit</translation>
-<translation id="8030169304546394654">Odpojeno</translation>
-<translation id="3423275441470187644">Důvěra</translation>
-<translation id="2391762656119864333">Zrušit</translation>
 <translation id="3432029672560911238">Uživatelský účet</translation>
 <translation id="5753378322046059140">Přepnout účet</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -922,6 +937,7 @@ Pokud tuto žádost nepřijmete, síť VPN se znovu nepřipojí a vaše připoje
 <translation id="616021855350068202">Inicializace mint</translation>
 <translation id="4377316227435786423">Inicializace účtu</translation>
 <translation id="7474306790151660826">Inicializujte multisig</translation>
+<translation id="2391762656119864333">Zrušit</translation>
 <translation id="363258595406850968">Nastavit pravomoc</translation>
 <translation id="2091563464450586155">Mint na</translation>
 <translation id="1252941298291625577">Vypálit</translation>
@@ -954,7 +970,7 @@ Pokud tuto žádost nepřijmete, síť VPN se znovu nepřipojí a vaše připoje
 <translation id="7751715172931488388">Přidat widget</translation>
 <translation id="7285167584112910782">Rychlé vyhledávání Brave</translation>
 <translation id="2326703104633309781">Použít překladač Brave</translation>
-<translation id="5802752138057422257">Byly nalezeny znaky, neobsažené v sadě ASCII!</translation>
+<translation id="6980520267116175375">Zjištěny neočekávané znaky</translation>
 <translation id="442709594176931966">Zobrazit původní zprávu</translation>
 <translation id="2239252396088484499">Zobrazit zprávu v kódování ASCII</translation>
 <translation id="4530494379350999373">Původ</translation>
@@ -1124,11 +1140,18 @@ v budoucnu a také vymaže vaši historii chatů. Vymazání historie chatů ods
 <translation id="1336494649091412226">Opravdu chcete opustit Brave?</translation>
 <translation id="6061635824229591714">Smazat data stránky?</translation>
 <translation id="1265051174491933207">Smazání odstraní data stránky a zavře všechny záložky „<ph name="SITE_NAME"/>“. Toto nelze vzít zpět.</translation>
+<translation id="6723018374385654082">Rozšíření nejsou na interních stránkách dostupná</translation>
+<translation id="7139930474949607640">Nainstalovaná rozšíření</translation>
+<translation id="5734827796031203983">Nastavení rozšíření</translation>
+<translation id="4477067049793511066">Nastavení rozšíření</translation>
+<translation id="1960449984448718843">Rozšíření <ph name="EXTENSION_NAME"/> nelze na této stránce spustit</translation>
+<translation id="2695943520968279338">Objevit rozšíření</translation>
+<translation id="5600670687554041027">Podpora rozšíření je stále experimentální. Některá rozšíření nejsou vytvořena pro mobilní zařízení, a proto nemusí fungovat podle očekávání.</translation>
+<translation id="8429928917752180743">Další možnosti pro <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Připnuto</translation>
 <translation id="4426990318287827331">Smazat data</translation>
 <translation id="7942415993090181327">Historie chatů</translation>
 <translation id="6859935199732075666">Zobrazit chyby bezpečného procházení</translation>
-<translation id="2735247450315842119">Povolit snímky obrazovky na soukromých kartách</translation>
-<translation id="8420414929552321089">Pokud je tato funkce povolena, soukromé karty budou viditelné i při otevření několika aplikací.</translation>
 <translation id="7956713633345437162">Mobilní záložky</translation>
 <translation id="7984508421152399880">Koupit nyní</translation>
 <translation id="6261139507111008244">Podpořte naši misi &amp; open-source práce</translation>

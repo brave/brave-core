@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Geminiga otsimine ja täitmine</translation>
 <translation id="1096545575934602868">Sellel väljal ei tohi olla üle <ph name="MAX_ITEMS_LIMIT"/> kirje. Kõigist ülejäänud kirjetest loobutakse.</translation>
 <translation id="1099928364755383720">automaatne pilt pildis režiim</translation>
-<translation id="7584468665743195331">Nupp Jätkake oma teekonda, teekonna jätkamiseks ja oma Brave'i ajaloos asjakohaste tegevuste nägemiseks vajutage sisestusklahvi.</translation>
 <translation id="1101672080107056897">Veatoiming</translation>
 <translation id="1104409666019087579">Mõned kohustuslikud väljad on tühjad. Täitke need enne salvestamist.</translation>
 <translation id="8424280348953443220">Nupp Paroolide haldamine, aktiveerige nupp Brave'i seadetes paroolide vaatamiseks ja haldamiseks</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504">Valige luba üksuse <ph name="PERMISSION_NAME"/> jaoks</translation>
 <translation id="1113000785583998331">Kas salvestada IBAN?</translation>
 <translation id="1113869188872983271">&amp;Võta korrastamine tagasi</translation>
-<translation id="111897705806685148">Kasuta teisest seadmest pärit pääsuvõtit</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, vajutage tabulaatorit ja seejärel sisestusklahvi, et hallata, millist Brave’i teavet oma Brave’i kontole salvestate</translation>
 <translation id="1121990216147052230">Koosta mulle ülesannete loend</translation>
 <translation id="1123753900084781868">Reaalajas subtiitrid ei ole praegu saadaval</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">Reegli vahemälu töötab probleemideta</translation>
 <translation id="1131264053432022307">Teie kopeeritud pilt</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – Täisekraanilt väljumiseks lohistage ülaosast alla ja puudutage nuppu Tagasi</translation>
+<translation id="1132789342529761192">Üleslaadimine pole soovitatav</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, märgitud, menüü-üksus. Valige jagamise väljalülitamiseks.</translation>
+<translation id="11370190534773372">Kaardi andmed on täidetud</translation>
 <translation id="1138458427267715730">Teile saadetakse teavitus, kui hinda alandatakse ükskõik millisel veebisaidil</translation>
 <translation id="1142713751288681188">Paberi tüüp</translation>
 <translation id="1142965388643537393">Reisiteave</translation>
@@ -118,7 +119,6 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="1195558154361252544">Märguanded blokeeritakse automaatselt kõigi saitide, välja arvatud lubatud saitide puhul.</translation>
 <translation id="1197088940767939838">Oranž</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> eemaldas vahelehe „<ph name="WEBSITE_TITLE"/>”</translation>
-<translation id="119944043368869598">Tühjenda kõik</translation>
 <translation id="1201402288615127009">Järgmine</translation>
 <translation id="1201895884277373915">Veel sellelt saidilt</translation>
 <translation id="1204184165594298176">{0,plural, =1{Faili kopeerimine on blokeeritud}other{<ph name="FILE_COUNT"/> faili kopeerimine on blokeeritud}}</translation>
@@ -287,12 +287,12 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="1462951478840426066">Kasutada teie arvutis olevaid fonte, et saaksite luua kvaliteetset sisu</translation>
 <translation id="4855177403643365941">IBAN on salvestatud teie Brave'i kontole</translation>
 <translation id="1467432559032391204">Vasakule</translation>
+<translation id="1468664791493211953">Pakkumised</translation>
 <translation id="1472675084647422956">Kuva rohkem</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Kirjutamisabi saamiseks sisestage vähemalt kolm sõna</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Muutke oma parooli</translation>
-<translation id="1481450969185702334">Leidmine ja täitmine</translation>
 <translation id="1482372785911828880">Eriti kitsas</translation>
 <translation id="1483493594462132177">Saada</translation>
 <translation id="1484449009683144042">See on katsejärgus AI-l põhinev abivahend ega paku alati õigeid tulemusi.
@@ -374,6 +374,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> eemaldas vahelehe</translation>
 <translation id="1620510694547887537">Kaamera</translation>
 <translation id="1623104350909869708">Keela sellel lehel lisadialoogide loomine</translation>
+<translation id="1624535934412288769">Veerud</translation>
 <translation id="1629390138158333592">Otsi veebist</translation>
 <translation id="1633137413609266904">{0,plural, =1{Selle faili avamine on administraatori reegliga blokeeritud}other{# faili avamine on administraatori reegliga blokeeritud}}</translation>
 <translation id="1634828734222219955">Kokku</translation>
@@ -583,6 +584,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="1988881251331415125">Kui õigekirjavigu pole, <ph name="BEGIN_LINK"/>käitage ühenduvuse diagnostika<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Proovige kolmanda osapoole küpsisefailid lubada. See vähendab sirvimiskaitset, kuid saidi funktsiooni töötavad suurema tõenäosusega ootuspäraselt.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Sisu skannimine ...</translation>
 <translation id="1996557034791506430">Kas eemaldada luba?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> soovib suure hulga andmeid alaliselt teie kohalikku arvutisse salvestada</translation>
 <translation id="1997774360448418989">Paber (kerge)</translation>
@@ -602,6 +604,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2025891858974379949">Ebaturvaline sisu</translation>
 <translation id="2027465737841872819">Plast</translation>
 <translation id="2027707238798802149">Kaart ei ole saadaval</translation>
+<translation id="2028329426302356196">Allalaadimine pole soovitatav</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>Kontrollige puhverserverit ja tulemüüri<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">See Brave'i eksemplar töötab käsitsi määratud käsurealippudega. Pange tähele, et käsurealipud võivad igal ajal muutuda ja neid ei toetata.</translation>
 <translation id="2033900728810589426">Otsetee ei tohi olla sama, mis vaikeotsingupakkuja märksõna, mille on määranud <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>: <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2126374524350484896">PDF-i looja:</translation>
 <translation id="2127090458081644412">Parool salvestati sellesse seadmesse</translation>
 <translation id="2127747486437921899">Kursiiv</translation>
-<translation id="2129163794581571479">Toimib Gemini Personal Intelligence'i abil. Teie taotlused, lehtede pealkirjad ja URL-id võidakse täiustatud automaattäite parendamiseks üle vaadata. <ph name="BEGIN_LINK"/>Seadete haldamine<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">Teie määratud malle ei pruugita rakendada, kuna reeglit DnsOverHttpsMode pole määratud.</translation>
 <translation id="2130699163006053678">A3 × 7</translation>
 <translation id="2131006834960167560">Maksete automaattäite lubamise leht on avatud täiskõrgusel.</translation>
@@ -689,7 +691,6 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2155260325161282517">5 × 7 tolli</translation>
 <translation id="8044375818484186220">Salvestatud aadresse saate kasutada kõigis Brave'i teenustes. See ei muuda teie olemasolevat töökoha aadressi. See salvestatakse teie Brave'i kontole <ph name="ACCOUNT"/>.</translation>
 <translation id="2157640075051554492">Hinna jälgimise märguanded</translation>
-<translation id="2158964559178498011">Automaatne täitmine töötab rohkemates kohtades – vajutage kaks korda klahvi Ctrl, et leida ja sisestada teave</translation>
 <translation id="2161656808144014275">Tekst</translation>
 <translation id="2162435186600002085">Esmane päiselogo</translation>
 <translation id="2162535140284745414">Hankige reaalajas soovitusi, mis aitavad teil AI abil uusi sirvimisviise leida.</translation>
@@ -725,7 +726,6 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="22081806969704220">Salv 3</translation>
 <translation id="2210794033760923560">Laadi aruanne üles</translation>
 <translation id="2212735316055980242">Reeglit ei leitud</translation>
-<translation id="2213606439339815911">Kirjete toomine ...</translation>
 <translation id="2213612003795704869">Leht prinditakse</translation>
 <translation id="4680299265942129298">Värskendage Brave'i, et jätkata oma jagatud vahelehegruppide kasutamist</translation>
 <translation id="2214453882118345682">Ostke, tõlkige ja tuvastage, mida näete, kasutades oma kaamerat.</translation>
@@ -926,6 +926,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2526062290525841862">Selle rakenduse käitamiseks lubage uuesti isoleeritud veebirakenduse arendaja režiim</translation>
 <translation id="5151177152796946073">Salvestatud aadresse saate kasutada kõigis Brave'i teenustes. See aadress salvestatakse teie Brave'i kontole (<ph name="ACCOUNT"/>).</translation>
 <translation id="2527451058878391043">CVC asub kaardi esiküljel. See on kaardinumbrist paremal ülal asuv neljakohaline kood.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, märgitud</translation>
 <translation id="2529899080962247600">Sellel väljal ei tohi olla üle <ph name="MAX_ITEMS_LIMIT"/> kirje. Kõiki järgnevaid kirjeid eiratakse.</translation>
 <translation id="2530042584066815841">Hiire lukustamine ja kasutamine</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{ja veel 1}other{ja veel #}}</translation>
@@ -1006,6 +1007,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2666092431469916601">Üles</translation>
 <translation id="2666117266261740852">Sulgege muud vahelehed või rakendused</translation>
 <translation id="266935134738038806">Külasta saiti</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, menüü-üksus. Valige jagamise sisselülitamiseks.</translation>
 <translation id="2672201172023654893">Teie brauserit ei hallata.</translation>
 <translation id="2674170444375937751">Olete kindel, et soovite need leheküljed oma ajaloost kustutada?</translation>
 <translation id="2675716371350192683">Teie sisu ei kasutata AI täiustamiseks. Teie organisatsioon saab neid seadeid igal ajal muuta.</translation>
@@ -1077,6 +1079,7 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="2803320044666896137">Seda reegli väärtust eiratakse, kuna kasutaja pole seotud.</translation>
 <translation id="2807052079800581569">Pildi asend Y-teljel</translation>
 <translation id="2808278141522721006">Jaotises <ph name="SETTINGS"/> saate Windows Hello sisse ja välja lülitada</translation>
+<translation id="2820159698793041599">Puhverserver ei saanud turvalist ühendust luua.</translation>
 <translation id="2820957248982571256">Skannimine …</translation>
 <translation id="282457273878278063">Kontaktteabe haldamine</translation>
 <translation id="2824775600643448204">Aadressi- ja otsinguriba</translation>
@@ -1206,7 +1209,6 @@ Vastasel korral blokeeritakse see teie privaatsusseadetes. See võimaldab teie k
 <translation id="3041584414879052436">Järelmaksu väljaandjate loend on suletud.</translation>
 <translation id="3041612393474885105">Sertifikaadi andmed</translation>
 <translation id="5109572183258601052">Brave suudab nüüd tänu nutikamale vormide mõistmisele tuvastada ja täita rohkem vorme. Selleks võidakse lehtede sisu ja URL-e töödelda privaatses pilveruumis. Saate seda seadetes hallata.</translation>
-<translation id="9014065296419901407">Salvestage oma teave teenuses <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>, et Brave’i teenustes kiiremini tegutseda, näiteks vorme täita. <ph name="BEGIN_LINK"/>Oma teavet saate hallata<ph name="END_LINK"/> rakenduses <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> kontol <ph name="ACCOUNT"/>.</translation>
 <translation id="8418829431154568330">Brave Remote Desktopi ajalugu, sh ajatemplid, hostid ja kliendiseansside ID-d</translation>
 <translation id="2396578282884469363">Tavaliselt loote saitidega turvaliselt ühenduse, kuid Brave ei saanud seekord turvalist ühendust kasutada. Ründaja võib püüda teie võrguühendust pealt kuulata või seda muuta. <ph name="BEGIN_LEARN_MORE_LINK"/>Lisateave selle hoiatuse kohta<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRICE_DROP"/> hinnalangus teenuse <ph name="PRODUCT_NAME"/> puhul</translation>
@@ -1255,6 +1257,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3120807611504813890">Ümbrik (kerge)</translation>
 <translation id="3121994479408824897">Ava <ph name="DOMAIN"/></translation>
 <translation id="3126023634486644099">Etiketid (püsivad)</translation>
+<translation id="3128081114752791872">Puhverserveri turvasertifikaat on sobimatu.</translation>
 <translation id="3131746543143948171">See sait sarnaneb teiste andmepüügi, pahavara ja pettustega seotud saitidega. <ph name="BEGIN_LEARN_MORE_LINK"/>Lisateave<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Salvesta õiguskaitsenumber</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> on nüüd teie vaikeotsingumootor</translation>
@@ -1266,7 +1269,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3141337053413339205">Lülitage sellele vahelehele.</translation>
 <translation id="3144458715650412431">Testreeglid on rakendatud. Vaadake ja lähtestage neid lehel chrome://policy/test. Administraatori reegleid ei rakendata.</translation>
 <translation id="3145945101586104090">Vastuse dekodeerimine ebaõnnestus</translation>
-<translation id="479428530563775053">Salvestage oma teave teenuses <ph name="GOOGLE_WALLET_TITLE"/>, et Brave’i teenustes kiiremini tegutseda, näiteks vorme täita. Seda, <ph name="HOW_INFO_IS_USED_LINK"/>, saate hallata konto <ph name="ACCOUNT"/> privaatse pääsme seadetes. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Serveris ilmnes ajutine viga</translation>
 <translation id="6312561205154152917">Nupp Loo arvutustabel, aktiveerige nupp, et luua kiiresti uus Brave'i arvutustabel</translation>
 <translation id="3154506275960390542">See leht sisaldab vormi, mille esitamine ei pruugi olla turvaline. Teised võivad andmete edastamisel neid vaadata või ründaja võib serverile saadetavaid andmeid muuta.</translation>
@@ -1299,6 +1301,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3196374699162453920">Broneeringu kood</translation>
 <translation id="3196902089458890316">Kas jagada paremate vastuste saamiseks alati asjakohaseid vahelehti?</translation>
 <translation id="3197136577151645743">Saab küsida luba selle teadmiseks, millal seadet aktiivselt kasutate</translation>
+<translation id="3201749168732432347">Pakkumised ja kliendikaardid</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, vajutage Brave'i seadetes sünkroonitava teabe haldamiseks tabulaatorit ja seejärel sisestusklahvi</translation>
 <translation id="3203025201812691413">URL ei tohi olla tühi</translation>
 <translation id="320323717674993345">Tühista makse</translation>
@@ -1446,6 +1449,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3443504041532578451">Optiline andmekandja (satiin)</translation>
 <translation id="3447661539832366887">Seadme omanik lülitas dinosaurusemängu välja.</translation>
 <translation id="3447884698081792621">Kuva sertifikaat (väljastas <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">Printimine pole soovitatav</translation>
 <translation id="3450323514459570273">Sait saab küsida luba teie MIDI-seadmete juhtimiseks ja ümber programmeerimiseks</translation>
 <translation id="3452404311384756672">Hankimise intervall:</translation>
 <translation id="345268527248907593">Selle saidiga ei saanud ühendust</translation>
@@ -1486,6 +1490,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3525435918300186947">Kas soovite lubada MIDI-seadmete juhtimise ja ümberprogrammeerimise?</translation>
 <translation id="3527624163937328588">Manuse eemaldamine</translation>
 <translation id="3528171143076753409">Serveri sertifikaat ei ole usaldusväärne.</translation>
+<translation id="3530523231174451299">Sisaldab teavet, nagu sooduskoodid ja kliendikaardid.</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Vähemalt 1 üksus sünkroonitud seadmetes}=1{1 üksus (ja rohkem sünkroonitud seadmetes)}other{# üksust (ja rohkem sünkroonitud seadmetes)}}</translation>
 <translation id="3531366304259615706">Kasutage ekraanilukku</translation>
 <translation id="3531780078352352885">Töölehed</translation>
@@ -1510,7 +1515,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3558335486599406178">IBAN on salvestatud Google Walletisse.</translation>
 <translation id="3558573058928565255">Päev</translation>
 <translation id="3559897352860026926">Paluge oma administraatoril kinnitada teenuse <ph name="CLOUD_PROVIDER"/> konfiguratsiooniseaded.</translation>
-<translation id="3560824484345057728">Kuva seotud saidid</translation>
 <translation id="3566021033012934673">Teie ühendus ei ole privaatne</translation>
 <translation id="3566336457819493938">215 × 315 mm</translation>
 <translation id="3566681680543111735">Kopeeri variantide string</translation>
@@ -1547,7 +1551,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, vajutage tabulaatorit ja siis sisestusklahvi, et Brave'i seadetes ohutuskontroll käitada</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Seda IBAN-it saanud Google Walletisse salvestada. See salvestati selles seadmes hoopis Brave’i. Kui kasutate seda IBAN-it järgmine kord, küsib Brave teilt seda uuesti.</translation>
-<translation id="3621401353678567613">Jälgitavate toodete hinnalanguse teavituste saamiseks lülitage seadetes sisse märguanded.</translation>
 <translation id="362276910939193118">Näita kogu ajalugu</translation>
 <translation id="5043591794632164789">Kaamera kasutamiseks andke Brave'ile juurdepääs jaotises <ph name="LINK"/>.</translation>
 <translation id="3624292976554877583">Etiketid (matt)</translation>
@@ -1575,7 +1578,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3655670868607891010">Kui näete seda sageli, proovige järgmist: <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">Redaktsioon</translation>
 <translation id="3659521826520353662">Milliseid administraatori määratud veebisaite külastatakse ja millal: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">Toimib Gemini Personal Intelligence'i abil. <ph name="BEGIN_LINK"/>Seadete haldamine<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">Rohkemate ostuvalikute otsimine teistest seda toodet müüvatest poodidest.</translation>
 <translation id="3664782872746246217">Märksõnad:</translation>
 <translation id="3670030362669914947">Number</translation>
@@ -1626,7 +1628,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="8077319455765501118">Brave'i paroolihalduri kasutamiseks koos macOS Keychainiga taaskäivitage Brave ja lubage Keychainile juurdepääs. Teie vahelehed avanevad pärast taaskäivitamist uuesti.</translation>
 <translation id="2967969024210491578">Brave'i brauser ei nõua enam paroolide automaatseks täitmiseks teie sõrmejälge</translation>
 <translation id="3729811201279509483">Vahelehtede käsitsi lisamine</translation>
-<translation id="3732370487905329239">Hinnanguline kohaletoimetamise kuupäev</translation>
 <translation id="8656776619448807468">Brave’i brauser proovib rakenduses <ph name="APP_NAME"/> sisestada teie delikaatset teavet.</translation>
 <translation id="3738166223076830879">Teie brauserit haldab teie administraator.</translation>
 <translation id="3739842843727261045">Meeldivaks märkimine saadab tagasisidet, et need tulemused meeldivad teile</translation>
@@ -1671,7 +1672,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3800436529451849929">Saidilt <ph name="SITE"/></translation>
 <translation id="3801297763951514916">Külastate sageli</translation>
 <translation id="380329542618494757">Nimi</translation>
-<translation id="3309359684969494714">Kui teete oste Brave'is, on valikus ka e-rahakott</translation>
 <translation id="3803801106042434208">Need otsingumootorid on teie piirkonnas populaarsed</translation>
 <translation id="3804112825000113857">Vaadake automaattäite seadeid</translation>
 <translation id="9139904989334087578">Salvestage makseviis oma Brave'i kontole, et see Brave'is tehtud ostude puhul automaatselt täita</translation>
@@ -1849,11 +1849,9 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4107047499377819067">VPN-i taustateenuste installimine on alanud, selleks võib kuluda mõni minut.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay logo</translation>
 <translation id="4110652170750985508">Vaadake makse üle</translation>
-<translation id="411071007970303441">Kõik osalejad</translation>
 <translation id="4112140312785995938">Keri tagasi</translation>
 <translation id="270198531912208609">Kas soovite selle kaardi salvestada oma Brave'i kontole ja sellesse seadmesse?</translation>
 <translation id="4114146879518089587">Edasi saidile</translation>
-<translation id="4115378294792113321">Magenta</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Reegli ulatust ei toetata.</translation>
@@ -1964,6 +1962,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4297502707443874121">Lehe <ph name="THUMBNAIL_PAGE"/> pisipilt</translation>
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> on värskendatud</translation>
 <translation id="4298148761711700950">Maksa koheselt ilma QR-koodi üleslaadimiseta</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">Selle saidi küpsiseid sünkroonitakse teie ChromeOS-i seadmetes. Avage <ph name="SYNC_SETTINGS"/> sünkroonimise haldamiseks.</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/> allikas <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Otsetee nimi ületab maksimaalset lubatud pikkust <ph name="MAX_LENGTH"/> tähemärki.</translation>
@@ -2061,7 +2060,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="3741072729587003870">Juba saadetud teie seadme <ph name="DEVICE_NAME"/> Brave'i.</translation>
 <translation id="7615139038297294584">Nupp Saidi seadete haldamine, aktiveerige nupp Brave'i seadetes lubade ja mitmel saidil talletatud andmete haldamiseks</translation>
 <translation id="4451135742916150903">Saab küsida luba HID-seadmetega ühenduse loomiseks</translation>
-<translation id="8416018650396907203">Äsja kasutatud parool leiti andmetega seotud rikkumisest. Teie kontode turvalisuse kaitsmiseks soovitab Brave'i paroolihaldur teil kontrollida oma salvestatud paroole.</translation>
 <translation id="4454620051637646665">Loobu bännerist</translation>
 <translation id="4458013283022578512">Sisestage küsimus</translation>
 <translation id="4458516738555515761">Reegli toomine</translation>
@@ -2073,6 +2071,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/>.</translation>
 <translation id="4477350412780666475">Järgmine lugu</translation>
 <translation id="4480760608050410381">MP4-video</translation>
+<translation id="4487815908577379452">Pakkumiste ja kliendikaartide täitmine</translation>
 <translation id="4489023393592172404">Ümbrik Kaku 4</translation>
 <translation id="4489977488133295402">Kinnitage oma isik, et makseviisid automaatselt täita</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2133,10 +2132,10 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4603727370377253901">Lendude broneeringud</translation>
 <translation id="8338928872956435647">Vaadake Brave'i nõuandeid</translation>
 <translation id="460848736049414407">Administraator on blokeerinud</translation>
-<translation id="4610279718074907952">See sait on omaniku <ph name="SET_OWNER"/> määratud grupis, mis näeb teie tegevusi</translation>
 <translation id="4612631413844865947">Teie tellimuse töötlemisel veebisaidil <ph name="MERCHANT_ORIGIN"/> makserakenduse <ph name="PAYMENT_APP_ORIGIN"/> kaudu ilmnes viga.</translation>
 <translation id="4612904677925722054">See sait võib sisaldada täiskasvanutele mõeldud sisu. Veebisaidi külastamiseks vajad vanema või eestkostja luba.</translation>
 <translation id="4613873770449493819">URL peab viitama teenuse <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/> domeenile.</translation>
+<translation id="4615154194248230658">See muster ei näi vastavat kehtivale e-posti aadressi domeenile. Kasutajad ei pruugi saada sisse logida või olemasolevad profiilid võidakse eemaldada.</translation>
 <translation id="4619564267100705184">Kinnitage, et see olete teie</translation>
 <translation id="4619669610757527494">Juhiloa salvestamine Google Walletisse</translation>
 <translation id="4622292761762557753">Kanna ikkagi üle</translation>
@@ -2173,8 +2172,8 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Lisateave<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Kas tõlkida leht?</translation>
 <translation id="468314109939257734">Vaadake oma virtuaalkaardi numbrit</translation>
-<translation id="4684818564800397688">Automaatne täitmine töötab rohkemates kohtades – vajutage kaks korda klahvi ⌘, et leida ja sisestada teave</translation>
 <translation id="4686942373615810936">Loodud just praegu</translation>
+<translation id="468826602575103388">Valige jagamise väljalülitamiseks.</translation>
 <translation id="4690205240253392065">Valige järelmaksu teenusepakkuja</translation>
 <translation id="4692623383562244444">Otsingumootorid</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> – küsige mudelilt <ph name="KEYWORD_SHORT_NAME"/></translation>
@@ -2239,6 +2238,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4775456404799771098">Kaotate faili jäädavalt.</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Hüpikaken blokeeriti}other{# hüpikakent blokeeriti}}</translation>
 <translation id="4780366598804516005">Postkast 1</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> soovib kasutada teie digitaalsest rahakotist pärinevat isiklikku teavet.</translation>
 <translation id="4785273477715803444">Filtreerige logisid</translation>
 <translation id="752757955979594126">Brave'i konto haldamine</translation>
 <translation id="4785689107224900852">Lülitage sellele vahelehele</translation>
@@ -2280,6 +2280,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="4850886885716139402">Kuva</translation>
 <translation id="3418609161696289726">Rakenduses Brave Keep kiirelt uue märkuse loomine</translation>
 <translation id="4855395119669662878">Administraator alustab teie failide üleslaadimist teenusesse <ph name="CLOUD_PROVIDER"/> <ph name="DATE_TIME"/>. Säilitage seadme ühendus failide üleslaadimise lõpuni. Üleslaadimise ajal saate avada ainult kohalikke faile.</translation>
+<translation id="3197352265731042725">Salvestage oma teave teenuses <ph name="GOOGLE_WALLET_TITLE"/>, et Brave’i teenustes kiiremini tegutseda, näiteks vorme täita. Seda, <ph name="HOW_INFO_IS_USED_LINK"/>, saate hallata konto <ph name="ACCOUNT"/> privaatse pääsme seadetes.</translation>
 <translation id="485902285759009870">Koodi kinnitamine …</translation>
 <translation id="4860260582253463350">YouTube'i avamiseks peame veenduma, et see oled tõepoolest sina. Kasutad seadeid, mille sinu vanem või eestkostja Family Linkis seadistas.</translation>
 <translation id="4861514638281352187">Hüvitisnumbri turvaliselt lisamine</translation>
@@ -2642,7 +2643,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5447235695608032700">Lubage saidil <ph name="SITE"/> kasutada teavet, mille on teie kohta salvestanud</translation>
 <translation id="5447973833955560753">Taastamise parool</translation>
 <translation id="5452270690849572955">Hosti <ph name="HOST_NAME"/> lehte ei leita</translation>
-<translation id="5452923259299906094">Maksmine e-rahakoti ja Pixiga</translation>
 <translation id="5455374756549232013">Reegli ajatempel on sobimatu</translation>
 <translation id="5456428544444655325">Ära kunagi kuva</translation>
 <translation id="5457082343331641453">Täiendage otsingut</translation>
@@ -2702,7 +2702,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5540224163453853">Taotletud artiklit ei õnnestunud leida.</translation>
 <translation id="5541086400771735334">Postkast 7</translation>
 <translation id="5541546772353173584">E-posti aadressi lisamine</translation>
-<translation id="5541735141423273733">Saabumiskuupäev</translation>
 <translation id="1985854928719036429">Teie tekst ning lehe sisu ja URL, millele kirjutate, saadetakse Brave'ile. Ülevaatajad ei kasuta AI täiustamiseks teie sisu. Teie organisatsioon saab neid seadeid igal ajal muuta.</translation>
 <translation id="5543722831081909240">180 kraadi</translation>
 <translation id="5546252337258681768">Seadme lukustus avati</translation>
@@ -2756,7 +2755,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5619721953841297650">Eelseadistus</translation>
 <translation id="5624120631404540903">Paroolide haldamine</translation>
 <translation id="5627344039351500898">Muuda täpseks</translation>
-<translation id="5109810772708173100">Teabe salvestamine aitab Brave'i teenustes kiiremini tegutseda. Teie teave salvestatakse rakenduses <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> kontole <ph name="ACCOUNT"/>.</translation>
 <translation id="5629630648637658800">Reegli seadete laadimine ebaõnnestus</translation>
 <translation id="3863024219771184526">Brave'ilt selle lehe kohta küsimise nupp. Aktiveerige, et Brave'ilt selle lehe kohta küsida</translation>
 <translation id="5631439013527180824">Seadme halduse luba on kehtetu</translation>
@@ -2793,7 +2791,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="569000877158168851">Reegli DnsOverHttpsTemplates väärtus pole asjakohane ja seda ei kasutata, kui reegli DnsOverHttpsMode väärtuseks pole määratud <ph name="SECURE_DNS_MODE_AUTOMATIC"/> või <ph name="SECURE_DNS_MODE_SECURE"/>.</translation>
 <translation id="5691848789297492617">Kaardi salvestamise leht on avatud täiskõrgusel.</translation>
 <translation id="5701381305118179107">Keskel</translation>
-<translation id="5707154300732650394">Jätkake oma teekonda</translation>
 <translation id="57094364128775171">Soovita tugevat parooli …</translation>
 <translation id="570953204696852961">Punane 3</translation>
 <translation id="5072319759819261375">Küsige hoopis Geminilt Brave'is.</translation>
@@ -2805,7 +2802,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5718326209176373202">Tekstmärkmete lisamine</translation>
 <translation id="5718601519531438273">Hõlmab sellist teavet nagu passid ja juhiload.</translation>
 <translation id="5720705177508910913">Praegune kasutaja</translation>
-<translation id="5721147290164931316">Skannige, et oma telefoniga sisse logida</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} ja veel üks}other{{website_1}, {website_2} ja veel {more_count}}}</translation>
 <translation id="5722778418591961221">Koosta kodune treeningkava, mis aitab mul oma eesmärke saavutada</translation>
 <translation id="572328651809341494">Hiljutised vahelehed</translation>
@@ -2821,7 +2817,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="573974402615125334">Vahelehegruppide jagamiseks, nendega liitumiseks ning nendes koos töötamiseks sünkroonige oma ajalugu ja vahelehed</translation>
 <translation id="5740911612628596808">Ümbrik C9</translation>
 <translation id="574392208103952083">Keskmine</translation>
-<translation id="5744350700955456407">Täiustatud automaattäide saab nüüd leida ja täita teavet (nt tellimuse numbreid ja lennu kinnituskoode) sellistest rakendustest nagu Gmail ja Photos.</translation>
 <translation id="932970570458196494">Brave töötleb lehtede pealkirju ja URL-e pilves.</translation>
 <translation id="5745733273847572235">Saab küsida teie asukohta</translation>
 <translation id="5750869797196646528">Käeliigutuste jälgimine</translation>
@@ -2849,7 +2844,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5787146423283493983">Võtme ühildumine</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">See makseviis kustutatakse sellest seadmest</translation>
-<translation id="5794065675298686371">Hinnajälgimise märguannete sisselülitamine</translation>
 <translation id="5794093550048860249">Jälgimisnumber</translation>
 <translation id="7504725958983465699">Lülitage sisse seade „<ph name="BEGIN_LINK"/>Nutifunktsioonid muudes Brave'i teenustes<ph name="LINK_END"/>“.</translation>
 <translation id="5797916798049571144">See salvestatakse koos teie kaarditeabega, et see täidetaks maksmisel automaatselt.</translation>
@@ -2879,6 +2873,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="5851548754964597211">Vahelehtede loend</translation>
 <translation id="5851868085455377790">Väljastaja</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">Kopeerimine pole soovitatav</translation>
 <translation id="5860491529813859533">Lülita sisse</translation>
 <translation id="5862579898803147654">Virnastaja 8</translation>
 <translation id="5863515189965725638">IBAN-i muutmine</translation>
@@ -3129,7 +3124,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="6264636978858465832">Paroolihaldur vajab laialdasemat juurdepääsu</translation>
 <translation id="6265794661083428563">Kopeeri reegli <ph name="POLICY_NAME"/> väärtus</translation>
 <translation id="6271264012613848937">Teie organisatsiooni eeskirjade tõttu blokeeriti teie juurdepääs saidile <ph name="URL"/>. Kui see on ootamatu, võtke ühendust administraatoriga.</translation>
-<translation id="1300170712564922349">Jätkake oma teekonda, et näha Brave'i ajaloos asjakohaseid tegevusi</translation>
 <translation id="9136010393039243713">Brave Update</translation>
 <translation id="6278015583149890680">Google Drive ja OneDrive</translation>
 <translation id="6279228081537458128">Hiljem maksmine</translation>
@@ -3153,7 +3147,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="6311410654831092784">Kartong</translation>
 <translation id="6311642842034740437">Nimega asukoht</translation>
 <translation id="6312113039770857350">Veebileht ei ole saadaval</translation>
-<translation id="6313189007657889655">Tellimuse ID</translation>
 <translation id="6316110367871394043">Faili üleslaadimine kohta <ph name="CLOUD_PROVIDER"/> on peatatud</translation>
 <translation id="63172326633386613">Juurdepääsetavuse seadete haldamine</translation>
 <translation id="7867333304076398451">See sait jääb blokeerituks, kuna kuulute Brave’i täiustatud kaitse programmi. <ph name="BEGIN_LEARN_MORE_LINK"/>Lisateave selle hoiatuse kohta<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3286,6 +3279,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> liitus vahelehegrupiga „<ph name="GROUP_NAME"/>“</translation>
 <translation id="6521745193039995384">Pole aktiivne</translation>
 <translation id="7379829935006425840">Nupp Juurdepääsetavuse seadete haldamine, aktiveerige nupp Brave'i seadetes oma juurdepääsetavuse tööriistade isikupärastamiseks</translation>
+<translation id="652643331002043144">See sait sarnaneb teiste andmepüügi, pahavara ja pettustega seotud saitidega.</translation>
 <translation id="6529173248185917884">Seitsmes rull</translation>
 <translation id="6529602333819889595">&amp;Kustuta uuesti</translation>
 <translation id="6532101170117367231">Salvesta rakendusse Google Drive</translation>
@@ -3398,6 +3392,7 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Logiti kontoga sisse</translation>
 <translation id="6732087373923685049">kaamera</translation>
+<translation id="6736243959894955139">Aadress</translation>
 <translation id="6738516213925468394">Teie andmed krüpteeriti teie <ph name="BEGIN_LINK"/>sünkroonimisparooliga<ph name="END_LINK"/> kuupäeval <ph name="TIME"/>. Sisestage see sünkroonimise alustamiseks.</translation>
 <translation id="6740851646645036700">Teie abitaotluste limiit on praeguseks täis. Proovige hiljem uuesti.</translation>
 <translation id="674375294223700098">Serveri sertifikaadi tundmatu viga.</translation>
@@ -3498,7 +3493,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="691046363691324218">Õiguskaitsenumber</translation>
 <translation id="6915804003454593391">Kasutaja:</translation>
 <translation id="6916193791494646625">Esitage allalaadimise põhjus (nõutav)</translation>
-<translation id="6917795328362592458">Äsja kasutatud parool leiti andmetega seotud rikkumisest. Teie kontode turvalisuse kaitsmiseks soovitab Paroolihaldur teil kontrollida oma salvestatud paroole.</translation>
 <translation id="8995127535539248248">Vahelehegruppide jagamiseks, nendega liitumiseks ja nendes koos töötamiseks avage seaded ja lülitage sisse valik Luba Brave'i sisselogimine</translation>
 <translation id="6921197121276419421">Veebirakenduste installimine on lubatud</translation>
 <translation id="6922905531092220751">Pildimanuse eemaldamine</translation>
@@ -3656,7 +3650,6 @@ Hiljem maksmise valikute peitmiseks avage <ph name="BEGIN_LINK"/>makseseaded<ph 
 <translation id="7173338713290252554">Hinna ajalugu kogu veebis</translation>
 <translation id="7174545416324379297">Liidetud</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> ja veel <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> ja veel <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">Värskenda</translation>
 <translation id="7182878459783632708">Reegleid pole määratud</translation>
 <translation id="7186833457841277072">Ümbrik (tindiprinter)</translation>
 <translation id="7186840261985974511">Ümbrik nr 12</translation>
@@ -3841,7 +3834,6 @@ Lisateave:
 <translation id="7489919936111034362">Teie Google Drive'i salvestusruum on täis</translation>
 <translation id="7490622939531327327">Nutikam vormide mõistmine</translation>
 <translation id="7495528107193238112">See sisu on blokeeritud. Probleemi lahendamiseks võtke ühendust saidi omanikuga.</translation>
-<translation id="1314010941893038514">Kui teete oste Brave'is, on valikus ka e-rahakott ja Pix</translation>
 <translation id="7499684925421947861">Kas lubada teenusel <ph name="ACTOR_NAME"/> teie eest teenusesse <ph name="DOMAIN"/> sisse logida?</translation>
 <translation id="7501663406926337752">Teie organisatsioon on selle lehe märgistanud</translation>
 <translation id="7502044688973049724">teavet hallata</translation>
@@ -3964,7 +3956,6 @@ Lisateave:
 <translation id="7676840398262504532">Teie organisatsioon jälgib kopeerimist</translation>
 <translation id="767806704757698045">Toimib ainult toetatud saitidel.</translation>
 <translation id="7678730592635586336">Jäädvusta video uuesti</translation>
-<translation id="7679287273775285018">Maksmine e-rahakotiga</translation>
 <translation id="4628681623692678085">Vaadake ja hallake Brave'i seadetes oma sirvimisajalugu</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, aegub <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">Kohaletoimetamine</translation>
@@ -4039,7 +4030,6 @@ Lisateave:
 <translation id="7791543448312431591">Lisa</translation>
 <translation id="7798389633136518089">Eirati, kuna reeglit ei määranud pilveallikas.</translation>
 <translation id="7800304661137206267">Ühenduse krüptimise moodus on <ph name="CIPHER"/>, <ph name="MAC"/> sõnumite autentimiseks ja võtme vahetusmehhanism on <ph name="KX"/>.</translation>
-<translation id="780228007282527248">Otsingu täiustamiseks lisage vaheleht või pilt.</translation>
 <translation id="7802523362929240268">Sait on seaduslik</translation>
 <translation id="7802989406998618639">Sisestage <ph name="NUMBER_OF_DIGITS"/>-kohaline turvakood, mis asub <ph name="SIDE_OF_CARD"/>, et pank saaks teie isiku kinnitada</translation>
 <translation id="780301667611848630">Tänan, ei</translation>
@@ -4064,7 +4054,6 @@ Lisateave:
 <translation id="7844689747373518809">{COUNT,plural, =0{Puudub}=1{1 rakendus (<ph name="EXAMPLE_APP_1"/>)}=2{2 rakendust (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}other{# rakendust (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">Ilmnes viga. Proovige uuesti.</translation>
 <translation id="784623644169604270">Hiljutisi tehinguid ei ole</translation>
-<translation id="7848926355794727168">Automaatne sirvimine</translation>
 <translation id="7851768487828137624">Kanaarilind</translation>
 <translation id="7853222852810008596">Hiljem maksmine pole selles valuutas saadaval</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4103,6 +4092,7 @@ Lisateave:
 <translation id="7916162853251942238">Fleksotrükk</translation>
 <translation id="7916802424606434188">Ava aken <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> vahelehte) uues aknas</translation>
 <translation id="791698251820376781">Teie organisatsioon ei luba teil sisse logida</translation>
+<translation id="7918936720558783139">Teie salvestatud pakkumine on kassas saadaval automaattäite abil. <ph name="BEGIN_LINK"/>Hallake pakkumisi<ph name="END_LINK"/>.</translation>
 <translation id="4734500727862452300">Salvestage vaadatavatelt lehtedelt pileteid, sündmusi ja muud teavet – mitte ainult täidetud vorme. Seejärel pääsete kiiresti juurde oma pääsmetele, nagu sündmuste piletid ja kliendikaardid. Teie salvestatud teave võib ilmuda teie seadmetes ja Brave'i teenustes.</translation>
 <translation id="7930282586031445870">Järelmaksu teenusetingimuste kuva on suletud.</translation>
 <translation id="7932035970207573919">Töökoha aadress, <ph name="ADDRESS"/></translation>
@@ -4110,7 +4100,6 @@ Lisateave:
 <translation id="7932579305932748336">Kate</translation>
 <translation id="79338296614623784">Sisestage kehtiv telefoninumber</translation>
 <translation id="8329449853370113380"><ph name="URL"/> soovib esitada kaitstud sisu. Brave kontrollib teie seadme identiteeti.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">Liikumisandurid on lubatud</translation>
 <translation id="7937163678541954811">Selle kaardi CVC krüpteeritakse ja salvestatakse teie seadmesse, et saaksite kiiremini maksta</translation>
 <translation id="7937554595067888181">Aegub <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4119,6 +4108,7 @@ Lisateave:
 <translation id="7942349550061667556">Punane</translation>
 <translation id="7943397946612013052">Blokeeritud allalaadimine</translation>
 <translation id="7943893128817522649">Saab küsida luba automaatselt mitu faili alla laadida</translation>
+<translation id="7947144323420971076">Valige jagamise sisselülitamiseks.</translation>
 <translation id="7947285636476623132">Kontrollige aegumisaastat ja proovige uuesti</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave'i funktsioonide kohta lisateabe saamiseks vajutage tabulaatorit ja seejärel sisestusklahvi</translation>
 <translation id="7947964969544524438">Known Traveler Numberi turvaliselt salvestamine</translation>
@@ -4156,7 +4146,6 @@ Lisateave:
 <translation id="7997855386298213183">jagatud vahelehtede</translation>
 <translation id="7999482381722829925">Loo prioriseeritud, ruumipõhine põhjaliku koristamise kontroll-leht, mis keskendub sageli vahele jäävatele kohtadele</translation>
 <translation id="800218591365569300">Sulgege muud vahelehed või programmid, et mälu vabastada.</translation>
-<translation id="8002230960325005199">Seotud saitide nägemine uuel vahelehel</translation>
 <translation id="8003046808285812021">„<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">Brauser</translation>
 <translation id="8009225694047762179">Halda paroole</translation>
@@ -4172,6 +4161,7 @@ Lisateave:
 <translation id="8029829038322015001">Punane 1</translation>
 <translation id="8032546467100845887">Läbipaistev</translation>
 <translation id="8035152190676905274">Sulepea</translation>
+<translation id="803703704549420287">Eemalda filtrid</translation>
 <translation id="8037117624646282037">Näitab, kes on seadet hiljuti kasutanud</translation>
 <translation id="803771048473350947">Fail</translation>
 <translation id="8038182528865038593">Punane 2</translation>
@@ -4196,7 +4186,6 @@ Lisateave:
 <translation id="8079976827192572403">Ohtlik sait</translation>
 <translation id="8086971161893892807">Mustand</translation>
 <translation id="8087558780672230449">Rakenduse <ph name="APP_ORIGIN"/> laadimine, et hallata teie makset aadressil <ph name="MERCHANT_ORIGIN"/>.</translation>
-<translation id="8088680233425245692">Artikli kuvamine ebaõnnestus.</translation>
 <translation id="808894953321890993">Muuda parooli</translation>
 <translation id="8091372947890762290">Aktiveerimine on serveris ootel</translation>
 <translation id="8092254339843485299">6 × 8 tolli</translation>
@@ -4244,6 +4233,7 @@ Lisateave:
 <translation id="8172809706700703589">Koosta minu reisi jaoks pakkimisnimekiri</translation>
 <translation id="8174047975335711832">Seadme teave</translation>
 <translation id="8175053171643471349">Kliendikaartide haldamine</translation>
+<translation id="817536628389054635">Täidetud kontaktteave: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Brave pakub võimalust salvestada kaardid teie Brave'i kontole, kuna olete sisse logitud. Seda käitumist saab seadetes muuta.</translation>
 <translation id="8176440868214972690">Seadme administraator on järgmistele veebisaitidele teatud teavet saatnud, näiteks seadete ja eeskirjade teavet.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> blokeeriti sisu tõttu}other{<ph name="FILE_COUNT"/> faili blokeeriti sisu tõttu}}</translation>
@@ -4357,6 +4347,7 @@ Lisateave:
 <translation id="8363502534493474904">Lülitage lennurežiim välja</translation>
 <translation id="8363929499301563123">Veebisaidi küpsised (säilitatakse hiljuti külastatud veebisaitide sisselogitud olek)</translation>
 <translation id="8364627913115013041">Määramata.</translation>
+<translation id="8364664414979300296">Otsingu täiustamiseks lisage vahelehti, fotosid ja muud.</translation>
 <translation id="836616551641291797">Lugege lisateavet brauseri haldamise kohta</translation>
 <translation id="8367705492654390392">Küsige midagi</translation>
 <translation id="8368001212524806591">Jälgi hinda</translation>
@@ -4479,6 +4470,7 @@ Lisateave:
 <translation id="8577348305244205642">Virtuaalkaart pole saadaval</translation>
 <translation id="8579000896558714521">Klaviatuuri alistamine</translation>
 <translation id="531351359448899534">Logiti sisse Brave'i teenuse, näiteks paroolihalduri kaudu</translation>
+<translation id="8580478010934016252">Ava makseviisid</translation>
 <translation id="8581064022803799721">See leht on salvestatud kausta <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">Lisage telefoninumber</translation>
 <translation id="8587100480629037893">Käeliigutuste jälgimine pole lubatud</translation>
@@ -4513,6 +4505,7 @@ Lisateave:
 <translation id="8663226718884576429">Tellimuse kokkuvõte, <ph name="TOTAL_LABEL"/>, rohkem üksikasju</translation>
 <translation id="8663909737634214500">Optiline andmekandja</translation>
 <translation id="8664326323360157684">Sirvimisandmete kustutamine …</translation>
+<translation id="8671317591140346153">Kogu sirvimine</translation>
 <translation id="8671519637524426245">Reegli <ph name="SECURE_DNS_SALT"/> väärtus ei vasta suuruse nõuetele.</translation>
 <translation id="867224526087042813">Allkiri</translation>
 <translation id="8675446170353411473">Teie faile laaditakse üles kohta <ph name="CLOUD_PROVIDER"/></translation>
@@ -4683,6 +4676,7 @@ Lisateave:
 <translation id="8975263830901772334">Teie prinditavate failide nimed</translation>
 <translation id="8982884016487650216">PDF-i laadimine viidi lõpule</translation>
 <translation id="8983369100812962543">Teil on nüüd võimalik rakenduse suurust muuta</translation>
+<translation id="8984453891367472218">Sordi gruppide alusel</translation>
 <translation id="8984785270737450103">Jagamine on praegu välja lülitatud</translation>
 <translation id="8985112471026018799">Kiiremaks maksmiseks salvestage kaart</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave'is oma sirvimisajaloo vaatamiseks vajutage tabulaatorit ja seejärel sisestusklahvi.</translation>
@@ -4760,7 +4754,6 @@ Lisateave:
 <translation id="91108059142052966">Administraatori eeskirjad keelavad ekraanikuva jagamise rakendusega <ph name="APPLICATION_TITLE"/>, kui konfidentsiaalne sisu on nähtaval</translation>
 <translation id="9114101423898634479">Known Traveler Numberi lisamine</translation>
 <translation id="9114524666733003316">Kaardi kinnitamine …</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, vajutage tabulaatorit ja siis sisestusklahvi, et teekonda jätkata ning oma Brave'i ajaloos asjakohaseid tegevusi näha</translation>
 <translation id="9119042192571987207">Üles laaditud</translation>
 <translation id="9119764377203471454">Manuseid ei saa lisada.</translation>
 <translation id="9120593907434185157">Salvestage aadress</translation>
@@ -4786,6 +4779,7 @@ Lisateave:
 <translation id="9155211586651734179">Välised heliseadmed on ühendatud</translation>
 <translation id="9157595877708044936">Seadistamine...</translation>
 <translation id="9158491153040481956">Muutsite hiljuti avalikust andmetega seotud rikkumisest leitud parooli. Probleemide korral saab Paroolihaldur aidata teil sisse logida.</translation>
+<translation id="9161172953291434881">Kas usaldate sellele saidile oma andmeid?</translation>
 <translation id="9161794544616754735">{0,plural, =1{<ph name="FILE_NAME"/> võib sisaldada tundlikku sisu}other{<ph name="FILE_COUNT"/> faili võivad sisaldada tundlikku sisu}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> – täisekraanilt väljumiseks vajutage klahvi |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Slacki sõnum</translation>
@@ -4814,12 +4808,10 @@ Lisateave:
 <translation id="9192361865877479444">Metall (matt)</translation>
 <translation id="9193018794001479794">Täpsustamine</translation>
 <translation id="9194783551575429711">Küsige teenuselt <ph name="AI_ENGINE_NAME"/></translation>
-<translation id="6436745840109002184">Kui teie organisatsiooni piirab Brave'i kontole salvestamist, ei saa te vahelehegruppe jagada ega nendega liituda</translation>
 <translation id="1909245870069628406">Aadressil <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> võib teie Brave'i kontol olla muus vormis sirvimisajalugu</translation>
 <translation id="9199905725844810519">Printimine on blokeeritud</translation>
 <translation id="9204089334327209740">Üleslaadimise järel saate faile muuta teenuses <ph name="CLOUD_PROVIDER"/>. Kohalikud failid, sh prügikastis olevad failid eemaldatakse automaatselt.</translation>
 <translation id="9205078245616868884">Teie andmed on krüpteeritud teie sünkroonimisparooliga. Sisestage see sünkroonimise alustamiseks.</translation>
-<translation id="9207861905230894330">Artikli lisamine ebaõnnestus.</translation>
 <translation id="9209339767782560829">Teie sisselogimise sertifikaadi kasutamisel tekkis probleem.</translation>
 <translation id="9210152531668884481">Sobib</translation>
 <translation id="9213433120051936369">Ilme kohandamine</translation>

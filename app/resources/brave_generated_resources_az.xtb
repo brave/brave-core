@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</translation>
 <translation id="6229752134959014186">Widevine haqqında daha çox öyrənin</translation>
-<translation id="3318169548229684688">Bu cihazda nitqi emal etmək üçün nitq tanıma modelini (<ph name="DOWNLOAD_SIZE"/>) endirmək</translation>
+<translation id="1492721339708236137">nitqi bu cihazda emal etmək üçün nitqin tanınması modelini (təxminən 700 MB) endirmək</translation>
+<translation id="3438207944895781728">nitqi bu cihazda emal etmək məqsədilə ingilis dili üçün nitqin tanınması modelini ingilis və digər dillər üçün olan modellə (təxminən 700 MB) əvəz etmək</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> sizdə icazə tələb etməkdədir</translation>
 <translation id="3218385319396786393">Bu səhifədə autoplay bloklandı</translation>
 <translation id="4988333904713528597">Autoplay-ı <ph name="HOST"/> üçün həmişə icazə ver</translation>
@@ -163,11 +164,12 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="7404610376221341525">Brave Axtarış</translation>
 <translation id="8184318863960255706">Ətraflı məlumat</translation>
 <translation id="780301667611848630">Xeyr, təşəkkürlər</translation>
-<translation id="1162706247109707219">OK düyməsini sıxmaqla, Windows 10 və ya daha sonra yeniləyənə qədər Brave-in quraşdırılması üçün kritik təhlükəsizlik düzəlişləri almayacağınızı qəbul edirsiniz. Bu xəbərdarlıq yenidən göstərilməyəcək.</translation>
+<translation id="8676825130735205504">OK düyməsini sıxmaqla, Windows 10 1809 versiyasına və ya daha yeni versiyaya yeniləyənə qədər Brave-in quraşdırılması üçün kritik təhlükəsizlik düzəlişləri almayacağınızı qəbul edirsiniz. Bu xəbərdarlıq yenidən göstərilməyəcək.</translation>
 <translation id="2971591422768125177">OK düyməsini sıxmaqla, macOS 13 və ya daha sonra yeniləyənə qədər Brave-in quraşdırılması üçün kritik təhlükəsizlik düzəlişləri almayacağınızı qəbul edirsiniz. Bu xəbərdarlıq yenidən göstərilməyəcək.</translation>
 <translation id="6020553119523541665">Bu tab-vərəq başqa bir pəncərədə aktivdir</translation>
 <translation id="4987392683074136770">Bu tab-vərəqin üzərinə klikləməklə məzmununu bu pəncərəyə gətirəcəksiniz</translation>
 <translation id="8355523213948477234">İkiyə bölünmüş görünüş menyu düyməsi</translation>
+<translation id="5676222075684431564">Linkin önizləməsinə baxış</translation>
 <translation id="6040143037577758943">Bağla</translation>
 <translation id="6665472986740899785">Brave Reklam Bildirişi</translation>
 <translation id="5253166205743627564">Brave Axtarışın istifadəsini dəstəklədiyiniz üçün sağ olun! Digər böyük texnologiyadan fərqli olaraq, biz işlərinizi anonim şəkildə ölçürük ki, məxfiliyinizi qoruyaq.</translation>
@@ -179,9 +181,17 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="4375473250631001683">Yan panel nişanını gizlət</translation>
 <translation id="2613033293035359003">Yan paneli gizlət</translation>
 <translation id="4233010476457917696">Yan paneli göstər</translation>
+<translation id="2366861772984716643">Mobil versiyanı göstər</translation>
+<translation id="2605900499867742421">Masaüstü versiyanı göstər</translation>
+<translation id="5096629228858841636">Paneldə aç</translation>
+<translation id="6323406350879995440">Tabda aç</translation>
 <translation id="7829322605042304637">Yan menyu nişanını gizlət</translation>
 <translation id="7349915168363514678">Yan menyunu gizlət</translation>
 <translation id="5404213409401164238">Yan menyunu göstər</translation>
+<translation id="6132192266829502401">Mobil versiyanı göstər</translation>
+<translation id="5216791116109025054">Masaüstü versiyanı göstər</translation>
+<translation id="7795485631246221742">Paneldə aç</translation>
+<translation id="7431031462514584914">Tabda aç</translation>
 <translation id="9149866541089851383">Redaktə et...</translation>
 <translation id="1181037720776840403">Sil</translation>
 <translation id="7513769021866698486">Elementi redaktə et</translation>
@@ -224,8 +234,14 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="208311458690012764">Heç bir arxivlənmiş versiya mövcud deyil</translation>
 <translation id="4515057635283480525">Internet Archive bir çox veb səhifənin keçmiş versiyalarını yadda saxlayır. Bu səhifəni Arxivdə axtarmaq istəyirsiniz?</translation>
 <translation id="8252977752585110703">Təəssüf ki, biz Internet Archive-i yoxladıq və orada bu səhifənin arxivlənmiş versiyası yoxdur.</translation>
+<translation id="8760033542299950706">Internet Archive-də bu səhifənin arxivlənmiş versiyası var.</translation>
+<translation id="9058191570984399120">Arxivlənmiş versiyaya keç</translation>
 <translation id="8748778103033196270">Arxivdə axtar</translation>
 <translation id="7369915833843501413">Arxivdə axtarılır</translation>
+<translation id="7624590129416334752">Bu səhifə tapılmadı, lakin arxivlənmiş versiyası mövcuddur</translation>
+<translation id="8866449065844831005">Sizi <ph name="DATE"/> tarixli (<ph name="TIME_AGO"/>) arxivlənmiş versiyaya aparırıq.</translation>
+<translation id="5752586510244325098">Sizi arxivlənmiş versiyaya aparırıq.</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/> saniyə sonra yönləndirilir…</translation>
 <translation id="191143826155037518">Brave sizə <ph name="BEGIN_LINK_MPL"/>Mozilla İctimai Lisenziyası 2.0<ph name="END_LINK_MPL"/> (MPL) altında təqdim edilir və müxtəlif digər lisenziyalar altında <ph name="BEGIN_LINK_OSS"/>açıq mənbə proqram təminatını<ph name="END_LINK_OSS"/> əhatə edir.
         Bu nüsxəni yaratmaq üçün istifadə edilən xüsusi <ph name="BEGIN_LINK_SOURCE_CODE"/>mənbə kodunu<ph name="END_LINK_SOURCE_CODE"/> yükləmək və özünüz üçün necə qurmaq barədə təlimatları <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>oxuya bilərsiniz<ph name="END_LINK_BUILD_INSTRUCTIONS"/>.</translation>
 <translation id="4474155171896946103">Bütün tab-vərəqələri əlfəcindən et...</translation>
@@ -300,6 +316,8 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="480565261566115689">Tab-vərəqləri minimallaşdır</translation>
 <translation id="7194343495483122559">Tab-vərəqləri genişlət</translation>
 <translation id="1199054713803577378">Tab-vərəqləri minimallaşdır</translation>
+<translation id="620063008506210600">Tab ağacını genişlət</translation>
+<translation id="4208654390747064450">Tab ağacını yığ</translation>
 <translation id="1337946268962884806">Xüsusi sıralama</translation>
 <translation id="8373664339577369248">xüsusi sıralama</translation>
 <translation id="8120600068258956006">Pleylistə əlavə et</translation>
@@ -379,6 +397,7 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="7103144720752576727">Açıldıqda bu, bütün qeyri-məxfi tabların başlıqlarını və mənbəsini (origin) onları təsnif etmək üçün avtomatik olaraq Leo-ya göndərəcək. Həmçinin səhifə məzmununun göndərilməsini aktivləşdirsəniz, hər tabın mətninin qısa hissələri də göndərilir.</translation>
 <translation id="3435896845095436175">Aktiv et</translation>
 <translation id="9031526219709160683">Brave bu saytın məxfilik parametrlərini optimallaştırmağa kömək edə bilər. Brave-nin təkliflərini nəzərdən keçirmək istərdiniz?</translation>
+<translation id="8460673600067363558">Brave maksimum qorunma üçün uyğun saytlarda məxfilik ayarlarını avtomatik tənzimləyə bilər.</translation>
 <translation id="5739953050957336013">Təklifləri nəzərdən keçirin</translation>
 <translation id="515462386448976244">Məxfilik Parametrləri Təklif Aləti</translation>
 <translation id="6911328085206170823">Bu sayt üçün göstərmə</translation>
@@ -388,6 +407,8 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="6501807887341963552">Tema və rənglər</translation>
 <translation id="6724227215236550330">Saxlanmış parollar burada görünəcək. Bu cihazda <ph name="BRAND"/>-a parolları idxal etmək üçün, <ph name="BEGIN_LINK"/> CSV faylı seçin<ph name="END_LINK"/>.</translation>
 <translation id="3575561030014162610">Bu cihazda <ph name="BRAND"/>-a parolları idxal etmək üçün, CSV faylı seçin.</translation>
+<translation id="6818157257618475668">Parolları Brave ilə avtomatik doldur</translation>
+<translation id="7501197127389963009">Brave-in parolları doldurmasını və yadda saxlamasını dayandırmaq üçün bunu söndürün (məsələn, üçüncü tərəf parol meneceri istifadə etdiyiniz zaman).</translation>
 <translation id="8570228839666486945">Cihazda AI</translation>
 <translation id="7447041379556102185">Cihazda Nitq Tanınması</translation>
 <translation id="3456536577668402695">Axtarışlarınız və səhifə məzmunu bu cihazda işlənir. Heç nə Brave-ə göndərilmir və insan nəzərdən keçiriciləri tərəfindən görünmür.</translation>
@@ -397,6 +418,7 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="4250680216510889253">Xeyr</translation>
 <translation id="2356070529366658676">Soruş</translation>
 <translation id="4472575034687746823">Başla</translation>
+<translation id="142389341645668510">Brave-i fərdiləşdir</translation>
 <translation id="8081858229109418493">Profil adı və ikonası</translation>
 <translation id="6786747875388722282">Uzantılar</translation>
 <translation id="984275831282074731">Ödəniş metodları</translation>
@@ -409,6 +431,8 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="1336940801687497203">Windows kimi</translation>
 <translation id="8721331068159819483">macOS kimi</translation>
 <translation id="4171684937791228083">Tam ekran rejimində həmişə alətlər panelini göstər</translation>
+<translation id="3623948252408240879">Gecə Rejimi</translation>
+<translation id="391604213407228713">Brauzerdə tünd rejimdən istifadə etdiyiniz zaman veb məzmun üçün tünd rejimi məcburi et</translation>
 <translation id="5840822070878669614">İnternet-mağazanı aç</translation>
 <translation id="1692470335103807198">Daha çox mövzular əldə et</translation>
 <translation id="2906510232093002459">Brave standart şəkilləri</translation>
@@ -469,7 +493,8 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="4209092469652827314">Böyük</translation>
 <translation id="2658845370685508484">Tam eni</translation>
 <translation id="1215972473274650670">Sürüşlə bilən tab zolağını istifadə edin</translation>
-<translation id="5219886318310413094">Bütün pəncərələrdə sabitlənmiş tabları göstər</translation>
+<translation id="5405586650297060187">Paylaşılan sancaqlı tablar</translation>
+<translation id="3728057095856923016">Sancaqlı tablar eyni profildəki bütün pəncərələr arasında paylaşılacaq</translation>
 <translation id="2396127686705429331">Əlfəcin düyməsini göstər</translation>
 <translation id="443318149139185498">Əsas menyu düyməsində konturu loqodan istifadə edin</translation>
 <translation id="2814998458708016836">Geniş ünvan çubuğundan istifadə et</translation>
@@ -605,7 +630,7 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="863171915776379000">Facebook icazə postlarına və yerləşdirilən yazılara icazə ver</translation>
 <translation id="7791141927430186653">X (əvvəllər Twitter) yerləşdirilmiş tweetlərə icazə ver</translation>
 <translation id="958971637207126733">LinkedIn yerləşdirilmiş yazılara icazə ver</translation>
-<translation id="1244912498725894944">Bəzi cookie ayarları Brave Təhlükəsizlik Qalxanları tərəfindən nəzarət edilir. Onları &lt;a href="/content/braveShields"&gt;burada&lt;/a&gt; görə bilərsiniz.</translation>
+<translation id="4429850881451192838">Bəzi cookie ayarları Brave Təhlükəsizlik Qalxanları tərəfindən idarə olunur. Onları &lt;a href="chrome://settings/content/braveShields"&gt;burada&lt;/a&gt; görə bilərsiniz.</translation>
 <translation id="5352519841984162795">Bu ayar Brave Təhlükəsizlik Qalxanları tərəfindən nəzarət edilir.</translation>
 <translation id="352287031024189516">Bu ayar Google Giriş ilə nəzarət edilir.</translation>
 <translation id="8792121506918889955">WebRTC IP idarəetmə siyasəti</translation>
@@ -617,7 +642,9 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="2224032129673914306">Semantik tarixçə axtarışı</translation>
 <translation id="6045998903985162478">Ziyarət etdiyiniz səhifələri indeksləyin ki, onları tarixçədə, açıq tablarda və Leo-da asanlıqla tapa biləsiniz.</translation>
 <translation id="3962946446120925966">Cihazda nitq tanınması</translation>
-<translation id="6408242130028978631">Saytların bu cihazda nitqi emal edə bilməsi üçün nitq tanıma modelini (<ph name="DOWNLOAD_SIZE"/>) endirin. Modeli silmək üçün bunu söndürün.</translation>
+<translation id="1496673868427056940">Saytların bu cihazda nitqi emal edə bilməsi üçün nitq tanıma modelini (təxminən 700 MB) endirin. Modeli silmək üçün "Söndürülüb" seçin.</translation>
+<translation id="8666678546361132282">İngilis dili</translation>
+<translation id="8740605753151105820">İngilis dili və digər dillər</translation>
 <translation id="5813105074916486721">Yerli tarixçə saxlanması</translation>
 <translation id="5671611745062206644">Brave sizin baxış tarixçənizi yerli olaraq nə qədər müddət saxlayır</translation>
 <translation id="7184510058087008090">1 gün</translation>
@@ -669,6 +696,7 @@ Və ya bunu sonra <ph name="SETTINGS_EXTENIONS_LINK"/>-də dəyişdirin.</transl
 <translation id="814018970995616154">Brave-də saxlanılan təhlükəli saytların siyahısı ilə URL-ləri yoxlayır.</translation>
 <translation id="1144810021918451336">Sizi təhlükəli veb-saytlara, yükləmələrə və genişlənmələrə qarşı qorumur.</translation>
 <translation id="4905744245455598930">Tanınmış təhlükəli saytlara, yükləmələrə və əlavələrə qarşı qoruyur.</translation>
+<translation id="2662389865993375281">Həmçinin Socket tərəfindən zərərli proqram kimi qeyd olunmuş əlavələri bloklayır.</translation>
 <translation id="5570470519803062774">Sayt və Təhlükəsizlik Qalxanları Parametrləri</translation>
 <translation id="410351446219883937">Avtomatik oynatma</translation>
 <translation id="3512883292907992390">Saytlara videoları avtomatik oynatmağa icazə verin</translation>

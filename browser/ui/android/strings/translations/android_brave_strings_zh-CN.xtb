@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">当应用退出时</translation>
 <translation id="9140049656798805345">立即销毁网站数据</translation>
 <translation id="1680858055899097121">不要在浏览会话之间保留标签页</translation>
+<translation id="3640032588085310280">浏览器锁定</translation>
+<translation id="6801669043381499140">私有标签页已锁定</translation>
+<translation id="3923670775625289769">解锁私有标签页</translation>
+<translation id="1898641817963032998">打开普通标签页</translation>
+<translation id="7948624720465979899">使用设备屏幕锁定来锁定私有标签页或整个 Brave 应用</translation>
 <translation id="7142548388914389999">允许保留隐私的产品分析 (P3A)</translation>
 <translation id="5254037869598726291">匿名的 P3A 信息有助于 Brave 估计总体使用量，并确保我们’在改进受欢迎的功能。</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">按你的喜好自定义浏览器：主题、地址栏位置、快捷方式等。</translation>
 <translation id="7180865173735832675">自定义</translation>
 <translation id="4485415417734000333">使用默认值</translation>
+<translation id="142389341645668510">自定义 Brave</translation>
+<translation id="157768355422369573">下一步：工具栏快捷方式</translation>
+<translation id="3267408532523306551">下一步：自定义菜单</translation>
+<translation id="7192842096576108479">下一步：主题</translation>
+<translation id="2453860139492968684">完成</translation>
+<translation id="4869146460927742717">地址栏位置</translation>
+<translation id="8595331512840078460">显示底部工具栏</translation>
 <translation id="7818938154803162778">没问题，我愿意协助</translation>
 <translation id="5298784657468199167">发送崩溃报告</translation>
 <translation id="6188781052835527980">如果遇到系统崩溃或冻结，请发送匿名诊断报告。</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">免费试用 7 天</translation>
 <translation id="5789441016350810005">浏览器在后台运行时发送 Brave 广告</translation>
 <translation id="7781069478569868053">新标签页</translation>
-<translation id="5927196110206824867">赞助背景图片支持 Brave 实现构建独立与用户优先网络的使命。不同于大型科技公司，我们通过匿名方式衡量广告效果，以保护您的隐私。</translation>
-<translation id="6165508094623778733">了解更多</translation>
+<translation id="1368293912421988271">赞助</translation>
+<translation id="4087245663782762873">通过赞助广告帮助支持 Brave 构建独立、以用户为先的网络的使命。我们以私密方式衡量广告效果，不会识别您的身份。<ph name="BEGIN_LINK"/>了解更多/退出选项<ph name="END_LINK"/>。</translation>
 <translation id="3171669670217312786">背景圖片</translation>
 <translation id="8522669544471808198">显示背景图片</translation>
 <translation id="6258554626602400736">显示新标签页广告</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">获取每周更新</translation>
 <translation id="7450323860390658083">知道你访问的站点中，哪些对用户隐私的侵犯最严重。\n\n只有你能看到这些隐私统计数据。没有个人数据或浏览历史会离开你的设备上的Brave浏览器。</translation>
 <translation id="6170159749517116894">打开隐私报告</translation>
-<translation id="1669047024429367828">可见性</translation>
 <translation id="5966707198760109579">周</translation>
 <translation id="8987927404178983737">月</translation>
 <translation id="4302754476737420523">3 个月</translation>
@@ -522,9 +533,16 @@
 <translation id="8710601165725654801">动态颜色</translation>
 <translation id="7865194971711852999">应用主题与壁纸颜色相匹配</translation>
 <translation id="1383876407941801731">搜索</translation>
+<translation id="6165508094623778733">了解详情</translation>
 <translation id="13296465911709339">您的文本已复制到剪贴板。</translation>
 <translation id="2735834606413553397">公共地址已复制到剪贴板。</translation>
 <translation id="2977461003134694205">隐私统计数据</translation>
+<translation id="5596627076506792578">更多选项</translation>
+<translation id="3679710115586761518">隐私报告</translation>
+<translation id="1339885674700561397">启动 Brave 回顾</translation>
+<translation id="8967142489858814610">隐藏隐私统计数据</translation>
+<translation id="2600529277811550000">您的盾牌回顾已准备就绪</translation>
+<translation id="8429031532928230614">Brave 一直在忙着为您拦截有害内容！<ph name="BEGIN_LINK"/>查看您的回顾<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">隐私政策</translation>
 <translation id="5705882733397021510">返回</translation>
 <translation id="8450375131309292971">下拉刷新</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">选择网络</translation>
 <translation id="8006088103295786154">存取 Brave 钱包</translation>
 <translation id="5308380583665731573">连接</translation>
-<translation id="8030169304546394654">已断开连接</translation>
-<translation id="3423275441470187644">信任</translation>
-<translation id="2391762656119864333">撤消</translation>
 <translation id="3432029672560911238">用户帐户</translation>
 <translation id="5753378322046059140">切换帐号</translation>
 <translation id="3897092660631435901">菜单</translation>
@@ -925,6 +940,7 @@
 <translation id="616021855350068202">初始化铸币厂</translation>
 <translation id="4377316227435786423">初始化账户</translation>
 <translation id="7474306790151660826">初始化多重签名</translation>
+<translation id="2391762656119864333">撤消</translation>
 <translation id="363258595406850968">设定权限</translation>
 <translation id="2091563464450586155">铸造为</translation>
 <translation id="1252941298291625577">销毁</translation>
@@ -957,7 +973,7 @@
 <translation id="7751715172931488388">添加小部件</translation>
 <translation id="7285167584112910782">Brave 快捷搜索</translation>
 <translation id="2326703104633309781">使用 Brave 翻译</translation>
-<translation id="5802752138057422257">检测到非 ASCII 字符！</translation>
+<translation id="6980520267116175375">检测到意外字符</translation>
 <translation id="442709594176931966">查看原始消息</translation>
 <translation id="2239252396088484499">查看以 ASCII 编码编写的消息</translation>
 <translation id="4530494379350999373">来源</translation>
@@ -1129,11 +1145,18 @@ Leo AI 的所有对话。此操作无法撤销。</translation>
 <translation id="1336494649091412226">确定要退出 Brave 吗？</translation>
 <translation id="6061635824229591714">要销毁网站数据吗？</translation>
 <translation id="1265051174491933207">销毁操作将关闭所有“<ph name="SITE_NAME"/>”标签页，并删除所有网站数据。此操作无法撤销。</translation>
+<translation id="6723018374385654082">扩展程序在内部页面上不可用</translation>
+<translation id="7139930474949607640">已安装的扩展程序</translation>
+<translation id="5734827796031203983">扩展程序设置</translation>
+<translation id="4477067049793511066">扩展程序设置</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/>无法在此页面上运行</translation>
+<translation id="2695943520968279338">发现扩展程序</translation>
+<translation id="5600670687554041027">扩展程序支持仍处于实验阶段。部分扩展程序并非为移动设备打造，因此可能无法按预期运行。</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/>的更多选项</translation>
+<translation id="4350065043422286972">已固定</translation>
 <translation id="4426990318287827331">销毁数据</translation>
 <translation id="7942415993090181327">聊天记录</translation>
 <translation id="6859935199732075666">显示安全浏览时出错</translation>
-<translation id="2735247450315842119">允许在无痕标签页中截图</translation>
-<translation id="8420414929552321089">如果允许，在打开多个应用程序时，无痕标签页也将可见。</translation>
 <translation id="7956713633345437162">移动书签</translation>
 <translation id="7984508421152399880">立即购买</translation>
 <translation id="6261139507111008244">支持我们的使命 &amp; 开源工作</translation>

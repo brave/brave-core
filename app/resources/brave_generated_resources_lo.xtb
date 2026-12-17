@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 ຫຼືປັບແກ້ໃນຮ່າງ <ph name="SETTINGS_EXTENIONS_LINK"/> ຕໍ່ມາ.</translation>
 <translation id="6229752134959014186">ຮຽນຮູ້ເພີ່ມເຕີມກ່ຽວກັບ Widevine</translation>
-<translation id="3318169548229684688">ດາວໂຫລດໂມເດວການຮັບຮູ້ສຽງເວົ້າ (<ph name="DOWNLOAD_SIZE"/>) ເພື່ອປະມວນຜົນສຽງເວົ້າໃນອຸປະກອນນີ້</translation>
+<translation id="1492721339708236137">ດາວໂຫຼດໂມເດວການຮັບຮູ້ສຽງເວົ້າ (ປະມານ 700 MB) ເພື່ອປະມວນຜົນສຽງເວົ້າຢູ່ໃນອຸປະກອນນີ້</translation>
+<translation id="3438207944895781728">ແທນທີ່ໂມເດວການຮັບຮູ້ສຽງເວົ້າພາສາອັງກິດດ້ວຍໂມເດວສຳລັບພາສາອັງກິດ ແລະ ພາສາອື່ນໆ (ປະມານ 700 MB) ເພື່ອປະມວນຜົນສຽງເວົ້າຢູ່ໃນອຸປະກອນນີ້</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ກຳລັງຂໍຂໍ້ມູນ</translation>
 <translation id="3218385319396786393">ການເລັ່ນອັກຕະໂລມົນຖືກບລັອກໃນໜ້ານີ້</translation>
 <translation id="4988333904713528597">ອນຸຍາດໃຫ້ເລັ່ນອັກຕະໂລມົນເບື້ອງ <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">ຂໍ້ມູນເພີ່ມເຕີມ</translation>
 <translation id="780301667611848630">ບໍ່ເປັນຫຍັງ ຂອບໃຈ</translation>
-<translation id="1162706247109707219">ໂດຍການກົດ OK, ທ່າCommasຢ່າງມາດເຜີຊິຄຳຫມາມືມຕານຂັດຂ້ອງພາຍໃນສາງຕອນໃນຮູບເປັນ້ຮູບເປັນແລະພາຍນໍໄວ້ກວດ</translation>
+<translation id="8676825130735205504">ໂດຍການກົດ ຕົກລົງ, ທ່ານຮັບຮູ້ວ່າການຕິດຕັ້ງ Brave ຂອງທ່ານຈະບໍ່ໄດ້ຮັບການແກ້ໄຂດ້ານຄວາມປອດໄພທີ່ສຳຄັນຈົນກວ່າທ່ານຈະອັບເດດເປັນ Windows 10 ເວີຊັນ 1809 ຫຼືໃໝ່ກວ່າ. ຄຳເຕືອນນີ້ຈະບໍ່ສະແດງອີກ.</translation>
 <translation id="2971591422768125177">ໂດຍການກົດ ຕົກລົງ, ທ່ານຮັບຮູ້ວ່າການຕິດຕັ້ງ Brave ຂອງທ່ານຈະບໍ່ໄດ້ຮັບການແກ້ໄຂດ້ານຄວາມປອດໄພທີ່ສຳຄັນຈົນກວ່າທ່ານຈະອັບເດດເປັນ macOS 13 ຫຼືໃໝ່ກວ່າ. ຄຳເຕືອນນີ້ຈະບໍ່ສະແດງອີກ.</translation>
 <translation id="6020553119523541665">ແທບນີ້ແມ່ນກຳລັງເຜຜູ້ອີກນາມ</translation>
 <translation id="4987392683074136770">ກາລັງກົດກັບແທບນີ້ຈະເວິ່ນໄປໂມ່ນສານການຕອນ</translation>
 <translation id="8355523213948477234">ບຸດເມນູການແບ່ງເວິໆ</translation>
+<translation id="5676222075684431564">ເບິ່ງຕົວຢ່າງລິ້ງແບບຮວດໄວ</translation>
 <translation id="6040143037577758943">ປິດ</translation>
 <translation id="6665472986740899785">Brave Notification Ad</translation>
 <translation id="5253166205743627564">ຂອບ​ໃຈ​ທີ່​ສະ​ໜັບ​ສະ​ນຸນ Brave Search ໂດຍ​ການ​ຄິກ​ໂຄສະນາ​ສ່ວນຕົວ. ບໍ່ ​ເຫມືອນ​ບ໋ອກ ທ່ານ​ໄດ້​ເຫັນ Brave ຈະ​ວັດ​ຜົນ​ໂຄສະນາ​ແບບ​ບໍ່​ລະ​ບຸຕົວ​ຕົນ​ເພື່ອ​ຮັກ​ສາ​ຄວາມ​ເປັນ​ສ່ວນ​ຕົວ​ຂອງ​ທ່ານ.</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">ເປີດໄປຕຳາດັດໃຫ້ຊາຊາຊາງດໍໆ</translation>
 <translation id="2613033293035359003">ເປີດໄປ</translation>
 <translation id="4233010476457917696">ເປີດໃຫ້ສານຊາຊາງ</translation>
+<translation id="2366861772984716643">ສະແດງເວີຊັນມືຖື</translation>
+<translation id="2605900499867742421">ສະແດງເວີຊັນເດັສທັອບ</translation>
+<translation id="5096629228858841636">ເປີດໃນແຜງ</translation>
+<translation id="6323406350879995440">ເປີດໃນແທບ</translation>
 <translation id="7829322605042304637">ປິດອິຄອນບາເວນດ້ານ</translation>
 <translation id="7349915168363514678">ປິດບາເວນດ້ານ</translation>
 <translation id="5404213409401164238">ເປີດບາເວນດ້ານ</translation>
+<translation id="6132192266829502401">ສະແດງເວີຊັນມືຖື</translation>
+<translation id="5216791116109025054">ສະແດງເວີຊັນເດັສທັອບ</translation>
+<translation id="7795485631246221742">ເປີດໃນແຜງ</translation>
+<translation id="7431031462514584914">ເປີດໃນແທບ</translation>
 <translation id="9149866541089851383">ແກ້ໄຂ...</translation>
 <translation id="1181037720776840403">ເອົາອອກ</translation>
 <translation id="7513769021866698486">ແກ້ໄຂລາຍການ</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">ບໍ່ມີເວີຊັນທີ່ຈັດເກັບໄວ້</translation>
 <translation id="4515057635283480525">Internet Archive ບັນທຶກເວີຊັນທີ່ຜ່ານມາຂອງໜ້າເວັບຫຼາຍໜ້າ. ທ່ານຕ້ອງການຄົ້ນຫາໜ້ານີ້ໃນ Archive ບໍ?</translation>
 <translation id="8252977752585110703">ຂໍອະໄພ, ພວກເຮົາໄດ້ກວດເບິ່ງ Internet Archive ແລ້ວ ແລະ ມັນບໍ່ມີເວີຊັນທີ່ຈັດເກັບໄວ້ຂອງໜ້ານີ້.</translation>
+<translation id="8760033542299950706">Internet Archive ມີເວີຊັນທີ່ຈັດເກັບໄວ້ຂອງໜ້ານີ້.</translation>
+<translation id="9058191570984399120">ໄປທີ່ເວີຊັນທີ່ຈັດເກັບໄວ້</translation>
 <translation id="8748778103033196270">ຄົ້ນຫາໃນ Archive</translation>
 <translation id="7369915833843501413">ກຳລັງຄົ້ນຫາໃນ Archive</translation>
+<translation id="7624590129416334752">ບໍ່ພົບໜ້ານີ້, ແຕ່ມີເວີຊັນທີ່ຈັດເກັບໄວ້</translation>
+<translation id="8866449065844831005">ກຳລັງພາທ່ານໄປຫາເວີຊັນທີ່ຈັດເກັບໄວ້ຈາກ <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">ກຳລັງພາທ່ານໄປຫາເວີຊັນທີ່ຈັດເກັບໄວ້.</translation>
+<translation id="5705005007579711853">ກຳລັງປ່ຽນເສັ້ນທາງໃນ <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave ຖືກມີພ້ອມໃຫ້ທ່ານພາຍໃຕ້ <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) ແລະມີ <ph name="BEGIN_LINK_OSS"/>ໂປແກຼມເປີດເທົາ<ph name="END_LINK_OSS"/>ໃຕ້ພາບໃຫຍ່ຂອງໃບອະນຸຍາດອື່ນໆ ທ່ານສາມາດອ່ານ <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>ຄູ່ມືການດາວໂຫລດແລະກໍ່ສ້າງດ້ວຍຕົນເອງ<ph name="END_LINK_BUILD_INSTRUCTIONS"/> ຊອດໂຄດສ້າງຕົ້ນສະບັບນີ້ <ph name="BEGIN_LINK_SOURCE_CODE"/>ທີ່ຖືກນຳໃຊ້ເພື່ອສ້າງສຳເນົານີ້<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">ບຸກມາກທຸກແຖບ...</translation>
 <translation id="3987546108749866209">ໃຊ້ແຖບແນວນອນ</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">ຍ້ອຍແຖບ</translation>
 <translation id="7194343495483122559">ຂະຫຍາຍແຖບ</translation>
 <translation id="1199054713803577378">ຍ້ອຍແຖບ</translation>
+<translation id="620063008506210600">ຂະຫຍາຍໂຄງສ້າງແທບ</translation>
+<translation id="4208654390747064450">ຫຍໍ້ໂຄງສ້າງແທບ</translation>
 <translation id="1337946268962884806">ລຳດັບສ່ວນຕົວ</translation>
 <translation id="8373664339577369248">ລຳດັບສ່ວນຕົວ</translation>
 <translation id="8120600068258956006">ເພີ່ມໃນ Playlist</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">ເມື່ອເປີດ, ສິ່ງນີ້ຈະສົ່ງຫົວຂໍ້ ແລະ ຕົ້ນກຳເນີດ origin ຂອງແຖບທັງໝົດທີ່ບໍ່ແມ່ນແຖບສ່ວນຕົວໄປຫາ Leo ໂດຍອັດຕະໂນມັດເພື່ອຈັດປະເພດພວກມັນ. ຖ້າທ່ານເປີດການສົ່ງເນື້ອຫາໜ້າເວັບນຳ, ບົດຄັດຫຍໍ້ສັ້ນໆຂອງຂໍ້ຄວາມໃນແຕ່ລະແຖບກໍຈະຖືກສົ່ງໄປຄືກັນ.</translation>
 <translation id="3435896845095436175">ເປີດໃຊ້ງານ</translation>
 <translation id="9031526219709160683">ກະທັດລາວໂອ Brave ສາມາດຊ່ວຍທ່ານໃຫ້ໄດ້ສະັກ​ວາດຕັ້ງຄ່າກາຍເປັນສ່ວນຕົວຂອງ​ໂຣກ​ເວ​ບໄຊ​ທ​ໄ​ທ​ນີ້. ທ່ານຕ້ອງການ​ທົ່ວ​ລຽ​ມ​ຂໍ້ສະເໜີອື່ນໆ​ຂອງ Brave ບໍ?</translation>
+<translation id="8460673600067363558">Brave ສາມາດປັບການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວໃຫ້ອັດຕະໂນມັດໃນເວັບໄຊທີ່ຮອງຮັບ ເພື່ອການປົກປ້ອງສູງສຸດ.</translation>
 <translation id="5739953050957336013">ທົ່ວ​ລຽ​ມ​ຂໍ້ສະເໜີ</translation>
 <translation id="515462386448976244">ເຄື່ອງມືແນະນຳການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວ</translation>
 <translation id="6911328085206170823">ບໍ່ຕ້ອງສະແດງສຳລັບເວັບໄຊສ໌ນີ້</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">ຊຳນຳແລະສີຖ່ານ</translation>
 <translation id="6724227215236550330">ລະຫັດຜ່ານທີ່ຖືກບັນທຶກໄວ້ຈະສະແດງຢູ່ບ່ອນນີ້. ຫາກຕ້ອງການນຳເຂົ້າລະຫັດຜ່ານໄປ <ph name="BRAND"/> ໃນອຸປະກອນນີ້, ໃຫ້ເລືອກ <ph name="BEGIN_LINK"/> ເລືອກຟາຍ CVS<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">ຫາກຕ້ອງການນຳເຂົ້າລະຫັດຜ່ານໄປ <ph name="BRAND"/> ໃນອຸປະກອນນີ້, ໃຫ້ເລືອກຟາຍ CVS</translation>
+<translation id="6818157257618475668">ຕື່ມລະຫັດຜ່ານອັດຕະໂນມັດດ້ວຍ Brave</translation>
+<translation id="7501197127389963009">ປິດສິ່ງນີ້ເພື່ອບໍ່ໃຫ້ Brave ຕື່ມ ແລະ ບັນທຶກລະຫັດຜ່ານ (ຕົວຢ່າງ ເມື່ອທ່ານໃຊ້ຕົວຈັດການລະຫັດຜ່ານຂອງພາກສ່ວນທີສາມ).</translation>
 <translation id="8570228839666486945">AI ໃນອຸປະກອນ</translation>
 <translation id="7447041379556102185">ການຮັບຮູ້ສຽງເວົ້າຢູ່ໃນອຸປະກອນ</translation>
 <translation id="3456536577668402695">ການຄົ້ນຫາ ແລະ ເນື້ອຫາໜ້າເວັບຂອງທ່ານຖືກປະມວນຜົນຢູ່ໃນອຸປະກອນນີ້. ບໍ່ມີຫຍັງຖືກສົ່ງໄປຫາ Brave ຫຼື ຖືກເບິ່ງໂດຍຜູ້ກວດສອບທີ່ເປັນມະນຸດ.</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">ບໍ່</translation>
 <translation id="2356070529366658676">ຖາມ</translation>
 <translation id="4472575034687746823">ເລີ່ມຕົ້ນໃຊ້ງານ</translation>
+<translation id="142389341645668510">ປັບແຕ່ງ Brave</translation>
 <translation id="8081858229109418493">ຊື່ໂປຣໄຟລ໌ແລະໄອຄອນ</translation>
 <translation id="6786747875388722282">Extensions</translation>
 <translation id="984275831282074731">ວິທີການຊຳລະເງິນ</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">ຄົງຄ້າຍກັບ Windows</translation>
 <translation id="8721331068159819483">ຄົງຄ້າຍກັບ macOS</translation>
 <translation id="4171684937791228083">ສະແດງແຖບເຄື່ອງມືໃນແບບເຕັມໜ້າຈໍເລີຍ</translation>
+<translation id="3623948252408240879">ໂໝດກາງຄືນ</translation>
+<translation id="391604213407228713">ບັງຄັບໃຊ້ໂໝດມືດກັບເນື້ອຫາເວັບ ເມື່ອທ່ານໃຊ້ໂໝດມືດໃນບຣາວເຊີ</translation>
 <translation id="5840822070878669614">ເປີດ Web Store</translation>
 <translation id="1692470335103807198">ຮັບສີໄດ໋ໄໝ່ເພີ່ມ</translation>
 <translation id="2906510232093002459">ຮູບພາພເບື້ອງຕົ້ນແບບ Brave</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">ຂະຫນາດໃຫຍ່</translation>
 <translation id="2658845370685508484">ຄວາມກວ້າງເຕັມ</translation>
 <translation id="1215972473274650670">ໃຊ້ແຖບແນວນອນທີ່ສາມາດເລື່ອນໄດ້</translation>
-<translation id="5219886318310413094">ສະແດງແຖບຕິດໜຶ່ງໃນເວັບທຸກໜ້າຕ່າງ</translation>
+<translation id="5405586650297060187">ແທບທີ່ປັກໝຸດແບບແບ່ງປັນ</translation>
+<translation id="3728057095856923016">ແທບທີ່ປັກໝຸດຈະຖືກແບ່ງປັນໃນທຸກໜ້າຕ່າງຂອງໂປຣໄຟລ໌ດຽວກັນ</translation>
 <translation id="2396127686705429331">ສະແດງປຸ່ມບັນທອງເປັນທີ່ຈົດເປົ້າເເມ່ກ</translation>
 <translation id="443318149139185498">ໃຊ້ໂລໂກ້ຮູບວາດເສັ້ນໂຄງເທິງປຸ່ມເມນູຕົ້ນຕໍ່</translation>
 <translation id="2814998458708016836">ໃຊ້ແຖບ transcription</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">ອະນຸຍາດໃຫ້ເຂົ້າລະຫັດ Facebook ແລະໂພສແນບ</translation>
 <translation id="7791141927430186653">ອະນຸຍາດໃຫ້ເພດທີ່ແນບໄວ້ຂອງ X (ເດີມ Twitter)</translation>
 <translation id="958971637207126733">ອະນຸຍາດໃຫ້ໂພສແນບ LinkedIn</translation>
-<translation id="1244912498725894944">ບາງຄາຍເພີນຄວາມສຸດຂີ້ເຂດທີ່ມີຄວາມຈັບຕາ</translation>
+<translation id="4429850881451192838">ການຕັ້ງຄ່າຄຸກກີບາງຢ່າງຖືກຄວບຄຸມໂດຍ Brave Shields. ທ່ານສາມາດເບິ່ງໄດ້ &lt;a href="chrome://settings/content/braveShields"&gt;ທີ່ນີ້&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">ບາງຕອນງານສຸດ</translation>
 <translation id="352287031024189516">ບາງວຽກຂະນິໄວ</translation>
 <translation id="8792121506918889955">ນະໂຍບາຍການຈັດການ IP WebRTC</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">ການຄົ້ນຫາ history ຕາມຄວາມໝາຍ</translation>
 <translation id="6045998903985162478">ຈັດດັດຊະນີໜ້າເວັບທີ່ທ່ານໄດ້ເຂົ້າເບິ່ງ ເພື່ອໃຫ້ທ່ານສາມາດຄົ້ນຫາມັນໄດ້ຢ່າງງ່າຍດາຍໃນ history, ແຖບທີ່ເປີດຢູ່ ແລະ Leo.</translation>
 <translation id="3962946446120925966">ການຮັບຮູ້ສຽງເວົ້າຢູ່ໃນອຸປະກອນ</translation>
-<translation id="6408242130028978631">ດາວໂຫຼດໂມເດວການຮັບຮູ້ສຽງເວົ້າ (<ph name="DOWNLOAD_SIZE"/>) ເພື່ອໃຫ້ເວັບໄຊຕ່າງໆສາມາດປະມວນຜົນສຽງເວົ້າຢູ່ໃນອຸປະກອນນີ້ໄດ້. ປິດການຕັ້ງຄ່ານີ້ເພື່ອລຶບໂມເດວອອກ.</translation>
+<translation id="1496673868427056940">ດາວໂຫຼດໂມເດວຮັບຮູ້ສຽງເວົ້າ (ປະມານ 700 MB) ເພື່ອໃຫ້ເວັບໄຊປະມວນຜົນສຽງເວົ້າຢູ່ໃນອຸປະກອນນີ້. ເລືອກ "ປິດ" ເພື່ອລຶບໂມເດວ.</translation>
+<translation id="8666678546361132282">ພາສາອັງກິດ</translation>
+<translation id="8740605753151105820">ພາສາອັງກິດ ແລະ ພາສາອື່ນໆ</translation>
 <translation id="5813105074916486721">ການເກັບຮັກສາ history ໃນເຄື່ອງ</translation>
 <translation id="5671611745062206644">Brave ເກັບຮັກສາ browsing history ຂອງທ່ານໄວ້ໃນເຄື່ອງດົນເທົ່າໃດ</translation>
 <translation id="7184510058087008090">1 ວັນ</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">ກວດສອບ URL ກັບລາຍການເວັບໄຊທ໌ທີ່ບໍ່ປອດໄພທີ່ສາງໄວ້ໃນ Brave.</translation>
 <translation id="1144810021918451336">ບໍ່ມີການປອດໄພກັບເວັບໄຊທ໌, ການດາວໂຫລດ ແລະ ສະເທີນ.</translation>
 <translation id="4905744245455598930">ປ້ອງກັນເວັບໄຊທີ່ທຳານອາໂມນທີ່ລາວເປີດເຊິ່ງແມ່ນມີຄວາມເປັນໂທລະນາຕຽພ</translation>
+<translation id="2662389865993375281">ນອກຈາກນັ້ນ ຍັງບລັອກສ່ວນຂະຫຍາຍທີ່ Socket ໝາຍວ່າເປັນມັນແວ.</translation>
 <translation id="5570470519803062774">ການຕັ້ງຄ່າເວັບໄຊທ໌ແລະ Shields</translation>
 <translation id="410351446219883937">Autoplay</translation>
 <translation id="3512883292907992390">ອະນຸຍາດໃຫ້ເວັບໄຊທ໌ຫມຸນວິດີໂອໂດຍອັດຕະໂນມັດ</translation>

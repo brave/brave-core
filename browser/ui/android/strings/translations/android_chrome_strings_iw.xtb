@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="iw">
+<translation id="1003917207516838287">היסטוריית ההורדות מהתקופה האחרונה</translation>
 <translation id="1010283278930414892">אין במכשיר הזה סיסמאות שמורות</translation>
 <translation id="1011749477052068769">העברה לכאן</translation>
 <translation id="1014083013111769343">העדפות מצב הקריאה נפתחו בגובה מלא</translation>
@@ -61,7 +62,6 @@
 <translation id="1197761954713363183">גיליון האישור של מפתח הגישה סגור</translation>
 <translation id="1197933394627598677">הצגת מצב הקריאה</translation>
 <translation id="1197935538609051549">השבתה</translation>
-<translation id="119944043368869598">ניקוי הכול</translation>
 <translation id="1201402288615127009">הבא</translation>
 <translation id="1202892408424955784">מוצרים במעקב</translation>
 <translation id="1204037785786432551">הורדת קישור</translation>
@@ -146,7 +146,6 @@
 <translation id="1543035591122163372">רוצה לקבל את הסיסמאות ונתונים נוספים מ-<ph name="DEVICE_TYPE"/>? עליך להיכנס לחשבון</translation>
 <translation id="3748360913454941567">‏אמצעי תשלום וכתובות לא יוצפנו. היסטוריית הגלישה ב-Brave לא תסונכרן.
 רק מי שיודע את ביטוי הסיסמה יכול לקרוא את הנתונים המוצפנים. ביטוי הסיסמה לא נשלח אל Brave ולא מאוחסן ב-Brave. אם שכחת את ביטוי הסיסמה או שברצונך לשנות את ההגדרה הזו, <ph name="BEGIN_LINK"/>עליך לנקות את נתוני Brave בחשבון<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">‏כדי לנהל את חשבון Brave, יש ללחוץ על הכפתור "ניהול החשבון"</translation>
 <translation id="1549000191223877751">העברה לחלון האחר</translation>
 <translation id="1705567146636171298">‏כדאי לעדכן את Brave</translation>
 <translation id="1554352084785952638">‫<ph name="SEARCH_ENGINE"/> את המונח "<ph name="SEARCH_TERMS"/>"</translation>
@@ -163,7 +162,6 @@
 <translation id="1600756129506222718">‫<ph name="TAB_TITLE"/>, כרטיסייה שהתוכן בה משותף</translation>
 <translation id="1601378265092360672">‏נתוני הגלישה כוללים את היסטוריית הגלישה, קובצי Cookie ונתונים אחרים מאתרים, וגם תמונות וקבצים שנשמרו במטמון וכרטיסיות פתוחות</translation>
 <translation id="1851107663393500801">‏כשההגדרה מופעלת, נעשה שימוש בנתונים והם נשמרים בחשבון Brave. כשההגדרה מושבתת, הנתונים נשמרים רק במכשיר הזה.</translation>
-<translation id="7206159703314941733">‏אנחנו שמחים שבחרת ב-Brave, הדפדפן הכי בטוח בעולם</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{הסרת פריט אחד שנבחר}one{הסרת # פריטים שנבחרו}two{הסרת # פריטים שנבחרו}other{הסרת # פריטים שנבחרו}}</translation>
 <translation id="1639239467298939599">בטעינה</translation>
 <translation id="1641113438599504367">גלישה בטוחה</translation>
@@ -201,9 +199,11 @@
 <translation id="1807709131360304325">פתיחת חלון חדש</translation>
 <translation id="1812027881030482584">ל-<ph name="SITE_ETLD_PLUS_ONE"/> אין אפשרות להמשיך להשתמש ב-<ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433">‫<ph name="TAB_TITLE"/>, כרטיסייה שהתוכן בה מוקלט</translation>
+<translation id="1817594121551034302">קיצור דרך בסרגל הכתובות</translation>
 <translation id="1820408774134375111">גיליון תחתון של כניסה</translation>
 <translation id="1824902652744048041">לוחצים על מחיקת נתוני הגלישה</translation>
 <translation id="1829244130665387512">חיפוש בדף</translation>
+<translation id="1831587114257679402">בטיחות מובנית לגלישה בראש שקט</translation>
 <translation id="1832459821645506983">כן, אני רוצה</translation>
 <translation id="4544426875066706571">‏כדי להגן על הנתונים שלך, כדאי לאפשר ל-Brave להסיר הרשאות מאתרים שלא נכנסת אליהם לאחרונה</translation>
 <translation id="1851551847729706116">מתבצע שיתוף של <ph name="TAB_NAME"/> לכרטיסייה הזו</translation>
@@ -272,6 +272,7 @@
 <translation id="2122601567107267586">לא ניתן היה לפתוח את היישום</translation>
 <translation id="2128579426409352593">‫<ph name="TAB_TITLE"/>, כרטיסייה מוצמדת מתוך סדרת כרטיסיות שנבחרו, והתוכן בה משותף</translation>
 <translation id="213279576345780926">הכרטיסייה "<ph name="TAB_TITLE"/>" נסגרה</translation>
+<translation id="2133857665503360653">ניסיון נוסף של הורדת <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">סמל הניהול</translation>
 <translation id="2138632817776076519">‫<ph name="TAB_TITLE"/>, כרטיסייה שנבחרה והתוכן בה מוקלט</translation>
 <translation id="2141396931810938595">על סמך השימוש שלך</translation>
@@ -371,6 +372,7 @@
 <translation id="2496180316473517155">היסטוריית גלישה</translation>
 <translation id="7229462727772664332">‏ב-Brave יוצגו סטטוס הכניסה שלך ל-<ph name="SITE_NAME"/>, נתוני הגלישה ונתוני האתר</translation>
 <translation id="2501278716633472235">חזרה</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{פריט אחד בהורדה}one{‫# פריטים בהורדה}two{‫# פריטים בהורדה}other{‫# פריטים בהורדה}}</translation>
 <translation id="2510106555128151389">מתבצעת התקנה של <ph name="WEBAPK_NAME"/>...</translation>
 <translation id="2512234228327349533">חיפוש אפשרויות קנייה</translation>
 <translation id="7222718784508482526">‏אפשר למצוא הגדרות נוספות בנושא פרטיות, אבטחה ואיסוף נתונים בדף <ph name="BEGIN_LINK"/>סנכרון ושירותי Brave<ph name="END_LINK"/></translation>
@@ -432,6 +434,7 @@
 <translation id="2762000892062317888">ברגע זה</translation>
 <translation id="276378135349383280">‏הצגת Gemini בסרגל הכלים התחתון</translation>
 <translation id="276969039800130567">מחובר באמצעות חשבון <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">השהיה של <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389">נותרו <ph name="SECONDS"/> שניות</translation>
 <translation id="2779651927720337254">נכשל</translation>
 <translation id="2781151931089541271">נותרה שנייה אחת</translation>
@@ -508,6 +511,7 @@
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>קבלת עזרה<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">המחיר במעקב</translation>
 <translation id="3251012123600267109">‏יוצגו הודעות לצורך כניסה אל Brave</translation>
+<translation id="3038505649933066250">סינון לפי תאריך</translation>
 <translation id="3044436568790455247">הגיליון "בחירת מכשיר" נפתח בגובה מלא.</translation>
 <translation id="3057938290530993634">כדי להצמיד את האתרים הנצפים ביותר לקבלת גישה נוחה בפעם הבאה, צריך ללחוץ לחיצה ארוכה</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{סימנייה אחת (<ph name="BOOKMARKS_COUNT_ONE"/>)}one{<ph name="BOOKMARKS_COUNT_MANY"/> סימניות}two{<ph name="BOOKMARKS_COUNT_MANY"/> סימניות}other{<ph name="BOOKMARKS_COUNT_MANY"/> סימניות}}</translation>
@@ -552,6 +556,7 @@
 <translation id="3243650379537999343">ציור</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">‏אם בנוסף ישותפו דוחות שימוש ב-Brave, הדוחות האלה יכללו את כתובות ה-URL שבהן ביקרת</translation>
+<translation id="3248185426436836442">בהמתנה</translation>
 <translation id="3250563604907490871">‏תיאורי תמונות יופיעו כשיהיה חיבור ל-Wi-Fi</translation>
 <translation id="3254409185687681395">הוספת הדף לסימניות</translation>
 <translation id="3265093782546847662">כל הדפים של <ph name="DOMAIN"/></translation>
@@ -668,6 +673,7 @@
 <translation id="3740290940447881599">חשוב לוודא שהאתר הזה מהימן</translation>
 <translation id="3740525748616366977">חיפוש קולי לא זמין במכשיר הזה</translation>
 <translation id="3749289110408117711">שם קובץ</translation>
+<translation id="3751708358601675711">עריכת מעקב המחירים</translation>
 <translation id="3756823472711156529">שחזור קבוצת הכרטיסיות</translation>
 <translation id="3759306015475526475">ניהול ההגדרות של נתוני השימוש ונתוני הקריסה</translation>
 <translation id="3763110477555836428">‏כדי להגן על הפרטים האמיתיים שלך במהלך התשלום בכרטיס הזה, המערכת תמלא אוטומטית מספר כרטיס וירטואלי. אפשר לערוך את ההגדרה הזו ב-Google Wallet. <ph name="BEGIN_LINK1"/>מידע נוסף על כרטיסים וירטואליים<ph name="END_LINK1"/></translation>
@@ -754,6 +760,7 @@
 <translation id="4116038641877404294">הורדת דפים כדי להשתמש בהם אופליין</translation>
 <translation id="37459938731864814">‏אין צורך לזכור את הסיסמה הזו. היא תישמר במנהל הסיסמאות של Brave בחשבון <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">כל מי שיש לו את הקישור יכול להצטרף</translation>
+<translation id="4132969033912447558">המשך ההורדה של <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181">‫<ph name="TAB_TITLE"/>, כרטיסייה מתוך סדרת כרטיסיות שנבחרו והוצמדו, והתוכן בה מוקלט</translation>
 <translation id="4137746084635924146">שפת המכשיר הנוכחית</translation>
 <translation id="414128724510021958">כברירת מחדל, מתבקשים אתרים שמותאמים למחשב</translation>
@@ -797,6 +804,7 @@
 <translation id="6553929648301062677">‏הארגון שלך, <ph name="MANAGED_DOMAIN"/>, מנהל את החשבון שבחרת להיכנס אליו ואת אופן השימוש ב-Brave. לאדמין יש אפשרות להגדיר תכונות מסוימות או להגביל אותן.</translation>
 <translation id="4285498937028063278">ביטול ההצמדה</translation>
 <translation id="4285846616383034558">‏קובצי cookie, מטמון ונתונים נוספים מאתרים</translation>
+<translation id="1221676301856788957">‏מנוע החיפוש שבחרת ישמש כברירת מחדל ב-Brave</translation>
 <translation id="4291407919474070700">‏<ph name="BEGIN_LINK"/>להפעלת נעילת המסך בהגדרות Android<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">הטלפון שלך</translation>
 <translation id="6832281010376434074">‏התוספים שלך נשמרים בחשבון Brave, אבל יכול להיות שיימחקו נתונים מהתוספים שנשמרו רק במכשיר הזה.</translation>
@@ -824,7 +832,6 @@
 <translation id="4374192654218566997">‏\n\nיש לך אפשרות גם להסיר את הנתונים האלה מהמכשיר:</translation>
 <translation id="4378154925671717803">טלפון</translation>
 <translation id="4380055775103003110">אם הבעיה נמשכת, אפשר לנסות להמשיך בדרכים אחרות ב-<ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">כדי שהסימניות, הסיסמאות ופרטי המילוי האוטומטי יופיעו בכל המכשירים, צריך להיכנס לחשבון.</translation>
 <translation id="4384468725000734951">‏שימוש ב-Sogou לחיפוש</translation>
 <translation id="4387647248986092471">יצירה של נעילת פרופיל ברכב</translation>
 <translation id="4387817230000841154">לפתיחת התיקייה "הורדות"</translation>
@@ -877,6 +884,7 @@
 <translation id="4585793705637313973">עריכת הדף</translation>
 <translation id="4587589328781138893">אתרים</translation>
 <translation id="248909535888660225">‏ל-Brave יש סרגל כלים תחתון חדש ונוח יותר. תמיד אפשר לחזור לגרסה הקודמת דרך <ph name="BEGIN_LINK"/>ההגדרות<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">‏אפשר לשאול את Brave על התמונה הזו</translation>
 <translation id="4594952190837476234">הדף האופליין הזה נוצר ב-<ph name="CREATION_TIME"/> ויכול להיות שהגרסה המקוונת שלו שונה.</translation>
 <translation id="4595237294768457124">פותחים את הדף "כרטיסייה חדשה"</translation>
 <translation id="4595276580892809760">צירוף תמונות מהגלריה</translation>
@@ -934,7 +942,6 @@
 <translation id="4777866634702576038">למחוק את קבוצת הכרטיסיות?</translation>
 <translation id="4778653490315793244">עדיין אין פריטים להצגה</translation>
 <translation id="4782929588435725897">מנוע החיפוש שמוגדר כברירת מחדל הוא <ph name="SEARCH_ENGINE"/></translation>
-<translation id="4784349455504343791">האתר <ph name="WEBSITE_ORIGIN"/> רוצה להשתמש בפרטים האישיים מהארנק הדיגיטלי שלך.</translation>
 <translation id="4787736314074622408">רוצה למחוק את <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">‏איך מערכת Brave שומרת על האבטחה שלך</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -970,6 +977,7 @@
 <translation id="4925120120285606924">צילום מסך <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">אפשר לשמור תמונות וקבצים לצפייה במצב אופליין או לשיתוף באפליקציות אחרות</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{‏סימנייה אחת ופריטים נוספים שמורים רק במכשיר הזה. כדי להשתמש בהם במכשירים אחרים, צריך לשמור אותם בחשבון Brave.}one{‏‫# סימניות ופריטים נוספים שמורים רק במכשיר הזה. כדי להשתמש בהם במכשירים אחרים, צריך לשמור אותם בחשבון Brave.}two{‏‫# סימניות ופריטים נוספים שמורים רק במכשיר הזה. כדי להשתמש בהם במכשירים אחרים, צריך לשמור אותם בחשבון Brave.}other{‏‫# סימניות ופריטים נוספים שמורים רק במכשיר הזה. כדי להשתמש בהם במכשירים אחרים, צריך לשמור אותם בחשבון Brave.}}</translation>
+<translation id="4932733599132424254">תאריך</translation>
 <translation id="4943703118917034429">מציאות מדומה</translation>
 <translation id="4943872375798546930">אין תוצאות</translation>
 <translation id="4957722034734105353">למידע נוסף...</translation>
@@ -1004,6 +1012,7 @@
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{נבחר חלון <ph name="WINDOW_COUNT_ONE"/>}one{נבחרו <ph name="WINDOW_COUNT_NORMAL"/> חלונות}two{נבחרו <ph name="WINDOW_COUNT_NORMAL"/> חלונות}other{נבחרו <ph name="WINDOW_COUNT_NORMAL"/> חלונות}}</translation>
 <translation id="5058506215037547387">תצוגה מקדימה של הדף</translation>
 <translation id="506254248375231072">אין כרטיסיות</translation>
+<translation id="5065494736868031814">בסרגל הכלים</translation>
 <translation id="5075939510584558547">שמירה ללא הצפנה</translation>
 <translation id="5078638979202084724">יצירת סימנייה לכל הכרטיסיות</translation>
 <translation id="6518666204737985156">‏צריך להיכנס לחשבון באתר הזה וב-Brave כדי שהסימניות ונתונים נוספים יופיעו בכל המכשירים שלך</translation>
@@ -1022,6 +1031,7 @@
 <translation id="5142281402488957685">לכתבות חדשות, יש למשוך למטה כדי לרענן</translation>
 <translation id="8164849572238219995">‏חלק מהדפים שבהם מבקרים נטענים מראש. השרתים של Brave יכולים לטעון מראש דפים שיש אליהם קישורים מאתרים או אפליקציות של Brave.</translation>
 <translation id="5152843274749979095">לא מותקנות אפליקציות נתמכות</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">יש להזין כותרת</translation>
 <translation id="5161262286013276579">גיליון האישור של מפתח הגישה פתוח</translation>
 <translation id="5163361352003913350">החשבון הנוכחי: <ph name="NAME"/>. עליך לבחור חשבון.</translation>
@@ -1050,6 +1060,7 @@
 <translation id="5257142004843671642">שינוי הגודל של חלונית הצד</translation>
 <translation id="5264813352784073502">24 השעות האחרונות</translation>
 <translation id="5267572070504076962">כדאי להפעיל את הגלישה הבטוחה ולקבל הגנה מפני אתרים מסוכנים</translation>
+<translation id="526760395289305534">הרחבה או כיווץ של הכרטיסיות האנכיות</translation>
 <translation id="5273031377282080577">ההגדרה הזו מנוהלת על ידי האדמין.</translation>
 <translation id="5284295735376057059">מאפייני המסמך</translation>
 <translation id="5286907366254680517">זוהתה</translation>
@@ -1071,7 +1082,6 @@
 <translation id="5355191726083956201">מופעלת הגנה משופרת</translation>
 <translation id="5375374982898812658">הגישה שלך לקבוצת הכרטיסיות '<ph name="GROUP_NAME"/>' תאבד באופן מיידי, והיא תימחק מכל המכשירים שלך</translation>
 <translation id="537865165090710757">שמירה ושיתוף</translation>
-<translation id="5390367025924544771">האתר <ph name="WEBSITE_ORIGIN"/> רוצה להשתמש בפרטים האישיים מהארנק הדיגיטלי שלך. מומלץ להמשיך רק אם האתר מהימן. יש אתרים מסוכנים שעשויים להטעות אותך כדי לגרום לך לחשוף פרטים כמו השם החוקי או מספר תעודת הזהות שלך.</translation>
 <translation id="4799771635362945886">‏כדאי לוודא שתמיד תהיה לך אפשרות להשתמש בנתוני Brave בחשבון Brave שלך</translation>
 <translation id="5397794290049113714">את/ה</translation>
 <translation id="539881862970320163">מוצגת הצעה לסיסמה חזקה. המקלדת מוסתרת.</translation>
@@ -1083,6 +1093,7 @@
 <translation id="5415871492522952905">ההיסטוריה והכרטיסיות יופיעו בכל המכשירים שלך, כך שתהיה לך אפשרות להמשיך מהמקום שבו הפסקת.</translation>
 <translation id="542073632571549028">הגישה של <ph name="MEMBER_FULL_NAME"/> ‏(<ph name="EMAIL"/>) לקבוצת הכרטיסיות בשם '<ph name="GROUP_NAME"/>' תאבד באופן מיידי</translation>
 <translation id="5424588387303617268">‏‎<ph name="GIGABYTES"/> GB זמינים</translation>
+<translation id="5430861625274552852">אפשר לשאול על תוכן הדף או להשוות בין כרטיסיות</translation>
 <translation id="5436928407363358055">כדי להמשיך בקלות מהנקודה שבה הפסקת, צריך לסנכרן את ההיסטוריה ואת הכרטיסיות</translation>
 <translation id="5438292632479953702">להורדה מחדש</translation>
 <translation id="2766925507720001104">‏מקבלים אזהרות לגבי אתרים מסוכנים, גם כאלה שלא היו ידועים ל-Brave לפני כן, בעזרת ניתוח של יותר נתונים מאתרים בהשוואה להגנה הרגילה. אפשר לדלג על האזהרות מ-Brave.</translation>
@@ -1101,6 +1112,7 @@
 <translation id="5494920125229734069">בחירת הכול</translation>
 <translation id="549660026907543296">הצטרפות בתור <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">גיליון תחתון של פעילות שביצעת לאחרונה</translation>
+<translation id="5519516356611866228">עם השינויים שלך</translation>
 <translation id="5526281268548144413">אי אפשר לסגור בכמה חלונות</translation>
 <translation id="5532536403031755365">מוסיפים עוד שכבה של הגנה משופרת מפני איומים באינטרנט</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{פתיחת הסימנייה}one{פתיחת כל הסימניות (#)}two{פתיחת כל הסימניות (#)}other{פתיחת כל הסימניות (#)}}</translation>
@@ -1117,6 +1129,7 @@
 <translation id="557018954714092179">יצירת תיקייה חדשה</translation>
 <translation id="5578795271662203820">חיפוש התמונה הזו ב-<ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">פתיחה של דף מסוים או קבוצת דפים</translation>
+<translation id="5594132774273121146">החשבונות שלך</translation>
 <translation id="5596627076506792578">אפשרויות נוספות</translation>
 <translation id="6894318537270274409">‏כדי לראות אילו הגדרות נוספות מתבססות על נתונים לצורך שיפור חוויית השימוש ב-Brave, אפשר לעבור אל <ph name="BEGIN_LINK"/>שירותי Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">אפשר לקבל גישה לכרטיסיות ולפריטים נוספים בכל המכשירים</translation>
@@ -1144,7 +1157,7 @@
 <translation id="5698878456427040674">עליך לבדוק אם יש תמיכה בחשבון שנבחר.</translation>
 <translation id="5709213329446699338">האתר <ph name="SITE"/> מבקש להתחבר אל יציאה טורית</translation>
 <translation id="5715150588940290235">למחוק את קודי האבטחה שנשמרו?</translation>
-<translation id="572328651809341494">כרטיסיות אחרונות</translation>
+<translation id="572328651809341494">כרטיסיות מהזמן האחרון</translation>
 <translation id="2628630689312565278">‏שירותי Brave מקושרים</translation>
 <translation id="5733447028358645932">מי גלש</translation>
 <translation id="5744751019568455640">אלה הקולות שאפשר לבחור להקראה של דפי האינטרנט. אם הקול הזה מוצא חן בעיניך וברצונך שאמשיך להשתמש בו, פשוט צריך ללחוץ על שם הקול.</translation>
@@ -1171,6 +1184,7 @@
 <translation id="583281660410589416">לא ידוע</translation>
 <translation id="5833984609253377421">שיתוף קישור</translation>
 <translation id="2225291765389142805">Brave Dino</translation>
+<translation id="5839059463554891940">בטיחות והגנה</translation>
 <translation id="5841444063256914865">רוצה להוריד את <ph name="FILE_NAME"/> בכל זאת?</translation>
 <translation id="4783542788057285695">‏‫Brave הפסיק להציג התראות מאתרים פוגעניים ומאתרים שלא נמצאים בשימוש</translation>
 <translation id="5848257610304005265">‏לפתוח את קובץ ה-PDF באמצעות <ph name="APP_NAME"/>?</translation>
@@ -1208,6 +1222,7 @@
 <translation id="2373832261299530145">‏‫<ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Brave הסיר את ההרשאות האלה כי לא נכנסת לאחרונה</translation>
 <translation id="5995726099713306770">להוריד שוב את הדף?</translation>
 <translation id="6456271171669383967">‏להמשיך להשתמש ב-Brave</translation>
+<translation id="6000860861660592745">הבחירה נשמרה</translation>
 <translation id="6002122790816966947">המכשירים שלך</translation>
 <translation id="6011308810877101166">שיפור של ההצעות לחיפוש</translation>
 <translation id="6013305291643746595">בתהליך מיון לפי הפריט הישן ביותר</translation>
@@ -1234,6 +1249,7 @@
 <translation id="4726571606794511368">‏אם Brave הוא גם מנוע החיפוש המוגדר אצלך כברירת מחדל, יוצגו לך הצעות משופרות ורלוונטיות מבחינת הקשר.</translation>
 <translation id="6104768972315313991">‏קוד QR שנוצר</translation>
 <translation id="610630277578876674">פתיחת קישורים בהודעות במהירות ועוד</translation>
+<translation id="1938645193923819024">‏בהתאם לחוק באזור שלך, עליך לבחור את מנוע החיפוש שישמש אותך ב-Brave</translation>
 <translation id="6112702117600201073">רענון הדף מתבצע</translation>
 <translation id="612221930823678863">כתובת אתר עם <ph name="QUERY"/> במקום שאילתה</translation>
 <translation id="6122831415929794347">להשבית את 'גלישה בטוחה'?</translation>
@@ -1281,7 +1297,6 @@
 <translation id="6259107733340311168">הגיליון התחתון של כתב הוויתור לגבי אותות ארגוניים פתוח בגובה מלא</translation>
 <translation id="6260260490042862943">אמצעי בקרה באתר</translation>
 <translation id="6264376385120300461">להוריד בכל זאת</translation>
-<translation id="6264485186158353794">חזרה לחוף מבטחים</translation>
 <translation id="1239706734048905478">‏התראות <ph name="SEPARATOR"/> Brave הסיר את ההרשאות האלה בגלל ספאם או תוכן מטעה</translation>
 <translation id="6276708887952587684">הצגת מקור הדף</translation>
 <translation id="62768169905160414">העתקת הפריים</translation>
@@ -1352,6 +1367,7 @@
 <translation id="6482749332252372425">הורדת <ph name="FILE_NAME"/> נכשלה מאחר שחסר נפח אחסון.</translation>
 <translation id="6486420406192123355">‏קובץ ה-PDF הזה מגיע מאתר שמשתמש בחיבור לא מאובטח</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{קובץ אחד הורד}one{# הורדות הושלמו}two{# הורדות הושלמו}other{# הורדות הושלמו}}</translation>
+<translation id="6502991525169604759">ללא השינויים שלך</translation>
 <translation id="3960299545138990065">‏הפעלה מחדש של Brave</translation>
 <translation id="6513924416597632811">העתקת הקישור לדף תוצאות החיפוש של: <ph name="SEARCH_QUERY"/>. מקור: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">אימות</translation>
@@ -1375,6 +1391,7 @@
 <translation id="1571495184426713852">‏גרסה חדשה של Brave זמינה להורדה</translation>
 <translation id="658099107946526506">כדי למנוע גישה לא רצויה, אפשר להגן על הגלישה הפרטית באמצעות קוד אימות</translation>
 <translation id="6583199322650523874">סימון הדף הנוכחי בסימנייה</translation>
+<translation id="6583902294974160967">תמיכה</translation>
 <translation id="6588043302623806746">‏שימוש ב-DNS מאובטח</translation>
 <translation id="6590471736817333463">חיסכון של עד 60% בשימוש בחבילת הגלישה</translation>
 <translation id="6593061639179217415">אתר מותאם למחשב</translation>
@@ -1516,6 +1533,7 @@
 <translation id="7119984597597798764">סגירה של <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">‏כניסה ל-Brave</translation>
 <translation id="7130633106249192408">מחיקת נתוני הגלישה מהמכשיר הזה</translation>
+<translation id="7134511521562699550">בסרגל הכתובות</translation>
 <translation id="7136694880210472378">הגדרה כברירת מחדל</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{נבדקו הרשאות של אתר אחד}one{נבדקו ההרשאות של # אתרים}two{נבדקו ההרשאות של # אתרים}other{נבדקו ההרשאות של # אתרים}}</translation>
 <translation id="7138678301420049075">אחר</translation>
@@ -1548,6 +1566,7 @@
 <translation id="7196455519852483601">‏אפשר למחוק חלק מההיסטוריה, קובצי ה-Cookie, נתוני האתרים ונתונים נוספים. אפשר גם לבחור למחוק את הכול</translation>
 <translation id="7197682514647286393">מחיקה מהירה של נתוני הגלישה</translation>
 <translation id="719791532916917144">מקש קיצור</translation>
+<translation id="7198747540865146057">איזה מנוע חיפוש להגדיר כברירת מחדל?</translation>
 <translation id="7203150201908454328">מורחב</translation>
 <translation id="7207760545532569765">שחזור של <ph name="TAB_COUNT"/> כרטיסיות ככרטיסיות חדשות ברקע.</translation>
 <translation id="7221869452894271364">רענון הדף</translation>
@@ -1622,7 +1641,6 @@
 <translation id="7493994139787901920"><ph name="VERSION"/> (עודכן <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">נא להמתין…</translation>
 <translation id="7499065150275272675">‫<ph name="TAB_TITLE"/>, כרטיסייה שהוצמדה והתוכן בה מושתק</translation>
-<translation id="7500851014030446046">‏המערכת מורידה את קובץ ה-PDF</translation>
 <translation id="7501135638693251872">כל הסימניות</translation>
 <translation id="7504076214066136798">אי אפשר לשמור את השינויים</translation>
 <translation id="7507207699631365376">הצגת <ph name="BEGIN_LINK"/>מדיניות הפרטיות<ph name="END_LINK"/> של הספק הזה</translation>
@@ -1647,6 +1665,7 @@
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{כרטיסייה רגילה אחת (<ph name="TABS_COUNT_ONE"/>)}one{‫<ph name="TABS_COUNT_MANY"/> כרטיסיות רגילות}two{‫<ph name="TABS_COUNT_MANY"/> כרטיסיות רגילות}other{‫<ph name="TABS_COUNT_MANY"/> כרטיסיות רגילות}}</translation>
 <translation id="7603168929588204083">התאריך לא תקין</translation>
 <translation id="7605594153474022051">הסנכרון לא עובד</translation>
+<translation id="7607002721634913082">ההורדה בהשהיה</translation>
 <translation id="3521275212779698128">‏הגיליון התחתון להצטרפות לממצאי Brave פתוח בגובה מלא</translation>
 <translation id="649070405679044769">‏התחברת ל-Brave בשם</translation>
 <translation id="7612989789287281429">מתבצעת כניסה לחשבון…</translation>
@@ -1663,6 +1682,7 @@
 <translation id="7656721520530864426">אין אתרים</translation>
 <translation id="7658239707568436148">ביטול</translation>
 <translation id="7663320421139257046">כדי להמשיך, פרטים מסוימים (<ph name="FIELDS_STRING"/>) ישותפו על ידי <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> עם האתר הזה. <ph name="BEGIN_LINK1"/>כאן מפורטת מדיניות הפרטיות<ph name="END_LINK1"/> של האתר הזה.</translation>
+<translation id="7665445336029073980">היסטוריית ההורדות המלאה</translation>
 <translation id="766587987807204883">כאן יוצגו מאמרים, ואפשר לקרוא אותם גם במצב אונליין</translation>
 <translation id="7666185984446444960">‫<ph name="TAB_GROUPS_AND_TABS_PART"/> נסגרו</translation>
 <translation id="4561249691379785743">‏רוצה שסיסמאות ונתונים נוספים יופיעו בכל המכשירים שלך? עליך להיכנס לאתר הזה ול-Brave</translation>
@@ -1752,11 +1772,13 @@
 <translation id="800155843932969169">אפשר ליצור ולשמור סיסמאות בצורה מאובטחת, להיכנס לחשבון מהר יותר ולזהות בעיות אבטחה בסיסמאות כדי לשמור על הבטיחות</translation>
 <translation id="8004582292198964060">דפדפן</translation>
 <translation id="8006630792898017994">‏מקש הרווח או Tab</translation>
+<translation id="802154636333426148">ההורדה נכשלה</translation>
 <translation id="8025972204417227828">הוספת קיצור חדש</translation>
 <translation id="8027863900915310177">בחירת המיקום להורדה</translation>
 <translation id="8030852056903932865">אישור</translation>
 <translation id="8032569120109842252">במעקב</translation>
 <translation id="637056629897848211">‏חלק מהתוספים יכולים להוסיף מנועי חיפוש ל-Brave.</translation>
+<translation id="803703704549420287">ביטול המסננים</translation>
 <translation id="8037750541064988519">נותרו <ph name="DAYS"/> ימים</translation>
 <translation id="8037801708772278989">התבצעה בדיקה עכשיו</translation>
 <translation id="804335162455518893">‏לא נמצא כרטיס SD</translation>
@@ -1796,6 +1818,7 @@
 <translation id="8152331954420209374">‏מעבר אל Lens</translation>
 <translation id="8153206878708357851">החלפת המצב של הדפדוף עם סמן טקסט</translation>
 <translation id="8154784523622173959">התאמה אישית של הרקע של הדף הזה</translation>
+<translation id="8161480780962562636">חשוב לוודא שהסיסמאות מאובטחות, לבדוק אם הן נחשפו ולקבל עצות שיעזרו לך להגן על עצמך באינטרנט</translation>
 <translation id="6779735068647643024">‏כדי להשתמש בסיסמאות ולשמור אותן בחשבון Brave, עליך לאמת את הזהות שלך</translation>
 <translation id="8174047975335711832">מידע מהמכשיר</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{פריט אחד לא פעיל}one{‫# פריטים לא פעילים}two{‫# פריטים לא פעילים}other{‫# פריטים לא פעילים}}</translation>
@@ -1810,7 +1833,6 @@
 <translation id="8210770465353466621">הכרטיסיות יופיעו כאן</translation>
 <translation id="8212799748012101103">פתיחת החיפוש בכרטיסיות</translation>
 <translation id="8215740705341534369">גיליון צד</translation>
-<translation id="8218622182176210845">ניהול החשבון</translation>
 <translation id="8221985041778490865">נתוני הגלישה נמחקים</translation>
 <translation id="8223642481677794647">תפריט כרטיס הפיד</translation>
 <translation id="82296173028782770">עריכת שאילתת החיפוש: <ph name="SEARCH_QUERY"/></translation>
@@ -1850,6 +1872,7 @@
 <translation id="8368001212524806591">מעקב אחר המחיר</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{קבוצת כרטיסיות אחת (<ph name="TAB_GROUPS_ONE"/>)}one{‫<ph name="TAB_GROUPS_MANY"/> קבוצות של כרטיסיות}two{‫<ph name="TAB_GROUPS_MANY"/> קבוצות של כרטיסיות}other{‫<ph name="TAB_GROUPS_MANY"/> קבוצות של כרטיסיות}}</translation>
 <translation id="8387617938027387193">אימות הזהות שלך</translation>
+<translation id="8392241619862061825">‏הצגת קיצור דרך ל-Gemini</translation>
 <translation id="8393700583063109961">שליחת הודעה</translation>
 <translation id="8401904657382223224">סינון לפי מארח</translation>
 <translation id="3629742817163747481">‏כדי להגן על העבודה שלך ב-Brave, הארגון יוכל לראות מידע מסוים או לנהל אותו אם התחברת לחשבון בדפדפן. <ph name="BEGIN_LINK"/>מידע נוסף<ph name="END_LINK"/></translation>
@@ -1928,12 +1951,14 @@
 <translation id="8636825310635137004">כדי לקבל את הכרטיסיות מהמכשירים האחרים שלך, יש להפעיל את הסנכרון.</translation>
 <translation id="8639963783467694461">הגדרות מילוי אוטומטי</translation>
 <translation id="49676264367716663">‏‫Gemini צריך הרשאה להשתמש ב-Brave</translation>
+<translation id="8653883575875371543">‏הצגת Gemini בסרגל הכלים</translation>
 <translation id="8662474268934425487">כניסה אל <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">שם הקובץ כבר קיים</translation>
 <translation id="8676276370198826499">יש לך אפשרות להירשם לאתר <ph name="SITE_ETLD_PLUS_ONE"/> עם החשבון <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="8676789164135894283">שימוש במכשיר לאימות כניסה לחשבון</translation>
 <translation id="867914734596684889">הצגה או הסתרה של סרגל הסימניות</translation>
 <translation id="8683039184091909753">תמונה</translation>
+<translation id="8687103160920393343">ביטול ההורדה של <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085">‫<ph name="TAB_TITLE"/>, הכרטיסייה שנבחרה</translation>
 <translation id="8694622119922491927">‏אפליקציית <ph name="APP_NAME"/> זקוקה להרשאת גישה למכשירי ממשק אנושי (HID) בשביל האתר הזה. אפשר לשנות את ההגדרה הזו בהמשך דרך "הגדרות" &gt; "אפליקציות" &gt; "גישה מיוחדת לאפליקציה".</translation>
 <translation id="8696297579102085705">שליחה למכשיר שלך</translation>
@@ -1945,6 +1970,7 @@
 <translation id="8725066075913043281">ניסיון חוזר</translation>
 <translation id="6614332522102257453">‏נהנים מהמיטב של Brave</translation>
 <translation id="8728810647305130936">פתיחת כרטיסיות חדשות</translation>
+<translation id="8730621377337864115">בוצע</translation>
 <translation id="8731268612289859741">קוד האבטחה</translation>
 <translation id="8738163682604285902">לעבור למצב הקריאה?</translation>
 <translation id="8746155870861185046">שיתוף של הטקסט המודגש</translation>
@@ -1980,6 +2006,7 @@
 <translation id="7261356974224431851">‏נתוני Brave בחשבון שלך</translation>
 <translation id="886968456388055613">סינון לפי מי שגלש</translation>
 <translation id="8872506776304248286">פתח ביישום</translation>
+<translation id="8876112961028111440">רוצה שהסימניות, הסיסמאות, פרטי המילוי האוטומטי ונתונים נוספים יופיעו בכל המכשירים שלך? זה הזמן להיכנס לחשבון.</translation>
 <translation id="8880275451109933094">תצוגת 2 עמודים</translation>
 <translation id="8892234476517513962">נכנסת כבר לחשבון</translation>
 <translation id="1984646864943401749">‏שולח ל-Brave כתובות URL של חלק מהדפים שאליהם נכנסת, פרטים מוגבלים לגבי המערכת וחלק מתוכן הדפים. פעולה זו עוזרת לזהות איומים חדשים ולהגן על כל המשתמשים באינטרנט.</translation>
@@ -2054,7 +2081,6 @@
 <translation id="9153056436992761257">בוחרים את המיקום המועדף</translation>
 <translation id="9157212632995922070">בחירת חשבון להמשך השימוש ב-<ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">שיתוף התוכן בלבד</translation>
-<translation id="9161172953291434881">האם לדעתך הנתונים שלך יהיו בטוחים באתר הזה?</translation>
 <translation id="916607977885256133">תמונה בתוך תמונה</translation>
 <translation id="9168847423516963845">העברת סרגל הכתובות לתחתית</translation>
 <translation id="9169507124922466868">היסטוריית הניווט פתוחה למחצה</translation>

@@ -185,6 +185,11 @@ Yalnız etibar etdiyiniz varlıqlardan olan siyahılara abunə olun. Brauzeriniz
 <translation id="3559735673608367395">Tətbiq çıxdıqda</translation>
 <translation id="9140049656798805345">İndi sayt məlumatlarını məhv edək</translation>
 <translation id="1680858055899097121">Nişanların hər sirh vaxtını tutmayan</translation>
+<translation id="3640032588085310280">Brauzer kilidi</translation>
+<translation id="6801669043381499140">Gizli tab-vərəqələr kilidlənib</translation>
+<translation id="3923670775625289769">Gizli tab-vərəqələrin kilidini aç</translation>
+<translation id="1898641817963032998">Normal tab-vərəqələri aç</translation>
+<translation id="7948624720465979899">Gizli tab-vərəqələri və ya bütün Brave tətbiqini cihazınızın ekran kilidi ilə kilidləyin</translation>
 <translation id="7142548388914389999">Məxfilik qoruyan məhsul analitiklərinə (P3A) icazə verin</translation>
 <translation id="5254037869598726291">Anonimləşdirilmiş P3A məlumatları Brave-nin ümumi istifadəsini təxmin etməyə kömək edir və populyar funksiyaları yaxşılaşdırdığımızı təmin edir.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -240,6 +245,13 @@ Yalnız etibar etdiyiniz varlıqlardan olan siyahılara abunə olun. Brauzeriniz
 <translation id="6277590914988156928">Brauzeri öz zövqünüzə görə fərdiləşdirin: tema, ünvan çubuğunun yeri, qısayollar və daha çoxu.</translation>
 <translation id="7180865173735832675">Fərdiləşdir</translation>
 <translation id="4485415417734000333">Varsayılan ayarlardan istifadə edin</translation>
+<translation id="142389341645668510">Brave-i fərdiləşdir</translation>
+<translation id="157768355422369573">Növbəti: Alətlər panelinin qısayolu</translation>
+<translation id="3267408532523306551">Növbəti: Menyunu özəlləşdir</translation>
+<translation id="7192842096576108479">Növbəti: Mövzu</translation>
+<translation id="2453860139492968684">Bitir</translation>
+<translation id="4869146460927742717">Ünvan çubuğunun mövqeyi</translation>
+<translation id="8595331512840078460">Aşağı alətlər panelini göstər</translation>
 <translation id="7818938154803162778">Əlbəttə, kömək edərəm</translation>
 <translation id="5298784657468199167">Qəza hesabatları göndərin</translation>
 <translation id="6188781052835527980">Sistem qəzası və ya donmasına məruz qaldıqda diaqnostika hesabatları göndərin.</translation>
@@ -385,8 +397,8 @@ Yalnız etibar etdiyiniz varlıqlardan olan siyahılara abunə olun. Brauzeriniz
 <translation id="3974348661685061050">7 günlük pulsuz sınaq müddətindən istifadə edin</translation>
 <translation id="5789441016350810005">Brauzerin arxa planında Brave Reklamlar göndərildi</translation>
 <translation id="7781069478569868053">Yeni tab-səhifə</translation>
-<translation id="5927196110206824867">Sponsorlu fon şəkilləri Brave-in istifadəçiyə əsaslanan müstəqil Veb qurma missiyasını dəstəkləyir. Və Böyük Texnologiyadan fərqli olaraq, məxfiliyinizi qorumaq üçün reklam performansını anonim şəkildə ölçürük.</translation>
-<translation id="6165508094623778733">Ətraflı məlumat</translation>
+<translation id="1368293912421988271">Sponsorlu</translation>
+<translation id="4087245663782762873">Brave-in sponsorlu reklamlarla müstəqil, istifadəçi mərkəzli Veb qurmaq missiyasına dəstək olun. Reklam performansını sizi tanımadan, məxfi şəkildə ölçürük. <ph name="BEGIN_LINK"/>Ətraflı məlumat/İmtina seçimləri<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Arxa Fon Şəkilləri</translation>
 <translation id="8522669544471808198">Fon şəkillərini göstər</translation>
 <translation id="6258554626602400736">Yeni Tab Səhifəsi Reklamlarını Göstər</translation>
@@ -481,7 +493,6 @@ Yalnız etibar etdiyiniz varlıqlardan olan siyahılara abunə olun. Brauzeriniz
 <translation id="8903462729414407077">Həftəlik yeniləmə bildirişi alın</translation>
 <translation id="7450323860390658083">Ziyarət etdiyiniz veb-saytlardan hansının məxfiliyə ən çox müdaxilə etdiyi barədə məlumat alın.\n\nBu məxfilik statistikasını yalnız siz görə bilərsiniz. Heç bir şəxsi məlumat və ya baxış tarixçəsi cihazınızdakı Brave brauzerindən heç vaxt çıxmır.</translation>
 <translation id="6170159749517116894">Məxfilik hesabatlarını aç</translation>
-<translation id="1669047024429367828">Görünürlük</translation>
 <translation id="5966707198760109579">Həftə</translation>
 <translation id="8987927404178983737">Ay</translation>
 <translation id="4302754476737420523">3 ay</translation>
@@ -517,9 +528,16 @@ Yalnız etibar etdiyiniz varlıqlardan olan siyahılara abunə olun. Brauzeriniz
 <translation id="8710601165725654801">Dinamik rənglər</translation>
 <translation id="7865194971711852999">Tətbiq mövzusu divar kağızı rənglərinə uyğunlaşır</translation>
 <translation id="1383876407941801731">Axtar</translation>
+<translation id="6165508094623778733">Ətraflı məlumat</translation>
 <translation id="13296465911709339">Mətniniz mübütünlən ixtisara salındı</translation>
 <translation id="2735834606413553397">Ünvanınız buferə kopyalanıb.</translation>
 <translation id="2977461003134694205">Məxfilik statistikası</translation>
+<translation id="5596627076506792578">Daha çox seçim</translation>
+<translation id="3679710115586761518">Məxfilik hesabatı</translation>
+<translation id="1339885674700561397">Brave icmalını başlat</translation>
+<translation id="8967142489858814610">Məxfilik statistikasını gizlət</translation>
+<translation id="2600529277811550000">Təhlükəsizlik Qalxanları üzrə icmalınız hazırdır</translation>
+<translation id="8429031532928230614">Brave sizin üçün zərərli məzmunu bloklamaqla məşğul olub! <ph name="BEGIN_LINK"/>İcmalınıza baxın<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Məxfilik prinsipləri</translation>
 <translation id="5705882733397021510">Geri Qayıt</translation>
 <translation id="8450375131309292971">Yeniləmək üçün çəkin</translation>
@@ -798,9 +816,6 @@ Lütfən, bizimlə bölüşməyə rahat olduğunuz məlumatları seçin.
 <translation id="4945690646623486292">Şəbəkəni Seç</translation>
 <translation id="8006088103295786154">Brave Wallet'a daxil ol</translation>
 <translation id="5308380583665731573">Qoşul</translation>
-<translation id="8030169304546394654">Bağlandı</translation>
-<translation id="3423275441470187644">Etibar et</translation>
-<translation id="2391762656119864333">Ləğv et</translation>
 <translation id="3432029672560911238">İstifadəçi hesabı</translation>
 <translation id="5753378322046059140">Hesabı dəyişdir</translation>
 <translation id="3897092660631435901">Menyu</translation>
@@ -924,6 +939,7 @@ Lütfən, bizimlə bölüşməyə rahat olduğunuz məlumatları seçin.
 <translation id="616021855350068202">Zərb etmə vəziyyətini başlat</translation>
 <translation id="4377316227435786423">Hesabı başlat</translation>
 <translation id="7474306790151660826">Multisigi başlat</translation>
+<translation id="2391762656119864333">Ləğv et</translation>
 <translation id="363258595406850968">Avtorizasiya et</translation>
 <translation id="2091563464450586155">Zərb etmə</translation>
 <translation id="1252941298291625577">Yandır</translation>
@@ -956,7 +972,7 @@ Lütfən, bizimlə bölüşməyə rahat olduğunuz məlumatları seçin.
 <translation id="7751715172931488388">Widget əlavə et</translation>
 <translation id="7285167584112910782">Brave sürətli fəaliyyət axtarışı</translation>
 <translation id="2326703104633309781">Brave Tərcümədən istifadə et</translation>
-<translation id="5802752138057422257">ASCII olmayan simvollar aşkar edildi!</translation>
+<translation id="6980520267116175375">Gözlənilməz simvollar aşkar edildi</translation>
 <translation id="442709594176931966">Orijinal mesaja bax</translation>
 <translation id="2239252396088484499">Mesaja ASCII kodlama ilə bax</translation>
 <translation id="4530494379350999373">Mənşə</translation>
@@ -1125,11 +1141,18 @@ Lütfən, bizimlə bölüşməyə rahat olduğunuz məlumatları seçin.
 <translation id="1336494649091412226">Brave-dən çıxmaq istədiyinizə əminsiniz?</translation>
 <translation id="6061635824229591714">Sayt məlumatlarını məhv edək?</translation>
 <translation id="1265051174491933207">Məlumatların məhv edilməsi sayt məlumatlarını siləcək və '<ph name="SITE_NAME"/>' adlı bütün vərəqləri bağlayacaq. Bu əməl geri alına bilməz.</translation>
+<translation id="6723018374385654082">Uzantılar daxili səhifələrdə əlçatan deyil</translation>
+<translation id="7139930474949607640">Quraşdırılmış uzantılar</translation>
+<translation id="5734827796031203983">Uzantı ayarları</translation>
+<translation id="4477067049793511066">Uzantı ayarları</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> bu səhifədə işləyə bilməz</translation>
+<translation id="2695943520968279338">Uzantıları kəşf edin</translation>
+<translation id="5600670687554041027">Uzantı dəstəyi hələ də eksperimental mərhələdədir. Bəzi uzantılar mobil cihazlar üçün hazırlanmayıb, ona görə gözlənildiyi kimi işləməyə bilər.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> üçün daha çox seçim</translation>
+<translation id="4350065043422286972">Sancaqlanıb</translation>
 <translation id="4426990318287827331">Məlumatları məhv et</translation>
 <translation id="7942415993090181327">Söhbət tarixçəsi</translation>
 <translation id="6859935199732075666">Güvənli Gəzinti səhvlərini göstər</translation>
-<translation id="2735247450315842119">Xüsusi tablarda ekran görüntülərini aktiv edin</translation>
-<translation id="8420414929552321089">İcazə verilərsə, xüsusi tablar həmçinin birdən çox tətbiqlər açıldığında görünəcək.</translation>
 <translation id="7956713633345437162">Mobil əlfəcinlər</translation>
 <translation id="7984508421152399880">İndi satın al</translation>
 <translation id="6261139507111008244">Missiyamıza və açıq mənbə işimizə dəstək olun</translation>

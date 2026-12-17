@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="pt-PT">
+<translation id="1006344083777662909">Está a partilhar este separador com a Pesquisa</translation>
 <translation id="1026101648481255140">Retomar instalação</translation>
 <translation id="7099479769133613710">Reiniciar para atualizar o &amp;ChromeOS</translation>
 <translation id="2479110114759182442">O Brave recomenda que reveja esta extensão</translation>
@@ -12,7 +13,6 @@
 <translation id="3257316091303113323">Mostrar pesquisa com o Brave no tabuleiro do sistema e ativar o atalho de teclado</translation>
 <translation id="5918095577778020936">O Brave quer exportar as suas palavras-passe. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
 <translation id="112640046208448578">Identifique itens ou locais e copie ou traduza texto. Quando usa a pesquisa de imagens, é enviada uma captura de ecrã da página para o servidor. <ph name="LEARN_MORE"/></translation>
-<translation id="5468853758063275923">O Brave é o seu navegador predefinido</translation>
 <translation id="8522292744959221145">Para verificar se as suas palavras-passe estão protegidas contra violação de dados e outros problemas de segurança, <ph name="BEGIN_LINK"/>inicie sessão no Brave<ph name="END_LINK"/>.</translation>
 <translation id="2627788872035182013">Clique no menu do Brave</translation>
 <translation id="1157985233335035034">Idiomas recentes</translation>
@@ -28,7 +28,6 @@
 <translation id="8799570501820813406">Enquanto este separador estava inativo, foi libertada memória para manter o Brave rápido. Pode optar por evitar sempre que este site fique inativo.</translation>
 <translation id="8767381092474532098">O Brave bloqueou esta transferência porque o ficheiro é perigoso</translation>
 <translation id="3256289531845594061">Ao iniciar sessão em serviços Brave, como o Gmail ou o YouTube, com <ph name="USER_EMAIL"/>, pode iniciar sessão automaticamente no Brave com a mesma conta</translation>
-<translation id="8508169558526580571">Instale o Brave no telemóvel</translation>
 <translation id="1290883685122687410">Erro de configuração: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
 <translation id="9058840494101020071">O botão "Pesquisa no Brave" na barra de ferramentas tem um novo ícone. Clique no mesmo para fazer perguntas enquanto navega com a Pesquisa no Brave.</translation>
 <translation id="4798342026247191171">Configure o seu novo perfil do Brave</translation>
@@ -37,10 +36,8 @@
  dispositivos Bluetooth. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
 <translation id="7562683844189283122">Inicie sessão no Brave no telemóvel</translation>
 <translation id="1330562121671411446">Detetar idioma</translation>
-<translation id="108284536240904209">Eliminar também dados do Brave (<ph name="URL"/>)</translation>
 <translation id="1345251407431278948">Fixado! Pode aceder novamente à Pesquisa de imagens através do novo botão na barra de ferramentas</translation>
 <translation id="1383876407941801731">Pesquisar</translation>
-<translation id="3535301204632475895">Use a app Brave para continuar a navegar em qualquer lugar</translation>
 <translation id="141901961143729572">Partilhe a sua opinião</translation>
 <translation id="3880714039086599943">Para partilhar a sua janela, permita a gravação de ecrã para o Brave nas Definições do sistema.</translation>
 <translation id="1586284627848250203">Obter ajuda com o Brave for Testing</translation>
@@ -54,7 +51,7 @@
 <translation id="1572572333538561328">Reabra o Modo IA da Pesquisa</translation>
 <translation id="6570689355868013775">Ferramentas de segurança do Brave</translation>
 <translation id="1902837727299679178">O Brave quer eliminar os seus dados do Gestor de Palavras-passe. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
-<translation id="1655849915812740665">Obtenha o melhor da Brave com a app Brave no telemóvel</translation>
+<translation id="3944634072638340134">Quando a definição está desativada, o Brave remove os modelos de IA no dispositivo e não os transfere novamente. Alguns sites e funcionalidades do Brave podem não funcionar.</translation>
 <translation id="4449148723378534338">Reveja os principais controlos de privacidade e segurança no Brave</translation>
 <translation id="1640672724030957280">A transferir...</translation>
 <translation id="1648201623125974721">Novo ícone, mesmo atalho: clique para fazer perguntas enquanto navega com as Tarefas contextuais.</translation>
@@ -67,30 +64,31 @@
 <translation id="9048361966237194186">O Brave vai ser reiniciado dentro de <ph name="REMAINING_TIME"/></translation>
 <translation id="5524150602137990006">Quando o HTTPS não está disponível, o Brave usa uma ligação insegura sem lhe enviar um aviso</translation>
 <translation id="6797402139308059782">Permitir que o Brave seja executado em segundo plano</translation>
+<translation id="7655175684420693846">Pode removê-los em qualquer altura. O Brave pode voltar a transferi-los automaticamente quando um site ou uma funcionalidade precisar deles.</translation>
 <translation id="5994491947936308173">Clique em <ph name="BEGIN_BOLD"/>Sim<ph name="END_BOLD"/> na notificação do Windows para afixar o Brave à barra de tarefas para um acesso rápido.</translation>
 <translation id="5875673934455379806">Reinstalar Brave</translation>
+<translation id="4868325181210643656">Usufrua das melhores funcionalidades de segurança do Brave em qualquer lugar com a app Brave no telemóvel</translation>
 <translation id="4529028207655448215">O Brave está a tentar <ph name="AUTHENTICATION_PURPOSE"/></translation>
 <translation id="6387107728249269341"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso às suas extensões e muito mais do <ph name="DEVICE"/>.</translation>
 <translation id="7362761326208547489">Da próxima vez que abrir o Brave no seu <ph name="DEVICE_TYPE"/>, é apresentada uma indicação para usar o Gestor de Palavras-passe da Brave.</translation>
+<translation id="6308206351215107658">Para voltar sempre aos sites que adicionou aos marcadores, leia o código QR com a câmara do telemóvel para iniciar sessão no Brave.</translation>
 <translation id="1838374766361614909">Limpar pesquisa</translation>
 <translation id="3541642064306182066">Para eliminar os dados de navegação apenas deste dispositivo e mantê-los na sua Conta Brave, <ph name="BEGIN_LINK"/>termine sessão no Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Transfira o Brave para o seu telemóvel para abrir ou criar novos grupos de separadores em qualquer lugar.</translation>
 <translation id="1858576284142106424">Fechar Modo IA da Pesquisa</translation>
-<translation id="4559627161887338743">Pode gerir as suas Contas Brave com sessão iniciada. As suas Contas Brave são utilizadas para o navegador Brave, a Play Store, o Gmail e muito mais. Se pretender adicionar uma conta para outra pessoa, como um membro da família, adicione uma nova pessoa ao seu <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Saiba mais<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Usar a pesquisa de imagens</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso aos seus marcadores e muito mais do <ph name="DEVICE"/>.</translation>
+<translation id="1871615898038944731">O seu <ph name="DEVICE_TYPE"/> está atualizado</translation>
 <translation id="1880495786739455486">Pode reabrir a Pesquisa no painel lateral para fazer perguntas enquanto navega</translation>
 <translation id="1880677175115548835">Selecionar texto</translation>
 <translation id="188102464690227119">O botão "Pesquisa no painel lateral" na barra de ferramentas tem um novo ícone. Clique no ícone para fazer perguntas enquanto navega com a Pesquisa no painel lateral.</translation>
-<translation id="4528406859989804913">Está a iniciar sessão com uma conta gerida e a permitir que o gestor controle o seu perfil do Brave. Os seus dados do Brave, como aplicações, marcadores, histórico, palavras-passe e outras definições, ficarão associados definitivamente a <ph name="USER_NAME"/>. Poderá eliminar estes dados através do painel de controlo das Contas Brave, mas não poderá associá-los a outra conta. Opcionalmente, pode criar um perfil novo para manter os seus dados atuais do Brave em separado. <ph name="LEARN_MORE"/></translation>
+<translation id="1888946382735994145"><ph name="WINDOW_TITLE"/> – Está a partilhar este separador com a Pesquisa</translation>
 <translation id="2207454583030080759">O Brave poupa a energia da bateria limitando a atividade em segundo plano e os efeitos visuais, como o deslocamento suave e as velocidades de frames do vídeo. <ph name="BEGIN_LINK"/>Saiba mais sobre a Poupança de energia<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Serviço do atualizador do Brave</translation>
-<translation id="1649714546770135458">Ao desativar esta opção, pode iniciar sessão nos sites da Brave como o Gmail sem iniciar sessão no Brave.</translation>
 <translation id="189297655255130768">O Brave não responde. Reiniciar agora?</translation>
 <translation id="8422047647688939115">A sua organização, <ph name="MANAGER"/>, requer que inicie sessão no Brave</translation>
 <translation id="4035053306113201399">O ChromeOS tem de ser reiniciado para aplicar a atualização.</translation>
 <translation id="9048754176089806686">O Brave bloqueou esta transferência porque o tipo de ficheiro não é habitualmente transferido e pode ser perigoso</translation>
-<translation id="1953553007165777902">A transferir… Falta(m) <ph name="MINUTE"/> minuto(s)</translation>
 <translation id="1775322105159056176">O Brave não consegue determinar ou definir o navegador predefinido</translation>
 <translation id="197326043290947695">Explore melhor com a pesquisa de imagens</translation>
 <translation id="4372901050442507812">Saiba por que motivo o Brave bloqueia alguns ficheiros, abre num novo separador</translation>
@@ -104,8 +102,8 @@
 <translation id="2472891440303445472">O Brave bloqueou esta transferência porque o ficheiro é fraudulento e pode fazer alterações inesperadas ao seu dispositivo</translation>
 <translation id="2054358978145431867">É apresentada uma indicação para experimentar o <ph name="FEATURE_NAME"/> da próxima vez que abrir o Brave no iOS.</translation>
 <translation id="2726948994393234543">As suas palavras-passe e outros dados do Brave que guardou na sua Conta Brave vão ser removidos deste dispositivo. Para os usar novamente no Brave, volte a iniciar sessão.</translation>
+<translation id="2187277904412045095">Pode mudar para o Gemini originalmente associado à sua Conta Brave e não gerido por <ph name="DOMAIN"/>. A mudança requer o reinício do Brave.</translation>
 <translation id="4375530476448642348">{COUNT,plural, =1{A sua organização elimina automaticamente os dados de navegação quando o Brave não é usado durante 1 minuto. Estas informações podem incluir o histórico, o preenchimento automático e as transferências. Os separadores permanecem abertos.}other{A sua organização elimina automaticamente os dados de navegação quando o Brave não é usado durante # minutos. Estas informações podem incluir o histórico, o preenchimento automático e as transferências. Os separadores permanecem abertos.}}</translation>
-<translation id="2125838419757773031">Selecionar a região do ecrã para pesquisar</translation>
 <translation id="2126108037660393668">O ficheiro transferido falhou na validação.</translation>
 <translation id="2135919691573380097">Denuncie este site</translation>
 <translation id="2137162749895930932">Fechar ecrã de tradução</translation>
@@ -116,34 +114,33 @@
 <translation id="2174917724755363426">Instalação não concluída. Quer mesmo cancelar?</translation>
 <translation id="8841019650931243995">Brave Origin – Início de sessão na rede – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Erro na verificação de atualizações: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
+<translation id="8694373009104623259">Quando usa a mesma conta no Brave em todos os seus dispositivos, pode obter mais dos seus dados e retomar a partir do ponto onde ficou.</translation>
 <translation id="2058539073923004395">Remover conta do Brave</translation>
 <translation id="2176281696309337819">Fechar Pesquisa no Brave</translation>
-<translation id="4022045673362955204">Use a app Brave para levar as melhores ferramentas de compras consigo para qualquer lugar</translation>
 <translation id="2762169539198217373">Isolar o Brave de outras apps</translation>
 <translation id="5550942974310218641">Mantenha-se em segurança quando estiver em viagem com a Navegação segura melhorada no Brave para iOS</translation>
 <translation id="6677253423995557759">Site perigoso. O Brave removeu notificações.</translation>
 <translation id="2236949375853147973">A minha atividade</translation>
 <translation id="457168681575748148">Para aceder aos seus endereços e muito mais em todos os seus dispositivos, inicie sessão no Brave. Este endereço é guardado na sua Conta Brave depois de iniciar sessão.</translation>
-<translation id="5659384504794665581">Se partilhar um computador, os amigos e os familiares podem navegar separadamente e configurar o Brave da forma que quiserem.</translation>
 <translation id="2752319862668322390">Competências no Brave</translation>
 <translation id="2283803047247799269">Pesquisar este separador com a pesquisa de imagens</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{O Brave recomenda pausar o separador que está a abrandar o navegador}other{O Brave recomenda pausar os separadores que estão a abrandar o navegador}}</translation>
 <translation id="2307973900865360088">Manter na Dock</translation>
 <translation id="7810992039564280750">Verifica os URLs com base numa lista de sites inseguros armazenada no Brave. Se um site tentar roubar a sua palavra-passe, ou quando transferir um ficheiro prejudicial, o Brave também pode enviar URLs, incluindo bits de conteúdo das páginas, para a Navegação segura.</translation>
-<translation id="2350411688004301551">Mudar para Gemini Enterprise</translation>
 <translation id="2356070529366658676">Perguntar</translation>
 <translation id="2359808026110333948">Continuar</translation>
 <translation id="6485997157403727556">A extensão "<ph name="EXTENSION_NAME"/>" quer que inicie sessão no Brave</translation>
 <translation id="7017760840808989683">Desativar a execução do Brave em segundo plano para apps</translation>
 <translation id="8491912023989916905">Para usar esta extensão como <ph name="USER_EMAIL_ADDRESS"/>, inicie sessão no Brave.</translation>
-<translation id="8418845734693287262">O ChromeOS não conseguiu sincronizar os dados porque os detalhes de início de sessão da sua conta estão desatualizados.</translation>
 <translation id="5617265241715541684">{NUM_DEVICES,plural, =0{Uma ou mais extensões do Brave estavam a aceder a 1 dispositivo HID}=1{Uma ou mais extensões do Brave estão a aceder a 1 dispositivo HID}other{Uma ou mais extensões do Brave estão a aceder a # dispositivos HID}}</translation>
 <translation id="1248225940185478633">O Brave necessita de autorizações da câmara e do microfone para este site</translation>
 <translation id="2403703063067034158">Erro de arranque: está a ser executada outra instância da configuração. Tente mais tarde.</translation>
+<translation id="2001474182910589370">Beneficie da segurança do Brave em qualquer lugar com a app Brave no <ph name="DEVICE_TYPE"/></translation>
 <translation id="5298352791080868905">Abra links no Brave a partir de qualquer app e mantenha o navegador acessível na barra de tarefas</translation>
 <translation id="2600233721598267627">Clique no botão Resumir para partilhar este documento com o Gemini no Brave, obter uma vista geral rápida e fazer perguntas de seguimento</translation>
 <translation id="2118275934191847461">Com as <ph name="BEGIN_LINK"/>ferramentas do Brave<ph name="END_LINK"/>, pode navegar em segurança e manter o controlo</translation>
 <translation id="7508460698788470991"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso às suas palavras-passe e muito mais em todos os seus dispositivos.</translation>
+<translation id="8206862720320446761">Para usar as palavras-passe guardadas em vários dispositivos, leia o código QR com a câmara do telemóvel para iniciar sessão no Brave.</translation>
 <translation id="2451727308784734061">Use o atalho para aceder rapidamente ao Gestor de Palavras-passe. Pode mover o atalho para o Launcher de apps ou o ecrã principal do computador.</translation>
 <translation id="6381750314821942592">O Brave vai ser fechado em breve</translation>
 <translation id="6078442581074612226">No Brave</translation>
@@ -152,7 +149,6 @@
 <translation id="251329670120169391">a sua organização</translation>
 <translation id="2542968102051442371">Selecione texto com a pesquisa de imagens</translation>
 <translation id="70183448213529602">O Brave está a tentar substituir as palavras-passe existentes. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
-<translation id="7798069806040634998">O Brave necessita de acesso ao armazenamento para transferir ficheiros.</translation>
 <translation id="2351700486811407088">Ajuda do Brave Origin</translation>
 <translation id="2575822587468774919">Selecione o que quer pesquisar com a pesquisa de imagens</translation>
 <translation id="3830890663494219270">Para aceder às suas palavras-passe e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
@@ -165,11 +161,9 @@
 <translation id="2257221826278123061">Valide a sua identidade para usar e guardar dados do Brave na sua conta, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="5655607968417451974">Iniciar o Brave</translation>
 <translation id="7387051847644272380">Ocorreu um erro no sistema operativo durante a instalação. Descarregue novamente o Brave.</translation>
-<translation id="2648689842065142443">Se partilhar um dispositivo, os amigos e os familiares podem navegar separadamente e configurar o Brave da forma que quiserem.</translation>
 <translation id="1001521084148238686">Acesso fácil para usar o Gemini no Brave no seu dispositivo, mesmo que o Brave esteja minimizado.</translation>
 <translation id="6791166902140255175">Separador do Brave</translation>
 <translation id="8372880274820509128">Para uma segurança adicional, o Brave encripta os seus dados.</translation>
-<translation id="8752006915531191162">Para remover a sua Conta Brave do Brave, termine sessão</translation>
 <translation id="5344406739101555055">Para aceder às suas palavras-passe, marcadores e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
 <translation id="2738871930057338499">Não é possível ligar à Internet. HTTP 403 proibido. Verifique a sua configuração de proxy.</translation>
 <translation id="2753623023919742414">Clique para pesquisar</translation>
@@ -179,13 +173,10 @@
 <translation id="5962774139606909656">O seu Brave</translation>
 <translation id="2816462166102338036">Pesquise este vídeo com a pesquisa de imagens</translation>
 <translation id="372311051619420953">Aviso: o Brave não consegue impedir que as extensões gravem o seu histórico de navegação. Para desativar esta extensão no Modo isolado, desmarque esta opção.</translation>
-<translation id="1992849613617207128">Descubra produtos com a câmara, acompanhe as quedas de preços e muito mais em qualquer lugar com o Brave no iOS.</translation>
 <translation id="2841525013647267359">Traduzir do</translation>
 <translation id="2846251086934905009">Erro de instalação: o instalador não foi concluído. A instalação foi interrompida.</translation>
-<translation id="777113543093865885">Remover do Brave...</translation>
 <translation id="5265419033369521352">Mantém a sua segurança no Brave e pode ser usada para melhorar a sua segurança noutras apps Brave quando tem sessão iniciada</translation>
 <translation id="2885378588091291677">Gestor de tarefas</translation>
-<translation id="2898830646167954300">Volte ao seu assistente Gemini não gerido</translation>
 <translation id="2176825726964012531">Acerca do &amp;Brave</translation>
 <translation id="2915996080311180594">Reiniciar mais tarde</translation>
 <translation id="2481553173340651149">Os seus dados estão encriptados com a sua frase de acesso. Introduza-a para usar e guardar os dados do Brave na sua Conta Brave.</translation>
@@ -199,7 +190,6 @@
 <translation id="3003694935412297923">Todas as tarefas</translation>
 <translation id="7611046016537686219">{count,plural, =1{O Brave precisa de validar a sua identidade antes de ser possível guardar alguns dados na sua Conta Brave e usá-los em todos os seus dispositivos. Se terminar sessão agora, estes dados (1 item) são eliminados.}other{O Brave precisa de validar a sua identidade antes de ser possível guardar alguns dados na sua Conta Brave e usá-los em todos os seus dispositivos. Se terminar sessão agora, estes dados ({count} itens) vão ser eliminados.}}</translation>
 <translation id="4202995875619419215">Abra <ph name="URL"/> num novo separador no Brave.</translation>
-<translation id="1266825212217391702">As inovações de IA, como as competências, são guardadas na sua Conta Brave e geridas separadamente da sincronização do Brave</translation>
 <translation id="5459594001857520297">Para usar as suas extensões e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
 <translation id="8880183781256147665">A adicionar ao Brave...</translation>
 <translation id="3038232873781883849">A aguardar a instalação…</translation>
@@ -209,16 +199,13 @@
 <translation id="4503085212612536713">Outros perfis do Brave</translation>
 <translation id="2041039306630146369">As extensões são suplementos que lhe permitem personalizar o Brave. Desde manter a organização a simplificar tarefas diárias, as extensões ajudam a personalizar o Brave.</translation>
 <translation id="7918740962659365265">Ajudar a melhorar o Brave ao enviar relatórios de falhas e <ph name="UMA_LINK"/> à Brave</translation>
-<translation id="6828757829023033545">Use a app Brave para beneficiar da segurança da Brave em qualquer lugar</translation>
 <translation id="2332543193474246254">{NUM_DEVICES,plural, =0{Uma ou mais extensões do Brave estavam a aceder a 1 dispositivo USB}=1{Uma ou mais extensões do Brave estão a aceder a 1 dispositivo USB}other{Uma ou mais extensões do Brave estão a aceder a # dispositivos USB}}</translation>
 <translation id="3924086216508892728">Para aceder à sua Lista de leitura e muito mais do <ph name="DEVICE"/>, inicie sessão no Brave</translation>
 <translation id="3700405816184340252">Histórico do Brave</translation>
 <translation id="7365690458036015383">Houve uma falha no programa de instalação ao descompactar o arquivo. Descarregue novamente o Brave.</translation>
 <translation id="310459126943037700">Falha ao terminar as tarefas.</translation>
-<translation id="3104828284009500087">Pesquise qualquer conteúdo na página</translation>
 <translation id="6422885447166607802">Mantenha as suas palavras-passe, marcadores e histórico perfeitamente sincronizados entre dispositivos. Atualize o navegador predefinido para o Brave e aceda facilmente às funcionalidades que conhece e adora.</translation>
 <translation id="8919461291440820124">O Brave está a utilizar o microfone.</translation>
-<translation id="3130333203120345554">Nova pesquisa</translation>
 <translation id="3137969841538672700">Arraste para pesquisar</translation>
 <translation id="8372436892102763334">Este separador está a usar recursos adicionais. Para melhorar o seu desempenho, permita que o Brave o torne inativo.</translation>
 <translation id="5949068186379578553">Para partilhar o ecrã, permita a gravação de ecrã para o Brave nas Definições do sistema</translation>
@@ -227,19 +214,16 @@
 <translation id="3183555099201190073">Aceda à Pesquisa a partir de qualquer separador</translation>
 <translation id="1742948938503172561">Personalize o seu novo perfil do Brave</translation>
 <translation id="2430807206104224491">Pode continuar a conversar com o Modo IA sem mudar de separador. Para começar, inicie sessão no Brave. Também terá acesso às suas palavras-passe e muito mais em todos os seus dispositivos.</translation>
-<translation id="4805865169608137960">Para remover a sua Conta Brave do Brave, termine sessão no Brave na página Definições</translation>
 <translation id="1651639704310627074">Mais tarde, o Brave pode perguntar-lhe se quer usar as informações guardadas para preencher automaticamente formulários</translation>
 <translation id="2585240446624043880">O Brave não consegue ler e escrever no respetivo diretório de dados:
 
 <ph name="USER_DATA_DIRECTORY"/></translation>
-<translation id="8414435293910785169">Leve as suas ferramentas de IA da Brave favoritas consigo para qualquer lugar com o Brave no iOS.</translation>
 <translation id="7474458067542595245">Para aceder às suas extensões e muito mais do <ph name="DEVICE"/>, inicie sessão no Brave</translation>
 <translation id="5580012425135841547">{COUNT,plural, =1{Está disponível uma atualização para o Brave que será aplicada logo que o reinicie. A janela isolada não vai ser reaberta.}other{Está disponível uma atualização para o Brave que será aplicada logo que o reinicie. As suas # janelas isoladas não vão ser reabertas.}}</translation>
 <translation id="3286538390144397061">Reiniciar agora</translation>
 <translation id="2339258256897053758">As chaves da API do Brave estão em falta. Algumas funcionalidades do Brave serão desativadas.</translation>
 <translation id="8926637909431618259">Continuar a executar aplicações em segundo plano quando o Brave está fechado</translation>
 <translation id="518125528057094977">O Brave envia-lhe um aviso antes de carregar qualquer site através de uma ligação insegura</translation>
-<translation id="8652321858775514885">A sua sessão é terminada na maioria dos sites quando fecha todas as janelas do Brave, exceto na sua Conta Brave se tiver sessão iniciada no Brave. Para permitir que os sites se lembrem de si, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">canto superior direito da área de pesquisa: direita <ph name="RIGHT"/>%, parte superior <ph name="TOP"/>%</translation>
 <translation id="7261356974224431851">Dados do Brave na sua conta</translation>
 <translation id="6610330853796830621">Use as suas palavras-passe com o Brave no telemóvel</translation>
@@ -256,12 +240,10 @@
 <translation id="599091950194451698">Para partilhar a sua janela, permita a gravação de ecrã para o Brave nas Definições do sistema</translation>
 <translation id="1447863765638888625"><ph name="EXISTING_USER"/> já tem sessão iniciada.  Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>.</translation>
 <translation id="7624624622436403494">Código QR para transferir o navegador Brave em dispositivos móveis</translation>
-<translation id="8478154085901340543">Lembrete: as melhores funcionalidades de segurança da Brave no seu bolso</translation>
 <translation id="8981774130895723211">Para partilhar o ecrã, permita a gravação de ecrã para o Brave nas Definições do sistema.</translation>
 <translation id="3597003331831379823">Falha ao executar a configuração com privilégios elevados. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Inicie sessão no Brave</translation>
 <translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Subscrição.</translation>
-<translation id="3066805437003400520">Os dados de navegação desta pessoa serão eliminados deste dispositivo. Para recuperar os dados, inicie sessão no Brave como <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Não é possível instalar. O servidor não reconhece a aplicação.</translation>
 <translation id="1128485277465085828">Use a sua <ph name="BEGIN_LINK"/>própria frase de acesso<ph name="END_LINK"/> para encriptar todos os dados do Brave na sua Conta Brave. Os métodos de pagamento e as moradas do Google Pay não são encriptados. O histórico de navegação do Brave não é sincronizado.</translation>
 <translation id="1807774211756215222">Abrir link num novo &amp;separador do Brave</translation>
@@ -270,40 +252,33 @@
 <translation id="3751920144677881410">A partir do botão "Painel lateral da Pesquisa" na barra de ferramentas, pode reabrir o painel lateral da Pesquisa para fazer perguntas enquanto navega</translation>
 <translation id="3867175562099983425">Gerir perfis do Brave</translation>
 <translation id="308146532933302843">Saiba por que motivo o Brave bloqueia algumas transferências</translation>
+<translation id="534329090015008006">Usa o armazenamento do dispositivo. O Brave remove os modelos de IA não usados após 45 dias ou quando o armazenamento é reduzido</translation>
 <translation id="2189149060536531804">O Brave indica-lhe se algo precisar da sua revisão</translation>
 <translation id="6324134303015966238">O Brave pré-carrega páginas que provavelmente vai visitar para que sejam carregadas mais rapidamente quando as visita</translation>
 <translation id="3810973564298564668">Administrar</translation>
 <translation id="4815742196440583661">Para usar as palavras-passe guardadas, siga o código QR, transfira o Brave para iOS e inicie sessão na sua Conta Brave</translation>
-<translation id="3846683726093018685">**Resume:** numa única frase com menos de 30 palavras, descreve o assunto e o objetivo principal do conteúdo na captura de ecrã.
-
-          **Sugere perguntas:** gera uma lista com marcas de 3 a 5 perguntas que estimulem o pensamento e que um utilizador possa fazer para compreender melhor a captura de ecrã. Estas perguntas devem incluir, pelo menos, uma que seja especificamente sobre um objeto visual, o respetivo design ou o respetivo posicionamento.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Para aceder aos seus marcadores e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
 <translation id="6824107100463167457">{COUNT,plural, =1{O seu administrador pede-lhe que reinicie o Brave para aplicar esta atualização. A janela isolada não vai ser reaberta.}other{O seu administrador pede-lhe que reinicie o Brave para aplicar esta atualização. As suas # janelas isoladas não vão ser reabertas.}}</translation>
 <translation id="3885770153807205175">Selecionador de idiomas</translation>
 <translation id="6315734375101223238">Personalize e controle o Brave. É necessária a sua atenção – clique para obter detalhes.</translation>
-<translation id="7130675370997202556">Clique no seu nome para abrir o Brave e começar a navegar.</translation>
 <translation id="3892148308691398805">Copiar texto</translation>
-<translation id="4920958997042285125"><ph name="EXISTING_USER"/> já tem sessão iniciada neste perfil do Brave. Para manter a sua navegação separada, o Brave pode criar-lhe o seu próprio perfil.</translation>
 <translation id="3909954316701345612">Novo ícone, mesmo atalho: clique para fazer perguntas enquanto navega com o painel da Pesquisa.</translation>
 <translation id="3941890832296813527">Erro de instalação: o nome de ficheiro do instalador é inválido ou não é suportado.</translation>
 <translation id="8090497651549769448">O Brave está a tentar copiar palavras-passe. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
 <translation id="794644331787250140">Para aceder às suas informações guardadas e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
-<translation id="4256965182800026277">As suas palavras-passe, métodos de pagamento e moradas guardadas na sua Conta Brave vão ser removidas deste dispositivo. Para os usar novamente no Brave, volte a iniciar sessão.</translation>
+<translation id="7715192405326326493">Este navegador gerido pode usar o Gemini configurado para o trabalho por <ph name="DOMAIN"/>. Este pode encontrar informações e dar respostas ancoradas nos ficheiros e serviços da organização. A mudança requer o reinício do Brave.</translation>
 <translation id="395904275706073188">Não é possível ler páginas protegidas. Experimente uma página diferente.</translation>
 <translation id="4194619960643453552">Saiba como o Brave mantém a sua segurança</translation>
 <translation id="3967822245660637423">Transferência concluída</translation>
 <translation id="1486377520191913768">Quando escreve na barra de endereço ou na caixa de pesquisa, o Brave envia o que escreve para as ferramentas de pesquisa, IA e agente da sua organização de forma a receber sugestões.</translation>
 <translation id="1311808042904310985">Acerca do &amp;Brave for Testing</translation>
-<translation id="1152920704813762236">Acerca do ChromeOS</translation>
 <translation id="399788104667917863">Fixar na barra de ferramentas</translation>
 <translation id="4016217212818346953">Proteja-se com o Gestor de Palavras-passe</translation>
-<translation id="3703994572283698466">A criação do ChromeOS foi possível devido a <ph name="BEGIN_LINK_CROS_OSS"/>software de código aberto<ph name="END_LINK_CROS_OSS"/> adicional, como o <ph name="BEGIN_LINK_LINUX_OSS"/>ambiente de programação Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Traduzir ecrã</translation>
 <translation id="4023601594785368013">Idioma original: <ph name="LANGUAGE"/></translation>
 <translation id="5540160525564738506">Abra links no Brave a partir de qualquer app. Além disso, para um acesso fácil, este é afixado à barra de tarefas.</translation>
 <translation id="6056473803837713617">Ajude a melhorar o Brave ao comunicar as <ph name="BEGIN_LINK"/>definições atuais<ph name="END_LINK"/></translation>
-<translation id="4050175100176540509">Estão disponíveis na versão mais recente melhorias de segurança importantes e novas funcionalidades.</translation>
 <translation id="4055805654398742145">Gestor de P&amp;alavras-passe</translation>
 <translation id="4062925381179797083">O botão "Painel da Pesquisa" na barra de ferramentas tem um novo ícone. Clique no ícone para fazer perguntas enquanto navega com o painel da Pesquisa.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{A sua organização fecha automaticamente o Brave quando não é usado durante 1 minuto. Os dados de navegação são eliminados. Estas informações podem incluir o histórico, o preenchimento automático e as transferências.}other{A sua organização fecha automaticamente o Brave quando não é usado durante # minutos. Os dados de navegação são eliminados. Estas informações podem incluir o histórico, o preenchimento automático e as transferências.}}</translation>
@@ -319,8 +294,6 @@
 <translation id="6670140629169983459">Para teres mais segurança online com as escolhas dos teus pais, muda para o teu perfil do Brave onde já tens sessão iniciada como <ph name="USER_EMAIL_ADDRESS"/></translation>
 <translation id="4222932583846282852">A cancelar…</translation>
 <translation id="4224210481850767180">A instalação foi cancelada.</translation>
-<translation id="1853997773668795891">Associar os seus dados do Brave a esta conta?</translation>
-<translation id="4250620086255466556">Painel da Pesquisa</translation>
 <translation id="4732930052828648898">Envia-lhe avisos sobre sites perigosos, mesmo aqueles que a Brave desconhecia, analisando mais dados de sites do que a Proteção padrão. Pode optar por ignorar os avisos do Brave.</translation>
 <translation id="2201661640076600072">Terminar sessão no Brave</translation>
 <translation id="3262506503470845422">Obter ajuda relacionada com o Brave</translation>
@@ -357,10 +330,10 @@
 <translation id="7776200949522126045">Apps do Brave Origin</translation>
 <translation id="4598116752460667024">Pesquise qualquer processo na lista.</translation>
 <translation id="4602691126289526388">Faça perguntas facilmente enquanto navega com a Pesquisa</translation>
-<translation id="4970880042055371251">Versão do ChromeOS</translation>
 <translation id="2182657378556811785">Quase atualizado! Reinicie o Brave para concluir a atualização.</translation>
 <translation id="6311668361877328515">Acelera os sites com o motor V8 do Brave, mas torna o Brave ligeiramente menos resistente a ataques</translation>
 <translation id="7960968658810899127">Abrir pesquisa com o Brave</translation>
+<translation id="2287155902341793540">Partilhe uma captura de ecrã de conteúdo fora do Brave, como outras apps ou ficheiros</translation>
 <translation id="4600669659668950128">Perfil do Brave</translation>
 <translation id="7402642357351265733">Se também partilhar relatórios de utilização do Brave, esses relatórios incluem os URLs que visita</translation>
 <translation id="4673710618874938871">Sessão iniciada como <ph name="USER_NAME"/>, subscrição. Abrir menu da conta</translation>
@@ -373,10 +346,10 @@
 <translation id="3834935463915107022">Quer fechar o Brave mesmo assim?</translation>
 <translation id="8668413672647811944">Acabou de ser instalada uma atualização de segurança especial para o Brave. Reinicie agora e iremos restaurar os seus separadores.</translation>
 <translation id="4941816441131888792">Não visitou o site recentemente. O Brave removeu <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> e mais <ph name="COUNT"/>.</translation>
+<translation id="717821138324011537">Obtenha mais das suas informações guardadas do Brave</translation>
 <translation id="844451748565342664">Se o Gemini no Brave estiver aberto, o painel lateral permanece aberto quando cria novos separadores</translation>
 <translation id="215320507915280336">Utiliza o mesmo corretor ortográfico utilizado na Pesquisa Brave. O texto que introduzir no navegador é enviado à Brave. Pode alterar este comportamento nas definições.</translation>
 <translation id="2899369907387169108">Usar o Brave sem uma conta</translation>
-<translation id="4839733921943823254">Afixar atalho</translation>
 <translation id="1833893255023048385">Regra de importação para o Brave Origin permitir o tráfego mDNS.</translation>
 <translation id="711601904575862069">Reiniciar para atualizar o &amp;Brave</translation>
 <translation id="4918086044614829423">Aceitar</translation>
@@ -385,37 +358,28 @@
 <translation id="8797356639448065696">O Brave está no modo em segundo plano.</translation>
 <translation id="1895567721497166950">Clicar para fechar a caixa de diálogo de início de sessão do Brave</translation>
 <translation id="2692971232706994729">Com os perfis do Brave, pode separar todos os seus itens do Brave. Crie perfis para amigos e familiares ou separe o trabalho da diversão.</translation>
-<translation id="7406627712452599344">Os convidados podem utilizar o Brave sem perder qualquer funcionalidade.</translation>
 <translation id="844471735881341044">A sua conta no Brave</translation>
-<translation id="5952898964075639679">Adicionar-se ao Brave</translation>
-<translation id="504699503110800016">Abra o menu adicional</translation>
-<translation id="4877750182157975795">Aceda a todos os seus favoritos da Brave com o Brave no <ph name="DEVICE_TYPE"/></translation>
+<translation id="5088350632679445418">Iniciar nova discussão com a Pesquisa</translation>
 <translation id="1204184037023366446">O Brave precisa de autorização para monitorizar as suas mãos</translation>
-<translation id="4701039087188216885">Pode mudar para o assistente Gemini originalmente associado à sua Conta Brave e não gerido por <ph name="DOMAIN"/>. As respostas vão deixar de ser ancoradas em ficheiros ou serviços geridos por <ph name="DOMAIN"/>, e o seu histórico do chat não vai ser transferido. Pode não ser adequado para usar no trabalho. A mudança requer o reinício do Brave.</translation>
 <translation id="5406591571925937375">Não visitou o site recentemente. O Brave removeu <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> e <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Inicie sessão no Brave</translation>
 <translation id="5174969993834422967">Normalmente, bloqueia as notificações. Para permitir que este site lhe apresente notificações, clique no ícone de notificação no canto direito da barra de localização.</translation>
 <translation id="5174983315706567306">Não existe espaço suficiente em disco.</translation>
+<translation id="5184662919967270437">A atualizar o dispositivo…</translation>
 <translation id="8157129267754368853">A conta do Brave requer a reautenticação</translation>
-<translation id="758175943316138760">Retome a partir do ponto em que ficou com o Brave no iOS.</translation>
 <translation id="6234515504547364178">Terminar sessão no Brave</translation>
 <translation id="5234764350956374838">Ignorar</translation>
 <translation id="6447244728789517423">Pode reabrir a Pesquisa no Brave para fazer perguntas enquanto navega</translation>
 <translation id="5251599664870628153">O botão "Painel lateral da Pesquisa" na barra de ferramentas tem um novo ícone. Clique no ícone para fazer perguntas enquanto navega com o painel lateral da Pesquisa.</translation>
 <translation id="5254294706894496832">Pode afixar o painel da Pesquisa para fazer perguntas enquanto navega</translation>
-<translation id="7690383309583926074">Transfira a app Brave para guardar palavras-passe em qualquer lugar</translation>
 <translation id="8586264863973514035">Para aplicar as alterações, reinicie o Brave.</translation>
-<translation id="5286907366254680517">Detetado</translation>
 <translation id="7264453786974905915">Transfira a app Brave</translation>
 <translation id="7230006500876504868">Pesquise com o Brave</translation>
 <translation id="6944930779012811739">Serviço interno do atualizador do Brave</translation>
 <translation id="6214255602211289863">Use-as juntamente com outras funcionalidades do Gemini no Brave</translation>
 <translation id="5346389065299425353">Aprofunde a sua pesquisa adicionando vários separadores, ficheiros e ferramentas</translation>
-<translation id="4672413209491548018">Obtenha uma vista geral rápida deste documento e faça perguntas com o Gemini no Brave</translation>
 <translation id="7573068992266397941">O Brave encontrou algumas recomendações de segurança para sua revisão</translation>
 <translation id="8174413867995118050">Outros perfis do Brave</translation>
-<translation id="1659922362001329844">O ChromeOS não conseguiu guardar os dados do Brave na sua Conta Brave porque os detalhes de início de sessão da sua conta estão desatualizados</translation>
-<translation id="7708394612738038097">Está a iniciar sessão com uma conta gerida e a permitir que o gestor controle o seu perfil do Brave. Os seus dados do Brave, como aplicações, marcadores, histórico, palavras-passe e outras definições, ficarão associados definitivamente a <ph name="USER_NAME"/>. Poderá eliminar estes dados através do Painel de Controlo das Contas Brave, mas não poderá associá-los a outra conta. <ph name="LEARN_MORE"/></translation>
 <translation id="5368118228313795342">Código adicional: <ph name="EXTRA_CODE"/>.</translation>
 <translation id="2487133103111559902">Para usar a personalização, inclua o Brave na Atividade da Web e de apps</translation>
 <translation id="3311284381627742014">Abrir pesquisa com o Brave</translation>
@@ -426,16 +390,15 @@
 <translation id="5267531627648004734">Remover do Brave</translation>
 <translation id="4620757336635063467">Reduz o desempenho, mas torna o Brave mais resistente a ataques</translation>
 <translation id="239760341987199724">Definir o Brave como o seu navegador predefinido</translation>
+<translation id="9197370674419000404">Mostrar a pesquisa com o Brave na barra de tarefas do Windows e ativar o atalho de teclado</translation>
 <translation id="5165277482382778404"><ph name="PAGE_TITLE"/> – Brave Origin Beta</translation>
 <translation id="604223321106006231">{NUM_TABS,plural, =1{O Brave recomenda pausar o separador que está a abrandar o navegador}other{O Brave recomenda pausar os separadores que estão a abrandar o navegador}}</translation>
 <translation id="894936507076470937">O Brave pode não funcionar corretamente, uma vez que já não é suportado nesta distribuição do Linux</translation>
 <translation id="2596557398669145729">O Brave bloqueou esta transferência porque o ficheiro pode prejudicar as suas contas pessoais e de redes sociais</translation>
-<translation id="1744365871163268756">Aguarde até que o Brave instale as atualizações do sistema mais recentes.</translation>
 <translation id="3861679447659630159">O Brave está a tentar editar palavras-passe. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
-<translation id="8535558155562097643">Trabalhe de forma integrada com as suas apps favoritas, como o Google Drive e o YouTube, em qualquer lugar com o Brave.</translation>
+<translation id="550687958592841318">{NUM_TABS,plural, =1{Cancelar a partilha do separador com a Pesquisa}other{Cancelar a partilha de # separadores com a Pesquisa}}</translation>
 <translation id="5524890928877629608">canto superior esquerdo da área de pesquisa: esquerda <ph name="LEFT"/>%, parte superior <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Abrir PDFs no Brave</translation>
-<translation id="5536164441519929134">Faça perguntas<ph name="LINE_BREAK"/>sobre este separador</translation>
 <translation id="1560453867484809413">A Pesquisa no Brave foi afixada à barra de ferramentas!</translation>
 <translation id="3940190010522469883">Por motivos de segurança, o Brave desativa a otimização do JavaScript quando visita um site pela primeira vez.
 
@@ -444,31 +407,31 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso às suas informações guardadas e muito mais do <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Erro de arranque: execute o instalador como um utilizador normal, não como administrador.</translation>
 <translation id="3588973534877826647">Use o Brave por predefinição e afixe-o</translation>
+<translation id="5595526984151073167">{NUM_TABS,plural, =1{Partilhar separador com a Pesquisa}other{Partilhar # separadores com a Pesquisa}}</translation>
 <translation id="3206111743734217439">{COUNT,plural, =1{O seu administrador precisa que reinicie o Brave para aplicar uma atualização. A janela isolada não vai ser reaberta.}other{O seu administrador precisa que reinicie o Brave para aplicar uma atualização. As suas # janelas isoladas não vão ser reabertas.}}</translation>
 <translation id="5596627076506792578">Mais opções</translation>
-<translation id="5605834417512968703">Selecione o que quer pesquisar com a pesquisa de imagens ou prima a tecla Escape para sair da pesquisa de imagens</translation>
+<translation id="785486627471237912">Está a perder novas funcionalidades e correções de segurança. Para atualizar o Brave, use o gestor de pacotes.</translation>
+<translation id="5608863008645990586">Mude para o Gemini Enterprise gerido por <ph name="DOMAIN"/></translation>
 <translation id="1358293207214046774">Está disponível uma <ph name="IMPORTANT_UPDATE"/>. Pode reiniciar agora ou definir o Brave para ser atualizado na próxima vez que o ecrã permanecer ligado e não for usado durante <ph name="IDLE_DURATION"/>.</translation>
-<translation id="5618818588972826921">Selecione qualquer texto ou imagem para pesquisar com a pesquisa de imagens ou prima a tecla Escape para sair da pesquisa de imagens</translation>
 <translation id="1026406809507858026">{0,plural, =0{Está disponível uma atualização do Brave}=1{Está disponível uma atualização do Brave}other{Está disponível uma atualização do Brave há # dias}}</translation>
 <translation id="1023472437588692618">Eliminar sempre os dados de sites do seu dispositivo ao fechar o Brave</translation>
 <translation id="5646769069113654257">Reinicie o Brave agora</translation>
 <translation id="5136537496897792028">Para receber atualizações futuras do Brave, precisa do Windows 10, versão 1809 ou posterior. Este computador está a usar uma versão antiga do Windows 10.</translation>
+<translation id="5669863904928111203">O ChromeOS está desatualizado</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Apresentar o Brave neste idioma</translation>
 <translation id="569897634095159764">Não é possível ligar à Internet. O servidor proxy necessita de autenticação.</translation>
+<translation id="8843455358992180828">Os sites e o Brave podem usar IA executada diretamente no seu dispositivo para funcionalidades como resumos, revisões, legendas e muito mais. Isto é realizado de forma independente do Gemini no Brave. <ph name="BEGIN_LINK"/>Saiba mais sobre a IA no dispositivo<ph name="END_LINK"/></translation>
 <translation id="5762954990778294910">A partir do botão "Painel da Pesquisa" na barra de ferramentas, pode reabrir o painel da Pesquisa para fazer perguntas enquanto navega</translation>
 <translation id="1834213228893578875">O Brave liberta memória dos separadores inativos. Isto permite que os separadores ativos e outras apps tenham mais recursos do computador e mantém o Brave rápido. Os seus separadores inativos ficam novamente ativos de forma automática quando regressa a eles. <ph name="BEGIN_LINK"/>Saiba mais sobre a Poupança de memória<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Se se esqueceu da frase de acesso ou quiser alterar esta definição, <ph name="SETTINGS_LINK"/> os dados do Brave na sua conta</translation>
-<translation id="82926023981336111">Personalize e controle o Brave. Defina o Brave como o navegador predefinido.</translation>
 <translation id="5660546041996455312">Mantenha as suas palavras-passe, marcadores e histórico perfeitamente sincronizados entre dispositivos definindo o Brave como o navegador predefinido.</translation>
 <translation id="5809516625706423866">Não é possível ligar à Internet. HTTP 401 não autorizado. Verifique a sua configuração de proxy.</translation>
 <translation id="95980832839683236">Acelera os sites com o motor V8 do Brave, mas torna o Brave ligeiramente menos resistente a ataques. Esta definição está desativada.</translation>
 <translation id="1224606669200461217">Para usar e guardar dados do Brave na sua Conta Brave, atualize o Brave</translation>
 <translation id="5824893331272123205">Não foi possível carregar este painel. Tente novamente</translation>
-<translation id="696904231778323756">Abrir Pesquisa no Brave</translation>
 <translation id="5840880340010374616">Fechar painel da Pesquisa</translation>
 <translation id="4467664627714200493">Damos-lhe as boas-vindas ao Brave Origin</translation>
-<translation id="5862977913729030139">Modo IA da Pesquisa</translation>
 <translation id="5871205389137001634">Clique para sair da pesquisa de imagens</translation>
 <translation id="8054200348483755053">O Brave encontrou malware nestes itens:</translation>
 <translation id="3955583201925082436">O Brave verifica regularmente se o navegador tem as definições mais seguras. Entraremos em contacto consigo se precisar de revisão.</translation>
@@ -476,19 +439,17 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="5095041423280144434">Gemini Enterprise no Brave</translation>
 <translation id="240347841419137708">Para ativar funcionalidades como a Deteção de fraude, o Brave pode usar modelos de IA que são executados diretamente no seu dispositivo. Quando esta opção está desativada, estas funcionalidades podem não funcionar. <ph name="BEGIN_LINK"/>Saiba mais sobre a IA no dispositivo<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Início de sessão na rede</translation>
+<translation id="5906655207909574370">Quase atualizado! Reinicie o dispositivo para concluir a atualização.</translation>
 <translation id="5924017743176219022">A ligar à Internet…</translation>
 <translation id="5941711191222866238">Minimizar</translation>
-<translation id="5768962901674164501">Para ter este marcador e muito mais em todos os seus dispositivos, inicie sessão no Brave</translation>
 <translation id="5101892358689285100">Personalize o Brave</translation>
+<translation id="2293557553765132416">Pode sempre gerir a sua conta no Brave a partir deste menu.</translation>
 <translation id="5960071705175224773">As suas definições foram alteradas por uma app desconhecida</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{A sua organização fecha automaticamente o Brave quando não é usado durante 1 minuto.}other{A sua organização fecha automaticamente o Brave quando não é usado durante # minutos.}}</translation>
-<translation id="3598551856834560515">Atualize o Brave para iniciar a sincronização</translation>
 <translation id="5990360079535151574">A partir do botão do botão "Tarefas contextuais" na barra de ferramentas, pode reabrir as Tarefas contextuais para fazer perguntas enquanto navega.</translation>
 <translation id="5996342273201332056">Pode afixar o painel lateral da Pesquisa para fazer perguntas enquanto navega</translation>
-<translation id="6003112304606738118">A transferir… Falta(m) <ph name="HOURS"/> hora(s)</translation>
 <translation id="6009821354356307391">Faça uma pergunta de seguimento</translation>
 <translation id="6040143037577758943">Fechar</translation>
-<translation id="9138151530563359301">Use a app Brave no <ph name="DEVICE_TYPE"/> e tire mais partido das compras online</translation>
 <translation id="700488072601322385">Para proteger os seus dados, permita que o Brave remova as autorizações de sites que não visitou recentemente. Esta opção não para as notificações.</translation>
 <translation id="9071554113102421877">&amp;Abrir no Brave</translation>
 <translation id="6069027071882229820">Copiar como imagem</translation>
@@ -507,7 +468,6 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="6165508094623778733">Saiba mais</translation>
 <translation id="5739368447874065758">Limpar os dados do Brave na sua conta</translation>
 <translation id="6685697979743742605">Este ficheiro pode ser perigoso<ph name="LINE_BREAK"/>O Brave pode verificar esta transferência se facultar a palavra-passe. As informações sobre o ficheiro são enviadas para a Navegação Segura do Brave, mas o conteúdo do ficheiro e a palavra-passe permanecem no seu dispositivo.</translation>
-<translation id="644418935605751729">Pesquisar no Brave</translation>
 <translation id="6182736845697986886">A instalação falhou devido a um erro interno do servidor de atualização.</translation>
 <translation id="4368341489795135329">Certifique-se de que tem sessão iniciada no Brave no seu <ph name="TARGET_DEVICE_NAME"/> e, em seguida, tente enviar novamente.</translation>
 <translation id="3044046743226566469">Pesquisar e fazer perguntas em qualquer lugar, mesmo que o Brave esteja minimizado. Permite que o Brave seja executado em segundo plano.</translation>
@@ -515,11 +475,10 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="8320964054148936490">Este computador já tem uma versão mais recente do Brave. Se o software não estiver a funcionar, desinstale o Brave e tente novamente.</translation>
 <translation id="3574823187131579180">{0,plural, =0{O Brave será reiniciado agora}=1{O Brave será reiniciado dentro de 1 segundo}other{O Brave será reiniciado dentro de # segundos}}</translation>
 <translation id="3425252093212812635">O Brave irá ser atualizado quando o ecrã não estiver a ser usado</translation>
-<translation id="5980269616827212166">O Brave necessita da autorização de acesso ao armazenamento para transferir ficheiros</translation>
 <translation id="7651600795135059130">Verifica os URLs com base numa lista de sites inseguros armazenada no Brave</translation>
 <translation id="5019879183386042809">Definir o Brave como navegador predefinido</translation>
 <translation id="6248988683584659830">Pesquise definições</translation>
-<translation id="1481716298194191711">Obtenha as melhores funcionalidades de segurança da Brave em qualquer lugar com a app Brave no telemóvel</translation>
+<translation id="3611173270534859068">O Brave transfere e atualiza automaticamente estes modelos de IA</translation>
 <translation id="7445061995866044926">Quer terminar sessão no Brave?</translation>
 <translation id="4659866260728515512">Estes separadores estão a usar recursos adicionais. Para melhorar o seu desempenho, permita que o Brave os torne inativos.</translation>
 <translation id="6806912298071949921">Personalize o seu perfil do Brave</translation>
@@ -528,17 +487,14 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="3561569806301739367"><ph name="FILE_NAME"/> pode ser perigoso, por isso o Brave bloqueou-o.</translation>
 <translation id="3205074487970075628">O Brave está a utilizar a câmara.</translation>
 <translation id="1819119299840995223">Está em curso outra operação no Brave. Tente mais tarde.</translation>
-<translation id="8616874628011103667">Agora é mais fácil utilizar o Brave com a sua Conta Brave e em computadores partilhados.</translation>
 <translation id="5213389303624223677">Tenha acesso fácil às funcionalidades que conhece, adora e em que confia definindo o Brave como o navegador predefinido.</translation>
 <translation id="4264606872840545968">Atalho do Brave</translation>
 <translation id="6890616081898535725">O Brave bloqueou esta transferência porque o ficheiro não é habitualmente transferido e pode ser perigoso</translation>
 <translation id="335632367599648646">Tem a certeza de que quer desinstalar o Brave?</translation>
 <translation id="6375219077595103062">Adicione um atalho ao Gestor de Palavras-passe</translation>
-<translation id="6388799252195623474">ajuda-me com isto</translation>
 <translation id="7920857181125123335">Para continuar, inicie sessão no Brave como <ph name="EMAIL"/>. Isto garante que tem as políticas da sua organização.</translation>
 <translation id="3256100650978957522">Logótipo do Brave num ecrã de computador.</translation>
 <translation id="5880764554173582719">O Brave Origin é um navegador de internet que executa páginas Web e aplicações à velocidade da luz. É rápido, estável e fácil de utilizar. Navegue na Web com mais segurança, com proteção contra programas maliciosos e phishing integrada no Brave Origin.</translation>
-<translation id="4091049150278654573">Para se certificar de que pode sempre usar e guardar dados do Brave na sua Conta Brave, valide a sua identidade</translation>
 <translation id="2532326772258858491">O Brave é executado mais rapidamente e as funcionalidades que usam o JavaScript devem funcionar conforme previsto</translation>
 <translation id="6434631832954028336">Reabra o painel da Pesquisa</translation>
 <translation id="6436260184216827876">A pesquisa de imagens não está disponível. Tente mais tarde.</translation>
@@ -550,29 +506,28 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 <translation id="1684121725014454063">Damos-lhe as boas-vindas aos perfis do Brave</translation>
 <translation id="8211983866539058675">Da próxima vez que abrir o Brave no seu <ph name="DEVICE_TYPE"/>, é apresentada uma indicação para usar grupos de separadores.</translation>
 <translation id="7906693299331092358">Remover conta do Brave</translation>
+<translation id="6475125381371849386">Iniciar nova discussão com a Pesquisa</translation>
 <translation id="2675662665675552980">Também controla a página apresentada quando inicia o Brave.</translation>
-<translation id="648319183876919572">A Navegação segura melhorada faz mais para proteger contra transferências e Websites perigosos</translation>
 <translation id="5590013613412457132">Desinstalar o Brave</translation>
 <translation id="7185585387858242335">Os atalhos são abertos no Brave</translation>
 <translation id="6534946732446042463">Pode reabrir o painel lateral da Pesquisa para fazer perguntas enquanto navega</translation>
 <translation id="3617744907966785605">A sua organização fecha o Brave quando este não é usado durante <ph name="TIMEOUT_DURATION"/>. Os dados de navegação foram eliminados. Estes dados podem incluir o histórico, o preenchimento automático e as transferências.</translation>
-<translation id="8646609321956191980">Cada perfil possui as suas próprias informações do Brave, como marcadores, histórico, palavras-passe e muito mais.</translation>
 <translation id="6556755379298048869">Pesquise com um atalho de teclado.</translation>
 <translation id="6756656512757374876">Saiba <ph name="BEGIN_LINK"/>como o Brave mantém os seus dados privados<ph name="END_LINK"/></translation>
 <translation id="3556601443414636547">As alterações a esta definição vão ser aplicadas assim que o Brave for reiniciado.</translation>
 <translation id="3396870972301571614">Faça a gestão das suas extensões clicando em Extensões no menu principal do Brave.</translation>
 <translation id="2535436634051789953">Pode mudar para ver as palavras-passe de outro perfil do Brave</translation>
-<translation id="6376474391582629025">Use a app Brave para levar as melhores ferramentas de IA consigo para qualquer lugar</translation>
 <translation id="2312399718665761438">Para corrigir erros ortográficos, o Brave envia o texto que introduzir nos campos de texto para a Brave.</translation>
 <translation id="3507835409099344374">Aceder às definições de notificação do Brave</translation>
 <translation id="6600016381025017075">Pesquise qualquer conteúdo nesta página</translation>
 <translation id="9156965752763025780">As alterações serão aplicadas da próxima vez que reiniciar o Brave.</translation>
+<translation id="6614182654067789793">{NUM_TABS,plural, =1{Partilhar separador com a Pesquisa}other{Partilhar # separadores com a Pesquisa}}</translation>
+<translation id="5442992274637086567">Da próxima vez que abrir o Brave no seu <ph name="DEVICE_TYPE"/>, é apresentada uma indicação para aceder às melhores funcionalidades de segurança do Brave.</translation>
 <translation id="3387992981600748596">O Brave agora é iniciado quando o Windows arranca para poder começar a navegar instantaneamente. Pode desativar esta opção nas definições.</translation>
-<translation id="3119017564683030312">Continue a partir de onde ficou: o Brave restaurou os separadores da sua última sessão. Pode desativar esta opção nas</translation>
+<translation id="6644846457769259194">A atualizar o dispositivo (<ph name="PROGRESS_PERCENT"/>)…</translation>
 <translation id="245693535809364497">O Brave necessita da autorização da câmara para criar um mapa 3D do ambiente à sua volta</translation>
 <translation id="9210457680074341078">Se também guardar os marcadores na sua Conta Brave, pode monitorizar os preços dos produtos no Brave e receber uma notificação quando o preço descer.</translation>
 <translation id="6676384891291319759">Aceder à Internet</translation>
-<translation id="1363996462118479832">O ChromeOS não conseguiu sincronizar os dados devido a um erro no início de sessão.</translation>
 <translation id="4694512973195649124">Remover os dados desta app do Brave</translation>
 <translation id="1257247502847251159">O Brave necessita da autorização do microfone para este site</translation>
 <translation id="6712881677154121168">Erro de transferência: <ph name="DOWNLOAD_ERROR"/>.</translation>
@@ -581,16 +536,14 @@ Se esta página não estiver a funcionar conforme esperado, experimente permitir
 Algumas funcionalidades podem não estar disponíveis. Especifique um diretório de perfil diferente ou utilize uma versão mais recente do Brave.</translation>
 <translation id="1505112054322049777">Para usar a personalização e outras funcionalidades, inclua o Brave na Atividade da Web e de apps e nos serviços Brave associados</translation>
 <translation id="6666624454809779082">O Brave já está instalado para todos os utilizadores no seu computador.</translation>
+<translation id="6737759643107005803">Volte ao Gemini não gerido por <ph name="DOMAIN"/></translation>
 <translation id="5848830584656405219">Para aceder aos seus marcadores e muito mais em todos os seus dispositivos, inicie sessão no Brave. Este marcador é guardado na sua Conta Brave depois de iniciar sessão.</translation>
 <translation id="674891594898436429">Ignorar pesquisa ativa neste separador</translation>
 <translation id="4020203987234748583">Acelera os sites com o motor V8 do Brave, mas torna o Brave ligeiramente menos resistente a ataques. Esta definição está ativada.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Alguns dos seus dados do Brave ainda não foram guardados na sua Conta Brave. Experimente aguardar alguns minutos antes de terminar sessão. Se terminar sessão agora, estes dados (1 item) são eliminados.}other{Alguns dos seus dados do Brave ainda não foram guardados na sua Conta Brave. Experimente aguardar alguns minutos antes de terminar sessão. Se terminar sessão agora, estes dados ({count} itens) vão ser eliminados.}}</translation>
-<translation id="3136039682492230890">O Brave recomenda que analise este ficheiro porque pode ser perigoso.</translation>
-<translation id="1547295885616600893">A criação do ChromeOS foi possível devido a <ph name="BEGIN_LINK_CROS_OSS"/>software de código aberto<ph name="END_LINK_CROS_OSS"/> adicional.</translation>
 <translation id="6804256634866838775">Ignore pesquisa ativa</translation>
 <translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Subscrição.</translation>
 <translation id="6831043979455480757">Traduzir</translation>
-<translation id="8211837073776713955">O Brave indica-lhe se as suas palavras-passe forem comprometidas.</translation>
 <translation id="684888714667046800">Não é possível estabelecer ligação à Internet. Se usar uma firewall, certifique-se de que <ph name="PRODUCT_EXE_NAME"/> está na lista de autorizações.</translation>
 <translation id="8237613041998823669">Brave Origin – <ph name="PAGE_TITLE"/></translation>
 <translation id="6859580922007887573">Toque para continuar</translation>
@@ -613,12 +566,10 @@ Algumas funcionalidades podem não estar disponíveis. Especifique um diretório
             • Repor os atalhos do Brave
             <ph name="LINE_BREAKS"/>
             Os marcadores, o histórico e as palavras-passe guardadas não serão afetados.</translation>
-<translation id="6930607614725241390">Pesquise no painel lateral</translation>
 <translation id="5529781826378237601">Atingiu o limite de <ph name="BOOKMARK_LIMIT"/> marcadores do Brave, por isso, alguns dos seus marcadores ainda não foram guardados na sua Conta Brave.
 
 Não é possível guardar novos marcadores na sua conta até eliminar alguns. Se terminar sessão agora, os marcadores não guardados são eliminados.</translation>
 <translation id="6965382102122355670">OK</translation>
-<translation id="3453763134178591239">Termos do ChromeOS</translation>
 <translation id="6643520655691573653">Introduza a sua frase de acesso para usar e guardar dados do Brave na sua conta, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">A instalação falhou porque esta versão do sistema operativo não é suportada.</translation>
 <translation id="7024536598735240744">Erro ao descompactar: <ph name="UNPACK_ERROR"/>.</translation>
@@ -628,8 +579,6 @@ Não é possível guardar novos marcadores na sua conta até eliminar alguns. Se
 <translation id="7056949952597412593">A partir do botão "Pesquisa no painel lateral" na barra de ferramentas, pode reabrir a Pesquisa no painel lateral para fazer perguntas enquanto navega</translation>
 <translation id="1705567146636171298">Atualizar o Brave</translation>
 <translation id="5499063270485366718">Se uma imagem não tiver uma descrição útil, o Brave tenta fornecer uma. Para criar as descrições, são enviadas imagens para a Brave.</translation>
-<translation id="1196733835766994012">Aproveite o poder da IA ao usar a app Brave no <ph name="DEVICE_TYPE"/></translation>
-<translation id="7166289504510860270">Use as suas palavras-passe, separadores e muito mais em qualquer lugar com a app Brave no telemóvel</translation>
 <translation id="5966368554860795750">Personalizar o Brave para testes</translation>
 <translation id="792838367208896130">Pode usar o Brave sempre que clicar em links de mensagens, documentos e outras apps</translation>
 <translation id="375314543563594498">Remover <ph name="EXTENSION_NAME"/> do Brave</translation>
@@ -639,10 +588,8 @@ Não é possível guardar novos marcadores na sua conta até eliminar alguns. Se
 <translation id="5020151688261063547">Pergunte o que quiser, em qualquer lugar, com o Gemini no Brave</translation>
 <translation id="3625983487600668413">Mantenha o Brave na Dock para aceder rapidamente ao mesmo em qualquer altura</translation>
 <translation id="5755581833598928580">Use o Brave sempre que clicar em links de mensagens, documentos e outras apps</translation>
-<translation id="2503604114553969437">Pesquisa Brave no Brave</translation>
 <translation id="7216228761061470870">Quando usa a pesquisa de imagens no computador, o título, o URL e o conteúdo da página, incluindo PDFs, são enviados para o servidor</translation>
 <translation id="5516268345616100622">Gestor de Tarefas - Brave</translation>
-<translation id="4366259698872849085">Faça perguntas sobre conteúdo fora do Brave, como outras apps ou ficheiros</translation>
 <translation id="2416155625082200759"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso às suas informações guardadas e muito mais em todos os seus dispositivos.</translation>
 <translation id="1871621397473741084">Comece a navegar instantaneamente: agora pode iniciar o Brave quando o Windows arranca.</translation>
 <translation id="7274695763216404502">Fixado! Use novamente a pesquisa de imagens a partir da barra de ferramentas</translation>
@@ -655,7 +602,6 @@ Não é possível guardar novos marcadores na sua conta até eliminar alguns. Se
 
 O Brave não consegue recuperar as suas definições.</translation>
 <translation id="7324051657739063017">Pode reabrir as Tarefas contextuais para fazer perguntas enquanto navega</translation>
-<translation id="3511996232906761537">A sua Web, os seus marcadores e os seus outros itens do Brave estão aqui.</translation>
 <translation id="1754899895078387289">Só alguém com a sua frase de acesso pode ler os dados encriptados. A Brave não recebe nem armazena a frase de acesso. Se se esquecer da frase de acesso ou quiser alterar esta definição, tem de <ph name="BEGIN_LINK"/>eliminar os dados do Brave na sua conta<ph name="END_LINK"/>.</translation>
 <translation id="5380963249588143069">O administrador do sistema configurou o Brave para abrir o <ph name="ALTERNATIVE_BROWSER_NAME"/> e aceder a <ph name="TARGET_URL_HOSTNAME"/>.</translation>
 <translation id="7352651011704765696">Algo correu mal</translation>
@@ -675,7 +621,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="5296583608321648908">Para obter atualizações futuras do Brave, precisa do Windows 10 ou posterior. Este computador está a usar o Windows 7.</translation>
 <translation id="3962395975456095331">Reiniciar o Brave?</translation>
 <translation id="2619516027171717873">Não é possível instalar a mesma versão do Brave que está atualmente em execução. Feche o Brave e tente novamente.</translation>
-<translation id="6607863494375614497">Lembrete: o melhor da Brave no seu bolso</translation>
 <translation id="5337027666828618338">É provável que os sites funcionem conforme esperado. A sua sessão é terminada na maioria dos sites quando fecha todas as janelas do Brave, exceto na sua Conta Brave se tiver sessão iniciada no Brave.</translation>
 <translation id="7527373353833064142">Pode reabrir o painel da Pesquisa para fazer perguntas enquanto navega</translation>
 <translation id="3186363903915641692">{0,plural, =1{O Brave será reiniciado dentro de 1 minuto}other{O Brave será reiniciado dentro de # minutos}}</translation>
@@ -686,7 +631,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="7583487342282700781">Novo ícone, mesmo atalho: clique para fazer perguntas enquanto navega com o painel lateral da Pesquisa.</translation>
 <translation id="7603292664535326725">Concluído com êxito! Agora, pode fazer perguntas facilmente enquanto navega com o painel lateral da Pesquisa</translation>
 <translation id="3293668930608086049">O Brave está a utilizar a câmara e o microfone.</translation>
-<translation id="2827121003398607864">O Brave está ainda melhor</translation>
 <translation id="3071313329776323836">Agora, tem mais funcionalidades disponíveis no Brave</translation>
 <translation id="7624307931717240213">Usamos as informações para melhorar este serviço. Consulte a Política de Privacidade e os Termos de Utilização.</translation>
 <translation id="7649070708921625228">Ajuda</translation>
@@ -713,36 +657,29 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="7397737266068428588">O seu motor de pesquisa foi alterado fora do Brave. Para sua proteção, o Brave repôs a predefinição original. <ph name="LEARN_MORE_LINK"/></translation>
 <translation id="9148690296223500734">Personalize o Brave para lhe dar um novo aspeto</translation>
 <translation id="7963515534397191222">Não foi possível atualizar o Brave para a versão mais recente, pelo que não está a beneficiar das novas funcionalidades e correções de segurança.</translation>
-<translation id="7872446069773932638">A transferir… Falta(m) <ph name="SECONDS"/> segundo(s)</translation>
 <translation id="5545136190679883344">Se se esqueceu da frase de acesso ou quiser alterar esta definição, <ph name="BEGIN_LINK"/>elimine os dados do Brave na sua conta<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Abrir rapidamente o Gemini no Brave sempre que precisar</translation>
-<translation id="5687542525349822727">Defina o Brave como o navegador predefinido</translation>
-<translation id="789179266956577884">Painel lateral da Pesquisa</translation>
 <translation id="6396151137840491551">Sempre que possível, o Brave atualiza automaticamente as ligações inseguras para HTTPS</translation>
 <translation id="2925193881330501265">Iniciou sessão no Brave com a conta <ph name="USER_EMAIL_ADDRESS"/>. Use a mesma conta para iniciar sessão novamente.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> já tem sessão iniciada. Para manter a sua navegação separada, inicie sessão no Brave no seu perfil como <ph name="USER_EMAIL_ADDRESS"/>. Também tem acesso aos seus marcadores e muito mais em todos os seus dispositivos.</translation>
 <translation id="7947655529129620297">Pode afixar a Pesquisa no painel lateral para fazer perguntas enquanto navega</translation>
 <translation id="6915252145142862992">Esta é uma instalação secundária do Brave, pelo que não pode tornar-se o navegador predefinido.</translation>
-<translation id="7766756101194440006">Obtenha o melhor da Brave com a app Brave no <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Navegador</translation>
 <translation id="8008233848513969696">Fechar painel lateral da Pesquisa</translation>
-<translation id="8010081455002666927">Detetar automaticamente</translation>
 <translation id="7685904775439037072">Assim que o Brave tiver acesso, os Websites poderão solicitar-lhe o acesso.</translation>
 <translation id="8014387184082426885">Concluído com êxito! Agora, pode fazer perguntas facilmente enquanto navega com o painel da Pesquisa</translation>
 <translation id="3230755314472063687">Afixe o Brave à barra de tarefas para aceder rapidamente ao mesmo em qualquer altura</translation>
 <translation id="80471789339884597">Agradecemos a instalação. Tem de reiniciar todos os navegadores antes de usar o <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Mostrar sempre o atalho da pesquisa de imagens</translation>
-<translation id="8069447462453318634">Selecione "Fixar na barra de ferramentas"</translation>
 <translation id="6175141682081019059">Desativar a execução do Brave em segundo plano para apps</translation>
 <translation id="80790299200510644">Pesquisa de imagens</translation>
 <translation id="8086881907087796310">A instalação falhou porque o seu computador não cumpre os requisitos mínimos de hardware.</translation>
+<translation id="8095439028686936591">O ChromeOS está atualizado</translation>
 <translation id="5528402763209637578"><ph name="PAGE_TITLE"/>: Brave Origin for Testing</translation>
 <translation id="2061155704815580583">O Brave necessita da autorização de acesso à localização para este site</translation>
 <translation id="3576319845915562805">Da próxima vez que abrir o Brave no seu <ph name="DEVICE_TYPE"/>, é apresentada uma indicação para ativar os alertas de acompanhamento de preços.</translation>
-<translation id="3728025339793417202">Receba alertas de queda de preço dos artigos em que tem interesse com a app Brave no telemóvel</translation>
 <translation id="8118331347066725040">Envie feedback para a pesquisa com o Lens</translation>
 <translation id="4449306641116952869">Personalize o Brave</translation>
-<translation id="5334309298019785904">O ChromeOS não conseguiu sincronizar os dados porque a sincronização não está disponível para o seu domínio.</translation>
 <translation id="813913629614996137">A inicializar...</translation>
 <translation id="7261206269142629538">Pode afixar a Pesquisa no Brave para fazer perguntas enquanto navega</translation>
 <translation id="5775051495647233404">Abra o Gemini no Brave com um atalho de teclado.</translation>
@@ -764,13 +701,11 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="4470171586042711152">Código QR para iniciar sessão no Brave como <ph name="USER_NAME"/></translation>
 <translation id="8313851650939857356">Erro de arranque: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">A sua organização fecha o Brave quando este não é usado durante <ph name="TIMEOUT_DURATION"/>.</translation>
-<translation id="8321888067342493336">Guardar como imagem</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> estava a utilizar o Brave</translation>
 <translation id="6771602601399828881">Ativar competências no Brave</translation>
 <translation id="5592122595094519401">Atualize o Brave para continuar a usar os dados do Brave na sua Conta Brave, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="2569754604093464025">Para obter atualizações futuras do Brave, precisa do Windows 10 ou posterior. Este computador está a usar o Windows 8.</translation>
 <translation id="8362914115861174987">Traduzir para</translation>
-<translation id="8367705492654390392">Pergunte o que quiser</translation>
 <translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Todos os direitos reservados.</translation>
 <translation id="7296197595428914424">Para aceder às suas palavras-passe e muito mais em todos os seus dispositivos, inicie sessão no Brave. Esta palavra-passe é guardada na sua Conta Brave depois de iniciar sessão.</translation>
 <translation id="9098234372282930719">Em seguida, tem de reiniciar o Brave.</translation>
@@ -781,19 +716,17 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="8438543370129609977">Quando usa a pesquisa de imagens, o título, o URL e o conteúdo da página, incluindo PDFs, são enviados para o servidor. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Saber mais sobre a pesquisa com a pesquisa de imagens no Brave</translation>
 <translation id="6914496861676471566">O arquivo do programa de instalação está corrompido ou não é válido. Descarregue novamente o Brave.</translation>
-<translation id="6431861494713261006">Opcional: ajudar a melhorar as funcionalidades e o desempenho do ChromeOS ao enviar automaticamente dados de diagnóstico e utilização para a Brave.</translation>
 <translation id="8691137711639873980">Para usar e guardar dados do Brave na sua Conta Brave, valide a sua identidade</translation>
-<translation id="623223661468907392">Reiniciar Brave para mudar</translation>
 <translation id="3251012123600267109">Mostra pedidos para iniciar sessão no Brave</translation>
 <translation id="2097604701283463988">O Brave Está Desatualizado</translation>
 <translation id="6080203201796279095">Obrigado por escolher o Brave como o navegador predefinido!</translation>
 <translation id="871233388178581868">O Brave consegue verificar as suas palavras-passe quando as guarda</translation>
 <translation id="8525579356836940628">Instalação interrompida</translation>
-<translation id="909104880763805392">Use as suas palavras-passe, separadores e muito mais em qualquer lugar com a app Brave no <ph name="DEVICE_TYPE"/></translation>
 <translation id="8555465886620020932">Erro no serviço: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Algumas funcionalidades e extensões do Brave incluem atalhos. Pode optar por voltar a ativá-las.</translation>
 <translation id="8556420416730706394">Pode fixar a pesquisa de imagens para acesso fácil. Clique no botão Fixar na parte superior do painel lateral</translation>
 <translation id="856656450041460113">Pesquisar na lista de idiomas</translation>
+<translation id="8570178520132427425">{NUM_TABS,plural, =1{Cancelar a partilha do separador com a Pesquisa}other{Cancelar a partilha de # separadores com a Pesquisa}}</translation>
 <translation id="839677568225616901">Várias organizações gerem o Brave</translation>
 <translation id="3052349005266761501">A iniciar o Brave…</translation>
 <translation id="8624541899164515475">Definições, abre num novo separador.</translation>
@@ -802,7 +735,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="3053208669360972929">Pesquise com o Brave em qualquer lugar</translation>
 <translation id="2433912322225810055">Também controla a página apresentada quando inicia o Brave ou pesquisa a partir da Caixa geral.</translation>
 <translation id="8789425457808164956">Para enviar este separador para outro dispositivo, inicie sessão no Brave nesse dispositivo</translation>
-<translation id="4100716194836114130">Este é o seu Brave</translation>
 <translation id="8712637175834984815">OK</translation>
 <translation id="1419543648228375718">Iniciar sessão no Brave?</translation>
 <translation id="8747073452963259673">canto inferior esquerdo da área de pesquisa: esquerda <ph name="LEFT"/>%, parte inferior <ph name="BOTTOM"/>%</translation>
@@ -810,19 +742,16 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="8813277370772331957">Lembrar-me mais tarde</translation>
 <translation id="1588296410638341457">Partilhe este documento com o Gemini no Brave para obter uma vista geral rápida e fazer perguntas de seguimento</translation>
 <translation id="64216977793816291">Iniciar sessão no Brave?</translation>
-<translation id="7447364954121496869">Torne o Brave o navegador predefinido e afixe-o à barra de tarefas</translation>
 <translation id="8826492472752484139">Clique em "Gestor de Palavras-passe"</translation>
-<translation id="6933858244219479645">Sistema ChromeOS</translation>
 <translation id="9084132286318231275">Este idioma é usado para apresentar menus, definições, alertas e outro texto no Brave</translation>
 <translation id="8862326446509486874">Não tem os direitos adequados para uma instalação ao nível do sistema. Tente executar o programa de instalação novamente como Administrador.</translation>
 <translation id="7289323009146924152">Adicionar perfil do Brave</translation>
-<translation id="2922281028449999368">O ChromeOS não conseguiu guardar os dados do Brave na sua Conta Brave devido a um erro ao iniciar sessão</translation>
 <translation id="1150745254876977823">A sua organização requer que inicie sessão no Brave</translation>
 <translation id="6845099034750798397">O Brave requer o Windows 10 versão 1809 ou superior.</translation>
 <translation id="8285294305439559616">O Brave está a tentar mostrar palavras-passe. Escreva a sua palavra-passe do Windows para permitir esta ação.</translation>
 <translation id="8910309838319708610">Concluído com êxito! Agora, pode fazer perguntas facilmente enquanto navega com o Modo IA da Pesquisa</translation>
-<translation id="3439207057732627225">Este navegador gerido pode usar um assistente Gemini configurado para o trabalho por <ph name="DOMAIN"/>. Este pode encontrar informações e dar respostas ancoradas nos ficheiros e nos serviços aprovados da organização. A sua utilização com um perfil pessoal pode não ser recomendada. O histórico do chat não é transferido. A mudança requer o reinício do Brave.</translation>
 <translation id="4684884244620579559">O Brave já não é o seu navegador predefinido. Definir o Brave como navegador predefinido?</translation>
+<translation id="661894938932977645">Usufrua das melhores funcionalidades de segurança do Brave em qualquer lugar com a app Brave</translation>
 <translation id="6389268239133412586">Não é possível atualizar o Brave.</translation>
 <translation id="8944232836376404813">Esta ação vai:
           <ph name="LINE_BREAKS"/>
@@ -835,17 +764,16 @@ O Brave não consegue recuperar as suas definições.</translation>
             Os marcadores, o histórico e as palavras-passe guardadas não serão afetados.</translation>
 <translation id="6034174407583692244">Mostrar atalhos de sites do Brave</translation>
 <translation id="7731184591599776500">Logótipo do Brave Enterprise</translation>
-<translation id="2001474182910589370">Beneficie da segurança da Brave em qualquer lugar com a app Brave no <ph name="DEVICE_TYPE"/></translation>
 <translation id="6500340165622970282">Não é possível iniciar o Brave porque algo correu mal ao abrir o seu perfil. Experimente reiniciar o Brave.</translation>
 <translation id="8079450595783684960">para pesquisar com o Brave ou personalizar nas <ph name="BEGIN_LINK"/>Definições<ph name="END_LINK"/></translation>
 <translation id="3424657754843264466">Gerir perfis do Brave</translation>
 <translation id="1454821212628854849">Use o teclado para navegar entre o Gemini no Brave e o separador aberto.</translation>
+<translation id="8278383433975046528">O Brave vai remover os modelos de IA deste dispositivo. Alguns sites e funcionalidades do Brave podem não funcionar.</translation>
 <translation id="9018218886431812662">Instalação concluída</translation>
 <translation id="82609232232243542">Iniciar sessão no Brave</translation>
 <translation id="7428750281620987416">Mostrar a pesquisa com o Brave na barra de menu do Mac e ativar o atalho de teclado</translation>
 <translation id="7055223246119657449">O Brave bloqueou esta transferência porque o ficheiro de arquivo inclui outros ficheiros que podem ocultar malware</translation>
 <translation id="8341362078156319636">Mantenha as suas palavras-passe, marcadores e histórico perfeitamente sincronizados entre dispositivos. Atualize o navegador predefinido para o Brave e aceda facilmente às funcionalidades que conhece e adora. O Brave vai ser afixado à barra de tarefas para um acesso rápido.</translation>
-<translation id="8965179855019347124">Use as melhores ferramentas de IA da Brave com a app Brave no telemóvel</translation>
 <translation id="7591043002129819267">Para aceder às suas palavras-passe e muito mais do <ph name="DEVICE"/>, inicie sessão no Brave</translation>
 <translation id="9049928023195059068">Inicie sessão no Brave quando inicia sessão noutros serviços Brave</translation>
 <translation id="4561046754724442504">O Brave foi fechado automaticamente</translation>
@@ -856,7 +784,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="7863882214613921971">Abrir link num novo &amp;separador do Brave</translation>
 <translation id="911206726377975832">Eliminar também os seus dados de navegação?</translation>
 <translation id="9118146721060781133">O botão "Tarefas contextuais" na barra de ferramentas tem um novo ícone. Clique no ícone para fazer perguntas enquanto navega com as Tarefas contextuais.</translation>
-<translation id="9134482777260927479">Ajuda nos trabalhos de casa</translation>
 <translation id="9148058034647219655">Sair</translation>
 <translation id="2792073155252170448">Continue a partir de onde ficou: o Brave pode restaurar os seus separadores sempre que reiniciar. Para ativar esta opção, aceda às</translation>
 <translation id="2444257125841652328">O administrador do sistema configurou o Brave para abrir um navegador alternativo, de modo a aceder a <ph name="TARGET_URL_HOSTNAME"/>.</translation>
@@ -865,7 +792,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Personalize o Brave</translation>
 <translation id="7977787072794666032">O Brave pode não funcionar corretamente, uma vez que já não é suportado no Windows XP ou no Windows Vista.</translation>
-<translation id="8462937515915443472">Usufrua das melhores funcionalidades de segurança da Brave em qualquer lugar com o Brave.</translation>
 <translation id="945522503751344254">Enviar feedback</translation>
 <translation id="4484434718272972655">Quem está a utilizar o Brave?</translation>
 <translation id="7173394303099002355">Obtenha a segurança mais avançada do Brave</translation>
@@ -881,8 +807,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="5840822070878669614">Abrir a Web Store do Brave</translation>
 <translation id="6184592406110188164">Esta extensão viola a política da Web Store e pode não ser segura. Remova a mesma do Brave para que não possa ver e alterar os seus dados nos sites que visita, incluindo as suas informações pessoais.</translation>
 <translation id="1299765473362724475">Aviso: o Brave não consegue impedir que as extensões gravem o seu histórico de navegação. Para desativar esta extensão no modo Privado, desmarque esta opção.</translation>
-<translation id="1448049584457347995">Para tornar o Brave mais seguro, desativámos algumas extensões que não estão listadas na <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> e é possível que tenham sido adicionadas sem o seu conhecimento.</translation>
-<translation id="8848045066928358658">Para tornar o Brave mais seguro, desativámos a seguinte extensão, que não está listada na <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/>, e é possível que tenha sido adicionada sem o seu conhecimento.</translation>
 <translation id="4624945300945265642">Abrir link numa janela de nave&amp;gação privada do Brave</translation>
 <translation id="1069969567644851798">Abrir o link no Brave &amp;numa janela privada</translation>
 <translation id="6554952862405000915">Abrir link numa janela de Nave&amp;gação Privada do Brave</translation>
@@ -906,7 +830,6 @@ O Brave não consegue recuperar as suas definições.</translation>
 <translation id="497800257448479081">{COUNT, plural,
               =1 {A Proteção Avançada exige que reinicie o Brave para aplicar uma atualização. Há uma janela Privada ou Isolada aberta. Não será reaberta após a reinicialização.}
               other {A Proteção Avançada exige que reinicie o Brave para aplicar uma atualização. Há # janelas Privadas e Isoladas abertas em todos os perfis. Não serão reabertas após a reinicialização.}}</translation>
-<translation id="5749154344207139683">Ajude-nos a melhorar o Private respondendo a este inquérito de 1 minuto.</translation>
 <translation id="79269250264141507">Quando introduz alguma coisa na barra de endereços ou na caixa de pesquisa, o Brave envia o que introduziu para o seu motor de busca padrão para ter sugestões melhores. Esta configuração está desativada no modo privado.</translation>
 <translation id="2589970573128789862">Modo privado do Brave</translation>
 <translation id="5994282802285556682">Ao navegar no modo Privado, o Brave avisa-o antes de carregar um site utilizando uma ligação não segura</translation>

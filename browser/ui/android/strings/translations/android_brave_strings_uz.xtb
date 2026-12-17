@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Ilova chiqilganda</translation>
 <translation id="9140049656798805345">Sayt maʼlumotlarini hozir oʻchirish</translation>
 <translation id="1680858055899097121">Varaqalarni seanslar orasida saqlamang</translation>
+<translation id="3640032588085310280">Brauzer qulfi</translation>
+<translation id="6801669043381499140">Maxfiy varaqlar qulflangan</translation>
+<translation id="3923670775625289769">Maxfiy varaqlar qulfini ochish</translation>
+<translation id="1898641817963032998">Oddiy varaqlarni ochish</translation>
+<translation id="7948624720465979899">Maxfiy varaqlarni yoki butun Brave ilovasini qurilmangizning ekran qulfi bilan qulflang</translation>
 <translation id="7142548388914389999">Maxfiylikni himoyalovchi mahsulot tahliliga (P3A) ruxsat berish</translation>
 <translation id="5254037869598726291">Anomin ma’lumotlar Brave foýdalanuvchilarining umumiy foýdalanuv hajmini tahmin qilishda va mashhur funksialarni yaxshilashda yordam beradi.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Brauzerni o‘zingizga moslang: mavzu, manzil paneli joylashuvi, tezkor tugmalar va boshqalar.</translation>
 <translation id="7180865173735832675">Sozlash</translation>
 <translation id="4485415417734000333">Birlamchi sozlamalardan foydalanish</translation>
+<translation id="142389341645668510">Brave ni moslashtirish</translation>
+<translation id="157768355422369573">Keyingisi: Asboblar paneli yorlig'i</translation>
+<translation id="3267408532523306551">Keyingisi: Menyuni moslashtirish</translation>
+<translation id="7192842096576108479">Keyingisi: Mavzu</translation>
+<translation id="2453860139492968684">Tugatish</translation>
+<translation id="4869146460927742717">Manzil paneli joylashuvi</translation>
+<translation id="8595331512840078460">Pastki asboblar panelini ko'rsatish</translation>
 <translation id="7818938154803162778">Albatta, yordam beraman</translation>
 <translation id="5298784657468199167">Xira hisobotlarini yuboring</translation>
 <translation id="6188781052835527980">Ilova ishdan chiqqan yoki qotib qolganida diagnostika hisobotlarini yuborish.</translation>
@@ -394,8 +406,8 @@ Buni qilishga ishonchingiz komilmi?</translation>
 <translation id="3974348661685061050">7 kun bepul sinang</translation>
 <translation id="5789441016350810005">Brauzer fon rejimida bo'lganda yuborilgan Brave Ads</translation>
 <translation id="7781069478569868053">Yangi varaq sahifasi</translation>
-<translation id="5927196110206824867">Homiylik qilingan fon tasvirlari Brave'ning mustaqil va foydalanuvchi ustuvor boʻlgan vebni yaratish yo‘lidagi maqsadini dastaklaydi. Yirik texnologik kompaniyalardan farqli oʻlaroq, biz reklama samaradorligini maxfiyligingizni saqlagan holda anonim tarzda oʻlchaymiz.</translation>
-<translation id="6165508094623778733">Batafsil</translation>
+<translation id="1368293912421988271">Homiylik</translation>
+<translation id="4087245663782762873">Homiylik reklamalari bilan Brave'ning mustaqil, foydalanuvchini birinchi o'ringa qo'yuvchi Web qurish missiyasini qo'llab-quvvatlashga yordam bering. Biz reklama samaradorligini sizni aniqlamasdan, maxfiy tarzda o'lchaymiz. <ph name="BEGIN_LINK"/>Batafsil/Rad etish imkoniyatlari<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Orqa Fon Rasm</translation>
 <translation id="8522669544471808198">Fon rasmlarini koʻrsatish</translation>
 <translation id="6258554626602400736">Yangi Tab Sahifasi reklamalarini ko'rsating</translation>
@@ -490,7 +502,6 @@ Buni qilishga ishonchingiz komilmi?</translation>
 <translation id="8903462729414407077">Haftalik xabarlarni olib turing</translation>
 <translation id="7450323860390658083">Siz tashrif buyuradigan veb-saytlarning qaysilari maxfiylik talablarini buzishi haqidagi xabarlarni oling.\n\nBu maxfiylik statistikasi faqat sizga koʻrinadi. Qurilmangizdagi hech qanday shaxsiy axborot yoki tashriflar tarixi Brave brauzerini tark etmaydi.</translation>
 <translation id="6170159749517116894">Maxfiylik hisobotlari funksiyasini yoqish</translation>
-<translation id="1669047024429367828">Ko'rinish</translation>
 <translation id="5966707198760109579">Hafta</translation>
 <translation id="8987927404178983737">Oy</translation>
 <translation id="4302754476737420523">3 Oy</translation>
@@ -528,9 +539,16 @@ bloklandi</translation>
 <translation id="8710601165725654801">Dinamik ranglar</translation>
 <translation id="7865194971711852999">Ilova mavzusi fon rasmi ranglariga mos keladi</translation>
 <translation id="1383876407941801731">Qidiruv</translation>
+<translation id="6165508094623778733">Batafsil</translation>
 <translation id="13296465911709339">Matningiz vaqtincha xotiraga nusxalandi.</translation>
 <translation id="2735834606413553397">Jamoat manzili vaqtincha xotiraga nusxalandi.</translation>
 <translation id="2977461003134694205">Maxfiylik statistikasi</translation>
+<translation id="5596627076506792578">Boshqa parametrlar</translation>
+<translation id="3679710115586761518">Maxfiylik hisoboti</translation>
+<translation id="1339885674700561397">Brave xulosasini ochish</translation>
+<translation id="8967142489858814610">Maxfiylik statistikasini yashirish</translation>
+<translation id="2600529277811550000">Qalqonlar xulosangiz tayyor</translation>
+<translation id="8429031532928230614">Brave siz uchun yomon narsalarni bloklash bilan band bo'ldi! <ph name="BEGIN_LINK"/>Xulosangizni ko'ring<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Maxfiylik Siyosati</translation>
 <translation id="5705882733397021510">Orqaga qaytish</translation>
 <translation id="8450375131309292971">Yangilash uchun torting</translation>
@@ -811,9 +829,6 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="4945690646623486292">Tarmoqni tanlash</translation>
 <translation id="8006088103295786154">Brave Hamyonga kirish</translation>
 <translation id="5308380583665731573">Ulanish</translation>
-<translation id="8030169304546394654">Ulanmagan</translation>
-<translation id="3423275441470187644">Ishonch</translation>
-<translation id="2391762656119864333">Bekor qilish</translation>
 <translation id="3432029672560911238">Foydalanuvchi hisobi</translation>
 <translation id="5753378322046059140">Hisobni almashtirish</translation>
 <translation id="3897092660631435901">Menyu</translation>
@@ -941,6 +956,7 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="616021855350068202">Mintni ishga tushirish</translation>
 <translation id="4377316227435786423">Hisobni ishga tushirish</translation>
 <translation id="7474306790151660826">Multisigni ishga tushirish</translation>
+<translation id="2391762656119864333">Bekor qilish</translation>
 <translation id="363258595406850968">Vakolatni o'rnatish</translation>
 <translation id="2091563464450586155">Mintga yuborish</translation>
 <translation id="1252941298291625577">Yo'q qilish</translation>
@@ -973,7 +989,7 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="7751715172931488388">Vidjet qo'shish</translation>
 <translation id="7285167584112910782">Brave tezkor qidiruv</translation>
 <translation id="2326703104633309781">Brave Tarjimadan foydalanish</translation>
-<translation id="5802752138057422257">ASCII-dan tashqari belgilar aniqlandi!</translation>
+<translation id="6980520267116175375">Kutilmagan belgilar aniqlandi</translation>
 <translation id="442709594176931966">Asl xabarni koʻrish</translation>
 <translation id="2239252396088484499">Xabarni ASCII kodlashda koʻrish</translation>
 <translation id="4530494379350999373">Manba</translation>
@@ -1142,11 +1158,18 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="1336494649091412226">Brave'dan chiqishni xohlaysizmi?</translation>
 <translation id="6061635824229591714">Sayt maʼlumotlarini butunlay oʻchirish kerakmi?</translation>
 <translation id="1265051174491933207">Sayt maʼlumotlarini butunlay oʻchirish barcha '<ph name="SITE_NAME"/>' tablarini yopadi. Buni qaytarib boʻlmaydi.</translation>
+<translation id="6723018374385654082">Ichki sahifalarda kengaytmalar mavjud emas</translation>
+<translation id="7139930474949607640">O'rnatilgan kengaytmalar</translation>
+<translation id="5734827796031203983">Kengaytmalar sozlamalari</translation>
+<translation id="4477067049793511066">Kengaytma sozlamalari</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> bu sahifada ishlay olmaydi</translation>
+<translation id="2695943520968279338">Kengaytmalarni kashf etish</translation>
+<translation id="5600670687554041027">Kengaytmalarni qo'llab-quvvatlash hali tajriba bosqichida. Ba'zi kengaytmalar mobil qurilmalar uchun yaratilmagan, shuning uchun kutilganidek ishlamasligi mumkin.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> uchun boshqa parametrlar</translation>
+<translation id="4350065043422286972">Mahkamlangan</translation>
 <translation id="4426990318287827331">Maʼlumotlarni butunlay oʻchir</translation>
 <translation id="7942415993090181327">Chat tarixi</translation>
 <translation id="6859935199732075666">Xavfsiz Browsing xatolarni koʻrsatish</translation>
-<translation id="2735247450315842119">Maxfiy varaqlarda skrinshotlarga ruxsat berish</translation>
-<translation id="8420414929552321089">Ruxsat berilganda, maxfiy varaqlar boshqa ilovalar bilan ochiq bo'lganda ham ko'rinadi.</translation>
 <translation id="7956713633345437162">Mobil bukmarklar</translation>
 <translation id="7984508421152399880">Hozir sotib oling</translation>
 <translation id="6261139507111008244">Vazifamiz va ochiq manba ishlanmalarimizni qo'llab-quvvatlang</translation>

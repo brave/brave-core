@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Bilatu eta bete Gemini-rekin</translation>
 <translation id="1096545575934602868">Eremu honek ez lituzke <ph name="MAX_ITEMS_LIMIT"/> sarrera baino gehiago izan behar. Baztertu egingo dira gainerako sarrerak.</translation>
 <translation id="1099928364755383720">pantaila txiki gainjarri automatikoa</translation>
-<translation id="7584468665743195331">Bilaketa-ibilbideari berrekiteko botoia: sakatu "Sartu" tekla bilaketa-ibilbideari berrekiteko eta Brave-ko historian dauden erlazionatutako jarduerak ikusteko</translation>
 <translation id="1101672080107056897">Errore-ekintza</translation>
 <translation id="1104409666019087579">Nahitaezko eremu batzuk hutsik daude. Bete itzazu gorde aurretik.</translation>
 <translation id="8424280348953443220">Pasahitzak kudeatzeko botoia: aktiba ezazu pasahitzak ikusi eta kudeatzeko Brave-ren ezarpenetan</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504">Hautatu honetarako baimena: <ph name="PERMISSION_NAME"/></translation>
 <translation id="1113000785583998331">IBANa gorde nahi duzu?</translation>
 <translation id="1113869188872983271">&amp;Desegin berrantolatzea</translation>
-<translation id="111897705806685148">Erabili beste gailu bateko sarbide-kodea</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Sakatu tabuladorea eta, ondoren, sakatu "Sartu" Brave-ko kontuan Brave-ko zein informazio gordetzen duzun kudeatzeko.</translation>
 <translation id="1121990216147052230">Egin egitekoen zerrenda bat niretzat</translation>
 <translation id="1123753900084781868">Istanteko azpitituluak ez daude erabilgarri</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">Gidalerroaren cachea egoera onean dago</translation>
 <translation id="1131264053432022307">Kopiatu duzun irudia</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – Pantaila osoko ikuspegitik irteteko, arrastatu goitik eta sakatu atzera egiteko botoia</translation>
+<translation id="1132789342529761192">Ez da gomendatzen kargatzea</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, markatuta, menuko aukera. Hautatu partekatzeko aukera desaktibatzeko</translation>
+<translation id="11370190534773372">Txartelaren xehetasunak bete dira</translation>
 <translation id="1138458427267715730">Jaso alertak sareko edozein webgunetan prezioa jaisten denean</translation>
 <translation id="1142713751288681188">Paper mota</translation>
 <translation id="1142965388643537393">Bidaia-informazioa</translation>
@@ -118,7 +119,6 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="1195558154361252544">Webgune guztien jakinarazpenak automatikoki blokeatzen dira, zuk baimentzen dituzunenak izan ezik</translation>
 <translation id="1197088940767939838">Laranja</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> erabiltzaileak "<ph name="WEBSITE_TITLE"/>" fitxa kendu du</translation>
-<translation id="119944043368869598">Garbitu guztiak</translation>
 <translation id="1201402288615127009">Hurrengoa</translation>
 <translation id="1201895884277373915">Webgune honetako gehiago</translation>
 <translation id="1204184165594298176">{0,plural, =1{Fitxategia ezin da kopiatu}other{<ph name="FILE_COUNT"/> fitxategi ezin dira kopiatu}}</translation>
@@ -287,12 +287,12 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="1462951478840426066">Ordenagailuko letrak erabili goi-fidelitateko edukia sor dezazun.</translation>
 <translation id="4855177403643365941">Gorde da IBANa Brave-ko kontuan</translation>
 <translation id="1467432559032391204">Ezkerrera</translation>
+<translation id="1468664791493211953">Eskaintzak</translation>
 <translation id="1472675084647422956">Erakutsi gehiago</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Idazteko laguntza jasotzeko, idatzi 3 hitz gutxienez</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Aldatu pasahitza</translation>
-<translation id="1481450969185702334">Aurkitu eta bete</translation>
 <translation id="1482372785911828880">Oso mehea</translation>
 <translation id="1483493594462132177">Bidali</translation>
 <translation id="1484449009683144042">AA bidezko idazketarako tresna esperimental bat da hau, eta ez du beti dena ongi egingo.
@@ -374,6 +374,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> erabiltzaileak fitxa bat kendu du</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1623104350909869708">Ez utzi orri honi elkarrizketa-koadroa gehigarriak sortzea</translation>
+<translation id="1624535934412288769">Zutabeak</translation>
 <translation id="1629390138158333592">Bilatu sarean</translation>
 <translation id="1633137413609266904">{0,plural, =1{Administratzailearen gidalerroek ez dute uzten fitxategia irekitzen}other{Administratzailearen gidalerroek ez dute uzten # fitxategi irekitzen}}</translation>
 <translation id="1634828734222219955">Guztira</translation>
@@ -583,6 +584,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="1988881251331415125">Behar bezala idatzita badago, <ph name="BEGIN_LINK"/>exekutatu konexio-diagnostikoak<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Eman hirugarrenen cookieak erabiltzeko baimena. Babes txikiagoa izango duzu arakatzean, baina webgunearen eginbideek espero bezala funtzionatzeko probabilitate handiagoa izango dute.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Edukia aztertzen…</translation>
 <translation id="1996557034791506430">Baimena kendu nahi duzu?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> webguneak datu asko gorde nahi ditu ordenagailuan modu iraunkorrean</translation>
 <translation id="1997774360448418989">Papera (arina)</translation>
@@ -602,6 +604,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2025891858974379949">Segurua ez den edukia</translation>
 <translation id="2027465737841872819">Plastikoa</translation>
 <translation id="2027707238798802149">Txartela ez dago erabilgarri</translation>
+<translation id="2028329426302356196">Ez da gomendatzen deskargatzea</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>Proxya eta suebakia egiaztatu<ph name="END_LINK"/>.</translation>
 <translation id="1211671941710012208">Brave-ren instantzia hau eskuz ezarritako agindu-lerroen eginbide esperimentalekin exekutatzen ari da. Kontuan izan agindu-lerroen eginbide esperimentalak edonoiz alda daitezkeela eta ez direla onartzen.</translation>
 <translation id="2033900728810589426">Lasterbidea ezin da bat etorri <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/> gidalerroak definitutako bilaketa-hornitzaile lehenetsiaren gako-hitzarekin: <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2126374524350484896">PDFaren egilea:</translation>
 <translation id="2127090458081644412">Gorde da pasahitza gailuan</translation>
 <translation id="2127747486437921899">Etzana</translation>
-<translation id="2129163794581571479">Gemini-ren adimen pertsonalizatuarekin. Baliteke eskaerak, orrien izenak eta URLak berrikustea, betetze automatiko hobetua hobetzeko. <ph name="BEGIN_LINK"/>Kudeatu ezarpenak<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">Baliteke zehaztu dituzun txantiloiak ez aplikatzea, DnsOverHttpsMode gidalerroa ez delako ezarri.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">Ordainketen betetze automatikoa gaitzeko beheko panela altuera osoan ireki da.</translation>
@@ -689,7 +691,6 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2155260325161282517">12,7 × 17,78 cm (5 × 7 in)</translation>
 <translation id="8044375818484186220">Gordetako helbideak Brave-ren produktu guztietan erabil ditzakezu. Ez da aldatuko lehendik daukazun laneko helbidea. Brave-ko kontuan (<ph name="ACCOUNT"/>) gordeko da.</translation>
 <translation id="2157640075051554492">Prezioen jarraipenari buruzko jakinarazpenak</translation>
-<translation id="2158964559178498011">Betetze automatikoak toki gehiagotan funtzionatzen du: sakatu Ktrl birritan informazioa aurkitzeko eta betetzeko</translation>
 <translation id="2161656808144014275">testua</translation>
 <translation id="2162435186600002085">Goiburu nagusiaren logotipoa</translation>
 <translation id="2162535140284745414">Jaso denbora errealeko iradokizunak, AA bidez arakatzeko modu berriak aurkitzen lagun zaitzaketenak.</translation>
@@ -725,7 +726,6 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="22081806969704220">3. erretilua</translation>
 <translation id="2210794033760923560">Kargatu txostena</translation>
 <translation id="2212735316055980242">Ez da gidalerroa aurkitu</translation>
-<translation id="2213606439339815911">Sarrerak eskuratzen…</translation>
 <translation id="2213612003795704869">Orria inprimatu da</translation>
 <translation id="4680299265942129298">Eguneratu Brave fitxa talde partekatuak erabiltzen jarraitzeko</translation>
 <translation id="2214453882118345682">Erosi, itzuli eta identifikatu ikusten duzuna kameraren bidez.</translation>
@@ -926,6 +926,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2526062290525841862">Aplikazio hau exekutatzeko, gaitu berriro sareko aplikazio isolatuen garatzaile modua</translation>
 <translation id="5151177152796946073">Gordetako helbideak Brave-ren produktu guztietan erabil ditzakezu. Helbidea Brave-ko kontuan (<ph name="ACCOUNT"/>) gordeko da.</translation>
 <translation id="2527451058878391043">CVCa txartelaren aurrealdean dago. Txartel-zenbakiaren gainean, eskuinaldean dagoen lau digituko kodea da.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, markatuta</translation>
 <translation id="2529899080962247600">Eremu honek ez lituzke <ph name="MAX_ITEMS_LIMIT"/> sarrera baino gehiago izan behar. Sarrera gehiagorik badago, ez ikusi egingo zaie.</translation>
 <translation id="2530042584066815841">Saguaren blokeoa eta erabilera</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{eta beste bat}other{eta beste #}}</translation>
@@ -1006,6 +1007,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2666092431469916601">Goiko elementua</translation>
 <translation id="2666117266261740852">Itxi beste fitxa edo aplikazio batzuk</translation>
 <translation id="266935134738038806">Joan webgunera</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, menuko aukera. Hautatu partekatzeko aukera aktibatzeko</translation>
 <translation id="2672201172023654893">Arakatzaileak ez du kudeatzailerik.</translation>
 <translation id="2674170444375937751">Ziur historiako orri hauek ezabatu nahi dituzula?</translation>
 <translation id="2675716371350192683">Ez da erabiliko zure edukia AA hobetzeko. Ezarpen horiek edonoiz alda ditzake erakundeak.</translation>
@@ -1077,6 +1079,7 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="2803320044666896137">Gidalerroaren balioari ez ikusi egiten zaio, erabiltzailea ez dagoelako afiliatuta.</translation>
 <translation id="2807052079800581569">Irudiaren Y ardatzaren posizioa</translation>
 <translation id="2808278141522721006">Windows Hello aktibatu edo desaktibatzeko, joan <ph name="SETTINGS"/> atalera</translation>
+<translation id="2820159698793041599">Ezin izan da ezarri konexio segururik proxy-zerbitzariarekin.</translation>
 <translation id="2820957248982571256">Bilatzen…</translation>
 <translation id="282457273878278063">Kudeatu harremanetarako informazioa</translation>
 <translation id="2824775600643448204">Helbide- eta bilaketa-barra</translation>
@@ -1206,7 +1209,6 @@ Bestela, pribatutasun-ezarpenek blokeatu egingo dute baimen hori. Baimen honekin
 <translation id="3041584414879052436">Epekako ordainketen jaulkitzaileen zerrenda itxita dago.</translation>
 <translation id="3041612393474885105">Ziurtagiriari buruzko informazioa</translation>
 <translation id="5109572183258601052">Orain, inprimakien ulermen adimentsuagoari esker, Brave-k inprimaki gehiago hauteman eta bete ditzake. Horretarako, orrien edukia eta URLak hodeiko eremu pribatu batean prozesa daitezke. Kudeatu ezarpenetan.</translation>
-<translation id="9014065296419901407">Gorde informazioa <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/> zerbitzuan gauzak bizkorrago egiteko, hala nola Brave-ren zerbitzuetan inprimakiak betetzeko. <ph name="ACCOUNT"/> kontuaren <ph name="BEGIN_LINK"/>informazioa kudea<ph name="END_LINK"/> dezakezu <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> zerbitzuan</translation>
 <translation id="8418829431154568330">Brave-ren Urruneko pantaila aplikazioko historia, denbora-zigiluak, ostalariak eta bezero-saioen IDak barne</translation>
 <translation id="2396578282884469363">Normalean, modu seguruan konektatzen zara webguneetara, baina oraingoan Brave-k ezin izan du erabili konexio segururik. Baliteke erasotzaile bat zure sareko konexioa zelatatzen edo aldatzen saiatzea. <ph name="BEGIN_LEARN_MORE_LINK"/>Lortu abisu honi buruzko informazio gehiago<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRICE_DROP"/> merkeagoa da <ph name="PRODUCT_NAME"/> produktua</translation>
@@ -1255,6 +1257,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3120807611504813890">Gutun-azala (arina)</translation>
 <translation id="3121994479408824897">Joan <ph name="DOMAIN"/> domeinura</translation>
 <translation id="3126023634486644099">Etiketak (iraunkorrak)</translation>
+<translation id="3128081114752791872">Proxy-zerbitzariaren segurtasun-ziurtagiriak ez du balio.</translation>
 <translation id="3131746543143948171">Webgune hau phishingarekin, malwarearekin eta azpikeriekin erlazionatutako beste webgune batzuen antzekoa da. <ph name="BEGIN_LEARN_MORE_LINK"/>Lortu informazio gehiago<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Gorde Redress zenbakia</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> da bilatzaile lehenetsia orain</translation>
@@ -1266,7 +1269,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3141337053413339205">Aldatu fitxa honetara.</translation>
 <translation id="3144458715650412431">Probako gidalerroak aplikatu dira. Haiek berrikusteko eta berrezartzeko, joan chrome://policy/test atalera. Administratzaileen gidalerroak ez dira aplikatuko.</translation>
 <translation id="3145945101586104090">Ezin izan da deskodetu erantzuna</translation>
-<translation id="479428530563775053">Gorde informazioa <ph name="GOOGLE_WALLET_TITLE"/> zerbitzuan gauzak bizkorrago egiteko, hala nola Brave-ren zerbitzuetan inprimakiak betetzeko. <ph name="ACCOUNT"/> kontuko txartel pribatuen ezarpenetan kontrola dezakezu <ph name="HOW_INFO_IS_USED_LINK"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Aldi baterako zerbitzariko errorea</translation>
 <translation id="6312561205154152917">Kalkulu-orri bat sortzeko botoia: aktiba ezazu Brave-ko kalkulu-orri bat bizkor sortzeko</translation>
 <translation id="3154506275960390542">Orri honetan dagoen inprimaki bat agian ez da bidaliko segurtasunez. Datuak bidean dauden bitartean beste pertsona batzuek ikus ditzakete eta erasotzaileek aldatu egin ditzakete zerbitzariak beste zerbait jaso dezan.</translation>
@@ -1296,6 +1298,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3196374699162453920">Erreserba-kodea</translation>
 <translation id="3196902089458890316">Erantzun hobeak lortzeko, fitxa egokiak partekatu nahi dituzu beti?</translation>
 <translation id="3197136577151645743">Gailu hau noiz erabiltzen ari zaren jakitea eska dezake</translation>
+<translation id="3201749168732432347">Eskaintzak eta fideltasun-txartelak</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, sakatu tabuladorea eta, ondoren, sakatu Sartu Brave-ren ezarpenetara joan, eta sinkronizatzen den informazioa kudeatzeko</translation>
 <translation id="3203025201812691413">URLa ezin da hutsik egon</translation>
 <translation id="320323717674993345">Utzi bertan behera ordainketa</translation>
@@ -1443,6 +1446,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3443504041532578451">Disko optikoa (satina)</translation>
 <translation id="3447661539832366887">Gailuaren jabeak Dinosaur jokoa desaktibatu du.</translation>
 <translation id="3447884698081792621">Erakutsi ziurtagiria (jaulkitzailea: <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">Ez da gomendatzen inprimatzea</translation>
 <translation id="3450323514459570273">Zure MIDI gailuak kontrolatu eta berriro programatzeko eska dezake</translation>
 <translation id="3452404311384756672">Eskuratzeko denbora tartea:</translation>
 <translation id="345268527248907593">Ezin izan da konektatu webgunera</translation>
@@ -1482,6 +1486,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3525435918300186947">MIDI gailuak kontrolatu eta berriro programatu nahi dituzu?</translation>
 <translation id="3527624163937328588">Kendu eranskina</translation>
 <translation id="3528171143076753409">Zerbitzariaren ziurtagiria ez da fidagarria.</translation>
+<translation id="3530523231174451299">Promozio-kodeak, fideltasun-txartelak eta antzeko informazioa sartzen dira</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Gutxienez 1 elementu sinkronizatutako gailuetan}=1{1 elementu (eta gehiago sinkronizatutako gailuetan)}other{# elementu (eta gehiago sinkronizatutako gailuetan)}}</translation>
 <translation id="3531366304259615706">Erabili pantailaren blokeoa</translation>
 <translation id="3531780078352352885">Lan-orriak</translation>
@@ -1506,7 +1511,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3558335486599406178">Gorde da IBANa Google Wallet-en</translation>
 <translation id="3558573058928565255">Eguna</translation>
 <translation id="3559897352860026926">Eskatu administratzaileari <ph name="CLOUD_PROVIDER"/> zerbitzuko konfigurazio-ezarpenak egiaztatzeko.</translation>
-<translation id="3560824484345057728">Ikusi erlazionatutako webguneak</translation>
 <translation id="3566021033012934673">Konexioa ez da pribatua</translation>
 <translation id="3566336457819493938">215 × 315 mm</translation>
 <translation id="3566681680543111735">Kopiatu aldaeren katea</translation>
@@ -1543,7 +1547,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>: sakatu tabuladorea eta, ondoren, sakatu "Sartu" tekla Brave-ren ezarpenetan segurtasun-egiaztapena egiteko</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Ezin izan da gorde IBANa Google Wallet-en. Horren ordez, gailu honetako Brave-n gorde da. IBANa erabiltzen duzun hurrengoan, Brave-k berriro galdetuko dizu.</translation>
-<translation id="3621401353678567613">Jarraipena egiten diezun produktuen prezioak jaisten direnean alertak jasotzeko, aktibatu jakinarazpenak ezarpenetan.</translation>
 <translation id="362276910939193118">Erakutsi historia osoa</translation>
 <translation id="5043591794632164789">Kamera erabiltzeko, eman Brave-ri baimena hemen: <ph name="LINK"/>.</translation>
 <translation id="3624292976554877583">Etiketak (mateak)</translation>
@@ -1571,7 +1574,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3655670868607891010">Hau maiz agertzen bazaizu, saiatu honekin: <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">Zuzenketa</translation>
 <translation id="3659521826520353662">Administratzaileak definitutako zein webgune bisitatzen diren eta noiz: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">Gemini-ren adimen pertsonalizatuarekin. <ph name="BEGIN_LINK"/>Kudeatu ezarpenak<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">Bilatu erosteko aukera gehiago produktu hau saltzen duten beste denda batzuetan.</translation>
 <translation id="3664782872746246217">Gako-hitzak:</translation>
 <translation id="3670030362669914947">Zenbakia</translation>
@@ -1622,7 +1624,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="8077319455765501118">Brave-ren Pasahitz-kudeatzailea macOS Keychain-ekin erabiltzeko, exekutatu berriro Brave eta eman Keychain erabiltzeko baimena. Berriro exekutatu ondoren, berriro irekiko dira fitxak.</translation>
 <translation id="2967969024210491578">Brave arakatzaileak jada ez dizu eskatuko hatz-marka pasahitzak automatikoki betetzeko</translation>
 <translation id="3729811201279509483">Gehitu fitxak eskuz</translation>
-<translation id="3732370487905329239">Gutxi gorabeherako entrega-data</translation>
 <translation id="8656776619448807468">Brave arakatzailea <ph name="APP_NAME"/> webgunean kontuzko informazioa betetzen saiatzen ari da.</translation>
 <translation id="3738166223076830879">Administratzaileak kudeatzen du arakatzailea.</translation>
 <translation id="3739842843727261045">"Gustatu zait" sakatuta, emaitza hauek gustatu zaizkizula esaten duen ohar bat bidaliko da</translation>
@@ -1667,7 +1668,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3800436529451849929"><ph name="SITE"/> webgunetik</translation>
 <translation id="3801297763951514916">Maiz bisitatzen duzu</translation>
 <translation id="380329542618494757">Izena</translation>
-<translation id="3309359684969494714">Brave-n erosketak egitean, izan diru-zorro digitala kontuan</translation>
 <translation id="3803801106042434208">Bilatzaile hauek asko erabiltzen dira zure lurraldean</translation>
 <translation id="3804112825000113857">Ikusi betetze automatikoaren ezarpenak</translation>
 <translation id="9139904989334087578">Gorde ordainketa-metodo bat Brave-ko kontuan, Brave-n zerbait erostean automatikoki betetzeko</translation>
@@ -1845,11 +1845,9 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4107047499377819067">Hasi da VPNaren atzeko planoko zerbitzuen instalazioa. Minutu batzuk beharko dira instalatzeko.</translation>
 <translation id="4110642094637545339">Google Pay-ren eta AfterPay-ren logotipoak</translation>
 <translation id="4110652170750985508">Berrikusi ordainketa</translation>
-<translation id="411071007970303441">Eragile guztiak</translation>
 <translation id="4112140312785995938">Atzeratu</translation>
 <translation id="270198531912208609">Brave-ko kontuan eta gailu honetan gorde nahi duzu txartela?</translation>
 <translation id="4114146879518089587">Joan webgunera</translation>
-<translation id="4115378294792113321">Magenta</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Ez da gidalerro-esparrua onartzen.</translation>
@@ -1960,6 +1958,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4297502707443874121"><ph name="THUMBNAIL_PAGE"/> orriaren irudi txikia</translation>
 <translation id="4297937944457164390">Eguneratu da <ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">Ordaindu istantean QRa kargatu gabe</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">Webgune honetako cookieak zure ChromeOS-eko gailuetan sinkronizatzen dira. Zer sinkronizatzen den kudeatzeko, joan <ph name="SYNC_SETTINGS"/> atalera.</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/> aplikazioko <ph name="SOURCE_INDEX"/>. iturburua</translation>
 <translation id="4299919199185766032">Lasterbidearen izenak gehieneko luzera (<ph name="MAX_LENGTH"/> karaktere) gainditzen du.</translation>
@@ -2057,7 +2056,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="3741072729587003870">Jada bidali da <ph name="DEVICE_NAME"/> gailuko Brave-ra</translation>
 <translation id="7615139038297294584">Webguneen ezarpenak kudeatzeko botoia: aktiba ezazu Brave-ren ezarpenetara joan, eta baimenak eta webguneetan gordetako datuak kudeatzeko</translation>
 <translation id="4451135742916150903">HID gailuetara konektatzea eska dezake</translation>
-<translation id="8416018650396907203">Erabili berri duzun pasahitza datuen isilpekotasunaren urratze batean aurkitu da. Kontuak babesteko, Brave-ren Pasahitz-kudeatzailea zerbitzuak gordeta dauzkazun pasahitzak seguruak direla egiaztatzea gomendatzen du.</translation>
 <translation id="4454620051637646665">Baztertu banda-mezua</translation>
 <translation id="4458013283022578512">Idatzi galdera bat</translation>
 <translation id="4458516738555515761">Gidalerroak eskuratzea</translation>
@@ -2069,6 +2067,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">Hurrengo pista</translation>
 <translation id="4480760608050410381">MP4 bideoa</translation>
+<translation id="4487815908577379452">Bete eskaintzak eta fideltasun-txartelak</translation>
 <translation id="4489023393592172404">Kaku gutun-azala 4</translation>
 <translation id="4489977488133295402">Ordainketa-metodoak automatikoki betetzeko, egiaztatu zeu zarela</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2129,10 +2128,10 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4603727370377253901">Hegaldien erreserbak</translation>
 <translation id="8338928872956435647">Ikusi Brave-ri buruzko aholkuak</translation>
 <translation id="460848736049414407">Administratzaileak blokeatu du</translation>
-<translation id="4610279718074907952">Egiten dituzun jarduerak ikus ditzakeen talde batean (<ph name="SET_OWNER"/> domeinuak definitutakoa) dago webgunea</translation>
 <translation id="4612631413844865947">Errore bat gertatu da <ph name="MERCHANT_ORIGIN"/> saltzaileari <ph name="PAYMENT_APP_ORIGIN"/> bidez egindako eskaera prozesatzean.</translation>
 <translation id="4612904677925722054">Baliteke webgune honek helduentzako edukia izatea. Guraso edo tutore batek webgunea bisitatzeko baimena eman behar dizu.</translation>
 <translation id="4613873770449493819">URLak <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/> domeinu batera bideratu behar du.</translation>
+<translation id="4615154194248230658">Eredu hau ez dator bat balio duen helbide elektroniko baten domeinuarekin. Baliteke erabiltzaileek saioa hasi ezin izatea edo lehendik dauden profilak kentzea.</translation>
 <translation id="4619564267100705184">Egiaztatu zeu zarela</translation>
 <translation id="4619669610757527494">Gorde gidabaimena Google Wallet-en</translation>
 <translation id="4622292761762557753">Transferitu halere</translation>
@@ -2169,8 +2168,8 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Lortu informazio gehiago<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Orria itzuli nahi duzu?</translation>
 <translation id="468314109939257734">Ikusi txartel birtualaren zenbakia</translation>
-<translation id="4684818564800397688">Betetze automatikoak toki gehiagotan funtzionatzen du: sakatu ⌘ birritan informazioa aurkitzeko eta betetzeko</translation>
 <translation id="4686942373615810936">Oraintxe bertan sortua</translation>
+<translation id="468826602575103388">Hautatu partekatzeko aukera desaktibatzeko</translation>
 <translation id="4690205240253392065">Aukeratu geroago ordaintzeko hornitzaile bat</translation>
 <translation id="4692623383562244444">Bilatzaileak</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> - Galdetu <ph name="KEYWORD_SHORT_NAME"/> zerbitzuari</translation>
@@ -2235,6 +2234,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4775456404799771098">Fitxategia betiko galduko duzu</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Leiho gainerakor bat blokeatu da}other{# leiho gainerakor blokeatu dira}}</translation>
 <translation id="4780366598804516005">1. postontzia</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> webguneak diru-zorro digitaleko informazio pertsonala erabili nahi du.</translation>
 <translation id="4785273477715803444">Iragazi erregistroak</translation>
 <translation id="752757955979594126">Kudeatu Brave-ko kontua</translation>
 <translation id="4785689107224900852">Aldatu fitxa honetara</translation>
@@ -2276,6 +2276,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="4850886885716139402">Ikusi</translation>
 <translation id="3418609161696289726">Sortu bizkor ohar bat Brave Keep-en</translation>
 <translation id="4855395119669662878">Administratzailea ordu honetan hasiko da fitxategiak <ph name="CLOUD_PROVIDER"/> zerbitzura kargatzen: <ph name="DATE_TIME"/>. Mantendu gailua konektatuta fitxategien karga osatu arte. Kargatu bitartean, gailuko fitxategiak irakurtzeko soilik izango dituzu erabilgarri.</translation>
+<translation id="3197352265731042725">Gorde informazioa <ph name="GOOGLE_WALLET_TITLE"/> zerbitzuan gauzak bizkorrago egiteko, hala nola Brave-ren zerbitzuetan inprimakiak betetzeko. <ph name="ACCOUNT"/> kontuko txartel pribatuen ezarpenetan kontrola dezakezu <ph name="HOW_INFO_IS_USED_LINK"/>.</translation>
 <translation id="485902285759009870">Kodea egiaztatzen…</translation>
 <translation id="4860260582253463350">YouTube-ra joateko, zeu zarela egiaztatu behar dugu. Zure gurasoak edo tutoreak Family Link-en konfiguratu dizkizun ezarpenak edukiko dituzu.</translation>
 <translation id="4861514638281352187">Gehitu zuzenketa-zenbakia modu seguruan</translation>
@@ -2638,7 +2639,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5447235695608032700">Eman zuri buruz gordetako informazioa erabiltzeko baimena <ph name="SITE"/> webguneari</translation>
 <translation id="5447973833955560753">Kontua berreskuratzeko pasahitza</translation>
 <translation id="5452270690849572955">Ezin da aurkitu <ph name="HOST_NAME"/> webguneko orria</translation>
-<translation id="5452923259299906094">Ordaindu diru-zorro digitala eta Pix erabilita</translation>
 <translation id="5455374756549232013">Gidalerroaren denbora-zigiluak ez du balio</translation>
 <translation id="5456428544444655325">Ez erakutsi inoiz</translation>
 <translation id="5457082343331641453">Gehitu zerbait bilaketan</translation>
@@ -2698,7 +2698,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5540224163453853">Ezin izan da aurkitu eskatutako artikulua.</translation>
 <translation id="5541086400771735334">7. postontzia</translation>
 <translation id="5541546772353173584">Gehitu helbide elektronikoa</translation>
-<translation id="5541735141423273733">Iritsiera-data</translation>
 <translation id="1985854928719036429">Zure testua eta idazten ari zaren orriaren edukia eta URLa Brave-ri bidaliko zaizkio. Gizakiak diren berrikusleek ez dute erabiliko zure edukia AA hobetzeko. Ezarpen horiek edonoiz alda ditzake erakundeak.</translation>
 <translation id="5543722831081909240">180 gradu</translation>
 <translation id="5546252337258681768">Gailua desblokeatu egin da</translation>
@@ -2752,7 +2751,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5619721953841297650">Aurrezarpena</translation>
 <translation id="5624120631404540903">Kudeatu pasahitzak</translation>
 <translation id="5627344039351500898">Aldatu kokapen zehatzera</translation>
-<translation id="5109810772708173100">Gorde zure informazioa gauzak bizkorrago egiteko Brave-ren produktuetan. Informazioa <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> zerbitzuan gordeko da, <ph name="ACCOUNT"/> kontuan.</translation>
 <translation id="5629630648637658800">Ezin izan dira kargatu gidalerroen ezarpenak</translation>
 <translation id="3863024219771184526">"Galdetu Brave-ri orri honi buruz" botoia, aktiba ezazu Brave-ri orri honi buruz zerbait galdetzeko</translation>
 <translation id="5631439013527180824">Gailu-kudeaketaren tokenak ez du balio</translation>
@@ -2789,7 +2787,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="569000877158168851">DnsOverHttpsTemplates aukerako balioa ez da egokia, eta ez da erabiliko DnsOverHttpsMode gidalerroan <ph name="SECURE_DNS_MODE_AUTOMATIC"/> edo <ph name="SECURE_DNS_MODE_SECURE"/> ezarri ezean.</translation>
 <translation id="5691848789297492617">Txartela gordetzeko leihoa altuera osoan irekita dago.</translation>
 <translation id="5701381305118179107">Erdiratu</translation>
-<translation id="5707154300732650394">Berrekin bilaketa-ibilbideari</translation>
 <translation id="57094364128775171">Iradoki pasahitz konplexu bat…</translation>
 <translation id="570953204696852961">Gorri iluna</translation>
 <translation id="5072319759819261375">Horren ordez, galdetu Brave-ko Gemini-ri</translation>
@@ -2801,7 +2798,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5718326209176373202">Gehitu testuzko oharpenak</translation>
 <translation id="5718601519531438273">Pasaporteak, gidabaimenak eta antzeko dokumentuak sartzen dira</translation>
 <translation id="5720705177508910913">Oraingo erabiltzailea</translation>
-<translation id="5721147290164931316">Eskaneatu telefonoarekin saioa hasteko</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1} eta {website_2}}=3{{website_1}, {website_2} eta beste bat}other{{website_1}, {website_2} eta beste {more_count}}}</translation>
 <translation id="5722778418591961221">Antolatu etxean egiteko fitness-errutina bat, nire helburuak lortzen laguntzeko</translation>
 <translation id="572328651809341494">Azkenaldiko fitxak</translation>
@@ -2817,7 +2813,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="573974402615125334">Fitxa taldeak partekatzeko, haietan sartzeko eta elkarlanean jarduteko, sinkronizatu historia eta fitxak</translation>
 <translation id="5740911612628596808">C9 gutun-azala</translation>
 <translation id="574392208103952083">Ertaina</translation>
-<translation id="5744350700955456407">Orain, betetze automatiko hobetuak informazioa aurkitu eta bete dezake (adibidez, eskaera-zenbakiak eta hegaldien berrespen-kodeak) Gmail, Argazkiak eta antzeko aplikazioetan</translation>
 <translation id="932970570458196494">Brave-k hodeian prozesatzen ditu orrien izenak eta URLak</translation>
 <translation id="5745733273847572235">Kokapena eska dezake</translation>
 <translation id="5750869797196646528">Eskuen jarraipena</translation>
@@ -2845,7 +2840,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5787146423283493983">Gakoei buruzko akordioa</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">Ordainketa-metodoa gailutik ezabatuko da</translation>
-<translation id="5794065675298686371">Aktibatu prezioen jarraipenari buruzko jakinarazpenak</translation>
 <translation id="5794093550048860249">Jarraipen-zenbakia</translation>
 <translation id="7504725958983465699">Aktibatu "<ph name="BEGIN_LINK"/>Eginbide adimendunak" Brave-ren beste produktu batzuetan<ph name="LINK_END"/></translation>
 <translation id="5797916798049571144">Txartelari buruzko informazioarekin batera gorde da; beraz, automatikoki beteko da ordainketa-prozesuan</translation>
@@ -2875,6 +2869,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="5851548754964597211">Fitxen zerrenda</translation>
 <translation id="5851868085455377790">Jaulkitzailea</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">Ez da gomendatzen kopiatzea</translation>
 <translation id="5860491529813859533">Aktibatu</translation>
 <translation id="5862579898803147654">8. pilatzailea</translation>
 <translation id="5863515189965725638">Editatu IBANa</translation>
@@ -3124,7 +3119,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="6264636978858465832">Pasahitz-kudeatzailea zerbitzuak baimen gehiago behar ditu</translation>
 <translation id="6265794661083428563">Kopiatu <ph name="POLICY_NAME"/> gidalerroaren balioa</translation>
 <translation id="6271264012613848937">Ezin izan duzu bisitatu <ph name="URL"/>, zure erakundearen gidalerroak direla eta. Hori espero ez bazenuen, jarri administratzailearekin harremanetan.</translation>
-<translation id="1300170712564922349">Berrekin bilaketa-ibilbideari Brave-ko historian dauden erlazionatutako jarduerak ikusteko</translation>
 <translation id="9136010393039243713">Brave-ren eguneratzea</translation>
 <translation id="6278015583149890680">Google Drive eta OneDrive</translation>
 <translation id="6279228081537458128">Ordaindu geroago</translation>
@@ -3148,7 +3142,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="6311410654831092784">Txartelak</translation>
 <translation id="6311642842034740437">Izendatutako kokapena</translation>
 <translation id="6312113039770857350">Ez dago erabilgarri web-orria</translation>
-<translation id="6313189007657889655">Eskaera-identifikatzailea</translation>
 <translation id="6316110367871394043">Pausatu da <ph name="CLOUD_PROVIDER"/> zerbitzura fitxategiak kargatzeko prozesua</translation>
 <translation id="63172326633386613">Kudeatu erabilerraztasun-ezarpenak</translation>
 <translation id="7867333304076398451">Webgune hau blokeatuta geldituko da, Brave-ren Babes aurreratua programan zaudelako. <ph name="BEGIN_LEARN_MORE_LINK"/>Lortu abisu honi buruzko informazio gehiago<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3281,6 +3274,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> "<ph name="GROUP_NAME"/>" fitxa taldean sartu da</translation>
 <translation id="6521745193039995384">Ez dago aktibo</translation>
 <translation id="7379829935006425840">Erabilerraztasun-ezarpenak kudeatzeko botoia: aktiba ezazu erabilerraztasun-tresnak pertsonalizatzeko Brave-ren ezarpenetan</translation>
+<translation id="652643331002043144">Webgune hau phishingarekin, malwarearekin eta azpikeriekin erlazionatutako beste webgune batzuen antzekoa da.</translation>
 <translation id="6529173248185917884">Zazpigarren arrabola</translation>
 <translation id="6529602333819889595">&amp;Berregin ezabatzea</translation>
 <translation id="6532101170117367231">Gorde Google Drive-n</translation>
@@ -3393,6 +3387,7 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Saioa hasi da kontuarekin</translation>
 <translation id="6732087373923685049">kamera</translation>
+<translation id="6736243959894955139">Helbidea</translation>
 <translation id="6738516213925468394">Data honetan hasi ziren enkriptatzen zure datuak <ph name="BEGIN_LINK"/>Sinkronizatzeko pasaesaldiaren<ph name="END_LINK"/> bidez: <ph name="TIME"/>. Idatz ezazu sinkronizatzen hasteko.</translation>
 <translation id="6740851646645036700">Idazteko laguntzaren mugara iritsi zara oraingoz. Saiatu berriro geroago.</translation>
 <translation id="674375294223700098">Zerbitzari-ziurtagiriaren errore ezezaguna.</translation>
@@ -3493,7 +3488,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="691046363691324218">Redress zenbakia</translation>
 <translation id="6915804003454593391">Erabiltzailea:</translation>
 <translation id="6916193791494646625">Deskargatzeko arrazoia (beharrezkoa)</translation>
-<translation id="6917795328362592458">Erabili berri duzun pasahitza datuen isilpekotasunaren urratze batean aurkitu da. Kontuak babesteko, Pasahitz-kudeatzailea aplikazioak gordeta dauzkazun pasahitzak seguruak direla egiaztatzea gomendatzen du.</translation>
 <translation id="8995127535539248248">Fitxa taldeak partekatzeko, haietan sartzeko eta elkarlanean jarduteko, ireki Ezarpenak eta aktibatu Eman Brave-n saioa hasteko baimena</translation>
 <translation id="6921197121276419421">Eman da sareko aplikazioak instalatzeko baimena</translation>
 <translation id="6922905531092220751">Kendu erantsitako irudia</translation>
@@ -3650,7 +3644,6 @@ Geroago ordaintzeko aukerak ezkutatzeko, joan <ph name="BEGIN_LINK"/>Ordainketa-
 <translation id="7173338713290252554">Prezioaren historia sarean</translation>
 <translation id="7174545416324379297">Bateratuta</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> eta beste <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> eta beste <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">Freskatu</translation>
 <translation id="7182878459783632708">Ez da gidalerrorik ezarri</translation>
 <translation id="7186833457841277072">Gutun-azala (tinta-zurrusta)</translation>
 <translation id="7186840261985974511">Gutun-azala 12</translation>
@@ -3835,7 +3828,6 @@ Xehetasun gehiago:
 <translation id="7489919936111034362">Beteta dago Google Drive-ko biltegia</translation>
 <translation id="7490622939531327327">Inprimakien ulermen adimentsuagoa</translation>
 <translation id="7495528107193238112">Eduki hori blokeatuta dago. Jarri harremanetan webgunearen arduradunarekin arazoa konpontzeko.</translation>
-<translation id="1314010941893038514">Brave-n erosketak egitean, izan diru-zorro digitala eta Pix kontuan</translation>
 <translation id="7499684925421947861"><ph name="DOMAIN"/> domeinuan zure izenean saioa hasteko baimena eman nahi diozu <ph name="ACTOR_NAME"/> zerbitzuari?</translation>
 <translation id="7501663406926337752">Zure erakundeak webgune hori salatu du</translation>
 <translation id="7502044688973049724">informazioa kudeatzeko</translation>
@@ -3958,7 +3950,6 @@ Xehetasun gehiago:
 <translation id="7676840398262504532">Zure erakundeak kontrolatzen du kopiak egiteko aukera</translation>
 <translation id="767806704757698045">Onartutako webguneetan soilik funtzionatzen du</translation>
 <translation id="7678730592635586336">Errepikatu grabaketa</translation>
-<translation id="7679287273775285018">Ordaindu diru-zorro digitala erabilita</translation>
 <translation id="4628681623692678085">Ikusi eta kudeatu arakatze-historia Brave-ren ezarpenetan</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, <ph name="CARD_EXPIRATION"/> datan iraungiko da</translation>
 <translation id="7682287625158474539">Bidalketa</translation>
@@ -4033,7 +4024,6 @@ Xehetasun gehiago:
 <translation id="7791543448312431591">Gehitu</translation>
 <translation id="7798389633136518089">Gidalerroari ez ikusi egin zaio ez duelako hodeiko iturri batek ezarri.</translation>
 <translation id="7800304661137206267">Konexioa <ph name="CIPHER"/> bidez enkriptatuta dago, <ph name="MAC"/> erabiltzen du mezu-autentifikaziorako eta <ph name="KX"/> du gako-trukaketarako mekanismo gisa.</translation>
-<translation id="780228007282527248">Gehitu fitxa edo irudi bat bilaketa hobetzeko</translation>
 <translation id="7802523362929240268">Fidagarria da webgunea</translation>
 <translation id="7802989406998618639">Idatzi <ph name="SIDE_OF_CARD"/> dagoen <ph name="NUMBER_OF_DIGITS"/> digituko segurtasun-kodea, bankuak zeu zarela egiaztatu ahal izan dezan</translation>
 <translation id="780301667611848630">Ez, eskerrik asko</translation>
@@ -4058,7 +4048,6 @@ Xehetasun gehiago:
 <translation id="7844689747373518809">{COUNT,plural, =0{Bat ere ez}=1{1 aplikazio (<ph name="EXAMPLE_APP_1"/>)}=2{2 aplikazio (<ph name="EXAMPLE_APP_1"/> eta <ph name="EXAMPLE_APP_2"/>)}other{# aplikazio (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/> eta<ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">Errore bat gertatu da. Saiatu berriro.</translation>
 <translation id="784623644169604270">Ez dago jarduerarik azken aldian</translation>
-<translation id="7848926355794727168">Arakatze automatikoa</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">Geroago ordaintzeko aukera ez dago erabilgarri dibisa honetan</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="FORMATTED_TOTAL_AMOUNT"/> <ph name="CURRENCY_CODE"/></translation>
@@ -4097,6 +4086,7 @@ Xehetasun gehiago:
 <translation id="7916162853251942238">Flexo oinarria</translation>
 <translation id="7916802424606434188">Ireki <ph name="WINDOW_INDEX"/> leihoa (<ph name="NUM_TABS"/> fitxa) beste leiho batean</translation>
 <translation id="791698251820376781">Erakundeak ez dizu uzten saioa hasten</translation>
+<translation id="7918936720558783139">Gordetako eskaintza ordainketa-prozesuan egongo da erabilgarri betetze automatikoa erabilita. <ph name="BEGIN_LINK"/>Kudeatu eskaintzak<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">Gorde ikusten dituzun orrietako sarrerak, gertaerak eta bestelako informazioa; ez bete dituzun inprimakiak soilik. Ondoren, atzitu txartelak bizkor, hala nola sarrerak eta fideltasun-txartelak. Gordetako informazioa zure gailuetan eta Brave-ren produktuetan ager daiteke.</translation>
 <translation id="7930282586031445870">Epekako ordainketaren zerbitzu-baldintzen pantaila itxita dago.</translation>
 <translation id="7932035970207573919">Laneko helbidea, <ph name="ADDRESS"/></translation>
@@ -4104,7 +4094,6 @@ Xehetasun gehiago:
 <translation id="7932579305932748336">Forratu</translation>
 <translation id="79338296614623784">Idatzi balio duen telefono-zenbaki bat</translation>
 <translation id="8329449853370113380"><ph name="URL"/> webguneak eduki babestua erreproduzitu nahi du. Brave-k zure gailuaren identitatea egiaztatuko du.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">Eman da mugimendu-sentsoreak erabiltzeko baimena</translation>
 <translation id="7937163678541954811">Txartel honen CVCa enkriptatuko da, eta gailuan gordeko, azkarrago ordaintzeko</translation>
 <translation id="7937554595067888181">Iraungitze-data: <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4113,6 +4102,7 @@ Xehetasun gehiago:
 <translation id="7942349550061667556">Gorria</translation>
 <translation id="7943397946612013052">Deskargatzeko aukera blokeatuta dago</translation>
 <translation id="7943893128817522649">Fitxategi bat baino gehiago automatikoki deskargatzea eska dezake</translation>
+<translation id="7947144323420971076">Hautatu partekatzeko aukera aktibatzeko</translation>
 <translation id="7947285636476623132">Egiaztatu iraungitze-urtea eta saiatu berriro</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>: sakatu tabuladorea eta, ondoren, "Sartu" Brave-ren eginbideei buruzko informazioa lortzeko</translation>
 <translation id="7947964969544524438">Gorde fidagarritzat jotako bidaiariaren zenbakia modu seguruan</translation>
@@ -4150,7 +4140,6 @@ Xehetasun gehiago:
 <translation id="7997855386298213183">Erakutsi fitxa partekatuen baimenaren xehetasunak</translation>
 <translation id="7999482381722829925">Sortu garbiketa sakon bat egiteko egiaztapen-zerrenda bat, gelaka banatuta, lehentasunak kontuan hartuta eta gehienetan garbitu gabe geratzen diren tokietan arreta jarrita</translation>
 <translation id="800218591365569300">Saiatu beste fitxa edo programa batzuk ixten memoria gehiago uzteko erabilgarri.</translation>
-<translation id="8002230960325005199">Ikusi erlazionatutako webguneak beste fitxa batean</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
 <translation id="8004582292198964060">Arakatzailea</translation>
 <translation id="8009225694047762179">Kudeatu pasahitzak</translation>
@@ -4166,6 +4155,7 @@ Xehetasun gehiago:
 <translation id="8029829038322015001">Gorri argia</translation>
 <translation id="8032546467100845887">Gardentasuna</translation>
 <translation id="8035152190676905274">Bolaluma</translation>
+<translation id="803703704549420287">Garbitu iragazkiak</translation>
 <translation id="8037117624646282037">Gailua duela gutxi erabili dutenak</translation>
 <translation id="803771048473350947">Fitxategia</translation>
 <translation id="8038182528865038593">Gorria</translation>
@@ -4190,7 +4180,6 @@ Xehetasun gehiago:
 <translation id="8079976827192572403">Webgune arriskutsua</translation>
 <translation id="8086971161893892807">Zirriborroa</translation>
 <translation id="8087558780672230449"><ph name="APP_ORIGIN"/> kargatzen <ph name="MERCHANT_ORIGIN"/> datako ordainketa kudeatzeko.</translation>
-<translation id="8088680233425245692">Ezin izan da ikusi artikulua.</translation>
 <translation id="808894953321890993">Aldatu pasahitza</translation>
 <translation id="8091372947890762290">Aktibazioa zain dago zerbitzarian</translation>
 <translation id="8092254339843485299">15,24 × 20,32 cm (6 × 8 in)</translation>
@@ -4238,6 +4227,7 @@ Xehetasun gehiago:
 <translation id="8172809706700703589">Sortu bidaian eraman beharreko gauzen zerrenda bat</translation>
 <translation id="8174047975335711832">Gailuaren informazioa</translation>
 <translation id="8175053171643471349">Kudeatu fideltasun-txartelak</translation>
+<translation id="817536628389054635">Betetako harremanetarako informazioa: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Saioa hasita duzunez, txartelak Brave-ko kontuan gordetzeko aukera ematen dizu Brave-k. Aukera hori aldatzeko, joan Ezarpenak atalera.</translation>
 <translation id="8176440868214972690">Gailuaren administratzaileak ezarpenei eta gidalerroei buruzko informazioa bidali du, besteak beste, jarraian ageri diren webguneetara.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> blokeatu da, edukia dela eta}other{<ph name="FILE_COUNT"/> fitxategi blokeatu dira, edukia dela eta}}</translation>
@@ -4351,6 +4341,7 @@ Xehetasun gehiago:
 <translation id="8363502534493474904">Hegaldi modua desaktibatu.</translation>
 <translation id="8363929499301563123">Webguneen cookieak (azkenaldian bisitatu dituzun webguneetako saio-hasierak mantenduko dira)</translation>
 <translation id="8364627913115013041">Ez da ezarri.</translation>
+<translation id="8364664414979300296">Gehitu fitxak, argazkiak eta abar bilaketa hobetzeko</translation>
 <translation id="836616551641291797">Lortu arakatzailea kudeatzeko moduari buruzko informazio gehiago</translation>
 <translation id="8367705492654390392">Galdetu edozer</translation>
 <translation id="8368001212524806591">Egin prezioen jarraipena</translation>
@@ -4473,6 +4464,7 @@ Xehetasun gehiago:
 <translation id="8577348305244205642">Txartel birtuala ez dago erabilgarri</translation>
 <translation id="8579000896558714521">Teklatua ordeztu</translation>
 <translation id="531351359448899534">Saioa hasi da Brave-ren zerbitzu bat erabilita, hala nola Pasahitz-kudeatzailea</translation>
+<translation id="8580478010934016252">Joan ordainketa-metodoetara</translation>
 <translation id="8581064022803799721">Orria <ph name="LAST_BOOKMARKS_FOLDER"/> karpetan dago gordeta.</translation>
 <translation id="858637041960032120">Gehitu telefono-zenbakia</translation>
 <translation id="8587100480629037893">Ezin da erabili Eskuen jarraipena</translation>
@@ -4507,6 +4499,7 @@ Xehetasun gehiago:
 <translation id="8663226718884576429">Eskaeraren laburpena, <ph name="TOTAL_LABEL"/>, xehetasun gehiago</translation>
 <translation id="8663909737634214500">Disko optikoa</translation>
 <translation id="8664326323360157684">Ezabatu arakatze-datuak…</translation>
+<translation id="8671317591140346153">Arakatze guztia</translation>
 <translation id="8671519637524426245"><ph name="SECURE_DNS_SALT"/> balioak ez ditu betetzen tamaina-eskakizunak.</translation>
 <translation id="867224526087042813">Sinadura</translation>
 <translation id="8675446170353411473"><ph name="CLOUD_PROVIDER"/> zerbitzura ari dira kargatzen fitxategiak</translation>
@@ -4677,6 +4670,7 @@ Xehetasun gehiago:
 <translation id="8975263830901772334">Inprimatzen dituzun fitxategien izenak</translation>
 <translation id="8982884016487650216">Kargatu da PDFa</translation>
 <translation id="8983369100812962543">Orain, aplikazioaren tamaina alda dezakezu</translation>
+<translation id="8984453891367472218">Ordenatu taldeen arabera</translation>
 <translation id="8984785270737450103">Partekatzeko aukera desaktibatuta dago une honetan</translation>
 <translation id="8985112471026018799">Gorde txartela bizkorrago ordaintzeko</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>: sakatu tabuladorea eta, ondoren, sakatu "Sartu" arakatze-historia Brave-n ikusteko</translation>
@@ -4754,7 +4748,6 @@ Xehetasun gehiago:
 <translation id="91108059142052966">Administratzailearen gidalerroek <ph name="APPLICATION_TITLE"/> bidez pantaila partekatzea eragozten dute isilpeko edukia ikusgai dagoenean</translation>
 <translation id="9114101423898634479">Gehitu fidagarritzat jotako bidaiariaren zenbakia</translation>
 <translation id="9114524666733003316">Txartela berresten…</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, sakatu tabuladorea eta, ondoren, sakatu Sartu bidaiari berrekiteko eta Brave-ko historiako jarduera egokiak ikusteko</translation>
 <translation id="9119042192571987207">Kargatuta</translation>
 <translation id="9119764377203471454">Ezin da gehitu eranskinik</translation>
 <translation id="9120593907434185157">Gorde helbidea</translation>
@@ -4779,6 +4772,7 @@ Xehetasun gehiago:
 <translation id="9155211586651734179">erantsitako audio-gailu periferikoak</translation>
 <translation id="9157595877708044936">Konfiguratzen…</translation>
 <translation id="9158491153040481956">Datuen isilpekotasunaren urratze publiko batean aurkitu zen pasahitz bat aldatu duzu duela gutxi. Arazorik baduzu, Pasahitz-kudeatzailea zerbitzuak saioa hasten lagun diezazuke.</translation>
+<translation id="9161172953291434881">Webgune honi zure datuak emateaz fidatzen zara?</translation>
 <translation id="9161794544616754735">{0,plural, =1{Baliteke <ph name="FILE_NAME"/> fitxategiak kontuzko edukia izatea}other{Baliteke <ph name="FILE_COUNT"/> fitxategik kontuzko edukia izatea}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/>: pantaila osotik irteteko, sakatu |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Slack-eko mezua</translation>
@@ -4807,12 +4801,10 @@ Xehetasun gehiago:
 <translation id="9192361865877479444">Metala (matea)</translation>
 <translation id="9193018794001479794">Zehaztu</translation>
 <translation id="9194783551575429711">Galdetu <ph name="AI_ENGINE_NAME"/> zerbitzuari</translation>
-<translation id="6436745840109002184">Erakundeak Brave-ko kontuan gordetzeko aukera mugatzen dizunean, ezin dituzu partekatu fitxa taldeak, ezta haietan sartu ere</translation>
 <translation id="1909245870069628406">Brave-ko kontuko historia arakatzeko beste modu batzuk aurkitu nahi izanez gero, joan <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> helbidera</translation>
 <translation id="9199905725844810519">Inprimatzeko aukera blokeatuta dago</translation>
 <translation id="9204089334327209740">Karga osatu ostean, fitxategiak <ph name="CLOUD_PROVIDER"/> zerbitzuan alda ditzakezu. Gailuko biltegiratzea, zaborrontziko fitxategiak barne, automatikoki kenduko da.</translation>
 <translation id="9205078245616868884">Sinkronizatzeko pasaesaldiaren bidez daude enkriptatuta datuak. Idatz ezazu sinkronizatzen hasteko.</translation>
-<translation id="9207861905230894330">Ezin izan da artikulua gehitu.</translation>
 <translation id="9209339767782560829">Arazo bat izan da saioa hasteko ziurtagiria erabiltzean.</translation>
 <translation id="9210152531668884481">Ados</translation>
 <translation id="9213433120051936369">Pertsonalizatu itxura</translation>

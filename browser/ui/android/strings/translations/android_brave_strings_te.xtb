@@ -185,6 +185,11 @@
 <translation id="3559735673608367395">యాప్ నిష్క్రమించినప్పుడు</translation>
 <translation id="9140049656798805345">ఇప్పుడు సైట్ డేటాను ష్రెడ్ చేయండి</translation>
 <translation id="1680858055899097121">ఒక బ్రౌజింగ్ సెషన్ నుండి మరొక బ్రౌజింగ్ సెషన్ వరకు ట్యాబ్స్‌ను నిలిపివేయవద్దు</translation>
+<translation id="3640032588085310280">బ్రౌజర్ లాక్</translation>
+<translation id="6801669043381499140">అజ్ఞాత ట్యాబ్‌లు లాక్ చేయబడ్డాయి</translation>
+<translation id="3923670775625289769">అజ్ఞాత ట్యాబ్‌లను అన్‌లాక్ చేయి</translation>
+<translation id="1898641817963032998">సాధారణ ట్యాబ్‌లను తెరువు</translation>
+<translation id="7948624720465979899">మీ పరికరం స్క్రీన్ లాక్‌తో అజ్ఞాత ట్యాబ్‌లను లేదా మొత్తం Brave యాప్‌ను లాక్ చేయండి</translation>
 <translation id="7142548388914389999">ప్రైవసీని రక్షించే ఉత్పత్తి విశ్లేషణను అనుమతించండి (P3A)</translation>
 <translation id="5254037869598726291">అనామకంగా P3A సమాచారం Brave యొక్క సాధారణ వినియోగాన్ని అంచనా వేయడంలో మరియు ప్రజాదరణ పొందిన ఫీచర్‌లను మెరుగుపర్చడంలో సహాయపడుతుంది.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -241,6 +246,13 @@
 <translation id="6277590914988156928">బ్రౌజర్‌ను మీ ఇష్టానుసారం అనుకూలీకరించండి: థీమ్, అడ్రస్ బార్ స్థానం, షార్ట్‌కట్‌లు మరియు మరిన్ని.</translation>
 <translation id="7180865173735832675">అనుకూలీకరించు</translation>
 <translation id="4485415417734000333">డిఫాల్ట్‌లను ఉపయోగించండి</translation>
+<translation id="142389341645668510">Brave ను అనుకూలీకరించండి</translation>
+<translation id="157768355422369573">తదుపరి: టూల్‌బార్ షార్ట్‌కట్</translation>
+<translation id="3267408532523306551">తదుపరి: మెనూను అనుకూలీకరించు</translation>
+<translation id="7192842096576108479">తదుపరి: థీమ్</translation>
+<translation id="2453860139492968684">ముగించు</translation>
+<translation id="4869146460927742717">అడ్రస్ బార్ స్థానం</translation>
+<translation id="8595331512840078460">దిగువ టూల్‌బార్‌ను చూపించు</translation>
 <translation id="7818938154803162778">సరే, సహాయం చేస్తాను</translation>
 <translation id="5298784657468199167">క్రాష్ రిపోర్ట్‌లను పంపండి</translation>
 <translation id="6188781052835527980">క్రాష్ లేదా ఫ్రీజ్ ఎదురయ్యే వస్తే అనామక డయాగ్నోస్టిక్ రిపోర్ట్‌లను పంపండి.</translation>
@@ -397,8 +409,8 @@
 <translation id="3974348661685061050">7 రోజులు ఉచితంగా ప్రయత్నించండి</translation>
 <translation id="5789441016350810005">బ్రౌజర్ బ్యాక్ గ్రౌండ్‌లో ఉంటే Brave యాడ్స్ పంపబడతాయి</translation>
 <translation id="7781069478569868053">కొత్త టాబ్ పేజీ</translation>
-<translation id="5927196110206824867">ప్రాయోజిత నేపథ్య చిత్రాలు Brave శోధన కోసం స్వతంత్ర, వినియోగదారు-మొట్టమొదటి వెబ్‌ను నిర్మించడానికి Brave అభిప్రాయాలను మద్దతు ఇస్తాయి. పెద్ద టెక్ వంటి అమ్మకాలు అనామకంగా పరిశీలించడం తో మీ గోప్యతను రక్షిస్తున్నాము.</translation>
-<translation id="6165508094623778733">మరింత తెలుసుకోండి</translation>
+<translation id="1368293912421988271">స్పాన్సర్ చేయబడింది</translation>
+<translation id="4087245663782762873">స్పాన్సర్ చేసిన Adsతో స్వతంత్ర, వినియోగదారు-మొదటి వెబ్‌ను నిర్మించే Brave లక్ష్యానికి మద్దతు ఇవ్వండి. మిమ్మల్ని గుర్తించకుండా, మేము ప్రకటన పనితీరును ప్రైవేట్‌గా కొలుస్తాము. <ph name="BEGIN_LINK"/>మరింత తెలుసుకోండి/ఆప్ట్-అవుట్ ఎంపికలు<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">బ్యాక్ గ్రౌండ్ ఇమేజెస్</translation>
 <translation id="8522669544471808198">ప్రక్షేపణ చిత్రం తేడాలు</translation>
 <translation id="6258554626602400736">కొత్త ట్యాబ్ పేజి యాడ్ లను చూపించండి</translation>
@@ -495,7 +507,6 @@
 
 ఈ వ్యక్తిగతతా గణాంకాలను కేవలం మీరు మాత్రమే చూడవచ్చు. వ్యక్తిగత సమాచారం లేదా బ్రౌజింగ్ చరిత్ర ఎప్పుడూ మీ పరికరంపై Brave బ్రౌజర్ నుండి ప్రయాణించదు.</translation>
 <translation id="6170159749517116894">వ్యక్తిగతతా నివేదికలను చరియలు చేయండి</translation>
-<translation id="1669047024429367828">ప్రతిభ</translation>
 <translation id="5966707198760109579">వారము</translation>
 <translation id="8987927404178983737">నెల</translation>
 <translation id="4302754476737420523">3 నెలలు</translation>
@@ -533,9 +544,16 @@
 <translation id="8710601165725654801">డైనమిక్ రంగులు</translation>
 <translation id="7865194971711852999">యాప్ థీమ్ వాల్‌పేపర్ రంగులకు సరిపోతుంది</translation>
 <translation id="1383876407941801731">వెతుకు</translation>
+<translation id="6165508094623778733">మరింత తెలుసుకోండి</translation>
 <translation id="13296465911709339">మీ పాఠం క్లిప్‌బోర్డుకి కాపీ చేయబడింది.</translation>
 <translation id="2735834606413553397">పబ్లిక్ చిరునామా క్లిప్‌బోర్డుకి కాపీ చేయబడింది.</translation>
 <translation id="2977461003134694205">వెబినతో</translation>
+<translation id="5596627076506792578">మరిన్ని ఎంపికలు</translation>
+<translation id="3679710115586761518">ప్రైవసీ రిపోర్ట్</translation>
+<translation id="1339885674700561397">Brave రీక్యాప్‌ను ప్రారంభించు</translation>
+<translation id="8967142489858814610">ప్రైవసీ గణాంకాలను దాచు</translation>
+<translation id="2600529277811550000">మీ Shields రీక్యాప్ సిద్ధంగా ఉంది</translation>
+<translation id="8429031532928230614">చెడు విషయాలను మీ కోసం బ్లాక్ చేయడంలో Brave బిజీగా ఉంది! <ph name="BEGIN_LINK"/>మీ రీక్యాప్‌ను చూడండి<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">గోప్యతా విధానం</translation>
 <translation id="5705882733397021510">వెనక్కి వెళ్ళండి</translation>
 <translation id="8450375131309292971">రిఫ్రెష్ చేయడానికి లాగండి</translation>
@@ -814,9 +832,6 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="4945690646623486292">నెట్వర్క్‌ను ఎంచుకోండి</translation>
 <translation id="8006088103295786154">Brave Wallet ను యాక్సెస్ చేయండి</translation>
 <translation id="5308380583665731573">కనెక్ట్ చేయండి</translation>
-<translation id="8030169304546394654">డిస్కనెక్ట్ చేయబడింది</translation>
-<translation id="3423275441470187644">నమ్మకం</translation>
-<translation id="2391762656119864333">ఉపసంహరించు</translation>
 <translation id="3432029672560911238">వినియోగదారు ఖాతా</translation>
 <translation id="5753378322046059140">ఖాతాని మార్చండి</translation>
 <translation id="3897092660631435901">మెను</translation>
@@ -944,6 +959,7 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="616021855350068202">మింట్ ని ప్రారంభించు</translation>
 <translation id="4377316227435786423">ఖాతా ప్రారంభించు</translation>
 <translation id="7474306790151660826">మల్టీసిగ్ ప్రారంభించు</translation>
+<translation id="2391762656119864333">ఉపసంహరించు</translation>
 <translation id="363258595406850968">నామినేషన్ చేసిన వ్యక్తి ని సెట్ చేయి</translation>
 <translation id="2091563464450586155">మింట్ కి</translation>
 <translation id="1252941298291625577">దహనం</translation>
@@ -976,7 +992,7 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="7751715172931488388">విడ్జెట్ జోడించండి</translation>
 <translation id="7285167584112910782">Brave క్విక్ ఆక్షన్ సెర్చ్</translation>
 <translation id="2326703104633309781">Brave Translate ఉపయోగించండి</translation>
-<translation id="5802752138057422257">అనామక ASCII అక్షరాలు గుర్తించబడ్డాయి!</translation>
+<translation id="6980520267116175375">ఊహించని అక్షరాలు కనుగొనబడ్డాయి</translation>
 <translation id="442709594176931966">అసలు సందేశాన్ని చూడండి</translation>
 <translation id="2239252396088484499">సందేశాన్ని ASCII ఎన్కోడింగ్ లో చూడండి</translation>
 <translation id="4530494379350999373">మూలం</translation>
@@ -1145,11 +1161,18 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="1336494649091412226">మీరు Brave నిలిపివేయాలనుకుంటున్నారా?</translation>
 <translation id="6061635824229591714">సైట్ డేటాను ష్రెడ్ చేయాలా?</translation>
 <translation id="1265051174491933207">ష్రెడింగ్ ద్వారా సైట్ డేటా తొలగించబడుతుంది మరియు అన్ని '<ph name="SITE_NAME"/>' ట్యాబ్‌లు మూయబడతాయి. ఇది పునఃప్రారంభం చేయలేరు.</translation>
+<translation id="6723018374385654082">అంతర్గత పేజీలలో పొడిగింపులు అందుబాటులో లేవు</translation>
+<translation id="7139930474949607640">ఇన్‌స్టాల్ చేసిన పొడిగింపులు</translation>
+<translation id="5734827796031203983">పొడిగింపుల సెట్టింగ్‌లు</translation>
+<translation id="4477067049793511066">పొడిగింపు సెట్టింగ్‌లు</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ఈ పేజీలో అమలు కాదు</translation>
+<translation id="2695943520968279338">పొడిగింపులను అన్వేషించండి</translation>
+<translation id="5600670687554041027">పొడిగింపుల మద్దతు ఇంకా ప్రయోగాత్మక దశలోనే ఉంది. కొన్ని పొడిగింపులు మొబైల్ కోసం రూపొందించబడలేదు, కాబట్టి అవి ఆశించిన విధంగా పని చేయకపోవచ్చు.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> కోసం మరిన్ని ఎంపికలు</translation>
+<translation id="4350065043422286972">పిన్ చేయబడింది</translation>
 <translation id="4426990318287827331">డేటాను ష్రెడ్ చేయి</translation>
 <translation id="7942415993090181327">చాట్ చరిత</translation>
 <translation id="6859935199732075666">సురక్షిత బ్రౌజింగ్ లోపాలను చూపించు</translation>
-<translation id="2735247450315842119">ప్రైవేట్ ట్యాబ్‌లలో స్ర్కీన్ షాట్‌లను అనుమతించు</translation>
-<translation id="8420414929552321089">అనుమతించబడినట్లయితే, ప్రైవేట్ ట్యాబ్‌లు కుడా అనేక యాప్‌లు తెరవబడినప్పుడు కనిపిస్తాయి.</translation>
 <translation id="7956713633345437162">మొబైల్ బుక్మార్క్లు</translation>
 <translation id="7984508421152399880">ఇప్పుడు కొనండి</translation>
 <translation id="6261139507111008244">మా లక్ష్యం &amp; ఓపెన్-సోర్స్ పనికి మద్దతివ్వండి</translation>
