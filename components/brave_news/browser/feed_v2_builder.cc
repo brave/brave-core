@@ -136,35 +136,6 @@ std::vector<mojom::FeedItemV2Ptr> GenerateBlock(FeedGenerationInfo& info,
   return result;
 }
 
-// Generates a "Special Block" this will be one of the following:
-// 1. An advert, if we have one
-// 2. A "Discover" entry, which suggests some more publishers for the user to
-// subscribe to.
-// 3. Nothing.
-std::vector<mojom::FeedItemV2Ptr> GenerateSpecialBlock(
-    FeedGenerationInfo& info) {
-  DVLOG(1) << __FUNCTION__;
-
-  auto suggested_publisher_ids = info.suggested_publisher_ids();
-  std::vector<mojom::FeedItemV2Ptr> result;
-  if (!suggested_publisher_ids.empty()) {
-    size_t preferred_count = 3;
-    size_t count = std::min(preferred_count, suggested_publisher_ids.size());
-    std::vector<std::string> suggestions(
-        suggested_publisher_ids.begin(),
-        suggested_publisher_ids.begin() + count);
-
-    info.suggested_publisher_ids() =
-        base::span(suggested_publisher_ids).subspan(count);
-
-    DVLOG(1) << "Generating publisher suggestions (discover)";
-    result.push_back(mojom::FeedItemV2::NewDiscover(
-        mojom::Discover::New(std::move(suggestions))));
-  }
-
-  return result;
-}
-
 }  // namespace
 
 FeedV2Builder::UpdateRequest::UpdateRequest(SubscriptionsSnapshot subscriptions,
@@ -179,11 +150,9 @@ FeedV2Builder::UpdateRequest& FeedV2Builder::UpdateRequest::operator=(
     UpdateRequest&&) = default;
 bool FeedV2Builder::UpdateRequest::IsSufficient(
     const UpdateSettings& other_settings) {
-  return !(
-      (other_settings.feed && !settings.feed) ||
-      (other_settings.signals && !settings.signals) ||
-      (other_settings.suggested_publishers && !settings.suggested_publishers) ||
-      (other_settings.topics && !settings.topics));
+  return !((other_settings.feed && !settings.feed) ||
+           (other_settings.signals && !settings.signals) ||
+           (other_settings.topics && !settings.topics));
 }
 
 void FeedV2Builder::UpdateRequest::AlsoUpdate(
@@ -191,8 +160,7 @@ void FeedV2Builder::UpdateRequest::AlsoUpdate(
     UpdateCallback callback) {
   settings.feed |= other_settings.feed;
   settings.signals |= other_settings.signals;
-  settings.suggested_publishers |= other_settings.suggested_publishers;
-  settings.topics |= other_settings.suggested_publishers;
+  settings.topics |= other_settings.topics;
   callbacks.push_back(std::move(callback));
 }
 
@@ -204,8 +172,6 @@ mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
   DVLOG(1) << __FUNCTION__;
   auto feed = mojom::FeedV2::New();
 
-  constexpr size_t kIterationsPerAd = 2;
-  size_t blocks = 0;
   while (!info.GetArticleInfos().empty()) {
     auto items = GenerateBlock(
         info, feed->items.empty() ? pick_peeking : pick_hero, pick_article);
@@ -213,13 +179,7 @@ mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
       break;
     }
 
-    // After the first block, every second block should be an ad.
-    if (blocks % kIterationsPerAd == 0 && blocks != 0) {
-      std::ranges::move(GenerateSpecialBlock(info), std::back_inserter(items));
-    }
-
     std::ranges::move(items, std::back_inserter(feed->items));
-    blocks++;
   }
 
   return feed;
@@ -228,13 +188,11 @@ mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
 FeedV2Builder::FeedV2Builder(
     PublishersController& publishers_controller,
     ChannelsController& channels_controller,
-    SuggestionsController& suggestions_controller,
     BackgroundHistoryQuerier& history_querier,
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
     base::WeakPtr<DirectFeedFetcher::Delegate> direct_feed_fetcher_delegate)
     : publishers_controller_(publishers_controller),
       channels_controller_(channels_controller),
-      suggestions_controller_(suggestions_controller),
       fetcher_(publishers_controller,
                url_loader_factory,
                direct_feed_fetcher_delegate),
@@ -385,10 +343,7 @@ void FeedV2Builder::GetLatestHash(const SubscriptionsSnapshot& subscriptions,
                                   HashCallback callback) {
   UpdateData(
       subscriptions,
-      {.signals = true,
-       .suggested_publishers = true,
-       .feed = refetch_data,
-       .topics = refetch_data},
+      {.signals = true, .feed = refetch_data, .topics = refetch_data},
       base::BindOnce(
           [](base::WeakPtr<FeedV2Builder> builder,
              const SubscriptionsSnapshot& subscriptions,
@@ -444,10 +399,6 @@ void FeedV2Builder::PrepareAndFetch() {
 
   if (current_update_->settings.feed) {
     raw_feed_items_.clear();
-  }
-
-  if (current_update_->settings.suggested_publishers) {
-    suggested_publisher_ids_.clear();
   }
 
   if (current_update_->settings.topics) {
@@ -517,30 +468,6 @@ void FeedV2Builder::OnCalculatedSignals(Signals signals) {
   DVLOG(1) << __FUNCTION__;
 
   signals_ = std::move(signals);
-  GetSuggestedPublisherIds();
-}
-
-void FeedV2Builder::GetSuggestedPublisherIds() {
-  DVLOG(1) << __FUNCTION__;
-  CHECK(current_update_);
-
-  // Don't get suggested publisher ids unless they're empty - clearing indicates
-  // we should refetch.
-  if (!suggested_publisher_ids_.empty()) {
-    OnGotSuggestedPublisherIds(std::move(suggested_publisher_ids_));
-    return;
-  }
-  suggestions_controller_->GetSuggestedPublisherIds(
-      current_update_->subscriptions,
-      base::BindOnce(&FeedV2Builder::OnGotSuggestedPublisherIds,
-                     weak_ptr_factory_.GetWeakPtr()));
-}
-
-void FeedV2Builder::OnGotSuggestedPublisherIds(
-    const std::vector<std::string>& suggested_ids) {
-  DVLOG(1) << __FUNCTION__;
-  suggested_publisher_ids_ = suggested_ids;
-
   GetTopics();
 }
 
@@ -619,10 +546,9 @@ void FeedV2Builder::GenerateFeed(const SubscriptionsSnapshot& subscriptions,
             const auto& locale =
                 builder->publishers_controller_->GetLastLocale();
 
-            FeedGenerationInfo info(
-                subscriptions, locale, builder->raw_feed_items_, publishers,
-                builder->signals_, builder->suggested_publisher_ids_,
-                builder->topics_);
+            FeedGenerationInfo info(subscriptions, locale,
+                                    builder->raw_feed_items_, publishers,
+                                    builder->signals_, builder->topics_);
 
             auto feed = std::move(generate).Run(std::move(info));
             feed->construct_time = base::Time::Now();

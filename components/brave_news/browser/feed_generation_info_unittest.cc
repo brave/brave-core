@@ -90,7 +90,7 @@ TEST(BraveNewsFeedGenerationInfoTest, CanCreateFeedGenerationInfo) {
   feed_items.push_back(MakeArticleItem(kPublisher2));
   feed_items.push_back(MakeArticleItem(kPublisherDisabled));
   FeedGenerationInfo info(SubscriptionsSnapshot(), "en_NZ", feed_items,
-                          publishers, signals, {}, topics);
+                          publishers, signals, topics);
 
   // Articles from disabled publisher should be removed
   EXPECT_EQ(2u, info.GetArticleInfos().size());
@@ -101,7 +101,7 @@ TEST(BraveNewsFeedGenerationInfoTest, PickAndConsumeRemovesArticle) {
   feed_items.push_back(MakeArticleItem(kPublisher1));
   feed_items.push_back(MakeArticleItem(kPublisher2));
   FeedGenerationInfo info(SubscriptionsSnapshot(), "en_NZ", feed_items,
-                          publishers, signals, {}, topics);
+                          publishers, signals, topics);
   ASSERT_EQ(2u, info.GetArticleInfos().size());
 
   auto pick_p1 = [](const ArticleInfos& articles) -> std::optional<size_t> {

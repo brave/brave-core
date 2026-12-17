@@ -164,10 +164,6 @@ union ArticleElements {
   HeroArticle hero;
 };
 
-struct Discover {
-  array<string> publisher_ids;
-};
-
 struct Cluster {
   ClusterType type;
   string id;
@@ -177,7 +173,6 @@ struct Cluster {
 union FeedItemV2 {
   Article article;
   HeroArticle hero;
-  Discover discover;
   Cluster cluster;
 };
 
@@ -267,7 +262,6 @@ interface BraveNewsController {
   // |AddPublishersListener| instead.
   GetPublishers() => (map<string, Publisher> publishers);
   AddPublishersListener(pending_remote<PublishersListener> listener);
-  GetSuggestedPublisherIds() => (array<string> suggested_publisher_ids);
 
   // Deprecated by https://github.com/brave/brave-core/pull/16038. Use
   // |AddChannelsListener| instead.
