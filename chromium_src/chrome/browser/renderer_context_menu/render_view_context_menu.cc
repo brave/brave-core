@@ -453,7 +453,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
 #if BUILDFLAG(ENABLE_TOR)
     case IDC_CONTENT_CONTEXT_OPENLINKTOR:
       TorProfileManager::SwitchToTorProfile(GetProfile(), params_.link_url,
-                                            params_.frame_origin);
+                                            GetInitiatorOrigin());
       break;
 #endif
 #if BUILDFLAG(ENABLE_TEXT_RECOGNITION)
@@ -818,7 +818,7 @@ void RenderViewContextMenu::OnContainerSelected(
   }
 
   brave::OpenUrlInContainer(GetBrowser(), params_.link_url, container,
-                            /*is_link=*/true, params_.frame_origin,
+                            /*is_link=*/true, GetInitiatorOrigin(),
                             /*started_from_context_menu=*/true);
 }
 
@@ -828,7 +828,7 @@ void RenderViewContextMenu::OnNoContainerSelected() {
   }
 
   brave::OpenUrlWithoutContainer(GetBrowser(), params_.link_url,
-                                 /*is_link=*/true, params_.frame_origin,
+                                 /*is_link=*/true, GetInitiatorOrigin(),
                                  /*started_from_context_menu=*/true);
 }
 
@@ -838,7 +838,7 @@ void RenderViewContextMenu::OnNewTemporaryContainerSelected() {
   }
 
   brave::CreateTemporaryContainerAndOpenUrl(
-      GetBrowser(), params_.link_url, /*is_link=*/true, params_.frame_origin,
+      GetBrowser(), params_.link_url, /*is_link=*/true, GetInitiatorOrigin(),
       /*started_from_context_menu=*/true);
 }
 
