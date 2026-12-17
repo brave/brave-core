@@ -12,7 +12,6 @@
 
 #include "base/check.h"
 #include "base/containers/map_util.h"
-#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/values.h"
@@ -24,7 +23,6 @@
 #include "chrome/browser/sessions/session_service.h"
 #include "chrome/browser/sessions/session_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/features.h"
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_handle.h"
@@ -139,9 +137,6 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabUrlData);
 namespace pinned_tab_reset {
 
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
-  if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
-    return std::nullopt;
-  }
   const auto* data = PinnedTabUrlData::FromWebContents(contents);
   if (!data || IsExcluded(contents) || !IsRecordableUrl(data->url())) {
     return std::nullopt;
@@ -157,9 +152,6 @@ void MaybeEncodePinnedUrl(const content::WebContents* contents,
 }
 
 std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value) {
-  if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
-    return std::nullopt;
-  }
   const GURL url(
       value.GetDict().FindStr(kBravePinnedUrl).value_or(std::string_view()));
   return IsRecordableUrl(url) ? std::make_optional(url) : std::nullopt;

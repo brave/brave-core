@@ -59,7 +59,6 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_scope.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
-#include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -199,18 +198,7 @@ class WebPanelDisabledBrowserTest : public SidebarBrowserTest {
   base::test::ScopedFeatureList scoped_features_;
 };
 
-class WebPanelPinnedTabResetBrowserTest : public WebPanelBrowserTest {
- public:
-  WebPanelPinnedTabResetBrowserTest() {
-    scoped_features_.InitAndEnableFeature(tabs::kBraveSharedPinnedTabs);
-  }
-  ~WebPanelPinnedTabResetBrowserTest() override = default;
-
- private:
-  base::test::ScopedFeatureList scoped_features_;
-};
-
-IN_PROC_BROWSER_TEST_F(WebPanelPinnedTabResetBrowserTest,
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
                        OpeningWebPanelDoesNotRecordPinnedUrl) {
   OpenWebPanel(GURL(kTestWebPanelURL));
   auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();

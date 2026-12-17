@@ -94,8 +94,7 @@ bool BraveBrowserNativeWidgetMac::ExecuteCommand(
     bool is_before_first_responder) {
   // is_before_first_responder is true for the Cmd+W shortcut and false for
   // File -> Close Tab, so only the shortcut resets pinned tabs.
-  if (command == IDC_CLOSE_TAB && is_before_first_responder &&
-      base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
+  if (command == IDC_CLOSE_TAB && is_before_first_responder) {
     if (BrowserView* browser_view = browser_view_.get()) {
       auto* controller =
           PinnedTabResetController::From(browser_view->browser());
