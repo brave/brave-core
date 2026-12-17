@@ -6,6 +6,7 @@
 #include "brave/browser/ui/tabs/public/tab_cycling_controller.h"
 
 #include <algorithm>
+#include <ranges>
 #include <vector>
 
 #include "base/check_deref.h"
@@ -103,7 +104,8 @@ void TabCyclingController::OnTabStripModelChanged(
     // time their contents was constructed. So only the activations this
     // controller sees count as use, and anything that left a window's working
     // set by being closed or moved starts again at the back.
-    for (const auto& contents : change.GetInsert()->contents) {
+    for (const auto& contents :
+         std::views::reverse(change.GetInsert()->contents)) {
       const tabs::TabHandle handle = contents.tab->GetHandle();
       if (!std::ranges::contains(mru_tabs_, handle)) {
         mru_tabs_.push_back(handle);
