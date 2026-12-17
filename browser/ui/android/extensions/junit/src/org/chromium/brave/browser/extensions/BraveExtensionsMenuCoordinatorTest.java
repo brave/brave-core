@@ -98,6 +98,7 @@ public class BraveExtensionsMenuCoordinatorTest {
     @Mock private ExtensionActionPopupContents mPopupContents;
     @Mock private WebContents mPopupWebContents;
     @Mock private ThinWebView mThinWebView;
+    @Mock private BraveExtensionPopupBounds.Natives mPopupBoundsJni;
 
     private final SettableNullableObservableSupplier<Tab> mTabSupplier =
             ObservableSuppliers.createNullable();
@@ -119,6 +120,7 @@ public class BraveExtensionsMenuCoordinatorTest {
         when(mWindowAndroid.getUnownedUserDataHost()).thenReturn(mUserDataHost);
         SnackbarManagerProvider.attach(mWindowAndroid, mSnackbarManager);
 
+        BraveExtensionPopupBoundsJni.setInstanceForTesting(mPopupBoundsJni);
         // With the sheet controller mocked, its sizes are 0, so the popup sheet doesn't reach
         // into native for its bounds or zoom.
         when(mPopupContents.getWebContents()).thenReturn(mPopupWebContents);
