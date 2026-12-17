@@ -57,6 +57,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/url_constants.h"
+#include "net/base/mime_sniffer.h"
 #include "printing/printing_utils.h"
 #include "services/data_decoder/public/cpp/decode_image.h"
 #include "services/data_decoder/public/mojom/image_decoder.mojom.h"
@@ -67,6 +68,7 @@
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/size.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/notimplemented.h"
@@ -79,8 +81,6 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
-#include "net/base/mime_sniffer.h"
-#include "url/gurl.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
@@ -168,7 +168,6 @@ content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
   return contents;
 }
 
-#if !BUILDFLAG(IS_ANDROID)
 // Returns true if |file_data| looks like binary rather than text. Uses the same
 // heuristic Chromium applies when sniffing text/plain responses: a BOM means
 // text, while control bytes (other than common whitespace) mean binary.
@@ -181,7 +180,6 @@ bool LooksLikeBinaryFile(base::span<const uint8_t> file_data) {
                      &sniffed_mime_type);
   return sniffed_mime_type != "text/plain";
 }
-#endif  // !BUILDFLAG(IS_ANDROID)
 
 void OnImageDecoded(
     base::OnceCallback<void(std::optional<std::vector<uint8_t>>)> callback,
@@ -321,9 +319,9 @@ void AIChatUIPageHandler::ProcessImageFile(
 void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
                                           const std::string& filename,
                                           ProcessTextFileCallback callback) {
-#if !BUILDFLAG(IS_ANDROID)
   // Decide whether the file is text by its content, not its extension.
-  if (LooksLikeBinaryFile(file_data)) {
+  if (file_data.size() > mojom::MAX_TEXT_FILE_SIZE_BYTES ||
+      LooksLikeBinaryFile(file_data)) {
     std::move(callback).Run(nullptr);
     return;
   }
@@ -333,10 +331,6 @@ void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
   ExtractAndProcessFile(std::make_unique<TextFileExtractor>(), file_data,
                         FILE_PATH_LITERAL("txt"), filename,
                         mojom::UploadedFileType::kText, std::move(callback));
-#else
-  // Android does not support background text extraction via view-source:.
-  std::move(callback).Run(nullptr);
-#endif
 }
 
 void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,

@@ -376,6 +376,42 @@ describe('useProvideConversationContext default tab attachment', () => {
     },
   )
 
+  it('attachFiles skips text files over the size limit without reading them', async () => {
+    const processTextFile = jest.fn().mockResolvedValue({ processedFile: null })
+    const rendered = renderHook(() => useConversation(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <MockContext uiHandler={{ processTextFile }}>{children}</MockContext>
+      ),
+    })
+
+    const makeFile = (name: string, type: string, size: number) => {
+      const file = new File(['hi'], name, { type })
+      Object.defineProperty(file, 'size', { value: size })
+      file.arrayBuffer = jest.fn(async () => new ArrayBuffer(2))
+      return file
+    }
+    const atLimit = makeFile(
+      'big.log',
+      'text/plain',
+      Mojom.MAX_TEXT_FILE_SIZE_BYTES,
+    )
+    // Unknown types, like videos, go down the text path too.
+    const overLimit = makeFile(
+      'movie.mp4',
+      'video/mp4',
+      Mojom.MAX_TEXT_FILE_SIZE_BYTES + 1,
+    )
+
+    await act(async () => {
+      await rendered.result.current.attachFiles([atLimit, overLimit])
+    })
+
+    expect(atLimit.arrayBuffer).toHaveBeenCalled()
+    expect(overLimit.arrayBuffer).not.toHaveBeenCalled()
+    expect(processTextFile).toHaveBeenCalledTimes(1)
+    expect(processTextFile).toHaveBeenCalledWith(expect.anything(), 'big.log')
+  })
+
   it('clears staged content and attaches the new tab when the default changes', async () => {
     const associateTab = jest.fn()
     const disassociateContent = jest.fn()

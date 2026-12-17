@@ -205,6 +205,7 @@ test("brave_unit_tests") {
     "//brave/browser/ui/webui:unit_tests",
     "//brave/chromium_src/components/webui/flags:unit_tests",
     "//brave/chromium_src/net/base:unit_tests",
+    "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_adaptive_captcha/test:brave_adaptive_captcha_unit_tests",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_component_updater/browser",
@@ -411,6 +412,7 @@ test("brave_unit_tests") {
 
   if (enable_ai_chat) {
     deps += [
+      "//brave/browser/ai_chat",
       "//brave/browser/ai_chat:unit_tests",
       "//brave/browser/autocomplete:unit_tests",
       "//brave/browser/ui/webui/ai_chat:unit_tests",
@@ -578,7 +580,6 @@ test("brave_unit_tests") {
       "//brave/browser/ui/webui/side_panel/customize_chrome:unit_tests",
       "//brave/browser/ui/whats_new:unit_test",
       "//brave/browser/workspaces:unit_tests",
-      "//brave/components/ai_chat/core/common/buildflags",
       "//brave/components/brave_shields/core/common:mojom",
       "//brave/components/brave_vpn/common/buildflags",
       "//brave/components/commands/browser:unit_tests",

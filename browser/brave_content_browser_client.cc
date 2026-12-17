@@ -343,6 +343,10 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
 #endif
 
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/browser/ai_chat/file_text_extractor_base.h"
+#endif
+
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
 #include "brave/browser/ui/webui/brave_news/brave_news_ui.h"
@@ -2024,5 +2028,19 @@ void BraveContentBrowserClient::GetAdditionalMappedFilesForChildProcess(
   if (fd != -1) {
     mappings->ShareWithRegion(kBraveResourcesPakDescriptor, fd, region);
   }
+}
+
+bool BraveContentBrowserClient::IsFileAccessAllowed(
+    const base::FilePath& path,
+    const base::FilePath& absolute_path,
+    const base::FilePath& profile_path) {
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // AI Chat loads uploaded files from here to extract their text.
+  if (ai_chat::FileTextExtractorBase::IsInTempFileDir(path)) {
+    return true;
+  }
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
+  return ChromeContentBrowserClient::IsFileAccessAllowed(path, absolute_path,
+                                                         profile_path);
 }
 #endif  // BUILDFLAG(IS_ANDROID)
