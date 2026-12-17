@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui_unittest.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui_unittest.cc
+index d1f31ecfef005914cf1d1698821535c037a45475..296835931dae32925fb7a23b1b5cb31d2fc66c3e 100644
+--- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui_unittest.cc
++++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui_unittest.cc
+@@ -106,6 +106,8 @@ class MockCustomizeChromePage : public side_panel::mojom::CustomizeChromePage {
+               (bool, bool, side_panel::mojom::ManagementNoticeStatePtr),
+               (override));
+ 
++  MOCK_METHOD(void, OnUseDarkerThemeChanged, (bool use_darker_theme));
++
+  private:
+   mojo::Receiver<side_panel::mojom::CustomizeChromePage> receiver_{this};
+ };
