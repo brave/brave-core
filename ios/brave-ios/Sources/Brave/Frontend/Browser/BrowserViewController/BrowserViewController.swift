@@ -1549,6 +1549,10 @@ public class BrowserViewController: UIViewController {
 
     // Present Onboarding to new users, existing users will not see the onboarding
     presentOnboardingIntro()
+
+    if #available(iOS 27.1, *) {
+      setNeedsUpdateOfVerticalBarConfiguration()
+    }
   }
 
   private func checkCrashRestorationOrSetupTabs() {
