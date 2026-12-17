@@ -79,6 +79,10 @@ class AssociatedContentManager : public ToolProvider,
   // conversation.
   bool HasContent(std::string_view content_uuid) const;
 
+  // The user dismissed the notice that the UI showed about the content with
+  // |content_uuid|.
+  void DismissContentNotice(std::string_view content_uuid);
+
   // Removes a content delegate from the list of content delegates. The
   // conversation is told if it was a workspace, so the workspace's data can be
   // deleted once nothing references it.
@@ -227,6 +231,7 @@ class AssociatedContentManager : public ToolProvider,
       AssociatedContentDelegate* delegate) override;
   void OnDestroyed(AssociatedContentDelegate* delegate) override;
   void OnTitleChanged(AssociatedContentDelegate* delegate) override;
+  void OnStatusChanged(AssociatedContentDelegate* delegate) override;
   void OnToolsAttachedChanged(AssociatedContentDelegate* delegate) override;
   void OnContentToolsChanged(AssociatedContentDelegate* delegate) override;
 
@@ -291,6 +296,22 @@ class AssociatedContentManager : public ToolProvider,
   // Drops |origin|'s recorded choices once it has no live content left, so
   // that attaching the site again starts from the kAsk default.
   void MaybeResetToolPermissionsForOrigin(const url::Origin& origin);
+
+  // Runs |on_updated| once all the content attached as a generation loop
+  // started has answered, telling the content first unless the loop was
+  // stopped meanwhile. |conversation_loop_id| is the conversation's, which
+  // changes as the loop is stopped. |offered_no_tools| is the content that
+  // answered with none.
+  void OnGenerationLoopToolsFetched(
+      uint64_t conversation_loop_id,
+      base::OnceClosure on_updated,
+      std::vector<base::WeakPtr<AssociatedContentDelegate>> offered_no_tools);
+
+  // Tells all the content that a loop goes ahead, and whether it's among
+  // |offered_no_tools|.
+  void NotifyGenerationLoopToolsFetched(
+      const std::vector<base::WeakPtr<AssociatedContentDelegate>>&
+          offered_no_tools);
 
   // Invoked with the result of GetContentTools() for |content|, at |origin|,
   // which was attached as the current generation loop started.

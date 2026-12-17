@@ -229,6 +229,15 @@ bool AssociatedContentManager::HasContent(std::string_view content_uuid) const {
                                [](const auto& ptr) { return ptr->uuid(); });
 }
 
+void AssociatedContentManager::DismissContentNotice(
+    std::string_view content_uuid) {
+  auto it = std::ranges::find(content_delegates_, content_uuid,
+                              [](const auto& ptr) { return ptr->uuid(); });
+  if (it != content_delegates_.end()) {
+    (*it)->DismissNotice();
+  }
+}
+
 void AssociatedContentManager::RemoveContent(
     AssociatedContentDelegate* delegate,
     bool notify_updated) {
@@ -933,6 +942,11 @@ void AssociatedContentManager::OnTitleChanged(
   conversation_->OnAssociatedContentUpdated();
 }
 
+void AssociatedContentManager::OnStatusChanged(
+    AssociatedContentDelegate* delegate) {
+  conversation_->OnAssociatedContentUpdated();
+}
+
 void AssociatedContentManager::OnToolsAttachedChanged(
     AssociatedContentDelegate* delegate) {
   // Content attached after the generation loop started (e.g. added by a tool)
@@ -958,28 +972,71 @@ void AssociatedContentManager::UpdateToolsForNewGenerationLoop(
     }
   }
 
+  // A loop that's stopped while it waits for the tools writes no answer.
+  const uint64_t conversation_loop_id = conversation_->generation_loop_id();
   if (attached_delegates.empty()) {
+    NotifyGenerationLoopToolsFetched({});
     std::move(on_updated).Run();
     return;
   }
 
+  // Each content passes itself on if it offered no tools, so that it can be
+  // told as the loop goes ahead.
   auto barrier =
-      base::BarrierClosure(attached_delegates.size(), std::move(on_updated));
+      base::BarrierCallback<base::WeakPtr<AssociatedContentDelegate>>(
+          attached_delegates.size(),
+          base::BindOnce(
+              &AssociatedContentManager::OnGenerationLoopToolsFetched,
+              weak_ptr_factory_.GetWeakPtr(), conversation_loop_id,
+              std::move(on_updated)));
   for (auto* content : attached_delegates) {
     content->GetContentTools(base::BindOnce(
         [](base::WeakPtr<AssociatedContentManager> self,
            uint64_t generation_loop_id,
            base::WeakPtr<AssociatedContentDelegate> content, url::Origin origin,
-           base::RepeatingClosure done,
+           base::RepeatingCallback<void(
+               base::WeakPtr<AssociatedContentDelegate>)> done,
            std::vector<std::unique_ptr<Tool>> tools) {
+          const bool offered_no_tools = tools.empty();
           if (self && self->generation_loop_id_ == generation_loop_id) {
             self->OnGenerationLoopContentToolsFetched(content, origin,
                                                       std::move(tools));
           }
-          done.Run();
+          done.Run(offered_no_tools
+                       ? content
+                       : base::WeakPtr<AssociatedContentDelegate>());
         },
         weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
         content->GetWeakPtr(), content->GetOrigin(), barrier));
+  }
+}
+
+void AssociatedContentManager::OnGenerationLoopToolsFetched(
+    uint64_t conversation_loop_id,
+    base::OnceClosure on_updated,
+    std::vector<base::WeakPtr<AssociatedContentDelegate>> offered_no_tools) {
+  if (conversation_loop_id == conversation_->generation_loop_id()) {
+    NotifyGenerationLoopToolsFetched(offered_no_tools);
+  }
+  std::move(on_updated).Run();
+}
+
+void AssociatedContentManager::NotifyGenerationLoopToolsFetched(
+    const std::vector<base::WeakPtr<AssociatedContentDelegate>>&
+        offered_no_tools) {
+  // Weak, as the content can tell observers of a change as it's told.
+  std::vector<base::WeakPtr<AssociatedContentDelegate>> content =
+      base::ToVector(content_delegates_, [](const auto& delegate) {
+        return delegate->GetWeakPtr();
+      });
+  for (const base::WeakPtr<AssociatedContentDelegate>& delegate : content) {
+    if (delegate) {
+      // Matched on the content itself, as content attached again can be
+      // another object under the same uuid.
+      delegate->OnGenerationLoopToolsFetched(
+          std::ranges::contains(offered_no_tools, delegate.get(),
+                                [](const auto& ptr) { return ptr.get(); }));
+    }
   }
 }
 

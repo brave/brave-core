@@ -2100,6 +2100,51 @@ TEST_F(AssociatedContentManagerUnitTest,
   manager->RemoveContent(&new_content);
 }
 
+// As the loop goes ahead, content is told whether it offered no tools from its
+// own answer only, not from that of content detached since under its uuid.
+TEST_F(AssociatedContentManagerUnitTest,
+       UpdateToolsForNewGenerationLoop_TellsContentOfItsOwnAnswerOnly) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> slow_content;
+  slow_content.SetUrl(GURL("https://slow.example.com"));
+  NiceMock<MockAssociatedContent> old_content;
+  old_content.SetUrl(GURL("https://example.com"));
+  manager->AddContent(&slow_content);
+  manager->AddContent(&old_content);
+  manager->SetToolsAttached(slow_content.uuid(), /*tools_attached=*/true);
+  manager->SetToolsAttached(old_content.uuid(), /*tools_attached=*/true);
+
+  AssociatedContentDelegate::GetContentToolsCallback slow_answer;
+  EXPECT_CALL(slow_content, GetContentTools)
+      .WillOnce([&](AssociatedContentDelegate::GetContentToolsCallback cb) {
+        slow_answer = std::move(cb);
+      });
+  EXPECT_CALL(old_content, GetContentTools)
+      .WillOnce([](AssociatedContentDelegate::GetContentToolsCallback cb) {
+        std::move(cb).Run({});
+      });
+  base::test::TestFuture<void> done;
+  manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
+  ASSERT_TRUE(slow_answer);
+  manager->RemoveContent(&old_content);
+
+  NiceMock<MockAssociatedContent> new_content;
+  new_content.set_uuid(old_content.uuid());
+  new_content.SetUrl(GURL("https://example.com"));
+  manager->AddContent(&new_content);
+  manager->SetToolsAttached(new_content.uuid(), /*tools_attached=*/true);
+
+  EXPECT_CALL(old_content, OnGenerationLoopToolsFetched).Times(0);
+  EXPECT_CALL(new_content, OnGenerationLoopToolsFetched(false));
+  EXPECT_CALL(slow_content, OnGenerationLoopToolsFetched(false));
+  std::vector<std::unique_ptr<Tool>> tools;
+  tools.push_back(std::make_unique<NiceMock<MockTool>>("slow_tool"));
+  std::move(slow_answer).Run(std::move(tools));
+  EXPECT_TRUE(done.Wait());
+  manager->RemoveContent(&new_content);
+  manager->RemoveContent(&slow_content);
+}
+
 // Two tabs on one site each offer their own tools.
 TEST_F(AssociatedContentManagerUnitTest,
        UpdateToolsForNewGenerationLoop_AddsToolsOfContentSharingAnOrigin) {

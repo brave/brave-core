@@ -73,6 +73,9 @@ class AssociatedContentDelegate {
     virtual void OnTitleChanged(AssociatedContentDelegate* delegate) {}
     virtual void OnToolsAttachedChanged(AssociatedContentDelegate* delegate) {}
     virtual void OnContentToolsChanged(AssociatedContentDelegate* delegate) {}
+    // Whether the content can be used, or a notice about that, changed, e.g. a
+    // server that it's from stopped responding.
+    virtual void OnStatusChanged(AssociatedContentDelegate* delegate) {}
   };
 
   AssociatedContentDelegate();
@@ -113,6 +116,15 @@ class AssociatedContentDelegate {
   // Adds the fields that only this type of content has to the
   // `mojom::AssociatedContent` that describes it to the UI.
   virtual void AddTypeSpecificFields(mojom::AssociatedContent& content) const {}
+
+  // Called as a generation loop goes ahead with the tools fetched for it,
+  // unless it was stopped while they were fetched. |offered_no_tools| is
+  // whether the content was asked for its tools and had none.
+  virtual void OnGenerationLoopToolsFetched(bool offered_no_tools) {}
+
+  // The user dismissed the notice that the UI showed about the content, such
+  // as that an answer was written without it.
+  virtual void DismissNotice() {}
 
   base::WeakPtr<AssociatedContentDelegate> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();
@@ -156,6 +168,9 @@ class AssociatedContentDelegate {
   // Tells observers that the choices made about the content's tools no longer
   // apply. They learn of the tools again from NotifyContentToolsChanged().
   void RequestToolPermissionsReset();
+  void NotifyStatusChanged();
+  // Called as tools_attached() changes, before observers are told.
+  virtual void DidChangeToolsAttached() {}
 
   void set_uuid(std::string uuid) { uuid_ = std::move(uuid); }
   void NotifyNewPage();
