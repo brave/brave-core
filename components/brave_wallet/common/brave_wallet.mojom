@@ -524,6 +524,10 @@ interface PanelHandler {
   // iframe before its timeout. The fee is null when the RPC query fails.
   GetPolkadotSignRequestDetails(int32 request_id)
       => (PolkadotSignRequestDetails? details);
+
+  // Opens an http(s) URL in a new foreground tab. The load is cross-site to
+  // the target, so SameSite=Strict cookies are withheld.
+  OpenCrossSiteUrl(url.mojom.Url url);
 };
 
 // Browser-side handler for requests from WebUI page.
@@ -557,6 +561,10 @@ interface PageHandler {
   // - Used by Wallet WebUI when user taps on an external link from
   // Wallet WebUI
   OpenTab(url.mojom.Url url);
+
+  // Opens an http(s) URL in a new foreground tab. The load is cross-site to
+  // the target, so SameSite=Strict cookies are withheld.
+  OpenCrossSiteUrl(url.mojom.Url url);
 };
 
 enum AssetPriceTimeframe {

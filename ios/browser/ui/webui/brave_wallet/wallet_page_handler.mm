@@ -69,3 +69,13 @@ void WalletPageHandler::OpenTab(const GURL& url) {
       brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
   [bridge openTab:net::NSURLWithGURL(url)];
 }
+
+void WalletPageHandler::OpenCrossSiteUrl(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  id<WalletPageHandlerBridge> bridge =
+      brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
+  [bridge openCrossSiteURL:net::NSURLWithGURL(url)];
+}

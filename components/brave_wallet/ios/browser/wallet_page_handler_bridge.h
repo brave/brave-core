@@ -35,6 +35,8 @@ NS_SWIFT_NAME(WalletPageHandler)
 - (void)scanAddressQRCode:(void (^)(NSString* address))completion;
 /// Handle external link the user taps from wallet webui
 - (void)openTab:(NSURL*)url;
+/// Open a link so the load is cross-site to its target
+- (void)openCrossSiteURL:(NSURL*)url;
 
 @end
 
