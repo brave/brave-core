@@ -27,6 +27,16 @@ namespace {
 
 constexpr char kRecapUrl[] = "chrome://recap/";
 
+class FakeWebStateWithInterfaceBinder : public web::FakeWebState {
+ public:
+  web::WebState::InterfaceBinder* GetInterfaceBinderForMainFrame() override {
+    return &interface_binder_;
+  }
+
+ private:
+  web::WebState::InterfaceBinder interface_binder_{this};
+};
+
 class FakeWebUIIOS : public web::WebUIIOS {
  public:
   explicit FakeWebUIIOS(web::WebState* web_state) : web_state_(web_state) {}
@@ -72,16 +82,16 @@ class BraveWebUIControllerFactoryBraveRecapTest : public PlatformTest {
 
   std::unique_ptr<web::WebUIIOSController> CreateController(
       ProfileIOS* profile) {
-    web::FakeWebState web_state;
-    web_state.SetBrowserState(profile);
-    FakeWebUIIOS web_ui(&web_state);
-    return factory()->CreateWebUIIOSControllerForURL(&web_ui, GURL(kRecapUrl));
+    web_state_.SetBrowserState(profile);
+    return factory()->CreateWebUIIOSControllerForURL(&web_ui_, GURL(kRecapUrl));
   }
 
   web::WebTaskEnvironment task_environment_;
   IOSChromeScopedTestingLocalState scoped_testing_local_state_;
   TestProfileManagerIOS profile_manager_;
   raw_ptr<TestProfileIOS> profile_ = nullptr;
+  FakeWebStateWithInterfaceBinder web_state_;
+  FakeWebUIIOS web_ui_{&web_state_};
 };
 
 TEST_F(BraveWebUIControllerFactoryBraveRecapTest, PageUnavailableWhenDisabled) {
