@@ -33,7 +33,7 @@ export const useProcessSignPolkadotTransaction = (
       id: props.request.id,
       error: null,
     }).unwrap()
-  }, [props, processSignPolkadotTransactionRequest])
+  }, [props.request.id, processSignPolkadotTransactionRequest])
 
   const sign = React.useCallback(async () => {
     await processSignPolkadotTransactionRequest({
@@ -41,7 +41,7 @@ export const useProcessSignPolkadotTransaction = (
       id: props.request.id,
       error: null,
     }).unwrap()
-  }, [processSignPolkadotTransactionRequest, props])
+  }, [props.request.id, processSignPolkadotTransactionRequest])
 
   // render
   return {
