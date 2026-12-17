@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -1145,6 +1146,50 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
                 ->GetAssociatedContent()
                 .size(),
             0u);
+}
+
+// The conversation entries frame shows content by the turn it was sent with,
+// which content that isn't a page never is, so it isn't told about that.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       UntrustedFrameIsToldOnlyOfPageContent) {
+  auto uuids = [](const std::vector<mojom::AssociatedContentPtr>& content) {
+    std::vector<std::string> result;
+    std::ranges::transform(content, std::back_inserter(result),
+                           [](const auto& entry) { return entry->uuid; });
+    return result;
+  };
+
+  NiceMock<MockUntrustedConversationHandlerClient> bound_before(
+      conversation_handler_.get());
+  std::vector<std::string> told_before;
+  EXPECT_CALL(bound_before, AssociatedContentChanged(_))
+      .WillRepeatedly([&](std::vector<mojom::AssociatedContentPtr> content) {
+        told_before = uuids(content);
+      });
+
+  NiceMock<MockAssociatedContent> not_page{};
+  not_page.SetContentId(1);
+  not_page.SetIsPageContent(false);
+  NiceMock<MockAssociatedContent> page{};
+  page.SetContentId(2);
+
+  auto* manager = conversation_handler_->associated_content_manager();
+  manager->AddContent(&not_page);
+  manager->AddContent(&page);
+  ASSERT_EQ(manager->GetAssociatedContent().size(), 2u);
+
+  bound_before.FlushForTesting();
+  EXPECT_THAT(told_before, testing::ElementsAre(page.uuid()));
+
+  NiceMock<MockUntrustedConversationHandlerClient> bound_after(
+      conversation_handler_.get());
+  std::vector<std::string> told_after;
+  EXPECT_CALL(bound_after, AssociatedContentChanged(_))
+      .WillOnce([&](std::vector<mojom::AssociatedContentPtr> content) {
+        told_after = uuids(content);
+      });
+  bound_after.FlushForTesting();
+  EXPECT_THAT(told_after, testing::ElementsAre(page.uuid()));
 }
 
 TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,

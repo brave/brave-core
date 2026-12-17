@@ -583,6 +583,16 @@ void AssociatedContentManager::RemoveContentAssociatedWithTurns(
 
 std::vector<mojom::AssociatedContentPtr>
 AssociatedContentManager::GetAssociatedContent() const {
+  return BuildAssociatedContent(/*page_content_only=*/false);
+}
+
+std::vector<mojom::AssociatedContentPtr>
+AssociatedContentManager::GetAssociatedPageContent() const {
+  return BuildAssociatedContent(/*page_content_only=*/true);
+}
+
+std::vector<mojom::AssociatedContentPtr>
+AssociatedContentManager::BuildAssociatedContent(bool page_content_only) const {
   DVLOG(1) << __func__;
 
   // For the <page></page> wrapper around the content.
@@ -594,6 +604,9 @@ AssociatedContentManager::GetAssociatedContent() const {
 
   std::vector<mojom::AssociatedContentPtr> result;
   for (AssociatedContentDelegate* delegate : content_delegates_) {
+    if (page_content_only && !delegate->IsPageContent()) {
+      continue;
+    }
     auto cached_page_content = delegate->cached_page_content();
     mojom::AssociatedContentPtr content = mojom::AssociatedContent::New();
     content->uuid = delegate->uuid();

@@ -173,16 +173,6 @@ void RemoveUploadedImagesAndScreenshots(mojom::ConversationTurn& turn) {
   }
 }
 
-// The conversation entries UI shows content by the turn it was sent with,
-// which MCP servers never are, so it isn't told about them.
-std::vector<mojom::AssociatedContentPtr> WithoutMCPServers(
-    std::vector<mojom::AssociatedContentPtr> associated_content) {
-  std::erase_if(associated_content, [](const auto& content) {
-    return content->content_type == mojom::ContentType::MCPServer;
-  });
-  return associated_content;
-}
-
 }  // namespace
 
 ConversationHandler::Suggestion::Suggestion(std::string title)
@@ -398,8 +388,9 @@ void ConversationHandler::BindUntrustedConversationUI(
       std::move(untrusted_conversation_ui_handler));
   std::move(callback).Run(GetStateForConversationEntries());
 
+  // Only page content, as in OnAssociatedContentUpdated().
   untrusted_conversation_ui_handlers_.Get(id)->AssociatedContentChanged(
-      WithoutMCPServers(associated_content_manager_->GetAssociatedContent()));
+      associated_content_manager_->GetAssociatedPageContent());
 }
 
 void ConversationHandler::OnArchiveContentUpdated(
@@ -430,8 +421,13 @@ void ConversationHandler::OnAssociatedContentUpdated() {
     client->OnAssociatedContentInfoChanged(clone_content());
   }
 
+  // The conversation entries UI shows content by the turn it was sent with,
+  // and content that isn't a page is never sent with a turn, so it isn't told
+  // about that.
+  const auto page_content =
+      associated_content_manager_->GetAssociatedPageContent();
   for (const auto& client : untrusted_conversation_ui_handlers_) {
-    client->AssociatedContentChanged(WithoutMCPServers(clone_content()));
+    client->AssociatedContentChanged(mojo::Clone(page_content));
   }
 
   OnStateForConversationEntriesChanged();
@@ -803,12 +799,12 @@ void ConversationHandler::SendFeedback(const std::string& category,
       std::move(callback));
 
   std::vector<std::string_view> urls;
-  auto associated_content = associated_content_manager_->GetAssociatedContent();
+  // The user is asked about sending the hostnames of pages.
+  auto associated_content =
+      associated_content_manager_->GetAssociatedPageContent();
   if (send_hostname) {
     for (const auto& content : associated_content) {
-      // The user is asked about sending the hostnames of pages, not servers.
-      if (!content->url.is_valid() || !content->url.SchemeIsHTTPOrHTTPS() ||
-          content->content_type == mojom::ContentType::MCPServer) {
+      if (!content->url.is_valid() || !content->url.SchemeIsHTTPOrHTTPS()) {
         continue;
       }
       urls.push_back(content->url.host());
@@ -2845,8 +2841,9 @@ void ConversationHandler::OnConversationEntryAdded(
     return;
   }
   std::optional<PageContents> associated_content_value;
-  // MCP servers included, as what's stored pairs these with the content's
-  // metadata, which lists them too.
+  // Every content's text, including the empty text of content that isn't a
+  // page: AIChatDatabase::AddOrUpdateAssociatedContent() pairs the i-th text
+  // with the i-th entry of GetAssociatedContent(), which lists all content.
   if (is_content_different_ &&
       associated_content_manager_->HasAssociatedContent()) {
     associated_content_value = associated_content_manager_->GetCachedContents();
@@ -2899,7 +2896,8 @@ ConversationHandler::GetStateForConversationEntries() {
   entries_state->default_model_key = model_service_->GetDefaultModelKey();
   entries_state->total_tokens = metadata_->total_tokens;
   entries_state->trimmed_tokens = metadata_->trimmed_tokens;
-  // An MCP server has no content, so isn't what's reported on.
+  // An MCP server has no content, so isn't what's reported on. |metadata_| can
+  // be what was stored, with no content to ask, so the stored type is checked.
   auto page_content_it = std::ranges::find_if(
       metadata_->associated_content, [](const auto& content) {
         return content->content_type != mojom::ContentType::MCPServer;

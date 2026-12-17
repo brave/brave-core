@@ -174,6 +174,9 @@ class AssociatedContentManager : public ToolProvider,
   void GetStagedEntriesFromContent(GetStagedEntriesCallback callback);
 
   std::vector<mojom::AssociatedContentPtr> GetAssociatedContent() const;
+  // GetAssociatedContent() for page content only (see
+  // AssociatedContentDelegate::IsPageContent()).
+  std::vector<mojom::AssociatedContentPtr> GetAssociatedPageContent() const;
 
   PageContents GetCachedContents() const;
 
@@ -241,6 +244,8 @@ class AssociatedContentManager : public ToolProvider,
   base::flat_set<GURL> GetWorkspaceUrls() const;
 
   std::vector<AssociatedContentDelegate*> GetPageContentDelegates() const;
+  std::vector<mojom::AssociatedContentPtr> BuildAssociatedContent(
+      bool page_content_only) const;
   // Whether content tools are fetched for the generation loop.
   bool CanFetchTools() const;
   // Fetches the tools of |delegate| for the current loop, if it's attached and
