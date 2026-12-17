@@ -89,6 +89,29 @@ For callers preparing development builds, `selected_platforms()` in
 is available. Explicit selections take precedence, followed by the last build's
 platforms.
 
+## Run Android tests on a host emulator
+
+Containers can't run the Android emulator, so `android_emulator.py` runs the AVD
+from a `tools/android/avd/proto` config on the host, for `pnpm run test` in the
+container to use. It needs an x86_64 Linux host with KVM or an x86_64 macOS
+host. Run it on the host:
+
+```sh
+python3 tools/docker/android_emulator.py --help
+python3 tools/docker/android_emulator.py install --name "$brave_container"
+python3 tools/docker/android_emulator.py start
+python3 tools/docker/android_emulator.py exec --name "$brave_container" -- \
+  pnpm run test brave_java_unit_tests Static \
+  --target_os=android --target_arch=x64 \
+  --filter='PasswordSettingsSearchTest*' --manual_android_test_device
+python3 tools/docker/android_emulator.py stop
+```
+
+`--manual_android_test_device` makes `pnpm run test` use the connected emulator
+instead of launching one. Filters match test names, so a class needs a wildcard,
+such as `PasswordSettingsSearchTest*`. Use `--config` for other AVDs, and
+`start --server-port --console-port` for more instances.
+
 ## Verify the tooling
 
 Run the tooling tests without Docker or remote build credentials:
