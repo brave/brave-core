@@ -205,8 +205,6 @@ SidePanelEntryId SidePanelIdFromSideBarItemType(BuiltInItemType type) {
     case BuiltInItemType::kBraveTalk:
       break;
 #endif
-    case BuiltInItemType::kHistory:
-      break;
     case BuiltInItemType::kNone:
       break;
   }

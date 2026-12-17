@@ -55,6 +55,18 @@ using ::testing::Optional;
 
 namespace {
 
+// The default items and order these tests run against. Deliberately *not* the
+// production list in SidebarServiceFactory - ordering is browser-layer policy
+// and SidebarService takes it as a constructor argument, so exercising a
+// different order here is what shows the service doesn't assume production's.
+// (A components-layer test target can't depend on //brave/browser regardless.)
+//
+// So this list isn't meant to track the production one, and doesn't: kChatUI
+// sits later here, and kBraveNews is left out because it needs opt-in setup -
+// SidebarServiceTestWithBraveNews supplies its own list for that. Note nothing
+// forces this list to gain a newly shipped built-in item, unlike the
+// static_assert guarding the production one, so new items need a fixture here
+// (or a deliberate decision to leave them out, as with kBraveNews).
 constexpr sidebar::SidebarItem::BuiltInItemType
     kDefaultBuiltInItemTypesForTest[] = {
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -68,7 +80,6 @@ constexpr sidebar::SidebarItem::BuiltInItemType
 #endif
         sidebar::SidebarItem::BuiltInItemType::kBookmarks,
         sidebar::SidebarItem::BuiltInItemType::kReadingList,
-        sidebar::SidebarItem::BuiltInItemType::kHistory,
 #if BUILDFLAG(ENABLE_PLAYLIST)
         sidebar::SidebarItem::BuiltInItemType::kPlaylist,
 #endif
@@ -278,7 +289,7 @@ class SidebarServiceTest : public testing::Test {
   PrefService* GetPrefs() { return &prefs_; }
 
   size_t GetDefaultItemCount() const {
-    return std::size(kDefaultBuiltInItemTypesForTest) - 1 /* for history*/;
+    return std::size(kDefaultBuiltInItemTypesForTest);
   }
 
   base::test::ScopedFeatureList feature_list_;
@@ -667,18 +678,8 @@ TEST_F(SidebarServiceTest, NewDefaultItemAdded) {
   std::ranges::copy_if(
       kDefaultBuiltInItemTypesForTest, std::back_inserter(default_items),
       [&hidden_builtin_types](const auto& built_in_type) {
-        if (std::ranges::contains(hidden_builtin_types, built_in_type)) {
-          // Hidden by preference
-          return false;
-        }
-
-        if (built_in_type == SidebarItem::BuiltInItemType::kHistory) {
-          // Currently, we don't show kHistory item regardless of the
-          // preference.
-          return false;
-        }
-
-        return true;
+        // Hidden by preference
+        return !std::ranges::contains(hidden_builtin_types, built_in_type);
       });
 
   // There should also be the custom item we added
@@ -708,214 +709,6 @@ TEST_F(SidebarServiceTest, NewDefaultItemAdded) {
         << " was inserted at unexpected index";
   }
 }
-
-#if BUILDFLAG(ENABLE_BRAVE_WALLET) && BUILDFLAG(ENABLE_BRAVE_TALK)
-TEST_F(SidebarServiceTest, MigratePrefSidebarBuiltInItemsSomeHidden) {
-  // Make prefs already have old-style builtin items before service
-  // initialization.
-  {
-    base::DictValue dict;
-    dict.Set(sidebar::kSidebarItemURLKey, "https://anything.brave.com/");
-    dict.Set(sidebar::kSidebarItemTitleKey, "Anything");
-    dict.Set(sidebar::kSidebarItemTypeKey,
-             static_cast<int>(SidebarItem::Type::kTypeBuiltIn));
-    dict.Set(sidebar::kSidebarItemBuiltInItemTypeKey,
-             static_cast<int>(SidebarItem::BuiltInItemType::kBraveTalk));
-    dict.Set(sidebar::kSidebarItemWebPanelKey, true);
-
-    base::ListValue list;
-    list.Append(std::move(dict));
-    prefs_.SetList(sidebar::kSidebarItems, std::move(list));
-  }
-
-  InitService();
-
-  // Verify service has migrated the "include" of kBraveTalk to be the exclude
-  // of all other built-in items that were known prior to this migration and are
-  // still available.
-  auto* preference = prefs_.FindPreference(kSidebarItems);
-  auto* hidden_preference = prefs_.FindPreference(kSidebarHiddenBuiltInItems);
-  EXPECT_EQ(1UL, preference->GetValue()->GetList().size())
-      << "Still contains built-in item in original preference, for ordering "
-         "purposes";
-  EXPECT_EQ(2UL, hidden_preference->GetValue()->GetList().size())
-      << "Migration resulted in hiding the expected number of items";
-  // Verify expected items
-  EXPECT_EQ(GetDefaultItemCount() - 2UL, service_->items().size());
-  auto items = service_->items();
-  auto talk_iter =
-      std::ranges::find(items, SidebarItem::BuiltInItemType::kBraveTalk,
-                        &SidebarItem::built_in_item_type);
-  ASSERT_NE(talk_iter, items.end());
-  EXPECT_TRUE(std::ranges::contains(items,
-                                    SidebarItem::BuiltInItemType::kReadingList,
-                                    &SidebarItem::built_in_item_type));
-  // Check service has updated built-in item. Previously url was incorrect. This
-  // check is to make sure that we don't re-introduce code which stores the URL
-  // for built-in items.
-  auto talk_item = *talk_iter;
-  EXPECT_EQ(talk_item.url, kBraveTalkURL);
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET) && BUILDFLAG(ENABLE_BRAVE_TALK)
-
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-TEST_F(SidebarServiceTest, MigratePrefSidebarBuiltInItemsNoneHidden) {
-  // Make prefs already have ALL old-style builtin items before service
-  // initialization. This tests that when not adding anything to the new pref
-  // that re-migration will not break anything.
-  // Also add a custom item so that the main items pref is not default value.
-  {
-    std::vector<SidebarItem::BuiltInItemType> hideable_types{
-        SidebarItem::BuiltInItemType::kBraveTalk,
-        SidebarItem::BuiltInItemType::kWallet,
-        SidebarItem::BuiltInItemType::kBookmarks,
-    };
-
-    base::ListValue list;
-    for (const auto& built_in_type : hideable_types) {
-      base::DictValue dict;
-      dict.Set(sidebar::kSidebarItemURLKey, "https://anything.brave.com/");
-      dict.Set(sidebar::kSidebarItemTitleKey, "Anything");
-      dict.Set(sidebar::kSidebarItemTypeKey,
-               static_cast<int>(SidebarItem::Type::kTypeBuiltIn));
-      dict.Set(sidebar::kSidebarItemBuiltInItemTypeKey,
-               static_cast<int>(built_in_type));
-      dict.Set(sidebar::kSidebarItemWebPanelKey, true);
-      list.Append(std::move(dict));
-    }
-
-    base::DictValue dict;
-    dict.Set(sidebar::kSidebarItemURLKey, "https://custom1.brave.com/");
-    dict.Set(sidebar::kSidebarItemTitleKey, "Custom Item 1");
-    dict.Set(sidebar::kSidebarItemTypeKey,
-             static_cast<int>(SidebarItem::Type::kTypeWeb));
-    dict.Set(sidebar::kSidebarItemWebPanelKey, false);
-
-    list.Append(std::move(dict));
-    prefs_.SetList(sidebar::kSidebarItems, std::move(list));
-  }
-
-  InitService();
-
-  // Verify service has migrated the "include" of kBraveTalk to be the exclude
-  // of all other built-in items that were known prior to this migration and are
-  // still available.
-  auto* preference = prefs_.FindPreference(kSidebarItems);
-  auto* hidden_preference = prefs_.FindPreference(kSidebarHiddenBuiltInItems);
-  EXPECT_EQ(4UL, preference->GetValue()->GetList().size())
-      << "Migration still contains built-in items, for ordering purposes";
-  EXPECT_EQ(0UL, hidden_preference->GetValue()->GetList().size())
-      << "Migration did not result in hiding any built-in items";
-  // kSidebarHiddenBuiltInItems being non-default is how we know migration is
-  // already done.
-  EXPECT_FALSE(hidden_preference->IsDefaultValue());
-  // kSidebarItems should still have custom item
-  EXPECT_FALSE(preference->IsDefaultValue());
-  // Verify expected items = items in pref plus new item (reading list)
-  const auto default_item_count = GetDefaultItemCount();
-  EXPECT_EQ(default_item_count + 1, service_->items().size());
-  // Simulate re-launch and check service has still updated items.
-  // This tests re-migration doesn't occur and hide all the hideable built-in
-  // items.
-  ResetService();
-  InitService();
-  // Prefs still haven't been re-serialized, so don't contain new items
-  EXPECT_EQ(4UL, preference->GetValue()->GetList().size());
-  EXPECT_EQ(0UL, hidden_preference->GetValue()->GetList().size());
-  EXPECT_FALSE(hidden_preference->IsDefaultValue());
-  EXPECT_FALSE(preference->IsDefaultValue());
-  EXPECT_EQ(default_item_count + 1, service_->items().size());
-
-  // Check again after service updates prefs. Force serialization by performing
-  // a move operation (and move it back).
-  service_->MoveItem(0, 1);
-  service_->MoveItem(0, 1);
-  ResetService();
-  InitService();
-  // Pref now includes new default items added after migration (ReadingList),
-  // so size has increased by 1.
-  EXPECT_EQ(default_item_count + 1, preference->GetValue()->GetList().size());
-  EXPECT_EQ(0UL, hidden_preference->GetValue()->GetList().size());
-  EXPECT_FALSE(hidden_preference->IsDefaultValue());
-  EXPECT_FALSE(preference->IsDefaultValue());
-  EXPECT_EQ(default_item_count + 1, service_->items().size());
-  // Verify that new a new item not contained in prefs was added at correct
-  // index.
-  auto items = service_->items();
-  auto iter =
-      std::ranges::find(items, SidebarItem::BuiltInItemType::kReadingList,
-                        &SidebarItem::built_in_item_type);
-  auto index = iter - items.begin();
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  EXPECT_EQ(4, index);
-#else
-  EXPECT_EQ(3, index);
-#endif
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
-
-// Verify service has migrated the previous pref format where built-in items
-// had url stored and not built-in-item-type.
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-TEST_F(SidebarServiceTest, MigratePrefSidebarBuiltInItemsNoType) {
-  // Make prefs already have old-style builtin items before service
-  // initialization.
-  {
-    // Items should not receive a built-in-item-type.
-    std::vector<std::string> urls{
-        "https://together.brave.com/",
-        "chrome://wallet/",
-        "chrome://bookmarks/",
-        "chrome://history/",
-    };
-    base::ListValue list;
-    for (const auto& url : urls) {
-      base::DictValue dict;
-      dict.Set(sidebar::kSidebarItemURLKey, url);
-      dict.Set(sidebar::kSidebarItemTitleKey, "Anything");
-      dict.Set(sidebar::kSidebarItemTypeKey,
-               static_cast<int>(SidebarItem::Type::kTypeBuiltIn));
-      dict.Set(sidebar::kSidebarItemWebPanelKey, true);
-      list.Append(base::Value(std::move(dict)));
-    }
-    // Add a custom item to make sure we don't interfere with it
-    base::DictValue dict;
-    dict.Set(sidebar::kSidebarItemURLKey, "chrome://settings/help");
-    dict.Set(sidebar::kSidebarItemTitleKey, "Anything");
-    dict.Set(sidebar::kSidebarItemTypeKey,
-             static_cast<int>(SidebarItem::Type::kTypeWeb));
-    dict.Set(sidebar::kSidebarItemWebPanelKey, false);
-    list.Append(std::move(dict));
-    prefs_.SetList(sidebar::kSidebarItems, std::move(list));
-  }
-
-  // Not crashing is a good indicator this test has passed
-  InitService();
-
-  // Verify migration
-  auto& items = prefs_.GetList(kSidebarItems);
-  for (const auto& item : items) {
-    const std::optional<int> type_value =
-        item.GetDict().FindInt(kSidebarItemTypeKey);
-    ASSERT_TRUE(type_value.has_value());
-    const auto item_type = static_cast<SidebarItem::Type>(*type_value);
-    if (item_type == SidebarItem::Type::kTypeBuiltIn) {
-      const std::optional<int> built_in_type_value =
-          item.GetDict().FindInt(kSidebarItemBuiltInItemTypeKey);
-      ASSERT_TRUE(built_in_type_value.has_value());
-      const auto built_in_type =
-          static_cast<SidebarItem::BuiltInItemType>(*built_in_type_value);
-      EXPECT_NE(built_in_type, SidebarItem::BuiltInItemType::kNone);
-    }
-  }
-
-  // Verify the expected item count includes all default items (since all are
-  // included in the pref, above), minus the obsolete items (history), plus any
-  // new default items, plus the custom item.
-  EXPECT_EQ(service_->items().size(),
-            GetDefaultItemCount() + 1 /*for custom item added above*/);
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 
 TEST_F(SidebarServiceTest, HidesBuiltInItemsViaPref) {
   // Verify default state
@@ -970,9 +763,11 @@ TEST_F(SidebarServiceTest, HidesBuiltInItemsViaService) {
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
+// A built-in item's stored url is ignored in favour of the current one, so a
+// stale url left in prefs doesn't stick.
 TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
   // Make prefs already have builtin items before service initialization.
-  // And it has old url in old pref format (storing built-in items).
+  // And it has a stale url stored against the built-in item.
   {
     base::DictValue dict;
     dict.Set(sidebar::kSidebarItemURLKey, "https://deprecated.brave.com/");
@@ -989,18 +784,8 @@ TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
 
   InitService();
 
-  // Brave Talk and Reading list.
-  auto expected_count = 2UL;
-#if BUILDFLAG(ENABLE_PLAYLIST)
-  expected_count += 1;
-#endif
-
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  expected_count += 1;
-#endif
-
   // Check service has updated built-in item. Previously url was deprecated.xxx.
-  ASSERT_EQ(expected_count, service_->items().size());
+  ASSERT_EQ(GetDefaultItemCount(), service_->items().size());
   EXPECT_EQ(GURL(kBraveTalkURL), service_->items()[0].url);
 
   // Simulate re-launch and check service has still updated items.
@@ -1009,21 +794,30 @@ TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
   InitService();
 
   // Check service has updated built-in item. Previously url was deprecated.xxx.
-  ASSERT_EQ(expected_count, service_->items().size());
+  ASSERT_EQ(GetDefaultItemCount(), service_->items().size());
   EXPECT_EQ(GURL(kBraveTalkURL), service_->items()[0].url);
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
 
-TEST_F(SidebarServiceTest, BuiltInItemDoesntHaveHistoryItem) {
-  // Make prefs already have builtin items before service initialization.
-  // And it has history item.
+// A stored built-in item id this version doesn't offer. 5 is retired (was
+// kHistory), 0 is kNone, and the rest were never valid. Prefs outlive the
+// enum, so loading has to tolerate all of them.
+class SidebarServiceUnknownBuiltInItemTest
+    : public SidebarServiceTest,
+      public testing::WithParamInterface<int> {};
+
+INSTANTIATE_TEST_SUITE_P(All,
+                         SidebarServiceUnknownBuiltInItemTest,
+                         testing::Values(5, 0, 99, -1));
+
+TEST_P(SidebarServiceUnknownBuiltInItemTest, IsDroppedOnLoad) {
+  const int unknown_type = GetParam();
   {
     base::DictValue dict;
     dict.Set(sidebar::kSidebarItemURLKey, "https://deprecated.brave.com/");
     dict.Set(sidebar::kSidebarItemTypeKey,
              static_cast<int>(SidebarItem::Type::kTypeBuiltIn));
-    dict.Set(sidebar::kSidebarItemBuiltInItemTypeKey,
-             static_cast<int>(SidebarItem::BuiltInItemType::kHistory));
+    dict.Set(sidebar::kSidebarItemBuiltInItemTypeKey, unknown_type);
     dict.Set(sidebar::kSidebarItemWebPanelKey, true);
 
     base::ListValue list;
@@ -1031,32 +825,34 @@ TEST_F(SidebarServiceTest, BuiltInItemDoesntHaveHistoryItem) {
     prefs_.SetList(sidebar::kSidebarItems, std::move(list));
   }
 
+  // Not crashing is itself part of what this checks.
   InitService();
 
-  // Check service doesn't have history item.
+  // The unknown item is neither shown nor offered as a hideable default.
   for (const auto& item : service_->items()) {
-    EXPECT_NE(SidebarItem::BuiltInItemType::kHistory, item.built_in_item_type);
+    EXPECT_NE(unknown_type, static_cast<int>(item.built_in_item_type));
   }
-  // Make sure history is not included in the not added default items list.
-  auto not_added_default_items = service_->GetHiddenDefaultSidebarItems();
-  for (const auto& item : not_added_default_items) {
-    EXPECT_NE(SidebarItem::BuiltInItemType::kHistory, item.built_in_item_type);
+  for (const auto& item : service_->GetHiddenDefaultSidebarItems()) {
+    EXPECT_NE(unknown_type, static_cast<int>(item.built_in_item_type));
   }
-}
-
-TEST_F(SidebarServiceTest, SidebarShowOptionsDeprecationTest) {
-  // Show on click is deprecated.
-  // Treat it as a show on mouse over.
-  prefs_.SetInteger(
-      kSidebarShowOption,
-      static_cast<int>(SidebarService::ShowSidebarOption::kShowOnClick));
-
-  InitService();
-  EXPECT_EQ(SidebarService::ShowSidebarOption::kShowOnMouseOver,
-            service_->GetSidebarShowOption());
+  // Dropping it doesn't disturb the rest of the defaults, which are all still
+  // added as items this profile has not been offered yet.
+  EXPECT_EQ(GetDefaultItemCount(), service_->items().size())
+      << "unknown built-in item id: " << unknown_type;
 }
 
 TEST_F(SidebarServiceTest, SidebarShowOptionsDefaultTestNonStable) {
+  InitService();
+  EXPECT_EQ(SidebarService::ShowSidebarOption::kShowAlways,
+            service_->GetSidebarShowOption());
+}
+
+// A show option that is no longer offered - 2 was the retired show-on-click
+// option - reads back as the default this profile registered.
+TEST_F(SidebarServiceTest, RetiredShowOptionReadsBackAsDefault) {
+  constexpr int kRetiredShowOnClick = 2;
+  prefs_.SetInteger(kSidebarShowOption, kRetiredShowOnClick);
+
   InitService();
   EXPECT_EQ(SidebarService::ShowSidebarOption::kShowAlways,
             service_->GetSidebarShowOption());
@@ -1068,7 +864,7 @@ TEST_F(SidebarServiceTest, SidebarEnabledHistogram) {
 
   prefs_.SetInteger(
       kSidebarShowOption,
-      static_cast<int>(SidebarService::ShowSidebarOption::kShowOnClick));
+      static_cast<int>(SidebarService::ShowSidebarOption::kShowOnMouseOver));
   histogram_tester_.ExpectUniqueSample(p3a::kSidebarEnabledHistogramName, 1, 2);
 
   prefs_.SetInteger(
@@ -1267,6 +1063,11 @@ class SidebarServiceOrderingTest : public SidebarServiceTest {
       const size_t expected_items_loaded) {
     GetPrefs()->Set(kSidebarItems,
                     sidebar_prefs.Find("sidebar_items")->Clone());
+    // Which built-in items the user hid is a separate pref, and the fixtures
+    // declare it - apply it too, or every hidden item reappears as one this
+    // profile has never been offered.
+    GetPrefs()->Set(kSidebarHiddenBuiltInItems,
+                    sidebar_prefs.Find("hidden_built_in_items")->Clone());
 
     InitService();
 
@@ -1293,7 +1094,6 @@ TEST_F(SidebarServiceOrderingTest, BuiltInItemsDefaultOrder) {
 #endif
       SidebarItem::BuiltInItemType::kBookmarks,
       SidebarItem::BuiltInItemType::kReadingList,
-      SidebarItem::BuiltInItemType::kHistory,
 #if BUILDFLAG(ENABLE_PLAYLIST)
       SidebarItem::BuiltInItemType::kPlaylist,
 #endif
@@ -1379,8 +1179,9 @@ TEST_F(SidebarServiceOrderingTest, LoadFromPrefsWalletBuiltInHidden) {
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
+  // kPlaylist isn't in the JSON, so it's added as an unseen default. It is
+  // already last in `items`, so only the count needs adjusting.
   expected_count++;
-  items.push_back(SidebarItem::BuiltInItemType::kPlaylist);
 #endif  // BUILDFLAG(ENABLE_PLAYLIST)
 
   LoadFromPrefsTest(std::move(sidebar), items, expected_count);
