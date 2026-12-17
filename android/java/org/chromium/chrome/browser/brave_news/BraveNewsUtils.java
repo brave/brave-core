@@ -352,7 +352,7 @@ public class BraveNewsUtils {
     private static void getPublishers(
             BraveNewsController braveNewsController,
             @Nullable BraveNewsPreferencesDataListener braveNewsPreferencesDataListener,
-            final Runnable postAction) {
+            final @Nullable Runnable postAction) {
         try {
             braveNewsController.getPublishers(
                     (publishers) -> {
