@@ -212,10 +212,12 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                 // Policy allows the feature - add item if not present and supported
                 if (!isMenuItemPresent(modelList, item.mMenuItemId)) {
                     if (item.mIsSupportedChecker.get()) {
-                        BraveCustomizeMenuItems.insertMenuItemBefore(
-                                modelList,
-                                buildPolicyControlledItem(item.mMenuItemId),
-                                item.mInsertBeforeItemIds);
+                        MVCListAdapter.ListItem menuItem =
+                                buildPolicyControlledItem(item.mMenuItemId);
+                        if (menuItem != null) {
+                            BraveCustomizeMenuItems.insertMenuItemBefore(
+                                    modelList, menuItem, item.mInsertBeforeItemIds);
+                        }
                     }
                 }
             }
@@ -223,7 +225,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     }
 
     /** Builds the app menu item of a {@link PolicyControlledMenuItem}. */
-    private MVCListAdapter.ListItem buildPolicyControlledItem(int menuItemId) {
+    private MVCListAdapter.@Nullable ListItem buildPolicyControlledItem(int menuItemId) {
         if (menuItemId == R.id.brave_wallet_id) {
             return buildBraveWalletItem();
         }
@@ -242,7 +244,8 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         if (menuItemId == R.id.request_vpn_location_id) {
             return buildBraveVpnLocationIconItem();
         }
-        throw new IllegalArgumentException("No menu item for policy-controlled item " + menuItemId);
+        assert false : "No policy-controlled item for menu ID " + menuItemId;
+        return null;
     }
 
     private void onFooterViewInflated(AppMenuHandler appMenuHandler, View view) {
