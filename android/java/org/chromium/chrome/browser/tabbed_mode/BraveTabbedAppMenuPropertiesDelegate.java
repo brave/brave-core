@@ -21,7 +21,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
@@ -634,85 +636,37 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         MVCListAdapter.ModelList modelList = new MVCListAdapter.ModelList();
 
         // New Tab
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.new_tab_menu_id,
-                                R.string.menu_new_tab,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.new_tab_menu_id, R.string.menu_new_tab);
 
         // New Incognito Tab
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.new_incognito_tab_menu_id,
-                                R.string.menu_new_incognito_tab,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.new_incognito_tab_menu_id, R.string.menu_new_incognito_tab);
 
         // Add to Group - omitted from the Customize menu when the "Enable tab groups" master
         // switch is off, so it is not offered as a customizable item.
         if (ChromeSharedPreferences.getInstance()
                 .readBoolean(BravePreferenceKeys.BRAVE_TAB_GROUPS_FEATURE_ENABLED, true)) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.add_to_group_menu_id,
-                                    R.string.menu_add_tab_to_group,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.add_to_group_menu_id, R.string.menu_add_tab_to_group);
         }
 
         // New Window
         if (!DeviceInfo.isAutomotive()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.new_window_menu_id,
-                                    R.string.menu_new_window,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.new_window_menu_id, R.string.menu_new_window);
         }
 
         // New Incognito Window
         if (IncognitoUtils.shouldOpenIncognitoAsWindow() && !DeviceInfo.isAutomotive()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.new_incognito_window_menu_id,
-                                    R.string.menu_new_incognito_window,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(
+                    modelList,
+                    R.id.new_incognito_window_menu_id,
+                    R.string.menu_new_incognito_window);
         }
 
         // Move to other window
         if (MultiWindowUtils.isMultiInstanceApi31Enabled() && !DeviceInfo.isAutomotive()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.move_to_other_window_menu_id,
-                                    R.string.menu_move_to_other_window,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(
+                    modelList,
+                    R.id.move_to_other_window_menu_id,
+                    R.string.menu_move_to_other_window);
         }
 
         // Manage windows
@@ -722,85 +676,32 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                     mContext.getString(R.string.menu_manage_all_windows, 0)
                             .replaceAll("\\s*\\(\\d+\\)$", "");
 
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildBaseModelForTextItem(
-                                            mAppMenuItemTheme,
-                                            R.id.manage_all_windows_menu_id,
-                                            isMenuIconAtStart())
-                                    .with(AppMenuItemProperties.TITLE, manageWindows)
-                                    .build()));
+            modelList.add(buildItem(R.id.manage_all_windows_menu_id, manageWindows));
         }
 
         // Open History
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.open_history_menu_id,
-                                R.string.menu_history,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.open_history_menu_id, R.string.menu_history);
 
         // Downloads
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.downloads_menu_id,
-                                R.string.menu_downloads,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.downloads_menu_id, R.string.menu_downloads);
 
         // Bookmarks
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.all_bookmarks_menu_id,
-                                R.string.menu_bookmarks,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.all_bookmarks_menu_id, R.string.menu_bookmarks);
 
         // Recent Tabs
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.recent_tabs_menu_id,
-                                R.string.menu_recent_tabs,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.recent_tabs_menu_id, R.string.menu_recent_tabs);
 
         // Extensions
         if (shouldShowBraveExtensionsItem()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.brave_extensions_menu_id,
-                                    R.string.menu_extensions,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.brave_extensions_menu_id, R.string.menu_extensions);
         }
 
         // Add Brave specific items (Wallet is handled by policy-controlled mechanism).
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_PLAYLIST)) {
-            modelList.add(buildBravePlaylistItem());
-            modelList.add(buildBraveAddToPlaylistItem());
+            addItem(modelList, R.id.brave_playlist_id, R.string.brave_playlist);
+            addItem(modelList, R.id.add_to_playlist_id, R.string.playlist_add_to_playlist);
         }
-        modelList.add(buildDefaultBrowserItem());
+        addItem(modelList, R.id.default_browser_promo_menu_id, R.string.make_chrome_default);
 
         // Add policy-controlled items based on policy states, respecting their position
         for (PolicyControlledMenuItem item : getPolicyControlledMenuItems()) {
@@ -811,7 +712,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
             }
         }
 
-        modelList.add(buildExitItem());
+        addItem(modelList, R.id.exit_id, R.string.menu_exit);
         return modelList;
     }
 
@@ -835,224 +736,100 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     public MVCListAdapter.ModelList buildPageActionsModelList() {
         // Page Zoom
         final MVCListAdapter.ModelList modelList = new MVCListAdapter.ModelList();
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.page_zoom_id,
-                                R.string.page_zoom_menu_title,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.page_zoom_id, R.string.page_zoom_menu_title);
         // Share
         if (mIsTablet) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.share_menu_id,
-                                    R.string.menu_share_page,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.share_menu_id, R.string.menu_share_page);
         }
 
         // Download Page
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.download_page_id,
-                                R.string.menu_download_page,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.download_page_id, R.string.menu_download_page);
 
         // Print
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.print_id,
-                                R.string.menu_print,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.print_id, R.string.menu_print);
 
         // Price Tracking enable
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.enable_price_tracking_menu_id,
-                                R.string.enable_price_tracking_menu_item,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(
+                modelList,
+                R.id.enable_price_tracking_menu_id,
+                R.string.enable_price_tracking_menu_item);
 
         // Price Tracking disable
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.disable_price_tracking_menu_id,
-                                R.string.disable_price_tracking_menu_item,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(
+                modelList,
+                R.id.disable_price_tracking_menu_id,
+                R.string.disable_price_tracking_menu_item);
 
         // Find in page
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.find_in_page_id,
-                                R.string.menu_find_in_page,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.find_in_page_id, R.string.menu_find_in_page);
 
         // Translate
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.translate_id,
-                                R.string.menu_translate,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.translate_id, R.string.menu_translate);
 
         // Shred
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SHRED)) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.brave_shred_id,
-                                    R.string.brave_menu_shred_text,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.brave_shred_id, R.string.brave_menu_shred_text);
         }
 
         // Read aloud
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.readaloud_menu_id,
-                                R.string.menu_listen_to_this_page,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.readaloud_menu_id, R.string.menu_listen_to_this_page);
 
         // Reader mode
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.reader_mode_menu_id,
-                                R.string.show_reading_mode_text,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.reader_mode_menu_id, R.string.show_reading_mode_text);
 
         // Open with…
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.open_with_id,
-                                R.string.menu_open_with,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.open_with_id, R.string.menu_open_with);
 
         // Universal Install
         if (WebappsUtils.isAddToHomeIntentSupported()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.universal_install,
-                                    isMergeInstallPwaAndCreateShortcutEnabled()
-                                            ? R.string.brave_menu_add_to_home_screen
-                                            : R.string.menu_install_create_shortcut,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(
+                    modelList,
+                    R.id.universal_install,
+                    isMergeInstallPwaAndCreateShortcutEnabled()
+                            ? R.string.brave_menu_add_to_home_screen
+                            : R.string.menu_install_create_shortcut);
         }
 
         // Auto Dark
         if (ChromeFeatureList.isEnabled(
                 ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.auto_dark_web_contents_id,
-                                    R.string.menu_auto_dark_web_contents,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(
+                    modelList,
+                    R.id.auto_dark_web_contents_id,
+                    R.string.menu_auto_dark_web_contents);
         }
 
         // Paint Preview
         if (ChromeFeatureList.sPaintPreviewDemo.isEnabled()) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.paint_preview_show_id,
-                                    R.string.menu_paint_preview_show,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.paint_preview_show_id, R.string.menu_paint_preview_show);
         }
 
         // Get Image Descriptions
-        modelList.add(
-                new MVCListAdapter.ListItem(
-                        AppMenuHandler.AppMenuItemType.STANDARD,
-                        AppMenuItemUtils.buildModelForStandardMenuItem(
-                                mContext,
-                                mAppMenuItemTheme,
-                                R.id.get_image_descriptions_id,
-                                R.string.menu_get_image_descriptions,
-                                0,
-                                isMenuIconAtStart())));
+        addItem(modelList, R.id.get_image_descriptions_id, R.string.menu_get_image_descriptions);
 
         // Listen to the Feed
         if (ChromeFeatureList.isEnabled(ChromeFeatureList.FEED_AUDIO_OVERVIEWS)) {
-            modelList.add(
-                    new MVCListAdapter.ListItem(
-                            AppMenuHandler.AppMenuItemType.STANDARD,
-                            AppMenuItemUtils.buildModelForStandardMenuItem(
-                                    mContext,
-                                    mAppMenuItemTheme,
-                                    R.id.listen_to_feed_id,
-                                    R.string.menu_listen_to_feed,
-                                    0,
-                                    isMenuIconAtStart())));
+            addItem(modelList, R.id.listen_to_feed_id, R.string.menu_listen_to_feed);
         }
 
         return modelList;
+    }
+
+    /**
+     * Adds an item with only its ID and title, as the Customize menu settings screen doesn't use
+     * the rest.
+     */
+    private void addItem(MVCListAdapter.ModelList modelList, @IdRes int id, @StringRes int title) {
+        modelList.add(buildItem(id, mContext.getString(title)));
+    }
+
+    private static MVCListAdapter.ListItem buildItem(@IdRes int id, String title) {
+        return new MVCListAdapter.ListItem(
+                AppMenuItemType.STANDARD,
+                new PropertyModel.Builder(AppMenuItemProperties.ALL_KEYS)
+                        .with(AppMenuItemProperties.MENU_ITEM_ID, id)
+                        .with(AppMenuItemProperties.TITLE, title)
+                        .build());
     }
 
     @Override
@@ -1250,18 +1027,6 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     @Override
     protected boolean shouldShowDefaultBrowserPromo() {
         return !BraveSetDefaultBrowserUtils.isBraveSetAsDefaultBrowser(mBraveContext);
-    }
-
-    private MVCListAdapter.ListItem buildDefaultBrowserItem() {
-        return new MVCListAdapter.ListItem(
-                AppMenuHandler.AppMenuItemType.STANDARD,
-                AppMenuItemUtils.buildModelForStandardMenuItem(
-                        mContext,
-                        mAppMenuItemTheme,
-                        R.id.default_browser_promo_menu_id,
-                        R.string.make_chrome_default,
-                        0,
-                        isMenuIconAtStart()));
     }
 
     private MVCListAdapter.ListItem buildCustomMenuItem() {
