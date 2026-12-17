@@ -5,16 +5,10 @@
 
 substitutions:
   - description: |-
-      Skip navigation capturing while kPwaNavigationCapturing is off.
+      Skip navigation capturing.
 
-      Upstream inlined the flag as launched, so the process would capture
-      in-scope navigations on Windows, Mac and Linux, where Brave ships it off.
+      Brave keeps installed apps from capturing in-scope navigations.
     preempt_function_impl:
       function_name: NavigationCapturingProcess::IsNavigationCapturingEnabledForDisplayMode
-      return_if: '!base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)'
+      return_if: '/* DISABLES CODE */ (true)'
       return_value: 'false'
-
-  - description: Make kPwaNavigationCapturing available.
-    add_include:
-      header:
-        - content/public/common/content_features.h
