@@ -356,10 +356,6 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
   } else {
     CHECK(!profile_will_be_destroyed_);
 
-    // OnWindowClosing() is only called again if detaching the shared contents
-    // below empties the tab strip, not if it was already empty.
-    const bool was_empty = tab_strip_model->empty();
-
     // Try caching shared contents from the closing browser.
     for (int i = tab_strip_model->IndexOfFirstNonPinnedTab() - 1; i >= 0; --i) {
       auto* web_contents = tab_strip_model->GetWebContentsAt(i);
@@ -376,7 +372,7 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
         pinned_tab_data.contents_owner_model = nullptr;
       }
     }
-    return !was_empty && tab_strip_model->empty();
+    return tab_strip_model->empty();
   }
 }
 
