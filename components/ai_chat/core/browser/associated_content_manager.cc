@@ -78,7 +78,11 @@ void AssociatedContentManager::LoadArchivedContent(
 
   // Remove all owned content - it should be reloaded from the DB. Workspaces
   // removed here are restored below, so their data mustn't be deleted.
+  // Content that isn't attachable to a turn is never stored, so it stays.
   for (int i = owned_content_.size() - 1; i >= 0; --i) {
+    if (!owned_content_[i]->IsAttachableToTurn()) {
+      continue;
+    }
     RemoveContentWithoutNotifying(owned_content_[i].get());
   }
 
@@ -93,6 +97,11 @@ void AssociatedContentManager::LoadArchivedContent(
     }
 
     auto* content = content_it->get();
+    // An attached MCP server lasts only as long as the conversation stays
+    // loaded, so there's nothing to restore.
+    if (content->content_type == mojom::ContentType::MCPServer) {
+      continue;
+    }
     std::unique_ptr<AssociatedContentDelegate> owned_content;
     if (content->content_type == mojom::ContentType::Workspace) {
       owned_content = conversation_->ai_chat_service()
@@ -213,6 +222,11 @@ void AssociatedContentManager::AddOwnedContent(
     bool notify_updated) {
   owned_content_.push_back(std::move(delegate));
   AddContent(owned_content_.back().get(), notify_updated);
+}
+
+bool AssociatedContentManager::HasContent(std::string_view content_uuid) const {
+  return std::ranges::contains(content_delegates_, content_uuid,
+                               [](const auto& ptr) { return ptr->uuid(); });
 }
 
 void AssociatedContentManager::RemoveContent(
@@ -392,7 +406,7 @@ void AssociatedContentManager::SetToolPermissionForModelToolName(
   auto tool_it = std::ranges::find_if(tools_, [&](const auto& entry) {
     return entry.tool->Name() == model_tool_name;
   });
-  if (tool_it == tools_.end()) {
+  if (tool_it == tools_.end() || !tool_it->records_choice) {
     return;
   }
 
@@ -448,7 +462,8 @@ void AssociatedContentManager::DetectContentTools(
 void AssociatedContentManager::OnContentToolsDetected(
     base::WeakPtr<AssociatedContentDelegate> delegate,
     std::vector<std::unique_ptr<Tool>> tools) {
-  if (!delegate) {
+  // An explicit choice stands, even one made while the tools were fetched.
+  if (!delegate || tools_attachment_overridden_.contains(delegate->uuid())) {
     return;
   }
   bool tools_attached = !tools.empty();
@@ -466,20 +481,28 @@ bool AssociatedContentManager::IsEligibleForAutoToolsUpdate(
 
 void AssociatedContentManager::OnContentToolsChanged(
     AssociatedContentDelegate* delegate) {
-  if (!IsEligibleForAutoToolsUpdate(delegate->uuid())) {
-    return;
+  // Every UI bound to the conversation lists the tools as they are now.
+  GetToolInfos(
+      delegate->uuid(),
+      base::BindOnce(&AssociatedContentManager::NotifyContentToolsChanged,
+                     weak_ptr_factory_.GetWeakPtr(), delegate->uuid()));
+  // Tools that arrive after the loop started without any of them join it.
+  MaybeFetchToolsForGenerationLoop(delegate);
+  if (IsEligibleForAutoToolsUpdate(delegate->uuid())) {
+    DetectContentTools(delegate);
   }
-  DetectContentTools(delegate);
 }
 
 void AssociatedContentManager::ClearContent() {
   DVLOG(1) << __func__;
-  if (!HasAssociatedContent()) {
+  if (!HasPageContent()) {
     return;
   }
 
   base::flat_set<GURL> workspace_urls = GetWorkspaceUrls();
-  DetachContent();
+  for (AssociatedContentDelegate* delegate : GetPageContentDelegates()) {
+    RemoveContentWithoutNotifying(delegate);
+  }
 
   conversation_->OnAssociatedContentUpdated();
   if (!workspace_urls.empty()) {
@@ -492,7 +515,8 @@ void AssociatedContentManager::AssociateUnsentContentWithTurn(
   CHECK(turn->uuid.has_value());
 
   for (const auto& content : content_delegates_) {
-    if (content_uuid_to_conversation_turns_.contains(content->uuid())) {
+    if (content_uuid_to_conversation_turns_.contains(content->uuid()) ||
+        !content->IsAttachableToTurn()) {
       continue;
     }
     content_uuid_to_conversation_turns_[content->uuid()] = {
@@ -507,7 +531,7 @@ bool AssociatedContentManager::AssociateContentWithTurn(
 
   auto it = std::ranges::find(content_delegates_, content_uuid,
                               [](const auto& ptr) { return ptr->uuid(); });
-  if (it == content_delegates_.end()) {
+  if (it == content_delegates_.end() || !(*it)->IsAttachableToTurn()) {
     return false;
   }
   const bool inserted =
@@ -559,6 +583,16 @@ void AssociatedContentManager::RemoveContentAssociatedWithTurns(
 
 std::vector<mojom::AssociatedContentPtr>
 AssociatedContentManager::GetAssociatedContent() const {
+  return BuildAssociatedContent(/*page_content_only=*/false);
+}
+
+std::vector<mojom::AssociatedContentPtr>
+AssociatedContentManager::GetAssociatedPageContent() const {
+  return BuildAssociatedContent(/*page_content_only=*/true);
+}
+
+std::vector<mojom::AssociatedContentPtr>
+AssociatedContentManager::BuildAssociatedContent(bool page_content_only) const {
   DVLOG(1) << __func__;
 
   // For the <page></page> wrapper around the content.
@@ -570,6 +604,9 @@ AssociatedContentManager::GetAssociatedContent() const {
 
   std::vector<mojom::AssociatedContentPtr> result;
   for (AssociatedContentDelegate* delegate : content_delegates_) {
+    if (page_content_only && !delegate->IsAttachableToTurn()) {
+      continue;
+    }
     auto cached_page_content = delegate->cached_page_content();
     mojom::AssociatedContentPtr content = mojom::AssociatedContent::New();
     content->uuid = delegate->uuid();
@@ -577,6 +614,15 @@ AssociatedContentManager::GetAssociatedContent() const {
     content->url = delegate->url();
     content->title = base::UTF16ToUTF8(delegate->title());
     content->content_type = cached_page_content.content_type;
+    content->tools_attached = delegate->tools_attached();
+
+    // Content that isn't attachable to a turn sends nothing, so takes nothing
+    // from the budget.
+    if (!delegate->IsAttachableToTurn()) {
+      content->content_used_percentage = 100;
+      result.push_back(std::move(content));
+      continue;
+    }
 
     const uint32_t content_length =
         cached_page_content.content.length() + kAdditionalCharsPerContent;
@@ -599,8 +645,6 @@ AssociatedContentManager::GetAssociatedContent() const {
     if (it != content_uuid_to_conversation_turns_.end()) {
       content->conversation_turn_uuid = it->second.turn_uuid;
     }
-
-    content->tools_attached = delegate->tools_attached();
 
     result.push_back(std::move(content));
     total_consumed_chars += content_length;
@@ -775,12 +819,14 @@ void AssociatedContentManager::GetStagedEntriesFromContent(
     GetStagedEntriesCallback callback) {
   DVLOG(1) << __func__;
 
-  if (content_delegates_.size() != 1) {
+  const std::vector<AssociatedContentDelegate*> page_content =
+      GetPageContentDelegates();
+  if (page_content.size() != 1) {
     std::move(callback).Run(std::nullopt);
     return;
   }
 
-  content_delegates_[0]->GetStagedEntriesFromContent(std::move(callback));
+  page_content[0]->GetStagedEntriesFromContent(std::move(callback));
 }
 
 PageContents AssociatedContentManager::GetCachedContents() const {
@@ -813,8 +859,9 @@ PageContentsMap AssociatedContentManager::GetCachedContentsMap() const {
 bool AssociatedContentManager::HasOpenAIChatPermission() const {
   DVLOG(1) << __func__;
 
-  return content_delegates_.size() == 1 &&
-         content_delegates_[0]->HasOpenAIChatPermission();
+  const std::vector<AssociatedContentDelegate*> page_content =
+      GetPageContentDelegates();
+  return page_content.size() == 1 && page_content[0]->HasOpenAIChatPermission();
 }
 
 bool AssociatedContentManager::HasLiveContent() const {
@@ -829,16 +876,24 @@ bool AssociatedContentManager::HasAssociatedContent() const {
   return !content_delegates_.empty();
 }
 
+bool AssociatedContentManager::HasPageContent() const {
+  return std::ranges::any_of(content_delegates_, [](const auto& delegate) {
+    return delegate->IsAttachableToTurn();
+  });
+}
+
 bool AssociatedContentManager::IsVideo() const {
   DVLOG(1) << __func__;
 
-  return content_delegates_.size() == 1 &&
-         content_delegates_[0]->cached_page_content().content_type ==
+  const std::vector<AssociatedContentDelegate*> page_content =
+      GetPageContentDelegates();
+  return page_content.size() == 1 &&
+         page_content[0]->cached_page_content().content_type ==
              mojom::ContentType::VideoTranscript;
 }
 
-size_t AssociatedContentManager::GetContentDelegateCount() const {
-  return content_delegates_.size();
+size_t AssociatedContentManager::GetPageContentCount() const {
+  return GetPageContentDelegates().size();
 }
 
 void AssociatedContentManager::OnDestroyed(
@@ -857,6 +912,19 @@ void AssociatedContentManager::OnRequestArchive(
   CreateArchiveContent(delegate);
 }
 
+void AssociatedContentManager::OnRequestToolPermissionsReset(
+    AssociatedContentDelegate* delegate) {
+  const url::Origin origin = delegate->GetOrigin();
+  content_tool_permissions_.erase(origin);
+  // An answer to a prompt about one of its tools from before isn't recorded
+  // either, as the user was asked about the tool as it was.
+  for (GenerationLoopTool& entry : tools_) {
+    if (entry.origin == origin) {
+      entry.records_choice = false;
+    }
+  }
+}
+
 void AssociatedContentManager::OnTitleChanged(
     AssociatedContentDelegate* delegate) {
   DVLOG(1) << __func__;
@@ -868,13 +936,7 @@ void AssociatedContentManager::OnToolsAttachedChanged(
     AssociatedContentDelegate* delegate) {
   // Content attached after the generation loop started (e.g. added by a tool)
   // has its tools added to that loop too, rather than waiting for the next.
-  if (delegate->tools_attached() &&
-      GetLoopToolCount(delegate->GetOrigin()) == 0) {
-    delegate->GetContentTools(
-        base::BindOnce(&AssociatedContentManager::OnAttachedContentToolsFetched,
-                       weak_ptr_factory_.GetWeakPtr(), delegate->GetWeakPtr(),
-                       generation_loop_id_));
-  }
+  MaybeFetchToolsForGenerationLoop(delegate);
 
   conversation_->OnAssociatedContentUpdated();
 }
@@ -882,13 +944,16 @@ void AssociatedContentManager::OnToolsAttachedChanged(
 void AssociatedContentManager::UpdateToolsForNewGenerationLoop(
     base::OnceClosure on_updated) {
   tools_.clear();
+  loop_content_uuids_.clear();
   ++generation_loop_id_;
 
   // Only load tools from content the user has attached.
   std::vector<AssociatedContentDelegate*> attached_delegates;
-  for (AssociatedContentDelegate* content : content_delegates_) {
-    if (content->tools_attached()) {
-      attached_delegates.push_back(content);
+  if (CanFetchTools()) {
+    for (AssociatedContentDelegate* content : content_delegates_) {
+      if (content->tools_attached()) {
+        attached_delegates.push_back(content);
+      }
     }
   }
 
@@ -902,17 +967,18 @@ void AssociatedContentManager::UpdateToolsForNewGenerationLoop(
   for (auto* content : attached_delegates) {
     content->GetContentTools(base::BindOnce(
         [](base::WeakPtr<AssociatedContentManager> self,
-           uint64_t generation_loop_id, std::string content_uuid,
-           url::Origin origin, base::RepeatingClosure done,
+           uint64_t generation_loop_id,
+           base::WeakPtr<AssociatedContentDelegate> content, url::Origin origin,
+           base::RepeatingClosure done,
            std::vector<std::unique_ptr<Tool>> tools) {
           if (self && self->generation_loop_id_ == generation_loop_id) {
-            self->AddToolsForGenerationLoop(content_uuid, origin,
-                                            std::move(tools));
+            self->OnGenerationLoopContentToolsFetched(content, origin,
+                                                      std::move(tools));
           }
           done.Run();
         },
-        weak_ptr_factory_.GetWeakPtr(), generation_loop_id_, content->uuid(),
-        content->GetOrigin(), barrier));
+        weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
+        content->GetWeakPtr(), content->GetOrigin(), barrier));
   }
 }
 
@@ -936,6 +1002,23 @@ void AssociatedContentManager::RunWhenContentToolsAdded(
 
   content_tools_added_callbacks_[std::string(content_uuid)].push_back(
       std::move(callback));
+}
+
+void AssociatedContentManager::OnGenerationLoopContentToolsFetched(
+    base::WeakPtr<AssociatedContentDelegate> content,
+    const url::Origin& origin,
+    std::vector<std::unique_ptr<Tool>> tools) {
+  // Dropped if the content has gone or been detached since, or its tools have
+  // been added by another fetch, as when it's detached and attached again.
+  // Matched on the content itself, as content attached again can be another
+  // object under the same uuid.
+  if (!content || !content->tools_attached() ||
+      std::ranges::find(content_delegates_, content.get()) ==
+          content_delegates_.end() ||
+      loop_content_uuids_.contains(content->uuid())) {
+    return;
+  }
+  AddToolsForGenerationLoop(content->uuid(), origin, std::move(tools));
 }
 
 void AssociatedContentManager::OnAttachedContentToolsFetched(
@@ -962,6 +1045,7 @@ void AssociatedContentManager::AddToolsForGenerationLoop(
     const url::Origin& origin,
     std::vector<std::unique_ptr<Tool>> tools) {
   const size_t initial_tool_count = tools_.size();
+  loop_content_uuids_.insert(content_uuid);
 
   // Cap before filtering so the list the model sees is a subset of the one the
   // website tools dialog shows, which caps the same way.
@@ -1028,6 +1112,40 @@ void AssociatedContentManager::DetachContent() {
   owned_content_.clear();
   tools_attachment_overridden_.clear();
   content_tool_permissions_.clear();
+}
+
+std::vector<AssociatedContentDelegate*>
+AssociatedContentManager::GetPageContentDelegates() const {
+  std::vector<AssociatedContentDelegate*> page_content;
+  for (AssociatedContentDelegate* delegate : content_delegates_) {
+    if (delegate->IsAttachableToTurn()) {
+      page_content.push_back(delegate);
+    }
+  }
+  return page_content;
+}
+
+bool AssociatedContentManager::CanFetchTools() const {
+  // Content tools are withheld from a model that can't use them, and fetching
+  // them can take a request to a server.
+  return conversation_->GetCurrentModel().supports_tools;
+}
+
+void AssociatedContentManager::MaybeFetchToolsForGenerationLoop(
+    AssociatedContentDelegate* delegate) {
+  if (!delegate->tools_attached() ||
+      GetLoopToolCount(delegate->GetOrigin()) > 0) {
+    return;
+  }
+  if (!CanFetchTools()) {
+    // None of its tools join the loop, so nothing should wait for them.
+    RunContentToolsAddedCallbacks(delegate->uuid(), 0);
+    return;
+  }
+  delegate->GetContentTools(
+      base::BindOnce(&AssociatedContentManager::OnAttachedContentToolsFetched,
+                     weak_ptr_factory_.GetWeakPtr(), delegate->GetWeakPtr(),
+                     generation_loop_id_));
 }
 
 bool AssociatedContentManager::HasLiveContentForOrigin(

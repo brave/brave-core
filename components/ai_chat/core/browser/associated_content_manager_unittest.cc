@@ -1810,7 +1810,8 @@ TEST_F(AssociatedContentManagerUnitTest,
   ASSERT_TRUE(
       base::test::RunUntil([&] { return other_content.tools_attached(); }));
 
-  EXPECT_EQ(1, page_tools.probe_count());
+  // Probed again only for the list pushed to the UIs.
+  EXPECT_EQ(2, page_tools.probe_count());
   EXPECT_FALSE(content.tools_attached());
 }
 
@@ -1837,13 +1838,16 @@ TEST_F(AssociatedContentManagerUnitTest,
   ASSERT_TRUE(
       base::test::RunUntil([&] { return other_content.tools_attached(); }));
 
-  EXPECT_EQ(1, page_tools.probe_count());
+  // Probed again only for the list pushed to the UIs.
+  EXPECT_EQ(2, page_tools.probe_count());
   EXPECT_FALSE(content.tools_attached());
 }
 
 TEST_F(AssociatedContentManagerUnitTest,
        OnContentToolsChanged_ReprobesForEachChange) {
   NiceMock<MockAssociatedContent> content;
+  // An origin that the loop's tools can be matched to.
+  content.SetUrl(GURL("https://example.com"));
   FakePageTools page_tools(content, /*has_tools=*/true);
 
   auto* manager = conversation_handler_->associated_content_manager();
@@ -1855,12 +1859,267 @@ TEST_F(AssociatedContentManagerUnitTest,
   ASSERT_TRUE(base::test::RunUntil([&] { return content.tools_attached(); }));
   ASSERT_EQ(2, page_tools.probe_count());
 
+  // Each change is probed for the list pushed to the UIs, and to detect the
+  // tools. The loop already has them.
   content.NotifyContentToolsChanged();
   content.NotifyContentToolsChanged();
   content.NotifyContentToolsChanged();
 
   ASSERT_TRUE(
-      base::test::RunUntil([&] { return page_tools.probe_count() == 5; }));
+      base::test::RunUntil([&] { return page_tools.probe_count() == 8; }));
+}
+
+// Content that only offers tools, such as an MCP server, has nothing to send,
+// summarize or take screenshots of.
+TEST_F(AssociatedContentManagerUnitTest,
+       HasPageContent_NotForContentThatOnlyOffersTools) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> tools_only;
+  tools_only.SetIsAttachableToTurn(false);
+  manager->AddContent(&tools_only);
+  EXPECT_TRUE(manager->HasAssociatedContent());
+  EXPECT_FALSE(manager->HasPageContent());
+  EXPECT_EQ(manager->GetPageContentCount(), 0u);
+
+  NiceMock<MockAssociatedContent> page;
+  ON_CALL(page, HasOpenAIChatPermission).WillByDefault([] { return true; });
+  manager->AddContent(&page);
+  EXPECT_TRUE(manager->HasPageContent());
+  EXPECT_EQ(manager->GetPageContentCount(), 1u);
+  // The one page decides, whatever else is attached.
+  EXPECT_TRUE(manager->HasOpenAIChatPermission());
+  manager->RemoveContent(&page);
+  manager->RemoveContent(&tools_only);
+}
+
+// Content that only offers tools is attached to the conversation rather than to
+// what it's about, so it's kept when the page content is cleared, and it's
+// never sent with a turn, so never stored.
+TEST_F(AssociatedContentManagerUnitTest,
+       ClearContent_KeepsContentNotAttachableToTurn) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> tools_only;
+  tools_only.SetIsAttachableToTurn(false);
+  NiceMock<MockAssociatedContent> page;
+  manager->AddContent(&tools_only);
+  manager->AddContent(&page);
+  ASSERT_EQ(manager->GetPageContentCount(), 1u);
+
+  auto turn = mojom::ConversationTurn::New(
+      "turn", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Question", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */);
+  manager->AssociateUnsentContentWithTurn(turn);
+  EXPECT_EQ(manager->GetContentTurnUuid(page.uuid()), "turn");
+  EXPECT_EQ(manager->GetContentTurnUuid(tools_only.uuid()), std::nullopt);
+  EXPECT_FALSE(manager->AssociateContentWithTurn(tools_only.uuid(), "turn"));
+
+  manager->ClearContent();
+  std::vector<mojom::AssociatedContentPtr> content =
+      manager->GetAssociatedContent();
+  ASSERT_EQ(content.size(), 1u);
+  EXPECT_EQ(content[0]->uuid, tools_only.uuid());
+  EXPECT_FALSE(manager->HasPageContent());
+  EXPECT_EQ(manager->GetPageContentCount(), 0u);
+  manager->RemoveContent(&tools_only);
+}
+
+// The user's choice stands, even one made while the content's tools are still
+// being looked for.
+TEST_F(AssociatedContentManagerUnitTest,
+       SetToolsAttached_IsNotUndoneByDetectionInFlight) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> attached;
+  NiceMock<MockAssociatedContent> detached;
+  attached.SetUrl(GURL("https://attached.example.com"));
+  detached.SetUrl(GURL("https://detached.example.com"));
+  AssociatedContentDelegate::GetContentToolsCallback attached_detection;
+  AssociatedContentDelegate::GetContentToolsCallback detached_detection;
+  EXPECT_CALL(attached, GetContentTools)
+      .WillOnce([&](AssociatedContentDelegate::GetContentToolsCallback cb) {
+        attached_detection = std::move(cb);
+      })
+      .WillRepeatedly(
+          [](AssociatedContentDelegate::GetContentToolsCallback cb) {
+            std::move(cb).Run({});
+          });
+  EXPECT_CALL(detached, GetContentTools)
+      .WillOnce([&](AssociatedContentDelegate::GetContentToolsCallback cb) {
+        detached_detection = std::move(cb);
+      })
+      .WillRepeatedly(
+          [](AssociatedContentDelegate::GetContentToolsCallback cb) {
+            std::move(cb).Run({});
+          });
+  manager->AddContent(&attached);
+  manager->AddContent(&detached);
+  ASSERT_TRUE(attached_detection);
+  ASSERT_TRUE(detached_detection);
+
+  manager->SetToolsAttached(attached.uuid(), /*tools_attached=*/true);
+  manager->SetToolsAttached(detached.uuid(), /*tools_attached=*/false);
+  std::move(attached_detection).Run({});
+  std::vector<std::unique_ptr<Tool>> tools;
+  tools.push_back(std::make_unique<NiceMock<MockTool>>("a_tool"));
+  std::move(detached_detection).Run(std::move(tools));
+
+  EXPECT_TRUE(attached.tools_attached());
+  EXPECT_FALSE(detached.tools_attached());
+}
+
+// Content can have the choices made about its tools dropped, e.g. once it's
+// another author's. Other origins' choices stay.
+TEST_F(AssociatedContentManagerUnitTest,
+       OnRequestToolPermissionsReset_DropsTheOriginsChoices) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> content;
+  content.SetUrl(GURL("https://example.com/cart"));
+  EXPECT_CALL(content, GetContentTools)
+      .WillRepeatedly(
+          [](AssociatedContentDelegate::GetContentToolsCallback cb) {
+            std::vector<std::unique_ptr<Tool>> tools;
+            tools.push_back(std::make_unique<NiceMock<MangledNameTool>>());
+            std::move(cb).Run(std::move(tools));
+          });
+  NiceMock<MockAssociatedContent> other;
+  other.SetUrl(GURL("https://other.example/cart"));
+  ExposeTools(other, {"cancel_cart"});
+  manager->AddContent(&content);
+  manager->AddContent(&other);
+  manager->SetToolPermission(content.uuid(), "cancel_cart",
+                             /*tool_description=*/"",
+                             mojom::ToolPermission::kAllowSession);
+  manager->SetToolPermission(other.uuid(), "cancel_cart",
+                             /*tool_description=*/"",
+                             mojom::ToolPermission::kNeverAllow);
+  base::test::TestFuture<void> loaded;
+  manager->UpdateToolsForNewGenerationLoop(loaded.GetCallback());
+  ASSERT_TRUE(loaded.Wait());
+  ASSERT_EQ(manager->GetTools().size(), 1u);
+
+  content.RequestToolPermissionsReset();
+  base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
+  manager->GetToolInfos(content.uuid(), infos.GetCallback());
+  ASSERT_EQ(infos.Get().size(), 1u);
+  EXPECT_EQ(infos.Get()[0]->permission, mojom::ToolPermission::kAsk);
+  base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> other_infos;
+  manager->GetToolInfos(other.uuid(), other_infos.GetCallback());
+  ASSERT_EQ(other_infos.Get().size(), 1u);
+  EXPECT_EQ(other_infos.Get()[0]->permission,
+            mojom::ToolPermission::kNeverAllow);
+
+  // The user was asked about the tool as it was before, so the answer isn't
+  // recorded.
+  manager->SetToolPermissionForModelToolName(
+      "web_shop_cancel_cart", mojom::ToolPermission::kAllowSession);
+  base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> answered;
+  manager->GetToolInfos(content.uuid(), answered.GetCallback());
+  ASSERT_EQ(answered.Get().size(), 1u);
+  EXPECT_EQ(answered.Get()[0]->permission, mojom::ToolPermission::kAsk);
+}
+
+// A model that can't use tools isn't offered content tools, so they aren't
+// fetched for it.
+TEST_F(AssociatedContentManagerUnitTest,
+       UpdateToolsForNewGenerationLoop_FetchesNoToolsForAModelWithoutTools) {
+  conversation_handler_->ChangeModel("chat-qwen");
+  ASSERT_FALSE(conversation_handler_->GetCurrentModel().supports_tools);
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> content;
+  content.SetUrl(GURL("https://example.com"));
+  ExposeTools(content, {"a_tool"});
+  manager->AddContent(&content);
+  ASSERT_TRUE(content.tools_attached());
+  testing::Mock::VerifyAndClearExpectations(&content);
+
+  EXPECT_CALL(content, GetContentTools).Times(0);
+  base::test::TestFuture<void> done;
+  manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
+  EXPECT_TRUE(done.IsReady());
+  manager->SetToolsAttached(content.uuid(), /*tools_attached=*/false);
+  manager->SetToolsAttached(content.uuid(), /*tools_attached=*/true);
+  EXPECT_TRUE(manager->GetTools().empty());
+}
+
+// The loop's answer for content that's been detached isn't taken for other
+// content attached since under the same uuid.
+TEST_F(AssociatedContentManagerUnitTest,
+       UpdateToolsForNewGenerationLoop_IgnoresContentReplacedUnderItsUuid) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> old_content;
+  old_content.SetUrl(GURL("https://example.com"));
+  ExposeTools(old_content, {"old_tool"});
+  manager->AddContent(&old_content);
+  ASSERT_TRUE(old_content.tools_attached());
+  testing::Mock::VerifyAndClearExpectations(&old_content);
+
+  AssociatedContentDelegate::GetContentToolsCallback old_answer;
+  EXPECT_CALL(old_content, GetContentTools)
+      .WillOnce([&](AssociatedContentDelegate::GetContentToolsCallback cb) {
+        old_answer = std::move(cb);
+      });
+  base::test::TestFuture<void> done;
+  manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
+  ASSERT_TRUE(old_answer);
+  manager->RemoveContent(&old_content);
+
+  NiceMock<MockAssociatedContent> new_content;
+  new_content.set_uuid(old_content.uuid());
+  new_content.SetUrl(GURL("https://example.com"));
+  std::vector<AssociatedContentDelegate::GetContentToolsCallback> new_answers;
+  EXPECT_CALL(new_content, GetContentTools)
+      .WillRepeatedly(
+          [&](AssociatedContentDelegate::GetContentToolsCallback cb) {
+            new_answers.push_back(std::move(cb));
+          });
+  manager->AddContent(&new_content);
+  // Its tools are detected, which attaches them, so they're fetched for the
+  // loop.
+  ASSERT_EQ(new_answers.size(), 1u);
+  std::vector<std::unique_ptr<Tool>> tools;
+  tools.push_back(std::make_unique<NiceMock<MockTool>>("new_tool"));
+  std::move(new_answers[0]).Run(std::move(tools));
+  ASSERT_TRUE(new_content.tools_attached());
+  ASSERT_EQ(new_answers.size(), 2u);
+
+  // The detached content answers first, with tools of its own.
+  tools.clear();
+  tools.push_back(std::make_unique<NiceMock<MockTool>>("old_tool"));
+  std::move(old_answer).Run(std::move(tools));
+  ASSERT_TRUE(done.Wait());
+  EXPECT_TRUE(manager->GetTools().empty());
+
+  tools.clear();
+  tools.push_back(std::make_unique<NiceMock<MockTool>>("new_tool"));
+  std::move(new_answers[1]).Run(std::move(tools));
+  std::vector<base::WeakPtr<Tool>> loop_tools = manager->GetTools();
+  ASSERT_EQ(loop_tools.size(), 1u);
+  EXPECT_EQ(loop_tools[0]->Name(), "new_tool");
+  manager->RemoveContent(&new_content);
+}
+
+// Two tabs on one site each offer their own tools.
+TEST_F(AssociatedContentManagerUnitTest,
+       UpdateToolsForNewGenerationLoop_AddsToolsOfContentSharingAnOrigin) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> first_tab;
+  NiceMock<MockAssociatedContent> second_tab;
+  first_tab.SetUrl(GURL("https://example.com/first"));
+  second_tab.SetUrl(GURL("https://example.com/second"));
+  ExposeTools(first_tab, {"first_tool"});
+  ExposeTools(second_tab, {"second_tool"});
+  manager->AddContent(&first_tab);
+  manager->AddContent(&second_tab);
+
+  base::test::TestFuture<void> done;
+  manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
+  ASSERT_TRUE(done.Wait());
+  std::vector<base::WeakPtr<Tool>> loop_tools = manager->GetTools();
+  ASSERT_EQ(loop_tools.size(), 2u);
+  EXPECT_EQ(loop_tools[0]->Name(), "first_tool");
+  EXPECT_EQ(loop_tools[1]->Name(), "second_tool");
 }
 
 }  // namespace ai_chat

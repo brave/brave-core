@@ -38,6 +38,7 @@
 #include "brave/components/ai_chat/core/browser/conversation_share_manager.h"
 #include "brave/components/ai_chat/core/browser/conversation_tools.h"
 #include "brave/components/ai_chat/core/browser/mcp/mcp_host.h"
+#include "brave/components/ai_chat/core/browser/mcp_server_associated_content.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
 #include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_backend.h"
 #include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_bridge.h"
@@ -1971,6 +1972,20 @@ void AIChatService::DisassociateContent(
   }
 }
 
+void AIChatService::AssociateMCPServer(const std::string& server_id,
+                                       const std::string& conversation_uuid) {
+  ConversationHandler* conversation = GetConversation(conversation_uuid);
+  if (!conversation || !mcp_host_) {
+    return;
+  }
+  for (const MCPHost::EnabledServer& enabled : mcp_host_->GetEnabledServers()) {
+    if (enabled.server->id == server_id) {
+      AttachMCPServer(*conversation, *enabled.server);
+      return;
+    }
+  }
+}
+
 void AIChatService::GetSuggestedTopics(const std::vector<Tab>& tabs,
                                        GetSuggestedTopicsCallback callback) {
   size_t passage_count = 0;
@@ -2040,6 +2055,24 @@ void AIChatService::AddToolProvidersToConversation(
       memory_tool_ ? memory_tool_->GetWeakPtr() : nullptr));
 
   conversation->AddToolProviders(std::move(tool_providers));
+}
+
+void AIChatService::AttachMCPServer(ConversationHandler& conversation,
+                                    const mojom::MCPServer& server) {
+  // The server's id is its content's uuid.
+  AssociatedContentManager* manager = conversation.associated_content_manager();
+  if (manager->HasContent(server.id)) {
+    return;
+  }
+  auto content =
+      std::make_unique<MCPServerAssociatedContent>(*mcp_host_, server);
+  if (!CanAssociateContent(content.get())) {
+    return;
+  }
+  // The user chose it for its tools, so they're attached whatever it offers.
+  // Attaching them tells the conversation of the server.
+  manager->AddOwnedContent(std::move(content), /*notify_updated=*/false);
+  manager->SetToolsAttached(server.id, /*tools_attached=*/true);
 }
 
 void AIChatService::CreateTabOrganizationEngineIfNeeded() {

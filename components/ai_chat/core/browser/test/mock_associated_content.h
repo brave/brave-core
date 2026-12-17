@@ -46,13 +46,23 @@ class MockAssociatedContent : public AssociatedContentDelegate {
 
   void SetTitle(std::u16string title);
 
+  // False makes it content that only offers tools, like an MCP server.
+  void SetIsAttachableToTurn(bool is_attachable_to_turn) {
+    is_attachable_to_turn_ = is_attachable_to_turn;
+  }
+
   // Simulates the page registering or unregistering a tool.
   using AssociatedContentDelegate::NotifyContentToolsChanged;
+  using AssociatedContentDelegate::RequestToolPermissionsReset;
+  // Content attached again can be another object under the same uuid, as an
+  // MCP server is.
+  using AssociatedContentDelegate::set_uuid;
 
   // AssociatedContentDelegate:
   void GetContent(GetPageContentCallback callback) override;
   void OnNewPage(int64_t navigation_id) override;
   url::Origin GetOrigin() const override;
+  bool IsAttachableToTurn() const override;
 
   MOCK_METHOD(void,
               GetStagedEntriesFromContent,
@@ -73,6 +83,7 @@ class MockAssociatedContent : public AssociatedContentDelegate {
  private:
   std::string text_content_;
   bool is_video_ = false;
+  bool is_attachable_to_turn_ = true;
   std::optional<mojom::ContentType> content_type_;
   std::optional<url::Origin> origin_;
 

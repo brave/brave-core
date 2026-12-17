@@ -75,6 +75,10 @@ class AssociatedContentManager : public ToolProvider,
   void AddOwnedContent(std::unique_ptr<AssociatedContentDelegate> delegate,
                        bool notify_updated = true);
 
+  // Whether the content with |content_uuid| is associated with the
+  // conversation.
+  bool HasContent(std::string_view content_uuid) const;
+
   // Removes a content delegate from the list of content delegates. The
   // conversation is told if it was a workspace, so the workspace's data can be
   // deleted once nothing references it.
@@ -113,21 +117,24 @@ class AssociatedContentManager : public ToolProvider,
   // Records |permission| for the content tool the model calls
   // |model_tool_name|, under the page-registered name the dialog reads by.
   // No-op unless a content tool of that name is in the current generation
-  // loop, so answering any other tool's challenge records nothing.
+  // loop, so answering any other tool's challenge records nothing. Nor is one
+  // recorded for a tool whose origin's choices were reset since it was added.
   void SetToolPermissionForModelToolName(std::string_view model_tool_name,
                                          mojom::ToolPermission permission);
 
-  // Clears all content from the conversation.
+  // Clears all page content (content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true) from the
+  // conversation. Other content stays.
   void ClearContent();
 
-  // Associates all content which hasn't been associated with a turn with
+  // Associates all page content which hasn't been associated with a turn with
   // |turn|. Note: |turn| must have a non-empty |uuid| field.
   void AssociateUnsentContentWithTurn(const mojom::ConversationTurnPtr& turn);
 
   // Associates the content with |content_uuid| with the turn with |turn_uuid|,
   // e.g. content a tool added during an assistant turn. Returns false (and does
-  // nothing) if there's no such content, or it's already associated with a
-  // turn.
+  // nothing) if there's no such page content, or it's already associated with
+  // a turn.
   bool AssociateContentWithTurn(std::string_view content_uuid,
                                 std::string_view turn_uuid);
 
@@ -168,6 +175,9 @@ class AssociatedContentManager : public ToolProvider,
   void GetStagedEntriesFromContent(GetStagedEntriesCallback callback);
 
   std::vector<mojom::AssociatedContentPtr> GetAssociatedContent() const;
+  // GetAssociatedContent() for page content only: content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true.
+  std::vector<mojom::AssociatedContentPtr> GetAssociatedPageContent() const;
 
   PageContents GetCachedContents() const;
 
@@ -180,22 +190,28 @@ class AssociatedContentManager : public ToolProvider,
   bool HasOpenAIChatPermission() const;
   bool HasLiveContent() const;
   bool HasAssociatedContent() const;
+  // Whether there's page content: content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true, which is what's
+  // sent, summarized and shown in screenshots.
+  bool HasPageContent() const;
 
   // Determines if the content for this conversation is a single video.
   // Deprecated: Instead use the |type| field on the associated content.
   // TODO(fallaciousreasoning): Remove this method.
   bool IsVideo() const;
 
-  // The number of content delegates.
-  size_t GetContentDelegateCount() const;
+  // The number of page content delegates: those whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true.
+  size_t GetPageContentCount() const;
 
   // Runs |callback| once the tools of the content with |content_uuid| are in
   // the current generation loop, with the number added. Content's tools are
   // added as soon as they're attached, so content added after the loop started
   // (e.g. by a tool) can be used without waiting for the next loop. Runs
   // straight away if the content is already attached (with the number of its
-  // origin's tools in the loop), and with 0 if there's no such content, or it's
-  // removed first. Always posted, and not run if this is destroyed.
+  // origin's tools in the loop), and with 0 if there's no such content, it's
+  // removed first, or the model can't use tools. Always posted, and not run if
+  // this is destroyed.
   using ContentToolsAddedCallback = base::OnceCallback<void(size_t)>;
   void RunWhenContentToolsAdded(std::string_view content_uuid,
                                 ContentToolsAddedCallback callback);
@@ -207,6 +223,8 @@ class AssociatedContentManager : public ToolProvider,
 
   // AssociatedContentDelegate::Observer:
   void OnRequestArchive(AssociatedContentDelegate* delegate) override;
+  void OnRequestToolPermissionsReset(
+      AssociatedContentDelegate* delegate) override;
   void OnDestroyed(AssociatedContentDelegate* delegate) override;
   void OnTitleChanged(AssociatedContentDelegate* delegate) override;
   void OnToolsAttachedChanged(AssociatedContentDelegate* delegate) override;
@@ -226,6 +244,17 @@ class AssociatedContentManager : public ToolProvider,
 
   // The URLs of the workspaces in |content_delegates_|.
   base::flat_set<GURL> GetWorkspaceUrls() const;
+
+  // The delegates whose AssociatedContentDelegate::IsAttachableToTurn() is
+  // true.
+  std::vector<AssociatedContentDelegate*> GetPageContentDelegates() const;
+  std::vector<mojom::AssociatedContentPtr> BuildAssociatedContent(
+      bool page_content_only) const;
+  // Whether content tools are fetched for the generation loop.
+  bool CanFetchTools() const;
+  // Fetches the tools of |delegate| for the current loop, if it's attached and
+  // none of its origin's are in the loop yet.
+  void MaybeFetchToolsForGenerationLoop(AssociatedContentDelegate* delegate);
 
   // Fetches the tools |delegate| exposes, updating its tools_attached state via
   // OnContentToolsDetected().
@@ -263,6 +292,13 @@ class AssociatedContentManager : public ToolProvider,
   // that attaching the site again starts from the kAsk default.
   void MaybeResetToolPermissionsForOrigin(const url::Origin& origin);
 
+  // Invoked with the result of GetContentTools() for |content|, at |origin|,
+  // which was attached as the current generation loop started.
+  void OnGenerationLoopContentToolsFetched(
+      base::WeakPtr<AssociatedContentDelegate> content,
+      const url::Origin& origin,
+      std::vector<std::unique_ptr<Tool>> tools);
+
   // Invoked with the result of GetContentTools() for |delegate| having been
   // attached during generation loop |generation_loop_id|.
   void OnAttachedContentToolsFetched(
@@ -292,8 +328,13 @@ class AssociatedContentManager : public ToolProvider,
   struct GenerationLoopTool {
     std::unique_ptr<Tool> tool;
     url::Origin origin;
+    // Cleared once the choices about its origin's tools are reset, as the
+    // user was asked about the tool as it was before.
+    bool records_choice = true;
   };
   std::vector<GenerationLoopTool> tools_;
+  // The content whose tools have been added to the current loop.
+  base::flat_set<std::string> loop_content_uuids_;
 
   // Incremented as each generation loop starts, so tools fetched for an
   // earlier one aren't added to it.
