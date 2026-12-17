@@ -11,9 +11,12 @@ turns cargo's dep-info into `--depfile`, failing if it lists a file missing from
 import argparse
 import json
 import os
+import pathlib
 import shutil
 import subprocess
 import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
 
 from brave_chromium_utils import sys_path
 

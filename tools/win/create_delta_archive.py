@@ -8,6 +8,11 @@ from os import getcwd
 from os.path import abspath, basename, dirname
 from subprocess import check_call
 
+import pathlib
+import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
 from brave_chromium_utils import sys_path
 
 with sys_path('//chrome/tools/build/win'):
