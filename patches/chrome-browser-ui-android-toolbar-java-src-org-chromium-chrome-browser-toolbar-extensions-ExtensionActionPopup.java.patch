@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+index 157f6a21a919023ea9aa73819c28218a28bbef4e..3abc4deba6aacc21c98cb91d37fae15bdcf81648 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+@@ -190,6 +190,8 @@ class ExtensionActionPopup implements Destroyable {
+         mTabModelSelector.getCurrentTabSupplier().addSyncObserver(mCurrentTabObserver);
+ 
+         contents.setDelegate(new ContentsDelegate());
++        org.chromium.brave.browser.extensions.BraveSidePanelPopupFitter.maybeAttach(
++                activity, webContents, mThinWebView.getView());
+     }
+ 
+     /** Cleans up resources used by this popup. */
