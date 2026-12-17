@@ -5,6 +5,10 @@
 
 #include "brave/browser/night_mode/night_mode_utils.h"
 
+#include <optional>
+#include <string>
+#include <vector>
+
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
@@ -92,9 +96,20 @@ TEST_F(NightModeUtilsTest, ExclusionAppliesToExactHost) {
   EXPECT_TRUE(IsExcludedForURL(map(), GURL("http://mail.example.com/other")));
   EXPECT_FALSE(IsExcludedForURL(map(), GURL("https://example.com/")));
   EXPECT_FALSE(IsExcludedForURL(map(), GURL("https://docs.example.com/")));
+  EXPECT_EQ(GetExcludedHosts(map()),
+            std::vector<std::string>{"mail.example.com"});
 
   SetExcludedForURL(map(), GURL("https://mail.example.com/"), false);
   EXPECT_FALSE(IsExcludedForURL(map(), GURL("https://mail.example.com/")));
+  EXPECT_TRUE(GetExcludedHosts(map()).empty());
+}
+
+TEST_F(NightModeUtilsTest, GetExcludedHostsIsSorted) {
+  SetExcludedForURL(map(), GURL("https://b.com"), true);
+  SetExcludedForURL(map(), GURL("https://a.com"), true);
+  SetExcludedForURL(map(), GURL("chrome://settings"), true);
+  EXPECT_EQ(GetExcludedHosts(map()),
+            (std::vector<std::string>{"a.com", "b.com"}));
 }
 
 // A private profile inherits its regular profile's exclusions, and removing one
@@ -104,13 +119,38 @@ TEST_F(NightModeUtilsTest, PrivateProfileExclusions) {
   SetExcludedForURL(map(), url, true);
   HostContentSettingsMap& private_map = otr_map();
   EXPECT_TRUE(IsExcludedForURL(private_map, url));
+  EXPECT_EQ(GetExcludedHosts(private_map),
+            std::vector<std::string>{"example.com"});
 
   SetExcludedForURL(private_map, url, false);
   EXPECT_FALSE(IsExcludedForURL(private_map, url));
+  EXPECT_TRUE(GetExcludedHosts(private_map).empty());
   EXPECT_TRUE(IsExcludedForURL(map(), url));
+  EXPECT_EQ(GetExcludedHosts(map()), std::vector<std::string>{"example.com"});
 
   SetExcludedForURL(private_map, url, true);
   EXPECT_TRUE(IsExcludedForURL(private_map, url));
+  EXPECT_EQ(GetExcludedHosts(private_map),
+            std::vector<std::string>{"example.com"});
+}
+
+TEST_F(NightModeUtilsTest, ParseSiteInput) {
+  std::optional<GURL> result = ParseSiteInput("example.com");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "example.com");
+
+  result = ParseSiteInput("  https://mail.example.com/inbox  ");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "mail.example.com");
+
+  result = ParseSiteInput("http://192.168.0.1:8080");
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->host(), "192.168.0.1");
+
+  EXPECT_FALSE(ParseSiteInput(""));
+  EXPECT_FALSE(ParseSiteInput("   "));
+  EXPECT_FALSE(ParseSiteInput("chrome://settings"));
+  EXPECT_FALSE(ParseSiteInput("file:///tmp/a.html"));
 }
 
 }  // namespace night_mode

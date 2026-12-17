@@ -1,0 +1,53 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+assert(!is_android)
+
+mojom("mojom") {
+  sources = [ "night_mode_settings.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("night_mode") {
+  sources = [
+    "night_mode_settings_handler.cc",
+    "night_mode_settings_handler.h",
+  ]
+
+  public_deps = [
+    ":mojom",
+    "//base",
+    "//components/content_settings/core/browser",
+    "//mojo/public/cpp/bindings",
+  ]
+
+  deps = [
+    "//brave/browser/night_mode",
+    "//components/content_settings/core/common",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "night_mode_settings_handler_unittest.cc" ]
+
+  deps = [
+    ":night_mode",
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser/night_mode",
+    "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/test:test_support",
+    "//components/content_settings/core/browser",
+    "//content/test:test_support",
+    "//mojo/public/cpp/bindings",
+    "//testing/gtest",
+    "//url",
+  ]
+}
