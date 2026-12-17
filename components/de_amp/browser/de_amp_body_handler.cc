@@ -241,16 +241,18 @@ bool DeAmpBodyHandler::OpenCanonicalURL(const GURL& new_url) {
   // The canonical URL comes from the AMP document's markup, so a pending
   // canonical navigation must not reach the omnibox for renderer-driven loads
   // (the pending entry would be shown, spoofing the address bar). A load with
-  // an initiator is renderer-driven. A history traversal (e.g. history.back()
-  // to an entry first opened from browser UI) has no initiator but is not an
-  // omnibox load either. Other loads without an initiator are direct omnibox
-  // loads and stay browser-initiated, so that the previous entry isn't marked
-  // as skippable by the history manipulation intervention.
-  const bool is_history_traversal =
+  // an initiator is renderer-driven. A history traversal or reload (e.g.
+  // history.back() to an entry first opened from browser UI) has no initiator
+  // but is not an omnibox load either. Other loads without an initiator are
+  // direct omnibox loads and stay browser-initiated, so that the previous entry
+  // isn't marked as skippable by the history manipulation intervention.
+  const bool is_history_traversal_or_reload =
       entry == contents->GetController().GetPendingEntry() &&
-      (entry->GetTransitionType() & ui::PAGE_TRANSITION_FORWARD_BACK);
+      ((entry->GetTransitionType() & ui::PAGE_TRANSITION_FORWARD_BACK) ||
+       ui::PageTransitionCoreTypeIs(entry->GetTransitionType(),
+                                    ui::PAGE_TRANSITION_RELOAD));
   const bool is_renderer_initiated =
-      request_.request_initiator.has_value() || is_history_traversal;
+      request_.request_initiator.has_value() || is_history_traversal_or_reload;
 
   content::OpenURLParams params(
       new_url,
