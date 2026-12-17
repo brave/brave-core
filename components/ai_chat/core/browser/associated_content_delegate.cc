@@ -84,6 +84,7 @@ void AssociatedContentDelegate::set_tools_attached(bool tools_attached) {
     return;
   }
   tools_attached_ = tools_attached;
+  DidChangeToolsAttached();
 
   observers_.Notify(&Observer::OnToolsAttachedChanged, this);
 }
@@ -116,6 +117,10 @@ void AssociatedContentDelegate::NotifyContentToolsChanged() {
 
 void AssociatedContentDelegate::RequestToolPermissionsReset() {
   observers_.Notify(&Observer::OnRequestToolPermissionsReset, this);
+}
+
+void AssociatedContentDelegate::NotifyStatusChanged() {
+  observers_.Notify(&Observer::OnStatusChanged, this);
 }
 
 }  // namespace ai_chat

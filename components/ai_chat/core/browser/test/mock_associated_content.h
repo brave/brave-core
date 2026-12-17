@@ -75,6 +75,7 @@ class MockAssociatedContent : public AssociatedContentDelegate {
               (override));
   MOCK_METHOD(void, GetContentTools, (GetContentToolsCallback), (override));
   MOCK_METHOD(void, OnAssociatedWithConversation, (), (override));
+  MOCK_METHOD(void, OnGenerationLoopToolsFetched, (bool), (override));
 
   base::WeakPtr<AssociatedContentDelegate> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();

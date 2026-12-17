@@ -230,6 +230,7 @@ class ConversationHandler : public mojom::ConversationHandler,
                        GetContentToolsCallback callback) override;
   void SetContentToolPermission(const std::string& content_uuid,
                                 mojom::ToolInfoPtr tool) override;
+  void DismissMCPServerNotice(const std::string& content_uuid) override;
   void SetContentAgentChosen(bool chosen) override;
   // Identifies the client by its receiver, so it must arrive over mojo.
   void ReportConversationIsVisible(bool visible) override;
@@ -401,6 +402,9 @@ class ConversationHandler : public mojom::ConversationHandler,
   AssociatedContentManager* associated_content_manager() {
     return associated_content_manager_.get();
   }
+
+  // Changes as each generation loop starts, and as it's stopped.
+  uint64_t generation_loop_id() const { return generation_loop_id_; }
 
   AIChatService* ai_chat_service() { return ai_chat_service_; }
 
