@@ -203,7 +203,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private void finalStep() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(OnboardingPrefManager.SHOULD_SHOW_SEARCH_WIDGET_PROMO, true);
-        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
         OnboardingPrefManager.getInstance().setP3aOnboardingShown(true);
 
         FirstRunStatus.setFirstRunFlowComplete(true);
@@ -285,6 +284,8 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Override
     public void triggerLayoutInflation() {
         super.triggerLayoutInflation();
+        // New users start with items such as Exit hidden, before the customizer can show them.
+        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
         setContentView(R.layout.activity_welcome_onboarding);
 
         mSplashGuideline = findViewById(R.id.splash_anchor);
