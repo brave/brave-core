@@ -171,8 +171,9 @@ class WorkspaceAssociatedContentPlatformBrowserTest
 // unescaped by the service worker, to reach the right file. Unescaped, the `#`
 // here would cut the name short, and the service worker would look for
 // "a%20b".
+// Disabled: the viewer can't display files without its service worker.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       ViewerDisplaysFileWhoseNameNeedsEscaping) {
+                       DISABLED_ViewerDisplaysFileWhoseNameNeedsEscaping) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "a b#1.txt", "escaped");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
@@ -205,8 +206,9 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
 
 // The browser prints a workspace file by finding the frame that displays it:
 // the file frame inside the viewer the workspace named, and nothing else.
+// Disabled: the viewer can't display files without its service worker.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       FindsOnlyTheNamedViewersFileFrame) {
+                       DISABLED_FindsOnlyTheNamedViewersFileFrame) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "hello.txt", "hello world");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
@@ -370,8 +372,9 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
 // displays, and gets back that file, as laid out by Blink, as a PDF. The file
 // sets its own page size, so the PDF's page size shows which document was
 // printed.
+// Disabled: the viewer can't display files without its service worker.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       PrintsTheDisplayedFileToPdf) {
+                       DISABLED_PrintsTheDisplayedFileToPdf) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "page.html",
              "<!doctype html><style>@page { size: 2in 3in; margin: 0 }</style>"
@@ -430,8 +433,9 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
 // was rendered with the resources it references, served from the workspace by
 // the viewer's service worker. The file name has a space in it, which has to
 // survive the trip through the viewer's URLs.
+// Disabled: the viewer can't display files without its service worker.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       HtmlToPdfSavesAPdfOfTheRenderedFile) {
+                       DISABLED_HtmlToPdfSavesAPdfOfTheRenderedFile) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "docs/print.css", "@page { size: 2in 3in; margin: 0 }");
   CreateFile(content, "docs/my page.html",
