@@ -45,7 +45,7 @@ void RegisterBraveProfilePrefs(PrefRegistrySimple* registry) {
 
   registry->RegisterBooleanPref(kShowHorizontalTabScrollButtons, false);
 
-  registry->RegisterBooleanPref(kSharedPinnedTab, false);
+  registry->RegisterBooleanPref(kSharedPinnedTab, true);
 
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     registry->RegisterBooleanPref(kTreeTabsEnabled, false);
