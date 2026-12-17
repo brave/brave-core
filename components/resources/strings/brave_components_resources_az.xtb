@@ -1126,8 +1126,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> hesab əlaqələndirildi</translation>
 <translation id="4804818685124855865">Ayır</translation>
 <translation id="4305817255990598646">Dəyiş</translation>
-<translation id="3423275441470187644">Etibar et</translation>
-<translation id="2391762656119864333">Ləğv et</translation>
 <translation id="9218424917282368512">Şəbəkəni dəyiş</translation>
 <translation id="7526139040829362392">Hesabı dəyişdirin</translation>
 <translation id="5565735124758917034">Aktiv</translation>
@@ -1904,6 +1902,22 @@
 <translation id="983684149370309991">Yeni hesabla başlayın</translation>
 <translation id="4607493634052853691">Brave Wallet-i bir neçə dəqiqəyə qurun.</translation>
 <translation id="7030074826345647106">İstənilən cüzdandan bərpa ifadəsini idxal edin.</translation>
+<translation id="6049908226336744328"><ph name="TEXT_BEFORE"/>Brave Kartınızla<ph name="TEXT_AFTER"/> tanış olun</translation>
+<translation id="2657721429706157462">İndi əlavə edin və cüzdanınız ilk gündən qazanmağa başlasın. İstəsəniz, keçə və istədiyiniz vaxt cüzdanınızdan aktiv edə bilərsiniz.</translation>
+<translation id="4392845893581178111">Kartınız aktivləşdirməyə hazırdır</translation>
+<translation id="1343886829160211173">Alışlardan 1–5% Əsas Diqqət Tokeni geri qazanın</translation>
+<translation id="137730856121789363">Gəzərkən Brave Reklamlardan qazanın</translation>
+<translation id="9139933811754364594">Balansınızdan illik 4,5% gəlir (APY) qazanın</translation>
+<translation id="8955879524711835843">Aylıq və ya illik haqq yoxdur</translation>
+<translation id="7366202283814391889">Brave Kartı əlavə et</translation>
+<translation id="7852701490970071991">Cüzdanınız hazırdır</translation>
+<translation id="6898163064315484203">Hər şey hazırdır. Brave ilə göndərməyə, qəbul etməyə və ödəniş etməyə başlamaq üçün cüzdanı açın.</translation>
+<translation id="8643021005896311803">Cüzdanı aç</translation>
+<translation id="9153261564927493725">Kartlarınız, kriptonuz və Mükafatlarınız</translation>
+<translation id="7322924119179955724">Brave Mükafatları Kartının kilidini açmaq üçün cüzdanınızı quraşdırın. Saxlanılmış kartları idxal edin və Əsas Diqqət Tokeni qazanın.</translation>
+<translation id="4472575034687746823">Başla</translation>
+<translation id="5137902393144339192">Təxminən bir dəqiqə çəkir</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Başlatıcı</translation>
 <translation id="3745016858329272300">Ümumi Məlumat</translation>
 <translation id="4045404575593562245">Tor Nəzarət Hadisələri</translation>
@@ -2126,6 +2140,9 @@
 <translation id="2158862020143233462">Təhlükəsizlik Qalxanlarını aç/bağla</translation>
 <translation id="3010280727642018218">JavaScript-i aç/bağla</translation>
 <translation id="8324318899000695659">Elementləri blokla</translation>
+<translation id="1431178128425877663">Seçilmiş sahənin ekran görüntüsü</translation>
+<translation id="1996136784280719078">Görünən sahənin ekran görüntüsü</translation>
+<translation id="8628246278890401031">Bütün səhifənin ekran görüntüsü</translation>
 <translation id="188822869499214197">Pleylist bublilşini göstər</translation>
 <translation id="3202536111478033084">Cari orijində olan tabları qrupla</translation>
 <translation id="6002210667729577411">Qrupu yeni pəncərəyə köçür</translation>
@@ -2171,6 +2188,15 @@
 <translation id="4711475997833555304">Gələn qutunuza yönləndirən təsadüfi bir e-poçt yaradın.</translation>
 <translation id="5663901348199429994">E-poçt ləqəbləriniz</translation>
 <translation id="2796584247246518451">Yeni müvəqqəti container</translation>
+<translation id="3245820442044726291">Konteyner 1-də yeni tab</translation>
+<translation id="2334911887877544075">Konteyner 2-də yeni tab</translation>
+<translation id="1602946385055480380">Konteyner 3-də yeni tab</translation>
+<translation id="63388135083857943">Konteyner 4-də yeni tab</translation>
+<translation id="3315024844132513863">Konteyner 5-də yeni tab</translation>
+<translation id="7106865918745667398">Konteyner 6-da yeni tab</translation>
+<translation id="1013900941967500002">Konteyner 7-də yeni tab</translation>
+<translation id="6106988913692168608">Konteyner 8-də yeni vərəq</translation>
+<translation id="6193379559520495580">Konteyner 9-da yeni vərəq</translation>
 <translation id="8591883849678260674">Orijinalı göstər</translation>
 <translation id="1969654232209826429">dəqiqə. oxuma</translation>
 <translation id="4101707289420716287">Speedreader-i söndür</translation>
@@ -2470,6 +2496,11 @@
 <translation id="821070843380699990">Zəhmət olmasa fərqli sorğu cəhd edin</translation>
 <translation id="241415280196701326">Son iş sahələri</translation>
 <translation id="5388053981690151266">Bu iş sahəsində yeni söhbət</translation>
+<translation id="8859000010726406494">Yaradılır</translation>
+<translation id="9092594036947304891">Cavab hazırdır</translation>
+<translation id="6099995078885859116">Təsdiqiniz gözlənilir</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Cavabınız hazırdır</translation>
 <translation id="7097822247923237815">Müvəqqəti söhbət</translation>
 <translation id="7481750859362986254">Bu söhbət tarixçənin yaddaşında saxlanılmayacaq və ya Leo-nun hər hansı xüsusi mesaj və ya yaddaşından istifadə edilməyəcək.</translation>
 <translation id="4238305333951712482">Yaddaş yeniləndi: <ph name="MEMORY_CONTENT"/></translation>
@@ -2597,7 +2628,6 @@
     ifşa edilməməsini və ya reklamçılar tərəfindən istifadə olunmamasını təmin edin.</translation>
 <translation id="8057865981284642090">E-poçt ləqəblərindən istifadə etmək üçün Brave hesabınıza daxil olmalısınız. Aşağıdakı
     düyməyə klikləyərək başlayın.</translation>
-<translation id="4472575034687746823">Başla</translation>
 <translation id="3000160751117721864">Sponsorlu saytlar nədir?</translation>
 <translation id="8370801182970639038">Avtomatik (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Axtarış mühərrikləri aktivdir</translation>
@@ -2852,6 +2882,8 @@
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Bitmə tarixi</translation>
 <translation id="8421945428836418371">Avtomatik yenidən qoşulma</translation>
+<translation id="803155888130637182">LAN trafikinə icazə ver</translation>
+<translation id="312469806219696524">Ev və ya ofis şəbəkənizdəki cihazlara, məsələn, printerlərə və ya paylaşılan qovluqlara çatmağa imkan verir.</translation>
 <translation id="1775187768313123375">Ağıllı proksi yönləndirməsi</translation>
 <translation id="1729266073247927443">Ağıllı Proksi Yönləndirməsi mövcuddur</translation>
 <translation id="8416695199565594645">Bu, adətən məhdudlaşdırılmış məzmun/veb saytlar və ya üçüncü tərəf xidmətlərinə giriş imkanı təmin etmək üçün trafikinizi xüsusi proksi serverləri vasitəsilə yönləndirir.</translation>
@@ -2943,6 +2975,7 @@ Gəlin sizi bağlayaq!</translation>
 <translation id="451189393813405346">Leo-dan soruş</translation>
 <translation id="1602850501393095406">İşıqlandıra bilmək üçün ↑ düymələrinə basın</translation>
 <translation id="8367705492654390392">Nə istəyirsən soruş</translation>
+<translation id="7244061187185055290">Axtardığınızı bir neçə sözlə təsvir edin</translation>
 <translation id="8525248723479742219">Sonra Oynayın</translation>
 <translation id="1751249301761991853">Şəxsi</translation>
 <translation id="1122068467107743258">İş</translation>
@@ -2968,7 +3001,121 @@ Gəlin sizi bağlayaq!</translation>
 <translation id="7858444547014304753">Etibarsız Alış Kimliyi</translation>
 <translation id="2016076837307423164">Etibarnamələri əldə etmək alınmadı</translation>
 <translation id="3890481923176188801">Alış tapılmadı</translation>
-<translation id="8025164445716957021">Brave Yekunu</translation>
+<translation id="1597517810257794849">Brave Təhlükəsizlik Qalxanı icmalı</translation>
+<translation id="6527203443168158308">Brave Təhlükəsizlik Qalxanı icmalınız hazırdır!</translation>
+<translation id="7740269428140034641"><ph name="MONTH_YEAR"/> tarixindən bəri Brave Təhlükəsizlik Qalxanı üçüncü tərəf reklamlarını və izləyiciləri bloklayaraq sizi qoruyur</translation>
+<translation id="4435992432129519269">Bu, <ph name="DAYS"/> arxayın gəzinti deməkdir!</translation>
+<translation id="2690057392846590355">Brave Təhlükəsizlik Qalxanı üçüncü tərəf reklamlarını və izləyiciləri bloklayaraq sizi qoruyur</translation>
+<translation id="4884981877882378842">İcmal məlumatlarınız haqqında</translation>
+<translation id="5115525904151228340">reklamlar &amp; izləyicilər bloklandı</translation>
+<translation id="6324794422329272807">Hər biri sizi izləmək, profilinizi çıxarmaq və ya sizə mane olmaq istəyirdi, amma heç biri buna nail olmadı</translation>
+<translation id="8907201353862732694">gözləmə vaxtına qənaət edildi</translation>
+<translation id="7185713382620185902">Vaxtınız sizi izləyənlərə yox, axtardığınıza sərf olunur</translation>
+<translation id="1751346303675532075">məlumata qənaət edildi</translation>
+<translation id="2969277568375686523">Hər reklam məlumat sərf edir, sizin məlumatınız isə həqiqətən istədiyinizə getdi</translation>
+<translation id="607361999174882709">Brave gəzintinizi heç vaxt görmür. Bu təxmini rəqəmlər yalnız cihazınızda qalır.</translation>
+<translation id="231099825924183065">X-də paylaş</translation>
+<translation id="5917543368595659622">Reddit-də paylaş</translation>
+<translation id="7593571244416615643">Şəklinizi kopyalayacağıq ki, onu paylaşımınıza yapışdıra biləsiniz.</translation>
+<translation id="8539624905858785076">Şəkli kopyalamaq alınmadı. Əvəzinə onu yükləyin.</translation>
+<translation id="6381093333392985514">Brave mənim üçün <ph name="BLOCKED"/> reklam və izləyicini blokladı, <ph name="TIME_SAVED"/> vaxt və <ph name="DATA_SAVED"/> data qənaət etdi. <ph name="HASHTAG"/>. Siz də sınayın:</translation>
+<translation id="6826437818303194402">Brave mənim üçün <ph name="BLOCKED"/> reklam və izləyicini blokladı</translation>
+<translation id="3981082468100234281">Mənim Brave icmalım</translation>
+<translation id="7469812725309524274"><ph name="MONTH_YEAR"/> tarixindən bəri</translation>
+<translation id="1005486315445940267">Brave-i brave.com saytından əldə edin</translation>
+<translation id="2943400156390503548">Slaydlar</translation>
+<translation id="6839011575209473747">Slayd <ph name="NUMBER"/> / <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Hələ icmal üçün heç nə yoxdur</translation>
+<translation id="8906328741446243630">Brave hələ çox şey bloklamayıb. Bir müddət internetdə gəzin, sonra Təhlükəsizlik Qalxanlarının sizin üçün nələr etdiyini görmək üçün geri qayıdın.</translation>
+<translation id="9045581292218513357">Bu, pianinodakı klavişlərdən daha çox reklamdır</translation>
+<translation id="6974727000749313705">Bu, tam bir bağlama kağızdır — hər vərəqdə bir reklam</translation>
+<translation id="7846498484251570687">Bu, min kağız durnadır — Yaponiyada bir arzu diləmək üçün kifayətdir</translation>
+<translation id="2434726204808465716">Bu, gecə səmasında görə biləcəyiniz bütün ulduzlardan daha çoxdur</translation>
+<translation id="8677873140826691243">Bu, 68 illik ömrün hər günü üçün biridir</translation>
+<translation id="6227348687076790638">Bu, başınızdakı hər saç teli üçün biridir</translation>
+<translation id="3287289684488655844">Bu, dünyanın ən böyük stadionundakı demək olar ki, bütün oturacaqlardır</translation>
+<translation id="1966147410421897923">Bu, təxminən bir həftəlik nəfəsdir</translation>
+<translation id="496758040773230218">Bu, son 20 ilin hər saatı üçün biridir</translation>
+<translation id="4337152537854285085">Bu, Finlandiyanın bütün göllərindən daha çoxdur (və Finlandiyada göllər çoxdur)</translation>
+<translation id="4963019914165114841">Bu, 5 kq-lıq torbadakı hər düyü dənəsidir</translation>
+<translation id="6348050699332696649">Bu, İsveçin bütün adalarından daha çoxdur (və İsveçin adaları dünyanın istənilən ölkəsindən çoxdur)</translation>
+<translation id="3071610868903345321">Bu, dünyanın ən böyük birgünlük idman tədbiri olan Indy 500-dəki bütün izdihamdır</translation>
+<translation id="3384736083564281908">Bu, Yer üzündəki hər məlum bitki növü üçün biridir</translation>
+<translation id="7743656085003222066">Bu, hər reklama bir kilometrdir (Aya qədər getmək üçün kifayətdir)</translation>
+<translation id="7530730584118445417">Bu, hər reklama bir kilo düşür, Beynəlxalq Kosmik Stansiyadan da ağırdır</translation>
+<translation id="3939410155694318482">Bu, "Müharibə və Sülh" əsərindəki hər sözə təxminən bir dənə düşür</translation>
+<translation id="8358697632864452273">Bu, Oksford İngilis Lüğətindəki sözlərin sayı qədərdir</translation>
+<translation id="5571305807913904637">Bu, bir həftə ərzindəki hər ürək döyüntüsünə bir dənə düşür</translation>
+<translation id="5579833340517085586">Bu, hər reklama bir kilometr düşür (Aya gedib qayıtmağa kifayət edər)</translation>
+<translation id="7501366198939721328">Bu, Şekspirin yazdığı hər sözə təxminən bir dənə düşür</translation>
+<translation id="1456594665581376412">Bu, HD ekrandakı hər pikselə təxminən bir dənə düşür</translation>
+<translation id="2525716261810784860">Bu, saniyədə bir reklam hesabı ilə ardıcıl 11 gün saymaq deməkdir</translation>
+<translation id="602559126470298108">Bu, Sidney Opera Evinin yelkənvari damındakı kafellərin sayından da çoxdur</translation>
+<translation id="3153639327269683085">Bu, Qızıl Qapı körpüsünün hər iki qülləsindəki bütün pərçimlərin sayıdır</translation>
+<translation id="5932641238617513772">Bu, indiyədək yazılmış ən uzun roman olan «İtirilmiş zamanın izi ilə»nin bütün sözlərinin sayıdır</translation>
+<translation id="4718975759821064361">Bu, Serenqeti boyunca Böyük Köçdə iştirak edən bütün qnuların sayıdır</translation>
+<translation id="603654778693895576">Bu, Barselonada yaşayan hər bir nəfərə bir dənə düşür</translation>
+<translation id="5383502542328946675">Bu, Gizadakı Böyük Piramidada istifadə olunan daşların sayına demək olar ki, bərabərdir</translation>
+<translation id="5005362119544844580">Bu, düz bir televiziya reklamı qədərdir — onu izləmək məcburiyyətində qalmadınız</translation>
+<translation id="1693337562644712684">Bu, nəhayət ki, dişlərinizi düzgün fırçalamağa kifayət edir</translation>
+<translation id="1763815414430408209">Bu, fransız presində əvvəldən sona qəhvə dəmləmək üçün lazım olan vaxtdır</translation>
+<translation id="2407596578797740219">Bu, qısa bir gün yuxusudur, gedin yatın</translation>
+<translation id="8217725244629244987">Bu, tam bir Pomodoro fokus seansıdır</translation>
+<translation id="6977838567113347038">Bu, bir saatlıq yoqa dərsidir, namaste</translation>
+<translation id="4147038589415996449">Bu, tam 90 dəqiqəlik futbol matçıdır</translation>
+<translation id="158321874624558225">Bu, titrlər də daxil olmaqla bütöv bir filmdir</translation>
+<translation id="3171377253733315701">Bu, qapıdan qapıya qısa məsafəli bir uçuşdur</translation>
+<translation id="2827741487657810958">Bu, əvvəldən sona zəif odda bişən bir güveçdir</translation>
+<translation id="853295293393920685">Bu, xəmirin mayalanma vaxtı da daxil olmaqla, sıfırdan bişirilmiş çörəkdir</translation>
+<translation id="1004485059175412945">Bu, tam 18 çuxurluq qolf oyunudur</translation>
+<translation id="5719123152692630672">Bu, orta templə qaçılan bir marafondur</translation>
+<translation id="1969185263998355368">Bu, Vimbldon tarixinin ən uzun finalından da uzundur</translation>
+<translation id="8684383984893273025">Bu, Fuji dağının zirvəsinə qalxışdır</translation>
+<translation id="5924289301323663242">Bu, Nyu-Yorkdan Londona uçuşdur</translation>
+<translation id="220362675409106521">Bu, tam bir gecə yuxusudur</translation>
+<translation id="3159531662395695204">Bu, «Üzüklərin Hökmdarı» film trilogiyasının tamamıdır</translation>
+<translation id="5655594403778275903">Bu, giriş hissələrini keçmədən tam 10 seriyalıq bir mövsümdür</translation>
+<translation id="3388806602672635803">Bu, tam 12 saatlıq iş növbəsidir</translation>
+<translation id="7830782014513518501">Bu, orta tempdə bir Ironman triatlonudur</translation>
+<translation id="8112693810624718176">Bu, pişiyin gündəlik yuxu cədvəlidir</translation>
+<translation id="4668588238427629225">Bu, Vaqnerin «Nibelunq üzüyü» silsiləsinin dörd operasının hamısıdır</translation>
+<translation id="3704545821610725721">Bu, dünyanın ən uzun fasiləsiz uçuşudur</translation>
+<translation id="8505035986259394626">Bu, yeni bir bacarığın əsaslarını öyrənmək üçün kifayətdir</translation>
+<translation id="498694198994218935">Koala bir gündə bu qədər yatır</translation>
+<translation id="5856080379736729049">Radio siqnalının Voyager 1-ə çatması bu qədər vaxt aparır</translation>
+<translation id="5320160216816356177">Bu, Marsda tam bir gündür</translation>
+<translation id="1483489262539510329">Bu, fasilələr daxil olmaqla 100 km piyada getmək üçün kifayətdir</translation>
+<translation id="6484843907796703401">Bu, Üzüklərin Hökmdarı kitabının əvvəldən sona kimi hamısıdır</translation>
+<translation id="4339304541896324729">Bu, insanları Aya endirən kompüterdən daha çox yaddaşdır</translation>
+<translation id="8865135238581070775">Bu, tam bir disketdir (valideynlərinizdən soruşun)</translation>
+<translation id="1249722515253086408">Bu, bütöv bir mahnıdır</translation>
+<translation id="3514591532903666971">Bu, keçmədən dinlənilən tam bir albomdur</translation>
+<translation id="4623094615984680179">Bu, tam bir CD-ROM-dur, onlara disk yazdığınızı xatırlayırsınız?</translation>
+<translation id="4907102046711959728">Bu, bir saatlıq onlayn video yayımıdır</translation>
+<translation id="3274662616564832703">Bu, Windows XP quraşdırmaq üçün kifayətdir</translation>
+<translation id="3287527818550171426">Bu, Habbl Kosmik Teleskopunun bir günlük məlumatıdır</translation>
+<translation id="4829397751264656861">Bu, e-poçtla həll oluna bilən bir saatlıq HD video zəngdir</translation>
+<translation id="6655577269887585812">Bu, hərf-hərf yazılmış bütün genomunuzdur</translation>
+<translation id="7945925231628802939">Bu, təxminən 1000 telefon şəkli, yəni çox hərtərəfli bir tətildir</translation>
+<translation id="1616594479194849858">Bu, bütöv bir filmdir, popkorn sizdən</translation>
+<translation id="6802033850537993825">Bu, ilk iPod-un tamamıdır: cibinizdə 1000 mahnı</translation>
+<translation id="620883899462257887">Bu, tam bir Linux quraşdırma imicinin ölçüsüdür</translation>
+<translation id="7054727553411890670">Bu, bir saatlıq 4K yayımdır</translation>
+<translation id="5879182366165117173">Bu, ilk iPhone-un bütün yaddaşı qədərdir</translation>
+<translation id="2282875203981150280">Bu, SD keyfiyyətində 10 seriyalıq tam bir sezondur</translation>
+<translation id="7954562209409372211">Bu, heç bir təkrar olmadan bir həftəlik musiqidir</translation>
+<translation id="4205997318004479166">Bu, 4K keyfiyyətində iki saatlıq filmdir</translation>
+<translation id="5280088023831496157">Bu, pulsuz Google hesabının tuta biləcəyi hər şeydir</translation>
+<translation id="5526068413468035748">Bu, tam dolu bir Kindle-dır: minlərlə kitab</translation>
+<translation id="4237446067413104917">Bu, orta smartfon üçün bir aylıq mobil internet trafikidir</translation>
+<translation id="3331754555276848252">Bu, təxminən ingilis dilli Vikipediyanın bütün mətni qədərdir</translation>
+<translation id="2433789487830518533">Bu, HD keyfiyyətində yayımlanan bütün "Üzüklərin Hökmdarı" film trilogiyasıdır</translation>
+<translation id="4252804940910585434">Bu, cəmi bir müasir video oyun yeniləməsidir, ciddi deyirəm</translation>
+<translation id="8345870985050303223">Bu, ilk Nintendo Switch-in bütün yaddaşı qədərdir</translation>
+<translation id="1301385220243628108">Bu, 12 saatlıq HD marafonudur, həftə sonu planı hazırdır</translation>
+<translation id="2887899798880693126">Bu, təxminən 10 000 telefon şəkli, illərin kamera arxivi deməkdir</translation>
+<translation id="1390316644084257473">Bu, ekşn-kameradan birbaşa götürülmüş bir saatlıq 4K videodur</translation>
+<translation id="6694790227880525876">Bu, James Webb Kosmik Teleskopunun demək olar ki, tam bir günlük məlumatıdır</translation>
 <translation id="5713644099811900409">Brave Hesabı</translation>
 <translation id="2906576968270573525">Brave hesabına daxil olun və ya yaradın</translation>
 <translation id="6972754398087986839">Başla</translation>
@@ -2991,7 +3138,7 @@ Gəlin sizi bağlayaq!</translation>
 <translation id="4424262960694990728">Tədbir tələb olunur</translation>
 <translation id="847260521336960132">Hesab təfərrüatları</translation>
 <translation id="5399593843842221768">Brave hesabınız haqqında şəxsi məlumat.</translation>
-<translation id="5771731269320499905">Brave hesab təfərrüatları</translation>
+<translation id="3423244189894451567">Başlayın - Hesab</translation>
 <translation id="5538654494923870167">Brave hesabınızla başlayın</translation>
 <translation id="1544145635547515689">Brave hesabı yaradın</translation>
 <translation id="3828644479849256404">Artıq hesabınız var? Daxil olun</translation>

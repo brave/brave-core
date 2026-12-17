@@ -49,7 +49,8 @@
 <translation id="2200626478572277092">有时需要 Widevine 才能在网页上播放媒体。这是一个从 Google 服务器加载的 Google 扩展程序，Brave 无法进行检查。安装即表示您同意 Google 的使用条款。</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>。若稍后需更改选项，请前往 <ph name="SETTINGS_EXTENIONS_LINK"/>。</translation>
 <translation id="6229752134959014186">详细了解 Widevine</translation>
-<translation id="3318169548229684688">下载语音识别模型(<ph name="DOWNLOAD_SIZE"/>),以在此设备上处理语音</translation>
+<translation id="1492721339708236137">下载语音识别模型（约 700 MB），以便在此设备上处理语音</translation>
+<translation id="3438207944895781728">将英语语音识别模型替换为支持英语及其他语言的模型（约 700 MB），以便在此设备上处理语音</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>正请求您</translation>
 <translation id="3218385319396786393">已禁止在此网页上运行自动播放</translation>
 <translation id="4988333904713528597">始终允许自动播放<ph name="HOST"/></translation>
@@ -162,11 +163,12 @@
 <translation id="7404610376221341525">Brave 搜索</translation>
 <translation id="8184318863960255706">更多信息</translation>
 <translation id="780301667611848630">不用了，谢谢</translation>
-<translation id="1162706247109707219">通过单击“确定”，确认在更新到 Windows 10 或更高版本之前，您安装的 Brave 浏览器将不会收到关键安全补丁。此警告将不会再次显示。</translation>
+<translation id="8676825130735205504">通过单击“确定”，确认在更新到 Windows 10 版本 1809 或更高版本之前，您安装的 Brave 浏览器将不会收到关键安全补丁。此警告将不会再次显示。</translation>
 <translation id="2971591422768125177">点击“确定”即表示您确认，在更新到 macOS 13 或更高版本之前，您安装的 Brave 浏览器将不会收到关键安全补丁。此警告将不会再次显示。</translation>
 <translation id="6020553119523541665">该选项卡在另一个窗口中处于活动状态</translation>
 <translation id="4987392683074136770">点击该选项卡，其内容将显示在此窗口中</translation>
 <translation id="8355523213948477234">分割视图菜单按钮</translation>
+<translation id="5676222075684431564">链接的快速预览</translation>
 <translation id="6040143037577758943">关闭</translation>
 <translation id="6665472986740899785">Brave 的通知广告</translation>
 <translation id="5253166205743627564">感谢您通过点击私人广告支持 Brave 搜索。与大型科技公司不同，我们以匿名方式衡量广告效果，以保护您的隐私。</translation>
@@ -178,9 +180,17 @@
 <translation id="4375473250631001683">隐藏侧边栏图标</translation>
 <translation id="2613033293035359003">隐藏侧边栏</translation>
 <translation id="4233010476457917696">显示侧边栏</translation>
+<translation id="2366861772984716643">显示移动版</translation>
+<translation id="2605900499867742421">显示桌面版</translation>
+<translation id="5096629228858841636">在面板中打开</translation>
+<translation id="6323406350879995440">在标签页中打开</translation>
 <translation id="7829322605042304637">隐藏侧边栏图标</translation>
 <translation id="7349915168363514678">隐藏侧边栏</translation>
 <translation id="5404213409401164238">显示侧边栏</translation>
+<translation id="6132192266829502401">显示移动版</translation>
+<translation id="5216791116109025054">显示桌面版</translation>
+<translation id="7795485631246221742">在面板中打开</translation>
+<translation id="7431031462514584914">在标签页中打开</translation>
 <translation id="9149866541089851383">编辑...</translation>
 <translation id="1181037720776840403">删除</translation>
 <translation id="7513769021866698486">编辑项目</translation>
@@ -223,8 +233,14 @@
 <translation id="208311458690012764">无可用的存档版本</translation>
 <translation id="4515057635283480525">Internet Archive 保存了许多网页的历史版本。您想在存档中查找此页面吗？</translation>
 <translation id="8252977752585110703">抱歉，我们检查了 Internet Archive，没有找到此页面的存档版本。</translation>
+<translation id="8760033542299950706">Internet Archive 中有此页面的存档版本。</translation>
+<translation id="9058191570984399120">转到存档版本</translation>
 <translation id="8748778103033196270">在存档中查找</translation>
 <translation id="7369915833843501413">正在存档中查找</translation>
+<translation id="7624590129416334752">此页面已丢失，但有可用的存档版本</translation>
+<translation id="8866449065844831005">正在转到 <ph name="DATE"/>（<ph name="TIME_AGO"/>）的存档版本。</translation>
+<translation id="5752586510244325098">正在转到存档版本。</translation>
+<translation id="5705005007579711853">将在 <ph name="SECONDS"/> 后重定向…</translation>
 <translation id="191143826155037518">根据 <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL)，您可以使用 Brave（这里有 <ph name="BEGIN_LINK_OSS"/>根据各种其他许可获得的开源软件）<ph name="END_LINK_OSS"/>。
         您可以自己阅读一下 <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>有关如何自行下载和构建<ph name="END_LINK_BUILD_INSTRUCTIONS"/>用来创建此副本的特定 <ph name="BEGIN_LINK_SOURCE_CODE"/>源代码的说明<ph name="END_LINK_SOURCE_CODE"/>。</translation>
 <translation id="4474155171896946103">为所有标签页添加书签...</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">最小化标签页</translation>
 <translation id="7194343495483122559">展开标签页</translation>
 <translation id="1199054713803577378">最小化标签页</translation>
+<translation id="620063008506210600">展开标签页树</translation>
+<translation id="4208654390747064450">折叠标签页树</translation>
 <translation id="1337946268962884806">自定义顺序</translation>
 <translation id="8373664339577369248">自定义顺序</translation>
 <translation id="8120600068258956006">添加至播放列表</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">打开后，这将自动将所有非隐私标签页的标题和来源发送给 Leo 进行分类。如果你同时开启了发送页面内容，则每个标签页文本的简短摘录也会一并发送。</translation>
 <translation id="3435896845095436175">启用</translation>
 <translation id="9031526219709160683">Brave可以帮助你优化此网站的隐私设置。你想查看Brave的建议吗？</translation>
+<translation id="8460673600067363558">Brave 可以在兼容的网站上自动调整隐私设置，以提供最大程度的保护。</translation>
 <translation id="5739953050957336013">查阅建议</translation>
 <translation id="515462386448976244">隐私设置建议工具</translation>
 <translation id="6911328085206170823">不为此站点显示</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">主题和颜色</translation>
 <translation id="6724227215236550330">保存的密码会在此处显示。如要将密码导入到此设备上的 <ph name="BRAND"/>，请<ph name="BEGIN_LINK"/>选择 CSV 文件<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">如要将密码导入到此设备上的 <ph name="BRAND"/>，请选择 CSV 文件</translation>
+<translation id="6818157257618475668">使用 Brave 自动填充密码</translation>
+<translation id="7501197127389963009">关闭此选项后，Brave 将不再填充和保存密码（例如在您使用第三方密码管理器时）。</translation>
 <translation id="8570228839666486945">设备端AI</translation>
 <translation id="7447041379556102185">设备端语音识别</translation>
 <translation id="3456536577668402695">您的搜索和页面内容在此设备上处理。不会发送任何内容给 Brave 或被人工审核员看到。</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">否</translation>
 <translation id="2356070529366658676">询问</translation>
 <translation id="4472575034687746823">开始使用</translation>
+<translation id="142389341645668510">自定义 Brave</translation>
 <translation id="8081858229109418493">个人资料姓名和图标</translation>
 <translation id="6786747875388722282">扩展程序</translation>
 <translation id="984275831282074731">付款方式</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">与窗口相同</translation>
 <translation id="8721331068159819483">与 macOS 相同</translation>
 <translation id="4171684937791228083">始终在全屏显示工具栏</translation>
+<translation id="3623948252408240879">深色模式</translation>
+<translation id="391604213407228713">当浏览器使用深色模式时，强制网页内容使用深色模式</translation>
 <translation id="5840822070878669614">打开应用商店</translation>
 <translation id="1692470335103807198">获得更多主题</translation>
 <translation id="2906510232093002459">Brave 默认图片</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">大</translation>
 <translation id="2658845370685508484">全宽</translation>
 <translation id="1215972473274650670">使用可滚动标签栏</translation>
-<translation id="5219886318310413094">在所有窗口中显示固定的标签页</translation>
+<translation id="5405586650297060187">共享固定标签页</translation>
+<translation id="3728057095856923016">固定的标签页将在同一个用户配置文件的所有窗口之间共享</translation>
 <translation id="2396127686705429331">显示书签栏按钮</translation>
 <translation id="443318149139185498">在主菜单按钮上使用轮廓徽标</translation>
 <translation id="2814998458708016836">使用宽地址栏</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">允许Facebook登陆和嵌入帖子</translation>
 <translation id="7791141927430186653">允许 X（原为 Twitter）嵌入的推文</translation>
 <translation id="958971637207126733">允许 LinkedIn 嵌入帖子</translation>
-<translation id="1244912498725894944">某些 cookie 设置由 Brave 盾牌控制。您可以在&lt;a href="/content/braveShields"&gt;此处&lt;/a&gt;查看这些设置。</translation>
+<translation id="4429850881451192838">某些 cookie 设置由 Brave 盾牌控制。您可以在&lt;a href="chrome://settings/content/braveShields"&gt;此处&lt;/a&gt;查看这些设置。</translation>
 <translation id="5352519841984162795">此设置由 Brave 盾牌控制。</translation>
 <translation id="352287031024189516">此设置由 Google Sign-in 控制。</translation>
 <translation id="8792121506918889955">WebRTC IP 处理政策</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">语义历史记录搜索</translation>
 <translation id="6045998903985162478">为您访问的页面建立索引，以便您可以在历史记录、打开的标签页和 Leo 中轻松找到它们。</translation>
 <translation id="3962946446120925966">设备端语音识别</translation>
-<translation id="6408242130028978631">下载语音识别模型 (<ph name="DOWNLOAD_SIZE"/>),以便网站在此设备上处理语音。关闭此选项即可移除该模型。</translation>
+<translation id="1496673868427056940">下载语音识别模型（约 700 MB），以便网站可以在此设备上处理语音。选择“关闭”可移除该模型。</translation>
+<translation id="8666678546361132282">英语</translation>
+<translation id="8740605753151105820">英语及其他语言</translation>
 <translation id="5813105074916486721">本地历史记录保留时间</translation>
 <translation id="5671611745062206644">Brave 在本地存储您浏览历史记录的时长</translation>
 <translation id="7184510058087008090">1 天</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">检查带有保存在 Brave 中的不安全站点列表的 URL。</translation>
 <translation id="1144810021918451336">不能保护您免受危险网站、下载和扩展名的侵害。</translation>
 <translation id="4905744245455598930">防止已知危险的网站、下载和扩展。</translation>
+<translation id="2662389865993375281">同时会拦截被 Socket 标记为恶意软件的扩展程序。</translation>
 <translation id="5570470519803062774">站点和屏蔽设置</translation>
 <translation id="410351446219883937">自动播放</translation>
 <translation id="3512883292907992390">允许网站自动播放视频</translation>

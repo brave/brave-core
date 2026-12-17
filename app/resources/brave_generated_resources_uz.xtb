@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Widevine haqida batafsil</translation>
-<translation id="3318169548229684688">Ushbu qurilmada nutqni qayta ishlash uchun nutqni aniqlash modelini (<ph name="DOWNLOAD_SIZE"/>) yuklab olish</translation>
+<translation id="1492721339708236137">nutqni shu qurilmada qayta ishlash uchun nutqni aniqlash modelini (taxminan 700 MB) yuklab olmoqchi</translation>
+<translation id="3438207944895781728">nutqni shu qurilmada qayta ishlash uchun inglizcha nutqni aniqlash modelini ingliz va boshqa tillar uchun mo'ljallangan modelga (taxminan 700 MB) almashtirmoqchi</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> sizdan so'rayapti</translation>
 <translation id="3218385319396786393">Bu sahifada avtomatik o'ynatish bloklandi</translation>
 <translation id="4988333904713528597">Autoplay imkonini doimo <ph name="HOST"/> da berish</translation>
@@ -163,11 +164,12 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="7404610376221341525">Brave Qidiruv</translation>
 <translation id="8184318863960255706">Batafsil</translation>
 <translation id="780301667611848630">Kerak emas</translation>
-<translation id="1162706247109707219">OK tugmasini bosish orqali sizning Brave o'rnatishingiz Windows 10 yoki undan keyingi versiyaga yangilanmaguncha muhim xavfsizlik tuzatishlarini olmaydi. Bu ogohlantirish yana ko'rsatilmaydi.</translation>
+<translation id="8676825130735205504">OK tugmasini bosish orqali Windows 10 ning 1809 yoki undan keyingi versiyasiga yangilamaguningizcha o'rnatilgan Brave muhim xavfsizlik tuzatishlarini OLMASLIGINI tasdiqlaysiz. Bu ogohlantirish boshqa KO'RSATILMAYDI.</translation>
 <translation id="2971591422768125177">OK tugmasini bosish orqali sizning Brave o'rnatishingiz macOS 13 yoki undan keyingi versiyaga yangilanmaguncha muhim xavfsizlik tuzatishlarini olmaydi. Bu ogohlantirish yana ko'rsatilmaydi.</translation>
 <translation id="6020553119523541665">Bu tab boshqa bir oynada faol</translation>
 <translation id="4987392683074136770">Bu tabni bosish uning mazmunini bu oynaga olib keladi</translation>
 <translation id="8355523213948477234">Bo'lingan ko'rinish menyu tugmasi</translation>
+<translation id="5676222075684431564">Havolaning tezkor ko'rinishi</translation>
 <translation id="6040143037577758943">Yopish</translation>
 <translation id="6665472986740899785">Brave E'lon Bildirishnomasi</translation>
 <translation id="5253166205743627564">Brave Qidiruvni qo'llab-quvvatlaganingiz uchun rahmat. Katta Texnologiya kabi emas, biz reklamani anonim ravishda baholaymiz, shuning uchun maxfiyligingiz saqlanadi.</translation>
@@ -179,9 +181,17 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4375473250631001683">Yon panel belgisini yashirish</translation>
 <translation id="2613033293035359003">Yon panelni yashirish</translation>
 <translation id="4233010476457917696">Yon panelni ko'rsatish</translation>
+<translation id="2366861772984716643">Mobil versiyani ko'rsatish</translation>
+<translation id="2605900499867742421">Kompyuter versiyasini ko'rsatish</translation>
+<translation id="5096629228858841636">Panelda ochish</translation>
+<translation id="6323406350879995440">Varaqda ochish</translation>
 <translation id="7829322605042304637">Yon Panel Belgisini Yashirish</translation>
 <translation id="7349915168363514678">Yon Panelni Yashirish</translation>
 <translation id="5404213409401164238">Yon panelni koʻrsatish</translation>
+<translation id="6132192266829502401">Mobil versiyani ko'rsatish</translation>
+<translation id="5216791116109025054">Kompyuter versiyasini ko'rsatish</translation>
+<translation id="7795485631246221742">Panelda ochish</translation>
+<translation id="7431031462514584914">Varaqda ochish</translation>
 <translation id="9149866541089851383">Tahrirlash...</translation>
 <translation id="1181037720776840403">Olib tashlash</translation>
 <translation id="7513769021866698486">Elementni tahrirlash</translation>
@@ -224,8 +234,14 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="208311458690012764">Arxivlangan versiya mavjud emas</translation>
 <translation id="4515057635283480525">Internet Archive ko'plab veb-sahifalarning oldingi versiyalarini saqlaydi. Ushbu sahifani Arxivdan qidirishni xohlaysizmi?</translation>
 <translation id="8252977752585110703">Kechirasiz, biz Internet Archive'ni tekshirdik va unda ushbu sahifaning arxivlangan versiyasi mavjud emas.</translation>
+<translation id="8760033542299950706">Internet Archive'da ushbu sahifaning arxivlangan versiyasi mavjud.</translation>
+<translation id="9058191570984399120">Arxivlangan versiyaga o'tish</translation>
 <translation id="8748778103033196270">Arxivda qidirish</translation>
 <translation id="7369915833843501413">Arxivda qidirilmoqda</translation>
+<translation id="7624590129416334752">Bu sahifa topilmadi, lekin arxivlangan versiyasi mavjud</translation>
+<translation id="8866449065844831005">Sizni <ph name="DATE"/> sanasidagi (<ph name="TIME_AGO"/>) arxivlangan versiyaga olib o'tmoqdamiz.</translation>
+<translation id="5752586510244325098">Sizni arxivlangan versiyaga olib o'tmoqdamiz.</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/> soniyadan so'ng yo'naltiriladi…</translation>
 <translation id="191143826155037518">Brave sizga <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) ostida taqdim etilgan va turli xil boshqa litsenziyalar ostida <ph name="BEGIN_LINK_OSS"/>open source software<ph name="END_LINK_OSS"/> o'z ichiga oladi.
         Siz <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>yuklab olish va o'zingiz uchun qanday yaratish bo'yicha ko'rsatmalarni<ph name="END_LINK_BUILD_INSTRUCTIONS"/> ushbu nusxani yaratish uchun ishlatilgan maxsus <ph name="BEGIN_LINK_SOURCE_CODE"/>manba kodini<ph name="END_LINK_SOURCE_CODE"/> o'qishingiz mumkin.</translation>
 <translation id="4474155171896946103">Barcha varaqlarni bukmark qilish...</translation>
@@ -300,6 +316,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="480565261566115689">Varaqlarni minimallashtirish</translation>
 <translation id="7194343495483122559">Varaqlarni kengaytirish</translation>
 <translation id="1199054713803577378">Varaqlarni minimallashtirish</translation>
+<translation id="620063008506210600">Varaqlar daraxtini kengaytirish</translation>
+<translation id="4208654390747064450">Varaqlar daraxtini yig'ish</translation>
 <translation id="1337946268962884806">Maxsus tartib</translation>
 <translation id="8373664339577369248">maxsus tartib</translation>
 <translation id="8120600068258956006">Pleylistga qoʻshish</translation>
@@ -379,6 +397,7 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="7103144720752576727">Ochilganda, bu barcha maxfiy bo'lmagan varaqlarning sarlavhalari va manbasini (origin) tasniflash uchun avtomatik ravishda Leo'ga yuboradi. Agar siz sahifa tarkibini yuborishni ham yoqsangiz, har bir varaq matnining qisqa parchalari ham yuboriladi.</translation>
 <translation id="3435896845095436175">Yoqish</translation>
 <translation id="9031526219709160683">Brave bu saytning maxfiylik sozlamalarini optimallashtirish uchun sizga yordam bera oladi. Brave tavsiyalaringizni korib chiqishni xohlaysizmi?</translation>
+<translation id="8460673600067363558">Brave maksimal himoya uchun mos saytlarda maxfiylik sozlamalarini avtomatik moslashtirishi mumkin.</translation>
 <translation id="5739953050957336013">Tavsiyalarni korib chiqish</translation>
 <translation id="515462386448976244">Maxfiylik sozlamalarini taklif qilish vositasi</translation>
 <translation id="6911328085206170823">Bu sayt uchun koʻrsatilmasin</translation>
@@ -388,6 +407,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="6501807887341963552">Mavzu va ranglar</translation>
 <translation id="6724227215236550330">Saqlangan parollar shu yerda koʻrsatiladi. Ushbu qurilmadagi <ph name="BRAND"/>ga parollarni import qilish uchun <ph name="BEGIN_LINK"/>CSV faylni tanlang<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Ushbu qurilmadagi <ph name="BRAND"/>ga parollarni import qilish uchun CSV faylni tanlang</translation>
+<translation id="6818157257618475668">Parollarni Brave yordamida avtomatik to'ldirish</translation>
+<translation id="7501197127389963009">Brave parollarni to'ldirishi va saqlashini to'xtatish uchun buni o'chiring (masalan, uchinchi tomon parol menejerini ishlatganingizda).</translation>
 <translation id="8570228839666486945">Qurilmada AI</translation>
 <translation id="7447041379556102185">Qurilmadagi nutqni aniqlash</translation>
 <translation id="3456536577668402695">Sizning qidiruvlaringiz va sahifa tarkibi ushbu qurilmada qayta ishlanadi. Brave-ga hech narsa yuborilmaydi va inson ko'rib chiquvchilari tomonidan ko'rilmaydi.</translation>
@@ -397,6 +418,7 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4250680216510889253">Yoʻq</translation>
 <translation id="2356070529366658676">Soʻrash</translation>
 <translation id="4472575034687746823">Foydalanishni boshlash</translation>
+<translation id="142389341645668510">Brave ni moslashtirish</translation>
 <translation id="8081858229109418493">Profil nomi va belgi</translation>
 <translation id="6786747875388722282">Kengaytmalar</translation>
 <translation id="984275831282074731">Toʻlov usullari</translation>
@@ -409,6 +431,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="1336940801687497203">Windows kabi</translation>
 <translation id="8721331068159819483">macOS kabi</translation>
 <translation id="4171684937791228083">To'liq ekranda asboblar panelini doim ko'rsating</translation>
+<translation id="3623948252408240879">Tungi rejim</translation>
+<translation id="391604213407228713">Brauzerda qorong'i rejimdan foydalanayotganingizda veb-kontent uchun qorong'i rejimni majburiy yoqish</translation>
 <translation id="5840822070878669614">Web Store'ni ochish</translation>
 <translation id="1692470335103807198">Ko'proq temalar oling</translation>
 <translation id="2906510232093002459">Brave standart tasvirlar</translation>
@@ -469,7 +493,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4209092469652827314">Katta</translation>
 <translation id="2658845370685508484">To'liq eni</translation>
 <translation id="1215972473274650670">Aylantiriluvchi yorliq tasmasi ishlatish</translation>
-<translation id="5219886318310413094">Barcha oynalarda pinlangan varaqlarni ko'rsatish</translation>
+<translation id="5405586650297060187">Umumiy mahkamlangan varaqlar</translation>
+<translation id="3728057095856923016">Mahkamlangan varaqlar bir xil profildagi barcha oynalar o'rtasida umumiy bo'ladi</translation>
 <translation id="2396127686705429331">Bukmarklar tugmasini ko'rsatish</translation>
 <translation id="443318149139185498">Asosiy menyu tugmasi uchun kontur logotipidan foydalaning</translation>
 <translation id="2814998458708016836">Keng manzil satridan foydalaning</translation>
@@ -605,7 +630,7 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="863171915776379000">Facebook hisoblari va ichki postlariga ruxsat berish</translation>
 <translation id="7791141927430186653">X (oldindan Twitter) joylashtirilgan tvitlarni ruxsat berish</translation>
 <translation id="958971637207126733">LinkedIn ichki postlariga ruxsat berish</translation>
-<translation id="1244912498725894944">Ba'zi cookie fayl sozlamalari Brave Qalqonlar tomonidan boshqariladi. Ularni &lt;a href="/content/braveShields"&gt;bu yerda&lt;/a&gt; koʻrishingiz mumkin.</translation>
+<translation id="4429850881451192838">Ba'zi cookie fayl sozlamalari Brave Qalqonlar tomonidan boshqariladi. Ularni &lt;a href="chrome://settings/content/braveShields"&gt;bu yerda&lt;/a&gt; ko'rishingiz mumkin.</translation>
 <translation id="5352519841984162795">Bu sozlama Brave Qalqonlar tomonidan boshqariladi.</translation>
 <translation id="352287031024189516">Bu sozlama Google hisobiga kirish tomonidan boshqariladi.</translation>
 <translation id="8792121506918889955">WebRTC IP manzillarini boshqarish siyosati</translation>
@@ -617,7 +642,9 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="2224032129673914306">Semantik tarix qidiruvi</translation>
 <translation id="6045998903985162478">Siz tashrif buyurgan sahifalarni indekslang, shunda ularni tarix, ochiq varaqlar va Leoda osongina topishingiz mumkin.</translation>
 <translation id="3962946446120925966">Qurilmadagi nutqni aniqlash</translation>
-<translation id="6408242130028978631">Saytlar nutqni shu qurilmada qayta ishlashi uchun nutqni aniqlash modelini (<ph name="DOWNLOAD_SIZE"/>) yuklab oling. Modelni olib tashlash uchun bu sozlamani o‘chiring.</translation>
+<translation id="1496673868427056940">Saytlar nutqni shu qurilmada qayta ishlashi uchun nutqni aniqlash modelini (taxminan 700 MB) yuklab oling. Modelni olib tashlash uchun "O'chiq"ni tanlang.</translation>
+<translation id="8666678546361132282">Ingliz tili</translation>
+<translation id="8740605753151105820">Ingliz tili va boshqa tillar</translation>
 <translation id="5813105074916486721">Lokal tarixni saqlash</translation>
 <translation id="5671611745062206644">Brave koʻrish tarixingizni lokal ravishda qancha muddat saqlaydi</translation>
 <translation id="7184510058087008090">1 kun</translation>
@@ -669,6 +696,7 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="814018970995616154">Brave'da saqlangan xavfli saytlar ro'yxati bilan URL ni tekshiradi.</translation>
 <translation id="1144810021918451336">Sizni xavfli veb-saytlar, yuklanmalar va kengaytmalardan himoyalamaydi.</translation>
 <translation id="4905744245455598930">Ma'lum xavfli saytlarga, yuklab olinadigan materiallar va kengaytmalarga qarshi himoya qiladi.</translation>
+<translation id="2662389865993375281">Shuningdek, Socket tomonidan zararli dastur deb belgilangan kengaytmalarni ham bloklaydi.</translation>
 <translation id="5570470519803062774">Sayt va Qalqonlar Sozlamalari</translation>
 <translation id="410351446219883937">Avtomatik ijro</translation>
 <translation id="3512883292907992390">Saytlarga videolarni avtomatik ijro etishga ruxsat bering</translation>

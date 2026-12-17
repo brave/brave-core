@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Uygulamadan çıkıldığında</translation>
 <translation id="9140049656798805345">Site Verilerini Şimdi Yok Et</translation>
 <translation id="1680858055899097121">Göz atma oturumları arasında sekmeleri açık bırakmayın</translation>
+<translation id="3640032588085310280">Tarayıcı kilidi</translation>
+<translation id="6801669043381499140">Gizli sekmeler kilitli</translation>
+<translation id="3923670775625289769">Gizli sekmelerin kilidini aç</translation>
+<translation id="1898641817963032998">Normal sekmeleri aç</translation>
+<translation id="7948624720465979899">Gizli sekmeleri veya Brave uygulamasının tamamını cihazınızın ekran kilidiyle kilitleyin</translation>
 <translation id="7142548388914389999">Gizlilik korumalı ürün analizine izin ver (P3A)</translation>
 <translation id="5254037869598726291">Anonimleştirilmiş P3A bilgisi, Brave'in genel kullanımı tahmin etmesine yardımcı olur ve popüler özellikleri geliştirmeye devam etmemizi garanti eder.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Tarayıcıyı zevkinize göre özelleştirin: Tema, adres çubuğu konumu, kısayollar ve daha fazlası.</translation>
 <translation id="7180865173735832675">Özelleştir</translation>
 <translation id="4485415417734000333">Varsayılanları kullan</translation>
+<translation id="142389341645668510">Brave'i Özelleştir</translation>
+<translation id="157768355422369573">Sonraki: Araç çubuğu kısayolu</translation>
+<translation id="3267408532523306551">Sonraki: Menüyü özelleştir</translation>
+<translation id="7192842096576108479">Sonraki: Tema</translation>
+<translation id="2453860139492968684">Tamamlandı</translation>
+<translation id="4869146460927742717">Adres çubuğu konumu</translation>
+<translation id="8595331512840078460">Alt araç çubuğunu göster</translation>
 <translation id="7818938154803162778">Tabii, yardım ederim</translation>
 <translation id="5298784657468199167">Çökme raporları gönder</translation>
 <translation id="6188781052835527980">Kilitlenme veya çökme yaşarsanız anonim tanı raporu gönderin.</translation>
@@ -388,8 +400,8 @@ Bunu yapmak istediğinizden emin misiniz?</translation>
 <translation id="3974348661685061050">7 gün ücretsiz deneyin</translation>
 <translation id="5789441016350810005">Brave Ads, tarayıcı arka plandayken gönderildi</translation>
 <translation id="7781069478569868053">Yeni Sekme Sayfası</translation>
-<translation id="5927196110206824867">Sponsorlu arka plan görselleri Brave'in bağımsız, kullanıcı öncelikli bir Web oluşturma misyonunu destekliyor. Ve Teknoloji Devleri'nin aksine, gizliliğinizi korumak için reklam performansını anonim olarak ölçüyoruz.</translation>
-<translation id="6165508094623778733">Daha fazla bilgi edin</translation>
+<translation id="1368293912421988271">Sponsorlu</translation>
+<translation id="4087245663782762873">Brave'in bağımsız, kullanıcı öncelikli bir Web oluşturma misyonunu Sponsorlu Reklamlarla destekleyin. Reklam performansını sizi tanımlamadan, gizli bir şekilde ölçüyoruz. <ph name="BEGIN_LINK"/>Daha fazla bilgi/Vazgeçme seçenekleri<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Arka Plan Resimleri</translation>
 <translation id="8522669544471808198">Arka Plan Resimlerini Göster</translation>
 <translation id="6258554626602400736">Yeni Sekme Sayfası Reklamlarını Göster</translation>
@@ -484,7 +496,6 @@ Bunu yapmak istediğinizden emin misiniz?</translation>
 <translation id="8903462729414407077">Haftalık haber alın</translation>
 <translation id="7450323860390658083">Ziyaret ettiğiniz web sitelerinden hangilerinin gizliliği en fazla ihlal ettiği hakkında bilgi alın.\n\nBu gizlilik istatistiklerini sadece siz görebilirsiniz. Brave tarayıcısındaki hiçbir kişisel veri veya tarama geçmişi cihazınızı terk etmeyecektir.</translation>
 <translation id="6170159749517116894">Gizlilik raporlarını açın</translation>
-<translation id="1669047024429367828">Görünürlük</translation>
 <translation id="5966707198760109579">Hafta</translation>
 <translation id="8987927404178983737">Ay</translation>
 <translation id="4302754476737420523">3 Ay</translation>
@@ -520,9 +531,16 @@ Bunu yapmak istediğinizden emin misiniz?</translation>
 <translation id="8710601165725654801">Dinamik renkler</translation>
 <translation id="7865194971711852999">Uygulama teması duvar kağıdı renkleriyle eşleşir</translation>
 <translation id="1383876407941801731">Ara</translation>
+<translation id="6165508094623778733">Daha fazla bilgi edinin</translation>
 <translation id="13296465911709339">Metnin panoya kopyalandı.</translation>
 <translation id="2735834606413553397">Halka açık adres panoya kopyalandı.</translation>
 <translation id="2977461003134694205">Gizlilik İstatistikleri</translation>
+<translation id="5596627076506792578">Diğer seçenekler</translation>
+<translation id="3679710115586761518">Gizlilik raporu</translation>
+<translation id="1339885674700561397">Brave özetini başlat</translation>
+<translation id="8967142489858814610">Gizlilik istatistiklerini gizle</translation>
+<translation id="2600529277811550000">Kalkanlar özetiniz hazır</translation>
+<translation id="8429031532928230614">Brave sizin için kötü içerikleri engellemekle meşguldü! <ph name="BEGIN_LINK"/>Özetinizi görün<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Gizlilik Şartları</translation>
 <translation id="5705882733397021510">Geri Git</translation>
 <translation id="8450375131309292971">Yenilemek için çekin</translation>
@@ -797,9 +815,6 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="4945690646623486292">Ağ Seç</translation>
 <translation id="8006088103295786154">Brave Cüzdan'a Eriş</translation>
 <translation id="5308380583665731573">Bağlan</translation>
-<translation id="8030169304546394654">Bağlantı kesildi</translation>
-<translation id="3423275441470187644">Güven</translation>
-<translation id="2391762656119864333">İptal et</translation>
 <translation id="3432029672560911238">Kullanıcı hesabı</translation>
 <translation id="5753378322046059140">Hesap değiştir</translation>
 <translation id="3897092660631435901">Menü</translation>
@@ -923,6 +938,7 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="616021855350068202">Mint etmeyi başlat</translation>
 <translation id="4377316227435786423">Hesabı başlat</translation>
 <translation id="7474306790151660826">Multisig işlemini başlat</translation>
+<translation id="2391762656119864333">İptal et</translation>
 <translation id="363258595406850968">Yetkili ayarla</translation>
 <translation id="2091563464450586155">Mint et</translation>
 <translation id="1252941298291625577">Yak</translation>
@@ -955,7 +971,7 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="7751715172931488388">Öğe ekle</translation>
 <translation id="7285167584112910782">Brave hızlı eylem araması</translation>
 <translation id="2326703104633309781">Brave Çeviriyi kullan</translation>
-<translation id="5802752138057422257">ASCII olmayan karakterler tespit edildi!</translation>
+<translation id="6980520267116175375">Beklenmeyen karakterler tespit edildi</translation>
 <translation id="442709594176931966">Orijinal mesajı görüntüle</translation>
 <translation id="2239252396088484499">Mesajı ASCII kodlamasıyla görüntüle</translation>
 <translation id="4530494379350999373">Origin</translation>
@@ -1124,11 +1140,18 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="1336494649091412226">Brave'den çıkmak istediğinize emin misiniz?</translation>
 <translation id="6061635824229591714">Site Verileri Yok Edilsin mi?</translation>
 <translation id="1265051174491933207">Yok etme bu sitenin açık tüm <ph name="SITE_NAME"/> sekmelerini kapatacak ve tüm site verilerini silecek. Bu işlem geri alınamaz.</translation>
+<translation id="6723018374385654082">Uzantılar dahili sayfalarda kullanılamaz</translation>
+<translation id="7139930474949607640">Yüklü uzantılar</translation>
+<translation id="5734827796031203983">Uzantı ayarları</translation>
+<translation id="4477067049793511066">Uzantı ayarları</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> bu sayfada çalışamaz</translation>
+<translation id="2695943520968279338">Uzantıları keşfet</translation>
+<translation id="5600670687554041027">Uzantı desteği hâlâ deneysel aşamadadır. Bazı uzantılar mobil için geliştirilmediğinden beklendiği gibi çalışmayabilir.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> için diğer seçenekler</translation>
+<translation id="4350065043422286972">Sabitlendi</translation>
 <translation id="4426990318287827331">Verileri Yok Et</translation>
 <translation id="7942415993090181327">Sohbet geçmişi</translation>
 <translation id="6859935199732075666">Güvenli Gezinti hatalarını göster</translation>
-<translation id="2735247450315842119">Gizli sekmelerde ekran görüntülerine izin ver</translation>
-<translation id="8420414929552321089">İzin verilirse, gizli sekmeler birden fazla uygulama açıkken de görünür olacaktır.</translation>
 <translation id="7956713633345437162">Mobil yer işaretleri</translation>
 <translation id="7984508421152399880">Şimdi Satın Al</translation>
 <translation id="6261139507111008244">Misyonumuzu destekleyin &amp; açık kaynak çalışmaları</translation>

@@ -49,7 +49,8 @@
 <translation id="2200626478572277092">לניגון מדיה בדף אינטרנט לפעמים יש צורך ב-Widevine. זהו תוסף של Google שנטען משרתי Google, ש-Brave לא יכול לבדוק. עליך להסכים לתנאי השימוש של גוגל.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>או שנו מאוחר יותר ב-<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">מידע נוסף אודות Widevine</translation>
-<translation id="3318169548229684688">להוריד מודל לזיהוי דיבור (<ph name="DOWNLOAD_SIZE"/>) כדי לעבד דיבור במכשיר הזה</translation>
+<translation id="1492721339708236137">להוריד מודל לזיהוי דיבור (כ-700 MB) כדי לעבד דיבור במכשיר זה</translation>
+<translation id="3438207944895781728">להחליף את המודל לזיהוי דיבור באנגלית במודל לאנגלית ולשפות נוספות (כ-700 MB) כדי לעבד דיבור במכשיר זה</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>מבקש מכם</translation>
 <translation id="3218385319396786393">ההפעלה האוטומטית נחסמה בדף זה</translation>
 <translation id="4988333904713528597">הרשו תמיד הפעלה אוטומטית ל-<ph name="HOST"/></translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">חיפוש Brave</translation>
 <translation id="8184318863960255706">מידע נוסף</translation>
 <translation id="780301667611848630">לא תודה</translation>
-<translation id="1162706247109707219">על ידי לחיצה על אישור, אתה מאשר שההתקנה שלך של Brave לא תקבל תיקוני אבטחה קריטיים עד שתעדכן ל-Windows 10 ואילך. אזהרה זו לא תופיע שוב.</translation>
+<translation id="8676825130735205504">על ידי לחיצה על אישור, אתה מאשר שההתקנה שלך של Brave לא תקבל תיקוני אבטחה קריטיים עד שתעדכן ל-Windows 10 גרסה 1809 ואילך. אזהרה זו לא תופיע שוב.</translation>
 <translation id="2971591422768125177">על ידי לחיצה על אישור, אתה מאשר שההתקנה שלך של Brave לא תקבל תיקוני אבטחה קריטיים עד שתעדכן ל-macOS 13 ואילך. אזהרה זו לא תופיע שוב.</translation>
 <translation id="6020553119523541665">הלשונית הזאת פעילה בחלון אחר</translation>
 <translation id="4987392683074136770">הקשה על לשונית זו תביא את תוכנו לחלון זה</translation>
 <translation id="8355523213948477234">כפתור תפריט לתצוגה חצויה</translation>
+<translation id="5676222075684431564">תצוגה מקדימה מהירה של קישור</translation>
 <translation id="6040143037577758943">סגירה</translation>
 <translation id="6665472986740899785">התראת Brave Ad</translation>
 <translation id="5253166205743627564">תודה על תמיכתך בחיפוש Brave באמצעות לחיצה על מודעה פרטית. שלא כמו חברות ביג טק, אנחנו מודדים ביצועי מודעות באופן אנונימי כדי לשמור על הפרטיות שלך.</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">הסתר סמל סרגל צד</translation>
 <translation id="2613033293035359003">הסתר סרגל צידי</translation>
 <translation id="4233010476457917696">הצג סרגל צידי</translation>
+<translation id="2366861772984716643">הצג גרסה לנייד</translation>
+<translation id="2605900499867742421">הצג גרסה למחשב</translation>
+<translation id="5096629228858841636">פתח בחלונית</translation>
+<translation id="6323406350879995440">פתח בכרטיסייה</translation>
 <translation id="7829322605042304637">הסתר סמל סרגל צד</translation>
 <translation id="7349915168363514678">הסתר סרגל צידי</translation>
 <translation id="5404213409401164238">הצג סרגל צידי</translation>
+<translation id="6132192266829502401">הצג גרסה לנייד</translation>
+<translation id="5216791116109025054">הצג גרסה למחשב</translation>
+<translation id="7795485631246221742">פתח בחלונית</translation>
+<translation id="7431031462514584914">פתח בכרטיסייה</translation>
 <translation id="9149866541089851383">ערוך...</translation>
 <translation id="1181037720776840403">הסרה</translation>
 <translation id="7513769021866698486">עריכת פריט</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">אין גרסה מאורכבת זמינה</translation>
 <translation id="4515057635283480525">Internet Archive שומר גרסאות קודמות של דפי אינטרנט רבים. האם ברצונך לחפש דף זה בארכיון?</translation>
 <translation id="8252977752585110703">מצטערים, בדקנו ב-Internet Archive ואין בו גרסה מאורכבת של דף זה.</translation>
+<translation id="8760033542299950706">ב-Internet Archive קיימת גרסה מאורכבת של דף זה.</translation>
+<translation id="9058191570984399120">עבור לגרסה המאורכבת</translation>
 <translation id="8748778103033196270">חפש בארכיון</translation>
 <translation id="7369915833843501413">מחפש בארכיון</translation>
+<translation id="7624590129416334752">דף זה חסר, אך קיימת גרסה מאורכבת שלו</translation>
+<translation id="8866449065844831005">מעביר אותך לגרסה המאורכבת מתאריך <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">מעביר אותך לגרסה המאורכבת.</translation>
+<translation id="5705005007579711853">מעביר בעוד <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave זמין עבורך תחת <ph name="BEGIN_LINK_MPL"/> הרישיון הציבורי של מוזילה 2.0<ph name="END_LINK_MPL"/> (MPL) אשר כולל <ph name="BEGIN_LINK_OSS"/> תוכנת קוד פתוח<ph name="END_LINK_OSS"/> תחת מגוון רישיונות אחרים. באפשרותך לקרוא <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/> הנחיות כיצד להוריד ולבנות בעצמך<ph name="END_LINK_BUILD_INSTRUCTIONS"/> את <ph name="BEGIN_LINK_SOURCE_CODE"/>קוד המקור הספציפי בו נעשה שימוש כדי ליצור עותק זה <ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">צור סימניה לכל הכרטיסיות...</translation>
 <translation id="3987546108749866209">השתמשו בכרטיסיות אנכיות</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">מזער כרטיסיות</translation>
 <translation id="7194343495483122559">הרחב כרטיסיות</translation>
 <translation id="1199054713803577378">מזער כרטיסיות</translation>
+<translation id="620063008506210600">הרחב עץ כרטיסיות</translation>
+<translation id="4208654390747064450">כווץ עץ כרטיסיות</translation>
 <translation id="1337946268962884806">סדר מותאם אישית</translation>
 <translation id="8373664339577369248">סדר מותאם אישית</translation>
 <translation id="8120600068258956006">הוסף לרשימת השמעה</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">כאשר ייפתח, הדבר ישלח אוטומטית את הכותרות ואת ה-origin של כל הלשוניות שאינן פרטיות אל Leo כדי לסווג אותן. אם תפעיל גם שליחת תוכן הדף, קטעים קצרים מהטקסט של כל לשונית יישלחו גם כן.</translation>
 <translation id="3435896845095436175">הפעל</translation>
 <translation id="9031526219709160683">Brave יכול לעזור לך לייעל את הגדרות הפרטיות של האתר הזה. האם אתה רוצה לעיין בהצעות של Brave?</translation>
+<translation id="8460673600067363558">Brave יכול להתאים אוטומטית את הגדרות הפרטיות באתרים תואמים לקבלת הגנה מרבית.</translation>
 <translation id="5739953050957336013">הצעות חיפוש</translation>
 <translation id="515462386448976244">כלי הצעות להגדרות פרטיות</translation>
 <translation id="6911328085206170823">אל תציג באתר זה</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">נושא וצבעים</translation>
 <translation id="6724227215236550330">סיסמאות שמורות יופיעו כאן. כדי לייבא סיסמאות אל <ph name="BRAND"/> במכשיר זה, <ph name="BEGIN_LINK"/> יש לבחור קובץ CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">כדי לייבא סיסמאות אל <ph name="BRAND"/> במכשיר זה, יש לבחור קובץ CSV</translation>
+<translation id="6818157257618475668">מילוי אוטומטי של סיסמאות באמצעות Brave</translation>
+<translation id="7501197127389963009">כבה אפשרות זו כדי למנוע מ-Brave למלא ולשמור סיסמאות (לדוגמה, כשאתה משתמש במנהל סיסמאות של צד שלישי).</translation>
 <translation id="8570228839666486945">AI על ההתקן</translation>
 <translation id="7447041379556102185">זיהוי דיבור במכשיר</translation>
 <translation id="3456536577668402695">החיפושים ותוכן העמודים מעובדים במכשיר זה. שום דבר לא נשלח ל-Brave ולא נצפה על ידי בודקים אנושיים.</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">לא</translation>
 <translation id="2356070529366658676">שאל</translation>
 <translation id="4472575034687746823">תחילת העבודה</translation>
+<translation id="142389341645668510">התאמה אישית של Brave</translation>
 <translation id="8081858229109418493">שם ואייקון הפרופיל</translation>
 <translation id="6786747875388722282">תוספים</translation>
 <translation id="984275831282074731">אמצעי תשלום</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">כמו Windows</translation>
 <translation id="8721331068159819483">כמו macOS</translation>
 <translation id="4171684937791228083">הצג תמיד את סרגל הכלים במסך מלא</translation>
+<translation id="3623948252408240879">מצב לילה</translation>
+<translation id="391604213407228713">אלץ מצב כהה בתוכן אתרים כשאתה משתמש במצב כהה בדפדפן</translation>
 <translation id="5840822070878669614">‏פתח את חנות האינטרנט של Brave</translation>
 <translation id="1692470335103807198">קבל/י ערכות נושא נוספות</translation>
 <translation id="2906510232093002459">תמונות ברירת מחדל של Brave</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">גדול</translation>
 <translation id="2658845370685508484">רוחב מלא</translation>
 <translation id="1215972473274650670">השתמש בפס הכרטיסיות הרחוק</translation>
-<translation id="5219886318310413094">הראה את הלשונות הצמודות בכל החלונות</translation>
+<translation id="5405586650297060187">כרטיסיות מוצמדות משותפות</translation>
+<translation id="3728057095856923016">כרטיסיות מוצמדות ישותפו בכל החלונות באותו פרופיל</translation>
 <translation id="2396127686705429331">הצג כפתור סימניות</translation>
 <translation id="443318149139185498">השתמש בלוגו קו מתאר בכפתור התפריט הראשי</translation>
 <translation id="2814998458708016836">השתמש בשורת כתובת רחבה</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">התר/י התחברויות לפייסבוק ופוסטים מוטבעים</translation>
 <translation id="7791141927430186653">אפשר ציוצים מוטבעים של X (לשעבר Twitter)</translation>
 <translation id="958971637207126733">נא לאפשר פוסטים מוטבעים</translation>
-<translation id="1244912498725894944">הגדרות מסוימות של קובצי עוגיות נשלטות על ידי מגיני Brave. אפשר לראות אותן &lt;a href="/content/braveShields"&gt;כאן&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">הגדרות מסוימות של קובצי עוגיות נשלטות על ידי מגיני Brave. אפשר לראות אותן &lt;a href="chrome://settings/content/braveShields"&gt;כאן&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">ההגדרה הזו נשלטת על ידי מגיני Brave.</translation>
 <translation id="352287031024189516">ההגדרה הזו נשלטת באמצעות התחברות לחשבון Google.</translation>
 <translation id="8792121506918889955">מדיניות טיפול ב- WebRTC IP</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">חיפוש היסטוריה סמנטי</translation>
 <translation id="6045998903985162478">אינדוקס של דפים שאתה מבקר בהם כדי שתוכל למצוא אותם בקלות בהיסטוריה, בכרטיסיות פתוחות וב-Leo.</translation>
 <translation id="3962946446120925966">זיהוי דיבור במכשיר</translation>
-<translation id="6408242130028978631">הורד מודל לזיהוי דיבור (<ph name="DOWNLOAD_SIZE"/>) כדי שאתרים יוכלו לעבד דיבור במכשיר זה. כבה אפשרות זו כדי להסיר את המודל.</translation>
+<translation id="1496673868427056940">הורד מודל לזיהוי דיבור (כ-700 MB) כדי שאתרים יוכלו לעבד דיבור במכשיר זה. בחר "כבוי" כדי להסיר את המודל.</translation>
+<translation id="8666678546361132282">אנגלית</translation>
+<translation id="8740605753151105820">אנגלית ושפות נוספות</translation>
 <translation id="5813105074916486721">שמירת היסטוריה מקומית</translation>
 <translation id="5671611745062206644">למשך כמה זמן Brave שומר את היסטוריית הגלישה שלך באופן מקומי</translation>
 <translation id="7184510058087008090">יום 1</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">בדיקת כתובות URL באמצעות רשימה של אתרים לא בטוחים ששמורה ב-Brave.</translation>
 <translation id="1144810021918451336">אינו מגן מפני אתרים הורדות והרחבות שעלולים לסכן אותך.</translation>
 <translation id="4905744245455598930">מגן נגד אתרים, הורדות, ותוספים שידועים כמסוכנים.</translation>
+<translation id="2662389865993375281">חוסם גם תוספים שסומנו כנוזקה על ידי Socket.</translation>
 <translation id="5570470519803062774">הגדרות אתר ו-Shields</translation>
 <translation id="410351446219883937">הפעלה אוטומטית</translation>
 <translation id="3512883292907992390">אפשר לאתרים להפעיל סרטונים באופן אוטומטי</translation>

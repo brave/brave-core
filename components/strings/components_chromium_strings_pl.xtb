@@ -15,11 +15,13 @@
 <translation id="2017237562285586622">Zezwalaj Brave na korzystanie z sieci w ustawieniach zapory sieciowej
         lub oprogramowania antywirusowego.</translation>
 <translation id="4949828774841497663">Otwórz kolejno Aplikacje &gt; Ustawienia systemu &gt; Sieć, wybierz aktywną sieć, kliknij przycisk Szczegóły… i usuń zaznaczenie wszystkich zaznaczonych serwerów proxy.</translation>
+<translation id="8478154085901340543">Przypomnienie: najlepsze funkcje bezpieczeństwa Brave na wyciągnięcie ręki</translation>
 <translation id="3269554930871094325">Otwórz menu Brave &gt; <ph name="SETTINGS_TITLE"/> &gt; <ph name="SYSTEM_TITLE"/> &gt; <ph name="PROXIES_TITLE"/> &gt; Sieć i internet &gt; Serwer proxy i odznacz „Automatycznie wykrywaj ustawienia”.</translation>
 <translation id="6159073403999048272">Te strony są przeznaczone dla programistów Brave i mogą nie być aktywnie utrzymywane ani testowane. Aby je włączyć, otwórz <ph name="BEGIN_LINK"/>chrome://chrome-urls<ph name="LINK_END"/>, kliknij przycisk włączania debugowania stron, a potem ponownie otwórz tę stronę.</translation>
 <translation id="2765022094254723779">Stworzenie przeglądarki Brave było też możliwe dzięki innemu <ph name="BEGIN_LINK_OSS"/>oprogramowaniu open source<ph name="END_LINK_OSS"/>.</translation>
 <translation id="9156965752763025780">Zmiany zostaną zastosowane po ponownym uruchomieniu Brave.</translation>
 <translation id="8828443087767259398">Aby kontynuować parowanie, Brave potrzebuje dostępu do Bluetootha. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Używaj aplikacji Brave, aby korzystać z funkcji bezpieczeństwa Brave, gdziekolwiek jesteś</translation>
 <translation id="6477625882876869143">Stworzenie przeglądarki Brave było możliwe dzięki projektowi open source <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Wybierz
         menu Brave &gt;

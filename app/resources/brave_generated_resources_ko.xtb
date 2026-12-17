@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 나중에 <ph name="SETTINGS_EXTENIONS_LINK"/>에서 변경해도 됩니다.</translation>
 <translation id="6229752134959014186">Widevine에 대해 자세히 알아보세요</translation>
-<translation id="3318169548229684688">이 기기에서 음성을 처리하기 위해 음성 인식 모델(<ph name="DOWNLOAD_SIZE"/>)을 다운로드</translation>
+<translation id="1492721339708236137">음성 인식 모델(약 700MB)을 다운로드하여 이 기기에서 음성을 처리하려고 합니다</translation>
+<translation id="3438207944895781728">영어 음성 인식 모델을 영어 및 기타 언어용 모델(약 700MB)로 교체하여 이 기기에서 음성을 처리하려고 합니다</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>에서 요청하는 권한:</translation>
 <translation id="3218385319396786393">이 페이지에서는 자동 재생이 차단되었습니다</translation>
 <translation id="4988333904713528597"><ph name="HOST"/>에서 자동 재생 항상 허용하기</translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave 검색</translation>
 <translation id="8184318863960255706">추가 정보</translation>
 <translation id="780301667611848630">아니요, 괜찮습니다.</translation>
-<translation id="1162706247109707219">확인을 클릭하면 Windows 10 이상으로 업데이트할 때까지 설치된 Brave에 매우 중요한 보안 픽스를 받지 못한다는 사실에 동의합니다. 이 경고는 다시 표시되지 않습니다.</translation>
+<translation id="8676825130735205504">확인을 클릭하면 Windows 10 버전 1809 이상으로 업데이트할 때까지 설치된 Brave에 매우 중요한 보안 픽스를 받지 못한다는 사실에 동의합니다. 이 경고는 다시 표시되지 않습니다.</translation>
 <translation id="2971591422768125177">확인을 클릭하면 macOS 13 이상으로 업데이트할 때까지 설치된 Brave에 매우 중요한 보안 픽스를 받지 못한다는 사실에 동의합니다. 이 경고는 다시 표시되지 않습니다.</translation>
 <translation id="6020553119523541665">이미 다른 창에 이 탭이 활성화되어 있음</translation>
 <translation id="4987392683074136770">이 탭을 클릭하면 콘텐츠를 이 창으로 가져옵니다.</translation>
 <translation id="8355523213948477234">분할 보기 메뉴 버튼</translation>
+<translation id="5676222075684431564">링크 미리보기</translation>
 <translation id="6040143037577758943">닫기</translation>
 <translation id="6665472986740899785">Brave 알림 광고</translation>
 <translation id="5253166205743627564">프라이빗 광고를 클릭하여 Brave 검색을 지원해 주셔서 감사합니다. 빅테크 기업들과 달리 당사는 사용자의 개인정보를 보호하기 위해 광고 실적을 익명으로 평가합니다.</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">사이드바 아이콘 숨기기</translation>
 <translation id="2613033293035359003">사이드바 숨기기</translation>
 <translation id="4233010476457917696">사이드바 표시</translation>
+<translation id="2366861772984716643">모바일 버전 보기</translation>
+<translation id="2605900499867742421">데스크톱 버전 보기</translation>
+<translation id="5096629228858841636">패널에서 열기</translation>
+<translation id="6323406350879995440">탭에서 열기</translation>
 <translation id="7829322605042304637">사이드바 아이콘 숨기기</translation>
 <translation id="7349915168363514678">사이드바 숨기기</translation>
 <translation id="5404213409401164238">사이드바 표시</translation>
+<translation id="6132192266829502401">모바일 버전 보기</translation>
+<translation id="5216791116109025054">데스크톱 버전 보기</translation>
+<translation id="7795485631246221742">패널에서 열기</translation>
+<translation id="7431031462514584914">탭에서 열기</translation>
 <translation id="9149866541089851383">수정...</translation>
 <translation id="1181037720776840403">삭제</translation>
 <translation id="7513769021866698486">항목 편집</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">사용 가능한 아카이브 버전 없음</translation>
 <translation id="4515057635283480525">Internet Archive는 여러 웹 페이지의 과거 버전을 저장합니다. 이 페이지를 Archive에서 찾아보시겠습니까?</translation>
 <translation id="8252977752585110703">죄송합니다. Internet Archive를 확인해 보았지만 이 페이지의 아카이브 버전이 없습니다.</translation>
+<translation id="8760033542299950706">Internet Archive에 이 페이지의 아카이브 버전이 있습니다.</translation>
+<translation id="9058191570984399120">아카이브 버전으로 이동</translation>
 <translation id="8748778103033196270">Archive에서 찾아보기</translation>
 <translation id="7369915833843501413">Archive에서 찾아보는 중</translation>
+<translation id="7624590129416334752">이 페이지를 찾을 수 없지만 아카이브 버전을 이용할 수 있습니다</translation>
+<translation id="8866449065844831005"><ph name="DATE"/>(<ph name="TIME_AGO"/>)의 아카이브 버전으로 이동합니다.</translation>
+<translation id="5752586510244325098">아카이브 버전으로 이동합니다.</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/>초 후 이동…</translation>
 <translation id="191143826155037518">Brave (브레이브)는 <ph name="BEGIN_LINK_MPL"/>모질라 공용 허가서 2.0<ph name="END_LINK_MPL"/> (MPL)에 따라 사용자에게 제공되며, 여러 다양한 기타 허가서에 따라 <ph name="BEGIN_LINK_OSS"/>오픈 소스 소프트웨어<ph name="END_LINK_OSS"/>를 포함합니다. 
         귀하는 <ph name="BEGIN_LINK_SOURCE_CODE"/>이 사본을 만드는 데 사용되는 특정 소스 코드<ph name="END_LINK_SOURCE_CODE"/>를 <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>다운로드하고 구축하는 방법에 대한 지침<ph name="END_LINK_BUILD_INSTRUCTIONS"/>을 읽으실 수 있습니다.</translation>
 <translation id="4474155171896946103">모든 탭 북마크...</translation>
@@ -300,6 +316,8 @@
 <translation id="480565261566115689">탭 최소화</translation>
 <translation id="7194343495483122559">탭 펼치기</translation>
 <translation id="1199054713803577378">탭 최소화</translation>
+<translation id="620063008506210600">탭 트리 펼치기</translation>
+<translation id="4208654390747064450">탭 트리 접기</translation>
 <translation id="1337946268962884806">맞춤 순서</translation>
 <translation id="8373664339577369248">맞춤 순서</translation>
 <translation id="8120600068258956006">재생목록에 추가</translation>
@@ -379,6 +397,7 @@
 <translation id="7103144720752576727">열리면 모든 비공개가 아닌 탭의 제목과 origin이 자동으로 Leo에 전송되어 분류됩니다. 페이지 콘텐츠 전송도 켜면 각 탭의 텍스트에서 짧은 발췌문도 함께 전송됩니다.</translation>
 <translation id="3435896845095436175">사용</translation>
 <translation id="9031526219709160683">Brave는 이 사이트의 개인 정보 보호 설정을 최적화하는 데 도움을 줄 수 있습니다. Brave의 제안을 검토하시겠습니까?</translation>
+<translation id="8460673600067363558">Brave는 호환되는 사이트에서 개인 정보 보호 설정을 자동으로 조정하여 최대한의 보호를 제공할 수 있습니다.</translation>
 <translation id="5739953050957336013">추천 검색어</translation>
 <translation id="515462386448976244">개인정보 보호 설정 제안 도구</translation>
 <translation id="6911328085206170823">이 사이트에 표시하지 않음</translation>
@@ -388,6 +407,8 @@
 <translation id="6501807887341963552">테마 및 색상</translation>
 <translation id="6724227215236550330">저장된 암호가 여기에 표시됩니다. 이 기기에서 <ph name="BRAND"/>(으)로 비밀번호를 가져오려면 <ph name="BEGIN_LINK"/>CSV 파일을 선택하세요.<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">이 기기에서 <ph name="BRAND"/>(으)로 암호를 가져오려면 CSV 파일을 선택하세요</translation>
+<translation id="6818157257618475668">Brave로 비밀번호 자동 완성</translation>
+<translation id="7501197127389963009">Brave가 비밀번호를 입력하고 저장하지 않도록 하려면 이 기능을 끄세요(예: 타사 비밀번호 관리자를 사용하는 경우).</translation>
 <translation id="8570228839666486945">온디바이스 AI</translation>
 <translation id="7447041379556102185">온디바이스 음성 인식</translation>
 <translation id="3456536577668402695">검색어 및 페이지 콘텐츠는 이 기기에서 처리됩니다. Brave로 전송되거나 사람이 검토하는 정보는 없습니다.</translation>
@@ -397,6 +418,7 @@
 <translation id="4250680216510889253">아니요</translation>
 <translation id="2356070529366658676">확인</translation>
 <translation id="4472575034687746823">시작하기</translation>
+<translation id="142389341645668510">Brave 맞춤 설정</translation>
 <translation id="8081858229109418493">프로필 이름 및 아이콘</translation>
 <translation id="6786747875388722282">확장 프로그램</translation>
 <translation id="984275831282074731">결제 수단</translation>
@@ -409,6 +431,8 @@
 <translation id="1336940801687497203">Windows와 동일</translation>
 <translation id="8721331068159819483">macOS와 동일</translation>
 <translation id="4171684937791228083">전체화면에서는 툴바 항상 표시</translation>
+<translation id="3623948252408240879">야간 모드</translation>
+<translation id="391604213407228713">브라우저에서 다크 모드를 사용할 때 웹 콘텐츠에도 다크 모드 강제 적용</translation>
 <translation id="5840822070878669614">Web Store 열기</translation>
 <translation id="1692470335103807198">더 많은 테마 받기</translation>
 <translation id="2906510232093002459">Brave 기본 이미지</translation>
@@ -469,7 +493,8 @@
 <translation id="4209092469652827314">큼</translation>
 <translation id="2658845370685508484">전체 너비</translation>
 <translation id="1215972473274650670">스크롤 가능한 탭 스트립 사용</translation>
-<translation id="5219886318310413094">모든 창에 고정된 탭 표시</translation>
+<translation id="5405586650297060187">공유 고정 탭</translation>
+<translation id="3728057095856923016">고정된 탭이 같은 프로필의 모든 창에서 공유됩니다</translation>
 <translation id="2396127686705429331">북마크 버튼 표시</translation>
 <translation id="443318149139185498">기본 메뉴 버튼에 윤곽선 로고 사용</translation>
 <translation id="2814998458708016836">넓은 주소 표시줄 사용</translation>
@@ -605,7 +630,7 @@
 <translation id="863171915776379000">Facebook 로그인 및 내장 포스트를 허용합니다</translation>
 <translation id="7791141927430186653">X(구 Twitter) 임베디드 트윗 허용</translation>
 <translation id="958971637207126733">LinkedIn 내장 포스트 허용</translation>
-<translation id="1244912498725894944">일부 쿠키 설정은 Brave 쉴드에서 컨트롤됩니다. 해당 항목을 &lt;a href="/content/braveShields"&gt;여기&lt;/a&gt;에서 확인하세요.</translation>
+<translation id="4429850881451192838">일부 쿠키 설정은 Brave 쉴드에서 제어됩니다. 해당 항목을 &lt;a href="chrome://settings/content/braveShields"&gt;여기&lt;/a&gt;에서 확인하세요.</translation>
 <translation id="5352519841984162795">Brave 쉴드에서 컨트롤하는 설정입니다.</translation>
 <translation id="352287031024189516">구글 로그인에서 컨트롤하는 설정입니다.</translation>
 <translation id="8792121506918889955">WebRTC IP 처리 방침</translation>
@@ -617,7 +642,9 @@
 <translation id="2224032129673914306">의미 기반 기록 검색</translation>
 <translation id="6045998903985162478">방문한 페이지를 색인화하여 기록, 열린 탭, 레오에서 쉽게 찾을 수 있습니다.</translation>
 <translation id="3962946446120925966">온디바이스 음성 인식</translation>
-<translation id="6408242130028978631">음성 인식 모델(<ph name="DOWNLOAD_SIZE"/>)을 다운로드하여 사이트에서 이 기기의 음성을 처리할 수 있도록 합니다. 모델을 삭제하려면 이 설정을 끄세요.</translation>
+<translation id="1496673868427056940">사이트가 이 기기에서 음성을 처리할 수 있도록 음성 인식 모델(약 700MB)을 다운로드합니다. 모델을 삭제하려면 "사용 안 함"을 선택하세요.</translation>
+<translation id="8666678546361132282">영어</translation>
+<translation id="8740605753151105820">영어 및 기타 언어</translation>
 <translation id="5813105074916486721">로컬 기록 보관</translation>
 <translation id="5671611745062206644">Brave가 브라우징 기록을 로컬에 저장하는 기간</translation>
 <translation id="7184510058087008090">1일</translation>
@@ -669,6 +696,7 @@
 <translation id="814018970995616154">Brave에 저장된 안전하지 않은 사이트 목록을 이용해 URL을 확인합니다.</translation>
 <translation id="1144810021918451336">위험한 웹사이트, 다운로드 및 확장 프로그램으로부터 사용자를 보호하지 않습니다.</translation>
 <translation id="4905744245455598930">위험한 것으로 알려진 사이트와 다운로드, 확장 프로그램으로부터 보호합니다.</translation>
+<translation id="2662389865993375281">Socket에서 멀웨어로 분류한 확장 프로그램도 차단합니다.</translation>
 <translation id="5570470519803062774">사이트 및 방패 설정</translation>
 <translation id="410351446219883937">자동 재생</translation>
 <translation id="3512883292907992390">사이트의 동영상 자동 재생 허용</translation>

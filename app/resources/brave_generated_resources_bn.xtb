@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>।
 অথবা <ph name="SETTINGS_EXTENIONS_LINK"/>-এ পরে পরিবর্তন করুন।</translation>
 <translation id="6229752134959014186">Widevine সম্পর্কে আরও জানুন</translation>
-<translation id="3318169548229684688">এই ডিভাইসে কথা প্রক্রিয়া করার জন্য একটি স্পিচ রিকগনিশন মডেল (<ph name="DOWNLOAD_SIZE"/>) ডাউনলোড করতে</translation>
+<translation id="1492721339708236137">এই ডিভাইসে বক্তব্য প্রক্রিয়া করতে একটি স্পিচ রিকগনিশন মডেল (প্রায় ৭০০ MB) ডাউনলোড করতে</translation>
+<translation id="3438207944895781728">এই ডিভাইসে বক্তব্য প্রক্রিয়া করতে ইংরেজি স্পিচ রিকগনিশন মডেলটি পরিবর্তন করে ইংরেজি ও অন্যান্য ভাষার জন্য একটি মডেল (প্রায় ৭০০ MB) ব্যবহার করতে</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> আপনাকে অ্যাড্রেস বারে</translation>
 <translation id="3218385319396786393">এই পৃষ্ঠাতে স্বয়ংক্রিয়ভাবে চালানো  ব্লক করা হয়েছে</translation>
 <translation id="4988333904713528597">সর্বদা <ph name="HOST"/> এ স্বতঃ চলার অনুমতি দিন</translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave সার্চ</translation>
 <translation id="8184318863960255706">আরও তথ্য</translation>
 <translation id="780301667611848630">না থাক</translation>
-<translation id="1162706247109707219">‘ঠিক আছে’ ক্লিক করার মাধ্যমে, আপনি স্বীকার করেন যে, আপনি Windows 10 বা পরবর্তীতে ভার্সনে আপডেট না করা পর্যন্ত আপনার Brave-এর ইনস্টলেশন গুরুত্বপূর্ণ নিরাপত্তা সংক্রান্ত সমাধান পাবেন না। এই সতর্কতা আর দেখানো হবে না।</translation>
+<translation id="8676825130735205504">‘ঠিক আছে’ ক্লিক করার মাধ্যমে, আপনি স্বীকার করেন যে, আপনি Windows 10 ভার্সন 1809 বা পরবর্তী ভার্সনে আপডেট না করা পর্যন্ত আপনার Brave-এর ইনস্টলেশন গুরুত্বপূর্ণ নিরাপত্তা সংক্রান্ত সমাধান পাবেন না। এই সতর্কতা আর দেখানো হবে না।</translation>
 <translation id="2971591422768125177">‘ঠিক আছে’ ক্লিক করার মাধ্যমে, আপনি স্বীকার করেন যে, আপনি macOS 13 বা পরবর্তীতে ভার্সনে আপডেট না করা পর্যন্ত আপনার Brave-এর ইনস্টলেশন গুরুত্বপূর্ণ নিরাপত্তা সংক্রান্ত সমাধান পাবেন না। এই সতর্কতা আর দেখানো হবে না।</translation>
 <translation id="6020553119523541665">এই ট্যাবটি অন্য উইন্ডোতে সক্রিয় আছে</translation>
 <translation id="4987392683074136770">এই ট্যাবে ক্লিক করলে এর কন্টেন্ট এই উইন্ডোতে আসবে</translation>
 <translation id="8355523213948477234">স্প্লিট ভিউ মেনু বোতাম</translation>
+<translation id="5676222075684431564">লিংকের পিক প্রিভিউ</translation>
 <translation id="6040143037577758943">বন্ধ</translation>
 <translation id="6665472986740899785">Brave নোটিফিকেশনের বিজ্ঞাপন</translation>
 <translation id="5253166205743627564">একটি ব্যক্তিগত বিজ্ঞাপনে ক্লিক করে Brave সন্ধানকে সহায়তা করার জন্য ধন্যবাদ। বড় বড় প্রযুক্তি কোম্পানিগুলির মতো নয় এমনভাবে আপনার গোপনীয়তা রক্ষা করার জন্য আমরা বেনামে বিজ্ঞাপনের পারফরম্যান্স পরিমাপ করি।</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">সাইডবার আইকন লুকান</translation>
 <translation id="2613033293035359003">সাইডবার লুকান</translation>
 <translation id="4233010476457917696">সাইডবার দেখান</translation>
+<translation id="2366861772984716643">মোবাইল সংস্করণ দেখান</translation>
+<translation id="2605900499867742421">ডেস্কটপ সংস্করণ দেখান</translation>
+<translation id="5096629228858841636">প্যানেলে খুলুন</translation>
+<translation id="6323406350879995440">ট্যাবে খুলুন</translation>
 <translation id="7829322605042304637">সাইডবার আইকন লুকান</translation>
 <translation id="7349915168363514678">সাইডবার লুকান</translation>
 <translation id="5404213409401164238">সাইডবার দেখান</translation>
+<translation id="6132192266829502401">মোবাইল সংস্করণ দেখান</translation>
+<translation id="5216791116109025054">ডেস্কটপ সংস্করণ দেখান</translation>
+<translation id="7795485631246221742">প্যানেলে খুলুন</translation>
+<translation id="7431031462514584914">ট্যাবে খুলুন</translation>
 <translation id="9149866541089851383">সম্পাদনা...</translation>
 <translation id="1181037720776840403">সরান</translation>
 <translation id="7513769021866698486">আইটেম এডিট করুন</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">কোনও আর্কাইভ করা সংস্করণ উপলব্ধ নেই</translation>
 <translation id="4515057635283480525">ইন্টারনেট আর্কাইভ অনেক ওয়েব পৃষ্ঠার পূর্ববর্তী সংস্করণ সংরক্ষণ করে। আপনি কি আর্কাইভে এই পৃষ্ঠাটি খুঁজতে চান?</translation>
 <translation id="8252977752585110703">দুঃখিত, আমরা ইন্টারনেট আর্কাইভ পরীক্ষা করেছি এবং এতে এই পৃষ্ঠার কোনও আর্কাইভ করা সংস্করণ নেই।</translation>
+<translation id="8760033542299950706">ইন্টারনেট আর্কাইভে এই পৃষ্ঠার একটি আর্কাইভ করা সংস্করণ রয়েছে।</translation>
+<translation id="9058191570984399120">আর্কাইভ করা সংস্করণে যান</translation>
 <translation id="8748778103033196270">আর্কাইভে খুঁজুন</translation>
 <translation id="7369915833843501413">আর্কাইভে খুঁজছে</translation>
+<translation id="7624590129416334752">এই পৃষ্ঠাটি পাওয়া যাচ্ছে না, কিন্তু একটি আর্কাইভ করা সংস্করণ রয়েছে</translation>
+<translation id="8866449065844831005">আপনাকে <ph name="DATE"/> (<ph name="TIME_AGO"/>) তারিখের আর্কাইভ করা সংস্করণে নিয়ে যাওয়া হচ্ছে।</translation>
+<translation id="5752586510244325098">আপনাকে আর্কাইভ করা সংস্করণে নিয়ে যাওয়া হচ্ছে।</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/> সেকেন্ডে রিডাইরেক্ট হচ্ছে…</translation>
 <translation id="191143826155037518">Brave আপনার নিকট উপলভ্য করা হয়েছে <ph name="BEGIN_LINK_MPL"/>Mozilla পাবলিক লাইসেন্স 2.0 এর অধীনে <ph name="END_LINK_MPL"/> (MPL) এবং এতে অন্তর্ভুক্ত আছে <ph name="BEGIN_LINK_OSS"/>ওপেন সোর্স সফটওয়্যারসমূহ<ph name="END_LINK_OSS"/> অন্য সব বিভিন্ন লাইসেন্সের অধীনে।
 আপনি <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>নিজের জন্য কিভাবে ডাউনলোড ও গঠন করতে হয় সে সংক্রান্ত নির্দেশনাটি পড়তে পারেন<ph name="END_LINK_BUILD_INSTRUCTIONS"/> সুনির্দিষ্ট <ph name="BEGIN_LINK_SOURCE_CODE"/>সোর্স কোড ব্যবহার করা হয়েছে এই কপিটি তৈরি করতে<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">সব কটি ট্যাব বুকমার্ক করুন...</translation>
@@ -300,6 +316,8 @@
 <translation id="480565261566115689">ট্যাবগুলো ছোট করুন</translation>
 <translation id="7194343495483122559">ট্যাবগুলো সম্প্রসারণ করুন</translation>
 <translation id="1199054713803577378">ট্যাবগুলো ছোট করুন</translation>
+<translation id="620063008506210600">ট্যাব ট্রি সম্প্রসারণ করুন</translation>
+<translation id="4208654390747064450">ট্যাব ট্রি সংকুচিত করুন</translation>
 <translation id="1337946268962884806">কাস্টম অর্ডার</translation>
 <translation id="8373664339577369248">কাস্টম অর্ডার</translation>
 <translation id="8120600068258956006">প্লেলিস্টে যোগ করুন</translation>
@@ -379,6 +397,7 @@
 <translation id="7103144720752576727">খোলা হলে, এটি স্বয়ংক্রিয়ভাবে সমস্ত non-private ট্যাবের শিরোনাম এবং Origin Leo-তে পাঠাবে যাতে সেগুলিকে শ্রেণিবদ্ধ করা যায়। আপনি যদি পৃষ্ঠার বিষয়বস্তু পাঠানোও চালু করেন, তাহলে প্রতিটি ট্যাবের টেক্সটের সংক্ষিপ্ত অংশও পাঠানো হয়।</translation>
 <translation id="3435896845095436175">সক্ষম করুন</translation>
 <translation id="9031526219709160683">Brave এই সাইটের গোপনীয়তা সেটিংস অপ্টিমাইজ করতে সাহায্য করতে পারে। আপনি কি Brave এর সাজেশনসমূহ পর্যালোচনা করতে চান?</translation>
+<translation id="8460673600067363558">সর্বোচ্চ সুরক্ষার জন্য Brave সামঞ্জস্যপূর্ণ সাইটগুলোতে গোপনীয়তা সেটিংস স্বয়ংক্রিয়ভাবে সামঞ্জস্য করতে পারে।</translation>
 <translation id="5739953050957336013">সাজেশনসমূহ পর্যালোচনা করুন</translation>
 <translation id="515462386448976244">গোপনীয়তা সেটিংস প্রস্তাবনা টুল</translation>
 <translation id="6911328085206170823">এই সাইটের জন্য দেখাবেন না</translation>
@@ -388,6 +407,8 @@
 <translation id="6501807887341963552">থিম এবং রঙ</translation>
 <translation id="6724227215236550330">সেভ করা পাসওয়ার্ডগুলি এখানে দেখা যাবে। To import passwords to <ph name="BRAND"/> এই ডিভাইসে, পাসওয়ার্ডগুলি আমদানি করতে <ph name="BEGIN_LINK"/> একটি CSV ফাইল নির্বাচন করুন<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">, পাসওয়ার্ডগুলি <ph name="BRAND"/> এই ডিভাইসে আমদানি করতে, একটি CSV ফাইল নির্বাচন করুন</translation>
+<translation id="6818157257618475668">Brave ব্যবহার করে পাসওয়ার্ড অটোফিল করুন</translation>
+<translation id="7501197127389963009">Brave যাতে পাসওয়ার্ড পূরণ ও সংরক্ষণ না করে, সেজন্য এটি বন্ধ করুন (যেমন, আপনি যখন কোনো থার্ড-পার্টি পাসওয়ার্ড ম্যানেজার ব্যবহার করেন)।</translation>
 <translation id="8570228839666486945">অন-ডিভাইস AI</translation>
 <translation id="7447041379556102185">ডিভাইসে স্পিচ রিকগনিশন</translation>
 <translation id="3456536577668402695">আপনার অনুসন্ধান এবং পৃষ্ঠার বিষয়বস্তু এই ডিভাইসে প্রক্রিয়া করা হয়। কিছুই Brave-এ পাঠানো হয় না বা মানব পর্যালোচকদের দ্বারা দেখা হয় না।</translation>
@@ -397,6 +418,7 @@
 <translation id="4250680216510889253">না</translation>
 <translation id="2356070529366658676">জিজ্ঞাসা করুন</translation>
 <translation id="4472575034687746823">শুরু করুন</translation>
+<translation id="142389341645668510">Brave কাস্টমাইজ করুন</translation>
 <translation id="8081858229109418493">প্রোফাইলের নাম ও আইকন</translation>
 <translation id="6786747875388722282">এক্সটেনশনগুলি</translation>
 <translation id="984275831282074731">পেমেন্ট পদ্ধতি</translation>
@@ -409,6 +431,8 @@
 <translation id="1336940801687497203">Windows এর মতো</translation>
 <translation id="8721331068159819483">macOS এর মত একইরকমের</translation>
 <translation id="4171684937791228083">সবসময় পূর্ণ স্ক্রিনে টুলবার দেখান</translation>
+<translation id="3623948252408240879">নাইট মোড</translation>
+<translation id="391604213407228713">ব্রাউজারে ডার্ক মোড ব্যবহার করার সময় ওয়েব কন্টেন্টের জন্য ডার্ক মোড বাধ্যতামূলক করুন</translation>
 <translation id="5840822070878669614">Web Store খুলুন</translation>
 <translation id="1692470335103807198">আরো থিম পান</translation>
 <translation id="2906510232093002459">Brave ডিফল্ট ছবিসমূহ</translation>
@@ -469,7 +493,8 @@
 <translation id="4209092469652827314">বড়</translation>
 <translation id="2658845370685508484">পূর্ণ প্রস্থ</translation>
 <translation id="1215972473274650670">স্ক্রোলযোগ্য ট্যাব স্ট্রিপ ব্যবহার করুন</translation>
-<translation id="5219886318310413094">সমস্ত উইন্ডোতে পিন করা ট্যাব দেখান</translation>
+<translation id="5405586650297060187">শেয়ার করা পিন করা ট্যাব</translation>
+<translation id="3728057095856923016">পিন করা ট্যাবগুলো একই প্রোফাইলের সব উইন্ডোতে শেয়ার করা হবে</translation>
 <translation id="2396127686705429331">বুকমার্ক বোতাম দেখান</translation>
 <translation id="443318149139185498">মূল মেনু বোতামে আউটলাইন লোগো ব্যবহার করুন</translation>
 <translation id="2814998458708016836">ওয়াইড অ্যাড্রেস বার ব্যবহার করুন</translation>
@@ -605,7 +630,7 @@
 <translation id="863171915776379000">Facebook লগইন এবং সংস্থাপিত পোস্টগুলির অনুমতি দিন</translation>
 <translation id="7791141927430186653">X (আগে Twitter নামে পরিচিত ছিল) এম্বেড করা টুইট</translation>
 <translation id="958971637207126733">LinkedIn সংস্থাপনগুলির অনুমতি দিন</translation>
-<translation id="1244912498725894944">কিছু কুকি সেটিংস Brave রক্ষাকবচ নিয়ন্ত্রণ করে। আপনি সেগুলিকে &lt;a href="/content/braveShields"&gt;এখানে&lt;/a&gt; দেখতে পারবেন।</translation>
+<translation id="4429850881451192838">কিছু কুকি সেটিংস Brave রক্ষাকবচ নিয়ন্ত্রণ করে। আপনি সেগুলো &lt;a href="chrome://settings/content/braveShields"&gt;এখানে&lt;/a&gt; দেখতে পারবেন।</translation>
 <translation id="5352519841984162795">এই সেটিংটি Brave রক্ষাকবচ নিয়ন্ত্রণ করে।</translation>
 <translation id="352287031024189516">এই সেটিংটি Google সাইন-ইন নিয়ন্ত্রণ করে।</translation>
 <translation id="8792121506918889955">WebRTC IP পরিচালনার নীতি</translation>
@@ -617,7 +642,9 @@
 <translation id="2224032129673914306">শব্দার্থিক ইতিহাস অনুসন্ধান</translation>
 <translation id="6045998903985162478">আপনি যেসব পৃষ্ঠা পরিদর্শন করেন তা সূচিবদ্ধ করুন যাতে আপনি সেগুলো ইতিহাস, খোলা ট্যাব এবং Leo-তে সহজে খুঁজে পেতে পারেন।</translation>
 <translation id="3962946446120925966">ডিভাইসে স্পিচ রিকগনিশন</translation>
-<translation id="6408242130028978631">একটি স্পিচ রিকগনিশন মডেল (<ph name="DOWNLOAD_SIZE"/>) ডাউনলোড করুন, যাতে সাইটগুলো এই ডিভাইসে স্পিচ প্রসেস করতে পারে। মডেলটি সরাতে এটি বন্ধ করুন।</translation>
+<translation id="1496673868427056940">একটি স্পিচ রিকগনিশন মডেল (প্রায় ৭০০ MB) ডাউনলোড করুন, যাতে সাইটগুলো এই ডিভাইসেই কথা প্রসেস করতে পারে। মডেলটি সরাতে "বন্ধ" বেছে নিন।</translation>
+<translation id="8666678546361132282">ইংরেজি</translation>
+<translation id="8740605753151105820">ইংরেজি এবং অন্যান্য ভাষা</translation>
 <translation id="5813105074916486721">স্থানীয় ইতিহাস ধারণ</translation>
 <translation id="5671611745062206644">Brave আপনার ব্রাউজিং ইতিহাস স্থানীয়ভাবে কতক্ষণ সংরক্ষণ করে</translation>
 <translation id="7184510058087008090">1 দিন</translation>
@@ -669,6 +696,7 @@
 <translation id="814018970995616154">Brave এ সঞ্চিত অনিরাপদ সাইটগুলির একটি তালিকার সাথে URLগুলি পরীক্ষা করুন।</translation>
 <translation id="1144810021918451336">আপনাকে বিপজ্জনক ওয়েবসাইট, ডাউনলোড, এবঙ্গ এক্সটেনশনগুলি থেকে রক্ষা করে না।</translation>
 <translation id="4905744245455598930">বিপজ্জনক হিসেবে পরিচিত সাইট, ডাউনলোড এবং এক্সটেনশনগুলি থেকে সুরক্ষিত রাখে।</translation>
+<translation id="2662389865993375281">Socket দ্বারা ম্যালওয়্যার হিসেবে চিহ্নিত এক্সটেনশনও ব্লক করে।</translation>
 <translation id="5570470519803062774">সাইট এবং শিল্ডগুলির সেটিং-গুলি</translation>
 <translation id="410351446219883937">স্বয়ংক্রিয়ভাবে চালান</translation>
 <translation id="3512883292907992390">ভিডিও অটোপ্লে করতে সাইটগুলিকে অনুমতি দিন</translation>

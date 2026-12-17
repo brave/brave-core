@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Գտեք և լրացրեք Gemini-ի օգնությամբ</translation>
 <translation id="1096545575934602868">Այս դաշտը չպետք է ունենա ավելի քան <ph name="MAX_ITEMS_LIMIT"/> գրառում: Ավել գրառումները կհեռացվեն:</translation>
 <translation id="1099928364755383720">«նկար նկարի մեջ» պատուհանի ավտոմատ ցուցադրում</translation>
-<translation id="7584468665743195331">«Շարունակել որոնումը» կոճակ։ Brave-ի պատմության մեջ նման հարցումները դիտելու համար սեղմեք Enter։</translation>
 <translation id="1101672080107056897">Գործողություն սխալի դեպքում</translation>
 <translation id="1104409666019087579">Չլրացված պարտադիր դաշտեր կան։ Պահելուց առաջ լրացրեք դրանք։</translation>
 <translation id="8424280348953443220">«Կառավարել գաղտնաբառերը» կոճակ․ ակտիվացրեք՝ Brave-ի կարգավորումներում գաղտնաբառերը դիտելու և կառավարելու համար</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504"><ph name="PERMISSION_NAME"/>՝ ընտրեք թույլտվություն</translation>
 <translation id="1113000785583998331">Պահե՞լ IBAN-ը</translation>
 <translation id="1113869188872983271">&amp;Հետարկել վերադասավորումը</translation>
-<translation id="111897705806685148">Օգտագործել մեկ այլ սարքի մուտքի բանալի</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Սեղմեք Tab, ապա՝ Enter, որպեսզի ընտրեք, թե Brave-ի ինչ տվյալներ պահել ձեր Brave հաշվում</translation>
 <translation id="1121990216147052230">Կազմիր ինձ համար անելիքների ցուցակ</translation>
 <translation id="1123753900084781868">Կենդանի ենթագրերն այս պահին հասանելի չեն</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">Քաղաքականության քեշում սխալներ չեն գտնվել</translation>
 <translation id="1131264053432022307">Ձեր պատճենած պատկերը</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – Լիաէկրան ռեժիմից դուրս գալու համար քաշեք էկրանի վերևից և հպեք «Հետ» կոճակին</translation>
+<translation id="1132789342529761192">Խորհուրդ չի տրվում վերբեռնել</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, նշված է, ընտրացանկի տարր։ Ընտրեք՝ հասանելիությունը չեղարկելու համար</translation>
+<translation id="11370190534773372">Քարտի տվյալները լրացված են</translation>
 <translation id="1138458427267715730">Ստացեք ծանուցում, երբ որևէ կայքում գնիջեցում լինի</translation>
 <translation id="1142713751288681188">Թղթի տեսակը</translation>
 <translation id="1142965388643537393">Տեղեկություններ ճամփորդության մասին</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">Բացի ձեր նշած կայքերից՝ մնացած բոլոր կայքերի համար ծանուցումներն ավտոմատ արգելափակվում են:</translation>
 <translation id="1197088940767939838">Նարնջագույն</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> օգտատերը հեռացրել է «<ph name="WEBSITE_TITLE"/>» ներդիրը</translation>
-<translation id="119944043368869598">Մաքրել բոլորը</translation>
 <translation id="1201402288615127009">Հաջորդ</translation>
 <translation id="1201895884277373915">Ավելին այս կայքից</translation>
 <translation id="1204184165594298176">{0,plural, =1{Ֆայլի պատճենումն արգելափակված է}one{<ph name="FILE_COUNT"/> ֆայլի պատճենումն արգելափակված է}other{<ph name="FILE_COUNT"/> ֆայլի պատճենումն արգելափակված է}}</translation>
@@ -288,12 +288,12 @@
 <translation id="1462951478840426066">Օգտագործել ձեր համակարգչի տառատեսակները, որպեսզի կարողանաք բարձր ճշգրտության բովանդակություն ստեղծել</translation>
 <translation id="4855177403643365941">IBAN համարը պահվեց ձեր Brave հաշվում</translation>
 <translation id="1467432559032391204">Ձախ</translation>
+<translation id="1468664791493211953">Առաջարկներ</translation>
 <translation id="1472675084647422956">Ցույց տալ ավելին</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Մուտքագրեք առնվազն 3 բառ՝ գրելու հետ կապված օգնություն ստանալու համար</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Փոխեք գաղտնաբառը</translation>
-<translation id="1481450969185702334">Գտնել և լրացնել</translation>
 <translation id="1482372785911828880">Շատ բարակ</translation>
 <translation id="1483493594462132177">Ուղարկել</translation>
 <translation id="1484449009683144042">Սա փորձնական գործառույթ է՝ նախատեսված արհեստական բանականության հիման վրա տեքստեր ստեղծելու համար, և երբեմն կարող է սխալներով աշխատել։
@@ -375,6 +375,7 @@
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> օգտատերը ներդիր է հեռացրել</translation>
 <translation id="1620510694547887537">Տեսախցիկ</translation>
 <translation id="1623104350909869708">Թույլ չտալ այս էջին ստեղծել լրացուցիչ երկխոսություններ</translation>
+<translation id="1624535934412288769">Սյունակներ</translation>
 <translation id="1629390138158333592">Որոնել համացանցում</translation>
 <translation id="1633137413609266904">{0,plural, =1{Ադմինիստրատորն արգելել է բացել այս ֆայլը}one{Ադմինիստրատորն արգելել է բացել # ֆայլ}other{Ադմինիստրատորն արգելել է բացել # ֆայլ}}</translation>
 <translation id="1634828734222219955">Ընդհանուր</translation>
@@ -584,6 +585,7 @@
 <translation id="1988881251331415125">Եթե տառասխալ չկա, <ph name="BEGIN_LINK"/>գործարկեք կապի դիագնոստիկան<ph name="END_LINK"/>։</translation>
 <translation id="1991370806334788445">Փորձեք թույլատրել երրորդ կողմի քուքիները։ Դիտարկման պաշտպանությունը կթուլանա, սակայն կայքի գործառույթները, ամենայն հավանականությամբ, պատշաճ կերպով կաշխատեն։</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Բովանդակությունը սկանավորվում է…</translation>
 <translation id="1996557034791506430">Հեռացնե՞լ թույլտվությունը</translation>
 <translation id="1997484222658892567"><ph name="URL"/> կայքն ուզում է ձեր համակարգչում մեծ ծավալով տվյալներ մշտապես պահել</translation>
 <translation id="1997774360448418989">Թուղթ (ցածր խտությամբ)</translation>
@@ -603,6 +605,7 @@
 <translation id="2025891858974379949">Վտանգավոր բովանդակություն</translation>
 <translation id="2027465737841872819">Պլաստիկ</translation>
 <translation id="2027707238798802149">Քարտն անհասանելի է</translation>
+<translation id="2028329426302356196">Խորհուրդ չի տրվում ներբեռնել</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>Ստուգել պրոքսի-սերվերի և հրապատի կազմաձևումը<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">Brave-ի այս օրինակն աշխատում է հրամանատողի պարամետրերով, որոնք ձեռքով են սահմանվել։ Նկատի ունեցեք, որ հրամանատողի պարամետրերը կարող են ցանկացած պահի փոխվել և չեն աջակցվում։</translation>
 <translation id="2033900728810589426">Դյուրանցումը չի կարող լինել նույնը, ինչ կանխադրված որոնման մատակարարի հիմնաբառը՝ սահմանված <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>-ի կողմից՝ <ph name="SHORTCUT_NAME"/></translation>
@@ -667,7 +670,6 @@
 <translation id="2126374524350484896">PDF-ի թողարկիչ՝</translation>
 <translation id="2127090458081644412">Գաղտնաբառը պահվել է այս սարքում</translation>
 <translation id="2127747486437921899">Շեղ</translation>
-<translation id="2129163794581571479">Աշխատում է Gemini-ի և Personal Intelligence-ի հիման վրա։ Ձեր հարցումները, էջերի վերնագրերն ու URL-ները կարող են ստուգվել՝ բարելավված ինքնալրացումն ավելի լավը դարձնելու համար։ <ph name="BEGIN_LINK"/>Կառավարել կարգավորումները<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">Ձեր նշած ձևանմուշները չեն կարող կիրառվել, քանի որ DnsOverHttpsMode կանոնը կարգավորված չէ:</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">Միացնել վճարումների ինքնալրացումը պատուհանը բացված է ամբողջությամբ։</translation>
@@ -690,7 +692,6 @@
 <translation id="2155260325161282517">5 x 7 դյույմ</translation>
 <translation id="8044375818484186220">Դուք կարող եք օգտագործել պահված հասցեները Brave-ի պրոդուկտներում։ Ձեր ներկայիս աշխատավայրի հասցեն չի փոխվի։ Այն կպահվի ձեր <ph name="ACCOUNT"/> Brave հաշվում։</translation>
 <translation id="2157640075051554492">Գների հետագծման մասին ծանուցումներ</translation>
-<translation id="2158964559178498011">Ինքնալրացումն աշխատում է ավելի շատ վայրերում․ երկու անգամ սեղմեք Ctrl ստեղնը՝ տեղեկություններ գտնելու և լրացնելու համար</translation>
 <translation id="2161656808144014275">Տեքստ</translation>
 <translation id="2162435186600002085">Հիմնական վերնագրի լոգո</translation>
 <translation id="2162535140284745414">Ստացեք իրական ժամանակում հուշումներ, որոնք կօգնեն ձեզ գտնել ԱԲ-ի միջոցով դիտարկելու նոր եղանակներ։</translation>
@@ -726,7 +727,6 @@
 <translation id="22081806969704220">Դարակ 3</translation>
 <translation id="2210794033760923560">Վերբեռնել զեկույցը</translation>
 <translation id="2212735316055980242">Կանոնը չգտնվեց</translation>
-<translation id="2213606439339815911">Գրառումները քաշվում են…</translation>
 <translation id="2213612003795704869">Էջը տպված է</translation>
 <translation id="4680299265942129298">Թարմացրեք Brave-ը, որպեսզի շարունակեք օգտագործել ներդիրների ընդհանուր խմբերը</translation>
 <translation id="2214453882118345682">Գտեք ապրանքներ, թարգմանեք տեքստեր և ստացեք տեղեկություններ ձեզ շրջապատող օբյեկտների մասին՝ օգտագործելով տեսախցիկը։</translation>
@@ -929,6 +929,7 @@
 <translation id="2526062290525841862">Այս հավելվածը գործարկելու համար նորից միացրեք մեկուսացված վեբ հավելվածների՝ մշակողի ռեժիմը։</translation>
 <translation id="5151177152796946073">Դուք կարող եք օգտագործել պահված հասցեները Brave-ի արտադրանքներում։ Այս հասցեն կպահվի ձեր Brave հաշվում (<ph name="ACCOUNT"/>)։</translation>
 <translation id="2527451058878391043">CVC կոդը նշված է քարտի դիմերեսին։ Այն քառանիշ կոդ է, որը գտնվում է քարտի համարի վերևի աջ կողմում։</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, նշված է</translation>
 <translation id="2529899080962247600">Այս դաշտում գրառումների առավելագույն քանակը՝ <ph name="MAX_ITEMS_LIMIT"/>: Ավել գրառումները կանտեսվեն:</translation>
 <translation id="2530042584066815841">Մկնիկի կողպում և օգտագործում</translation>
 <translation id="40442660395682483">Բացեք նոր ինկոգնիտո ներդիր, որպեսզի այցելությունների պատմությունը չպահվի</translation>
@@ -1011,6 +1012,7 @@
 <translation id="2666092431469916601">Վերին</translation>
 <translation id="2666117266261740852">Փակեք մյուս ներդիրներն ու հավելվածները</translation>
 <translation id="266935134738038806">Անցնել կայք</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, ընտրացանկի տարր։ Ընտրեք՝ հասանելի դարձնելու համար</translation>
 <translation id="2672201172023654893">Ձեր դիտարկիչը ոչ ոք չի կառավարում։</translation>
 <translation id="2674170444375937751">Իսկապե՞ս ուզում եք ջնջել այս էջերը ձեր պատմությունից:</translation>
 <translation id="2675716371350192683">Ձեր բովանդակությունը չի օգտագործվի ԱԲ-ն բարելավելու համար։ Ձեր կազմակերպությունը ցանկացած ժամանակ կարող է փոխել այս կարգավորումները։</translation>
@@ -1083,6 +1085,7 @@
 <translation id="2803320044666896137">Այս կանոնի արժեքն անտեսվում է, քանի որ օգտատերը փոխկապակցված անձ չէ։</translation>
 <translation id="2807052079800581569">Պատկերի դիրքը Y առանցքով</translation>
 <translation id="2808278141522721006">Windows Hello-ն միացնելու կամ անջատելու համար անցեք <ph name="SETTINGS"/></translation>
+<translation id="2820159698793041599">Պրոքսի սերվերին չհաջողվեց ապահով կապ հաստատել։</translation>
 <translation id="2820957248982571256">Որոնում…</translation>
 <translation id="282457273878278063">Կառավարել կոնտակտային տվյալները</translation>
 <translation id="2824775600643448204">Հասցեագոտի և որոնման գոտի</translation>
@@ -1215,7 +1218,6 @@
 <translation id="3041584414879052436">Ապառիկ գնման ծառայությունների ցանկով էկրանը փակված է։</translation>
 <translation id="3041612393474885105">Վկայագրի տեղեկությունները</translation>
 <translation id="5109572183258601052">Brave-ն այժմ կարող է ավելի շատ ձևեր հայտնաբերել և լրացնել՝ ձևերի խելացի ինքնալրացման շնորհիվ։ Դրա համար էջի բովանդակությունն ու URL-ները կարող են մշակվել ամպային սերվերների մասնավոր տարածքում։ Կարգավորումներում կարող եք փոխել այս պարամետրը։</translation>
-<translation id="9014065296419901407">Պահեք ձեր տեղեկությունները <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>-ում, որպեսզի ավելի արագ կատարեք տարբեր գործողություններ, օրինակ՝ ձևեր լրացնեք Brave-ի պրոդուկտներում։ Դուք կարող եք <ph name="BEGIN_LINK"/>կառավարել ձեր տեղեկությունները<ph name="END_LINK"/> <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/>-ում՝ <ph name="ACCOUNT"/> հաշվի համար</translation>
 <translation id="8418829431154568330">Brave հեռակա աշխատասեղանի պատմությունը, այդ թվում՝ ժամադրոշմները, խնամորդները և սպասառուների աշխատաշրջանների նույնացուցիչները</translation>
 <translation id="2396578282884469363">Սովորաբար դուք անվտանգ եղանակով եք միանում այս կայքերին, սակայն այս անգամ Brave-ին չհաջողվեց ապահով միացում օգտագործել։ Հաքերները կարող են փորձել լրտեսել ձեր կապը կամ փոփոխել այն։ <ph name="BEGIN_LEARN_MORE_LINK"/>Իմանալ ավելին այս նախազգուշացման մասին<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRICE_DROP"/> գնիջեցում <ph name="PRODUCT_NAME"/>-ի համար</translation>
@@ -1264,6 +1266,7 @@
 <translation id="3120807611504813890">Ծրար (ցածր խտությամբ)</translation>
 <translation id="3121994479408824897">Անցնել <ph name="DOMAIN"/></translation>
 <translation id="3126023634486644099">Պիտակներ (պերմանենտ)</translation>
+<translation id="3128081114752791872">Պրոքսի սերվերի անվտանգության հավաստագիրն անվավեր է։</translation>
 <translation id="3131746543143948171">Այս կայքը նման է ֆիշինգի, վնասագրերի և խարդախությունների հետ կապված այլ կայքերի։ <ph name="BEGIN_LEARN_MORE_LINK"/>Իմանալ ավելին<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Պահել Redress Number-ը</translation>
 <translation id="3133565499688974786">Ձեր կանխադրված որոնողական համակարգը՝ <ph name="SEARCH_ENGINE_NAME"/></translation>
@@ -1275,7 +1278,6 @@
 <translation id="3141337053413339205">Անցնել այս ներդիրին:</translation>
 <translation id="3144458715650412431">Փորձնական կանոնները կիրառվել են։ Դիտեք և փոփոխեք դրանք chrome://policy/test էջում։ Ադմինիստրատորի կանոնները չեն կիրառվի։</translation>
 <translation id="3145945101586104090">Չհաջողվեց ապակոդավորել պատասխանը</translation>
-<translation id="479428530563775053">Պահեք ձեր տեղեկությունները <ph name="GOOGLE_WALLET_TITLE"/>-ում, որպեսզի ավելի արագ կատարեք տարբեր գործողություններ, օրինակ՝ ձևեր լրացնեք Brave-ի պրոդուկտներում։ Կառավարեք, թե <ph name="HOW_INFO_IS_USED_LINK"/>, <ph name="ACCOUNT"/> հաշվի մասնավոր քարտերի կարգավորումներում։ <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Սերվերի ժամանակավոր խնդիր</translation>
 <translation id="6312561205154152917">«Ստեղծել աղյուսակ» կոճակ․ ակտիվացրեք՝ Brave աղյուսակ արագ ստեղծելու համար</translation>
 <translation id="3154506275960390542">Այս էջը պարունակում է չպաշտպանված ձև: Տվյալների փոխանցման ժամանակ բովանդակությունը կարող է տեսանելի լինել այլ մարդկանց, իսկ նենգորդները կարող են փոփոխել այն:</translation>
@@ -1308,6 +1310,7 @@
 <translation id="3196374699162453920">Ամրագրման կոդ</translation>
 <translation id="3196902089458890316">Միշտ կիսվե՞լ համապատասխան ներդիրներով՝ ավելի լավ պատասխաններ ստանալու համար</translation>
 <translation id="3197136577151645743">Կարող է հայցել թույլտվություն՝ տեղեկանալու, երբ դուք ակտիվորեն օգտագործում եք ձեր սարքը</translation>
+<translation id="3201749168732432347">Առաջարկներ և մշտական հաճախորդի քարտեր</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Համաժամացվող տեղեկությունները Brave-ի կարգավորումներում կառավարելու համար սեղմեք Tab, ապա՝ Enter։</translation>
 <translation id="3203025201812691413">URL-ը չի կարող դատարկ լինել</translation>
 <translation id="320323717674993345">Չեղարկել վճարումը</translation>
@@ -1456,6 +1459,7 @@
 <translation id="3443504041532578451">Օպտիկական սկավառակ (ատլաս)</translation>
 <translation id="3447661539832366887">Սարքի սեփականատերն անջատել է Dinosaur խաղը:</translation>
 <translation id="3447884698081792621">Ցուցադրել հավաստագիրը (թողարկող՝ <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">Խորհուրդ չի տրվում տպել</translation>
 <translation id="3450323514459570273">Կարող է հայցել MIDI սարքերի վերահսկման և ծրագրավորման թույլտվություն</translation>
 <translation id="3452404311384756672">Քաշելու ժամանակամիջոցը`</translation>
 <translation id="345268527248907593">Այս կայքն անհասանելի է</translation>
@@ -1497,6 +1501,7 @@
 <translation id="3525435918300186947">Թույլատրե՞լ MIDI սարքերի կառավարումը և վերահսկումը</translation>
 <translation id="3527624163937328588">Հեռացնել առդիրը</translation>
 <translation id="3528171143076753409">Սերվերի վկայագիրը վստահելի չէ:</translation>
+<translation id="3530523231174451299">Ներառում է այնպիսի տեղեկություններ, ինչպիսիք են պրոմոկոդերը և մշտական հաճախորդի քարտերը</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Առնվազն 1 տարր համաժամացված սարքերում}=1{1 տարր (և ավելին համաժամացված սարքերում)}one{# տարր (և ավելին համաժամացված սարքերում)}other{# տարր (և ավելին համաժամացված սարքերում)}}</translation>
 <translation id="3531366304259615706">Օգտագործել էկրանի կողպումը</translation>
 <translation id="3531780078352352885">Առաջադրանքի թերթեր</translation>
@@ -1521,7 +1526,6 @@
 <translation id="3558335486599406178">IBAN համարը պահվեց Google Wallet-ում</translation>
 <translation id="3558573058928565255">Ցերեկ</translation>
 <translation id="3559897352860026926">Խնդրեք ադմինիստրատորին ստուգել <ph name="CLOUD_PROVIDER"/>-ի կազմաձևման կարգավորումները։</translation>
-<translation id="3560824484345057728">Տեսնել առնչվող կայքերը</translation>
 <translation id="3566021033012934673">Ձեր կապակցումը պաշտպանված չէ</translation>
 <translation id="3566336457819493938">215 x 315 մմ</translation>
 <translation id="3566681680543111735">Պատճենել տարատեսակների տողը</translation>
@@ -1558,7 +1562,6 @@
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Brave-ի կարգավորումներում անվտանգության ստուգում անցնելու համար սեղմեք «Tab», ապա՝ «Enter»։</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Չհաջողվեց IBAN համարը պահել Google Wallet-ում։ Փոխարենը այն պահվել է Brave-ում՝ այս սարքում։ Brave-ը կառաջարկի կրկնել փորձը, երբ դուք նորից օգտագործեք այս IBAN համարը։</translation>
-<translation id="3621401353678567613">Կարգավորումներում միացրեք ծանուցումները, որպեսզի ստանաք այն ապրանքների գների իջեցման մասին ծանուցումներ, որոնց հետևում եք։</translation>
 <translation id="362276910939193118">Ցույց տալ ամբողջ պատմությունը</translation>
 <translation id="5043591794632164789">Ձեր տեսախցիկն օգտագործելու համար անցեք <ph name="LINK"/> և Brave-ին թույլտվություն տրամադրեք։</translation>
 <translation id="3624292976554877583">Պիտակներ (անփայլ)</translation>
@@ -1586,7 +1589,6 @@
 <translation id="3655670868607891010">Եթե հաճախակի եք տեսնում այս հաղորդագրությունը, փորձեք հետևյալ <ph name="HELP_LINK"/>-ը:</translation>
 <translation id="3658742229777143148">Տարբերակ</translation>
 <translation id="3659521826520353662">Ադմինիստրատորի կողմից սահմանված որ կայքերն են օգտատերերն այցելում և երբ՝ <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">Աշխատում է Gemini-ի և Personal Intelligence-ի հիման վրա։ <ph name="BEGIN_LINK"/>Կառավարել կարգավորումները<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">Որոնել գնման այլ տարբերակներ այս ապրանքը վաճառող այլ խանութներում։</translation>
 <translation id="3664782872746246217">Հիմնաբառեր՝</translation>
 <translation id="3670030362669914947">Քարտի համարը</translation>
@@ -1638,7 +1640,6 @@
 <translation id="8077319455765501118">Brave գաղտնաբառերի կառավարիչը macOS Keychain-ի միջոցով օգտագործելու համար վերագործարկեք Brave-ը և թույլատրեք Keychain-ի օգտագործումը։ Ձեր ներդիրները կբացվեն վերագործարկումից հետո։</translation>
 <translation id="2967969024210491578">Brave դիտարկիչն այլևս չի պահանջի ձեր մատնահետքը գաղտնաբառերի ինքնալրացման համար</translation>
 <translation id="3729811201279509483">Ներդիրների ձեռքով ավելացում</translation>
-<translation id="3732370487905329239">Առաքման մոտավոր ամսաթիվը</translation>
 <translation id="8656776619448807468">Brave դիտարկիչը փորձում է լրացնել ձեր զգայուն տեղեկությունները <ph name="APP_NAME"/> հավելվածում։</translation>
 <translation id="3738166223076830879">Ձեր դիտարկիչը կառավարվում է ադմինիստրատորի կողմից։</translation>
 <translation id="3739842843727261045">«Լավն է» կոճակի սեղմումը դրական կարծիք է ուղարկում այս արդյունքների մասին</translation>
@@ -1683,7 +1684,6 @@
 <translation id="3800436529451849929"><ph name="SITE"/> կայքից</translation>
 <translation id="3801297763951514916">Հաճախ եք այցելում</translation>
 <translation id="380329542618494757">Անուն</translation>
-<translation id="3309359684969494714">Brave-ում գնումներ կատարելիս որպես տարբերակ դիտարկեք էլեկտրոնային դրամապանակը որպես վճարման եղանակ</translation>
 <translation id="3803801106042434208">Այս որոնողական համակարգերը տարածված են ձեր տարածաշրջանում</translation>
 <translation id="3804112825000113857">Դիտել ինքնալրացման կարգավորումները</translation>
 <translation id="9139904989334087578">Ձեր Brave հաշվում պահեք վճարման եղանակ՝ Brave-ում արվող գնումների ժամանակ այն ավտոմատ լրացնելու համար</translation>
@@ -1859,11 +1859,9 @@
 <translation id="4107047499377819067">VPN-ի ֆոնային ծառայությունների տեղադրումը սկսվել է։ Այն կարող է մի քանի րոպե տևել։</translation>
 <translation id="4110642094637545339">Google Pay-ի և AfterPay-ի լոգոներ</translation>
 <translation id="4110652170750985508">Դիտեք վճարումը</translation>
-<translation id="411071007970303441">Բոլոր շահագրգիռ կողմերը</translation>
 <translation id="4112140312785995938">Հետ գնալ</translation>
 <translation id="270198531912208609">Ուզո՞ւմ եք պահել այս քարտի տվյալները ձեր Brave հաշվում և այս սարքում</translation>
 <translation id="4114146879518089587">Անցնել կայք</translation>
-<translation id="4115378294792113321">Ծիրանեգույն</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Կանոնների գործողության շրջանակը չի աջակցվում:</translation>
@@ -1992,6 +1990,7 @@
 <translation id="4297502707443874121">Էջ <ph name="THUMBNAIL_PAGE"/>-ի մանրապատկեր</translation>
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/>․ տեղեկությունները թարմացվել են</translation>
 <translation id="4298148761711700950">Ակնթարթորեն վճարեք՝ առանց QR կոդ վերբեռնելու</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">Այս կայքի համար քուքիները համաժամացվում են ChromeOS սարքերում։ Անցեք <ph name="SYNC_SETTINGS"/>՝ տվյալների համաժամացումը կառավարելու համար։</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/> աղբյուր <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Դյուրանցման անվանումը գերազանցում է նիշերի առավելագույն թույլատրելի քանակը (<ph name="MAX_LENGTH"/>)։</translation>
@@ -2089,7 +2088,6 @@
 <translation id="3741072729587003870">Արդեն ուղարկվել է Brave-ին ձեր <ph name="DEVICE_NAME"/> սարքում</translation>
 <translation id="7615139038297294584">«Կառավարել կայքի կարգավորումները» կոճակ․ ակտիվացրեք՝ թույլտվությունները և կայքերում պահված տվյալները Brave-ի կարգավորումներում կառավարելու համար</translation>
 <translation id="4451135742916150903">Կարող է հայցել HID սարքերին միանալու թույլտվություն</translation>
-<translation id="8416018650396907203">Գաղտնաբառը, որ հենց նոր օգտագործեցիք, կոտրվել է տվյալների արտահոսքի պատճառով։ Ձեր հաշիվները պաշտպանելու համար Brave Գաղտնաբառերի կառավարիչը խորհուրդ է տալիս ստուգել պահված գաղտնաբառերը։</translation>
 <translation id="4454620051637646665">Փակել ազդերիզը</translation>
 <translation id="4458013283022578512">Հարց մուտքագրեք</translation>
 <translation id="4458516738555515761">Կանոնների առբերում</translation>
@@ -2101,6 +2099,7 @@
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>։ <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">Հաջորդ կատարումը</translation>
 <translation id="4480760608050410381">MP4 տեսանյութ</translation>
+<translation id="4487815908577379452">Ավտոմատ լրացնել առաջարկներ և մշտական հաճախորդի քարտեր</translation>
 <translation id="4489023393592172404">Envelope Kaku 4</translation>
 <translation id="4489977488133295402">Հաստատեք ձեր ինքնությունը՝ վճարման եղանակների տվյալները ավտոմատ լրացնելու համար</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2161,10 +2160,10 @@
 <translation id="4603727370377253901">Ավիատոմսերի ամրագրումներ</translation>
 <translation id="8338928872956435647">Տեսնել Brave-ին առնչվող խորհուրդներ</translation>
 <translation id="460848736049414407">Արգելափակվել է ադմինիստրատորի կողմից</translation>
-<translation id="4610279718074907952">Այս կայքը <ph name="SET_OWNER"/>-ի կողմից սահմանված խմբում է և կարող է տեսնել ձեր գործողությունները</translation>
 <translation id="4612631413844865947"><ph name="MERCHANT_ORIGIN"/> կայքում <ph name="PAYMENT_APP_ORIGIN"/>-ի միջոցով ձեր պատվերը մշակելիս սխալ առաջացավ։</translation>
 <translation id="4612904677925722054">Այս կայքը, հնարավոր է, մեծահասակների համար նախատեսված բովանդակություն է պարունակում։ Այս կայք այցելելու համար ձեզ հարկավոր է ծնողի կամ խնամակալի թույլտվությունը։</translation>
 <translation id="4613873770449493819">URL-ը պետք է ուղղորդի դեպի <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/> տիրույթ։</translation>
+<translation id="4615154194248230658">Այս ձևանմուշը չի համապատասխանում էլ․ հասցեի վավեր տիրույթի։ Օգտատերերը չեն կարող մուտք գործել հաշիվ, իսկ առկա պրոֆիլները կարող են հեռացվել։</translation>
 <translation id="4619564267100705184">Հաստատեք ձեր ինքնությունը</translation>
 <translation id="4619669610757527494">Պահեք վարորդական վկայականը Google Wallet-ում</translation>
 <translation id="4622292761762557753">Միևնույն է տեղափոխել</translation>
@@ -2201,8 +2200,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Մանրամասն<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Թարգմանե՞լ էջը</translation>
 <translation id="468314109939257734">Դիտել ձեր վիրտուալ քարտի համարը</translation>
-<translation id="4684818564800397688">Ինքնալրացումն աշխատում է ավելի շատ վայրերում․ երկու անգամ սեղմեք ⌘ ստեղնը՝ տեղեկություններ գտնելու և լրացնելու համար</translation>
 <translation id="4686942373615810936">Ստեղծվել է քիչ առաջ</translation>
+<translation id="468826602575103388">Ընտրեք՝ հասանելիությունը չեղարկելու համար</translation>
 <translation id="4690205240253392065">Ընտրեք տարաժամկետ վճարման մատակարարի</translation>
 <translation id="556965402266718712">«Փակել ինկոգնիտո պատուհանները» կոճակ․ ակտիվացրեք՝ ընթացիկ բացված բոլոր ինկոգնիտո պատուհանները փակելու համար</translation>
 <translation id="4692623383562244444">Որոնիչներ</translation>
@@ -2269,6 +2268,7 @@
 <translation id="4775456404799771098">Դուք ընդմիշտ կկորցնեք ֆայլը</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Ելնող պատուհանն արգելափակված է}one{# ելնող պատուհան արգելափակված է}other{# ելնող պատուհան արգելափակված է}}</translation>
 <translation id="4780366598804516005">Փոստարկղ 1</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/>-ը ցանկանում է օգտագործել ձեր թվային դրամապանակի անձնական տեղեկությունները։</translation>
 <translation id="4785273477715803444">Զտեք մատյանները</translation>
 <translation id="752757955979594126">Կառավարել Brave հաշիվը</translation>
 <translation id="4785689107224900852">Անցնել այս ներդիրին</translation>
@@ -2310,6 +2310,7 @@
 <translation id="4850886885716139402">Տեսք</translation>
 <translation id="3418609161696289726">Արագ ստեղծել նշում Brave Keep-ում</translation>
 <translation id="4855395119669662878">Ադմինիստրատորը կսկսի ձեր ֆայլերը վերբեռնել <ph name="CLOUD_PROVIDER"/> <ph name="DATE_TIME"/>։ Մի անջատեք սարքը, մինչև ֆայլերի վերբեռնումը չավարտվի։ Վերբեռնման ընթացքում հնարավոր կլինի դիտել միայն լոկալ ֆայլերը։</translation>
+<translation id="3197352265731042725">Պահեք ձեր տեղեկությունները <ph name="GOOGLE_WALLET_TITLE"/>-ում, որպեսզի ավելի արագ կատարեք տարբեր գործողություններ, օրինակ՝ ձևեր լրացնեք Brave-ի պրոդուկտներում։ Կառավարեք, թե <ph name="HOW_INFO_IS_USED_LINK"/>, <ph name="ACCOUNT"/> հաշվի մասնավոր քարտերի կարգավորումներում։</translation>
 <translation id="485902285759009870">Կոդը ստուգվում է…</translation>
 <translation id="4860260582253463350">YouTube-ից օգտվելու համար դուք պետք է հաստատեք ձեր ինքնությունը։ Ձեզ հասանելի կլինեն Family Link-ում ձեր ծնողի կամ խնամակալի կողմից սահմանված կարգավորումները։</translation>
 <translation id="4861514638281352187">Ապահով կերպով ավելացրեք Redress Number</translation>
@@ -2674,7 +2675,6 @@
 <translation id="5447235695608032700">Թույլատրեք <ph name="SITE"/> կայքին օգտագործել ձեր մասին պահված տեղեկությունները</translation>
 <translation id="5447973833955560753">Վերականգնման գաղտնաբառ</translation>
 <translation id="5452270690849572955">Այս <ph name="HOST_NAME"/> էջը չհաջողվեց գտնել</translation>
-<translation id="5452923259299906094">Վճարեք էլեկտրոնային դրամապանակով և Pix-ով</translation>
 <translation id="5455374756549232013">Կանոնի սխալ ժամադրոշմ</translation>
 <translation id="5456428544444655325">Երբեք ցույց չտալ</translation>
 <translation id="5457082343331641453">Ավելացրեք մանրամասներ</translation>
@@ -2734,7 +2734,6 @@
 <translation id="5540224163453853">Չհաջողվեց գտնել հոդվածը, որի համար հարցում էր ուղարկվել:</translation>
 <translation id="5541086400771735334">Փոստարկղ 7</translation>
 <translation id="5541546772353173584">Ավելացրեք էլեկտրոնային հասցե</translation>
-<translation id="5541735141423273733">Ժամանման ամսաթիվը</translation>
 <translation id="1985854928719036429">Ձեր տեքստը, ինչպես նաև բովանդակությունը և էջի URL-ը, որտեղ դուք գրում եք, կուղարկվեն Brave-ին։ Մեր մասնագետները չեն օգտագործի ձեր բովանդակությունը՝ ԱԲ-ն բարելավելու նպատակով։ Ձեր կազմակերպությունը ցանկացած ժամանակ կարող է փոխել այս կարգավորումները։</translation>
 <translation id="5543722831081909240">180 աստիճան</translation>
 <translation id="5546252337258681768">Սարքն ապակողպված է</translation>
@@ -2790,7 +2789,6 @@
 <translation id="5619721953841297650">Կարգավորումների հավաքածու</translation>
 <translation id="5624120631404540903">Կառավարել գաղտնաբառերը</translation>
 <translation id="5627344039351500898">Մոտավորից փոխել ճշգրիտի</translation>
-<translation id="5109810772708173100">Պահեք ձեր տեղեկությունները, որպեսզի ավելի արագ կատարեք տարբեր գործողություններ Brave-ի պրոդուկտներում։ Տեղեկությունները պահվում են <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/>-ում <ph name="ACCOUNT"/> հաշվի համար</translation>
 <translation id="5629630648637658800">Չհաջողվեց բեռնել կանոնի կարգավորումները</translation>
 <translation id="3863024219771184526">«Հարցնել Brave-ին այս էջի մասին» կոճակ, սեղմեք կոճակը՝ Brave-ին այս էջի մասին հարցնելու համար</translation>
 <translation id="5631439013527180824">Սարքի կառավարման սխալ հետքանշիչ</translation>
@@ -2827,7 +2825,6 @@
 <translation id="569000877158168851">DnsOverHttpsTemplates կանոնի արժեքը անհամապատասխան է և չի կարող օգտագործվել, եթե DnsOverHttpsMode կանոնի համար չի կարգավորվել <ph name="SECURE_DNS_MODE_AUTOMATIC"/> կամ <ph name="SECURE_DNS_MODE_SECURE"/> արժեքը:</translation>
 <translation id="5691848789297492617">Քարտի տվյալների պահման պատուհանը բացված է ամբողջությամբ։</translation>
 <translation id="5701381305118179107">Կենտրոնաբերել</translation>
-<translation id="5707154300732650394">Շարունակել որոնումը</translation>
 <translation id="57094364128775171">Ստեղծել հուսալի գաղտնաբառ…</translation>
 <translation id="570953204696852961">Կարմիր 3</translation>
 <translation id="5072319759819261375">Փոխարենը հարցրեք Gemini-ին Brave-ում</translation>
@@ -2839,7 +2836,6 @@
 <translation id="5718326209176373202">Ավելացնել տեքստային ծանոթագրություններ</translation>
 <translation id="5718601519531438273">Ներառում է այնպիսի տեղեկություններ, ինչպիսիք են անձնագրերը և վարորդական վկայականները</translation>
 <translation id="5720705177508910913">ընթացիկ օգտատիրոջը</translation>
-<translation id="5721147290164931316">Սկանավորեք՝ ձեր հեռախոսի միջոցով մուտք գործելու համար</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} ու ևս 1 կայք}one{{website_1}, {website_2} ու ևս {more_count} կայք}other{{website_1}, {website_2} ու ևս {more_count} կայք}}</translation>
 <translation id="5722778418591961221">Կազմիր տանը ֆիթնեսի պարապմունքի ծրագիր, որը կօգնի ինձ հասնել իմ նպատակներին</translation>
 <translation id="572328651809341494">Վերջերս բացված ներդիրներ</translation>
@@ -2855,7 +2851,6 @@
 <translation id="573974402615125334">Ներդիրների խմբերով կիսվելու, դրանց միանալու կամ դրանցում համատեղ աշխատելու համար համաժամացրեք ձեր պատմությունը և ներդիրները</translation>
 <translation id="5740911612628596808">Envelope C9</translation>
 <translation id="574392208103952083">Միջին</translation>
-<translation id="5744350700955456407">Բարելավված ինքնալրացումն այժմ կարող է գտնել և լրացնել տեղեկություններ, օրինակ՝ պատվերների համարները և չվերթների հաստատման կոդերը, այնպիսի հավելվածներից, ինչպիսիք են Gmail-ը և Լուսանկարները</translation>
 <translation id="932970570458196494">Brave-ը մշակում է էջերի վերնագրերն ու URL-ներն ամպային սերվերներում</translation>
 <translation id="5745733273847572235">Կարող է հայցել տեղադրության տվյալների օգտագործման թույլտվություն</translation>
 <translation id="5750869797196646528">Ձեռքերի շարժումների հետագծում</translation>
@@ -2883,7 +2878,6 @@
 <translation id="5787146423283493983">Բանալիների համաձայնեցում</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">Վճարման այս եղանակը կջնջվի այս սարքից</translation>
-<translation id="5794065675298686371">Միացրեք գների հետագծման ծանուցումները</translation>
 <translation id="5794093550048860249">Բեռնակրման համարը</translation>
 <translation id="7504725958983465699">Միացրեք <ph name="BEGIN_LINK"/>Խելացի գործառույթներ Brave-ի այլ պրոդուկտներում<ph name="LINK_END"/> կարգավորումը</translation>
 <translation id="5797916798049571144">Այն պահվում է ձեր քարտի տվյալների հետ, որպեսզի ավտոմատ լրացվի վճարման ժամանակ</translation>
@@ -2913,6 +2907,7 @@
 <translation id="5851548754964597211">Ներդիրների ցանկ</translation>
 <translation id="5851868085455377790">Թողարկող</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">Խորհուրդ չի տրվում պատճենել</translation>
 <translation id="5860491529813859533">Միացնել</translation>
 <translation id="5862579898803147654">Շեղջիչ 8</translation>
 <translation id="5863515189965725638">IBAN-ի փոփոխում</translation>
@@ -3163,7 +3158,6 @@
 <translation id="6264636978858465832">Գաղտնաբառերի կառավարչին ավելի շատ թույլտվություններ են հարկավոր</translation>
 <translation id="6265794661083428563">Պատճենել <ph name="POLICY_NAME"/> կանոնի արժեքը</translation>
 <translation id="6271264012613848937">Ձեր կազմակերպության կանոնները ձեզ արգելում են այցելել <ph name="URL"/> կայք։ Եթե դա անսպասելի է, դիմեք ձեր ադմինիստրատորին։</translation>
-<translation id="1300170712564922349">Շարունակել որոնումը՝ Brave-ի պատմության մեջ նման հարցումները դիտելու համար</translation>
 <translation id="9136010393039243713">Brave Update</translation>
 <translation id="6278015583149890680">Google Drive-ում և OneDrive-ում</translation>
 <translation id="6279228081537458128">Վճարել ավելի ուշ</translation>
@@ -3187,7 +3181,6 @@
 <translation id="6311410654831092784">Քարտեր</translation>
 <translation id="6311642842034740437">Անվանված վայր</translation>
 <translation id="6312113039770857350">Կայքէջն անհասանելի է</translation>
-<translation id="6313189007657889655">Պատվերի ID</translation>
 <translation id="6316110367871394043">Ֆայլերի վերբեռնումը <ph name="CLOUD_PROVIDER"/> դադարեցվել է</translation>
 <translation id="63172326633386613">Կառավարել հատուկ գործառույթների կարգավորումները</translation>
 <translation id="7867333304076398451">Այս կայքն արգելափակված կմնա, քանի որ դուք միացել եք Brave-ի Լրացուցիչ պաշտպանության ծրագրին։ <ph name="BEGIN_LEARN_MORE_LINK"/>Իմանալ ավելին այս նախազգուշացման մասին<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3321,6 +3314,7 @@
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> օգտատերը միացել է ներդիրների «<ph name="GROUP_NAME"/>» խմբին</translation>
 <translation id="6521745193039995384">Ակտիվ չէ</translation>
 <translation id="7379829935006425840">«Կառավարել հատուկ գործառույթների կարգավորումները» կոճակ․ ակտիվացրեք՝ Brave-ի կարգավորումներում հատուկ գործառույթների գործիքներն անհատականացնելու համար</translation>
+<translation id="652643331002043144">Այս կայքը նման է ֆիշինգի, վնասագրերի և խարդախությունների հետ կապված այլ կայքերի։</translation>
 <translation id="6529173248185917884">Յոթերորդ գլանափաթեթ</translation>
 <translation id="6529602333819889595">&amp;Վերարկել ջնջումը</translation>
 <translation id="6532101170117367231">Պահել Google Drive-ում</translation>
@@ -3433,6 +3427,7 @@
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Մուտք եք գործել հաշիվ</translation>
 <translation id="6732087373923685049">տեսախցիկ</translation>
+<translation id="6736243959894955139">Հասցե</translation>
 <translation id="6738516213925468394">Ձեր տվյալները գաղտնագրվել են <ph name="BEGIN_LINK"/>համաժամացման ձեր անցաբառի<ph name="END_LINK"/> միջոցով (<ph name="TIME"/>): Համաժամացումը սկսելու համար մուտքագրեք անցաբառը:</translation>
 <translation id="6740851646645036700">Տեքստերի գեներացման սահմանաչափն այս պահին գերազանցվել է։ Փորձեք ավելի ուշ։</translation>
 <translation id="674375294223700098">Սերվերի վկայագրի անհայտ սխալ:</translation>
@@ -3533,7 +3528,6 @@
 <translation id="691046363691324218">Անձնական համարը</translation>
 <translation id="6915804003454593391">Օգտատեր`</translation>
 <translation id="6916193791494646625">Նշեք ներբեռնման պատճառը (պարտադիր է)</translation>
-<translation id="6917795328362592458">Գաղտնաբառը, որ հենց նոր օգտագործեցիք, կոտրվել է տվյալների արտահոսքի պատճառով։ Ձեր հաշիվները պաշտպանելու համար Գաղտնաբառերի կառավարիչը խորհուրդ է տալիս ստուգել պահված գաղտնաբառերը։</translation>
 <translation id="8995127535539248248">Ներդիրների խմբերով կիսվելու, դրանց միանալու կամ դրանցում համատեղ աշխատելու համար բացեք կարգավորումները և միացրեք «Թույլատրել մուտքը Brave-ում» կարգավորումը։</translation>
 <translation id="6921197121276419421">Վեբ ծրագրերի տեղադրումը թույլատրված է</translation>
 <translation id="6922905531092220751">Հեռացնել կցված պատկերը</translation>
@@ -3691,7 +3685,6 @@
 <translation id="7173338713290252554">Գնի պատմությունը համացանցում</translation>
 <translation id="7174545416324379297">Միավորված</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> և ուղարկման ևս <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> տարբերակ}one{<ph name="SHIPPING_OPTION_PREVIEW"/> և ուղարկման ևս <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> տարբերակ}other{<ph name="SHIPPING_OPTION_PREVIEW"/> և ուղարկման ևս <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> տարբերակ}}</translation>
-<translation id="7180611975245234373">Թարմացնել</translation>
 <translation id="5549245478906381817">Բացել ինկոգնիտո պատուհան</translation>
 <translation id="7182878459783632708">Կանոններ տրված չեն</translation>
 <translation id="7186833457841277072">Ծրար (թանաքաշիթային տպիչների)</translation>
@@ -3881,7 +3874,6 @@
 <translation id="7489919936111034362">Google Drive-ում ազատ տարածք չկա</translation>
 <translation id="7490622939531327327">Ձևերի ավելի խելացի ընկալում</translation>
 <translation id="7495528107193238112">Այս բովանդակությունն արգելափակված է։ Խնդիրը վերացնելու համար դիմեք կայքի սեփականատիրոջը։</translation>
-<translation id="1314010941893038514">Brave-ում գնումներ կատարելիս որպես տարբերակ դիտարկեք էլեկտրոնային դրամապանակն ու Pix-ը որպես վճարման եղանակ</translation>
 <translation id="7499684925421947861">Թույլատրե՞լ <ph name="ACTOR_NAME"/>-ին մուտք գործել <ph name="DOMAIN"/> ձեր փոխարեն</translation>
 <translation id="7501663406926337752">Այս կայքը ձեր կազմակերպության կողմից նշվել է որպես կանոններին չհամապատասխանող կայք</translation>
 <translation id="7502044688973049724">կառավարել ձեր տեղեկությունները</translation>
@@ -4005,7 +3997,6 @@
 <translation id="7676840398262504532">Ձեր կազմակերպությունը հետևում է պատճենումներին</translation>
 <translation id="767806704757698045">Աշխատում է միայն աջակցվող կայքերում</translation>
 <translation id="7678730592635586336">Նորից տեսագրել</translation>
-<translation id="7679287273775285018">Վճարել էլեկտրոնային դրամապանակով</translation>
 <translation id="4628681623692678085">Դիտել և կառավարել այցելությունների պատմությունը Brave-ի կարգավորումներում</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, վավերականության ժամկետը՝ <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">Առաքում</translation>
@@ -4080,7 +4071,6 @@
 <translation id="7791543448312431591">Ավելացնել</translation>
 <translation id="7798389633136518089">Անտեսվում է, քանի որ կանոնը չի սահմանվել ամպային աղբյուրի կողմից։</translation>
 <translation id="7800304661137206267">Հաղորդագրությունների իսկորոշման համար օգտագործվում է <ph name="CIPHER"/>՝ <ph name="MAC"/>-ով, բանալիների փոխանակման համար օգտագործվում է <ph name="KX"/>:</translation>
-<translation id="780228007282527248">Ավելացրեք ներդիր կամ պատկեր՝ ձեր որոնումը բարելավելու համար</translation>
 <translation id="7802523362929240268">Կայքը անվտանգ է</translation>
 <translation id="7802989406998618639">Մուտքագրեք <ph name="SIDE_OF_CARD"/> գտնվող <ph name="NUMBER_OF_DIGITS"/>-թվանշանից բաղկացած անվտանգության կոդը, որպեսզի բանկը կարողանա հաստատել ձեր ինքնությունը</translation>
 <translation id="780301667611848630">Ոչ</translation>
@@ -4105,7 +4095,6 @@
 <translation id="7844689747373518809">{COUNT,plural, =0{Չկա}=1{1 հավելված (<ph name="EXAMPLE_APP_1"/>)}=2{2 հավելված (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}one{# հավելված (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}other{# հավելված (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">Սխալ առաջացավ։ Նորից փորձեք։</translation>
 <translation id="784623644169604270">Նոր գործողություններ չկան</translation>
-<translation id="7848926355794727168">Ավտոմատ դիտարկում</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">Տարաժամկետ վճարումը հասանելի չէ այս արժույթով</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4144,6 +4133,7 @@
 <translation id="7916162853251942238">Ֆլեքսոգրաֆիկ հիմք</translation>
 <translation id="7916802424606434188">Բացել պատուհան <ph name="WINDOW_INDEX"/>-ը (<ph name="NUM_TABS"/> ներդիր) նոր պատուհանում</translation>
 <translation id="791698251820376781">Ձեր կազմակերպությունը թույլ չի տալիս ձեզ մուտք գործել</translation>
+<translation id="7918936720558783139">Ձեր պահված առաջարկը հասանելի կլինի վճարման ժամանակ՝ ինքնալրացման միջոցով։ <ph name="BEGIN_LINK"/>Կառավարել առաջարկները<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">Պահեք տոմսեր, միջոցառումների մասին տեղեկություններ և այլ տվյալներ ոչ միայն ձեր լրացրած ձևերից, այլ նաև ձեր դիտած էջերից։ Այնուհետև արագ բացեք ձեր անցաքարտերը, օրինակ՝ միջոցառման տոմսերը և մշտական հաճախորդի քարտերը։ Պահված տեղեկությունները կարող են հայտնվել ձեր սարքերում և Brave-ի պրոդուկտներում։</translation>
 <translation id="7930282586031445870">Ապառիկ գնման պայմանների էկրանը փակված է։</translation>
 <translation id="7932035970207573919">Աշխատավայրի հասցե՝ <ph name="ADDRESS"/></translation>
@@ -4151,7 +4141,6 @@
 <translation id="7932579305932748336">Ծածկույթ</translation>
 <translation id="79338296614623784">Մուտքագրեք վավեր հեռախոսահամար</translation>
 <translation id="8329449853370113380"><ph name="URL"/> կայքն ուզում է պաշտպանված բովանդակություն նվագարկել: Ձեր սարքը կնույնականացվի Brave-ի կողմից:</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">Շարժման սենսորները թույլատրված են</translation>
 <translation id="7937163678541954811">Այս քարտի CVC կոդը կգաղտնագրվի և կպահվի ձեր սարքում՝ ավելի արագ վճարման համար</translation>
 <translation id="7937554595067888181">Վավեր է մինչև <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4160,6 +4149,7 @@
 <translation id="7942349550061667556">Կարմիր</translation>
 <translation id="7943397946612013052">Ներբեռնումն արգելափակված է</translation>
 <translation id="7943893128817522649">Կարող է հայցել մի քանի ֆայլ ավտոմատ ներբեռնելու թույլտվություն</translation>
+<translation id="7947144323420971076">Ընտրեք՝ հասանելի դարձնելու համար</translation>
 <translation id="7947285636476623132">Ստուգեք սպառման տարին և նորից փորձեք</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Brave-ի գործառույթների մասին տեղեկանալու համար սեղմեք Tab, ապա՝ Enter։</translation>
 <translation id="7947964969544524438">Ապահով կերպով պահեք Known Traveler Number-ը</translation>
@@ -4197,7 +4187,6 @@
 <translation id="7997855386298213183">ընդհանուր ներդիրներ</translation>
 <translation id="7999482381722829925">Ստեղծիր յուրաքանչյուր սենյակի համար կապիտալ մաքրման առաջնահերթությունների ցուցակ՝ ուշադրություն դարձնելով այնպիսի տեղերին, որոնք սովորաբար անտեսվում են</translation>
 <translation id="800218591365569300">Փակեք մյուս ներդիրներն ու ծրագրերը՝ տարածք ազատելու համար:</translation>
-<translation id="8002230960325005199">Տեսնել առնչվող կայքերը նոր ներդիրում</translation>
 <translation id="8003046808285812021">«<ph name="SEARCH_TERMS"/>»</translation>
 <translation id="8004582292198964060">Դիտարկիչ</translation>
 <translation id="8009225694047762179">Կառավարել գաղտնաբառերը</translation>
@@ -4213,6 +4202,7 @@
 <translation id="8029829038322015001">Կարմիր 1</translation>
 <translation id="8032546467100845887">Թափանցիկություն</translation>
 <translation id="8035152190676905274">Գրիչ</translation>
+<translation id="803703704549420287">Մաքրել զտիչները</translation>
 <translation id="8037117624646282037">Ով է վերջերս օգտագործել սարքը</translation>
 <translation id="803771048473350947">Ֆայլ</translation>
 <translation id="8038182528865038593">Կարմիր 2</translation>
@@ -4237,7 +4227,6 @@
 <translation id="8079976827192572403">Վտանգավոր կայք</translation>
 <translation id="8086971161893892807">Սևագիր</translation>
 <translation id="8087558780672230449"><ph name="APP_ORIGIN"/> հավելվածը բեռնվում է՝ <ph name="MERCHANT_ORIGIN"/> կայքում վճարումը մշակելու համար։</translation>
-<translation id="8088680233425245692">Չհաջողվեց դիտել հոդվածը:</translation>
 <translation id="808894953321890993">Փոխել գաղտնաբառը</translation>
 <translation id="8091372947890762290">Ակտիվացումն առկախ է սերվերի վրա</translation>
 <translation id="8092254339843485299">6 x 8 դյույմ</translation>
@@ -4285,6 +4274,7 @@
 <translation id="8172809706700703589">Կազմիր ինձ համար իրերի ցուցակ</translation>
 <translation id="8174047975335711832">Սարքի մասին տեղեկություններ</translation>
 <translation id="8175053171643471349">Կառավարել մշտական հաճախորդի քարտերը</translation>
+<translation id="817536628389054635">Կոնտակտային տվյալները լրացված են՝ <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Brave-ն առաջարկում է պահել քարտերը ձեր Brave հաշվում, քանի որ դուք մտել եք հաշիվ: Սա կարող եք փոխել կարգավորումներում։</translation>
 <translation id="8176440868214972690">Սարքի ադմինիստրատորը հետևյալ կայքերին ուղարկել է որոշ տեղեկություններ, օրինակ՝ կարգավորումներ և կանոններ։</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> ֆայլն արգելափակվել է բովանդակության պատճառով}one{<ph name="FILE_COUNT"/> ֆայլ արգելափակվել է բովանդակության պատճառով}other{<ph name="FILE_COUNT"/> ֆայլ արգելափակվել է բովանդակության պատճառով}}</translation>
@@ -4399,6 +4389,7 @@
 <translation id="8363502534493474904">Անջատել Ավիառեժիմը</translation>
 <translation id="8363929499301563123">Կայքի քուքիներ (վերջերս այցելած կայքերում հաշիվ մտնելու տվյալները կպահվեն)</translation>
 <translation id="8364627913115013041">Կարգավորված չէ:</translation>
+<translation id="8364664414979300296">Ավելացրեք ներդիրներ, լուսանկարներ և ավելին՝ ձեր որոնումը բարելավելու համար</translation>
 <translation id="836616551641291797">Իմանալ ավելին այն մասին, թե ինչպես է ձեր դիտարկիչը կառավարվում</translation>
 <translation id="8367705492654390392">Հարցրեք որևէ բան</translation>
 <translation id="8368001212524806591">Հետևել գներին</translation>
@@ -4521,6 +4512,7 @@
 <translation id="8577348305244205642">Վիրտուալ քարտն անհասանելի է</translation>
 <translation id="8579000896558714521">Ստեղնաշարի փոխարինում</translation>
 <translation id="531351359448899534">Մուտք եք գործել Brave-ի ծառայության, օրինակ՝ Գաղտնաբառերի կառավարչի միջոցով</translation>
+<translation id="8580478010934016252">Անցնել վճարման եղանակների էջ</translation>
 <translation id="8581064022803799721">Այս էջը պահված է «<ph name="LAST_BOOKMARKS_FOLDER"/>» պանակում։</translation>
 <translation id="858637041960032120">Ավելացնել հեռախոսահամար</translation>
 <translation id="8587100480629037893">Ձեռքերի շարժումների հետագծումը թույլատրված չէ</translation>
@@ -4555,6 +4547,7 @@
 <translation id="8663226718884576429">Տեղեկություն պատվերի մասին, <ph name="TOTAL_LABEL"/>, մանրամասներ</translation>
 <translation id="8663909737634214500">Օպտիկական սկավառակ</translation>
 <translation id="8664326323360157684">Ջնջել այցելությունների պատմությունը...</translation>
+<translation id="8671317591140346153">Այցելությունների ամբողջ պատմությունը</translation>
 <translation id="8671519637524426245"><ph name="SECURE_DNS_SALT"/> կանոնի արժեքը չի համապատասխանում չափսի պահանջներին։</translation>
 <translation id="867224526087042813">Ստորագրություն</translation>
 <translation id="8675446170353411473">Ձեր ֆայլերը վերբեռնվում են <ph name="CLOUD_PROVIDER"/></translation>
@@ -4729,6 +4722,7 @@
 <translation id="8975263830901772334">Ձեր տպած ֆայլերի անունները</translation>
 <translation id="8982884016487650216">PDF ֆայլի բեռնումն ավարտվել է</translation>
 <translation id="8983369100812962543">Այժմ դուք կարող եք փոխել հավելվածի չափը</translation>
+<translation id="8984453891367472218">Տեսակավորել ըստ խմբերի</translation>
 <translation id="8984785270737450103">Ուղարկումը ներկայումս անջատված է</translation>
 <translation id="8985112471026018799">Պահեք քարտը՝ ավելի արագ վճարումներ կատարելու համար</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Սեղմեք Tab, ապա սեղմեք Enter՝ Brave-ում ձեր այցելությունների պատմությունը դիտելու համար</translation>
@@ -4806,7 +4800,6 @@
 <translation id="91108059142052966">Ադմինիստրատորն անջատել է էկրանի ցուցադրումը <ph name="APPLICATION_TITLE"/> հավելվածին, երբ գաղտնի բովանդակություն է տեսանելի</translation>
 <translation id="9114101423898634479">Ուղևորի անձնական համարի ավելացում</translation>
 <translation id="9114524666733003316">Քարտի հաստատում...</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>։ Brave-ի պատմության մեջ նման հարցումները դիտելու համար սեղմեք Tab, ապա՝ Enter։</translation>
 <translation id="9119042192571987207">Վերբեռնված է</translation>
 <translation id="9119764377203471454">Չհաջողվեց ավելացնել առդիրները</translation>
 <translation id="9120593907434185157">Պահել հասցեն</translation>
@@ -4831,6 +4824,7 @@
 <translation id="9155211586651734179">Կցված աուդիո սարքերը</translation>
 <translation id="9157595877708044936">Տեղակայում…</translation>
 <translation id="9158491153040481956">Վերջերս դուք փոխել եք գաղտնաբառը, որը բացահայտվել էր տվյալների հրապարակային արտահոսքի արդյունքում։ Խնդիրների դեպքում Գաղտնաբառերի կառավարիչը կօգնի ձեզ մուտք գործել հաշիվ։</translation>
+<translation id="9161172953291434881">Վստահո՞ւմ եք այս կայքին ձեր տվյալները։</translation>
 <translation id="9161794544616754735">{0,plural, =1{<ph name="FILE_NAME"/> ֆայլը պարունակում է զգայուն բովանդակություն}one{<ph name="FILE_COUNT"/> ֆայլ պարունակում է զգայուն բովանդակություն}other{<ph name="FILE_COUNT"/> ֆայլ պարունակում է զգայուն բովանդակություն}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/>․ լիաէկրան ռեժիմից դուրս գալու համար սեղմեք |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Հաղորդագրություն Slack-ում</translation>
@@ -4859,12 +4853,10 @@
 <translation id="9192361865877479444">Մետաղ (անփայլ)</translation>
 <translation id="9193018794001479794">Մշակել</translation>
 <translation id="9194783551575429711">Հարցրեք <ph name="AI_ENGINE_NAME"/>-ին</translation>
-<translation id="6436745840109002184">Դա նշանակում է, որ դուք չեք կարող կիսվել ներդիրների խմբերով կամ միանալ դրանց</translation>
 <translation id="1909245870069628406">Ձեր Brave հաշվում կարող են լինել այցելությունների պատմության այլ ձևեր ևս։ Դրանք կգտնեք <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> էջում։</translation>
 <translation id="9199905725844810519">Տպումն արգելափակված է</translation>
 <translation id="9204089334327209740">Երբ վերբեռնումն ավարտվի, դուք կարող եք փոփոխել ձեր ֆայլերը <ph name="CLOUD_PROVIDER"/>-ում։ Լոկալ պահոցը, այդ թվում՝ աղբարկղի ֆայլերը, ավտոմատ կհեռացվեն։</translation>
 <translation id="9205078245616868884">Ձեր տվյալները գաղտնագրվել են ձեր համաժամացման անցաբառով: Համաժամացման համար մուտքագրեք անցաբառը:</translation>
-<translation id="9207861905230894330">Չհաջողվեց ավելացնել հոդվածը:</translation>
 <translation id="9209339767782560829">Մուտքի վկայականն օգտագործելիս սխալ առաջացավ։</translation>
 <translation id="9210152531668884481">Միանալ</translation>
 <translation id="9213433120051936369">Անհատականացրեք արտաքին տեսքը</translation>

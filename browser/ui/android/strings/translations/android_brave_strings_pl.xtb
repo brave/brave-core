@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Gdy aplikacja jest zamykana</translation>
 <translation id="9140049656798805345">Usuń dane strony teraz</translation>
 <translation id="1680858055899097121">Nie utrzymuj kart między sesjami przeglądania</translation>
+<translation id="3640032588085310280">Blokowanie przeglądarki</translation>
+<translation id="6801669043381499140">Karty prywatne zablokowane</translation>
+<translation id="3923670775625289769">Odblokuj karty prywatne</translation>
+<translation id="1898641817963032998">Otwórz zwykłe karty</translation>
+<translation id="7948624720465979899">Zablokuj karty prywatne lub całą aplikację Brave za pomocą blokady ekranu urządzenia</translation>
 <translation id="7142548388914389999">Zezwól na zastosowanie analizy produktów z zachowaniem prywatności (P3A)</translation>
 <translation id="5254037869598726291">Zanonimizowane dane P3A pomagają Brave oszacować ogólny poziom użytkowania i upewnić się, że ulepszamy popularne funkcje.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Dostosuj przeglądarkę do swoich upodobań: motyw, położenie paska adresu, skróty i nie tylko.</translation>
 <translation id="7180865173735832675">Dostosowywanie</translation>
 <translation id="4485415417734000333">Użyj ustawień domyślnych</translation>
+<translation id="142389341645668510">Dostosuj Brave</translation>
+<translation id="157768355422369573">Dalej: skrót na pasku narzędzi</translation>
+<translation id="3267408532523306551">Dalej: dostosuj menu</translation>
+<translation id="7192842096576108479">Dalej: motyw</translation>
+<translation id="2453860139492968684">Zakończ</translation>
+<translation id="4869146460927742717">Położenie paska adresu</translation>
+<translation id="8595331512840078460">Pokaż dolny pasek narzędzi</translation>
 <translation id="7818938154803162778">Chętnie pomogę</translation>
 <translation id="5298784657468199167">Wysyłaj raporty o błędach</translation>
 <translation id="6188781052835527980">Wysyłaj anonimowe raporty diagnostyczne w przypadku wystąpienia błędu.</translation>
@@ -387,8 +399,8 @@ Czy na pewno chcesz to zrobić?</translation>
 <translation id="3974348661685061050">Wypróbuj za darmo przez 7 dni</translation>
 <translation id="5789441016350810005">Reklamy Brave przesyłane, gdy przeglądarka znajduje się w tle</translation>
 <translation id="7781069478569868053">Strona nowej karty</translation>
-<translation id="5927196110206824867">Sponsorowane obrazy tła wspierają misję Brave polegającą na budowaniu niezależnej, zorientowanej na użytkownika sieci. W przeciwieństwie do Big Techu mierzymy skuteczność reklam anonimowo, aby zachować twoją prywatność.</translation>
-<translation id="6165508094623778733">Więcej informacji</translation>
+<translation id="1368293912421988271">Sponsorowane</translation>
+<translation id="4087245663782762873">Pomóż wspierać misję Brave, polegającą na budowaniu niezależnego internetu, w którym użytkownik jest na pierwszym miejscu, dzięki reklamom sponsorowanym. Mierzymy skuteczność reklam w sposób prywatny, bez identyfikowania Cię. <ph name="BEGIN_LINK"/>Dowiedz się więcej/Opcje rezygnacji<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Obrazy tła</translation>
 <translation id="8522669544471808198">Wyświetl obrazy w tle</translation>
 <translation id="6258554626602400736">Pokaż reklamy na stronie nowej karty</translation>
@@ -486,7 +498,6 @@ Czy na pewno chcesz to zrobić?</translation>
 <translation id="8903462729414407077">Otrzymuj co tydzień aktualne wiadomości</translation>
 <translation id="7450323860390658083">Bądź informowany o tym, które odwiedzane przez Ciebie strony internetowe najbardziej naruszają prywatność.\n\n Tylko Ty możesz zobaczyć te statystyki prywatności. Żadne dane osobowe ani historia przeglądania nigdy nie opuszczają przeglądarki Brave na Twoim urządzeniu.</translation>
 <translation id="6170159749517116894">Włącz raporty o prywatności</translation>
-<translation id="1669047024429367828">Widoczność</translation>
 <translation id="5966707198760109579">Tydzień</translation>
 <translation id="8987927404178983737">Miesiąc</translation>
 <translation id="4302754476737420523">3 miesiące</translation>
@@ -522,9 +533,16 @@ Czy na pewno chcesz to zrobić?</translation>
 <translation id="8710601165725654801">Dynamiczne kolory</translation>
 <translation id="7865194971711852999">Motyw aplikacji dopasowany do kolorów tapety</translation>
 <translation id="1383876407941801731">Szukaj</translation>
+<translation id="6165508094623778733">Dowiedz się więcej</translation>
 <translation id="13296465911709339">Twój tekst został skopiowany do schowka.</translation>
 <translation id="2735834606413553397">Adres publiczny został skopiowany do schowka.</translation>
 <translation id="2977461003134694205">Statystyki prywatności</translation>
+<translation id="5596627076506792578">Więcej opcji</translation>
+<translation id="3679710115586761518">Raport o prywatności</translation>
+<translation id="1339885674700561397">Uruchom podsumowanie Brave</translation>
+<translation id="8967142489858814610">Ukryj statystyki prywatności</translation>
+<translation id="2600529277811550000">Twoje podsumowanie Tarcz jest gotowe</translation>
+<translation id="8429031532928230614">Brave był zajęty blokowaniem szkodliwych treści! <ph name="BEGIN_LINK"/>Zobacz swoje podsumowanie<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Polityka prywatności</translation>
 <translation id="5705882733397021510">Wróć</translation>
 <translation id="8450375131309292971">Pociągnij, aby odświeżyć</translation>
@@ -799,9 +817,6 @@ Jeżeli nie zaakceptujesz tego żądania, połączenie z VPN nie zostanie ponown
 <translation id="4945690646623486292">Wybierz sieć</translation>
 <translation id="8006088103295786154">Dostęp do portfela Brave</translation>
 <translation id="5308380583665731573">Połącz</translation>
-<translation id="8030169304546394654">Rozłączony</translation>
-<translation id="3423275441470187644">Dodaj do zaufanych</translation>
-<translation id="2391762656119864333">Unieważnij</translation>
 <translation id="3432029672560911238">Konto użytkownika</translation>
 <translation id="5753378322046059140">Przełącz konto</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -925,6 +940,7 @@ Jeżeli nie zaakceptujesz tego żądania, połączenie z VPN nie zostanie ponown
 <translation id="616021855350068202">Uruchom tworzenie tokenów</translation>
 <translation id="4377316227435786423">Uruchom konto</translation>
 <translation id="7474306790151660826">Uruchom multipodpis</translation>
+<translation id="2391762656119864333">Unieważnij</translation>
 <translation id="363258595406850968">Skonfiguruj uprawnienie</translation>
 <translation id="2091563464450586155">Twórz tokeny do</translation>
 <translation id="1252941298291625577">Spalaj</translation>
@@ -957,7 +973,7 @@ Jeżeli nie zaakceptujesz tego żądania, połączenie z VPN nie zostanie ponown
 <translation id="7751715172931488388">Dodaj widżet</translation>
 <translation id="7285167584112910782">Wyszukiwanie szybkiego działania przeglądarki Brave</translation>
 <translation id="2326703104633309781">Użyj Tłumaczenia Brave</translation>
-<translation id="5802752138057422257">Wykryto znaki spoza systemu ASCII!</translation>
+<translation id="6980520267116175375">Wykryto nieoczekiwane znaki</translation>
 <translation id="442709594176931966">Wyświetl oryginalną wiadomość</translation>
 <translation id="2239252396088484499">Wyświetl wiadomość z kodowaniem ASCII.</translation>
 <translation id="4530494379350999373">Pochodzenie</translation>
@@ -1128,11 +1144,18 @@ poprzednich rozmów z SI Leo Brave. Tego działania nie można cofnąć.</transl
 <translation id="1336494649091412226">Czy na pewno chcesz opuścić Brave?</translation>
 <translation id="6061635824229591714">Usunąć dane strony?</translation>
 <translation id="1265051174491933207">Usunięcie spowoduje usunięcie danych strony i zamknięcie wszystkich kart „<ph name="SITE_NAME"/>”. Nie można tego cofnąć.</translation>
+<translation id="6723018374385654082">Rozszerzenia nie są dostępne na stronach wewnętrznych</translation>
+<translation id="7139930474949607640">Zainstalowane rozszerzenia</translation>
+<translation id="5734827796031203983">Ustawienia rozszerzeń</translation>
+<translation id="4477067049793511066">Ustawienia rozszerzenia</translation>
+<translation id="1960449984448718843">Rozszerzenie <ph name="EXTENSION_NAME"/> nie może działać na tej stronie</translation>
+<translation id="2695943520968279338">Odkryj rozszerzenia</translation>
+<translation id="5600670687554041027">Obsługa rozszerzeń jest nadal eksperymentalna. Niektóre rozszerzenia nie są przeznaczone na urządzenia mobilne, więc mogą nie działać zgodnie z oczekiwaniami.</translation>
+<translation id="8429928917752180743">Więcej opcji dla rozszerzenia <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Przypięte</translation>
 <translation id="4426990318287827331">Usuń dane</translation>
 <translation id="7942415993090181327">Historia czatu</translation>
 <translation id="6859935199732075666">Pokazuj błędy Bezpiecznego przeglądania</translation>
-<translation id="2735247450315842119">Zezwalaj na zrzuty ekranu w kartach prywatnych</translation>
-<translation id="8420414929552321089">Po zezwoleniu karty prywatne będą również widoczne, gdy otwartych jest wiele aplikacji.</translation>
 <translation id="7956713633345437162">Zakładki mobilne</translation>
 <translation id="7984508421152399880">Kup teraz</translation>
 <translation id="6261139507111008244">Wesprzyj naszą misję i działalność open source</translation>
