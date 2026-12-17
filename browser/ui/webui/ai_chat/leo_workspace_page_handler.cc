@@ -5,16 +5,20 @@
 
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_page_handler.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/types/expected.h"
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_ui.h"
 #include "brave/components/ai_chat/core/common/leo_workspace_util.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -22,19 +26,14 @@
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "net/http/http_response_headers.h"
 #include "printing/buildflags/buildflags.h"
+#include "printing/printing_utils.h"
 #include "services/network/public/cpp/header_util.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_PDF)
-#include <memory>
-#include <vector>
-
-#include "base/containers/to_vector.h"
 #include "brave/browser/ai_chat/pdf_text_extractor.h"
-#include "content/public/browser/browser_context.h"
-#include "printing/printing_utils.h"
 #endif  // BUILDFLAG(ENABLE_PDF)
 
 #if BUILDFLAG(ENABLE_PRINTING)

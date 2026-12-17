@@ -6,22 +6,18 @@
 #ifndef BRAVE_BROWSER_UI_WEBUI_AI_CHAT_LEO_WORKSPACE_PAGE_HANDLER_H_
 #define BRAVE_BROWSER_UI_WEBUI_AI_CHAT_LEO_WORKSPACE_PAGE_HANDLER_H_
 
+#include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "pdf/buildflags.h"
-
-#if BUILDFLAG(ENABLE_PDF)
-#include <memory>
-#include <optional>
-#include <vector>
-
-#include "base/memory/weak_ptr.h"
-#endif  // BUILDFLAG(ENABLE_PDF)
 
 namespace content {
 class RenderFrameHost;
@@ -30,9 +26,7 @@ class WebUI;
 
 namespace ai_chat {
 
-#if BUILDFLAG(ENABLE_PDF)
 class PdfTextExtractor;
-#endif  // BUILDFLAG(ENABLE_PDF)
 
 // Finds the frame displaying a workspace file for |workspace_frame|, the
 // chrome-untrusted://<uuid>.leo-workspace document. The workspace displays a
