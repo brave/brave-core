@@ -5,18 +5,15 @@
 
 substitutions:
   - description: |-
-      Let a WebUIIOSImpl know which host it was created for.
+      Let a WebUIIOSImpl know which origin it was created for.
 
-      Brave keeps one of these per host rather than one per WebState (see
-      brave/chromium_src/ios/web/web_state/web_state_impl_realized_web_state.h),
-      and the MojoFacade each one owns needs the host to find the frame it
-      serves. Without it every facade falls back to the main frame and they
-      compete over its message stream.
+      Brave keeps one of these per host rather than one per WebState (see the
+      web_state_impl_realized_web_state.h plaster), and the MojoFacade each
+      one owns is bound to that origin to find the frame it serves.
     regex:
       re_pattern: 'explicit WebUIIOSImpl\(WebState\* web_state\);'
       replace: |-
-        explicit WebUIIOSImpl(WebState* web_state,
-                                const std::string& webui_host = std::string());
+        WebUIIOSImpl(WebState* web_state, const url::Origin& webui_origin);
 
   - description: |-
       Give each WebUIIOSImpl a MojoFacade for its host's frame.
@@ -33,7 +30,7 @@ substitutions:
       replace: |-
         \1
 
-          // `MojoFacade` serving the frame of this WebUI's host.
+          // `MojoFacade` serving the frame of this WebUI's origin.
           std::unique_ptr<MojoFacade> mojo_facade_;
 
   - description: Forward declare the facade the member above holds.
@@ -43,3 +40,10 @@ substitutions:
         \1
         class MojoFacade;
         \2
+
+  - description: Forward declare the origin the constructor above takes.
+    add_after_includes:
+      code: |-
+        namespace url {
+        class Origin;
+        }  // namespace url
