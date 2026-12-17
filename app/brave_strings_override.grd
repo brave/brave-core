@@ -466,8 +466,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
       <if expr="is_macosx">
         </if>
 
-      <if expr="not is_android">
-        </if>
       <if expr="is_macosx">
         </if>
       <if expr="is_win or is_linux or is_chromeos">
@@ -514,6 +512,8 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="use_titlecase">
         </if>
-      </messages>
+      <if expr="not is_android">
+        </if>
+    </messages>
   </release>
 </grit>
