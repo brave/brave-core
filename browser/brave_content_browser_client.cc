@@ -182,6 +182,7 @@
 #include "brave/browser/ui/webui/brave_welcome_page/brave_welcome_page_ui.h"
 #include "brave/browser/ui/webui/new_tab_page/brave_new_tab_ui.h"
 #include "brave/browser/ui/webui/private_new_tab_page/brave_private_new_tab_ui.h"
+#include "brave/browser/ui/webui/settings/night_mode/night_mode_settings.mojom.h"
 #include "brave/components/brave_new_tab_ui/brave_new_tab_page.mojom.h"
 #include "brave/components/brave_private_new_tab_ui/common/brave_private_new_tab.mojom.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_webui_user_profile.h"
@@ -769,7 +770,8 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
         .Add<brave_account::mojom::DialogOpener>();
   }
   registry.ForWebUI<BraveSettingsUI>()
-      .Add<brave_origin::mojom::BraveOriginSettingsHandler>();
+      .Add<brave_origin::mojom::BraveOriginSettingsHandler>()
+      .Add<night_mode::mojom::NightModeSettingsHandler>();
 #endif  // !BUILDFLAG(IS_ANDROID)
   // End of BraveSettingsUI interfaces
 

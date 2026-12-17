@@ -1,0 +1,33 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module night_mode.mojom;
+
+// Settings UI -> browser. Manages the hosts excluded from Night Mode.
+interface NightModeSettingsHandler {
+  // Binds the UI, which is told about every change to the excluded hosts.
+  BindUI(pending_remote<NightModeSettingsUI> ui);
+
+  // Returns the excluded hosts, sorted.
+  GetExcludedSites() => (array<string> hosts);
+
+  // Returns the host that `input`, a site typed by the user, would exclude, or
+  // null if it can't be excluded.
+  ValidateSite(string input) => (string? host);
+
+  // Excludes the host of `input`, a site typed by the user. No-op if it can't
+  // be excluded.
+  AddExcludedSite(string input);
+
+  // Removes the exclusion for `host`.
+  RemoveExcludedSite(string host);
+};
+
+// Browser -> settings UI.
+interface NightModeSettingsUI {
+  // Called with the sorted excluded hosts whenever they change, from Settings
+  // or elsewhere.
+  OnExcludedSitesChanged(array<string> hosts);
+};

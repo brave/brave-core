@@ -5,6 +5,10 @@
 
 #include "brave/browser/night_mode/night_mode_utils.h"
 
+#include <algorithm>
+
+#include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "brave/components/content_settings/core/common/content_settings_util.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -16,7 +20,9 @@
 #include "components/content_settings/core/common/content_settings_pattern.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/prefs/pref_service.h"
+#include "components/url_formatter/url_fixer.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 namespace night_mode {
 
@@ -93,6 +99,52 @@ bool ShouldDarkenPage(Profile& profile, const GURL& url, bool is_webui) {
   const HostContentSettingsMap* map =
       HostContentSettingsMapFactory::GetForProfile(&profile);
   return map && IsActiveForURL(*profile.GetPrefs(), *map, url);
+}
+
+std::vector<std::string> GetExcludedHosts(const HostContentSettingsMap& map) {
+  std::vector<std::string> hosts;
+  for (const auto& entry : map.GetSettingsForOneType(kContentSettingsType)) {
+    if (entry.GetContentSetting() != CONTENT_SETTING_BLOCK ||
+        entry.secondary_pattern != ContentSettingsPattern::Wildcard()) {
+      continue;
+    }
+    // Only list the host rules created by SetExcludedForURL().
+    const std::string& host = entry.primary_pattern.GetHost();
+    if (host.empty() || entry.primary_pattern.HasDomainWildcard()) {
+      continue;
+    }
+    const GURL url(
+        base::StrCat({url::kHttpsScheme, url::kStandardSchemeSeparator, host}));
+    if (!CanExcludeURL(url) ||
+        entry.primary_pattern != content_settings::CreateHostPattern(url)) {
+      continue;
+    }
+    // The entries include rules inherited from the regular profile, which a
+    // private profile may override, so check the effective setting.
+    if (!IsExcludedForURL(map, url)) {
+      continue;
+    }
+    hosts.push_back(host);
+  }
+  std::ranges::sort(hosts);
+  // A host excluded in both a private profile and its regular profile is
+  // listed twice.
+  const auto duplicates = std::ranges::unique(hosts);
+  hosts.erase(duplicates.begin(), duplicates.end());
+  return hosts;
+}
+
+std::optional<GURL> ParseSiteInput(std::string_view input) {
+  const std::string_view trimmed =
+      base::TrimWhitespaceASCII(input, base::TRIM_ALL);
+  if (trimmed.empty()) {
+    return std::nullopt;
+  }
+  GURL url = url_formatter::FixupURL(std::string(trimmed), std::string());
+  if (!CanExcludeURL(url)) {
+    return std::nullopt;
+  }
+  return url;
 }
 
 }  // namespace night_mode

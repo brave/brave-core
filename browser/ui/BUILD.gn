@@ -458,6 +458,7 @@ source_set("ui") {
       "//brave/browser/ui/webui/settings:importer_observer",
       "//brave/browser/ui/webui/settings:localized_strings_provider",
       "//brave/browser/ui/webui/settings/brave_account",
+      "//brave/browser/ui/webui/settings/night_mode",
       "//brave/browser/ui/webui/side_panel/reading_list",
       "//brave/browser/ui/webui/webcompat_reporter",
       "//brave/browser/url_sanitizer",

@@ -464,6 +464,7 @@ if (!is_android) {
     "//brave/browser/ui/webui/brave_shields",
     "//brave/browser/ui/webui/brave_welcome_page",
     "//brave/browser/ui/webui/brave_welcome_page:mojom",
+    "//brave/browser/ui/webui/settings/night_mode:mojom",
     "//brave/browser/workspaces",
     "//brave/browser/workspaces:impl",
     "//chrome/browser/regional_capabilities",

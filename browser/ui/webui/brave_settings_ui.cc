@@ -28,6 +28,7 @@
 #include "brave/browser/ui/webui/settings/brave_privacy_handler.h"
 #include "brave/browser/ui/webui/settings/brave_sync_handler.h"
 #include "brave/browser/ui/webui/settings/default_brave_shields_handler.h"
+#include "brave/browser/ui/webui/settings/night_mode/night_mode_settings_handler.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_account/brave_account_dependent_services.h"
 #include "brave/components/brave_account/brave_account_service.h"
@@ -56,6 +57,7 @@
 #include "brave/components/version_info/version_info.h"
 #include "brave/ui/webui/brave_color_change_listener/brave_color_change_handler.h"
 #include "build/build_config.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
 #include "chrome/browser/ui/tabs/features.h"
@@ -441,6 +443,16 @@ void BraveSettingsUI::BindInterface(
   MakeOwnedReceiver(std::make_unique<brave_account::BraveAccountDialogOpener>(
                         CHECK_DEREF(web_ui())),
                     std::move(pending_receiver));
+}
+
+void BraveSettingsUI::BindInterface(
+    mojo::PendingReceiver<night_mode::mojom::NightModeSettingsHandler>
+        pending_receiver) {
+  MakeOwnedReceiver(
+      std::make_unique<night_mode::NightModeSettingsHandler>(
+          CHECK_DEREF(HostContentSettingsMapFactory::GetForProfile(
+              Profile::FromWebUI(web_ui())))),
+      std::move(pending_receiver));
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)

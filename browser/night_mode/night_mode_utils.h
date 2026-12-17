@@ -6,6 +6,11 @@
 #ifndef BRAVE_BROWSER_NIGHT_MODE_NIGHT_MODE_UTILS_H_
 #define BRAVE_BROWSER_NIGHT_MODE_NIGHT_MODE_UTILS_H_
 
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
 class GURL;
 class HostContentSettingsMap;
 class PrefService;
@@ -51,6 +56,13 @@ bool IsActiveForURL(const PrefService& prefs,
 // supported and active there, the browser uses a dark theme and the page isn't
 // WebUI, which has its own dark theme.
 bool ShouldDarkenPage(Profile& profile, const GURL& url, bool is_webui);
+
+// Returns the excluded hosts, sorted.
+std::vector<std::string> GetExcludedHosts(const HostContentSettingsMap& map);
+
+// Parses a site typed by the user (e.g. "example.com" or
+// "https://example.com/page") into a URL that can be excluded.
+std::optional<GURL> ParseSiteInput(std::string_view input);
 
 }  // namespace night_mode
 
