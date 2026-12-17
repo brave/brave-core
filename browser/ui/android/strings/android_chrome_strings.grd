@@ -222,6 +222,9 @@ CHAR_LIMIT guidelines:
       <message name="IDS_PREFS_GROUP_SUPPORT" desc="Name of the group of top-level settings for general browser use and information, such as languages, downloads, accessibility and About Brave. This is not customer help or a help center. Shown as a header in settings search results. [CHAR_LIMIT=32]">
         Support
       </message>
+      <message name="IDS_SETTINGS_ACCESSIBILITY_LABEL_PARTS" is_accessibility_with_no_ui="true" desc="Read by screen readers only, not shown. Joins two parts of a settings row's spoken label, such as the name of the group the row starts and the row's own label, or a row's title and its summary.">
+        <ph name="FIRST_PART">%1$s<ex>Safety and protection</ex></ph>, <ph name="SECOND_PART">%2$s<ex>Autofill and passwords</ex></ph>
+      </message>
       <message name="IDS_PREFS_SUMMARY_PRIVACY" desc="One line summary below the &quot;Privacy and security&quot; row on the main settings page, listing what the page contains. &quot;Safety check&quot; is the name of a settings page. [CHAR_LIMIT=50]">
         Browsing data, safety check
       </message>
@@ -335,6 +338,9 @@ CHAR_LIMIT guidelines:
       </message>
       <message name="IDS_NOTIFICATION_CATEGORY_SERIAL" desc="Label for serial-port-related notifications, within a list of notification categories. [CHAR_LIMIT=32]">
         Serial
+      </message>
+      <message name="IDS_NOTIFICATION_CATEGORY_HID" desc="Label for human-interface-device-related notifications, within a list of notification categories. [CHAR_LIMIT=32]">
+        HID
       </message>
       <message name="IDS_NOTIFICATION_CATEGORY_COLLABORATION" desc="Label for collaboration-related notifications, within a list of notification categories. [CHAR_LIMIT=32]">
         Collaboration
@@ -1060,6 +1066,9 @@ For more settings that use data to improve your Brave experience, go to <ph name
       <message name="IDS_BOTTOM_BAR_EDUCATION_TOOLTIP_GEMINI" desc="Tooltip explaining the Gemini button">
         Ask Gemini about anything on your page
       </message>
+      <message name="IDS_BOTTOM_BAR_EDUCATION_TOOLTIP_GEMINI_STANDALONE" desc="Tooltip highlighting the Gemini button when it first appears in the bottom bar after the user has already seen onboarding.">
+        Ask Gemini anything, now from the toolbar
+      </message>
       <message name="IDS_BOTTOM_BAR_EDUCATION_TOOLTIP_NEW_TAB" desc="Tooltip explaining the New Tab button">
         Open new tabs
       </message>
@@ -1388,8 +1397,11 @@ Your Brave account may have other forms of browsing history like searches and ac
           =1 {1 key browsing action}
           other {# key browsing actions}}
       </message>
-      <message name="IDS_HISTORY_CRITICAL_ACTIONS_TITLE" desc="Title of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown when tapping the visit's history item." translateable="false">
+      <message name="IDS_HISTORY_CRITICAL_ACTIONS_TITLE" desc="Title of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown below the visit's history item when it's expanded, where the title doesn't open the visit's conversation with Gemini (i.e. in Page Info)." translateable="false">
         Gemini actions
+      </message>
+      <message name="IDS_HISTORY_CRITICAL_ACTIONS_OPEN_IN_GEMINI" desc="Header of the list of key actions (e.g. filling a form or using a saved password) Gemini performed during a visit, shown below the visit's history item when it's expanded. Tapping it opens the visit's conversation with Gemini, or the user's Gemini activity." translateable="false">
+        Open the history in Gemini
       </message>
 
       <!-- Privacy Guide -->
@@ -2443,6 +2455,9 @@ Your Brave account may have other forms of browsing history like searches and ac
       <message name="IDS_ACCOUNT_SETTINGS_TITLE" desc="Title for the account settings page. [CHAR_LIMIT=32]">
         Account
       </message>
+      <message name="IDS_ACCOUNT_SETTINGS_CHANGE_AVATAR_DESCRIPTION" is_accessibility_with_no_ui="true" desc="Spoken by screen readers, but not visually rendered, for the user's avatar with the edit badge at the top of the Account settings page. Tapping the avatar opens the Brave sync chain screen where the user can change their profile picture.">
+        Change profile picture
+      </message>
       <message name="IDS_ACCOUNT_SETTINGS_CARD_DESCRIPTION_WITH_TIER" is_accessibility_with_no_ui="true" desc="Read by screen readers for the card at the top of the Account settings page, which shows the user's name, email and the name of their AI subscription.">
         <ph name="USER_NAME">%1$s<ex>Jessica Doe</ex></ph>, <ph name="EMAIL">%2$s<ex>jessica@gmail.com</ex></ph>. <ph name="SUBSCRIPTION_NAME">%3$s<ex>Tier name</ex></ph> membership.
       </message>
@@ -2980,7 +2995,7 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_CONTEXTMENU_SAVE_PAGE_AS" desc="Context sensitive menu item for saving the current page [CHAR_LIMIT=30]">
         Save as…
       </message>
-      <!-- TODO(b/527098378): Remove the "New" label, reduce CHAR_LIMIT back to 35, and deprecate CONTEXT_MENU_SEARCH_TAB_WITH_GOOGLE_LENS_CLICKED preference after feature is established. -->
+      <!-- TODO(b/527098378): Remove the "New" label, reduce CHAR_LIMIT back to 35, and deprecate the kContextMenuSearchTabWithBraveLensClicked pref after feature is established. -->
       <message name="IDS_CONTEXTMENU_SEARCH_TAB_WITH_GOOGLE_LENS" desc="Context sensitive menu item for deep linking into google lens. [CHAR_LIMIT=42]">
         Search tab with Google Lens <ph name="BEGIN_NEW">&lt;new&gt;</ph>New<ph name="END_NEW">&lt;/new&gt;</ph>
       </message>
@@ -3004,6 +3019,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
       <message name="IDS_CONTEXTMENU_OPEN_IN_NEW_WINDOW" desc="Context sensitive menu item to open the selected link in a new window. [CHAR_LIMIT=30]">
         Open in new window
+      </message>
+      <message name="IDS_CONTEXTMENU_OPEN_IN_SPLIT_VIEW" desc="Context sensitive menu item to open the selected link in Split View alongside the current tab. [CHAR_LIMIT=30]">
+        Open link in split view
       </message>
       <message name="IDS_CONTEXTMENU_OPEN_ALL_PLURAL" desc="Context sensitive menu item to open all bookmarks. [ICU Syntax]">
         {NUM_BOOKMARKS, plural,
@@ -3093,9 +3111,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
       <message name="IDS_CONTEXTMENU_OPEN_IMAGE_IN_EPHEMERAL_TAB" desc="Context-sensitive menu item to open a quick preview of the selected image. Note that 'preview' is a verb, not a noun. The selected image link will open in an overlay panel on top of the current tab which will go away easily too. [CHAR_LIMIT=30]">
         Preview image
-      </message>
-      <message name="IDS_CONTEXTMENU_LOAD_ORIGINAL_IMAGE" desc="Context sensitive menu item for Lite mode low fidelity placeholder images that loads the original version in place. [CHAR_LIMIT=30]">
-        Load image
       </message>
       <message name="IDS_CONTEXTMENU_COPY_IMAGE" desc="Context sensitive menu item for copying the selected image to the system clipboard. [CHAR_LIMIT=30]">
         Copy image
@@ -3826,22 +3841,16 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
         Sign in to get your bookmarks, passwords, and more on all your devices
       </message>
       <message name="IDS_SIGNIN_FRE_PERSONALIZED_TITLE" desc="This string is the title of a promotion about signing in to Brave with the user's Brave sync chain, emphasizing personalization and taking Brave across devices. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
-        Take Brave with you
-      </message>
-      <message name="IDS_SIGNIN_FRE_PERSONALIZED_SUBTITLE" desc="This string is the body of a promotion about signing in to Brave with the user's Brave sync chain, explaining that signing in provides access to bookmarks, passwords, and more on all devices. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
-        Sign in to get your bookmarks, passwords, and more on all your devices.
+        Make Brave yours and take it with you
       </message>
       <message name="IDS_SIGNIN_FRE_SAFETY_TITLE" desc="This string is the title of a promotion about signing in to Brave with the user's Brave sync chain, highlighting Brave's safety so users can browse confidently. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
         Built for safety so you can browse confidently
       </message>
-      <message name="IDS_SIGNIN_FRE_SAFETY_SUBTITLE" desc="This string is the body of a promotion about signing in to Brave with the user's Brave sync chain, explaining that signing in provides access to data across devices and personalizes the experience. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
-        Sign in to get your data across your devices and personalize your experience.
-      </message>
       <message name="IDS_SIGNIN_FRE_SEAMLESSNESS_TITLE" desc="This string is the title of a promotion about signing in to Brave with the user's Brave sync chain, emphasizing seamless continuity across devices. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
         Pick up where you left off
       </message>
-      <message name="IDS_SIGNIN_FRE_SEAMLESSNESS_SUBTITLE" desc="This string is the body of a promotion about signing in to Brave with the user's Brave sync chain, explaining that signing in provides access to bookmarks, passwords, Autofill information, and more across all devices. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
-        Sign in to get your bookmarks, passwords, Autofill information, and more across all your devices.
+      <message name="IDS_SIGNIN_FRE_EXPERIMENT_SUBTITLE" desc="This string is the body of a promotion about signing in to Brave with the user's Brave sync chain. It is shown on the very first screen of Brave below one of several possible titles, and explains that signing in to Brave provides access to bookmarks, passwords, and more on all devices. We want users to understand why signing in is beneficial, and click 'Continue as name' to sign in to their Brave sync chain. The tone should be informative and lightweight.">
+        Sign in to Brave to get your bookmarks, passwords, and more on all your devices
       </message>
       <message name="IDS_SIGNED_IN_FRE_TITLE" desc="Title welcoming signed-in user to Brave.">
         Welcome back, <ph name="USER_NAME">%s<ex>Alice</ex></ph>!
@@ -3885,6 +3894,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <!-- Account Signin Strings -->
       <message name="IDS_SIGNIN_ADD_ACCOUNT_TO_DEVICE" desc="Text for adding another Brave sync chain to device in the web sign-in flow and account picker dialog, users will be asked to add an account to his device when this text is tapped">
         Add account to device
+      </message>
+      <message name="IDS_SIGNIN_CANT_ADD_ACCOUNT_TOAST_MESSAGE" desc="Text of the toast shown when a user tries to sign in to Brave but sign-in can't start, or taps 'Add account to device' in the list of accounts while signing in, because the device doesn't allow adding accounts (the user's organization has blocked it). It can be shown on top of different screens, for example Settings (as in the screenshot) or the New Tab Page.">
+        Your organization doesn’t allow additional accounts
       </message>
 
       <!-- Strings for the Device Lock. -->
@@ -4089,9 +4101,8 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
 
       <!-- Android Desktop Account Menu -->
-      <!-- TODO(crbug.com/546299633): Make translateable once the multi-profile UI is finalized. -->
-      <message name="IDS_ACCOUNT_MENU_ADD_PROFILE" desc="Title of the account menu item that creates a new profile." translateable="false">
-        **Add**
+      <message name="IDS_ACCOUNT_MENU_ADD_CHROME_PROFILE" desc="The text label of the account menu item that creates a new Brave profile. Same as IDS_PROFILE_MENU_ADD_PROFILE on desktop.">
+        Add Brave profile
       </message>
       <message name="IDS_ACCOUNT_MENU_PROMO_CARD_DESCRIPTION" desc="Subtitle of the promo card in the account menu when signed out.">
         Sign in to get your bookmarks, passwords, and more on all your devices
@@ -5921,9 +5932,11 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_UNDO_BAR_CLOSED_MESSAGE" desc="Message shown when you close a combination of tabs and tab groups. See IDS_UNDO_BAR_TAB_GROUPS_AND_TABS_PART for TAB_GROUPS_AND_TABS_PART.">
         <ph name="TAB_GROUPS_AND_TABS_PART">%1$s<ex>5 tab groups, 3 tabs</ex></ph> closed
       </message>
-      <!-- TODO(crbug.com/557182836): Make translateable before enabling the feature by default. -->
-      <message name="IDS_UNDO_TAB_RESTORE_FAILED_MESSAGE" desc="Toast/snackbar message shown when undoing a closed tab fails because the tab could not be restored." translateable="false">
-        Can't restore tab
+      <message name="IDS_UNDO_TAB_RESTORE_FAILED_MESSAGE" desc="Snackbar message shown when undoing a single tab closure fails because the closed tab could not be reopened.">
+        Can't reopen tab
+      </message>
+      <message name="IDS_UNDO_TABS_RESTORE_FAILED_MESSAGE" desc="Snackbar message shown when undoing a multi-tab closure fails because the closed tabs could not be reopened.">
+        Can't reopen tabs
       </message>
       <message name="IDS_CONFIRM_DELETE_MESSAGE" desc="Message shown or announced to get confirmation on whether a file should be deleted.">
         Do you want to delete <ph name="ITEM_TITLE">%1$s<ex>example.pdf</ex></ph>?
@@ -6323,6 +6336,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_KEYBOARD_SHORTCUT_RESET_ZOOM" desc="A text label that appears next to the keyboard shortcut that will reset the zoom back to the original size. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
         Reset zoom
       </message>
+      <message name="IDS_KEYBOARD_SHORTCUT_TOGGLE_FULLSCREEN" desc="A text label that appears next to the keyboard shortcut that will enter or exit full screen. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
+        Enter or exit full screen
+      </message>
       <message name="IDS_KEYBOARD_SHORTCUT_RELOAD_PAGE" desc="A text label that appears next to the keyboard shortcut that will reload the current page. The shortcut description is shown in a system dialog along with all other supported shortcuts. [CHAR_LIMIT=55]">
         Reload the current page
       </message>
@@ -6386,15 +6402,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </if>
 
       <!-- Dynamic feature modules -->
-      <message name="IDS_MODULE_INSTALL_START_TEXT" desc="Text shown on a toast when Brave starts to download a dynamic feature module.">
-        Installing <ph name="module">%1$s<ex>augmented reality</ex></ph> for Brave…
-      </message>
-      <message name="IDS_MODULE_INSTALL_SUCCESS_TEXT" desc="Text shown on a toast when Brave successfully installed a dynamic feature module.">
-        Installed
-      </message>
-      <message name="IDS_MODULE_INSTALL_FAILURE_TEXT" desc="Text shown on an infobar when Brave failed to install a dynamic feature module.">
-        Unable to install <ph name="module">%1$s<ex>augmented reality</ex></ph> for Brave
-      </message>
       <message name="IDS_XR_MODULE_TITLE" desc="Text shown when the XR module is referenced in install start, success, failure UI (e.g. in IDS_MODULE_INSTALL_START_TEXT, which will expand to 'Installing XR for Brave…').">
         XR
       </message>
@@ -6620,6 +6627,11 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_EXTENSIONS_MENU_MANAGE_TOOLBAR_IPH" desc="IPH message pointing to the extension puzzle piece shown after a user installs their first extension explaining they can manage their extensions in the toolbar.">
         Manage your extensions in the toolbar
       </message>
+      <if expr="enable_extensions_core">
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_IPH" desc="IPH message pointing to the extensions puzzle piece shown on a site where a newly installed extension has its host permissions withheld on click, explaining how to change site access permissions in the extensions menu.">
+          Select “Only when you click” under <ph name="EXTENSION_NAME">%1$s<ex>Sample Extension</ex></ph> in this menu to change how a site can access your data.
+        </message>
+      </if>
 
       <!-- Search Widget strings -->
       <message name="IDS_SEARCH_WIDGET_DEFAULT" desc="Default text for the search widget">
@@ -7904,18 +7916,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
 
       <!-- Default browser promo -->
-      <message name="IDS_SET_CHROME_AS_YOUR_DEFAULT" desc="Generic text indicating that the user can change their default browser to Brave.">
-        Set Brave as your default
-      </message>
-      <message name="IDS_PROMO_TEXT_SECURITY" desc="Promotional text advertising the speed and security of Brave.">
-        Fast and secure web browsing
-      </message>
-      <message name="IDS_PROMO_TEXT_CONVENIENCE" desc="Promotional text advertising the convenience of Brave.">
-        Easily open links from message, documents and other apps
-      </message>
-      <message name="IDS_PROMO_TEXT_SYNCHRONICITY" desc="Promotional text advertising the synchronicity of Brave.">
-        Seamlessly continue on any device
-      </message>
       <message name="IDS_MAKE_CHROME_DEFAULT" desc="Menu item in the app menu to set Brave as the default browser.">
         Make Brave default
       </message>
@@ -8240,13 +8240,34 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_GLIC_MIC_DISABLED_SNACKBAR" desc="Snackbar message shown when the microphone is disabled and unable to prompt user for permission.">
         Enable mic to use voice
       </message>
+      <message name="IDS_GLIC_CAMERA_DISABLED_SNACKBAR" desc="Snackbar message shown when the user tries to take a photo for Gemini after declining camera access, either in Brave's camera dialog or in Android's permission prompt (when Android won't ask again). Shown with a Manage button that opens Gemini settings or Brave's Android app settings.">
+        Gemini and Brave need permission to use your camera
+      </message>
+      <message name="IDS_GLIC_CAMERA_DISABLED_SNACKBAR_ACTION" desc="Button on the snackbar shown when Gemini can't use the camera because the user declined camera access. Opens the settings page where the user can allow the camera. [CHAR_LIMIT=10]">
+        Manage
+      </message>
+      <message name="IDS_SETTINGS_GLIC_PERMISSIONS_CAMERA_TOGGLE" desc="Title of the setting in Gemini in Brave settings that lets Gemini use the device camera, for example to take a photo to share in a chat. [CHAR_LIMIT=32]">
+        Camera
+      </message>
+      <message name="IDS_SETTINGS_GLIC_PERMISSIONS_CAMERA_TOGGLE_SUBLABEL" desc="Sublabel under the Camera setting in Gemini in Brave settings, explaining that it lets the user take photos with the device camera and share them with Gemini, that those photos are saved in Gemini History if it is on, and that the user's data is not used to improve the model.">
+        Use your camera to take and share photos with Gemini. When you take photos with Gemini, the photos are stored in Gemini History (if it’s on). Your data is not used to improve generative AI models.
+      </message>
       <message name="IDS_GLIC_MIC_PERMISSION_DIALOG_TITLE" desc="Title for dialog asking user for microphone permission for Gemini.">
         Gemini wants to use your microphone
       </message>
       <message name="IDS_GLIC_MIC_PERMISSION_DIALOG_MESSAGE" desc="Explanation for why Gemini needs microphone permission, with a link to Settings.">
         To talk to Gemini, give it permission to use your microphone. You can also manage this in <ph name="BEGIN_LINK">&lt;link&gt;</ph>settings.<ph name="END_LINK">&lt;/link&gt;</ph>
       </message>
-      <message name="IDS_GLIC_MIC_PERMISSION_DIALOG_ALLOW" desc="Positive button text to allow microphone permission for Gemini.">
+      <message name="IDS_GLIC_CAMERA_PERMISSION_DIALOG_TITLE" desc="Title for dialog asking user for camera permission for Gemini.">
+        Gemini wants to use your camera
+      </message>
+      <message name="IDS_GLIC_CAMERA_PERMISSION_DIALOG_MESSAGE" desc="Explanation for why Gemini needs camera permission, with a link to Gemini settings in Brave.">
+        Brave needs permission to use your camera so you can take photos and share them with Gemini. You can also manage this in <ph name="BEGIN_LINK">&lt;link&gt;</ph>settings<ph name="END_LINK">&lt;/link&gt;</ph>.
+      </message>
+      <message name="IDS_GLIC_CAMERA_PERMISSION_DIALOG_DENY" desc="Negative button text on the dialog asking the user for camera permission for Gemini. Closes the dialog without allowing the camera.">
+        Don’t allow
+      </message>
+      <message name="IDS_GLIC_MIC_PERMISSION_DIALOG_ALLOW" desc="Positive button text to allow microphone or camera permission for Gemini.">
         Allow
       </message>
       <message name="IDS_GLIC_EXPERIMENTAL_OPT_IN_NOTIFICATION_TITLE" desc="Title of the notification shown when Gemini needs the user's permission to use Brave on this device to complete a task, and Brave is not open. Tapping the notification opens Brave, where the user can give permission.">
@@ -8272,20 +8293,44 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_TTC_SESSION_END_DESCRIPTION" desc="Accessibility description of the TTC session pill. Tapping it ends the session." translateable="false">
         End TTC session
       </message>
-      <message name="IDS_TTC_VOICE_PLATE_PAUSE" desc="Accessibility label and tooltip of the button that pauses (mutes) the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
-        Pause microphone
+      <message name="IDS_TTC_VOICE_PLATE_MUTE" desc="Accessibility label and tooltip of the button that mutes the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Mute microphone
       </message>
-      <message name="IDS_TTC_VOICE_PLATE_RESUME" desc="Accessibility label and tooltip of the button that resumes (unmutes) the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
-        Resume microphone
+      <message name="IDS_TTC_VOICE_PLATE_UNMUTE" desc="Accessibility label and tooltip of the button that unmutes the microphone, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Unmute microphone
+      </message>
+      <message name="IDS_TTC_VOICE_PLATE_SAVE_TRACE" desc="Accessibility label and tooltip of a debug-only button, shown to developers and dogfooders, that saves a trace of the session to a file, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        Save trace
+      </message>
+      <message name="IDS_TTC_VOICE_PLATE_MORE_OPTIONS" desc="Accessibility label and tooltip of the button that opens a menu of more options, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
+        More options
+      </message>
+      <message name="IDS_TTC_OVERFLOW_MENU_PIN" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, that opens the settings where the user can add the button for talking to Brave to the toolbar." translateable="false">
+        Pin to toolbar
+      </message>
+      <message name="IDS_TTC_OVERFLOW_MENU_UNPIN" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, shown while the button for talking to Brave is in the toolbar. Opens the settings where the user can remove it." translateable="false">
+        Unpin from toolbar
+      </message>
+      <message name="IDS_TTC_OVERFLOW_MENU_CLOSE" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, that stops talking to Brave. TTC is a placeholder name for the feature." translateable="false">
+        Close TTC
       </message>
       <message name="IDS_TTC_VOICE_PLATE_TITLE" desc="Placeholder accessibility pane title and label of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
         TTC
       </message>
       <message name="IDS_TTC_FRE_DIALOG_TITLE" desc="Placeholder title of the TTC first run dialog that asks for the user's consent." translateable="false">
-        Placeholder
+        [Placeholder]
       </message>
-      <message name="IDS_TTC_FRE_DIALOG_BODY" desc="Placeholder body of the TTC first run dialog that asks for the user's consent." translateable="false">
-        Enable TTC?
+      <message name="IDS_TTC_FRE_DIALOG_ACTIONS" desc="Placeholder text for the first item in the TTC first run dialog, about TTC taking actions on the user's behalf." translateable="false">
+        [Placeholder]
+      </message>
+      <message name="IDS_TTC_FRE_DIALOG_DATA_SHARING" desc="Placeholder text for the second item in the TTC first run dialog, about the data that is sent to Brave." translateable="false">
+        [Placeholder]
+      </message>
+      <message name="IDS_TTC_FRE_DIALOG_MICROPHONE" desc="Placeholder text for the third item in the TTC first run dialog, about the use of the microphone." translateable="false">
+        [Placeholder]
+      </message>
+      <message name="IDS_TTC_FRE_DIALOG_DISCLAIMER" desc="Placeholder disclaimer at the bottom of the TTC first run dialog, followed by a link to learn more." translateable="false">
+        [Placeholder] <ph name="BEGIN_LINK">&lt;link&gt;</ph>Learn more<ph name="END_LINK">&lt;/link&gt;</ph>
       </message>
       <message name="IDS_TTC_FRE_DIALOG_ALLOW" desc="Label of the button in the TTC first run dialog that gives consent." translateable="false">
         Allow
@@ -8326,11 +8371,11 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_TTC_SETTINGS_KEYBOARD_SHORTCUT_SUMMARY" desc="Summary of the row on the TTC settings page that shows and edits the keyboard shortcut that starts or ends TTC." translateable="false">
         Open TTC with a keyboard shortcut
       </message>
-      <message name="IDS_TTC_SETTINGS_HOLD_TO_SPEAK_SHORTCUT" desc="Title of the row on the TTC settings page that shows and edits the keyboard shortcut that TTC listens to while it's held down." translateable="false">
+      <message name="IDS_TTC_SETTINGS_HOLD_TO_SPEAK_SHORTCUT" desc="Title of the row on the TTC settings page that shows and edits the keyboard shortcut that unmutes the microphone of a live TTC session while it's held down." translateable="false">
         Hold to speak shortcut
       </message>
-      <message name="IDS_TTC_SETTINGS_HOLD_TO_SPEAK_SHORTCUT_SUMMARY" desc="Summary of the row on the TTC settings page that shows and edits the keyboard shortcut that TTC listens to while it's held down." translateable="false">
-        Use TTC while holding a keyboard shortcut
+      <message name="IDS_TTC_SETTINGS_HOLD_TO_SPEAK_SHORTCUT_SUMMARY" desc="Summary of the row on the TTC settings page that shows and edits the keyboard shortcut that unmutes the microphone of a live TTC session while it's held down." translateable="false">
+        During a session, unmute the microphone while holding a keyboard shortcut
       </message>
       <message name="IDS_TTC_SETTINGS_SHORTCUT_NOT_SET" desc="Shown instead of a keyboard shortcut on the TTC settings page when the user cleared it." translateable="false">
         Not set
@@ -8459,6 +8504,11 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <!-- Loading modal dialog strings -->
       <message name="IDS_LOADING_MODAL_DIALOG_CONTENT_DESCRIPTION" desc="Accessibility content description for the fullscreen loading modal dialog.">
         Loading…
+      </message>
+
+      <!-- Custom Tabs Tab Switcher button -->
+      <message name="IDS_CUSTOM_TABS_TAB_SWITCHER_BUTTON" desc="Tooltip, accessibility content description, and fallback overflow menu label for the Custom Tabs action that opens the app tab switcher. [CHAR_LIMIT=27]">
+        Show tabs
       </message>
     </messages>
   </release>
