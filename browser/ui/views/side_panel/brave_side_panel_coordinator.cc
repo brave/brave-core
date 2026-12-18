@@ -113,7 +113,7 @@ BraveSidePanelCoordinator::~BraveSidePanelCoordinator() = default;
 void BraveSidePanelCoordinator::Show(
     UniqueKey entry,
     std::optional<SidePanelOpenTrigger> open_trigger,
-    bool suppress_animations) {
+    const DisplayOptions& options) {
   sidebar::SetLastUsedSidePanel(browser_->GetProfile()->GetPrefs(),
                                 entry.key.id());
 
@@ -129,9 +129,10 @@ void BraveSidePanelCoordinator::Show(
 
   // The sidebar owns the surfaces this panel is mutually exclusive with, so it
   // decides whether the transition into this panel should animate.
-  const bool suppress =
-      suppress_animations || controller->ShouldSuppressSidePanelOpenAnimation();
-  SidePanelCoordinator::Show(entry, open_trigger, suppress);
+  DisplayOptions display_options = options;
+  display_options.suppress_animations |=
+      controller->ShouldSuppressSidePanelOpenAnimation();
+  SidePanelCoordinator::Show(entry, open_trigger, display_options);
 
   controller->HandleSidePanelOpened(entry.key.id());
 }
@@ -182,7 +183,7 @@ BraveSidePanelCoordinator::GetLastActiveEntryKey() const {
 }
 
 void BraveSidePanelCoordinator::PopulateSidePanel(
-    bool supress_animations,
+    const DisplayOptions& options,
     const UniqueKey& unique_key,
     std::optional<SidePanelOpenTrigger> open_trigger,
     SidePanelEntry* entry,
@@ -202,7 +203,7 @@ void BraveSidePanelCoordinator::PopulateSidePanel(
     return;
   }
 
-  SidePanelCoordinator::PopulateSidePanel(supress_animations, unique_key,
+  SidePanelCoordinator::PopulateSidePanel(options, unique_key,
                                           std::move(open_trigger), entry,
                                           std::move(content_view));
 
