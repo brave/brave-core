@@ -54,6 +54,27 @@ if (is_android) {
   }
 
   robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.bookmarks") {
+    sources = [ "src/org/chromium/chrome/browser/bookmarks/BraveBookmarkManagerOpenerTest.java" ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/bookmarks/android:java",
+      "//chrome/browser/profiles/android:java",
+      "//chrome/browser/tab:java",
+      "//chrome/browser/url_constants/android:java",
+      "//components/prefs/android:java",
+      "//components/user_prefs/android:java",
+      "//third_party/androidx:androidx_test_ext_junit_java",
+      "//third_party/junit",
+      "//third_party/mockito:mockito_java",
+      "//ui/android:ui_java_test_support",
+    ]
+  }
+
+  robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.homepage") {
     sources = [
       "src/org/chromium/chrome/browser/homepage/BraveHomepageManagerTest.java",
