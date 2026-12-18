@@ -239,7 +239,7 @@ TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
                 "https://a.com/*"
             ],
             "version": 1,
-            "user_script": "..\\..\\..\\..\\..\\..\\Windows\\System32\\drivers\\etc\\hosts",
+            "user_script": "..\\..\\..\\..\\Windows\\win.ini",
             "policy_script": "policy.js"
         }
     ])";
@@ -251,7 +251,7 @@ TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
             ],
             "version": 1,
             "user_script": "user.js",
-            "policy_script": "..\\..\\..\\..\\..\\..\\Windows\\System32\\drivers\\etc\\hosts"
+            "policy_script": "..\\..\\..\\..\\Windows\\win.ini"
         }
     ])";
 
