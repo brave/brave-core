@@ -21,7 +21,12 @@ struct WorkspaceMetadata {
   base::Uuid id;
   std::string name;
   base::Time modified_at;
-  int number_of_tabs = 0;
+
+  // Describes the session stored beside it, not whatever a window is holding
+  // now: it only moves when the workspace is saved.  Read it through
+  // WorkspaceService::GetTabCountForWorkspace(), which prefers an open
+  // window's tab strip and falls back to this.
+  int saved_tab_count = 0;
 };
 
 #endif  // BRAVE_BROWSER_WORKSPACES_WORKSPACE_METADATA_H_

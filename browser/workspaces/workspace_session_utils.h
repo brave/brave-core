@@ -15,9 +15,23 @@
 class BrowserWindowInterface;
 struct WorkspaceMetadata;
 
-// Serializes the tab strip of |window| into session commands and returns the
-// result.  |workspace.number_of_tabs| is set to what was captured.  Returns an
-// empty vector if the window has no tabs.
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
+// The tabs of |window| that belong to its workspace, in tab-strip order.
+//
+// Tabs carrying a WebPanelMarker are left out: the sidebar web panel is backed
+// by a pinned tab but is not one of the user's, so counting it would inflate
+// every row in the workspaces bubble, and saving it would bring its page back
+// as an ordinary pinned tab. The same exclusion pinned_tab_codec.cc and
+// UnloadController::OnWindowClosing() make.
+std::vector<tabs::TabInterface*> GetWorkspaceTabs(
+    BrowserWindowInterface* window);
+
+// Serializes the tabs of |window| that GetWorkspaceTabs() reports into session
+// commands and returns the result.  |workspace.saved_tab_count| is set to what
+// was captured.  Returns an empty vector if the window holds no such tabs.
 //
 // Window geometry is deliberately not captured: a workspace owns tabs, and the
 // window it is loaded into keeps its own bounds.

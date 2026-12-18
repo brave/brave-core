@@ -5,7 +5,9 @@
 
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_view.h"
 
+#include <optional>
 #include <string>
+#include <utility>
 
 #include "base/location.h"
 #include "base/strings/utf_string_conversions.h"
@@ -19,9 +21,13 @@
 #include "brave/browser/workspaces/workspace_service.h"
 #include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/grit/brave_generated_resources.h"
+#include "chrome/browser/ui/browser_tabstrip.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_control_button.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "components/sessions/core/session_id.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -32,6 +38,7 @@
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/any_widget_observer.h"
 #include "ui/views/widget/widget.h"
+#include "url/gurl.h"
 
 namespace {
 
@@ -46,7 +53,7 @@ WorkspaceMetadata MakeMeta(const std::string& name, int tabs) {
   return {.id = base::Uuid::GenerateRandomV4(),
           .name = name,
           .modified_at = base::Time::Now(),
-          .number_of_tabs = tabs};
+          .saved_tab_count = tabs};
 }
 
 template <typename Pred>
@@ -60,6 +67,14 @@ bool AnyDescendantMatches(views::View* view, Pred pred) {
     }
   }
   return false;
+}
+
+// Predicate for AnyDescendantMatches(): a views::Label showing |text|.
+auto LabelWithText(std::u16string text) {
+  return [text = std::move(text)](views::View* view) {
+    auto* label = views::AsViewClass<views::Label>(view);
+    return label && label->GetText() == text;
+  };
 }
 
 template <typename ViewType>
@@ -95,6 +110,14 @@ class WorkspacesBubbleBrowserTest : public InProcessBrowserTest {
 
   WorkspaceService* GetWorkspaceService() {
     return WorkspaceServiceFactory::GetForProfile(browser()->GetProfile());
+  }
+
+  // Returns the window hosting |id|, or nullptr when it has none.
+  BrowserWindowInterface* WindowFor(const base::Uuid& id) {
+    std::optional<SessionID> window_id =
+        GetWorkspaceService()->GetWindowForWorkspace(id);
+    return window_id ? BrowserWindowInterface::FromSessionID(*window_id)
+                     : nullptr;
   }
 
   // Clicks the workspaces button and returns the bubble's contents view, or
@@ -191,12 +214,7 @@ IN_PROC_BROWSER_TEST_F(WorkspacesBubbleBrowserTest, EmptyStateLabelShown) {
 
   const std::u16string expected =
       l10n_util::GetStringUTF16(IDS_WORKSPACES_BUBBLE_EMPTY_TITLE);
-  EXPECT_TRUE(
-      AnyDescendantMatches(bubble,
-                           [&](views::View* v) {
-                             auto* label = views::AsViewClass<views::Label>(v);
-                             return label && label->GetText() == expected;
-                           }))
+  EXPECT_TRUE(AnyDescendantMatches(bubble, LabelWithText(expected)))
       << "Expected empty-state label '" << base::UTF16ToUTF8(expected)
       << "' not found among bubble descendants";
 }
@@ -219,23 +237,90 @@ IN_PROC_BROWSER_TEST_F(WorkspacesBubbleBrowserTest, OneRowPerWorkspace) {
 }
 
 // Every window has an unmanaged space holding whatever tabs are not part of a
-// named one, and the bubble has to offer a way back to it.
+// named one, and the bubble has to offer a way back to it. Nothing here
+// persists those tabs, so unlike a named space its row is counted off the
+// window every time the bubble is built.
 IN_PROC_BROWSER_TEST_F(WorkspacesBubbleBrowserTest, UnmanagedSpaceRowShown) {
   auto* service = GetWorkspaceService();
   ASSERT_TRUE(service);
+  // Saved with a count the unmanaged row cannot be confused with, so the
+  // assertions below cannot match the wrong row.
   service->SaveWorkspaceMetadata(MakeMeta("Alpha", 3));
+
+  chrome::AddTabAt(browser(), GURL("about:blank"), /*index=*/-1,
+                   /*foreground=*/false);
+  ASSERT_EQ(browser()->GetTabStripModel()->count(), 2);
 
   auto* bubble = OpenBubble();
   ASSERT_TRUE(bubble);
 
-  const std::u16string expected =
+  const std::u16string name =
       l10n_util::GetStringUTF16(IDS_WORKSPACE_UNMANAGED_SPACE_NAME);
-  EXPECT_TRUE(
-      AnyDescendantMatches(bubble,
-                           [&](views::View* v) {
-                             auto* label = views::AsViewClass<views::Label>(v);
-                             return label && label->GetText() == expected;
-                           }))
-      << "Expected a row labelled '" << base::UTF16ToUTF8(expected)
+  EXPECT_TRUE(AnyDescendantMatches(bubble, LabelWithText(name)))
+      << "Expected a row labelled '" << base::UTF16ToUTF8(name)
       << "' for the window's unmanaged space";
+
+  const std::u16string stats =
+      l10n_util::GetPluralStringFUTF16(IDS_WORKSPACE_ROW_STATS_TABS, 2);
+  EXPECT_TRUE(AnyDescendantMatches(bubble, LabelWithText(stats)))
+      << "Expected the unmanaged row to read '" << base::UTF16ToUTF8(stats)
+      << "', counted off the window";
+}
+
+// A row shows whichever count can actually describe its space. One with no
+// window open has no tab strip to count, so it falls back to the count saved
+// with it. One with a window is counted off that window, because the saved
+// count stops moving the moment the space is written: it describes the session
+// on disk, not the tabs the window has gone on to collect.
+IN_PROC_BROWSER_TEST_F(WorkspacesBubbleBrowserTest, SpaceRowTabCounts) {
+  auto* service = GetWorkspaceService();
+  ASSERT_TRUE(service);
+
+  // A space that has not been opened in this session, so only its saved count
+  // can speak for it.
+  const WorkspaceMetadata closed = MakeMeta("Closed", 5);
+  service->SaveWorkspaceMetadata(closed);
+  ASSERT_FALSE(service->GetWindowForWorkspace(closed.id));
+
+  // A space with a window: it starts with that window's one blank tab, and a
+  // second makes two.
+  const WorkspaceMetadata open =
+      service->CreateWorkspaceInWindow("Open", browser());
+  BrowserWindowInterface* open_window = WindowFor(open.id);
+  ASSERT_TRUE(open_window);
+  chrome::AddTabAt(open_window, GURL("about:blank"), /*index=*/-1,
+                   /*foreground=*/false);
+  ASSERT_EQ(open_window->GetTabStripModel()->count(), 2);
+
+  // Switching away writes those two, and hands the screen back to the window
+  // the bubble is opened from. The space keeps its window.
+  service->SwitchWindowToUnmanaged(open_window);
+  ASSERT_EQ(WindowFor(open.id), open_window);
+
+  // A third tab the save knows nothing about, which is what makes the live and
+  // saved counts disagree.
+  chrome::AddTabAt(open_window, GURL("about:blank"), /*index=*/-1,
+                   /*foreground=*/false);
+  ASSERT_EQ(open_window->GetTabStripModel()->count(), 3);
+  std::optional<WorkspaceMetadata> written = service->GetWorkspace(open.id);
+  ASSERT_TRUE(written);
+  ASSERT_EQ(written->saved_tab_count, 2)
+      << "The saved count should still describe what was written";
+
+  auto* bubble = OpenBubble();
+  ASSERT_TRUE(bubble);
+
+  // 5, 3, 2 and the unmanaged row's 1 are all distinct, so no assertion below
+  // can be satisfied by the wrong row.
+  auto stats = [](int tab_count) {
+    return l10n_util::GetPluralStringFUTF16(IDS_WORKSPACE_ROW_STATS_TABS,
+                                            tab_count);
+  };
+
+  EXPECT_TRUE(AnyDescendantMatches(bubble, LabelWithText(stats(5))))
+      << "The closed space's row should fall back to its saved count";
+  EXPECT_TRUE(AnyDescendantMatches(bubble, LabelWithText(stats(3))))
+      << "The open space's row should be counted off its window";
+  EXPECT_FALSE(AnyDescendantMatches(bubble, LabelWithText(stats(2))))
+      << "The open space's row showed its saved count instead of its tabs";
 }

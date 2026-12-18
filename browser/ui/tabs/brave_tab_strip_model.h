@@ -52,7 +52,8 @@ class BraveTabStripModel : public TabStripModel {
   // |excluded_contents|. For use when a tab closes behind a mode that
   // redirects TabStripModel's real activation elsewhere (e.g. Brave's web
   // panel), so the redirect target must be excluded from being picked as
-  // the replacement for an unrelated closing tab.
+  // the replacement for an unrelated closing tab. Pass nullptr to exclude
+  // nothing and simply ask who would take over from |tab|.
   std::optional<int> DetermineNewSelectedIndexExcluding(
       tabs::TabInterface* tab,
       content::WebContents* excluded_contents) const;

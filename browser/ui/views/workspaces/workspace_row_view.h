@@ -7,13 +7,12 @@
 #define BRAVE_BROWSER_UI_VIEWS_WORKSPACES_WORKSPACE_ROW_VIEW_H_
 
 #include <memory>
+#include <string_view>
 
 #include "base/memory/raw_ptr.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/view.h"
-
-struct WorkspaceMetadata;
 
 namespace views {
 class Label;
@@ -30,7 +29,9 @@ inline constexpr int kTitleFontSize = 14;
 class WorkspaceInfoButton : public views::Button {
   METADATA_HEADER(WorkspaceInfoButton, views::Button)
  public:
-  WorkspaceInfoButton(PressedCallback callback, const WorkspaceMetadata& info);
+  WorkspaceInfoButton(PressedCallback callback,
+                      std::string_view name,
+                      int tab_count);
 
   void SetSelected(bool selected);
 
@@ -61,7 +62,8 @@ class WorkspaceRowView : public views::View,
 
   METADATA_HEADER(WorkspaceRowView, views::View)
  public:
-  WorkspaceRowView(const WorkspaceMetadata& info,
+  WorkspaceRowView(std::string_view name,
+                   int tab_count,
                    RowClickedCallback on_workspace_selected,
                    RowClickedCallback on_delete_clicked);
   ~WorkspaceRowView() override;
