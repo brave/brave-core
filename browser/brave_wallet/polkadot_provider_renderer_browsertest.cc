@@ -1067,22 +1067,74 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
       NavigateIframeToURL(web_contents(browser()), "test",
                           https_server_.GetURL("a.com", "/simple.html")));
 
-  EXPECT_EQ(base::Value("survived"),
+  // Removing the frame runs Cleanup() synchronously, which invalidates our weak
+  // pointers, so SignPayload() must bail on the `!weak_this` branch and hand
+  // back an empty handle instead of a promise.
+  EXPECT_EQ(base::Value("undefined"),
             content::EvalJs(web_contents(browser()), R"((async () => {
          const frame = document.querySelector('iframe');
-         // Store the JS object outside of the frame. The PolkadotAPi instance,
-         // however, lives inside the iframe.
+         // Store the JS object outside of the frame. The PolkadotApi instance
+         // and its RenderFrameObserver, however, live inside the iframe.
          const injected =
              await frame.contentWindow.injectedWeb3['brave-wallet'].enable(
                  'test dapp');
 
-         injected.signer.signPayload({
+         return typeof injected.signer.signPayload({
            toJSON() {
              frame.remove();
              return {};
            }
-         }).catch(() => {});
-         return 'survived';
+         });
+       })())"));
+
+  // The renderer must have survived the frame going away under the call.
+  EXPECT_EQ(2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadFrameRemovedByStringifyFromInsideFrame) {
+  // Same as SignPayloadFrameRemovedByStringify, but the call is made from
+  // inside the iframe, so the context the promise would have been created in is
+  // itself being torn down. The injected object still outlives the frame --
+  // it's cppgc-owned and reachable from the live HandleScope for the duration
+  // of the call -- so what this pins down is that Cleanup() ran and we bailed
+  // out before touching the remote.
+
+  ExpectEnableGranted();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("a.com", "/iframe.html")));
+  ASSERT_TRUE(
+      NavigateIframeToURL(web_contents(browser()), "test",
+                          https_server_.GetURL("a.com", "/simple.html")));
+
+  EXPECT_EQ(base::Value("undefined"),
+            content::EvalJs(web_contents(browser()), R"((async () => {
+         const iframeContentWindow =
+          document.querySelector('iframe').contentWindow;
+
+         // The frame reports back through this once it has detached itself.
+         // The resolver is ours, so it outlives the frame.
+         let report;
+         const reported = new Promise((resolve) => { report = resolve; });
+         iframeContentWindow.report = report;
+
+         // Indirect eval runs in the iframe's realm, so the injected object is
+         // only ever referenced by the frame that toJSON removes.
+         iframeContentWindow.eval(`(async () => {
+           const report = window.report;
+           const injected =
+               await injectedWeb3['brave-wallet'].enable('test dapp');
+           report(typeof injected.signer.signPayload({
+             toJSON() {
+               frameElement.remove();
+               return {};
+             }
+           }));
+         })()`).catch((err) => report('threw: ' + err.message));
+
+         return await reported;
        })())"));
 
   // The renderer must have survived the frame going away under the call.
