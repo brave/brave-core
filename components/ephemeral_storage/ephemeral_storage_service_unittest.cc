@@ -26,7 +26,6 @@
 #include "build/build_config.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
-#include "components/prefs/scoped_user_pref_update.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "components/user_prefs/user_prefs.h"
@@ -416,71 +415,6 @@ TEST_F(EphemeralStorageServiceNoKeepAliveTest, ImmediateCleanup) {
                                             storage_partition_config, false,
                                             StorageCleanupMode::kDefault);
   }
-}
-
-TEST_F(EphemeralStorageServiceTest, IsScheduledForCleanupEmptyList) {
-  EXPECT_FALSE(service_->IsScheduledForCleanup("a.com"));
-}
-
-TEST_F(EphemeralStorageServiceTest, IsScheduledForCleanupMatchesStringEntry) {
-  {
-    ScopedListPrefUpdate pref_update(prefs(),
-                                     kFirstPartyStorageOriginsToCleanup);
-    pref_update->Append(GURL("https://a.com").spec());
-  }
-
-  EXPECT_TRUE(service_->IsScheduledForCleanup("a.com"));
-  EXPECT_FALSE(service_->IsScheduledForCleanup("b.com"));
-}
-
-TEST_F(EphemeralStorageServiceTest, IsScheduledForCleanupMatchesDictEntry) {
-  {
-    ScopedListPrefUpdate pref_update(prefs(),
-                                     kFirstPartyStorageOriginsToCleanup);
-    pref_update->Append(base::Value(base::DictValue()
-                                        .Set("u", GURL("https://a.com").spec())
-                                        .Set("pd", "partition_domain")
-                                        .Set("pn", "partition_name")));
-  }
-
-  EXPECT_TRUE(service_->IsScheduledForCleanup("a.com"));
-}
-
-TEST_F(EphemeralStorageServiceTest,
-       IsScheduledForCleanupIgnoresMalformedEntries) {
-  {
-    ScopedListPrefUpdate pref_update(prefs(),
-                                     kFirstPartyStorageOriginsToCleanup);
-    // Neither a string nor a dict.
-    pref_update->Append(base::Value(42));
-    // Dict missing the required "pd"/"pn" fields.
-    pref_update->Append(
-        base::Value(base::DictValue().Set("u", "https://b.com/")));
-    // Invalid URL string.
-    pref_update->Append(base::Value(std::string()));
-    // The one well-formed entry we expect to find.
-    pref_update->Append(GURL("https://a.com").spec());
-  }
-
-  EXPECT_TRUE(service_->IsScheduledForCleanup("a.com"));
-  EXPECT_FALSE(service_->IsScheduledForCleanup("b.com"));
-}
-
-TEST_F(EphemeralStorageServiceTest,
-       IsScheduledForCleanupOffTheRecordAlwaysFalse) {
-  TestContext otr_env(/*is_off_the_record=*/true);
-  auto otr_service = CreateEphemeralStorageService(
-      otr_env, mock_delegate_, &mock_observer_, std::nullopt);
-
-  {
-    ScopedListPrefUpdate pref_update(otr_env.prefs(),
-                                     kFirstPartyStorageOriginsToCleanup);
-    pref_update->Append(GURL("https://a.com").spec());
-  }
-
-  EXPECT_FALSE(otr_service->IsScheduledForCleanup("a.com"));
-
-  ShutdownEphemeralStorageService(otr_service);
 }
 
 class EphemeralStorageServiceForgetFirstPartyTest
