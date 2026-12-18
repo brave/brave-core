@@ -93,12 +93,6 @@ namespace asset_ratio {
     CoinMarketPayload[] payload;
   };
   
-  // A payload with a URL field
-  dictionary StripeBuyURLResponse {
-    // e.g "https://crypto.link.com?session_hash=abcdefgh"
-    DOMString url;
-  };
-
   // AssetPricePayload models the response from GET /api/pricing/v1/getPrices
   // to Gate3.
   //
