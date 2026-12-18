@@ -12,6 +12,5 @@ customElements.whenDefined('brave-account-compact-row').then(() => {
   mount(signInRoot, manageRoot, {
     onLoggedInChange: () => {},
     styleTarget: document.head,
-    createButtonInHeader: true,
   })
 })

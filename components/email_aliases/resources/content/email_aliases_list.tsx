@@ -10,8 +10,8 @@ import {
   EditMode,
   EmailAliasModal,
 } from './email_aliases_modal'
-import { EmailAliasesLayoutContext } from './email_aliases_layout'
 import { getLocale, formatLocale } from '$web-common/locale'
+import { loadTimeData } from '$web-common/loadTimeData'
 import * as React from 'react'
 import Button from '@brave/nala/react/button'
 import Col from './styles/Col'
@@ -103,7 +103,7 @@ export const AliasList = ({
   aliasLimit: number
 }) => {
   const [editState, setEditState] = React.useState<EditState>({ mode: 'None' })
-  const { createButtonInHeader } = React.useContext(EmailAliasesLayoutContext)
+  const createButtonInHeader = loadTimeData.getBoolean('isEmailAliasesOnMobile')
   const createButtonProps = {
     id: 'create-new-item-button',
     isDisabled: aliases.length >= aliasLimit,

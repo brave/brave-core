@@ -1400,6 +1400,7 @@ void BraveAddEmailAliasesStrings(content::WebUIDataSource* html_source) {
     return;
   }
   html_source->AddLocalizedStrings(webui::kEmailAliasesStrings);
+  html_source->AddBoolean("isEmailAliasesOnMobile", false);
 #endif
 }
 

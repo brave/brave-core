@@ -12,7 +12,7 @@ import {
   DEFAULT_MAX_ALIASES,
 } from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import { clickLeoButton } from './test_utils'
-import { EmailAliasesLayoutContext } from '../content/email_aliases_layout'
+import { loadTimeData } from '$web-common/loadTimeData'
 
 const MAX_ALIASES = DEFAULT_MAX_ALIASES
 
@@ -46,6 +46,10 @@ describe('AliasList', () => {
       domains: ['brave.com'],
     },
   ]
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
 
   const renderAliasList = () => {
     render(
@@ -130,19 +134,9 @@ describe('AliasList', () => {
     ).toBeTruthy()
   })
 
-  it('renders the create button in the header when requested', () => {
-    render(
-      <EmailAliasesLayoutContext.Provider
-        value={{ createButtonInHeader: true }}
-      >
-        <AliasList
-          aliases={mockAliases}
-          authEmail={mockAuthEmail}
-          aliasLimit={MAX_ALIASES}
-          emailAliasesService={mockEmailAliasesService}
-        />
-      </EmailAliasesLayoutContext.Provider>,
-    )
+  it('renders the create button in the header on mobile', () => {
+    jest.spyOn(loadTimeData, 'getBoolean').mockReturnValue(true)
+    renderAliasList()
 
     const createButton = document.getElementById('create-new-item-button')!
     const title = screen.getByText(S.SETTINGS_EMAIL_ALIASES_LIST_TITLE)
