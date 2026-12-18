@@ -132,8 +132,9 @@ void SetForDocument(content::RenderFrameHost* render_frame_host,
 // Returns the key of the page whose frame started `handle`. Used for the first
 // navigation of a tab opened from a link with a middle click or a modifier
 // key: Chrome creates that navigation before DidOpenRequestedURL gives the
-// tab's initial empty document its values. The frame still exists, because
-// the tab is created while handling that frame's OpenURL request.
+// tab's initial empty document its values, and Android never calls
+// DidOpenRequestedURL for such a tab. The frame still exists, because the tab
+// is created while handling that frame's OpenURL request.
 ShieldsSettingsOrigin KeyOfInitiatorPage(content::NavigationHandle& handle) {
   const auto& frame_token = handle.GetInitiatorFrameToken();
   if (!frame_token) {
@@ -261,8 +262,9 @@ void ShieldsSettingsOrigin::OnNavigationCreated(
   // menu, has no opener value even if the tab had one. A renderer-initiated
   // one, from whichever frame or tab, copies the value of the tab's current
   // document. A tab still on an initial empty document without values was
-  // opened from a link and gets the key of the page it was opened from, as
-  // `SetForNewWindow()` gives that document once the navigation is created.
+  // opened from a link. The navigation and that document both get the key of
+  // the page it was opened from, which `SetForNewWindow()` would give the
+  // document later, where it runs.
   ShieldsSettingsOrigin opener;
   if (handle.IsRendererInitiated()) {
     if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(
@@ -270,6 +272,7 @@ void ShieldsSettingsOrigin::OnNavigationCreated(
       opener = data->opener;
     } else if (current_frame_host.GetController().IsInitialBlankNavigation()) {
       opener = KeyOfInitiatorPage(handle);
+      SetForDocument(&current_frame_host, opener, opener);
     }
   }
   NavigationOpenerSettingsOrigin::CreateForNavigationHandle(handle, opener);

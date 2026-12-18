@@ -74,7 +74,8 @@ class ShieldsSettingsOrigin {
   // Gives a new tab's initial empty document the opener page's key as its key
   // and opener value. That document never commits, so `ForCommit()` never
   // runs for it. A tab the browser opened, such as from a context menu, has no
-  // opener value. Called from DidOpenRequestedURL.
+  // opener value. Called from DidOpenRequestedURL, which Android doesn't call
+  // for a tab opened from a link with a middle click or a modifier key.
   static void SetForNewWindow(ObserverPassKey,
                               content::WebContents* new_contents,
                               content::RenderFrameHost* opener,
@@ -83,7 +84,9 @@ class ShieldsSettingsOrigin {
   // Records the navigation's opener value when it is created, while
   // `current_frame_host` still hosts the document that was current then. For
   // the first navigation of a tab opened from a link, which is created before
-  // `SetForNewWindow()` runs, this is the key of the page it was opened from.
+  // `SetForNewWindow()` runs, if that runs at all, this is the key of the page
+  // it was opened from, which also becomes the initial empty document's key
+  // and opener value.
   // Called from ContentBrowserClient::OnNavigationCreated.
   static void OnNavigationCreated(ObserverPassKey,
                                   content::NavigationHandle& handle,

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/callback_list.h"
+#include "base/command_line.h"
 #include "base/containers/map_util.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
@@ -20,23 +21,19 @@
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
-#include "chrome/app/chrome_command_ids.h"
-#include "chrome/browser/prefs/session_startup_pref.h"
-#include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "build/build_config.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/sessions/content/content_serialized_navigation_builder.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "content/public/browser/back_forward_cache.h"
-#include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_entry_restore_context.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/back_forward_cache_util.h"
@@ -62,11 +59,24 @@
 #include "url/origin.h"
 #include "url/url_constants.h"
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/prefs/session_startup_pref.h"
+#include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "content/public/browser/context_menu_params.h"
+#endif  // !BUILDFLAG(IS_ANDROID)
+
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE) && BUILDFLAG(IS_ANDROID)
+#include "base/test/scoped_feature_list.h"
+#include "brave/browser/brave_browser_features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "extensions/common/extension.h"
 #include "extensions/test/test_extension_dir.h"
-#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 // These tests check which origin's Shields settings each top-level document
 // is given.
@@ -154,10 +164,17 @@ std::string RestoredSessionValue(content::NavigationEntry* entry,
 
 }  // namespace
 
-class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
+class ShieldsSettingsOriginBrowserTest : public PlatformBrowserTest {
  public:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    PlatformBrowserTest::SetUpCommandLine(command_line);
+    // Android doesn't isolate every site by default, and the tests expect
+    // cross-site documents to use separate renderers.
+    content::IsolateAllSitesForTesting(command_line);
+  }
+
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
     embedded_test_server()->ServeFilesFromDirectory(
         base::PathService::CheckedGet(base::DIR_SRC_TEST_DATA_ROOT)
@@ -170,7 +187,7 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
 
  protected:
   content::WebContents* web_contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   GURL Page(std::string_view host) {
@@ -182,7 +199,7 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
   }
 
   void NavigateTo(const GURL& url) {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+    ASSERT_TRUE(content::NavigateToURL(web_contents(), url));
   }
 
   // Adds an iframe loading `url` to `parent` and returns it. An empty
@@ -290,18 +307,33 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
     ASSERT_FALSE(new_window->GetPrimaryMainFrame()->IsErrorDocument());
   }
 
-  // Adds a link to `url` to `contents` and clicks it.
-  void ClickLinkTo(content::WebContents* contents, const GURL& url) {
-    ASSERT_TRUE(ExecJs(contents, content::JsReplace(R"(
-      const link = document.createElement('a');
-      link.id = 'link';
-      link.href = $1;
-      link.textContent = 'link';
-      document.body.appendChild(link);
-    )",
-                                                    url)));
+  // Adds a link to `url` with the id "link" to `contents`. The viewport is
+  // set to the device width so that, on Android, the link's coordinates match
+  // the coordinates of input events.
+  [[nodiscard]] bool AddLinkTo(content::WebContents* contents,
+                               const GURL& url) {
+    if (!ExecJs(contents, content::JsReplace(R"(
+          const viewport = document.createElement('meta');
+          viewport.name = 'viewport';
+          viewport.content = 'width=device-width';
+          document.head.appendChild(viewport);
+          const link = document.createElement('a');
+          link.id = 'link';
+          link.href = $1;
+          link.textContent = 'link';
+          document.body.appendChild(link);
+        )",
+                                             url))) {
+      return false;
+    }
     // A click is dropped until the new document can be hit tested.
     content::WaitForHitTestData(contents->GetPrimaryMainFrame());
+    return true;
+  }
+
+  // Adds a link to `url` to `contents` and clicks it.
+  void ClickLinkTo(content::WebContents* contents, const GURL& url) {
+    ASSERT_TRUE(AddLinkTo(contents, url));
     content::TestNavigationObserver navigation(contents);
     content::SimulateMouseClickOrTapElementWithId(contents, "link");
     navigation.Wait();
@@ -316,15 +348,7 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
       const GURL& url,
       base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
-    EXPECT_TRUE(ExecJs(contents, content::JsReplace(R"(
-      const link = document.createElement('a');
-      link.id = 'link';
-      link.href = $1;
-      link.textContent = 'link';
-      document.body.appendChild(link);
-    )",
-                                                    url)));
-    content::WaitForHitTestData(contents->GetPrimaryMainFrame());
+    EXPECT_TRUE(AddLinkTo(contents, url));
     const gfx::Point point = gfx::ToFlooredPoint(
         content::GetCenterCoordinatesOfElementWithId(contents, "link"));
     content::WebContentsAddedObserver added;
@@ -417,6 +441,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(tab));
 }
 
+#if !BUILDFLAG(IS_ANDROID)
 // The context menu opens the tab from the browser, so it has no opener
 // value.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -465,6 +490,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_FALSE(tab->GetPrimaryMainFrame()->IsErrorDocument());
   EXPECT_EQ(GURL(), KeyOf(tab));
 }
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        BrowserInitiatedDataPageUsesDefaults) {
@@ -1023,8 +1049,22 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+// Brave on Android only loads extensions with its Android extensions feature.
+class ShieldsSettingsOriginExtensionBrowserTest
+    : public ShieldsSettingsOriginBrowserTest {
+#if BUILDFLAG(IS_ANDROID)
+ public:
+  ShieldsSettingsOriginExtensionBrowserTest() {
+    feature_list_.InitAndEnableFeature(features::kBraveAndroidExtensions);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+#endif  // BUILDFLAG(IS_ANDROID)
+};
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginExtensionBrowserTest,
                        ExtensionPageUsesExtensionOrigin) {
   extensions::TestExtensionDir extension_dir;
   extension_dir.WriteManifest(R"({
@@ -1033,15 +1073,19 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
     "version": "0.1"
   })");
   extension_dir.WriteFile(FILE_PATH_LITERAL("page.html"), "<body></body>");
-  extensions::ChromeTestExtensionLoader loader(browser()->GetProfile());
+  extensions::ChromeTestExtensionLoader loader(
+      chrome_test_utils::GetProfile(this));
   scoped_refptr<const extensions::Extension> extension =
       loader.LoadExtension(extension_dir.UnpackedPath());
   ASSERT_TRUE(extension);
   NavigateTo(extension->ResolveExtensionURL("/page.html"));
   EXPECT_EQ(extension->origin().GetURL(), KeyOf(web_contents()));
 }
-#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
+// On Android, the new tab's renderer-initiated about:blank navigation has no
+// source SiteInstance, which fails a DCHECK in content's NavigationRequest.
+#if !BUILDFLAG(IS_ANDROID)
 // A middle click opens the link in a new tab without an opener, which still
 // uses the key of the page it was opened from.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -1052,6 +1096,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_EQ(false, EvalJs(tab, "!!window.opener"));
   EXPECT_EQ(Site("a.com"), KeyOf(tab));
 }
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 // Chrome creates a middle-clicked tab's first navigation before
 // DidOpenRequestedURL, so that navigation records the opener value itself.
@@ -1168,7 +1213,8 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com").spec(),
             RestoredSessionValue(
                 web_contents()->GetController().GetLastCommittedEntry(),
-                browser()->GetProfile(), kShieldsSettingsOriginSessionKey));
+                chrome_test_utils::GetProfile(this),
+                kShieldsSettingsOriginSessionKey));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -1179,7 +1225,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(
       Site("a.com").spec(),
       RestoredSessionValue(new_window->GetController().GetLastCommittedEntry(),
-                           browser()->GetProfile(),
+                           chrome_test_utils::GetProfile(this),
                            kShieldsSettingsOriginOpenerSessionKey));
 }
 
@@ -1191,9 +1237,11 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(url::Origin().Serialize(),
             RestoredSessionValue(
                 web_contents()->GetController().GetLastCommittedEntry(),
-                browser()->GetProfile(), kShieldsSettingsOriginSessionKey));
+                chrome_test_utils::GetProfile(this),
+                kShieldsSettingsOriginSessionKey));
 }
 
+#if !BUILDFLAG(IS_ANDROID)
 // Session restore. The test server's port changes across the restart, so the
 // restored key is compared by scheme and host.
 
@@ -1202,7 +1250,8 @@ class ShieldsSettingsOriginRestartBrowserTest
  protected:
   void LeaveNewWindowForRestart(const GURL& opener_url) {
     SessionStartupPref::SetStartupPref(
-        browser()->GetProfile(), SessionStartupPref(SessionStartupPref::LAST));
+        chrome_test_utils::GetProfile(this),
+        SessionStartupPref(SessionStartupPref::LAST));
     NavigateTo(opener_url);
     auto* opener = web_contents();
     auto* frame = AddFrameTo(opener, Page("b.com"));
@@ -1272,5 +1321,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
                        RestoresDefaultsAfterRestart) {
   EXPECT_EQ(GURL(), KeyOf(LoadRestoredNewWindow()));
 }
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 }  // namespace brave_shields

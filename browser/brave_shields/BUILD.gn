@@ -135,14 +135,11 @@ source_set("browser_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_shields/content/browser",
-    "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser/prefs:util",
-    "//chrome/browser/ui/browser_window",
-    "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/test:test_support",
-    "//chrome/test/base:in_process_browser_test",
-    "//chrome/test/base:ui_test_utils",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
     "//components/sessions",
     "//content/public/browser",
     "//content/test:test_support",
@@ -155,8 +152,16 @@ source_set("browser_tests") {
     "//url",
   ]
 
-  if (enable_extensions) {
+  if (!is_android) {
     deps += [
+      "//chrome/app:command_ids",
+      "//chrome/browser/ui/tabs:tab_strip",
+    ]
+  }
+
+  if (enable_extensions_core) {
+    deps += [
+      "//brave/browser:brave_browser_features",
       "//chrome/browser/extensions:test_support",
       "//extensions:test_support",
       "//extensions/common",
