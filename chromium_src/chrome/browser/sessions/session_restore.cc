@@ -6,6 +6,7 @@
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/startup/startup_tab.h"
 
@@ -25,6 +26,7 @@ void BraveModifyStartupTabNavigationParams(const StartupTab& tab,
             browser->GetProfile(), tab.container);
   }
 #endif
+  Navigate(&params);
 }
 
 }  // namespace
