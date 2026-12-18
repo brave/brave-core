@@ -999,3 +999,47 @@ needs to stay with the code, as for a whole conditional block, put the comment
 above the list or the `if` around it, not inside the list.
 
 ---
+
+<a id="BS-060"></a>
+
+## ❌ Don't Exclude Browser Tests From Android When the Feature Exists There
+
+**NEVER add a test to `android_test_exception_sources` or its deps to
+`android_test_exception_deps` in `android/android_browser_tests.gni` when the
+feature it covers is available on Android.** If the functionality ships on
+Android, the browser test that covers it on desktop MUST run on Android too.
+Make the test build there instead: derive from `PlatformBrowserTest`, get the
+tab with `chrome_test_utils::GetActiveWebContents(this)` rather than
+`browser()`, and guard only the desktop-only parts with
+`#if !BUILDFLAG(IS_ANDROID)`.
+
+```gn
+# ❌ WRONG - the feature works on Android, the test is excluded
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+  "//brave/browser/my_feature/my_feature_browsertest.cc",
+]
+
+# ✅ CORRECT - the test is ported to PlatformBrowserTest and left off the list
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+]
+```
+
+An entry is acceptable only when the code under test isn't built or doesn't ship
+on Android (desktop-only UI such as views, the tab strip or the app menu), or
+when it is a desktop-only test helper (`*_browsertest_util.cc/.h`,
+`extension_browsertest.*`, `*_mock_*.cc/.h`). A conditional `+=` block does not
+exempt an entry: the feature must actually be off on Android, e.g.
+`enable_brave_wallet` is on there. Existing entries are not precedent; many
+cover features that do exist on Android.
+
+When a PR adds an entry, reviewers MUST ask the author to confirm the feature is
+unavailable on Android, and the PR description MUST say why. Under no
+circumstances accept "it doesn't compile on Android" or "it fails on Android" as
+the reason: the test needs porting or the feature is broken on Android, and
+excluding the test hides that. A test case that fails on Android for a known,
+tracked reason goes in `test/filters/brave_browser_tests-android.filter`
+instead, so the rest of the file still runs. Removing entries is always welcome.
+
+---
