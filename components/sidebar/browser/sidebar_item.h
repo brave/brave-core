@@ -44,10 +44,9 @@ struct SidebarItem {
   // answered per profile by BuiltInItemProvider.
   //
   // Adding an item: give it the next unused value here, then add a row to
-  // kBuiltInItems in
-  // //brave/browser/ui/sidebar/profile_built_in_item_provider.cc
-  // - that row is where its title, url, panel type and availability live.
-  // Nothing else in this component needs to change.
+  // kBuiltInItems in //brave/browser/ui/sidebar/built_in_item_catalog.cc -
+  // that row is where its title, icon, url, panel behaviour and availability
+  // live. Nothing else in this component needs to change.
   enum class BuiltInItemType {
     kNone = 0,
     kBraveTalk = 1,

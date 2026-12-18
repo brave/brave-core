@@ -17,6 +17,7 @@ assert(toolkit_views)
 
 source_set("sidebar") {
   sources = [
+    "built_in_item_catalog.h",
     "profile_built_in_item_provider.h",
     "sidebar.h",
     "sidebar_controller.h",
@@ -48,6 +49,7 @@ source_set("sidebar") {
 
 source_set("sidebar_impl") {
   sources = [
+    "built_in_item_catalog.cc",
     "profile_built_in_item_provider.cc",
     "sidebar_controller.cc",
     "sidebar_model.cc",
@@ -71,6 +73,7 @@ source_set("sidebar_impl") {
     "//brave/components/constants",
     "//brave/components/resources:strings",
     "//brave/components/sidebar/common",
+    "//brave/components/vector_icons",
     "//chrome/app:generated_resources",
     "//chrome/browser:browser_process",
     "//chrome/browser/favicon",
@@ -345,12 +348,14 @@ source_set("unit_tests") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/playlist/core/common/buildflags",
     "//brave/components/sidebar/browser",
+    "//brave/components/vector_icons",
     "//chrome/test:test_support",
     "//components/prefs",
     "//components/sync_preferences:test_support",
     "//content/test:test_support",
     "//testing/gmock",
     "//testing/gtest",
+    "//ui/gfx",
   ]
 
   if (enable_ai_chat) {

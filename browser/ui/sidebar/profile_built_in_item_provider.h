@@ -18,21 +18,22 @@ class Profile;
 
 namespace sidebar {
 
+// Defined in built_in_item_catalog.h; forward-declared so a consumer of this
+// header does not have to take the catalog with it.
 struct BuiltInItemDescriptor;
 
-// The built-in items a profile offers. This is where the sidebar meets the
-// features it shows: which items this build ships, what order they appear in,
-// how each is titled and opened, and whether policy, a feature flag, an opt-in
-// or the profile type permits it right now.
+// Answers, for one profile, which of the built-in items in
+// built_in_item_catalog.h it may be offered right now - policy, feature flags,
+// opt-in state and profile type - and builds each permitted one into a
+// SidebarItem.
 //
-// Lives in the browser layer because every one of those answers does - grit
+// Lives in the browser layer because every one of those answers does: grit
 // strings, feature buildflags and Profile are all unavailable to
 // //brave/components/sidebar, which is why SidebarService takes this as an
 // injected BuiltInItemProvider.
 //
-// To add a built-in item, see kBuiltInItems in the .cc file. Nothing in
-// //brave/components/sidebar needs reading, and the only thing there that needs
-// changing is the item's id in SidebarItem::BuiltInItemType.
+// To add a built-in item, see BuiltInItemDescriptor in
+// built_in_item_catalog.h. Nothing here needs changing.
 class ProfileBuiltInItemProvider : public BuiltInItemProvider {
  public:
   explicit ProfileBuiltInItemProvider(Profile* profile);
