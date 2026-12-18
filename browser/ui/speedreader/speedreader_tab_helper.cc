@@ -393,10 +393,10 @@ void SpeedreaderTabHelper::DidStartNavigation(
   // The stored content belongs only to Speedreader's own reload of the page it
   // was distilled from, i.e. the first reload started after it was requested.
   // Any other navigation, including one started before, must not receive it.
-  if (!single_show_content_.empty() && navigation_handle->IsInMainFrame() &&
+  if (!single_show_content_.empty() &&
+      navigation_handle->IsInPrimaryMainFrame() &&
       !navigation_handle->IsSameDocument()) {
     if (single_show_content_reload_pending_ &&
-        navigation_handle->IsInPrimaryMainFrame() &&
         navigation_handle->GetReloadType() != content::ReloadType::NONE &&
         navigation_handle->GetURL().GetWithoutRef() ==
             single_show_content_url_.GetWithoutRef()) {
@@ -424,6 +424,7 @@ void SpeedreaderTabHelper::DidRedirectNavigation(
   }
   ProcessNavigation(navigation_handle);
 }
+
 void SpeedreaderTabHelper::DidFinishNavigation(
     content::NavigationHandle* navigation_handle) {
   ProcessNavigation(navigation_handle, true);
@@ -657,17 +658,13 @@ void SpeedreaderTabHelper::OnGetDocumentSource(bool success, std::string html) {
     return;
   }
 
+  if (!IsViewOriginal(distill_state_)) {
+    return;
+  }
+
   single_show_content_ = std::move(html);
   single_show_content_url_ = web_contents()->GetLastCommittedURL();
-  single_show_content_reload_pending_ = false;
-  single_show_content_navigation_id_.reset();
   TransitStateTo(Distilling(Distilling::Reason::kManual));
-  // Without Speedreader's own reload, e.g. when a navigation is already in
-  // progress, there is no navigation the content may be sent to.
-  if (!single_show_content_reload_pending_ &&
-      !single_show_content_navigation_id_) {
-    DropSingleShowContent();
-  }
 }
 
 void SpeedreaderTabHelper::TransitStateTo(const DistillState& desired_state,
