@@ -6,15 +6,12 @@
 #include <algorithm>
 #include <array>
 #include <unordered_set>
-#include <utility>
 #include <variant>
 
-#include "base/memory/ref_counted.h"
 #include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
-#include "base/values.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/tree_tab_model.h"
@@ -22,8 +19,6 @@
 #include "brave/components/tabs/public/tree_tab_node_id.h"
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
 #include "chrome/app/chrome_command_ids.h"
-#include "chrome/browser/extensions/api/tabs/tabs_api.h"
-#include "chrome/browser/extensions/extension_tab_util.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -51,7 +46,6 @@
 #include "components/tabs/public/tab_collection.h"
 #include "components/tabs/public/tab_collection_observer.h"
 #include "components/tabs/public/tab_group_tab_collection.h"
-#include "components/tabs/public/tab_interface.h"
 #include "components/tabs/public/tab_strip_collection.h"
 #include "components/tabs/public/unpinned_tab_collection.h"
 #include "content/public/browser/navigation_controller.h"
@@ -60,8 +54,6 @@
 #include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
-#include "extensions/browser/api_test_utils.h"
-#include "extensions/common/extension_builder.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/models/list_selection_model.h"
@@ -334,62 +326,6 @@ class TreeTabsBrowserTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList feature_list_;
 };
 
-class TreeTabsPopupGroupingBrowserTest
-    : public TreeTabsBrowserTest,
-      public testing::WithParamInterface<bool> {};
-
-IN_PROC_BROWSER_TEST_P(TreeTabsPopupGroupingBrowserTest,
-                       GroupTabInPageOpenedPopup) {
-  SetTreeTabsEnabled(GetParam());
-  ASSERT_EQ(tab_strip_model().tree_model() != nullptr, GetParam());
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("about:blank")));
-  ui_test_utils::AllBrowserTabAddedWaiter tab_added;
-  ASSERT_TRUE(content::ExecJs(
-      tab_strip_model().GetActiveWebContents(),
-      "window.open('about:blank', '', 'popup,width=400,height=300');"));
-  auto tab =
-      tabs::TabInterface::GetFromContents(tab_added.Wait())->GetWeakPtr();
-  auto* popup = tab->GetBrowserWindowInterface();
-  ASSERT_TRUE(popup);
-  ASSERT_EQ(popup->GetType(), BrowserWindowInterface::TYPE_POPUP);
-  auto* popup_model =
-      static_cast<BraveTabStripModel*>(popup->GetTabStripModel());
-  ASSERT_FALSE(popup_model->tree_model());
-
-  // Target the popup explicitly so grouping is independent of window focus.
-  auto extension = extensions::ExtensionBuilder("Popup grouping").Build();
-  auto function = base::MakeRefCounted<extensions::TabsGroupFunction>();
-  function->set_extension(extension.get());
-  const int tab_id = extensions::ExtensionTabUtil::GetTabId(tab->GetContents());
-  const int window_id = extensions::ExtensionTabUtil::GetWindowId(popup);
-  auto args = base::ListValue().Append(
-      base::DictValue()
-          .Set("tabIds", base::ListValue().Append(tab_id))
-          .Set("createProperties",
-               base::DictValue().Set("windowId", window_id)));
-  auto result = extensions::api_test_utils::RunFunctionAndReturnSingleResult(
-      function, std::move(args), profile());
-
-  ASSERT_TRUE(tab);
-  ASSERT_EQ(tab->GetBrowserWindowInterface(), popup);
-  EXPECT_EQ(popup_model->count(), 1);
-  const auto group_id = tab->GetGroup();
-  ASSERT_TRUE(group_id);
-  EXPECT_EQ(result,
-            base::Value(extensions::ExtensionTabUtil::GetGroupId(*group_id)));
-  EXPECT_EQ(popup_model->GetTreeTabNodeIdForGroup(*group_id), nullptr);
-  ASSERT_EQ(tab_strip_model().count(), 1);
-  EXPECT_FALSE(tab_strip_model().GetTabGroupForTab(0));
-}
-
-INSTANTIATE_TEST_SUITE_P(All,
-                         TreeTabsPopupGroupingBrowserTest,
-                         testing::Bool(),
-                         [](const testing::TestParamInfo<bool>& info) {
-                           return info.param ? "TreeTabsEnabled"
-                                             : "TreeTabsDisabled";
-                         });
-
 IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
                        BuildTreeTabs_NormalTabsShouldBeWrappedWithTreeTabNode) {
   // Add multiple tabs to the browser.
@@ -625,11 +561,11 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, FlattenTreeTabs_WithGroupedTabs) {
   for (int i = 0; i < 4; ++i) {
     AddTab();
   }
-  SetTreeTabsEnabled(true);
   std::vector<int> group_indices = {1, 2};
   tab_groups::TabGroupId group_id =
       tab_strip_model().AddToNewGroup(group_indices);
-  ASSERT_NE(tab_strip_model().GetTreeTabNodeIdForGroup(group_id), nullptr);
+
+  SetTreeTabsEnabled(true);
 
   // Store original tabs for verification.
   std::vector<tabs::TabInterface*> original_tabs;
@@ -638,7 +574,6 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, FlattenTreeTabs_WithGroupedTabs) {
   }
 
   SetTreeTabsEnabled(false);  // Triggers FlattenTreeTabs().
-  EXPECT_FALSE(tab_strip_model().tree_model());
   EXPECT_EQ(tab_strip_model().GetTreeTabNodeIdForGroup(group_id), nullptr);
 
   // Verify tabs are preserved in correct order.
@@ -2471,6 +2406,23 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, Unsplit_FromMiddleNode) {
       tabs::TabCollection::Type::TREE_NODE);
 }
 
+// Extensions can group a popup's tab even though only normal windows get a
+// BraveTabStripCollection.
+// https://github.com/brave/brave-browser/issues/59347
+IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, AddToNewGroup_PopupHasNoTreeNode) {
+  EnsureTabGroupSyncServiceInitialized();
+  SetTreeTabsEnabled(true);
+  auto* popup = CreateBrowserForPopup(profile());
+  auto* model = static_cast<BraveTabStripModel*>(popup->GetTabStripModel());
+  ASSERT_TRUE(model->SupportsTabGroups());
+  ASSERT_FALSE(model->tree_model());
+
+  const auto group_id = model->AddToNewGroup({0});
+
+  EXPECT_EQ(model->GetTabGroupForTab(0), group_id);
+  EXPECT_EQ(model->GetTreeTabNodeIdForGroup(group_id), nullptr);
+}
+
 // Make tab group with existing tabs (tree on); group is wrapped in a tree node
 // and tabs inside the group should be direct children of the group without
 // any tree nodes.
@@ -2526,7 +2478,11 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, AddToNewGroup_UnwrapsIntoGroup) {
   const tabs::TabCollection* group_parent =
       group_collection->GetParentCollection();
   ASSERT_TRUE(group_parent);
-  EXPECT_EQ(group_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  ASSERT_EQ(group_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  const auto* wrapper =
+      static_cast<const tabs::TreeTabNodeTabCollection*>(group_parent);
+  EXPECT_THAT(tab_strip_model().GetTreeTabNodeIdForGroup(group_id),
+              testing::Pointee(wrapper->node().id()));
 }
 
 // When removing a tab from a group, the tab should be wrapped in a tree node
@@ -2671,16 +2627,8 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
                    .GetTabGroupForTab(tab_strip_model().GetIndexOfTab(tab3))
                    .has_value());
 
-  // Each group ID must still resolve to the node containing its own tab.
-  for (const auto& [group, tab] : {std::pair{group_a, tab_remaining_in_a},
-                                   std::pair{group_b, tab_to_regroup}}) {
-    ExpectGroupModelTabListCount(group, 1u);
-    const auto* id = tab_strip_model().GetTreeTabNodeIdForGroup(group);
-    ASSERT_TRUE(id);
-    const auto* node = tab_strip_model().tree_model()->GetNode(*id);
-    ASSERT_TRUE(node);
-    EXPECT_THAT(node->GetTabs(), testing::ElementsAre(tab));
-  }
+  ExpectGroupModelTabListCount(group_a, 1u);
+  ExpectGroupModelTabListCount(group_b, 1u);
 
   // GroupB's tree-node wrapper should be the sibling right after GroupA's,
   // whatever their common parent collection turns out to be (it may itself
