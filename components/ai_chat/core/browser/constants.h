@@ -43,7 +43,8 @@ inline constexpr auto kCapabilityStringMap =
 // they can output math-ml.
 inline constexpr auto kServerHintCapabilities =
     base::MakeFixedFlatSet<mojom::ConversationCapability>(
-        {mojom::ConversationCapability::MATH_ML,
+        {mojom::ConversationCapability::DEEP_RESEARCH,
+         mojom::ConversationCapability::MATH_ML,
          mojom::ConversationCapability::WORKSPACES});
 
 inline constexpr char kLeoModelSupportUrl[] =

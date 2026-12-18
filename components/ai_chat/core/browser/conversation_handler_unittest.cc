@@ -48,6 +48,7 @@
 #include "brave/components/ai_chat/core/browser/test/mock_associated_content.h"
 #include "brave/components/ai_chat/core/browser/test_utils.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
+#include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool_utils.h"
 #include "brave/components/ai_chat/core/browser/types.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
@@ -88,6 +89,18 @@ namespace ai_chat {
 namespace {
 
 inline constexpr char kNonVisionModelKey[] = "chat-glm-5-3";
+
+// Uses the base Tool::IsSupportedByModel, unlike MockTool which overrides it.
+class DefaultCapabilityTool : public Tool {
+ public:
+  DefaultCapabilityTool() = default;
+  ~DefaultCapabilityTool() override = default;
+
+  std::string_view Name() const override { return "default_capability_tool"; }
+  std::string_view Description() const override { return "Test tool"; }
+  void UseTool(const std::string& input_json,
+               UseToolCallback callback) override {}
+};
 
 class MockAIChatCredentialManager : public AIChatCredentialManager {
  public:
@@ -4584,6 +4597,54 @@ TEST_F(ConversationHandlerUnitTest, GetTools_FiltersUnsupportedTools) {
   auto tools = conversation_handler_->GetToolsForTesting();
   ASSERT_EQ(tools.size(), 1u);
   EXPECT_EQ(tools[0]->Name(), "supported");
+}
+
+TEST_F(
+    ConversationHandlerUnitTest,
+    GetTools_CustomModelWithDeepResearchEnabled_RespectsToolSupportAndAgentGating) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeature(features::kAIChatDeepResearch);
+
+  auto add_custom_model = [&](const std::string& label, bool supports_tools) {
+    auto model = mojom::Model::New();
+    model->display_name = label;
+    model->supports_tools = supports_tools;
+    model->options = mojom::ModelOptions::NewCustomModelOptions(
+        mojom::CustomModelOptions::New("test-model", 0, 0, 0, "",
+                                       GURL("http://localhost:11434/v1"), ""));
+    model_service_->AddCustomModel(std::move(model));
+    return model_service_->GetModels().back()->key;
+  };
+
+  const std::string tools_enabled_key = add_custom_model("Tools On", true);
+  const std::string tools_disabled_key = add_custom_model("Tools Off", false);
+
+  DefaultCapabilityTool tool;
+  auto configure_tool_provider = [&]() {
+    ON_CALL(*mock_tool_provider_, GetTools()).WillByDefault([&]() {
+      return std::vector<base::WeakPtr<Tool>>{tool.GetWeakPtr()};
+    });
+  };
+
+  ai_chat_service_->set_content_agent_tools_allowed(false);
+  RecreateConversationHandler();
+  configure_tool_provider();
+
+  conversation_handler_->ChangeModel(tools_enabled_key);
+  auto tools = conversation_handler_->GetToolsForTesting();
+  ASSERT_EQ(tools.size(), 1u);
+  EXPECT_EQ(tools[0]->Name(), "default_capability_tool");
+
+  conversation_handler_->ChangeModel(tools_disabled_key);
+  EXPECT_TRUE(conversation_handler_->GetToolsForTesting().empty());
+
+  ai_chat_service_->set_content_agent_tools_allowed(true);
+  ai_chat_service_->set_content_agent_user_selectable(false);
+  RecreateConversationHandler();
+  configure_tool_provider();
+
+  conversation_handler_->ChangeModel(tools_enabled_key);
+  EXPECT_TRUE(conversation_handler_->GetToolsForTesting().empty());
 }
 
 TEST_F(ConversationHandlerUnitTest, ToolUseEvents_PartialEventsGetCombined) {
