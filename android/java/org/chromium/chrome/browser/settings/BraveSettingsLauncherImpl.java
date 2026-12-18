@@ -16,8 +16,6 @@ import org.chromium.chrome.browser.browsing_data.BraveClearBrowsingDataFragment;
 import org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragment;
 import org.chromium.chrome.browser.download.settings.BraveDownloadSettings;
 import org.chromium.chrome.browser.download.settings.DownloadSettings;
-import org.chromium.chrome.browser.safe_browsing.settings.BraveStandardProtectionSettingsFragment;
-import org.chromium.chrome.browser.safe_browsing.settings.StandardProtectionSettingsFragment;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.chrome.browser.tasks.tab_management.TabsSettings;
 
@@ -51,9 +49,7 @@ public class BraveSettingsLauncherImpl extends SettingsNavigationImpl {
 
     private Class<? extends Fragment> substituteFragment(Class<? extends Fragment> fragment) {
         // Substitute with our version of class.
-        if (fragment.equals(StandardProtectionSettingsFragment.class)) {
-            return BraveStandardProtectionSettingsFragment.class;
-        } else if (fragment.equals(DownloadSettings.class)) {
+        if (fragment.equals(DownloadSettings.class)) {
             return BraveDownloadSettings.class;
         } else if (fragment.equals(ClearBrowsingDataFragment.class)) {
             return BraveClearBrowsingDataFragment.class;
