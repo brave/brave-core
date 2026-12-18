@@ -64,13 +64,13 @@ class ZCashCoreHostController
   // ProfileObserver:
   void OnProfileWillBeDestroyed(Profile* profile) override;
 
-  raw_ptr<Profile> otr_profile_ = nullptr;
   std::unique_ptr<background_web_contents::BackgroundWebContents>
       background_web_contents_;
   mojo::Receiver<mojom::ZCashCoreHost> host_receiver_{this};
   BoundCallback on_bound_;
   base::ScopedObservation<Profile, ProfileObserver> otr_profile_observation_{
       this};
+  raw_ptr<Profile> otr_profile_ = nullptr;
 
   base::WeakPtrFactory<ZCashCoreHostController> weak_ptr_factory_{this};
 };

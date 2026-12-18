@@ -38,6 +38,22 @@ void ZCashCoreHostController::Launch(BoundCallback on_bound) {
                      weak_ptr_factory_.GetWeakPtr()));
 }
 
+void ZCashCoreHostController::Shutdown() {
+  // Cancel this launch's factory reply and deferred shutdown before a relaunch.
+  weak_ptr_factory_.InvalidateWeakPtrs();
+  on_bound_.Reset();
+  host_receiver_.reset();
+  background_web_contents_.reset();
+  otr_profile_observation_.Reset();
+  otr_profile_ = nullptr;
+}
+
+content::WebContents* ZCashCoreHostController::GetWebContentsForTesting() {
+  auto* impl = static_cast<background_web_contents::BackgroundWebContentsImpl*>(
+      background_web_contents_.get());
+  return impl ? impl->web_contents() : nullptr;
+}
+
 void ZCashCoreHostController::OnBackgroundContentsCreated(
     std::unique_ptr<background_web_contents::BackgroundWebContents>
         background_web_contents,
@@ -61,22 +77,6 @@ void ZCashCoreHostController::OnBackgroundContentsCreated(
       impl->web_contents(),
       base::BindRepeating(&ZCashCoreHostController::BindHost,
                           weak_ptr_factory_.GetWeakPtr()));
-}
-
-void ZCashCoreHostController::Shutdown() {
-  // Cancel this launch's factory reply and deferred shutdown before a relaunch.
-  weak_ptr_factory_.InvalidateWeakPtrs();
-  on_bound_.Reset();
-  host_receiver_.reset();
-  background_web_contents_.reset();
-  otr_profile_observation_.Reset();
-  otr_profile_ = nullptr;
-}
-
-content::WebContents* ZCashCoreHostController::GetWebContentsForTesting() {
-  auto* impl = static_cast<background_web_contents::BackgroundWebContentsImpl*>(
-      background_web_contents_.get());
-  return impl ? impl->web_contents() : nullptr;
 }
 
 void ZCashCoreHostController::BindHost(

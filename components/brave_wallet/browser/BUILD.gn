@@ -428,6 +428,14 @@ static_library("browser") {
       "zcash/zcash_core_client.cc",
       "zcash/zcash_core_client.h",
       "zcash/zcash_core_launcher.h",
+      "zcash/zcash_core_no_network_connection_allowlist_throttle.cc",
+      "zcash/zcash_core_no_network_connection_allowlist_throttle.h",
+    ]
+
+    deps += [
+      "//content/public/common",
+      "//net",
+      "//third_party/blink/public/common",
     ]
   }
 
@@ -970,7 +978,10 @@ source_set("unit_tests") {
   ]
 
   if (enable_zcash_wasm_core) {
-    sources += [ "zcash/zcash_core_client_unittest.cc" ]
+    sources += [
+      "zcash/zcash_core_client_unittest.cc",
+      "zcash/zcash_core_no_network_connection_allowlist_throttle_unittest.cc",
+    ]
   }
 
   if (use_blink) {
