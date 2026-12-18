@@ -926,37 +926,51 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
 
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
                        SignPayloadSerializesToUndefined) {
-  // Prove that we handle the case where JSON.stringify() winds up returning
-  // undefined and that string is forward to the browser. This implies that the
-  // injected web3 object does no validation on its own.
+  // JSON.stringify() returns undefined for callables and for a toJSON() that
+  // yields one, which v8::JSON::Stringify() reports as the literal text
+  // "undefined". Prove that we reject those instead of forwarding that text to
+  // the browser.
 
   ExpectEnableGrantedRepeated();
-
-  std::string forwarded_payload;
-  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_))
-      .Times(2)
-      .WillRepeatedly([&](const std::string& payload_json,
-                          mojom::PolkadotApi::SignPayloadCallback callback) {
-        forwarded_payload = payload_json;
-        std::move(callback).Run(
-            nullptr, mojom::PolkadotProviderErrorBundle::New(
-                         mojom::PolkadotProviderError::kInternalError,
-                         "Internal error."));
-      });
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
 
   static constexpr std::string_view kNoJsonPayloads[] = {
       "function() {}",
+      "() => {}",
+      "class {}",
+      "new Proxy(function() {}, {})",
       "{ toJSON() { return undefined; } }",
+      "{ toJSON() { return function() {}; } }",
   };
 
   for (const auto& payload : kNoJsonPayloads) {
     SCOPED_TRACE(testing::Message() << "payload: " << payload);
-    forwarded_payload.clear();
-    EXPECT_EQ(base::Value("Internal error."),
+    EXPECT_EQ(base::Value("Invalid payload."),
               content::EvalJs(web_contents(browser()),
                               SignPayloadErrorScript(payload)));
-    EXPECT_EQ("undefined", forwarded_payload);
   }
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadUndefinedStringForwarded) {
+  // SignPayloadSerializesToUndefined proves we can catch when a toJSON impl
+  // returns undefined, a function, etc. but if the toJSON() returns something
+  // stringy that isn't a valid JS object, we don't bother parsing that in the
+  // renderer and instead rely on the parsing code living in the browser
+  // process.
+
+  ExpectEnableGranted();
+
+  std::string forwarded_payload;
+  ExpectSignPayloadGranted(/*id=*/0, kTestSignature, &forwarded_payload);
+
+  EXPECT_EQ(base::Value(base::test::ParseJson(absl::StrFormat(
+                R"({"id":0,"signature":"%s"})", kTestSignature))),
+            content::EvalJs(web_contents(browser()), EnableThenScript(R"(
+      return await injected.signer.signPayload(
+          { toJSON() { return 'undefined'; } });)")));
+
+  EXPECT_EQ(R"("undefined")", forwarded_payload);
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayloadRejected) {
