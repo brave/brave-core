@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">アプリが終了したとき</translation>
 <translation id="9140049656798805345">サイトデータを削除</translation>
 <translation id="1680858055899097121">セッション間でタブを保持しない</translation>
+<translation id="3640032588085310280">ブラウザのロック</translation>
+<translation id="6801669043381499140">プライベートタブはロックされています</translation>
+<translation id="3923670775625289769">プライベートタブのロックを解除</translation>
+<translation id="1898641817963032998">通常のタブを開く</translation>
+<translation id="7948624720465979899">デバイスの画面ロックを使って、プライベートタブまたはBraveアプリ全体をロックします</translation>
 <translation id="7142548388914389999">プライバシーを保護したプロダクト分析 (P3A) を許可する</translation>
 <translation id="5254037869598726291">匿名化されたP3A情報は、Braveが全体的な使用状況を推定し、よく使われている機能を改善するために役立ちます。</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">テーマ、アドレスバーの位置、ショートカットなど、ブラウザを好みに合わせてカスタマイズできます。</translation>
 <translation id="7180865173735832675">カスタマイズ</translation>
 <translation id="4485415417734000333">デフォルトを使用</translation>
+<translation id="142389341645668510">Braveをカスタマイズする</translation>
+<translation id="157768355422369573">次へ: ツールバーのショートカット</translation>
+<translation id="3267408532523306551">次へ: メニューのカスタマイズ</translation>
+<translation id="7192842096576108479">次へ: テーマ</translation>
+<translation id="2453860139492968684">終了</translation>
+<translation id="4869146460927742717">アドレスバーの位置</translation>
+<translation id="8595331512840078460">下部のツールバーを表示</translation>
 <translation id="7818938154803162778">はい、協力します</translation>
 <translation id="5298784657468199167">クラッシュレポートを送信</translation>
 <translation id="6188781052835527980">クラッシュやフリーズが発生した場合、匿名の診断レポートを送信してください。</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">7日間無料で試す</translation>
 <translation id="5789441016350810005">ブラウザがバックグラウンドにあるときに送信されるBrave広告</translation>
 <translation id="7781069478569868053">新しいタブページ</translation>
-<translation id="5927196110206824867">スポンサー画像は、ユーザーファーストの独立したウェブを構築するというBraveのミッションをサポートしています。また、ビッグテックとは異なり、あなたのプライバシーを守るために匿名で広告パフォーマンスを測定します。</translation>
-<translation id="6165508094623778733">詳しく知る</translation>
+<translation id="1368293912421988271">スポンサー</translation>
+<translation id="4087245663782762873">スポンサー広告で、独立したユーザーファーストのウェブを構築するというBraveの使命を支援してください。私たちはあなたを特定することなく、プライベートに広告のパフォーマンスを測定します。<ph name="BEGIN_LINK"/>詳細/オプトアウトの選択肢<ph name="END_LINK"/>。</translation>
 <translation id="3171669670217312786">背景画像</translation>
 <translation id="8522669544471808198">背景画像を表示</translation>
 <translation id="6258554626602400736">新しいタブページの広告を表示</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">毎週のアップデートを利用</translation>
 <translation id="7450323860390658083">どのプライバシーウェブサイトにアクセスしているが通知されます。\n\nこれらのプライバシー統計情報を閲覧できるのはあなただけです。個人データや閲覧履歴によって、Braveブラウザがデバイスに残ることはありません。</translation>
 <translation id="6170159749517116894">プライバシーレポートをONにする</translation>
-<translation id="1669047024429367828">公開範囲</translation>
 <translation id="5966707198760109579">週</translation>
 <translation id="8987927404178983737">月</translation>
 <translation id="4302754476737420523">3か月</translation>
@@ -522,9 +533,16 @@
 <translation id="8710601165725654801">ダイナミックカラー</translation>
 <translation id="7865194971711852999">アプリのテーマが壁紙の色と一致します</translation>
 <translation id="1383876407941801731">検索</translation>
+<translation id="6165508094623778733">詳しく知る</translation>
 <translation id="13296465911709339">テキストがクリップボードにコピーされました。</translation>
 <translation id="2735834606413553397">パブリックアドレスをクリップボードにコピーしました。</translation>
 <translation id="2977461003134694205">プライバシー統計</translation>
+<translation id="5596627076506792578">その他のオプション</translation>
+<translation id="3679710115586761518">プライバシーレポート</translation>
+<translation id="1339885674700561397">Braveのリキャップを開く</translation>
+<translation id="8967142489858814610">プライバシー統計を非表示</translation>
+<translation id="2600529277811550000">Shieldsのリキャップの準備ができました</translation>
+<translation id="8429031532928230614">Braveは悪質なものをブロックしてあなたを守っています！<ph name="BEGIN_LINK"/>リキャップを見る<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">プライバシーポリシー</translation>
 <translation id="5705882733397021510">戻る</translation>
 <translation id="8450375131309292971">プルして更新</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">ネットワークを選択</translation>
 <translation id="8006088103295786154">Braveウォレットにアクセス</translation>
 <translation id="5308380583665731573">接続</translation>
-<translation id="8030169304546394654">切断されました</translation>
-<translation id="3423275441470187644">信頼</translation>
-<translation id="2391762656119864333">取り消し</translation>
 <translation id="3432029672560911238">ユーザーアカウント</translation>
 <translation id="5753378322046059140">アカウントを変更</translation>
 <translation id="3897092660631435901">メニュー</translation>
@@ -925,6 +940,7 @@
 <translation id="616021855350068202">ミントを初期化</translation>
 <translation id="4377316227435786423">アカウントを初期化</translation>
 <translation id="7474306790151660826">マルチシグを初期化</translation>
+<translation id="2391762656119864333">取り消し</translation>
 <translation id="363258595406850968">権限を設定</translation>
 <translation id="2091563464450586155">ミント先</translation>
 <translation id="1252941298291625577">焼却</translation>
@@ -957,7 +973,7 @@
 <translation id="7751715172931488388">ウィジェットを追加</translation>
 <translation id="7285167584112910782">Braveクイックアクション検索</translation>
 <translation id="2326703104633309781">Brave翻訳を使用</translation>
-<translation id="5802752138057422257">ASCII以外の文字を検出しました！</translation>
+<translation id="6980520267116175375">予期しない文字を検出しました</translation>
 <translation id="442709594176931966">元のメッセージを表示</translation>
 <translation id="2239252396088484499">ASCIIエンコードでメッセージを表示</translation>
 <translation id="4530494379350999373">Origin</translation>
@@ -1127,11 +1143,18 @@
 <translation id="1336494649091412226">Braveを 終了しますか？</translation>
 <translation id="6061635824229591714">サイトデータを削除しますか？</translation>
 <translation id="1265051174491933207">削除を選択すると、すべての「<ph name="SITE_NAME"/>」のタブが閉じられ、サイトデータがすべて削除されます。これは元に戻せません。</translation>
+<translation id="6723018374385654082">内部ページでは拡張機能を利用できません</translation>
+<translation id="7139930474949607640">インストール済みの拡張機能</translation>
+<translation id="5734827796031203983">拡張機能の設定</translation>
+<translation id="4477067049793511066">拡張機能の設定</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/>はこのページでは実行できません</translation>
+<translation id="2695943520968279338">拡張機能を探す</translation>
+<translation id="5600670687554041027">拡張機能のサポートはまだ試験的なものです。一部の拡張機能はモバイル向けに作られていないため、想定どおりに動作しない場合があります。</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/>のその他のオプション</translation>
+<translation id="4350065043422286972">固定済み</translation>
 <translation id="4426990318287827331">データを削除</translation>
 <translation id="7942415993090181327">チャット履歴</translation>
 <translation id="6859935199732075666">セーフ ブラウジングのエラーを表示</translation>
-<translation id="2735247450315842119">プライベートタブでスクリーンショットを許可</translation>
-<translation id="8420414929552321089">許可すると、複数のアプリを開いている時にもプライベートタブが表示されます。</translation>
 <translation id="7956713633345437162">モバイルブックマーク</translation>
 <translation id="7984508421152399880">今すぐ購入</translation>
 <translation id="6261139507111008244">私たちのミッションと&amp; オープンソースをサポートください</translation>

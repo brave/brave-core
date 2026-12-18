@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">앱이 종료될 때</translation>
 <translation id="9140049656798805345">지금 사이트 데이터 파쇄</translation>
 <translation id="1680858055899097121">브라우징 세션 간에 탭을 유지하지 마십시오</translation>
+<translation id="3640032588085310280">브라우저 잠금</translation>
+<translation id="6801669043381499140">비공개 탭 잠김</translation>
+<translation id="3923670775625289769">비공개 탭 잠금 해제</translation>
+<translation id="1898641817963032998">일반 탭 열기</translation>
+<translation id="7948624720465979899">기기의 화면 잠금으로 비공개 탭 또는 전체 Brave 앱을 잠그세요</translation>
 <translation id="7142548388914389999">프라이버시 보호 제품 분석(P3A) 허용</translation>
 <translation id="5254037869598726291">익명 P3A 정보는 Brave가 총체적인 사용 패턴을 평가하여 인기 기능을 개선하는 데 도움이 됩니다.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">테마, 주소창 위치, 바로가기 등 브라우저를 원하는 대로 맞춤 설정하세요.</translation>
 <translation id="7180865173735832675">사용자 정의</translation>
 <translation id="4485415417734000333">기본값 사용</translation>
+<translation id="142389341645668510">Brave 맞춤 설정</translation>
+<translation id="157768355422369573">다음: 툴바 바로가기</translation>
+<translation id="3267408532523306551">다음: 메뉴 맞춤 설정</translation>
+<translation id="7192842096576108479">다음: 테마</translation>
+<translation id="2453860139492968684">완료</translation>
+<translation id="4869146460927742717">주소 표시줄 위치</translation>
+<translation id="8595331512840078460">하단 툴바 표시</translation>
 <translation id="7818938154803162778">좋아요, 도울게요</translation>
 <translation id="5298784657468199167">충돌 보고서 보내기</translation>
 <translation id="6188781052835527980">충돌 또는 프리징이 발생하면 진단 보고서를 보냅니다.</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">7일 동안 무료로 사용해 보기</translation>
 <translation id="5789441016350810005">브라우저가 백그라운드에 있을 때 전송된 브레이브 광고</translation>
 <translation id="7781069478569868053">새 탭 페이지</translation>
-<translation id="5927196110206824867">스폰서 배경 이미지는 독립적인 사용자 중심 웹을 구축하려는 Brave의 사명을 뒷받침합니다. 또한 빅 테크와 달리 광고 성과를 익명으로 측정하여 사용자의 개인 정보를 보호합니다.</translation>
-<translation id="6165508094623778733">더 알아보기</translation>
+<translation id="1368293912421988271">스폰서</translation>
+<translation id="4087245663782762873">스폰서 광고로 독립적이고 사용자 우선의 웹을 구축하려는 Brave의 미션을 지원해 주세요. 저희는 사용자를 식별하지 않고 광고 성과를 비공개로 측정합니다. <ph name="BEGIN_LINK"/>자세히 알아보기/수신 거부 옵션<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">배경 이미지</translation>
 <translation id="8522669544471808198">배경 이미지 표시</translation>
 <translation id="6258554626602400736">새 탭 페이지 광고 표시</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">주간 업데이트 받기</translation>
 <translation id="7450323860390658083">방문하신 웹사이트 중 개인정보 침해성이 큰 곳을 알려드립니다.\n\n개인정보 통계는 본인만 볼 수 있습니다. 기기에 설치된 Brave 브라우저에는 개인 데이터나 인터넷 사용 기록이 남지 않습니다.</translation>
 <translation id="6170159749517116894">개인정보 보고서 켜기</translation>
-<translation id="1669047024429367828">가시성</translation>
 <translation id="5966707198760109579">주</translation>
 <translation id="8987927404178983737">월</translation>
 <translation id="4302754476737420523">3개월</translation>
@@ -522,9 +533,16 @@
 <translation id="8710601165725654801">다이내믹 컬러</translation>
 <translation id="7865194971711852999">앱 테마가 배경화면 색상과 일치</translation>
 <translation id="1383876407941801731">검색</translation>
+<translation id="6165508094623778733">자세히 알아보기</translation>
 <translation id="13296465911709339">텍스트가 클립보드에 복사되었습니다.</translation>
 <translation id="2735834606413553397">공개 주소가 클립보드에 복사되었습니다.</translation>
 <translation id="2977461003134694205">개인정보 통계</translation>
+<translation id="5596627076506792578">옵션 더보기</translation>
+<translation id="3679710115586761518">개인정보 보고서</translation>
+<translation id="1339885674700561397">Brave 요약 보기</translation>
+<translation id="8967142489858814610">개인정보 통계 숨기기</translation>
+<translation id="2600529277811550000">쉴드 요약이 준비되었습니다</translation>
+<translation id="8429031532928230614">Brave가 사용자를 위해 나쁜 요소를 열심히 차단했습니다! <ph name="BEGIN_LINK"/>요약 보기<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">개인정보 보호 정책</translation>
 <translation id="5705882733397021510">돌아가기</translation>
 <translation id="8450375131309292971">당겨서 새로고침</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">네트워크 선택</translation>
 <translation id="8006088103295786154">Brave 월렛에 액세스</translation>
 <translation id="5308380583665731573">연결</translation>
-<translation id="8030169304546394654">연결 해제됨</translation>
-<translation id="3423275441470187644">신뢰함</translation>
-<translation id="2391762656119864333">취소</translation>
 <translation id="3432029672560911238">사용자 계정</translation>
 <translation id="5753378322046059140">계정 전환</translation>
 <translation id="3897092660631435901">메뉴</translation>
@@ -925,6 +940,7 @@
 <translation id="616021855350068202">민트 초기화</translation>
 <translation id="4377316227435786423">계정 초기화</translation>
 <translation id="7474306790151660826">multisig 초기화</translation>
+<translation id="2391762656119864333">취소</translation>
 <translation id="363258595406850968">승인자 설정</translation>
 <translation id="2091563464450586155">민팅 목적지</translation>
 <translation id="1252941298291625577">번</translation>
@@ -957,7 +973,7 @@
 <translation id="7751715172931488388">위젯 추가</translation>
 <translation id="7285167584112910782">Brave 퀵 액션 검색</translation>
 <translation id="2326703104633309781">Brave 번역 사용</translation>
-<translation id="5802752138057422257">비ASCII 문자가 감지되었습니다!</translation>
+<translation id="6980520267116175375">예기치 않은 문자가 감지되었습니다</translation>
 <translation id="442709594176931966">원본 메시지 보기</translation>
 <translation id="2239252396088484499">메시지를 ASCII 인코딩으로 보기</translation>
 <translation id="4530494379350999373">오리진</translation>
@@ -1126,11 +1142,18 @@
 <translation id="1336494649091412226">Brave를 종료하시겠습니까?</translation>
 <translation id="6061635824229591714">사이트 데이터를 파쇄하시겠습니까?</translation>
 <translation id="1265051174491933207">파쇄하면 '<ph name="SITE_NAME"/>'의 모든 탭이 닫히고 사이트 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</translation>
+<translation id="6723018374385654082">내부 페이지에서는 확장 프로그램을 사용할 수 없습니다</translation>
+<translation id="7139930474949607640">설치된 확장 프로그램</translation>
+<translation id="5734827796031203983">확장 프로그램 설정</translation>
+<translation id="4477067049793511066">확장 프로그램 설정</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/>은(는) 이 페이지에서 실행할 수 없습니다</translation>
+<translation id="2695943520968279338">확장 프로그램 찾아보기</translation>
+<translation id="5600670687554041027">확장 프로그램 지원은 아직 실험 단계입니다. 일부 확장 프로그램은 모바일용으로 제작되지 않아 예상대로 작동하지 않을 수 있습니다.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> 옵션 더보기</translation>
+<translation id="4350065043422286972">고정됨</translation>
 <translation id="4426990318287827331">데이터 파쇄</translation>
 <translation id="7942415993090181327">대화 기록</translation>
 <translation id="6859935199732075666">안전한 브라우징 오류 표시</translation>
-<translation id="2735247450315842119">비공개 탭에서 스크린샷 허용</translation>
-<translation id="8420414929552321089">이 기능을 허용하면 앱이 여러 개 열려 있을 때 비공개 탭도 표시됩니다.</translation>
 <translation id="7956713633345437162">모바일 북마크</translation>
 <translation id="7984508421152399880">지금 구매하기</translation>
 <translation id="6261139507111008244">미션 지원 &amp; 오픈소스 작업</translation>

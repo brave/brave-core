@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="tr">
+<translation id="1003917207516838287">Son indirme geçmişi</translation>
 <translation id="1010283278930414892">Bu cihazda kayıtlı şifre yok</translation>
 <translation id="1011749477052068769">Buraya taşı</translation>
 <translation id="1014083013111769343">Okuma Modu tercihleri tam ekranda açıldı</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Brave Hesabınızdaki şifreleri her zaman kullanabildiğinizden emin olmak için kimliğinizi doğrulayın</translation>
 <translation id="1187810343066461819">Bu arabadaki yer işaretleri, geçmiş ve diğer öğeleri de silin</translation>
 <translation id="1191987227666124897">Kapsam dışında kalma isteği</translation>
+<translation id="119220636935771414">Etkin olmayan sekmeler, diğer cihazlardaki gruplar</translation>
 <translation id="1193729455103054076">Güçlü şifre kullanılsın mı?</translation>
 <translation id="11947597112837849">e-posta adresi</translation>
 <translation id="1197267115302279827">Yer işaretlerini taşı</translation>
 <translation id="1197761954713363183">Geçiş anahtarı onay sayfası kapatıldı</translation>
 <translation id="1197933394627598677">Okuma Modu'nu göster</translation>
 <translation id="1197935538609051549">Devre dışı bırak</translation>
-<translation id="119944043368869598">Tümünü temizle</translation>
 <translation id="1201402288615127009">İleri</translation>
 <translation id="1202892408424955784">Takip edilen ürünler</translation>
 <translation id="1204037785786432551">Bağlantıyı indir</translation>
@@ -112,6 +113,7 @@
 Veri kullanarak Brave deneyiminizi iyileştiren daha fazla ayar görmek için <ph name="BEGIN_LINK2"/>Brave Hizmetleri<ph name="END_LINK2"/>'ne gidin.</translation>
 <translation id="1407069428457324124">Koyu tema</translation>
 <translation id="1407135791313364759">Tümünü aç</translation>
+<translation id="1408135466133328510">Varsayılan yakınlaştırma, altyazılar</translation>
 <translation id="1409879593029778104"><ph name="FILE_NAME"/> dosyası zaten var olduğu için indirme işlemi engellendi.</translation>
 <translation id="3219606989239049572">Verileri Brave Hesabınıza kaydedin</translation>
 <translation id="1414919006379339073">Geçerli pencereyi kapat</translation>
@@ -146,7 +148,6 @@ Veri kullanarak Brave deneyiminizi iyileştiren daha fazla ayar görmek için <p
 <translation id="1543035591122163372"><ph name="DEVICE_TYPE"/> cihazınızdaki şifrelerinize ve daha fazlasına ulaşmak için oturum açın</translation>
 <translation id="3748360913454941567">Ödeme yöntemleri ve adresler şifrelenmez. Brave'daki tarama geçmişi senkronize edilmez.
 Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Parola Brave'a gönderilmez veya Brave tarafından saklanmaz. Parolanızı unutursanız veya bu ayarı değiştirmek isterseniz <ph name="BEGIN_LINK"/>hesabınızdaki Brave verilerini temizleyin<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Brave hesabınızı yönetmek için "Hesabı yönet" düğmesine dokunun</translation>
 <translation id="1549000191223877751">Diğer pencereye git</translation>
 <translation id="1705567146636171298">Brave'u güncelle</translation>
 <translation id="1554352084785952638">"<ph name="SEARCH_TERMS"/>" için <ph name="SEARCH_ENGINE"/></translation>
@@ -163,7 +164,6 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, Paylaşım Sekmesi</translation>
 <translation id="1601378265092360672">Tarama verileri; tarama geçmişiniz, çerezler ve diğer site verileri, önbelleğe alınan resimler ve dosyalar ile açık sekmeleri içerir</translation>
 <translation id="1851107663393500801">Etkinleştirildiğinde verileri Brave Hesabınıza kaydedebilir ve hesabınızdaki verileri kullanabilirsiniz. Devre dışı bırakıldığında veriler yalnızca bu cihaza kaydedilir.</translation>
-<translation id="7206159703314941733">Dünyanın en güvenli tarayıcısı Brave'a hoş geldiniz</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{1 seçili öğeyi kaldır}other{# seçili öğeyi kaldır}}</translation>
 <translation id="1639239467298939599">Yükleniyor</translation>
 <translation id="1641113438599504367">Güvenli Tarama</translation>
@@ -175,6 +175,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="1672586136351118594">Bir daha gösterme</translation>
 <translation id="1683774088349393383">\u0020ve <ph name="MONTHS_ARCHIVED"/> ay sonra kapatılır</translation>
 <translation id="1689333818294560261">Takma ad</translation>
+<translation id="1692712537475336402">Tarama verileri, güvenlik kontrolü</translation>
 <translation id="1696555181932908973"><ph name="SITE_ETLD_PLUS_ONE"/> sitesine devam etmek için başka yöntemler deneyebilirsiniz.</translation>
 <translation id="1702543251015153180">Koyu tema ayarlarınız değiştirilsin mi?</translation>
 <translation id="1702907158640575240">Yönetilen tarayıcı</translation>
@@ -205,12 +206,13 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="1820408774134375111">Oturum açma alt sayfası</translation>
 <translation id="1824902652744048041">Tarama verilerini sil'e dokunun.</translation>
 <translation id="1829244130665387512">Sayfada bul</translation>
+<translation id="1831587114257679402">Güvenle göz atabilmeniz için güvenlik odaklı olarak tasarlandı</translation>
 <translation id="1832459821645506983">Evet, etkinleştir</translation>
 <translation id="4544426875066706571">Verilerinizin korunması için Brave'un, yakın zamanda ziyaret etmediğiniz sitelerin izinlerini kaldırmasına izin verin</translation>
 <translation id="1851551847729706116"><ph name="TAB_NAME"/> bu sekmeyle paylaşılıyor</translation>
 <translation id="1855268219431673036">Sayfa <ph name="CURRENT_PAGE"/>/<ph name="TOTAL_PAGE_COUNT"/></translation>
 <translation id="1869691326892615940">Daha güvenli şifreler, daha hızlı oturum açma</translation>
-<translation id="7175072311426658869">Brave tarayıcıda aç</translation>
+<translation id="7175072311426658869">Brave Tarayıcı'da aç</translation>
 <translation id="5173820533850252773">Brave sürümü eski</translation>
 <translation id="1877073879466606884">Oturum açtığınız profil, yönetilen bir profildir. Yöneticiniz profil ayarlarınızda uzaktan değişiklik yapabilir, raporlama aracılığıyla tarayıcı hakkındaki bilgileri analiz edebilir ve diğer gerekli görevleri yerine getirebilir.</translation>
 <translation id="1879904908408734349">Oturum açma alt sayfası kapatıldı</translation>
@@ -273,6 +275,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="2122601567107267586">Uygulama açılamadı</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, Paylaşım Yapan Birden Çok Seçili Sabit Sekme</translation>
 <translation id="213279576345780926"><ph name="TAB_TITLE"/> kapatıldı</translation>
+<translation id="2133857665503360653"><ph name="FILE_NAME"/> dosyasını indirmeyi tekrar dene</translation>
 <translation id="2138283760993967204">Yönet simgesi</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, Medya Kaydeden Seçili Sekme</translation>
 <translation id="2141396931810938595">Kullanımınıza göre</translation>
@@ -372,6 +375,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="2496180316473517155">Tarama geçmişi</translation>
 <translation id="7229462727772664332"><ph name="SITE_NAME"/> sitenizin oturum açma durumunu, tarama verilerini ve site verilerini Brave'da görürsünüz</translation>
 <translation id="2501278716633472235">Geri dön</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# indirme işlemi devam ediyor}other{# indirme işlemi devam ediyor}}</translation>
 <translation id="2510106555128151389"><ph name="WEBAPK_NAME"/> yükleniyor...</translation>
 <translation id="2512234228327349533">Satın alma seçeneklerini arayın</translation>
 <translation id="7222718784508482526">Gizlilik, güvenlik ve veri toplamayla ilgili daha fazla ayar için <ph name="BEGIN_LINK"/>Senkronizasyon ve Brave hizmetleri<ph name="END_LINK"/> konusuna bakın</translation>
@@ -433,6 +437,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="2762000892062317888">az önce</translation>
 <translation id="276378135349383280">Gemini'ı alt çubukta göster</translation>
 <translation id="276969039800130567"><ph name="USER_EMAIL_ADDRESS"/> olarak oturum açıldı.</translation>
+<translation id="2770082596325051055"><ph name="FILE_NAME"/> dosyasını duraklat</translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> sn. kaldı</translation>
 <translation id="2779651927720337254">başarısız</translation>
 <translation id="2781151931089541271">1 sn. kaldı</translation>
@@ -509,6 +514,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Yardım alın<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Fiyat takip ediliyor</translation>
 <translation id="3251012123600267109">Brave'da oturum açmak için istekleri gösterir</translation>
+<translation id="3038505649933066250">Tarihe göre filtrele</translation>
 <translation id="3044436568790455247">"Bir cihaz seçin" tam ekranda açıldı.</translation>
 <translation id="3057938290530993634">Bir dahaki sefere kolayca erişebilmek için en çok ziyaret ettiğiniz web sitelerine dokunup basılı tutarak bu siteleri sabitleyin</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> yer işareti}other{<ph name="BOOKMARKS_COUNT_MANY"/> yer işareti}}</translation>
@@ -553,6 +559,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="3243650379537999343">Çiz</translation>
 <translation id="3244271242291266297">AA</translation>
 <translation id="7402642357351265733">Brave kullanım raporlarını da paylaşıyorsanız, ziyaret ettiğiniz URL'ler de bu raporlar kapsamında paylaşılır</translation>
+<translation id="3248185426436836442">Beklemede</translation>
 <translation id="3250563604907490871">Resim açıklamaları özelliği, kablosuz ağa bağlandığınızda devam ettirilecek</translation>
 <translation id="3254409185687681395">Bu sayfaya yer işareti koy</translation>
 <translation id="3265093782546847662"><ph name="DOMAIN"/> alanının tüm sayfaları</translation>
@@ -669,6 +676,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="3740290940447881599">Bu siteye güvendiğinizden emin olun</translation>
 <translation id="3740525748616366977">Sesle Arama bu cihazda kullanılamıyor</translation>
 <translation id="3749289110408117711">Dosya adı</translation>
+<translation id="3751708358601675711">Fiyat takibini düzenle</translation>
 <translation id="3756823472711156529">Grubu geri yükle</translation>
 <translation id="3759306015475526475">Kullanım ve kilitlenme veri ayarlarını yönetin</translation>
 <translation id="3763110477555836428">Bu kartla ödeme yaptığınızda gerçek bilgilerinizin korunması için sanal kart numarası girilir. Brave Cüzdan'da yönetin. <ph name="BEGIN_LINK1"/>Sanal kartlar hakkında daha fazla bilgi<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="4116038641877404294">Sayfaları çevrimdışı olarak kullanmak için indirin</translation>
 <translation id="37459938731864814">Bu şifreyi hatırlamanız gerekmez. <ph name="USERNAME"/> için Brave Şifre Yöneticisi'ne kaydedilir.</translation>
 <translation id="4132137475637520539">Bağlantıya sahip herkesin katılmasına izin ver</translation>
+<translation id="4132969033912447558"><ph name="FILE_NAME"/> indirme işlemini devam ettir</translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, Medya Kaydeden Birden Çok Seçili Sabit Sekme</translation>
 <translation id="4137746084635924146">Mevcut cihaz dili</translation>
 <translation id="414128724510021958">Masaüstü siteleri varsayılan olarak istenir</translation>
@@ -826,7 +835,6 @@ Sadece parolanıza sahip olan kişiler şifrelenmiş verilerinizi okuyabilir. Pa
 <translation id="4374192654218566997">\n\nBu verileri bu cihazdan da kaldırabilirsiniz:</translation>
 <translation id="4378154925671717803">Telefon</translation>
 <translation id="4380055775103003110">Bu sorun çözülmezse <ph name="SITE_ETLD_PLUS_ONE"/> sitesine devam etmek için başka yöntemler deneyebilirsiniz.</translation>
-<translation id="4381351546374507910">Yer işaretlerinize, şifrelerinize ve otomatik doldurma bilgilerinize tüm cihazlarınızdan erişmek için oturum açın.</translation>
 <translation id="4384468725000734951">Arama için Sogou kullanılıyor</translation>
 <translation id="4387647248986092471">Araba profil kilidi oluştur</translation>
 <translation id="4387817230000841154">İndirilenler'i Aç</translation>
@@ -879,6 +887,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="4585793705637313973">Sayfayı düzenleyin</translation>
 <translation id="4587589328781138893">Siteler</translation>
 <translation id="248909535888660225">Brave'un artık kullanım kolaylığı sağlayacak şekilde tasarlanan yeni bir alt araç çubuğu var. İstediğiniz zaman <ph name="BEGIN_LINK"/>ayarlardan<ph name="END_LINK"/> geri dönebilirsiniz.</translation>
+<translation id="1653778465074725875">Brave'a bu görsel hakkında soru sorun</translation>
 <translation id="4594952190837476234">Bu çevrimdışı sayfa <ph name="CREATION_TIME"/> tarihli olup web'deki sürümden farklı olabilir.</translation>
 <translation id="4595237294768457124">Yeni sekme sayfasını açın.</translation>
 <translation id="4595276580892809760">Galeriden resim ekleyin</translation>
@@ -936,7 +945,6 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="4777866634702576038">Sekme grubu silinsin mi?</translation>
 <translation id="4778653490315793244">Henüz gösterilecek bir şey yok</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/>, varsayılan arama motorunuzdur</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/>, dijital cüzdanınızdaki kişisel bilgileri kullanmak istiyor.</translation>
 <translation id="4787736314074622408"><ph name="ITEM_TITLE"/> adlı dosyayı silmek istiyor musunuz?</translation>
 <translation id="4194619960643453552">Brave'un güvenliğinizi nasıl sağladığını öğrenin</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="4925120120285606924">Ekran görüntüsü <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Görselleri ve dosyaları çevrimdışı görüntülemek veya diğer uygulamalarda paylaşmak amacıyla kaydedebilirsiniz</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 yer işareti ve diğer öğeler yalnızca bu cihazda kayıtlı. Diğer cihazlarınızda kullanmak için Brave Hesabınıza kaydedin.}other{# yer işareti ve diğer öğeler yalnızca bu cihaza kaydedilir. Diğer cihazlarınızda kullanmak için Brave Hesabınıza kaydedin.}}</translation>
+<translation id="4932733599132424254">Tarih</translation>
 <translation id="4943703118917034429">Sanal Gerçeklik</translation>
 <translation id="4943872375798546930">Sonuç yok</translation>
 <translation id="4957722034734105353">Daha fazla bilgi edinin...</translation>
@@ -1025,6 +1034,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="5142281402488957685">Yeni hikayeler için aşağıya çekerek feed içeriğini yenileyin</translation>
 <translation id="8164849572238219995">Ziyaret ettiğiniz sayfaların bazıları önceden yüklenir. Bir Brave sitesinden veya uygulamasından bağlantı verildiğinde sayfalar Brave sunucuları aracılığıyla önceden yüklenebilir.</translation>
 <translation id="5152843274749979095">Desteklenen yüklü uygulama yok</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Başlık gerekiyor</translation>
 <translation id="5161262286013276579">Geçiş anahtarı onay sayfası açıldı</translation>
 <translation id="5163361352003913350">Şu anda <ph name="NAME"/> seçili. Bir hesap seçin.</translation>
@@ -1053,6 +1063,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="5257142004843671642">Yan paneli yeniden boyutlandır</translation>
 <translation id="5264813352784073502">Son 24 saat</translation>
 <translation id="5267572070504076962">Tehlikeli sitelere karşı korunmak için Güvenli Tarama'yı etkinleştirin</translation>
+<translation id="526760395289305534">Dikey sekmeleri genişlet veya daralt</translation>
 <translation id="5273031377282080577">Bu ayar, yöneticiniz tarafından yönetilir.</translation>
 <translation id="5284295735376057059">Doküman özellikleri</translation>
 <translation id="5286907366254680517">Algılandı</translation>
@@ -1074,7 +1085,6 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="5355191726083956201">Gelişmiş Koruma açık</translation>
 <translation id="5375374982898812658">"<ph name="GROUP_NAME"/>" sekme grubuna erişiminizi anında kaybedersiniz ve grup tüm cihazlarınızdan silinir</translation>
 <translation id="537865165090710757">Kaydet ve paylaş</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/>, dijital cüzdanınızdaki kişisel bilgileri kullanmak istiyor. Yalnızca bu siteye güveniyorsanız devam edin. Tehlikeli siteler sizi kandırarak yasal adınız veya kimlik numaranız gibi bilgilerinizi öğrenebilir.</translation>
 <translation id="4799771635362945886">Brave Hesabınızdaki Brave verilerini her zaman kullanabildiğinizden emin olun</translation>
 <translation id="5397794290049113714">Siz</translation>
 <translation id="539881862970320163">Güçlü bir şifre öneriliyor. Klavye gizli.</translation>
@@ -1086,6 +1096,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="5415871492522952905">Geçmişinize ve sekmelerinize tüm cihazlarınızdan erişebileceğiniz için işlemlerinize kaldığınız yerden devam edebilirsiniz</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>), "<ph name="GROUP_NAME"/>" sekme grubuna erişimi anında kaybedecek</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB kullanılabilir</translation>
+<translation id="5430861625274552852">Bir sayfanın içeriği hakkında soru sorun veya sekmeleri karşılaştırın</translation>
 <translation id="5436928407363358055">Kaldığınız yerden kolayca devam etmek için geçmişinizi ve sekmelerinizi senkronize edin</translation>
 <translation id="5438292632479953702">Tekrar indir</translation>
 <translation id="2766925507720001104">Standart korumaya ek olarak sitelerden alınmış daha fazla veriyi analiz ederek Brave'ın daha önce bilmedikleri de dahil olmak üzere tehlikeli siteler hakkında sizi uyarır. Brave uyarılarını atlamayı seçebilirsiniz.</translation>
@@ -1104,6 +1115,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="5494920125229734069">Tümünü seç</translation>
 <translation id="549660026907543296"><ph name="MEMBER_FULL_NAME"/> olarak katılın</translation>
 <translation id="5517326820028369152">Son etkinlik alt sayfası</translation>
+<translation id="5519516356611866228">Yaptığınız değişiklikler dahil</translation>
 <translation id="5526281268548144413">Birden fazla pencerede kapatılamaz</translation>
 <translation id="5532536403031755365">İnternetteki tehditlere karşı ek güvenlik katmanı için gelişmiş korumayı kullanın</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Yer işaretini aç}other{Tümünü aç (#)}}</translation>
@@ -1120,6 +1132,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="557018954714092179">Yeni klasör oluştur</translation>
 <translation id="5578795271662203820">Bu resmi, <ph name="SEARCH_ENGINE"/> üzerinde ara</translation>
 <translation id="558563010977877295">Belirli bir sayfayı veya sayfa grubunu aç</translation>
+<translation id="5594132774273121146">Kullanıcı ve hesap</translation>
 <translation id="5596627076506792578">Diğer seçenekler</translation>
 <translation id="6894318537270274409">Veri kullanarak Brave deneyiminizi iyileştiren daha fazla ayar görmek için <ph name="BEGIN_LINK"/>Brave Hizmetleri<ph name="END_LINK"/>'ne gidin.</translation>
 <translation id="5601924940067278327">Sekmelerinizi ve diğer öğelerinizi tüm cihazlarınızda kullanın</translation>
@@ -1174,6 +1187,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="583281660410589416">Bilinmiyor</translation>
 <translation id="5833984609253377421">Bağlantıyı paylaş</translation>
 <translation id="2225291765389142805">Brave Dinozor</translation>
+<translation id="5839059463554891940">Güvenlik ve koruma</translation>
 <translation id="5841444063256914865">"<ph name="FILE_NAME"/>" dosyasını yine de indirmek istiyor musunuz?</translation>
 <translation id="4783542788057285695">Brave, kötüye kullanım amaçlı ve kullanılmayan sitelerin bildirim göndermesini engelledi</translation>
 <translation id="5848257610304005265">PDF, <ph name="APP_NAME"/> ile açılsın mı?</translation>
@@ -1286,7 +1300,6 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="6259107733340311168">Kurumsal sinyaller sorumluluk reddi beyanı alt sayfası tam ekranda açıldı</translation>
 <translation id="6260260490042862943">Site kontrolleri</translation>
 <translation id="6264376385120300461">Yine de indir</translation>
-<translation id="6264485186158353794">Güvenliğe geri dön</translation>
 <translation id="1239706734048905478">Bildirimler <ph name="SEPARATOR"/> Spam veya yanıltıcı içerikler nedeniyle Brave bu izinleri kaldırdı</translation>
 <translation id="6276708887952587684">Sayfa kaynağını görüntüler</translation>
 <translation id="62768169905160414">Video karesini kopyala</translation>
@@ -1357,6 +1370,7 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="6482749332252372425">Depolama alanı yetersiz olduğu için <ph name="FILE_NAME"/> dosyası indirilemedi.</translation>
 <translation id="6486420406192123355">Bu PDF dosyası, güvensiz bağlantı kullanan bir sitede yer alıyor</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Dosya indirildi}other{# indirme işlemi tamamlandı}}</translation>
+<translation id="6502991525169604759">Yaptığınız değişiklikler hariç</translation>
 <translation id="3960299545138990065">Brave'u yeniden başlatın</translation>
 <translation id="6513924416597632811"><ph name="SEARCH_QUERY"/> için arama sonuçları sayfasının bağlantısını kopyalayın. Kaynak: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Doğrula</translation>
@@ -1379,8 +1393,8 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="6573096386450695060">Her zaman izin ver</translation>
 <translation id="1571495184426713852">Brave'un yeni bir sürümü mevcut</translation>
 <translation id="658099107946526506">İstenmeyen erişimi önlemek için gizli tarama oturumunuzu PIN ile koruyun</translation>
-<translation id="65829135876155327">Zaman aralığı</translation>
 <translation id="6583199322650523874">Mevcut sayfaya yer işareti koyar</translation>
+<translation id="6583902294974160967">Destek</translation>
 <translation id="6588043302623806746">Güvenli DNS kullan</translation>
 <translation id="6590471736817333463">Veriden %60'a varan oranda tasarruf edin</translation>
 <translation id="6593061639179217415">Masaüstü sitesi</translation>
@@ -1399,7 +1413,6 @@ Diğer Brave hizmetlerinden yapılan aramalar ve etkinlikler gibi Brave hesabın
 <translation id="6659594942844771486">Sekme</translation>
 <translation id="666731172850799929"><ph name="APP_NAME"/> uygulamasında aç</translation>
 <translation id="6669390930482049506">Bana haber ver</translation>
-<translation id="6670742294143102726">Aramanıza eklenecek bir veya daha fazla sekme seçin</translation>
 <translation id="6671495933530132209">Resmi kopyala</translation>
 <translation id="6672697278890207089">Parolanızı girin</translation>
 <translation id="6675622031235530028">Çıkmak için Ctrl+Q tuşlarını basılı tutun</translation>
@@ -1631,7 +1644,6 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="7493994139787901920"><ph name="VERSION"/> (<ph name="TIME_SINCE_UPDATE"/> güncellendi)</translation>
 <translation id="7498271377022651285">Lütfen bekleyin…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Sesi Kapalı Sabit Sekme</translation>
-<translation id="7500851014030446046">PDF indiriliyor</translation>
 <translation id="7501135638693251872">Tüm yer işaretleri</translation>
 <translation id="7504076214066136798">Düzenlemeler kaydedilemiyor</translation>
 <translation id="7507207699631365376">Bu sağlayıcının <ph name="BEGIN_LINK"/>gizlilik politikasına<ph name="END_LINK"/> bakın</translation>
@@ -1656,6 +1668,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> standart sekme}other{<ph name="TABS_COUNT_MANY"/> standart sekme}}</translation>
 <translation id="7603168929588204083">Geçersiz tarih</translation>
 <translation id="7605594153474022051">Senkronizasyon çalışmıyor</translation>
+<translation id="7607002721634913082">Duraklatıldı</translation>
 <translation id="3521275212779698128">Brave Finds etkinleştirme sayfası tam ekranda açıldı</translation>
 <translation id="649070405679044769">Brave'da şu hesapla oturum açıldı:</translation>
 <translation id="7612989789287281429">Oturum açılıyor…</translation>
@@ -1672,6 +1685,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="7656721520530864426">Site yok</translation>
 <translation id="7658239707568436148">İptal</translation>
 <translation id="7663320421139257046"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>, devam etmek için <ph name="FIELDS_STRING"/> bilgilerinizi bu siteyle paylaşacak. Bu sitenin <ph name="BEGIN_LINK1"/>Gizlilik Politikası<ph name="END_LINK1"/>'nı inceleyin.</translation>
+<translation id="7665445336029073980">Tam indirme geçmişi</translation>
 <translation id="766587987807204883">Çevrimdışı olsanız bile okuyabileceğiniz makaleler burada görünür.</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> kapatıldı</translation>
 <translation id="4561249691379785743">Şifrelerinize ve daha fazlasına tüm cihazlarınızdan ulaşmak için bu sitede ve Brave'da oturum açın.</translation>
@@ -1761,14 +1775,15 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="800155843932969169">Şifrelerinizi güvenli bir şekilde oluşturup saklayın, daha hızlı oturum açın ve şifre güvenliği sorunlarını tespit ederek güvende kalın</translation>
 <translation id="8004582292198964060">Tarayıcı</translation>
 <translation id="8006630792898017994">Boşluk veya Sekme tuşu</translation>
+<translation id="802154636333426148">İndirilemedi</translation>
 <translation id="8025972204417227828">Yeni ekle</translation>
 <translation id="8027863900915310177">Nereye indirileceğini seçin</translation>
 <translation id="8030852056903932865">Onayla</translation>
 <translation id="8032569120109842252">Takip edilenler</translation>
 <translation id="637056629897848211">Bazı uzantılar Brave'a arama motoru ekleyebilir.</translation>
+<translation id="803703704549420287">Filtreleri temizle</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> gün kaldı</translation>
 <translation id="8037801708772278989">Az önce kontrol edildi</translation>
-<translation id="8038975372993801438">Döneme göre filtrele</translation>
 <translation id="804335162455518893">SD kart bulunamadı</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB kullanılabilir</translation>
 <translation id="2317945146070194624">Yeni Brave sekmesinde aç</translation>
@@ -1806,6 +1821,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="8152331954420209374">Lens'e Git</translation>
 <translation id="8153206878708357851">Klavyeyle Göz Atma'yı aç/kapat</translation>
 <translation id="8154784523622173959">Bu sayfanın arka planını kişiselleştirin</translation>
+<translation id="8161480780962562636">Şifrelerinizin güvenliğini sağlayın, güvenliğin ihlal edilip edilmediğini öğrenin ve internette kendinizi korumanıza yardımcı olacak öneriler alın</translation>
 <translation id="6779735068647643024">Şifreleri kullanmak ve Brave Hesabınıza kaydetmek için kimliğinizi doğrulayın</translation>
 <translation id="8174047975335711832">Cihaz bilgileri</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) etkin olmayan öğe}other{(#) etkin olmayan öğe}}</translation>
@@ -1820,7 +1836,6 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="8210770465353466621">Sekmeleriniz burada gösterilir</translation>
 <translation id="8212799748012101103">Sekme arama özelliğini açın</translation>
 <translation id="8215740705341534369">Yan sayfa</translation>
-<translation id="8218622182176210845">Hesabınızı yönetin</translation>
 <translation id="8221985041778490865">Tarama verileri siliniyor…</translation>
 <translation id="8223642481677794647">Akış kartı menüsü</translation>
 <translation id="82296173028782770"><ph name="SEARCH_QUERY"/> arama sorgusunu düzenleyin</translation>
@@ -1946,6 +1961,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="8676789164135894283">Oturum açma doğrulamaları</translation>
 <translation id="867914734596684889">Yer işaretleri çubuğunu göster veya gizle</translation>
 <translation id="8683039184091909753">resim</translation>
+<translation id="8687103160920393343"><ph name="FILE_NAME"/> dosyasını iptal et</translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, Seçili sekme</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> uygulamasının bu sitede insan arabirim cihazlarına (HID) erişmesi için izin gerekiyor. Bu ayarı daha sonra Ayarlar &gt; Uygulamalar &gt; Özel uygulama erişimi bölümünden değiştirebilirsiniz.</translation>
 <translation id="8696297579102085705">Cihazıma Gönder</translation>
@@ -1957,6 +1973,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="8725066075913043281">Yeniden dene</translation>
 <translation id="6614332522102257453">Brave'dan en iyi şekilde yararlanın</translation>
 <translation id="8728810647305130936">Yeni sekmeler açın</translation>
+<translation id="8730621377337864115">Bitti</translation>
 <translation id="8731268612289859741">Güvenlik kodu</translation>
 <translation id="8738163682604285902">Okuma Modu görüntülensin mi?</translation>
 <translation id="8746155870861185046">Vurgulanan metni paylaş</translation>
@@ -1990,8 +2007,10 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="8863714995118816041"><ph name="SITE_NAME"/> sitesine tekrar izin verildi</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/>, <ph name="APP_NAME"/> ile paylaşılıyor</translation>
 <translation id="7261356974224431851">Hesabınızdaki Brave verileri</translation>
+<translation id="8866771569205959287">Tercih edilen diller, çeviriler</translation>
 <translation id="886968456388055613">Göz atanlara göre filtreleyin</translation>
 <translation id="8872506776304248286">Uygulamada aç</translation>
+<translation id="8876112961028111440">Yer işaretlerinize, şifrelerinize, otomatik doldurma bilgilerinize ve daha fazlasına tüm cihazlarınızdan erişmek için oturum açın.</translation>
 <translation id="8880275451109933094">İki sayfalı görünüm</translation>
 <translation id="8892234476517513962">Oturumunuz zaten açık</translation>
 <translation id="1984646864943401749">Yeni tehditleri keşfetmeye ve web'deki herkesi korumaya yardımcı olmak için, ziyaret ettiğiniz bazı sayfaların URL'lerini, sınırlı sistem bilgilerini ve bazı sayfa içeriklerini Brave'a gönderir.</translation>
@@ -2057,6 +2076,7 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="9106148373857059373">Yer işareti kaydetme akışı kapatıldı</translation>
 <translation id="9108808586816295166">Güvenli DNS her zaman kullanılamayabilir</translation>
 <translation id="9112483451228487295">Tarama verilerini hızlıca silin</translation>
+<translation id="9114157328827328761">Tema, ana sayfa, araç çubuğu kısayolu</translation>
 <translation id="9124978074365039456">Gördüklerinizi satın almak, çevirmek ve tanımlamak için kameranızı ve fotoğraf galerinizi kullanın</translation>
 <translation id="9130135798965366513"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>, devam etmek için <ph name="FIELDS_STRING"/> bilgilerinizi bu siteyle paylaşacak. Bu sitenin <ph name="BEGIN_LINK1"/>Gizlilik Politikası<ph name="END_LINK1"/>'nı ve <ph name="BEGIN_LINK2"/>Hizmet Şartları<ph name="END_LINK2"/>'nı inceleyin.</translation>
 <translation id="9133397713400217035">Çevrimdışıyken Keşfet</translation>
@@ -2066,7 +2086,6 @@ Bu ayarı değiştirmek için <ph name="BEGIN_LINK"/>hesabınızdaki Brave veril
 <translation id="9153056436992761257">Tercih ettiğiniz yeri seçin.</translation>
 <translation id="9157212632995922070"><ph name="SITE_ETLD_PLUS_ONE"/> web sitesine devam etmek için bir hesap seçin</translation>
 <translation id="9158770349521403363">Yalnızca içerik paylaşılıyor</translation>
-<translation id="9161172953291434881">Verilerinize erişmesi konusunda bu siteye güveniyor musunuz?</translation>
 <translation id="916607977885256133">Pencere İçinde Pencere</translation>
 <translation id="9168847423516963845">Adres çubuğunu en alta taşı</translation>
 <translation id="9169507124922466868">Gezinme geçmişi yarım açık</translation>

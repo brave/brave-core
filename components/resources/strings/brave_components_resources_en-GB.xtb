@@ -1129,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> accounts connected</translation>
 <translation id="4804818685124855865">Disconnect</translation>
 <translation id="4305817255990598646">Switch</translation>
-<translation id="3423275441470187644">Trust</translation>
-<translation id="2391762656119864333">Revoke</translation>
 <translation id="9218424917282368512">Change network</translation>
 <translation id="7526139040829362392">Change account</translation>
 <translation id="5565735124758917034">Active</translation>
@@ -1907,6 +1905,22 @@
 <translation id="983684149370309991">Get started with a new account</translation>
 <translation id="4607493634052853691">Set up Brave Wallet in minutes.</translation>
 <translation id="7030074826345647106">Import a recovery phrase from any wallet.</translation>
+<translation id="6049908226336744328">Meet your <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Add it now and your wallet starts earning from day one. You can skip and turn it on from your wallet whenever you want.</translation>
+<translation id="4392845893581178111">Your card, ready to activate</translation>
+<translation id="1343886829160211173">Earn 1–5% BAT back on purchases</translation>
+<translation id="137730856121789363">Earn from Brave Ads as you browse</translation>
+<translation id="9139933811754364594">Earn 4.5% APY on your balance</translation>
+<translation id="8955879524711835843">No monthly or annual fees</translation>
+<translation id="7366202283814391889">Add Brave Card</translation>
+<translation id="7852701490970071991">Your wallet is ready</translation>
+<translation id="6898163064315484203">You’re all set. Open the Wallet to start sending, receiving and paying with Brave.</translation>
+<translation id="8643021005896311803">Open wallet</translation>
+<translation id="9153261564927493725">Your cards, crypto and Rewards</translation>
+<translation id="7322924119179955724">Set up your wallet to unlock the Brave Rewards Card. Import saved cards and earn BAT.</translation>
+<translation id="4472575034687746823">Get started</translation>
+<translation id="5137902393144339192">Takes about a minute</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">General info</translation>
 <translation id="4045404575593562245">Tor control events</translation>
@@ -2129,6 +2143,9 @@
 <translation id="2158862020143233462">Toggle shields</translation>
 <translation id="3010280727642018218">Toggle JavaScript</translation>
 <translation id="8324318899000695659">Block elements</translation>
+<translation id="1431178128425877663">Screenshot selected area</translation>
+<translation id="1996136784280719078">Screenshot visible area</translation>
+<translation id="8628246278890401031">Screenshot full page</translation>
 <translation id="188822869499214197">Show playlist bubble</translation>
 <translation id="3202536111478033084">Group tabs on current origin</translation>
 <translation id="6002210667729577411">Move group to new window</translation>
@@ -2174,6 +2191,15 @@
 <translation id="4711475997833555304">Create a random email that forwards to your inbox.</translation>
 <translation id="5663901348199429994">Your Email aliases</translation>
 <translation id="2796584247246518451">New temporary container</translation>
+<translation id="3245820442044726291">New tab in container 1</translation>
+<translation id="2334911887877544075">New tab in container 2</translation>
+<translation id="1602946385055480380">New tab in container 3</translation>
+<translation id="63388135083857943">New tab in container 4</translation>
+<translation id="3315024844132513863">New tab in container 5</translation>
+<translation id="7106865918745667398">New tab in container 6</translation>
+<translation id="1013900941967500002">New tab in container 7</translation>
+<translation id="6106988913692168608">New tab in container 8</translation>
+<translation id="6193379559520495580">New tab in container 9</translation>
 <translation id="8591883849678260674">View original</translation>
 <translation id="1969654232209826429">min. read</translation>
 <translation id="4101707289420716287">Turn off Speedreader</translation>
@@ -2473,6 +2499,11 @@
 <translation id="821070843380699990">Please try a different query</translation>
 <translation id="241415280196701326">Recent workspaces</translation>
 <translation id="5388053981690151266">New conversation in this workspace</translation>
+<translation id="8859000010726406494">Generating</translation>
+<translation id="9092594036947304891">Response ready</translation>
+<translation id="6099995078885859116">Waiting for your approval</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Your response is ready</translation>
 <translation id="7097822247923237815">Temporary chat</translation>
 <translation id="7481750859362986254">This chat won't be saved into your history or use any of Leo's customisation or memories.</translation>
 <translation id="4238305333951712482">Memory updated: <ph name="MEMORY_CONTENT"/></translation>
@@ -2600,7 +2631,6 @@
     from being disclosed or used by advertisers.</translation>
 <translation id="8057865981284642090">To use Email aliases, you need to be logged in to your Brave account. Get
     started by clicking the button below.</translation>
-<translation id="4472575034687746823">Get started</translation>
 <translation id="3000160751117721864">What are sponsored sites?</translation>
 <translation id="8370801182970639038">Automatic (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Enabled search engines</translation>
@@ -2855,6 +2885,8 @@
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Expires</translation>
 <translation id="8421945428836418371">Reconnect automatically</translation>
+<translation id="803155888130637182">Allow LAN traffic</translation>
+<translation id="312469806219696524">Lets you reach devices on your home or office network, such as printers or shared folders.</translation>
 <translation id="1775187768313123375">Smart proxy routing</translation>
 <translation id="1729266073247927443">Smart Proxy Routing available</translation>
 <translation id="8416695199565594645">Ensures traffic is routed through dedicated proxy servers to allow access to commonly restricted content/sites or third party services.</translation>
@@ -2947,6 +2979,7 @@ Let's get you connected!</translation>
 <translation id="451189393813405346">Ask Leo</translation>
 <translation id="1602850501393095406">Press ↑ to highlight</translation>
 <translation id="8367705492654390392">Ask anything</translation>
+<translation id="7244061187185055290">In a few words, describe what you're searching for</translation>
 <translation id="8525248723479742219">Play later</translation>
 <translation id="1751249301761991853">Personal</translation>
 <translation id="1122068467107743258">Work</translation>
@@ -2972,7 +3005,121 @@ Let's get you connected!</translation>
 <translation id="7858444547014304753">Invalid purchase ID</translation>
 <translation id="2016076837307423164">Failed to fetch credentials</translation>
 <translation id="3890481923176188801">Purchase not found</translation>
-<translation id="8025164445716957021">Brave Recap</translation>
+<translation id="1597517810257794849">Brave Shields recap</translation>
+<translation id="6527203443168158308">Your Brave Shields recap is here!</translation>
+<translation id="7740269428140034641">Since <ph name="MONTH_YEAR"/>, Brave Shields has been keeping you safe by blocking third-party ads and trackers</translation>
+<translation id="4435992432129519269">That's <ph name="DAYS"/> of browsing with peace of mind!</translation>
+<translation id="2690057392846590355">Brave Shields keeps you safe by blocking third-party ads and trackers</translation>
+<translation id="4884981877882378842">About your recap data</translation>
+<translation id="5115525904151228340">ads &amp; trackers blocked</translation>
+<translation id="6324794422329272807">Each one wanted to watch, profile or interrupt you, and none of them got to</translation>
+<translation id="8907201353862732694">of waiting saved</translation>
+<translation id="7185713382620185902">Time spent on what you came for, not on what came for you</translation>
+<translation id="1751346303675532075">of data saved</translation>
+<translation id="2969277568375686523">Every ad costs data, and yours went to what you actually wanted</translation>
+<translation id="607361999174882709">Brave never sees your browsing. These rough counts stay on your device.</translation>
+<translation id="231099825924183065">Post on X</translation>
+<translation id="5917543368595659622">Post on Reddit</translation>
+<translation id="7593571244416615643">We'll copy your image so you can paste it into your post.</translation>
+<translation id="8539624905858785076">Couldn't copy the image. Download it instead.</translation>
+<translation id="6381093333392985514">Brave has blocked <ph name="BLOCKED"/> ads and trackers for me, saving <ph name="TIME_SAVED"/> and <ph name="DATA_SAVED"/> of data. <ph name="HASHTAG"/>. Try it:</translation>
+<translation id="6826437818303194402">Brave has blocked <ph name="BLOCKED"/> ads and trackers for me</translation>
+<translation id="3981082468100234281">My Brave recap</translation>
+<translation id="7469812725309524274">Since <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Get Brave at brave.com</translation>
+<translation id="2943400156390503548">Slides</translation>
+<translation id="6839011575209473747">Slide <ph name="NUMBER"/> of <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Nothing to recap yet</translation>
+<translation id="8906328741446243630">Brave hasn't blocked much yet. Browse for a while and come back to see what Shields has done for you.</translation>
+<translation id="9045581292218513357">That's more ads than keys on a piano</translation>
+<translation id="6974727000749313705">That's a full ream of paper, one ad per sheet</translation>
+<translation id="7846498484251570687">That's a thousand paper cranes, enough for a wish in Japan</translation>
+<translation id="2434726204808465716">That's more than every star you can see in the night sky</translation>
+<translation id="8677873140826691243">That's one for every day of a 68-year life</translation>
+<translation id="6227348687076790638">That's one for every hair on your head</translation>
+<translation id="3287289684488655844">That's almost every seat in the world's biggest stadium</translation>
+<translation id="1966147410421897923">That's about a week's worth of breaths</translation>
+<translation id="496758040773230218">That's one for every hour of the last 20 years</translation>
+<translation id="4337152537854285085">That's more than all of Finland's lakes (and Finland has a lot of lakes)</translation>
+<translation id="4963019914165114841">That's every grain of rice in a 5 kg bag</translation>
+<translation id="6348050699332696649">That's more than all of Sweden's islands (and Sweden has more islands than any country on Earth)</translation>
+<translation id="3071610868903345321">That's the whole crowd at the Indy 500, the biggest one-day sporting event in the world</translation>
+<translation id="3384736083564281908">That's one for every known plant species on Earth</translation>
+<translation id="7743656085003222066">That's a kilometre per ad (enough to get all the way to the Moon)</translation>
+<translation id="7530730584118445417">That's a kilo per ad, heavier than the International Space Station</translation>
+<translation id="3939410155694318482">That's almost one for every word of "War and Peace"</translation>
+<translation id="8358697632864452273">That's as many as the words in the Oxford English Dictionary</translation>
+<translation id="5571305807913904637">That's one for every heartbeat in a week</translation>
+<translation id="5579833340517085586">That's a kilometre per ad (enough to get to the Moon and back)</translation>
+<translation id="7501366198939721328">That's nearly one for every word Shakespeare ever wrote</translation>
+<translation id="1456594665581376412">That's almost one for every pixel on an HD screen</translation>
+<translation id="2525716261810784860">That's 11 straight days of counting, one ad per second</translation>
+<translation id="602559126470298108">That's more than every tile on the Sydney Opera House sails</translation>
+<translation id="3153639327269683085">That's every rivet in both Golden Gate Bridge towers</translation>
+<translation id="5932641238617513772">That's every word of "In Search of Lost Time", the longest novel ever written</translation>
+<translation id="4718975759821064361">That's every wildebeest in the Great Migration across the Serengeti</translation>
+<translation id="603654778693895576">That's one for every person living in Barcelona</translation>
+<translation id="5383502542328946675">That's nearly as many stones as were used in the Great Pyramid at Giza</translation>
+<translation id="5005362119544844580">That's exactly one TV advert you didn't have to sit through</translation>
+<translation id="1693337562644712684">That's enough to brush your teeth properly, for once</translation>
+<translation id="1763815414430408209">That's a cafetière of coffee, start to finish</translation>
+<translation id="2407596578797740219">That's a power nap, go and take it</translation>
+<translation id="8217725244629244987">That's a full Pomodoro of focus</translation>
+<translation id="6977838567113347038">That's an hour-long yoga class, namaste</translation>
+<translation id="4147038589415996449">That's a full 90-minute football match</translation>
+<translation id="158321874624558225">That's a whole film, credits included</translation>
+<translation id="3171377253733315701">That's a short-haul flight, gate to gate</translation>
+<translation id="2827741487657810958">That's a slow-cooked stew, start to finish</translation>
+<translation id="853295293393920685">That's bread from scratch, proving time included</translation>
+<translation id="1004485059175412945">That's a full 18 holes of golf</translation>
+<translation id="5719123152692630672">That's a marathon at an average pace</translation>
+<translation id="1969185263998355368">That's longer than the longest Wimbledon final ever</translation>
+<translation id="8684383984893273025">That's a climb to the summit of Mount Fuji</translation>
+<translation id="5924289301323663242">That's a flight from New York to London</translation>
+<translation id="220362675409106521">That's a full night's sleep</translation>
+<translation id="3159531662395695204">That's the entire Lord of the Rings film trilogy</translation>
+<translation id="5655594403778275903">That's a full 10-episode series, with no skipping the intros</translation>
+<translation id="3388806602672635803">That's a full 12-hour shift</translation>
+<translation id="7830782014513518501">That's an Ironman triathlon at an average pace</translation>
+<translation id="8112693810624718176">That's a cat's daily nap schedule</translation>
+<translation id="4668588238427629225">That's all four operas of Wagner's Ring Cycle</translation>
+<translation id="3704545821610725721">That's the world's longest non-stop flight</translation>
+<translation id="8505035986259394626">That's enough to learn the basics of a new skill</translation>
+<translation id="498694198994218935">That's how long a koala sleeps in a day</translation>
+<translation id="5856080379736729049">That's how long a radio signal takes to reach Voyager 1</translation>
+<translation id="5320160216816356177">That's a full day on Mars</translation>
+<translation id="1483489262539510329">That's enough to walk 100 km, breaks included</translation>
+<translation id="6484843907796703401">That's all of The Lord of the Rings, cover to cover</translation>
+<translation id="4339304541896324729">That's more memory than the computer that landed humans on the Moon</translation>
+<translation id="8865135238581070775">That's a full floppy disk (ask your parents)</translation>
+<translation id="1249722515253086408">That's a whole song</translation>
+<translation id="3514591532903666971">That's a full album, no skips</translation>
+<translation id="4623094615984680179">That's a full CD-ROM, remember burning those?</translation>
+<translation id="4907102046711959728">That's an hour of streaming video</translation>
+<translation id="3274662616564832703">That's enough to install Windows XP</translation>
+<translation id="3287527818550171426">That's a full day of Hubble Space Telescope data</translation>
+<translation id="4829397751264656861">That's an hour-long HD video call that could've been an email</translation>
+<translation id="6655577269887585812">That's your entire genome, spelled out letter by letter</translation>
+<translation id="7945925231628802939">That's about 1,000 phone photos, one very thorough holiday</translation>
+<translation id="1616594479194849858">That's an entire film, popcorn's on you</translation>
+<translation id="6802033850537993825">That's the whole first iPod: 1,000 songs in your pocket</translation>
+<translation id="620883899462257887">That's a whole Linux install image</translation>
+<translation id="7054727553411890670">That's an hour of 4K streaming</translation>
+<translation id="5879182366165117173">That's all the storage in the original iPhone</translation>
+<translation id="2282875203981150280">That's a full 10-episode series in SD</translation>
+<translation id="7954562209409372211">That's a week of music without a single repeat</translation>
+<translation id="4205997318004479166">That's a two-hour film in 4K</translation>
+<translation id="5280088023831496157">That's everything a free Google account can hold</translation>
+<translation id="5526068413468035748">That's a full Kindle: thousands of books</translation>
+<translation id="4237446067413104917">That's a month of mobile data for the average smartphone</translation>
+<translation id="3331754555276848252">That's roughly all of English Wikipedia's text</translation>
+<translation id="2433789487830518533">That's the entire Lord of the Rings film trilogy, streamed in HD</translation>
+<translation id="4252804940910585434">That's a single modern video game update, seriously</translation>
+<translation id="8345870985050303223">That's all the storage in the original Nintendo Switch</translation>
+<translation id="1301385220243628108">That's a 12-hour HD binge, weekend sorted</translation>
+<translation id="2887899798880693126">That's about 10,000 phone photos, years of camera roll</translation>
+<translation id="1390316644084257473">That's an hour of 4K footage straight off an action cam</translation>
+<translation id="6694790227880525876">That's almost a full day of data from the James Webb Space Telescope</translation>
 <translation id="5713644099811900409">Brave Account</translation>
 <translation id="2906576968270573525">Log in or create a Brave account</translation>
 <translation id="6972754398087986839">Get Started</translation>
@@ -2995,7 +3142,7 @@ Let's get you connected!</translation>
 <translation id="4424262960694990728">Action required</translation>
 <translation id="847260521336960132">Account details</translation>
 <translation id="5399593843842221768">Personal information about your Brave account.</translation>
-<translation id="5771731269320499905">Brave account details</translation>
+<translation id="3423244189894451567">Get started - Account</translation>
 <translation id="5538654494923870167">Get started with your Brave account</translation>
 <translation id="1544145635547515689">Create a Brave account</translation>
 <translation id="3828644479849256404">Already have an account? Log in</translation>

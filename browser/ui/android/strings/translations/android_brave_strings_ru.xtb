@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">При выходе из приложения</translation>
 <translation id="9140049656798805345">Уничтожить</translation>
 <translation id="1680858055899097121">Не сохранять вкладки между сеансами</translation>
+<translation id="3640032588085310280">Блокировка браузера</translation>
+<translation id="6801669043381499140">Приватные вкладки заблокированы</translation>
+<translation id="3923670775625289769">Разблокировать приватные вкладки</translation>
+<translation id="1898641817963032998">Открыть обычные вкладки</translation>
+<translation id="7948624720465979899">Блокируйте приватные вкладки или всё приложение Brave с помощью блокировки экрана устройства</translation>
 <translation id="7142548388914389999">Разрешить выполнение аналитики продукта, не нарушающей конфиденциальности</translation>
 <translation id="5254037869598726291">Анонимные данные аналитики продукта помогают Brave оценивать информацию об использовании и улучшать популярные функции.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Настройте браузер по своему вкусу: тему, положение адресной строки, ярлыки и многое другое.</translation>
 <translation id="7180865173735832675">Настроить</translation>
 <translation id="4485415417734000333">Использовать по умолчанию</translation>
+<translation id="142389341645668510">Настроить Brave</translation>
+<translation id="157768355422369573">Далее: ярлык на панели инструментов</translation>
+<translation id="3267408532523306551">Далее: настройка меню</translation>
+<translation id="7192842096576108479">Далее: тема</translation>
+<translation id="2453860139492968684">Закрыть</translation>
+<translation id="4869146460927742717">Положение адресной строки</translation>
+<translation id="8595331512840078460">Показывать нижнюю панель инструментов</translation>
 <translation id="7818938154803162778">Хорошо, разрешить</translation>
 <translation id="5298784657468199167">Отправить отчеты о сбоях</translation>
 <translation id="6188781052835527980">Отправлять отчеты для диагностики, когда происходит сбой или зависание.</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">Попробуйте бесплатно в течение 7 дней</translation>
 <translation id="5789441016350810005">Brave Ads отправляется, когда браузер работает в фоновом режиме</translation>
 <translation id="7781069478569868053">Новая вкладка</translation>
-<translation id="5927196110206824867">Спонсируемые фоновые изображения поддерживают миссию Brave по созданию независимого первого пользователя Web. И в отличие от Big Tech, мы измеряем производительность объявления анонимно для сохранения вашей конфиденциальности.</translation>
-<translation id="6165508094623778733">Узнать больше</translation>
+<translation id="1368293912421988271">Спонсируется</translation>
+<translation id="4087245663782762873">Помогите поддержать миссию Brave по созданию независимого, ориентированного на пользователя интернета с помощью спонсируемой рекламы. Мы измеряем эффективность рекламы конфиденциально, не идентифицируя вас. <ph name="BEGIN_LINK"/>Подробнее/Варианты отказа<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Фоновые изображения</translation>
 <translation id="8522669544471808198">Показывать фоновые изображения</translation>
 <translation id="6258554626602400736">Показать рекламу на странице новой вкладки</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">Получайте еженедельные обновления</translation>
 <translation id="7450323860390658083">Будьте в курсе того, какие из посещаемых вами сайтов наиболее часто нарушают вашу конфиденциальность.\n\nЭта статистика видна только вам. Все личные данные и история просмотров останутся в Brave на вашем устройстве и нигде больше.</translation>
 <translation id="6170159749517116894">Включить отчеты о конфиденциальности</translation>
-<translation id="1669047024429367828">Видимость</translation>
 <translation id="5966707198760109579">Неделя</translation>
 <translation id="8987927404178983737">Месяц</translation>
 <translation id="4302754476737420523">3 месяца</translation>
@@ -522,9 +533,16 @@
 <translation id="8710601165725654801">Динамические цвета</translation>
 <translation id="7865194971711852999">Тема приложения соответствует цветам обоев</translation>
 <translation id="1383876407941801731">Поиск</translation>
+<translation id="6165508094623778733">Подробнее</translation>
 <translation id="13296465911709339">Ваш текст скопирован в буфер обмена.</translation>
 <translation id="2735834606413553397">Общедоступный адрес скопирован в буфер обмена.</translation>
 <translation id="2977461003134694205">Статистика конфиденциальности</translation>
+<translation id="5596627076506792578">Дополнительные параметры</translation>
+<translation id="3679710115586761518">Отчет о конфиденциальности</translation>
+<translation id="1339885674700561397">Открыть сводку Brave</translation>
+<translation id="8967142489858814610">Скрыть статистику конфиденциальности</translation>
+<translation id="2600529277811550000">Сводка Защиты готова</translation>
+<translation id="8429031532928230614">Brave усердно блокирует для вас всё плохое! <ph name="BEGIN_LINK"/>Посмотреть сводку<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Политика конфиденциальности</translation>
 <translation id="5705882733397021510">Назад</translation>
 <translation id="8450375131309292971">Потяните для обновления</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">Выбор сети</translation>
 <translation id="8006088103295786154">Доступ к Brave Кошельку</translation>
 <translation id="5308380583665731573">Connect</translation>
-<translation id="8030169304546394654">Отключен</translation>
-<translation id="3423275441470187644">Доверять</translation>
-<translation id="2391762656119864333">Отменить</translation>
 <translation id="3432029672560911238">Аккаунт пользователя</translation>
 <translation id="5753378322046059140">Сменить аккаунт</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -925,6 +940,7 @@
 <translation id="616021855350068202">Инициализировать минт</translation>
 <translation id="4377316227435786423">Инициализировать аккаунт</translation>
 <translation id="7474306790151660826">Инициализировать кошелек с мультиподписью</translation>
+<translation id="2391762656119864333">Отменить</translation>
 <translation id="363258595406850968">Установить полномочие</translation>
 <translation id="2091563464450586155">Выполнить минт в аккаунт</translation>
 <translation id="1252941298291625577">Сжечь</translation>
@@ -957,7 +973,7 @@
 <translation id="7751715172931488388">Добавить виджет</translation>
 <translation id="7285167584112910782">Быстрый поиск Brave</translation>
 <translation id="2326703104633309781">Использовать Brave Перевод</translation>
-<translation id="5802752138057422257">Обнаружены символы, не относящиеся к кодировке ASCII</translation>
+<translation id="6980520267116175375">Обнаружены непредвиденные символы</translation>
 <translation id="442709594176931966">Посмотреть исходное сообщение</translation>
 <translation id="2239252396088484499">Посмотреть сообщение в кодировке ASCII</translation>
 <translation id="4530494379350999373">Происхождение</translation>
@@ -1128,11 +1144,18 @@ Leo ИИ. Это действие нельзя отменить.</translation>
 <translation id="1336494649091412226">Вы уверены, что хотите выйти из Brave?</translation>
 <translation id="6061635824229591714">Уничтожить данные сайта?</translation>
 <translation id="1265051174491933207">Все данные сайта будут уничтожены, а вкладки с <ph name="SITE_NAME"/> — закрыты. Это действие нельзя отменить.</translation>
+<translation id="6723018374385654082">Расширения недоступны на внутренних страницах</translation>
+<translation id="7139930474949607640">Установленные расширения</translation>
+<translation id="5734827796031203983">Настройки расширений</translation>
+<translation id="4477067049793511066">Настройки расширения</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> не может работать на этой странице</translation>
+<translation id="2695943520968279338">Найти расширения</translation>
+<translation id="5600670687554041027">Поддержка расширений всё ещё экспериментальная. Некоторые расширения не предназначены для мобильных устройств, поэтому могут работать не так, как ожидается.</translation>
+<translation id="8429928917752180743">Дополнительные параметры для <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Закреплено</translation>
 <translation id="4426990318287827331">Уничтожить данные</translation>
 <translation id="7942415993090181327">История чата</translation>
 <translation id="6859935199732075666">Показать ошибки безопасного просмотра</translation>
-<translation id="2735247450315842119">Разрешить скриншоты в приватных вкладках</translation>
-<translation id="8420414929552321089">Если разрешить, приватные вкладки также будут видны при просмотре открытых приложений.</translation>
 <translation id="7956713633345437162">Мобильные закладки</translation>
 <translation id="7984508421152399880">Купить сейчас</translation>
 <translation id="6261139507111008244">Поддержите нашу миссию &amp; работа с открытым исходным кодом</translation>

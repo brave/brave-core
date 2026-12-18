@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Tìm hiểu thêm về Widevine</translation>
-<translation id="3318169548229684688">tải xuống mô hình nhận dạng giọng nói (<ph name="DOWNLOAD_SIZE"/>) để xử lý giọng nói trên thiết bị này</translation>
+<translation id="1492721339708236137">tải xuống mô hình nhận dạng giọng nói (khoảng 700 MB) để xử lý giọng nói trên thiết bị này</translation>
+<translation id="3438207944895781728">thay thế mô hình nhận dạng giọng nói tiếng Anh bằng mô hình cho tiếng Anh và các ngôn ngữ khác (khoảng 700 MB) để xử lý giọng nói trên thiết bị này</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> đang yêu cầu bạn</translation>
 <translation id="3218385319396786393">Tự động phát bị chặn trên trang này</translation>
 <translation id="4988333904713528597">Luôn cho phép tự động phát trên <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Tìm kiếm Brave</translation>
 <translation id="8184318863960255706">Thông tin khác</translation>
 <translation id="780301667611848630">Không, cảm ơn</translation>
-<translation id="1162706247109707219">Bằng cách nhấp vào Đồng ý, bạn xác nhận rằng bản cài đặt Brave của bạn sẽ KHÔNG nhận được các bản sửa lỗi bảo mật quan trọng cho đến khi bạn cập nhật lên Windows 10 trở lên. Cảnh báo này sẽ KHÔNG hiển thị lại.</translation>
+<translation id="8676825130735205504">Bằng cách nhấp vào Đồng ý, bạn xác nhận rằng bản cài đặt Brave của bạn sẽ KHÔNG nhận được các bản sửa lỗi bảo mật quan trọng cho đến khi bạn cập nhật lên Windows 10 phiên bản 1809 trở lên. Cảnh báo này sẽ KHÔNG hiển thị lại.</translation>
 <translation id="2971591422768125177">Bằng cách nhấp vào Đồng ý, bạn xác nhận rằng bản cài đặt Brave của bạn sẽ KHÔNG nhận được các bản sửa lỗi bảo mật quan trọng cho đến khi bạn cập nhật lên macOS 13 trở lên. Cảnh báo này sẽ KHÔNG hiển thị lại.</translation>
 <translation id="6020553119523541665">Tab này đang hoạt động trong một cửa sổ khác</translation>
 <translation id="4987392683074136770">Nhấp vào tab này sẽ đưa nội dung của tab đến cửa sổ này</translation>
 <translation id="8355523213948477234">Nút menu Chia màn hình</translation>
+<translation id="5676222075684431564">Xem nhanh bản xem trước của một liên kết</translation>
 <translation id="6040143037577758943">Đóng</translation>
 <translation id="6665472986740899785">Quảng cáo thông báo Brave</translation>
 <translation id="5253166205743627564">Cảm ơn vì đã ủng hộ Tìm kiếm Brave khi bấm vào quảng cáo riêng tư. Khác với sản phẩm của công ty Big Tech, chúng tôi đo lường hiệu suất quảng cáo theo cách đo ẩn danh để bảo toàn quyền riêng tư của bạn.</translation>
@@ -179,9 +181,17 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Ẩn biểu tượng thanh bên</translation>
 <translation id="2613033293035359003">Ẩn thanh bên</translation>
 <translation id="4233010476457917696">Hiển thị thanh bên</translation>
+<translation id="2366861772984716643">Hiển thị phiên bản dành cho thiết bị di động</translation>
+<translation id="2605900499867742421">Hiển thị phiên bản dành cho máy tính</translation>
+<translation id="5096629228858841636">Mở trong bảng điều khiển</translation>
+<translation id="6323406350879995440">Mở trong tab</translation>
 <translation id="7829322605042304637">Ẩn biểu tượng thanh bên</translation>
 <translation id="7349915168363514678">Ẩn thanh bên</translation>
 <translation id="5404213409401164238">Hiển thị Thanh bên</translation>
+<translation id="6132192266829502401">Hiển thị phiên bản dành cho thiết bị di động</translation>
+<translation id="5216791116109025054">Hiển thị phiên bản dành cho máy tính</translation>
+<translation id="7795485631246221742">Mở trong bảng điều khiển</translation>
+<translation id="7431031462514584914">Mở trong tab</translation>
 <translation id="9149866541089851383">Chỉnh sửa...</translation>
 <translation id="1181037720776840403">Xóa</translation>
 <translation id="7513769021866698486">Chỉnh sửa mục</translation>
@@ -224,8 +234,14 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Không có phiên bản lưu trữ nào</translation>
 <translation id="4515057635283480525">Internet Archive lưu các phiên bản cũ của nhiều trang web. Bạn có muốn tìm trang này trong Archive không?</translation>
 <translation id="8252977752585110703">Rất tiếc, chúng tôi đã kiểm tra Internet Archive và không có phiên bản lưu trữ nào của trang này.</translation>
+<translation id="8760033542299950706">Internet Archive có một phiên bản lưu trữ của trang này.</translation>
+<translation id="9058191570984399120">Đi tới phiên bản lưu trữ</translation>
 <translation id="8748778103033196270">Tìm trong Archive</translation>
 <translation id="7369915833843501413">Đang tìm trong Archive</translation>
+<translation id="7624590129416334752">Trang này không còn tồn tại, nhưng có sẵn một phiên bản lưu trữ</translation>
+<translation id="8866449065844831005">Đang đưa bạn đến phiên bản lưu trữ từ <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Đang đưa bạn đến phiên bản lưu trữ.</translation>
+<translation id="5705005007579711853">Chuyển hướng sau <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Chúng tôi cung cấp Brave cho bạn theo <ph name="BEGIN_LINK_MPL"/>Giấy phép công cộng 2.0 của Mozilla<ph name="END_LINK_MPL"/> (MPL). Ngoài ra, Brave còn có <ph name="BEGIN_LINK_OSS"/>phần mềm nguồn mở<ph name="END_LINK_OSS"/> tuân theo nhiều loại giấy phép khác.
         Bạn có thể đọc <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>hướng dẫn cách tải xuống và tự xây dựng cho mình<ph name="END_LINK_BUILD_INSTRUCTIONS"/> <ph name="BEGIN_LINK_SOURCE_CODE"/>mã nguồn cụ thể dùng để tạo bản sao này<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Đánh dấu tất cả các tab...</translation>
@@ -300,6 +316,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Thu nhỏ các tab</translation>
 <translation id="7194343495483122559">Mở rộng các tab</translation>
 <translation id="1199054713803577378">Thu nhỏ các  tab</translation>
+<translation id="620063008506210600">Mở rộng cây tab</translation>
+<translation id="4208654390747064450">Thu gọn cây tab</translation>
 <translation id="1337946268962884806">Thứ tự tùy chỉnh</translation>
 <translation id="8373664339577369248">thứ tự tùy chỉnh</translation>
 <translation id="8120600068258956006">Thêm vào Danh sách phát</translation>
@@ -379,6 +397,7 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">Khi được mở, điều này sẽ tự động gửi tiêu đề và origin của tất cả các tab không riêng tư đến Leo để phân loại chúng. Nếu bạn cũng bật gửi nội dung trang, các đoạn trích ngắn của văn bản trong mỗi tab cũng sẽ được gửi.</translation>
 <translation id="3435896845095436175">Bật</translation>
 <translation id="9031526219709160683">Brave có thể giúp bạn tối ưu hóa cài đặt quyền riêng tư của trang web này. Bạn có muốn xem các gợi ý của Brave không?</translation>
+<translation id="8460673600067363558">Brave có thể tự động điều chỉnh các cài đặt quyền riêng tư trên những trang web tương thích để bảo vệ tối đa.</translation>
 <translation id="5739953050957336013">Gợi ý tìm kiếm</translation>
 <translation id="515462386448976244">Công cụ gợi ý cài đặt quyền riêng tư</translation>
 <translation id="6911328085206170823">Không hiển thị cho trang web này</translation>
@@ -388,6 +407,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Chủ đề và màu sắc</translation>
 <translation id="6724227215236550330">Mật khẩu đã lưu sẽ hiển thị ở đây. Để nhập mật khẩu vào <ph name="BRAND"/>trên thiết bị này, <ph name="BEGIN_LINK"/> hãy chọn một tệp CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Để nhập mật khẩu vào <ph name="BRAND"/> trên thiết bị này, hãy chọn một tệp CSV</translation>
+<translation id="6818157257618475668">Tự động điền mật khẩu bằng Brave</translation>
+<translation id="7501197127389963009">Tắt tùy chọn này để Brave ngừng điền và lưu mật khẩu (ví dụ khi bạn dùng trình quản lý mật khẩu của bên thứ ba).</translation>
 <translation id="8570228839666486945">AI trên thiết bị</translation>
 <translation id="7447041379556102185">Nhận dạng giọng nói trên thiết bị</translation>
 <translation id="3456536577668402695">Các tìm kiếm và nội dung trang của bạn được xử lý trên thiết bị này. Không có gì được gửi đến Brave hoặc được người đánh giá xem.</translation>
@@ -397,6 +418,7 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Không</translation>
 <translation id="2356070529366658676">Yêu cầu</translation>
 <translation id="4472575034687746823">Bắt đầu</translation>
+<translation id="142389341645668510">Tùy chỉnh Brave</translation>
 <translation id="8081858229109418493">Tên và ảnh đại diện hồ sơ</translation>
 <translation id="6786747875388722282">Tiện ích mở rộng</translation>
 <translation id="984275831282074731">Phương thức thanh toán</translation>
@@ -409,6 +431,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Giống như Windows</translation>
 <translation id="8721331068159819483">Giống như macOS</translation>
 <translation id="4171684937791228083">Luôn hiển thị thanh công cụ ở chế độ toàn màn hình</translation>
+<translation id="3623948252408240879">Chế độ tối</translation>
+<translation id="391604213407228713">Buộc nội dung web hiển thị ở chế độ tối khi bạn đang dùng chế độ tối trong trình duyệt</translation>
 <translation id="5840822070878669614">Mở Web Store</translation>
 <translation id="1692470335103807198">Lấy thêm chủ đề</translation>
 <translation id="2906510232093002459">Hình ảnh mặc định của Brave</translation>
@@ -469,7 +493,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Lớn</translation>
 <translation id="2658845370685508484">Chiều rộng đầy đủ</translation>
 <translation id="1215972473274650670">Sử dụng dải tab cuộn</translation>
-<translation id="5219886318310413094">Hiển thị các tab được ghim trong tất cả các cửa sổ</translation>
+<translation id="5405586650297060187">Tab được ghim dùng chung</translation>
+<translation id="3728057095856923016">Các tab được ghim sẽ được chia sẻ trên tất cả các cửa sổ trong cùng một hồ sơ</translation>
 <translation id="2396127686705429331">Hiển thị nút dấu trang</translation>
 <translation id="443318149139185498">Sử dụng logo phác thảo trên nút menu ứng dụng chính</translation>
 <translation id="2814998458708016836">Dùng thanh địa chỉ rộng</translation>
@@ -605,7 +630,7 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Cho phép đăng nhập và nhúng bài viết Facebook</translation>
 <translation id="7791141927430186653">Cho phép nhúng các tweet X (trước đây là Twitter)</translation>
 <translation id="958971637207126733">Cho phép các bài viết nhúng trên LinkedIn</translation>
-<translation id="1244912498725894944">Một số cài đặt cookie được Lá chắn Brave kiểm soát. Bạn có thể xem các cài đặt đó &lt;a href="/content/braveShields"&gt;tại đây&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Một số cài đặt cookie được Lá chắn Brave kiểm soát. Bạn có thể xem các cài đặt đó &lt;a href="chrome://settings/content/braveShields"&gt;tại đây&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Cài đặt này được Lá chắn Brave kiểm soát.</translation>
 <translation id="352287031024189516">Cài đặt này được Google Sign-in kiểm soát.</translation>
 <translation id="8792121506918889955">Chính sách xử lý IP của WebRTC</translation>
@@ -617,7 +642,9 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Tìm kiếm lịch sử theo ngữ nghĩa</translation>
 <translation id="6045998903985162478">Lập chỉ mục các trang bạn truy cập để bạn có thể dễ dàng tìm thấy chúng trong lịch sử, các thẻ đang mở và Leo.</translation>
 <translation id="3962946446120925966">Nhận dạng giọng nói trên thiết bị</translation>
-<translation id="6408242130028978631">Tải xuống mô hình nhận dạng giọng nói (<ph name="DOWNLOAD_SIZE"/>) để các trang web có thể xử lý giọng nói trên thiết bị này. Tắt tùy chọn này để xóa mô hình.</translation>
+<translation id="1496673868427056940">Tải xuống mô hình nhận dạng giọng nói (khoảng 700 MB) để các trang web có thể xử lý giọng nói ngay trên thiết bị này. Chọn "Tắt" để xóa mô hình.</translation>
+<translation id="8666678546361132282">Tiếng Anh</translation>
+<translation id="8740605753151105820">Tiếng Anh và các ngôn ngữ khác</translation>
 <translation id="5813105074916486721">Lưu giữ lịch sử tại chỗ</translation>
 <translation id="5671611745062206644">Brave lưu trữ lịch sử duyệt web của bạn tại chỗ trong bao lâu</translation>
 <translation id="7184510058087008090">1 ngày</translation>
@@ -669,6 +696,7 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Kiểm tra các URL với danh sách những trang web không an toàn được lưu trữ trong Brave.</translation>
 <translation id="1144810021918451336">Không bảo vệ bạn khỏi các trang web, nội dung tải xuống và tiện ích mở rộng nguy hiểm.</translation>
 <translation id="4905744245455598930">Bảo vệ khỏi các trang web, tệp tải xuống và tiện ích mở rộng nguy hiểm.</translation>
+<translation id="2662389865993375281">Đồng thời chặn các phần mở rộng bị Socket gắn cờ là phần mềm độc hại.</translation>
 <translation id="5570470519803062774">Cài đặt Trang và Khiên</translation>
 <translation id="410351446219883937">Tự động phát</translation>
 <translation id="3512883292907992390">Cho phép các trang web tự động phát video</translation>

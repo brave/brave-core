@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">যখন অ্যাপ থেকে বেরিয়ে যায়</translation>
 <translation id="9140049656798805345">এখনই সাইট ডেটা ধ্বংস করুন</translation>
 <translation id="1680858055899097121">ব্রাউজিং সেশন চলাকালীন ট্যাবগুলি অবিচল রাখবেন না</translation>
+<translation id="3640032588085310280">ব্রাউজার লক</translation>
+<translation id="6801669043381499140">ব্যক্তিগত ট্যাবগুলি লক করা আছে</translation>
+<translation id="3923670775625289769">ব্যক্তিগত ট্যাবগুলি আনলক করুন</translation>
+<translation id="1898641817963032998">সাধারণ ট্যাবগুলি খুলুন</translation>
+<translation id="7948624720465979899">আপনার ডিভাইসের স্ক্রিন লক দিয়ে ব্যক্তিগত ট্যাব বা পুরো Brave অ্যাপ লক করুন</translation>
 <translation id="7142548388914389999">গোপনীয়তা-রক্ষাকারী পণ্য বিশ্লেষককে (P3A) অনুমতি দিন</translation>
 <translation id="5254037869598726291">বেনামী P3A তথ্য Brave-কে সামগ্রিক ব্যবহার অনুমান করতে সাহায্য করে এবং আমরা যে জনপ্রিয় ফিচারগুলি উন্নত করছি তা নিশ্চিত করে।</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">ব্রাউজারটিকে আপনার পছন্দমতো কাস্টমাইজ করুন: থিম, ঠিকানা দণ্ডের অবস্থান, শর্টকাট এবং আরও অনেক কিছু।</translation>
 <translation id="7180865173735832675">কাস্টমাইজ করুন</translation>
 <translation id="4485415417734000333">ডিফল্ট ব্যবহার করুন</translation>
+<translation id="142389341645668510">Brave কাস্টমাইজ করুন</translation>
+<translation id="157768355422369573">পরবর্তী: টুলবার শর্টকাট</translation>
+<translation id="3267408532523306551">পরবর্তী: মেনু কাস্টমাইজ করুন</translation>
+<translation id="7192842096576108479">পরবর্তী: থিম</translation>
+<translation id="2453860139492968684">সমাপ্ত করুন</translation>
+<translation id="4869146460927742717">অ্যাড্রেস বারের অবস্থান</translation>
+<translation id="8595331512840078460">নীচের টুলবার দেখান</translation>
 <translation id="7818938154803162778">অবশ্যই আমি সাহায্য করব</translation>
 <translation id="5298784657468199167">ক্র্যাশ রিপোর্ট পাঠান</translation>
 <translation id="6188781052835527980">আপনি ক্র্যাশ বা ফ্রিজের অভিজ্ঞতা লাভ করে থাকলে ডায়াগোনস্টিক রিপোর্ট পাঠান।</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">7 দিনের জন্য বিনামূল্যে ব্যবহার করে দেখুন</translation>
 <translation id="5789441016350810005">পটভূমিতে ব্রাউজার থাকাকালীন ব্রেভ বিজ্ঞাপনগুলি পাঠানো হয়</translation>
 <translation id="7781069478569868053">নতুন ট্যাব পৃষ্ঠা</translation>
-<translation id="5927196110206824867">স্পন্সর করা ব্যাকগ্রান্ডের ছবিগুলি Brave এর একটি স্বাধীন, ব্যবহারকারীকে-অগ্রাধিকার দেওয়া ওয়েব গড়ে তোলার মিশনকে সমর্থন করে। এবং বড় প্রযুক্তি সংস্থাগুলির মতো নয়, আপনার গোপনীয়তা রক্ষা করার জন্য আমরা নাম গোপন রেখে বিজ্ঞাপনের পারফরম্যান্স পরিমাপ করি।</translation>
-<translation id="6165508094623778733">আরও জানুন</translation>
+<translation id="1368293912421988271">স্পনসর করা</translation>
+<translation id="4087245663782762873">স্পনসর করা বিজ্ঞাপনের মাধ্যমে একটি স্বাধীন, ব্যবহারকারী-প্রথম ওয়েব তৈরি করার Brave-এর লক্ষ্যকে সমর্থন করতে সাহায্য করুন। আমরা আপনাকে সনাক্ত না করে, ব্যক্তিগতভাবে বিজ্ঞাপনের কর্মক্ষমতা পরিমাপ করি। <ph name="BEGIN_LINK"/>আরও জানুন/অপ্ট-আউটের বিকল্পগুলি<ph name="END_LINK"/>।</translation>
 <translation id="3171669670217312786">ব্যাকগ্রাউন্ডের ছবি</translation>
 <translation id="8522669544471808198">পটভূমির চিত্রগুলি দেখান</translation>
 <translation id="6258554626602400736">নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি দেখায়</translation>
@@ -483,7 +495,6 @@
 <translation id="8903462729414407077">সাপ্তাহিক আপডেটগুলি পান</translation>
 <translation id="7450323860390658083">আপনার ভিজিট করা ওয়েবসাইটগুলির মধ্যে কোনটি সবথেকে বেশি গোপনীয়তা-আক্রমণকারী তা জানুন।\n\nশুধুমাত্র আপনি এই গোপনীয়তার পরিসংখ্যানগুলি দেখতে পাবেন। Brave ব্রাউজার আপনার ডিভাইসে কখনওই কোনো ব্যক্তিগত ডেটা বা ব্রাউজিংয়ের ইতিহাস রেখে দেবে না।</translation>
 <translation id="6170159749517116894">গোপনীয়তার রিপোর্টগুলি চালু করুন</translation>
-<translation id="1669047024429367828">দৃশ্যমানতা</translation>
 <translation id="5966707198760109579">সপ্তাহ</translation>
 <translation id="8987927404178983737">মাস</translation>
 <translation id="4302754476737420523">3 মাস</translation>
@@ -519,9 +530,16 @@
 <translation id="8710601165725654801">ডাইনামিক রং</translation>
 <translation id="7865194971711852999">অ্যাপ থিম ওয়ালপেপারের রঙের সাথে মেলে</translation>
 <translation id="1383876407941801731">সার্চ করুন</translation>
+<translation id="6165508094623778733">আরো জানুন</translation>
 <translation id="13296465911709339">আপনার টেক্সট ক্লিপবোর্ডে কপি করা হয়েছে।</translation>
 <translation id="2735834606413553397">সর্বজনীনন ঠিকানা আপনার ক্লিপবোর্ডে কপি করা হয়েছে।</translation>
 <translation id="2977461003134694205">গোপনীয়তার স্থিতি</translation>
+<translation id="5596627076506792578">আরও বিকল্প</translation>
+<translation id="3679710115586761518">গোপনীয়তার রিপোর্ট</translation>
+<translation id="1339885674700561397">Brave রিক্যাপ চালু করুন</translation>
+<translation id="8967142489858814610">গোপনীয়তার স্ট্যাটস লুকান</translation>
+<translation id="2600529277811550000">আপনার রক্ষাকবচ রিক্যাপ প্রস্তুত</translation>
+<translation id="8429031532928230614">Brave আপনার জন্য ক্ষতিকর জিনিসগুলি ব্লক করতে ব্যস্ত ছিল! <ph name="BEGIN_LINK"/>আপনার রিক্যাপ দেখুন<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">সম্মত হয়েছেন</translation>
 <translation id="5705882733397021510">ফিরে যাও</translation>
 <translation id="8450375131309292971">রিফ্রেশ করতে টানুন</translation>
@@ -796,9 +814,6 @@
 <translation id="4945690646623486292">নেটওয়ার্ক নির্বাচন করুন</translation>
 <translation id="8006088103295786154">Brave ওয়ালেট অ্যাক্সেস করুন</translation>
 <translation id="5308380583665731573">সংযুক্ত করুন</translation>
-<translation id="8030169304546394654">সংযোগবিচ্ছিন্ন</translation>
-<translation id="3423275441470187644">ভরসা</translation>
-<translation id="2391762656119864333">প্রত্যাহার করুন</translation>
 <translation id="3432029672560911238">ব্যবহারকারীর অ্যাকাউন্ট</translation>
 <translation id="5753378322046059140">অ্যাকাউন্ট সুইচ করুন</translation>
 <translation id="3897092660631435901">মেনু</translation>
@@ -922,6 +937,7 @@
 <translation id="616021855350068202">মিন্ট শুরু করুন</translation>
 <translation id="4377316227435786423">অ্যাকাউন্ট শুরু করুন</translation>
 <translation id="7474306790151660826">মাল্টিসিগ শুরু করুন</translation>
+<translation id="2391762656119864333">প্রত্যাহার করুন</translation>
 <translation id="363258595406850968">কর্তৃপক্ষ সেট করুন</translation>
 <translation id="2091563464450586155">মিন্ট</translation>
 <translation id="1252941298291625577">বার্ন</translation>
@@ -954,7 +970,7 @@
 <translation id="7751715172931488388">উইজেট যোগ করুন</translation>
 <translation id="7285167584112910782">Brave কুইক অ্যাকশন সার্চ</translation>
 <translation id="2326703104633309781">Brave Translate ব্যবহার করুন</translation>
-<translation id="5802752138057422257">ASCII নয় এমন ক্যারেক্টার সনাক্ত করা হয়েছে!</translation>
+<translation id="6980520267116175375">অপ্রত্যাশিত ক্যারেক্টার সনাক্ত করা হয়েছে</translation>
 <translation id="442709594176931966">আসল মেসেজ দেখুন</translation>
 <translation id="2239252396088484499">ASCII এনকোডিংয়ে মেসেজ দেখুন</translation>
 <translation id="4530494379350999373">উৎস</translation>
@@ -1124,11 +1140,18 @@ Leo AI বেছে নিতে হবে এবং সেইসাথে আ�
 <translation id="1336494649091412226">আপনি কি Brave থেকে বেরিয়ে যাওয়ার বিষয়ে নিশ্চিত?</translation>
 <translation id="6061635824229591714">সাইট ডেটা ধ্বংস করা হবে?</translation>
 <translation id="1265051174491933207">ধ্বংস করলে সাইটের ডেটা মোছা হবে এবং '<ph name="SITE_NAME"/>' ট্যাবগুলো বন্ধ হয়ে যাবে। এটি পূর্বাবস্থায় আনা যাবে না।</translation>
+<translation id="6723018374385654082">অভ্যন্তরীণ পেজে এক্সটেনশন উপলব্ধ নয়</translation>
+<translation id="7139930474949607640">ইনস্টল করা এক্সটেনশন</translation>
+<translation id="5734827796031203983">এক্সটেনশন সেটিংস</translation>
+<translation id="4477067049793511066">এক্সটেনশনের সেটিংস</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> এই পেজে চালানো যাচ্ছে না</translation>
+<translation id="2695943520968279338">এক্সটেনশন আবিষ্কার করুন</translation>
+<translation id="5600670687554041027">এক্সটেনশন সাপোর্ট এখনও পরীক্ষামূলক। কিছু এক্সটেনশন মোবাইলের জন্য তৈরি নয়, তাই সেগুলি প্রত্যাশামতো কাজ নাও করতে পারে।</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/>-এর জন্য আরও বিকল্প</translation>
+<translation id="4350065043422286972">পিন করা</translation>
 <translation id="4426990318287827331">ডেটা ধ্বংস করুন</translation>
 <translation id="7942415993090181327">চ্যাটের ইতিহাস</translation>
 <translation id="6859935199732075666">নিরাপদ ব্রাউজিং এর ত্রুটিগুলি দেখান</translation>
-<translation id="2735247450315842119">ব্যক্তিগত ট্যাবগুলিতে স্ক্রিনশটগুলি নেওয়ার অনুমতি দিন</translation>
-<translation id="8420414929552321089">অনুমতি দেওয়া হলে, একাধিক অ্যাপ খোলা থাকাকালীন ব্যক্তিগত ট্যাবগুলিও দেখা যাবে।</translation>
 <translation id="7956713633345437162">মোবাইল বুকমার্কগুলো</translation>
 <translation id="7984508421152399880">এখনই কিনুন</translation>
 <translation id="6261139507111008244">আমাদের লক্ষ্য এবং ওপেন-সোর্স কাজের পেছনে সমর্থন দিন</translation>

@@ -15,11 +15,13 @@
 <translation id="2017237562285586622">允許 Brave 存取受到防火牆或防毒軟體設定所阻擋的
           網路。</translation>
 <translation id="4949828774841497663">依序前往「應用程式」&gt;「系統設定」&gt;「網路」，選取有效的網路，然後按一下「詳細資訊」按鈕，並取消選取任何可能已選取的代理伺服器。</translation>
+<translation id="8478154085901340543">提醒：將 Brave 最頂尖的安全防護功能帶在身邊</translation>
 <translation id="3269554930871094325">依序前往 Brave 選單 &gt;「<ph name="SETTINGS_TITLE"/>」&gt;「<ph name="SYSTEM_TITLE"/>」&gt;「<ph name="PROXIES_TITLE"/>」&gt;「網路和網際網路」&gt;「Proxy」，然後取消選取「自動偵測設定」。</translation>
 <translation id="6159073403999048272">這些頁面的適用對象為 Brave 開發人員，可能不會主動維護或測試。如要啟用，請前往 <ph name="BEGIN_LINK"/>chrome://chrome-urls<ph name="LINK_END"/> 點選啟用偵錯頁面的按鈕，再返回這個頁面。</translation>
 <translation id="2765022094254723779">Brave 的開發也受惠於其他<ph name="BEGIN_LINK_OSS"/>開放原始碼軟體<ph name="END_LINK_OSS"/>。</translation>
 <translation id="9156965752763025780">你的變更將於下次重新啟動 Brave 時生效。</translation>
 <translation id="8828443087767259398">Brave 需要藍牙存取權才能繼續配對。<ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">使用 Brave 應用程式，隨時隨地享有專屬安全防護</translation>
 <translation id="6477625882876869143">Brave 的開發受惠於 <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/> 開放原始碼計畫。</translation>
 <translation id="4068928808254189629">前往
           Brave 選單 &gt;

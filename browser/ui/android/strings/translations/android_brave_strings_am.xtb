@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">መተግበሪያ ሲወጣ</translation>
 <translation id="9140049656798805345">የጣቢያ ውሂብ አሁን ማሰስ</translation>
 <translation id="1680858055899097121">በማሰሻ ክፍለ ጊዜያት መካከል ትሮችን አይቀያይሩ</translation>
+<translation id="3640032588085310280">የአሳሽ መቆለፊያ</translation>
+<translation id="6801669043381499140">ማንነት የማያሳውቁ ትሮች ተቆልፈዋል</translation>
+<translation id="3923670775625289769">ማንነት የማያሳውቁ ትሮችን ክፈት</translation>
+<translation id="1898641817963032998">መደበኛ ትሮችን ክፈት</translation>
+<translation id="7948624720465979899">ማንነት የማያሳውቁ ትሮችን ወይም መላውን የBrave መተግበሪያ በመሣሪያዎ የማያ ገጽ መቆለፊያ ይቆልፉ</translation>
 <translation id="7142548388914389999">የግል ምርት ትንታኔዎች ጠባቂዎች (P3A) ይፍቀዱ።</translation>
 <translation id="5254037869598726291">ስም የለሽ የ P3A መረጃ ጎበዝ አጠቃላይ አጠቃቀምን ለመገመት እና ታዋቂ ባህሪያትን እያሻሻልን መሆኑን ለማረጋገጥ ይረዳል።</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">አሳሹን እንደ ፍላጎትዎ ያብጁ፦ ገጽታ፣ የአድራሻ አሞሌ ቦታ፣ አቋራጮች እና ሌሎችም።</translation>
 <translation id="7180865173735832675">አብጅ</translation>
 <translation id="4485415417734000333">ነባሮችን ተጠቀም</translation>
+<translation id="142389341645668510">Brave ያብጁ</translation>
+<translation id="157768355422369573">ቀጣይ፦ የመሣሪያ አሞሌ አቋራጭ</translation>
+<translation id="3267408532523306551">ቀጣይ፦ ምናሌ ያብጁ</translation>
+<translation id="7192842096576108479">ቀጣይ፦ ገጽታ</translation>
+<translation id="2453860139492968684">ጨርስ</translation>
+<translation id="4869146460927742717">የአድራሻ አሞሌ ቦታ</translation>
+<translation id="8595331512840078460">የግርጌ መሣሪያ አሞሌን አሳይ</translation>
 <translation id="7818938154803162778">እሺ፣ እርዳታ እሰጣለሁ</translation>
 <translation id="5298784657468199167">ብልሽት ሪፖርትን ይላኩ</translation>
 <translation id="6188781052835527980">ብልሽት ወይም የማንቀሳቀስ ችግሮች ካጋጠምዎ፣ የምርመራ ሪፖርቶችን ይላኩ።</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">ነጻ ሞክር ለ7 ቀናት</translation>
 <translation id="5789441016350810005">አሳሹ በስተጀርባ እያሉ የተላኩ የ Brave ማስታወቂያዎች</translation>
 <translation id="7781069478569868053">የአዲስ ትር ገጽ</translation>
-<translation id="5927196110206824867">የተሰጡ የጀመሩ መደብሮች ምስሎች የBrave ከብት ጥራትን ለማቋቋም ይደግፋሉ። ከBig Tech በተለየ፣ የማስታወቂያውን አፈጻጸም እንደውሂት አላንዳንዳ እና በቅንነት እንመዝግባለን።</translation>
-<translation id="6165508094623778733">በተጨማሪ ይወቁ</translation>
+<translation id="1368293912421988271">የተደገፈ</translation>
+<translation id="4087245663782762873">Brave ገለልተኛ የሆነ፣ ተጠቃሚን ቅድሚያ የሚሰጥ ድር ለመገንባት ያለውን ተልእኮ በተደገፉ ማስታወቂያዎች ይደግፉ። የማስታወቂያ አፈጻጸምን በግል እንለካለን፣ እርስዎን ሳንለይ። <ph name="BEGIN_LINK"/>ተጨማሪ ይወቁ/ከማስታወቂያ መውጣት አማራጮች<ph name="END_LINK"/>።</translation>
 <translation id="3171669670217312786">የጓላ ምስሎች</translation>
 <translation id="8522669544471808198">የዳራ ምስሎችን አሳይ</translation>
 <translation id="6258554626602400736">የአዲስ ትሮችን ገጽና ይግለፁ</translation>
@@ -477,7 +489,6 @@
 <translation id="8903462729414407077">ሳምንታዊ ዝመናዎችን ያግኙ</translation>
 <translation id="7450323860390658083">ከሚጎበኙ ድር ጣቢያዎች የትኞቹን እጅግ በጣም የግላዊነት ወራሪዎች እንደሆኑ መረጃ ያግኙ። \n\nእነዚህን የግላዊነት ስታቲስቲክስ ብቻ ማየት ይችላሉ። በመሣሪያዎ ላይ ካለው የ Brave አሳሽ  በጭራሽ የምወጣ የግል መረጃ ወይም የአሰሳ ታሪክ የለም።</translation>
 <translation id="6170159749517116894">የግላዊነት ሪፖርቶችን ያብሩ</translation>
-<translation id="1669047024429367828">የመታየት ሁኔታ</translation>
 <translation id="5966707198760109579">ሳምንት</translation>
 <translation id="8987927404178983737">ወር</translation>
 <translation id="4302754476737420523">3 ወራት</translation>
@@ -513,9 +524,16 @@
 <translation id="8710601165725654801">ተለዋዋጭ ቀለሞች</translation>
 <translation id="7865194971711852999">የመተግበሪያ ጭብጥ ከግድግዳ ወረቀት ቀለሞች ጋር ይዛመዳል</translation>
 <translation id="1383876407941801731">ፍለጋ</translation>
+<translation id="6165508094623778733">በተጨማሪ ይወቁ</translation>
 <translation id="13296465911709339">የእርስዎ ጽሑፍ ወደ ቅንጥብ ሰሌዳው ተቀድቷል</translation>
 <translation id="2735834606413553397">የህዝብ አድራሻ ወደ ቅንጥብ ሰሌዳ ተቀድቷል።</translation>
 <translation id="2977461003134694205">የግላዊነት መረጃ</translation>
+<translation id="5596627076506792578">ተጨማሪ አማራጮች</translation>
+<translation id="3679710115586761518">የግላዊነት ሪፖርት</translation>
+<translation id="1339885674700561397">የBrave ማጠቃለያ ክፈት</translation>
+<translation id="8967142489858814610">የግላዊነት መረጃን ደብቅ</translation>
+<translation id="2600529277811550000">የShields ማጠቃለያዎ ዝግጁ ነው</translation>
+<translation id="8429031532928230614">Brave መጥፎ ነገሮችን ለእርስዎ በመከልከል ሲጠመድ ቆይቷል! <ph name="BEGIN_LINK"/>ማጠቃለያዎን ይመልከቱ<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">የግለኝነት መጠበቂያ ህግ</translation>
 <translation id="5705882733397021510">ወደ ኋላ ተመለስ</translation>
 <translation id="8450375131309292971">ለማደስ ይጎትቱ</translation>
@@ -782,9 +800,6 @@
 <translation id="4945690646623486292">አውታረ መረብ ይምረጡ</translation>
 <translation id="8006088103295786154">የ Brave ን ዋሌት ይድረሱበት</translation>
 <translation id="5308380583665731573">አገናኝ</translation>
-<translation id="8030169304546394654">ግንኙነቱ ተቋርጧል</translation>
-<translation id="3423275441470187644">እምነት</translation>
-<translation id="2391762656119864333">ሻር</translation>
 <translation id="3432029672560911238">የተጠቃሚ መለያ</translation>
 <translation id="5753378322046059140">መለያ ይቀይሩ</translation>
 <translation id="3897092660631435901">ምናሌ</translation>
@@ -912,6 +927,7 @@
 <translation id="616021855350068202">ሚንት አስጀምር</translation>
 <translation id="4377316227435786423">መለያ አስጀምር</translation>
 <translation id="7474306790151660826">multisig አስጀምር</translation>
+<translation id="2391762656119864333">ሻር</translation>
 <translation id="363258595406850968">ፈቃድ ያዘጋጁ</translation>
 <translation id="2091563464450586155">ከሚንት ወደ</translation>
 <translation id="1252941298291625577">በርን</translation>
@@ -944,7 +960,7 @@
 <translation id="7751715172931488388">መግብር ያክሉ</translation>
 <translation id="7285167584112910782">Brave ፈጣን እርምጃ ፍለጋ</translation>
 <translation id="2326703104633309781">Brave ትርጉምን ይጠቀሙ</translation>
-<translation id="5802752138057422257">NON-ASCII ቁምፊዎች ተገኝተዋል!</translation>
+<translation id="6980520267116175375">ያልተጠበቁ ቁምፊዎች ተገኝተዋል</translation>
 <translation id="442709594176931966">ዋናውን መልእክት ይመልከቱ</translation>
 <translation id="2239252396088484499">መልዕክቱን በ ASCII ኢንኮዲንግ ይመልከቱ</translation>
 <translation id="4530494379350999373">መነሻ</translation>
@@ -1113,11 +1129,18 @@
 <translation id="1336494649091412226">እርግጠኛ ነዎት እንደ Brave መዝጋት ትፈልጋላችሁ?</translation>
 <translation id="6061635824229591714">የsite ውሂብን በሙሉ ላጥም?</translation>
 <translation id="1265051174491933207">ማሰስ የsite ውሂብን ያጠፋል እና ሁሉንም '<ph name="SITE_NAME"/>' ታቦች ይዘጋል። ይህን መድገም አይቻልም።</translation>
+<translation id="6723018374385654082">ቅጥያዎች በውስጣዊ ገጾች ላይ አይገኙም</translation>
+<translation id="7139930474949607640">የተጫኑ ቅጥያዎች</translation>
+<translation id="5734827796031203983">የቅጥያዎች ቅንብሮች</translation>
+<translation id="4477067049793511066">የቅጥያ ቅንብሮች</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> በዚህ ገጽ ላይ መሥራት አይችልም</translation>
+<translation id="2695943520968279338">ቅጥያዎችን ያግኙ</translation>
+<translation id="5600670687554041027">የቅጥያ ድጋፍ አሁንም የሙከራ ደረጃ ላይ ነው። አንዳንድ ቅጥያዎች ለሞባይል የተሠሩ አይደሉም፣ ስለዚህ እንደተጠበቀው ላይሠሩ ይችላሉ።</translation>
+<translation id="8429928917752180743">ለ<ph name="EXTENSION_NAME"/> ተጨማሪ አማራጮች</translation>
+<translation id="4350065043422286972">ተሰክቷል</translation>
 <translation id="4426990318287827331">ውሂብ ማሰስ</translation>
 <translation id="7942415993090181327">የውይይት ታሪክ</translation>
 <translation id="6859935199732075666">የፍጹም ፍቶቅን እንድትክፍቱ ጥፍሩ እና ወገኖችቱን ለጥፍትበህ</translation>
-<translation id="2735247450315842119">በግል ትሮች ብሎስ ውስጥ እሴቶችን እንዲኖሩ እንድትፈቅዱ</translation>
-<translation id="8420414929552321089">ሲነቆሉ ላክትሮች በተንገድ የባሇበብቱ እንድታመሉ ግል ትሮችም ይኖራሉ።</translation>
 <translation id="7956713633345437162">የሞባይል ቅዱሳት</translation>
 <translation id="7984508421152399880">አሁን ግዛ</translation>
 <translation id="6261139507111008244">ተልእኮአችንን እና የክፍት ምንጭ ሥራችንን ደግፉ</translation>

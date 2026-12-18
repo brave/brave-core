@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">នៅពេលកម្មវិធីចាកចេញ</translation>
 <translation id="9140049656798805345">បំផ្លាញទិន្នន័យគេហទំព័របច្ចុប្បន្ន</translation>
 <translation id="1680858055899097121">មិនរក្សាទុកផ្ទាំងរវាងសម័យការរុករក</translation>
+<translation id="3640032588085310280">ការចាក់សោកម្មវិធីរុករក</translation>
+<translation id="6801669043381499140">ផ្ទាំងអនាមិកត្រូវបានចាក់សោ</translation>
+<translation id="3923670775625289769">ដោះសោផ្ទាំងអនាមិក</translation>
+<translation id="1898641817963032998">បើកផ្ទាំងធម្មតា</translation>
+<translation id="7948624720465979899">ចាក់សោផ្ទាំងអនាមិក ឬកម្មវិធី Brave ទាំងមូលដោយប្រើការចាក់សោអេក្រង់របស់ឧបករណ៍អ្នក</translation>
 <translation id="7142548388914389999">អនុញ្ញាតវិភាគផលិតផល​ការពារ​ភាពឯកជន (P3A)</translation>
 <translation id="5254037869598726291">ព័ត៌មាន P3A ដែលបានយកអនាមិកជួយ Brave ប៉ាន់ស្មានការប្រើប្រាស់សរុប និងធានាថា យើងកំពុងធ្វើឱ្យលក្ខណៈពិសេសសំខាន់ៗកាន់តែប្រសើរ។</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -237,6 +242,13 @@
 <translation id="6277590914988156928">ប្ដូរកម្មវិធីរុករកតាមចំណូលចិត្តរបស់អ្នក៖ ស្បែក ទីតាំងរបារអាសយដ្ឋាន ផ្លូវកាត់ និងអ្វីៗជាច្រើនទៀត។</translation>
 <translation id="7180865173735832675">កែសម្រួល</translation>
 <translation id="4485415417734000333">ប្រើលំនាំដើម</translation>
+<translation id="142389341645668510">ប្ដូរ Brave តាមបំណង</translation>
+<translation id="157768355422369573">បន្ទាប់៖ ផ្លូវកាត់របារឧបករណ៍</translation>
+<translation id="3267408532523306551">បន្ទាប់៖ ប្ដូរតំរូវតាមបំណងម៉ឺនុយ</translation>
+<translation id="7192842096576108479">បន្ទាប់៖ ស្បែក</translation>
+<translation id="2453860139492968684">បញ្ចប់</translation>
+<translation id="4869146460927742717">ទីតាំងរបារអាសយដ្ឋាន</translation>
+<translation id="8595331512840078460">បង្ហាញរបារឧបករណ៍ខាងក្រោម</translation>
 <translation id="7818938154803162778">ប្រាកដណាស់ ខ្ញុំនឹងជួយ</translation>
 <translation id="5298784657468199167">ផ្ញើរបាយការណ៍គាំង</translation>
 <translation id="6188781052835527980">ផ្ញើរបាយការណ៍វិភាគ ប្រសិនបើអ្នកជួបប្រទះការគាំង ឬបង្កក។</translation>
@@ -393,8 +405,8 @@
 <translation id="3974348661685061050">សាកល្បងដោយឥតគិតថ្លៃរយៈពេល 7 ថ្ងៃ</translation>
 <translation id="5789441016350810005">កំណាពាក្យរវើគណនាបាកម្នាវាបៀណ</translation>
 <translation id="7781069478569868053">ទំព័រផ្ទាំងថ្មី</translation>
-<translation id="5927196110206824867">រូបភាពផ្ទៃខាងក្រោយដែលបានព្រមានគាំទ្រគោលដៅរបស់ Brave ដើម្បីតស៊ូឱ្យមាន Web ដែលមានភាពឯករាជ្យ និងប្រើប្រាស់អ្នកប្រើប្រាស់ជាដំបូង ហើយខុសពី Big Tech យើងវាស់បញ្ចាំងផ្សាយពាណិជ្ជកម្មដោយមិនដឹងខ្លួនដើម្បីរក្សាភាពឯកជនរបស់អ្នក។</translation>
-<translation id="6165508094623778733">ស្វែងយល់​បន្ថែម</translation>
+<translation id="1368293912421988271">បានឧបត្ថម្ភ</translation>
+<translation id="4087245663782762873">ជួយគាំទ្របេសកកម្មរបស់ Brave ក្នុងការកសាងបណ្ដាញឯករាជ្យដែលផ្ដល់អាទិភាពដល់អ្នកប្រើ ជាមួយការផ្សាយពាណិជ្ជកម្មដែលបានឧបត្ថម្ភ។ យើងវាស់ស្ទង់ដំណើរការនៃការផ្សាយពាណិជ្ជកម្មដោយឯកជន ដោយមិនកំណត់អត្តសញ្ញាណអ្នក។ <ph name="BEGIN_LINK"/>ស្វែងយល់បន្ថែម/ជម្រើសដើម្បីបដិសេធ<ph name="END_LINK"/>។</translation>
 <translation id="3171669670217312786">រូបភាពផ្ទៃខាងក្រោយ</translation>
 <translation id="8522669544471808198">បង្ហាញរូបភាពផ្ទៃក្រោយ</translation>
 <translation id="6258554626602400736">បង្ហាញការផ្សាយពាណិជ្ជកម្មទំព័រថ្មី</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">ទទួលបានព័ត៌មានថ្មីៗប្រចាំសប្តាហ៍</translation>
 <translation id="7450323860390658083">ទទួលបានព័ត៌មានអំពីគេហទំព័រណាដែលអ្នកចូលមើលដែលបំពានឯកជនភាពបំផុត។\n\nមានតែអ្នកប៉ុណ្ណោះដែលអាចមើលស្ថិតិឯកជនភាពទាំងនេះបាន។ ជាមួយកម្មវិធីរុករក Brave ទិន្នន័យផ្ទាល់ខ្លួន ឬប្រវត្តិរុកររបស់អ្នកត្រូវបានរក្សាទុក និងការពារនៅលើឧបករណ៍របស់អ្នកជានិច្ច។</translation>
 <translation id="6170159749517116894">បើកការរាយការណ៍ឯកជនភាព</translation>
-<translation id="1669047024429367828">ភាព​ទំនើប</translation>
 <translation id="5966707198760109579">សប្តាហ៍</translation>
 <translation id="8987927404178983737">ខែ</translation>
 <translation id="4302754476737420523">៣ ខែ</translation>
@@ -524,9 +535,16 @@
 <translation id="8710601165725654801">ពណ៌ថាមវន្ត</translation>
 <translation id="7865194971711852999">រូបរាងកម្មវិធីត្រូវនឹងពណ៌ផ្ទាំងរូបភាព</translation>
 <translation id="1383876407941801731">ស្វែងរក</translation>
+<translation id="6165508094623778733">ស្វែងយល់​បន្ថែម</translation>
 <translation id="13296465911709339">អត្ថបទរបស់អ្នកត្រូវបានចម្លងទៅក្ដារតម្បៀត។</translation>
 <translation id="2735834606413553397">អាសយដ្ឋានសាធារណៈ ត្រូវបានចម្លងទៅក្ដារតម្រៀប។</translation>
 <translation id="2977461003134694205">ស្ថិតិឯកជនភាព</translation>
+<translation id="5596627076506792578">ជម្រើសច្រើនទៀត</translation>
+<translation id="3679710115586761518">ការរាយការណ៍ឯកជនភាព</translation>
+<translation id="1339885674700561397">បើកសេចក្ដីសង្ខេបរបស់ Brave</translation>
+<translation id="8967142489858814610">លាក់ស្ថិតិឯកជនភាព</translation>
+<translation id="2600529277811550000">សេចក្ដីសង្ខេបខែលការពាររបស់អ្នករួចរាល់ហើយ</translation>
+<translation id="8429031532928230614">Brave បានរវល់ទប់ស្កាត់របស់អាក្រក់ៗជួយអ្នក! <ph name="BEGIN_LINK"/>មើលសេចក្ដីសង្ខេបរបស់អ្នក<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">គោលនយោបាយឯកជនភាព</translation>
 <translation id="5705882733397021510">ទៅក្រោយវិញ</translation>
 <translation id="8450375131309292971">ទាញដើម្បីផ្ទុកឡើងវិញ</translation>
@@ -807,9 +825,6 @@
 <translation id="4945690646623486292">ជ្រើសរើសបណ្តាញ</translation>
 <translation id="8006088103295786154">ចូលប្រើកាបូប Brave</translation>
 <translation id="5308380583665731573">ភ្ជាប់</translation>
-<translation id="8030169304546394654">បានផ្ដាច់</translation>
-<translation id="3423275441470187644">ជឿជាក់</translation>
-<translation id="2391762656119864333">ដកកំហិត</translation>
 <translation id="3432029672560911238">គណនីអ្នកប្រើប្រាស់</translation>
 <translation id="5753378322046059140">ប្ដូគណនី</translation>
 <translation id="3897092660631435901">ម៉ឺនុយ</translation>
@@ -937,6 +952,7 @@
 <translation id="616021855350068202">ដាក់បង្កើតជាម្ចាស់អេម។</translation>
 <translation id="4377316227435786423">ចាប់ផ្តើមគណនី</translation>
 <translation id="7474306790151660826">ចាប់ផ្តើម multisig</translation>
+<translation id="2391762656119864333">ដក</translation>
 <translation id="363258595406850968">កំណត់អំណាច</translation>
 <translation id="2091563464450586155">ចុះហត្ថលេខាទៅ</translation>
 <translation id="1252941298291625577">បំផ្លាញ</translation>
@@ -969,7 +985,7 @@
 <translation id="7751715172931488388">បន្ថែមវិចិត្រទៀត</translation>
 <translation id="7285167584112910782">ស្វែងរកសកម្មភាពរហ័សរបស់ Brave</translation>
 <translation id="2326703104633309781">ប្រើ Brave បកប្រែ</translation>
-<translation id="5802752138057422257">មានតួអក្សរមិនមែន ASCII!'</translation>
+<translation id="6980520267116175375">រកឃើញតួអក្សរដែលមិនរំពឹងទុក</translation>
 <translation id="442709594176931966">មើលសារដើម</translation>
 <translation id="2239252396088484499">មើលសារឱ្យនៅក្នុងការអាំងកូដខ្លះ ASCII</translation>
 <translation id="4530494379350999373">ប្រភពដើម</translation>
@@ -1138,11 +1154,18 @@
 <translation id="1336494649091412226">តើ​អ្នក​ប្រាកដ​ថា​ចង់​ចាក​ចេញ​ពី Brave ទេ?</translation>
 <translation id="6061635824229591714">បំផ្លាញទិន្នន័យគេហទំព័រ?</translation>
 <translation id="1265051174491933207">ការបំផ្លាញនេះ នឹងលុបទិន្នន័យគេហទំព័រ ហើយបិទផ្ទាំង '<ph name="SITE_NAME"/>' ទាំងអស់។ វាមិនអាចត្រូវបានធ្វើវិញឡើងវិញបានទេ។</translation>
+<translation id="6723018374385654082">កម្មវិធីបន្ថែមមិនអាចប្រើបាននៅលើទំព័រខាងក្នុងទេ</translation>
+<translation id="7139930474949607640">កម្មវិធីបន្ថែមដែលបានដំឡើង</translation>
+<translation id="5734827796031203983">ការកំណត់កម្មវិធីបន្ថែម</translation>
+<translation id="4477067049793511066">ការកំណត់កម្មវិធីបន្ថែម</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> មិនអាចដំណើរការនៅលើទំព័រនេះបានទេ</translation>
+<translation id="2695943520968279338">ស្វែងរកកម្មវិធីបន្ថែម</translation>
+<translation id="5600670687554041027">ការគាំទ្រកម្មវិធីបន្ថែមនៅតែស្ថិតក្នុងដំណាក់កាលពិសោធន៍។ កម្មវិធីបន្ថែមមួយចំនួនមិនត្រូវបានបង្កើតសម្រាប់ទូរសព្ទចល័តទេ ដូច្នេះវាអាចមិនដំណើរការដូចការរំពឹងទុក។</translation>
+<translation id="8429928917752180743">ជម្រើសច្រើនទៀតសម្រាប់ <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">បានខ្ទាស់</translation>
 <translation id="4426990318287827331">បំផ្លាញទិន្នន័យ</translation>
 <translation id="7942415993090181327">ប្រវត្តិការជជែក</translation>
 <translation id="6859935199732075666">បង្ហាញកំហុសការសមន្ត្រីទំងែសកម្មភាព</translation>
-<translation id="2735247450315842119">អនុញ្ញាតការបរិច្ឆេទក្នុងផ្ទាំងបែបកម្មឯកជន</translation>
-<translation id="8420414929552321089">ប្រសិនបើបានអនុញ្ញាត ផ្ទាំងឯកជនក៏នឹងមើលឃើញបានដែរ នៅពេលកម្មវិធីជាច្រើនបានបើក។</translation>
 <translation id="7956713633345437162">កត់ចំណាំចល័ត</translation>
 <translation id="7984508421152399880">ទិញឥឡូវនេះ</translation>
 <translation id="6261139507111008244">គាំទ្របេសកម្ម និងការងារបើកប្រភពរបស់យើង</translation>
