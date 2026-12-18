@@ -281,26 +281,6 @@ void BraveShieldsWebContentsObserver::OnNavigationCreated(
       current_frame_host);
 }
 
-void BraveShieldsWebContentsObserver::DidFinishNavigation(
-    NavigationHandle* navigation_handle) {
-  ShieldsSettingsOrigin::OnNavigationFinished(
-      base::PassKey<BraveShieldsWebContentsObserver>(), navigation_handle);
-}
-
-void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
-    content::WebContents* new_contents,
-    content::RenderFrameHost* source_render_frame_host,
-    const GURL& url,
-    const content::Referrer& referrer,
-    WindowOpenDisposition disposition,
-    ui::PageTransition transition,
-    bool started_from_context_menu,
-    bool renderer_initiated) {
-  ShieldsSettingsOrigin::SetForNewWindow(
-      base::PassKey<BraveShieldsWebContentsObserver>(), new_contents,
-      source_render_frame_host, renderer_initiated);
-}
-
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
     NavigationHandle* navigation_handle) {
   ShieldsSettingsOrigin::OnReadyToCommitNavigation(
@@ -327,6 +307,26 @@ void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
   }
 
   SendShieldsSettings(navigation_handle);
+}
+
+void BraveShieldsWebContentsObserver::DidFinishNavigation(
+    NavigationHandle* navigation_handle) {
+  ShieldsSettingsOrigin::OnNavigationFinished(
+      base::PassKey<BraveShieldsWebContentsObserver>(), navigation_handle);
+}
+
+void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
+    content::WebContents* new_contents,
+    content::RenderFrameHost* source_render_frame_host,
+    const GURL& url,
+    const content::Referrer& referrer,
+    WindowOpenDisposition disposition,
+    ui::PageTransition transition,
+    bool started_from_context_menu,
+    bool renderer_initiated) {
+  ShieldsSettingsOrigin::SetForNewWindow(
+      base::PassKey<BraveShieldsWebContentsObserver>(), new_contents,
+      source_render_frame_host, renderer_initiated);
 }
 
 void BraveShieldsWebContentsObserver::BlockAllowedScripts(

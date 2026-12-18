@@ -24,5 +24,19 @@ TEST_F(ShieldsSettingsOriginTest, ForFrameWithoutValueUsesCommittedUrlOrigin) {
             ShieldsSettingsOrigin::ForFrame(*main_rfh()).GetURL());
 }
 
+TEST_F(ShieldsSettingsOriginTest, CommittingDocumentWithoutOpenerData) {
+  // The test browser client does not capture an opener value at creation.
+  const GURL page("https://a.test/page");
+  auto navigation = content::NavigationSimulator::CreateBrowserInitiated(
+      page, web_contents());
+  navigation->Start();
+  navigation->ReadyToCommit();
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForCommittingDocument(
+                *navigation->GetNavigationHandle())
+                .GetURL());
+  navigation->Commit();
+}
+
 }  // namespace
 }  // namespace brave_shields

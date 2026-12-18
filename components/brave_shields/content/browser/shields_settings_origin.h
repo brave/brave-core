@@ -47,6 +47,11 @@ inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
 class ShieldsSettingsOrigin {
  public:
   ShieldsSettingsOrigin() = default;
+
+  // Registers the extended-info handlers for kShieldsSettingsOriginSessionKey
+  // and kShieldsSettingsOriginOpenerSessionKey. Call once from
+  // PreBrowserStart(), before saving or restoring sessions. Registering either
+  // key twice DCHECKs.
   static void RegisterSessionHandler();
 
   // Returns the key of the outermost page that contains `frame`.

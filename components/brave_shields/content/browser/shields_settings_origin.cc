@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/check_is_test.h"
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
@@ -54,6 +55,8 @@ class DocumentSettingsOrigin
   const ShieldsSettingsOrigin opener;
 
  private:
+  friend content::DocumentUserData<DocumentSettingsOrigin>;
+
   // No public constructors to force going through static methods of
   // DocumentUserData (e.g. CreateForCurrentDocument).
   DocumentSettingsOrigin(content::RenderFrameHost* frame,
@@ -61,7 +64,6 @@ class DocumentSettingsOrigin
                          ShieldsSettingsOrigin opener)
       : DocumentUserData(frame), value(value), opener(opener) {}
 
-  friend content::DocumentUserData<DocumentSettingsOrigin>;
   DOCUMENT_USER_DATA_KEY_DECL();
 };
 DOCUMENT_USER_DATA_KEY_IMPL(DocumentSettingsOrigin);
@@ -355,9 +357,12 @@ ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
   // it.
   const auto* data =
       NavigationOpenerSettingsOrigin::GetForNavigationHandle(handle);
-  const ShieldsSettingsOrigin opener =
-      data ? data->opener : ShieldsSettingsOrigin();
-  return {ForUrl(handle.GetURL(), opener), opener};
+  if (!data) {
+    CHECK_IS_TEST();
+    return {ForUrl(handle.GetURL(), ShieldsSettingsOrigin()),
+            ShieldsSettingsOrigin()};
+  }
+  return {ForUrl(handle.GetURL(), data->opener), data->opener};
 }
 
 // static

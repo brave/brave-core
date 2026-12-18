@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -16,19 +17,29 @@
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
 #include "base/location.h"
+#include "base/memory/ptr_util.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
+#include "base/unguessable_token.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/sessions/content/content_serialized_navigation_builder.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
+#include "content/browser/renderer_host/browsing_context_state.h"
+#include "content/browser/renderer_host/frame_tree_node.h"
+#include "content/browser/renderer_host/render_frame_host_impl.h"
+#include "content/browser/renderer_host/render_view_host_impl.h"
 #include "content/public/browser/back_forward_cache.h"
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/navigation_controller.h"
@@ -47,7 +58,9 @@
 #include "content/public/test/navigation_handle_observer.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
+#include "content/test/test_render_frame_host_factory.h"
 #include "extensions/buildflags/buildflags.h"
+#include "mojo/public/cpp/bindings/pending_associated_remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/default_handlers.h"
@@ -56,6 +69,7 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/blink/public/common/input/web_mouse_event.h"
+#include "third_party/blink/public/common/tokens/tokens.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/point_conversions.h"
 #include "url/gurl.h"
@@ -132,11 +146,78 @@ class ReusedFrameCommitObserver : public content::WebContentsObserver {
   bool observed_ = false;
 };
 
+// Intercepts beforeunload as RenderFrameHostImplForBeforeUnloadInterceptor in
+// content's render_frame_host_impl_browsertest.cc does. The test supplies the
+// completion after the competing navigation commits.
+class BeforeUnloadPausingRenderFrameHost : public content::RenderFrameHostImpl {
+ public:
+  using content::RenderFrameHostImpl::RenderFrameHostImpl;
+
+  void PauseNextBeforeUnload() {
+    pause_beforeunload_ = true;
+    DisableBeforeUnloadHangMonitorForTesting();
+    DoNotDeleteForTesting();
+  }
+
+  bool WaitForBeforeUnload() { return beforeunload_.Wait(); }
+
+  void SendBeforeUnload(
+      bool is_reload,
+      bool should_run_before_unload_asynchronously,
+      base::WeakPtr<content::RenderFrameHostImpl> rfh) override {
+    if (!pause_beforeunload_) {
+      content::RenderFrameHostImpl::SendBeforeUnload(
+          is_reload, should_run_before_unload_asynchronously, rfh);
+      return;
+    }
+    EXPECT_FALSE(should_run_before_unload_asynchronously);
+    EXPECT_EQ(this, rfh.get());
+    pause_beforeunload_ = false;
+    beforeunload_.SetValue();
+  }
+
+ private:
+  friend class BeforeUnloadPausingFrameFactory;
+
+  bool pause_beforeunload_ = false;
+  base::test::TestFuture<void> beforeunload_;
+};
+
+class BeforeUnloadPausingFrameFactory
+    : public content::TestRenderFrameHostFactory {
+ protected:
+  std::unique_ptr<content::RenderFrameHostImpl> CreateRenderFrameHost(
+      content::SiteInstance* site_instance,
+      scoped_refptr<content::RenderViewHostImpl> render_view_host,
+      content::RenderFrameHostDelegate* delegate,
+      content::FrameTree* frame_tree,
+      content::FrameTreeNode* frame_tree_node,
+      int32_t routing_id,
+      mojo::PendingAssociatedRemote<content::mojom::Frame> frame_remote,
+      const blink::LocalFrameToken& frame_token,
+      const blink::DocumentToken& document_token,
+      base::UnguessableToken devtools_frame_token,
+      const blink::InitiatorStateToken& initiator_state_token,
+      bool renderer_initiated_creation,
+      content::RenderFrameHostImpl::LifecycleStateImpl lifecycle_state,
+      scoped_refptr<content::BrowsingContextState> browsing_context_state)
+      override {
+    return base::WrapUnique(new BeforeUnloadPausingRenderFrameHost(
+        site_instance, std::move(render_view_host), delegate, frame_tree,
+        frame_tree_node, routing_id, std::move(frame_remote), frame_token,
+        document_token, devtools_frame_token, initiator_state_token,
+        renderer_initiated_creation, lifecycle_state,
+        std::move(browsing_context_state),
+        frame_tree_node->frame_owner_element_type(), frame_tree_node->parent(),
+        frame_tree_node->fenced_frame_status()));
+  }
+};
+
 // Returns the session data that `entry` saves under `key`, after a round trip
 // through session serialization.
 std::string RestoredSessionValue(content::NavigationEntry* entry,
                                  content::BrowserContext* browser_context,
-                                 const char* key) {
+                                 std::string_view key) {
   const auto saved =
       sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(0,
                                                                         entry);
@@ -147,7 +228,8 @@ std::string RestoredSessionValue(content::NavigationEntry* entry,
   const auto resaved =
       sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(
           0, restored.get());
-  const std::string* value = base::FindOrNull(resaved.extended_info_map(), key);
+  const std::string* value =
+      base::FindOrNull(resaved.extended_info_map(), std::string(key));
   return value ? *value : std::string();
 }
 
@@ -930,6 +1012,7 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 // opener value of the document that was current when it was created.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NavigationKeepsOpenerValueFromCreation) {
+  BeforeUnloadPausingFrameFactory frame_factory;
   NavigateTo(Page("b.com"));
   auto* opener = web_contents();
   content::WebContents* new_window = nullptr;
@@ -941,13 +1024,22 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   }
   ASSERT_TRUE(content::WaitForLoadStop(new_window));
   ASSERT_EQ(Site("c.com"), KeyOf(new_window));
-  // The new window's renderer answers beforeunload late, so the opener's
-  // navigation waits for the beforeunload timeout.
-  ASSERT_TRUE(ExecJs(new_window, R"(
-      addEventListener('beforeunload', () => {
-        const end = Date.now() + 1000;
-        while (Date.now() < end) {}
-      });)"));
+  content::PrepContentsForBeforeUnloadTest(new_window);
+  ASSERT_TRUE(ExecJs(new_window, "addEventListener('beforeunload', () => {});",
+                     content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                     ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  auto* original_frame = static_cast<BeforeUnloadPausingRenderFrameHost*>(
+      new_window->GetPrimaryMainFrame());
+  base::ScopedClosureRunner resume_deletion(
+      base::BindLambdaForTesting([frame = original_frame->GetWeakPtr()] {
+        if (!frame) {
+          return;
+        }
+        frame->ResumeDeletionForTesting();
+        if (frame->IsPendingDeletion()) {
+          frame->OnUnloadACK();
+        }
+      }));
 
   const GURL typed = Page("d.com");
   const GURL blank("about:blank?created");
@@ -955,16 +1047,21 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   content::TestNavigationObserver blank_navigation(blank);
   blank_navigation.WatchExistingWebContents();
   // While the address bar navigation waits to commit, the opener navigates the
-  // new window.
+  // new window. Hold beforeunload completion until the address bar commit.
   content::CommitMessageDelayer delayer(
       new_window, typed,
       base::BindLambdaForTesting([&](content::RenderFrameHost*) {
+        original_frame->PauseNextBeforeUnload();
         EXPECT_TRUE(
             ExecJs(opener, content::JsReplace("w.location = $1", blank)));
+        EXPECT_TRUE(original_frame->WaitForBeforeUnload());
       }));
   new_window->GetController().LoadURL(typed, content::Referrer(),
                                       ui::PAGE_TRANSITION_TYPED, std::string());
   delayer.Wait();
+  ASSERT_EQ(typed, new_window->GetLastCommittedURL());
+  EXPECT_TRUE(original_frame->is_waiting_for_beforeunload_completion());
+  original_frame->SimulateBeforeUnloadCompleted(true);
   blank_navigation.Wait();
   ASSERT_EQ(blank, new_window->GetLastCommittedURL());
   // The d.com document, which has no opener value, committed before the
