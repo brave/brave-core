@@ -103,7 +103,9 @@ void TabCyclingController::OnTabStripModelChanged(
     // tab, a reopened tab and a tab moved in from another window all report the
     // time their contents was constructed. So only the activations this
     // controller sees count as use, and anything that left a window's working
-    // set by being closed or moved starts again at the back.
+    // set by being closed or moved starts again at the back. Iterate in reverse
+    // so that, within one insertion, a tab appended later sits ahead of earlier
+    // ones in mru_tabs_.
     for (const auto& contents :
          std::views::reverse(change.GetInsert()->contents)) {
       const tabs::TabHandle handle = contents.tab->GetHandle();
