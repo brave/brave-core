@@ -27,7 +27,7 @@ Profile* LoadBaselineConfiguration(Profile* profile, int configuration_bits) {
   }
 
   brave_shields::BraveShieldsSettingsService* shields_settings =
-      BraveShieldsSettingsServiceFactory::GetForProfile(profile);
+      BraveShieldsSettingsServiceFactory::GetForProfile(active_profile);
   shields_settings->SetDefaultFingerprintMode(
       (configuration_bits & kCaptchaConfigFingerprintBit)
           ? brave_shields::mojom::FingerprintMode::ALLOW_MODE

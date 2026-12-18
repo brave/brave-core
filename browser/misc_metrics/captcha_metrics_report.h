@@ -24,6 +24,9 @@ namespace misc_metrics {
 // then clears |counts_dict_pref| and reschedules |timer| with |callback|.
 // Skips |report| on a first-ever run. Reschedules without reporting when the
 // interval has not yet elapsed.
+// |callback| is stored on |timer| until it fires or |timer| is destroyed, so
+// the callback target must outlive |timer|. Callers that own |timer| as a
+// member may bind with base::Unretained(this).
 void MaybeReportAndReschedule(PrefService* local_state,
                               std::string_view last_record_time_pref,
                               base::TimeDelta interval,

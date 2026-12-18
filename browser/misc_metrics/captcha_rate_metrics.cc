@@ -135,9 +135,10 @@ void ReportRates(const base::DictValue& rates) {
     p3a_utils::SetCustomAttribute(
         kCaptchaCustomAttributeBotName,
         brave_stats::IsHeadlessOrAutomationMode() ? "true" : "false");
+    // std::min to keep the reported rate at most 100%.
     p3a_utils::RecordPercentageHistogram(
         CaptchaInteractiveRateHistogramName(details.config),
-        kCaptchaRateBuckets, user_activated, page_loads);
+        kCaptchaRateBuckets, std::min(user_activated, page_loads), page_loads);
   }
 }
 
@@ -155,7 +156,11 @@ CaptchaRateMetrics::~CaptchaRateMetrics() = default;
 
 // static
 void CaptchaRateMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
-  registry->RegisterDictionaryPref(kMiscMetricsCaptchaRatesDictionaryPref, {});
+  // We mark this as LOSSY_PREF since we touch this pref on every page load.
+  // This relaxes how frequently the data is persisted to disk. A browser crash
+  // could result in loss of recent counts.
+  registry->RegisterDictionaryPref(kMiscMetricsCaptchaRatesDictionaryPref, {},
+                                   PrefRegistry::LOSSY_PREF);
   registry->RegisterTimePref(kMiscMetricsCaptchaRatesLastRecordTime, {});
 }
 

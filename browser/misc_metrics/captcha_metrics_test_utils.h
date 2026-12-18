@@ -38,9 +38,10 @@ std::string CaptchaInteractiveRateTestConfigName(
 const char* CaptchaInteractiveRateHistogramName(
     CaptchaInteractiveRateConfig config);
 
-// Applies |config| to |profile|. |configuration_bits| uses 0 for the config's
-// required value and 1 for a deviation from that value. Returns the profile
-// that recording and matching checks should use.
+// Applies |config| to |profile|, or to its incognito profile when
+// |kCaptchaConfigIncognitoBit| is set. |configuration_bits| uses 0 for the
+// config's required value and 1 for a deviation from that value. Returns the
+// profile that recording and matching checks should use.
 Profile* LoadCaptchaInteractiveRateTestConfiguration(
     Profile* profile,
     CaptchaInteractiveRateConfig config,

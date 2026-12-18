@@ -67,6 +67,12 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.AIChat.UsageWeekly", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.UsedConversationStarter", {}},
     {"Brave.Ads.ClearData", MetricConfig{.ephemeral = true}},
+    // Please keep the names consistent with captcha_rate_metrics.h
+    {"Brave.Captcha.InteractiveRate.Baseline", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
     {"Brave.Core.BookmarkCount", {}},
     {"Brave.Core.CrashReportsEnabled", {}},
     {"Brave.Core.DomainsLoaded.Default", {}},
@@ -289,13 +295,7 @@ inline constexpr auto kCollectedExpressHistograms =
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kDateOfActivation, MetricAttribute::kVersion, MetricAttribute::kYoi, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode, MetricAttribute::kWoi},
       .record_activation_date = true,
     }},
-    // Please keep the names consistent with captcha_rate_metrics.h
-    {"Brave.Captcha.InteractiveRate.Baseline", MetricConfig{
-      .ephemeral = true,
-      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
-      .custom_attributes = {"likely_bot"},
-    }},
-     // Please keep the names consistent with captcha_metrics.h
+    // Please keep the names consistent with captcha_metrics.h
     {"Brave.CaptchaCount.Cloudflare", MetricConfig{
       .ephemeral = true,
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},

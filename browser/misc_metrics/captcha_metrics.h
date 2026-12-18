@@ -177,7 +177,9 @@ class CaptchaMetrics {
   void MaybeReportProvider(
       const CaptchaProviderMetricDetails& provider_details);
 
-  // The timer to help schedule the next reporting.
+  // The timer to help schedule the next reporting. Declared first, so it is
+  // destroyed last. Unretained MaybeReport callbacks stay safe because
+  // ~WallClockTimer cancels them while |this| is still alive.
   base::WallClockTimer report_timer_;
   std::unique_ptr<CaptchaRateMetrics> rate_metrics_;
   raw_ptr<PrefService> local_state_;

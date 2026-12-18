@@ -177,7 +177,29 @@ TEST_P(CaptchaInteractiveRateMetricsTest, ConfigurationBits) {
   for (int configuration = 0; configuration < (1 << 4); ++configuration) {
     SCOPED_TRACE(configuration);
 
+    // Reset original Shields so incognito deviations start from baseline.
+    LoadConfiguration();
     Profile* profile = LoadConfiguration(configuration);
+    ASSERT_TRUE(profile);
+
+    brave_shields::BraveShieldsSettingsService* matching_shields =
+        BraveShieldsSettingsServiceFactory::GetForProfile(profile);
+    ASSERT_TRUE(matching_shields);
+    EXPECT_EQ(matching_shields->GetDefaultFingerprintMode(),
+              (configuration & kCaptchaConfigFingerprintBit)
+                  ? brave_shields::mojom::FingerprintMode::ALLOW_MODE
+                  : brave_shields::mojom::FingerprintMode::STANDARD_MODE);
+    EXPECT_EQ(matching_shields->GetDefaultAdBlockMode(),
+              (configuration & kCaptchaConfigAdBlockBit)
+                  ? brave_shields::mojom::AdBlockMode::ALLOW
+                  : brave_shields::mojom::AdBlockMode::STANDARD);
+    if (configuration & kCaptchaConfigIncognitoBit) {
+      EXPECT_EQ(shields_settings()->GetDefaultFingerprintMode(),
+                brave_shields::mojom::FingerprintMode::STANDARD_MODE);
+      EXPECT_EQ(shields_settings()->GetDefaultAdBlockMode(),
+                brave_shields::mojom::AdBlockMode::STANDARD);
+    }
+
     const bool matches = MatchesConfiguration(profile);
 
     int required_bits = configuration;

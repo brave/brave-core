@@ -110,13 +110,10 @@ class CaptchaInteractiveRateMetricsBrowserTest
 
 IN_PROC_BROWSER_TEST_P(CaptchaInteractiveRateMetricsBrowserTest,
                        RecordsInteractiveRatePageLoads) {
-  const int page_loads_before =
-      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey);
   NavigateAndWaitForLoad(GetURL("example.com", "/simple.html"));
 
   EXPECT_EQ(
-      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey),
-      page_loads_before + 1);
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey), 1);
   EXPECT_EQ(
       GetInteractiveRateCount(kCaptchaInteractiveRateDictValueUserActivatedKey),
       0);
@@ -124,14 +121,11 @@ IN_PROC_BROWSER_TEST_P(CaptchaInteractiveRateMetricsBrowserTest,
 
 IN_PROC_BROWSER_TEST_P(CaptchaInteractiveRateMetricsBrowserTest,
                        RecordsInteractiveRateUserActivatedCaptcha) {
-  const int page_loads_before =
-      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey);
   NavigateAndWaitForLoad(GoogleCaptchaUrl());
   ASSERT_TRUE(content::ExecJs(web_contents(), "true"));
 
   EXPECT_EQ(
-      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey),
-      page_loads_before + 1);
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey), 1);
   EXPECT_EQ(
       GetInteractiveRateCount(kCaptchaInteractiveRateDictValueUserActivatedKey),
       1);

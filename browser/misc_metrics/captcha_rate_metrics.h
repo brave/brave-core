@@ -89,7 +89,9 @@ class CaptchaRateMetrics {
   // schedules the next report. Does not emit on a first-ever registration.
   void MaybeReport();
 
-  // The timer to help schedule the next reporting.
+  // The timer to help schedule the next reporting. Declared first, so it is
+  // destroyed last. Unretained MaybeReport callbacks stay safe because
+  // ~WallClockTimer cancels them while |this| is still alive.
   base::WallClockTimer report_timer_;
   raw_ptr<PrefService> local_state_;
   raw_ptr<BraveShieldsSettingsServiceFactory> shields_settings_factory_;
