@@ -92,6 +92,8 @@ public class BraveMainSettingsSearchIndexTest {
         assertSearchFindsAppIcon("custom icon");
         assertSearchFindsAppIcon("launcher icon");
         assertSearchFindsAppIcon("change icon");
+        assertSearchFindsAppIcon("icon");
+        assertSearchFindsAppIcon("logo");
         // Matching is case insensitive.
         assertSearchFindsAppIcon("Custom App Icon");
     }

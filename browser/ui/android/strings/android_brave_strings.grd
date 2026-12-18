@@ -801,7 +801,7 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
         Change app icon
       </message>
       <message name="IDS_PREFS_APP_ICON_KEYWORDS" desc="Comma separated phrases that also find the Change app icon setting in Settings search. Each phrase is matched as a whole, so list the ways a user might word the search.">
-        custom app icon, custom icon, customize app icon, change icon, launcher icon, home screen icon, alternate icon, app logo
+        custom app icon, custom icon, customize app icon, change icon, launcher icon, home screen icon, alternate icon, app logo, icon, logo
       </message>
       <message name="IDS_APP_ICON_BRAVE_ICONS_SECTION_TITLE" desc="Heading above the list of launcher icons designed by Brave.">
         Brave icons
