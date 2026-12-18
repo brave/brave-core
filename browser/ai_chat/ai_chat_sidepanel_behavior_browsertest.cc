@@ -131,7 +131,10 @@ class AIChatGlobalSidePanelBrowserTest
     content::WaitForLoadStop(side_panel_web_contents);
   }
 
-  void OpenLinkFromChat(content::WebContents* chat, const GURL& url) {
+  void OpenLinkFromChat(content::WebContents* chat,
+                        const GURL& url,
+                        base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     ASSERT_TRUE(chat->GetWebUI());
     auto* chat_ui = chat->GetWebUI()->GetController()->GetAs<AIChatUI>();
     ASSERT_TRUE(chat_ui);
@@ -146,7 +149,10 @@ class AIChatGlobalSidePanelBrowserTest
   }
 
   // Opens a link through the conversation frame's own UI handler.
-  void OpenModelSupportFromConversation(content::WebContents* chat) {
+  void OpenModelSupportFromConversation(
+      content::WebContents* chat,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     conversation_rfh_ = chat->GetPrimaryMainFrame();
     ASSERT_TRUE(base::test::RunUntil(
         [&] { return GetConversationEntriesFrame() != nullptr; }));
@@ -166,9 +172,12 @@ class AIChatGlobalSidePanelBrowserTest
     opened.Wait();
   }
 
-  void VerifyLinkOpenedFromOnlyTab(base::WeakPtr<BrowserWindowInterface> window,
-                                   content::WebContents* leo,
-                                   const GURL& url) {
+  void VerifyLinkOpenedFromOnlyTab(
+      base::WeakPtr<BrowserWindowInterface> window,
+      content::WebContents* leo,
+      const GURL& url,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     ASSERT_TRUE(window);
     auto* tabs = window->GetTabStripModel();
     EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);

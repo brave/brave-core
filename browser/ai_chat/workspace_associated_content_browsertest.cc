@@ -212,7 +212,11 @@ class WorkspaceAssociatedContentBrowserTest
     return stored.Take();
   }
 
-  void CheckOpenWorkspaceFile(ui::mojom::WindowOpenDisposition disposition) {
+  void CheckOpenWorkspaceFile(
+      ui::mojom::WindowOpenDisposition disposition,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(testing::Message()
+                 << location.ToString() << " disposition=" << disposition);
     auto* profile = browser()->GetProfile();
     SetUserOptedIn(profile->GetPrefs(), true);
     WorkspaceAssociatedContent workspace(std::nullopt, profile,
