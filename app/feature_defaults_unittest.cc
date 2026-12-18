@@ -254,7 +254,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &metrics::private_metrics::kPrivateMetricsFeature,
       &metrics::structured::kPhoneHubStructuredMetrics,
       &multistep_filter::kMultistepFilter,
-      &network::features::kBrowsingTopics,
       &network::features::kCacheSharingForPervasiveResources,
       &network::features::kPervasiveSharedDictionaries,
       &network_time::kNetworkTimeServiceQuerying,
