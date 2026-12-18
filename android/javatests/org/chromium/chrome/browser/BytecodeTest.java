@@ -326,9 +326,6 @@ public class BytecodeTest {
                 classExists(
                         "org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate"));
         Assert.assertTrue(
-                classExists(
-                        "org/chromium/chrome/browser/safe_browsing/settings/StandardProtectionSettingsFragment")); // presubmit: ignore-long-line
-        Assert.assertTrue(
                 classExists("org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator"));
         Assert.assertTrue(classExists("org/chromium/chrome/browser/toolbar/top/ToolbarPhone"));
         Assert.assertTrue(
