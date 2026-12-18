@@ -1269,7 +1269,7 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
   }
 
   // Opens the readable page which answers the speedreader's reload according to
-  // |mode| ("redirect" or "attachment").
+  // |mode| ("redirect", "self-redirect" or "attachment").
   void NavigateToReadablePage(std::string_view mode) {
     NavigateToPageSynchronously(base::StrCat({kTestPageReadable, "?", mode}),
                                 ui::mojom::WindowOpenDisposition::kCurrentTab);
@@ -1339,9 +1339,16 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
       return nullptr;
     }
 
+    if (request.GetURL().query() == "self-redirect" && requests_count_ > 2) {
+      return nullptr;
+    }
+
     auto response = std::make_unique<net::test_server::BasicHttpResponse>();
     response->set_content_type("text/html");
-    if (request.GetURL().query() == "redirect") {
+    if (request.GetURL().query() == "self-redirect") {
+      response->set_code(net::HTTP_FOUND);
+      response->AddCustomHeader("Location", request.relative_url);
+    } else if (request.GetURL().query() == "redirect") {
       response->set_code(net::HTTP_FOUND);
       response->AddCustomHeader("Location", victim_url().spec());
     } else {
@@ -1501,16 +1508,39 @@ IN_PROC_BROWSER_TEST_F(SpeedReaderContentSpoofBrowserTest,
                                               false);
   ASSERT_TRUE(reload_manager.WaitForRequestRedirected());
 
-  // The reload in flight keeps Speedreader in the distilling state, so storing
-  // the content doesn't trigger another reload.
-  tab_helper()->SetDistillStateForTesting(
-      speedreader::Distilling(speedreader::Distilling::Reason::kManual));
+  // Speedreader's reload replaces the one in flight.
   tab_helper()->ResumePageDistillationForTesting();
 
   ASSERT_TRUE(reload_manager.WaitForNavigationFinished());
   ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
 
   ExpectVictimPageIsIntact();
+}
+
+// Speedreader's reload is redirected to the very same url, so the loader is
+// restarted at the url the content was distilled from. The content is bound to
+// the redirected navigation and must not be sent to it.
+IN_PROC_BROWSER_TEST_F(SpeedReaderContentSpoofBrowserTest,
+                       DistilledContentIsNotSentToSelfRedirectedReload) {
+  ASSERT_NO_FATAL_FAILURE(NavigateToReadablePage("self-redirect"));
+  const GURL readable_url = ActiveWebContents()->GetLastCommittedURL();
+
+  content::TestNavigationManager reload_manager(ActiveWebContents(),
+                                                readable_url);
+  TurnOnReaderMode();
+  ASSERT_TRUE(reload_manager.WaitForNavigationFinished());
+  ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
+
+  EXPECT_EQ(readable_url, ActiveWebContents()->GetLastCommittedURL());
+
+  EXPECT_EQ(
+      speedreader::IsDistilled(tab_helper()->PageDistillState()),
+      content::EvalJs(ActiveWebContents(),
+                      "!!document.getElementById('brave_speedreader_style')",
+                      content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                      ISOLATED_WORLD_ID_BRAVE_INTERNAL)
+          .ExtractBool());
+  EXPECT_FALSE(speedreader::IsDistilling(tab_helper()->PageDistillState()));
 }
 
 class SpeedReaderWithSplitViewBrowserTest : public SpeedReaderBrowserTest {
