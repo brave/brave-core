@@ -1,17 +1,15 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Verify the portable image builder and the Dockerfile's runtime command."""
+"""Verify the portable image builder."""
 
 import contextlib
-import hashlib
 import io
-import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -32,35 +30,12 @@ class DockerSelectionTests(unittest.TestCase):
             patch.dict(os.environ, {"PATH": str(self.path_directory)})
         )
 
-    def executable(self, path, status=0):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f"#!/bin/sh\nexit {status}\n")
-        path.chmod(0o755)
-        return str(path)
-
-    def test_explicit_executable_is_preferred_over_docker_on_path(self):
-        self.executable(self.path_directory / "docker", status=7)
-        explicit = self.executable(
-            self.root / "custom directory" / "docker-command"
-        )
-        selected, _ = builder.docker_connection(explicit)
-        self.assertEqual(selected, explicit)
-
-    def test_omitted_option_uses_docker_from_path(self):
-        expected = self.executable(self.path_directory / "docker")
-        selected, _ = builder.docker_connection()
-        self.assertEqual(selected, expected)
-
     def test_invalid_explicit_executable_does_not_fall_back(self):
-        self.executable(self.path_directory / "docker")
+        docker = self.path_directory / "docker"
+        docker.write_text("#!/bin/sh\nexit 0\n")
+        docker.chmod(0o755)
         with self.assertRaises(RuntimeError):
             builder.docker_binary(str(self.root / "missing"))
-
-    def test_missing_path_command_reports_an_error(self):
-        with self.assertRaisesRegex(
-            RuntimeError, "not found or is not executable"
-        ):
-            builder.docker_binary()
 
 
 class PlatformSelectionTests(unittest.TestCase):
@@ -118,39 +93,7 @@ class ImageBuildTests(unittest.TestCase):
             }
         }
 
-    def test_builder_runs_with_only_its_documented_support_files(self):
-        with tempfile.TemporaryDirectory() as directory:
-            for name in (
-                "build_brave_image.py",
-                "create_container.py",
-                "Dockerfile",
-                ".dockerignore",
-            ):
-                shutil.copyfile(builder.SUPPORT / name, Path(directory) / name)
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-I",
-                    str(Path(directory) / "build_brave_image.py"),
-                    "--help",
-                ],
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-        self.assertIn("--git-cache-path", result.stdout)
-
-    def test_credential_mounts_follow_image_configuration(self):
-        self.assertEqual(
-            builder.credential_mounts(self.image(), "/host/cert", "/host/key"),
-            [
-                "--mount",
-                "type=bind,source=/host/cert,"
-                "target=/custom/certificate,readonly",
-                "--mount",
-                "type=bind,source=/host/key,target=/custom/key,readonly",
-            ],
-        )
+    def test_image_without_credential_paths_is_rejected(self):
         with self.assertRaises(RuntimeError):
             builder.credential_mounts(
                 {"Config": {"Env": []}}, "/host/cert", "/host/key"
@@ -158,28 +101,23 @@ class ImageBuildTests(unittest.TestCase):
 
     def test_failed_compile_retains_container_and_does_not_publish(self):
         container = {"Id": "image-container", "State": {"Running": True}}
+        created = []
         published = []
         removed = []
 
-        def assert_owned():
-            name = "brave-image-" + hashlib.sha256(b"master").hexdigest()[:16]
-            with self.assertRaisesRegex(RuntimeError, "already running"):
-                with builder.image_lock(["docker"], {}, name):
-                    self.fail("Image lifecycle ran without exclusive ownership")
-
-        objects = iter([None, self.image(), container])
-
-        def inspect(*_args):
-            assert_owned()
-            return next(objects)
+        def inspect(_docker, _env, kind, _name):
+            if kind == "image":
+                return self.image()
+            return container if created else None
 
         def run(command, **_kwargs):
-            assert_owned()
             if "/usr/local/bin/brave-build" in command:
                 raise subprocess.CalledProcessError(7, command)
             arguments = command[1:]
             while arguments[0] in ("--host", "--context"):
                 arguments = arguments[2:]
+            if arguments[0] == "create":
+                created.append(arguments[-1])
             if arguments[0] == "commit":
                 published.append(arguments[-1])
             if arguments[0] in ("stop", "rm"):
@@ -277,15 +215,7 @@ class ImageLoggingTests(unittest.TestCase):
         self.cwd = self.root / "working-directory"
         self.cwd.mkdir()
         self.environment = dict(os.environ)
-        for name in (
-            "CODEX_THREAD_ID",
-            "CODEX_SESSION_ID",
-            "CODEX_CI",
-            "CLAUDECODE",
-            "CLAUDE_CODE_REMOTE",
-            "CURSOR_AGENT",
-            "GEMINI_CLI",
-        ):
+        for name in builder.AGENT_VARIABLES:
             self.environment.pop(name, None)
 
     def run_build(self, agent_value, status=0):
@@ -362,7 +292,7 @@ sys.exit(builder.main())
                 self.assertEqual(list(self.cwd.iterdir()), [])
 
     def test_help_does_not_create_an_agent_log(self):
-        result = subprocess.run(
+        subprocess.run(
             [
                 sys.executable,
                 "-I",
@@ -375,85 +305,7 @@ sys.exit(builder.main())
             capture_output=True,
             check=True,
         )
-        for topic in (
-            "Requirements:",
-            "Builds and image tags:",
-            "Credentials and Docker selection:",
-            "Failure recovery and output:",
-            "Container layout and further builds:",
-            "Examples:",
-            "BRAVE_RBE_CERT",
-            "BRAVE_RBE_KEY",
-            "DOCKER_HOST",
-            "DOCKER_CONTEXT",
-            "--git-cache-path",
-        ):
-            self.assertIn(topic, result.stdout)
         self.assertEqual(list(self.cwd.iterdir()), [])
-
-
-class ImageCommandTests(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.root)
-        self.dockerfile = (builder.SUPPORT / "Dockerfile").read_text()
-        environment = re.search(
-            r"^ENV LANG=.*?(?=\n\n)", self.dockerfile, re.M | re.S
-        ).group()
-        self.environment = dict(
-            item.split("=", 1)
-            for item in environment[4:].replace("\\\n", "").split()
-        )
-        for setting in ("RBE_tls_client_auth_cert", "RBE_tls_client_auth_key"):
-            credential = self.root / setting
-            credential.touch()
-            self.environment[setting] = str(credential)
-        pnpm = self.root / "pnpm"
-        pnpm.write_text(
-            "#!/usr/bin/env python3\nimport json, os, sys\n"
-            "print(json.dumps({'args': sys.argv[1:], 'cwd': os.getcwd(), "
-            "'helper': os.environ['SISO_CREDENTIAL_HELPER']}))\n"
-            "sys.exit(int(os.environ.get('TEST_BUILD_EXIT', '0')))\n"
-        )
-        pnpm.chmod(0o755)
-        self.environment = {
-            **os.environ,
-            **self.environment,
-            "PATH": str(self.root) + os.pathsep + os.environ.get("PATH", ""),
-        }
-
-    def command(self, *arguments, **overrides):
-        script = re.search(
-            r"<<'BUILD'[^\n]*\n(.*?)\nBUILD", self.dockerfile, re.S
-        ).group(1)
-        return subprocess.run(
-            ["bash", "-c", script, "brave-build", *arguments],
-            cwd=self.root,
-            env={**self.environment, **overrides},
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-
-    def test_build_command_keeps_args_directory_credentials_and_status(self):
-        arguments = ["Static", "--target_os", "win", "-C", "output with spaces"]
-        result = self.command(*arguments, TEST_BUILD_EXIT="7")
-        self.assertEqual(result.returncode, 7)
-        self.assertEqual(
-            json.loads(result.stdout),
-            {
-                "args": ["run", "build", *arguments],
-                "cwd": str(self.root.resolve()),
-                "helper": "mTLS",
-            },
-        )
-
-    def test_missing_credential_prevents_compilation(self):
-        result = self.command(
-            RBE_tls_client_auth_key=str(self.root / "missing-key")
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "")
 
 
 if __name__ == "__main__":

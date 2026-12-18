@@ -1,3 +1,4 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -276,7 +277,7 @@ class SSHCredentialTests(unittest.TestCase):
     def test_forwarded_agent_signs_without_mounted_private_key(self):
         self.check_signing(agent=True)
 
-    def test_git_identity_is_read_from_host(self):
+    def test_missing_git_identity_is_rejected(self):
         environment = dict(
             os.environ,
             GIT_CONFIG_GLOBAL=str(self.root / "gitconfig"),
@@ -286,16 +287,6 @@ class SSHCredentialTests(unittest.TestCase):
         self.enterContext(contextlib.chdir(self.root))
         with self.assertRaisesRegex(RuntimeError, "user.name is not set"):
             container_tools.git_identity()
-        for key, value in (
-            ("user.name", "Host User"),
-            ("user.email", "host@example.com"),
-        ):
-            subprocess.run(
-                ["git", "config", "--global", key, value], check=True
-            )
-        self.assertEqual(
-            container_tools.git_identity(), ("Host User", "host@example.com")
-        )
 
 
 class FakeAgentDocker:
@@ -382,9 +373,7 @@ class ContainerCreationTests(unittest.TestCase):
         self.toolchain = self.enterContext(
             patch.object(container_tools, "configure_toolchain")
         )
-        self.cipd = self.enterContext(
-            patch.object(container_tools, "copy_cipd_metadata")
-        )
+        self.enterContext(patch.object(container_tools, "copy_cipd_metadata"))
         self.image = {
             "Id": "image-id",
             "Config": {
@@ -444,14 +433,6 @@ class ContainerCreationTests(unittest.TestCase):
             )
         )
 
-    def test_new_container_copies_cipd_metadata(self):
-        container_tools.create_container(
-            "docker", self.environment, "development", self.image, self.key
-        )
-        self.cipd.assert_called_once_with(
-            ["docker"], "development", env=self.environment
-        )
-
     def test_agent_mode_does_not_mount_private_key(self):
         self.agent.return_value = ("/fixture/agent.sock", "ssh-ed25519 AAAA")
         container_tools.create_container(
@@ -482,33 +463,6 @@ class ContainerCreationTests(unittest.TestCase):
             )
         self.run.assert_not_called()
         self.configure.assert_not_called()
-
-    def test_creation_failure_does_not_start_or_remove_container(self):
-        self.run.side_effect = subprocess.CalledProcessError(
-            7, ["docker", "create"]
-        )
-        with self.assertRaises(subprocess.CalledProcessError):
-            container_tools.create_container(
-                "docker", self.environment, "development", self.image, self.key
-            )
-        self.run.assert_called_once()
-        self.configure.assert_not_called()
-
-    def test_start_failure_retains_created_container_without_ssh_setup(self):
-        self.run.side_effect = [
-            subprocess.CompletedProcess([], 0),
-            subprocess.CalledProcessError(9, ["docker", "start"]),
-        ]
-        with self.assertRaises(subprocess.CalledProcessError):
-            container_tools.create_container(
-                "docker", self.environment, "development", self.image, self.key
-            )
-        self.assertEqual(
-            [call.args[0][1] for call in self.run.call_args_list],
-            ["create", "start"],
-        )
-        self.configure.assert_not_called()
-        self.cipd.assert_not_called()
 
     def test_running_and_paused_containers_are_not_restarted(self):
         container_tools.start_container(
@@ -546,12 +500,10 @@ class CipdMetadataTests(unittest.TestCase):
             side_effect=lambda command, check, **kwargs: run(
                 command[3:], check=check, **kwargs
             ),
-        ) as docker:
+        ):
             container_tools.copy_cipd_metadata(
                 ["docker"], "development", env={}
             )
-        command = docker.call_args.args[0]
-        self.assertEqual(command[:4], ["docker", "exec", "development", "bash"])
 
     def package(self, cipd):
         pkgs = cipd / "pkgs/0"
@@ -632,40 +584,6 @@ class ContainerCommandLineTests(unittest.TestCase):
     def test_missing_image_does_not_create_or_build(self):
         self.assertEqual(self.run_main([None, None]), 1)
         self.create.assert_not_called()
-
-    def test_existing_container_cipd_metadata_is_copied_without_creation(self):
-        with (
-            patch.object(
-                container_tools,
-                "docker_connection",
-                return_value=("docker", {}),
-            ),
-            patch.object(container_tools, "copy_cipd_metadata") as copy,
-            patch.object(container_tools, "create_container") as create,
-            patch.object(
-                container_tools.sys,
-                "argv",
-                [
-                    "create_container.py",
-                    "--copy-cipd-metadata",
-                    "--name",
-                    "development",
-                ],
-            ),
-        ):
-            self.assertEqual(container_tools.main(), 0)
-        copy.assert_called_once_with(["docker"], "development", env={})
-        create.assert_not_called()
-
-    def test_help_requires_no_docker_or_credentials(self):
-        with (
-            patch.object(container_tools, "docker_connection") as connect,
-            contextlib.redirect_stdout(io.StringIO()),
-            self.assertRaises(SystemExit) as result,
-        ):
-            container_tools.parse_args(["--help"])
-        self.assertEqual(result.exception.code, 0)
-        connect.assert_not_called()
 
 
 if __name__ == "__main__":

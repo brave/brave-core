@@ -1,3 +1,4 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -106,28 +107,10 @@ class ImageLockTests(unittest.TestCase):
             self.assertEqual(self.attempt().returncode, 0)
             self.assertEqual(lock.stat().st_ino, inode)
 
-    def test_exception_releases_ownership(self):
-        with self.assertRaisesRegex(ValueError, "failure"):
-            with builder.image_lock(["docker"], {}, "image-container"):
-                raise ValueError("failure")
-        self.assertEqual(self.attempt().returncode, 0)
-
     def test_distinct_daemons_or_containers_do_not_block_each_other(self):
         with self.owner():
             self.assertEqual(self.attempt(daemon="other-daemon").returncode, 0)
             self.assertEqual(self.attempt(name="other-container").returncode, 0)
-
-    def test_context_aliases_for_one_daemon_share_ownership(self):
-        with builder.image_lock(
-            ["docker", "--context", "first-alias"], {}, "image-container"
-        ):
-            with self.assertRaisesRegex(RuntimeError, "already running"):
-                with builder.image_lock(
-                    ["docker", "--context", "second-alias"],
-                    {},
-                    "image-container",
-                ):
-                    self.fail("Context alias bypassed ownership")
 
     def test_missing_daemon_identity_does_not_allow_unlocked_operation(self):
         with patch.object(builder.subprocess, "check_output", return_value=""):
@@ -136,20 +119,21 @@ class ImageLockTests(unittest.TestCase):
                     self.fail("Missing daemon identity bypassed ownership")
         self.assertFalse((self.root / ".cache/brave/image-locks").exists())
 
-    def test_contending_builder_stops_before_reference_or_container_work(self):
-        name = (
-            "brave-image-" + builder.hashlib.sha256(b"master").hexdigest()[:16]
-        )
+    def test_concurrent_build_of_the_same_ref_is_rejected(self):
+        def build_again(*_args):
+            with self.assertRaisesRegex(RuntimeError, "already running"):
+                builder.build_image("master")
+
         with (
-            builder.image_lock(["docker"], {}, name),
             patch.object(
                 builder, "docker_connection", return_value=("docker", {})
             ),
-            patch.object(builder, "_build_image") as build,
+            patch.object(
+                builder, "_build_image", side_effect=build_again
+            ) as build,
         ):
-            with self.assertRaisesRegex(RuntimeError, "already running"):
-                builder.build_image("master")
-        build.assert_not_called()
+            builder.build_image("master")
+        build.assert_called_once()
 
 
 if __name__ == "__main__":

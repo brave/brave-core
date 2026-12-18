@@ -89,6 +89,15 @@ PLATFORMS = (
     ("android", "arm64"),
 )
 IMAGE_FORMAT = "6"
+AGENT_VARIABLES = (
+    "CODEX_THREAD_ID",
+    "CODEX_SESSION_ID",
+    "CODEX_CI",
+    "CLAUDECODE",
+    "CLAUDE_CODE_REMOTE",
+    "CURSOR_AGENT",
+    "GEMINI_CLI",
+)
 
 
 def selected_platforms(requested=None, previous=None):
@@ -641,18 +650,9 @@ def parse_args():
 
 
 def _is_agent():
-    variables = (
-        "CODEX_THREAD_ID",
-        "CODEX_SESSION_ID",
-        "CODEX_CI",
-        "CLAUDECODE",
-        "CLAUDE_CODE_REMOTE",
-        "CURSOR_AGENT",
-        "GEMINI_CLI",
-    )
     return any(
         os.environ.get(variable, "").lower() not in ("", "0", "false", "no")
-        for variable in variables
+        for variable in AGENT_VARIABLES
     )
 
 
