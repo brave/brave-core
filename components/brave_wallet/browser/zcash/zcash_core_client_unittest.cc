@@ -177,6 +177,33 @@ TEST_F(ZCashCoreClientTest, RetryFromLaunchTimeoutCallback) {
   EXPECT_EQ(retry.Get<1>(), std::nullopt);
 }
 
+TEST_F(ZCashCoreClientTest, HoldSpansCompletedCall) {
+  base::test::TestFuture<void> held_signal;
+  launcher_->core.on_held = held_signal.GetCallback();
+  MockCallFuture held;
+  client_->HoldMockCallForTesting(held.GetCallback());
+  launcher_->Bind();
+  ASSERT_TRUE(held_signal.Wait());
+  EXPECT_TRUE(client_->IsBoundForTesting());
+
+  MockCallFuture call;
+  Call(call);
+  EXPECT_EQ(call.Get<0>(), "echo:ping");
+  EXPECT_EQ(call.Get<1>(), std::nullopt);
+  // The held reply is still in flight, so this call must not stop the host.
+  EXPECT_TRUE(client_->IsBoundForTesting());
+  EXPECT_EQ(launcher_->shutdowns, 0);
+  EXPECT_EQ(launcher_->launches, 1);
+  EXPECT_FALSE(held.IsReady());
+
+  // Close the pipe first: mojo forbids dropping a responder on a live pipe.
+  launcher_->Crash();
+  launcher_->core.held_reply.Reset();
+  EXPECT_EQ(held.Get<0>(), std::nullopt);
+  EXPECT_EQ(held.Get<1>(), ZCashCoreClient::kCoreUnavailableError);
+  EXPECT_FALSE(client_->IsBoundForTesting());
+}
+
 TEST_F(ZCashCoreClientTest, StopsWhenIdle) {
   MockCallFuture result;
   Call(result);

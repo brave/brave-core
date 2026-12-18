@@ -419,6 +419,7 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #endif
 #if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 #include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_no_network_connection_allowlist_throttle.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #endif
 #endif
@@ -1323,6 +1324,15 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(throttle));
   }
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Not in the `contents` check: worker scripts load with no WebContents.
+  if (auto throttle =
+          brave_wallet::ZCashCoreNoNetworkConnectionAllowlistThrottle::
+              MaybeCreateThrottleFor(request.url)) {
+    result.push_back(std::move(throttle));
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 
   content::WebContents* contents = wc_getter.Run();
 
