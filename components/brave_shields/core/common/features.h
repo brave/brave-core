@@ -22,6 +22,7 @@ BASE_DECLARE_FEATURE(kBraveAdblockCosmeticFiltering);
 BASE_DECLARE_FEATURE(kBraveAdblockProceduralFiltering);
 BASE_DECLARE_FEATURE(kBraveAdblockCspRules);
 BASE_DECLARE_FEATURE(kBraveAdblockReplaceRules);
+BASE_DECLARE_FEATURE(kBraveAdblockReplaceRulesResponseHeadDelivery);
 BASE_DECLARE_FEATURE(kBraveAdblockDefault1pBlocking);
 BASE_DECLARE_FEATURE(kBraveAdblockMobileNotificationsListDefault);
 BASE_DECLARE_FEATURE(kBraveAdblockExperimentalListDefault);
@@ -46,18 +47,6 @@ BASE_DECLARE_FEATURE(kBraveShieldsElementPicker);
 BASE_DECLARE_FEATURE(kWebKitAdvancedPrivacyProtections);
 BASE_DECLARE_FEATURE(kWebKitGlobalPrivacyControl);
 BASE_DECLARE_FEATURE(kTransitionToUpstreamHttpsUpgrades);
-
-// How $replace rules are delivered to the renderer process.
-enum class ReplaceRulesDelivery {
-  // The renderer asks the browser process for the rules via a mojo call.
-  kMojoCall,
-  // The browser process attaches the rules (as a ListValue) to the extended
-  // URLResponseHead (brave_replace_rules).
-  kResponseHead,
-};
-extern const base::FeatureParam<ReplaceRulesDelivery>
-    kBraveAdblockReplaceRulesDelivery;
-
 extern const base::FeatureParam<int> kComponentUpdateCheckIntervalMins;
 extern const base::FeatureParam<std::string>
     kCosmeticFilteringSubFrameFirstSelectorsPollingDelayMs;

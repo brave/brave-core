@@ -34,6 +34,11 @@ BASE_FEATURE(kBraveAdblockScriptletDebugLogs,
              base::FEATURE_DISABLED_BY_DEFAULT);
 BASE_FEATURE(kBraveAdblockCspRules, base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE(kBraveAdblockReplaceRules, base::FEATURE_DISABLED_BY_DEFAULT);
+// When enabled, `$replace` rules are delivered to the renderer process in the
+// URLResponseHead (`brave_replace_rules`). Otherwise the renderer gets them
+// with a mojo call.
+BASE_FEATURE(kBraveAdblockReplaceRulesResponseHeadDelivery,
+             base::FEATURE_DISABLED_BY_DEFAULT);
 BASE_FEATURE(kBraveAdblockShowHiddenComponents,
              base::FEATURE_DISABLED_BY_DEFAULT);
 // When enabled, Brave will enable "Fanboy's Mobile Notifications List" by
@@ -125,17 +130,6 @@ BASE_FEATURE(kWebKitGlobalPrivacyControl, base::FEATURE_ENABLED_BY_DEFAULT);
 // Use upstream's HTTPS upgrade implementation instead of Brave's own.
 BASE_FEATURE(kTransitionToUpstreamHttpsUpgrades,
              base::FEATURE_DISABLED_BY_DEFAULT);
-
-constexpr base::FeatureParam<ReplaceRulesDelivery>::Option
-    kReplaceRulesDeliveryOptions[] = {
-        {ReplaceRulesDelivery::kMojoCall, "mojo_call"},
-        {ReplaceRulesDelivery::kResponseHead, "response_head"},
-};
-
-constexpr base::FeatureParam<ReplaceRulesDelivery>
-    kBraveAdblockReplaceRulesDelivery{&kBraveAdblockReplaceRules, "delivery",
-                                      ReplaceRulesDelivery::kMojoCall,
-                                      &kReplaceRulesDeliveryOptions};
 
 constexpr base::FeatureParam<int> kComponentUpdateCheckIntervalMins{
     &kAdBlockDefaultResourceUpdateInterval, "update_interval_mins", 100};

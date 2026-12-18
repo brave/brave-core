@@ -132,8 +132,9 @@ void BraveRequestHandlerImpl<T>::SetupCallbacks() {
   // BraveProxyingURLLoaderFactory when delivered this way.
   if (base::FeatureList::IsEnabled(
           ::brave_shields::features::kBraveAdblockReplaceRules) &&
-      ::brave_shields::features::kBraveAdblockReplaceRulesDelivery.Get() ==
-          ::brave_shields::features::ReplaceRulesDelivery::kResponseHead) {
+      base::FeatureList::IsEnabled(
+          ::brave_shields::features::
+              kBraveAdblockReplaceRulesResponseHeadDelivery)) {
     headers_received_callbacks_.push_back(base::BindRepeating(
         brave::OnHeadersReceived_AdBlockReplaceRulesWork<T>));
   }
