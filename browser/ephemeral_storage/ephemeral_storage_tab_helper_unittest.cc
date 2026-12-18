@@ -22,7 +22,6 @@
 #include "content/public/test/navigation_simulator.h"
 #include "content/public/test/test_renderer_host.h"
 #include "content/public/test/web_contents_tester.h"
-#include "net/base/url_util.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -84,11 +83,11 @@ TEST_F(EphemeralStorageTabHelperAndroidTest,
   const GURL url("https://a.com/");
   content::NavigationSimulator::NavigateAndCommitFromBrowser(web_contents, url);
 
-  const TLDEphemeralLifetimeKey key{web_contents->GetBrowserContext(),
-                                    net::URLToEphemeralStorageDomain(url),
-                                    web_contents->GetSiteInstance()
-                                        ->GetSecurityPrincipal()
-                                        .GetStoragePartitionConfig()};
+  const TLDEphemeralLifetimeKey key{
+      web_contents->GetBrowserContext(),
+      TLDEphemeralAreaKey::CreateForURL(url, web_contents->GetSiteInstance()
+                                                 ->GetSecurityPrincipal()
+                                                 .GetStoragePartitionConfig())};
   ASSERT_TRUE(TLDEphemeralLifetime::Get(key));
 
   TabRemovalSampler sampler(key);

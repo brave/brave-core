@@ -74,14 +74,10 @@ class EphemeralStorageService : public KeyedService {
   // Returns First Party Ephemeral Storage token to partition storage.
   std::optional<base::UnguessableToken> Get1PESToken(const url::Origin& origin);
 
-  void TLDEphemeralLifetimeCreated(
-      const std::string& ephemeral_domain,
-      const content::StoragePartitionConfig& storage_partition_config);
-  void TLDEphemeralLifetimeDestroyed(
-      const std::string& ephemeral_domain,
-      const content::StoragePartitionConfig& storage_partition_config,
-      bool shields_disabled_on_one_of_hosts,
-      StorageCleanupMode cleanup_mode);
+  void TLDEphemeralLifetimeCreated(const TLDEphemeralAreaKey& key);
+  void TLDEphemeralLifetimeDestroyed(const TLDEphemeralAreaKey& key,
+                                     bool shields_disabled_on_one_of_hosts,
+                                     StorageCleanupMode cleanup_mode);
 
   void AddObserver(EphemeralStorageServiceObserver* observer);
   void RemoveObserver(EphemeralStorageServiceObserver* observer);
@@ -114,12 +110,9 @@ class EphemeralStorageService : public KeyedService {
       bool forgetful_storage_cleanup_enabled,
       bool first_party_storage_cleanup_enforced);
 
-  void FirstPartyStorageAreaInUse(
-      const std::string& ephemeral_domain,
-      const content::StoragePartitionConfig& storage_partition_config);
+  void FirstPartyStorageAreaInUse(const TLDEphemeralAreaKey& key);
   bool FirstPartyStorageAreaNotInUse(
-      const std::string& ephemeral_domain,
-      const content::StoragePartitionConfig& storage_partition_config,
+      const TLDEphemeralAreaKey& key,
       bool shields_disabled_on_one_of_hosts,
       const std::optional<brave_shields::mojom::AutoShredMode>&
           auto_shred_mode);

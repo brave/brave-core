@@ -230,14 +230,13 @@ class EphemeralStorageServiceTest : public testing::Test {
 
 TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = url.GetHost();
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   // No callbacks should be called while the keepalive is active.
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
@@ -247,17 +246,17 @@ TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
     EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
         .WillRepeatedly(
             []() -> std::optional<base::ListValue> { return std::nullopt; });
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     task_environment_.FastForwardBy(base::Seconds(10));
   }
 
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Reopen tld ephemeral lifetime while the keepalive is active.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
 
   // Again, no callbacks should be called while the keepalive is active.
   {
@@ -265,9 +264,9 @@ TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     task_environment_.FastForwardBy(base::Seconds(20));
   }
 
@@ -275,7 +274,8 @@ TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
     EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
     task_environment_.FastForwardBy(base::Seconds(10));
@@ -328,7 +328,6 @@ TEST_F(EphemeralStorageServiceTest,
 TEST_F(EphemeralStorageServiceTest,
        EphemeralCleanupNonDefaultStoragePartition) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = url.GetHost();
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
   const auto second_storage_partition_config =
@@ -337,20 +336,21 @@ TEST_F(EphemeralStorageServiceTest,
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime in a different storage partition.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        second_storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config));
 
   // Callbacks should be called after the timeout, but only for the first
   // storage partition.
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
@@ -358,9 +358,9 @@ TEST_F(EphemeralStorageServiceTest,
     EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
         .WillRepeatedly(
             []() -> std::optional<base::ListValue> { return std::nullopt; });
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     task_environment_.FastForwardBy(base::Seconds(30));
   }
 
@@ -368,14 +368,15 @@ TEST_F(EphemeralStorageServiceTest,
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, second_storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
     EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
     service_->TLDEphemeralLifetimeDestroyed(
-        ephemeral_domain, second_storage_partition_config, false,
-        StorageCleanupMode::kDefault);
+        TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config),
+        false, StorageCleanupMode::kDefault);
     task_environment_.FastForwardBy(base::Seconds(30));
   }
 }
@@ -394,27 +395,27 @@ class EphemeralStorageServiceNoKeepAliveTest
 
 TEST_F(EphemeralStorageServiceNoKeepAliveTest, ImmediateCleanup) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = url.GetHost();
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
 
   // Callbacks should be called right after the TLD is destroyed.
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
     EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
   }
 }
 
@@ -516,7 +517,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupFirstPartyStorage) {
   };
 
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -531,14 +531,15 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupFirstPartyStorage) {
 
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
-    service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                          storage_partition_config);
+    service_->TLDEphemeralLifetimeCreated(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
 
     {
       ScopedVerifyAndClearExpectations verify(mock_delegate_);
       ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-      TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+      const auto key =
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
       EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
           .WillOnce(testing::Return(std::nullopt));
       EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
@@ -550,7 +551,7 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupFirstPartyStorage) {
           .WillRepeatedly(
               []() -> std::optional<base::ListValue> { return std::nullopt; });
       service_->TLDEphemeralLifetimeDestroyed(
-          ephemeral_domain, storage_partition_config,
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config),
           !test_case.shields_enabled, StorageCleanupMode::kDefault);
       EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(),
                 test_case.should_cleanup ? 1u : 0u);
@@ -563,7 +564,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupFirstPartyStorage) {
 
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -574,8 +574,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
@@ -584,9 +584,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
   }
 
@@ -605,7 +605,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
@@ -618,11 +619,54 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnRestart) {
   }
 }
 
+// A host without a registrable domain must be stored as its own origin, not as
+// a scheme prepended to the ephemeral storage domain (which is already a
+// serialized origin for such hosts).
+TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
+       CleanupHostWithoutRegistrableDomain) {
+  const GURL url("http://localhost:9000/path");
+  const auto storage_partition_config =
+      content::StoragePartitionConfig::CreateDefault(browser_context());
+  const auto key =
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
+  ASSERT_EQ("http://localhost:9000", key.storage_domain);
+
+  host_content_settings_map()->SetContentSettingDefaultScope(
+      url, url, ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE,
+      CONTENT_SETTING_BLOCK);
+
+  EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+      .WillRepeatedly(
+          []() -> std::optional<base::ListValue> { return std::nullopt; });
+  EXPECT_CALL(*mock_delegate_, GetAutoShredMode(GURL("http://localhost:9000")))
+      .Times(2)
+      .WillRepeatedly(testing::Return(std::nullopt));
+  service_->TLDEphemeralLifetimeCreated(key);
+  service_->TLDEphemeralLifetimeDestroyed(key, false,
+                                          StorageCleanupMode::kDefault);
+
+  const auto& areas_to_cleanup =
+      prefs()->GetList(kFirstPartyStorageOriginsToCleanup);
+  ASSERT_EQ(areas_to_cleanup.size(), 1u);
+  EXPECT_EQ(areas_to_cleanup.front().GetString(), "http://localhost:9000/");
+  EXPECT_TRUE(service_->IsScheduledForCleanup("http://localhost:9000"));
+  EXPECT_FALSE(service_->IsScheduledForCleanup("https://localhost:9000"));
+
+  {
+    ScopedVerifyAndClearExpectations verify(mock_delegate_);
+    ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
+    EXPECT_CALL(mock_observer_, OnCleanupTLDEphemeralArea(key));
+    EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
+    EXPECT_CALL(*mock_delegate_, CleanupFirstPartyStorageArea(key));
+    task_environment_.FastForwardBy(base::Seconds(30));
+    EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
+  }
+}
+
 #if BUILDFLAG(IS_ANDROID)
 
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -633,8 +677,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
@@ -643,9 +687,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
   }
 
@@ -677,7 +721,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
@@ -695,7 +740,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, CleanupOnAppStateChange) {
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
        PreventCleanupOnSessionRestore) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -706,15 +750,15 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
 
-  service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                          storage_partition_config, false,
-                                          StorageCleanupMode::kDefault);
+  service_->TLDEphemeralLifetimeDestroyed(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+      StorageCleanupMode::kDefault);
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
 
   // Simulate a browser restart. No cleanup should happen at construction.
@@ -726,8 +770,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
-    service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                          storage_partition_config);
+    service_->TLDEphemeralLifetimeCreated(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   }
 
@@ -744,7 +788,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
        PreventCleanupOnSessionRestoreWithMultipleStoragePartitions) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
   const auto second_storage_partition_config =
@@ -759,20 +802,20 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
       .Times(2)
       .WillRepeatedly(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        second_storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config));
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillRepeatedly(testing::Return(std::nullopt));
 
-  service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                          storage_partition_config, false,
-                                          StorageCleanupMode::kDefault);
-  service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                          second_storage_partition_config,
-                                          false, StorageCleanupMode::kDefault);
+  service_->TLDEphemeralLifetimeDestroyed(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+      StorageCleanupMode::kDefault);
+  service_->TLDEphemeralLifetimeDestroyed(
+      TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config),
+      false, StorageCleanupMode::kDefault);
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 2u);
 
   // Simulate a browser restart. No cleanup should happen at construction.
@@ -784,8 +827,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 2u);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
-    service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                          storage_partition_config);
+    service_->TLDEphemeralLifetimeCreated(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
   }
 
@@ -794,7 +837,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, second_storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, second_storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
 
@@ -811,7 +855,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
        PreventCleanupIfNoWindowsOpened) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -822,8 +865,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
   // Create tld ephemeral lifetime.
-  service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                        storage_partition_config);
+  service_->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
 
   // Make sure prefs is filled with the origin to cleanup.
@@ -833,9 +876,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
 
-    service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                            storage_partition_config, false,
-                                            StorageCleanupMode::kDefault);
+    service_->TLDEphemeralLifetimeDestroyed(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+        StorageCleanupMode::kDefault);
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 1u);
   }
 
@@ -864,7 +907,8 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
   {
     ScopedVerifyAndClearExpectations verify(mock_delegate_);
     ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-    TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
     EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled()).Times(0);
@@ -879,7 +923,6 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
 
 TEST_F(EphemeralStorageServiceForgetFirstPartyTest, OffTheRecordSkipsPrefs) {
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -898,16 +941,16 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest, OffTheRecordSkipsPrefs) {
 
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url)).Times(0);
   // Create tld ephemeral lifetime.
-  otr_service->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                           storage_partition_config);
+  otr_service->TLDEphemeralLifetimeCreated(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
   EXPECT_EQ(otr_env.prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(),
             0u);
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
       .WillOnce(testing::Return(std::nullopt));
 
-  otr_service->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                             storage_partition_config, false,
-                                             StorageCleanupMode::kDefault);
+  otr_service->TLDEphemeralLifetimeDestroyed(
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config), false,
+      StorageCleanupMode::kDefault);
   EXPECT_EQ(otr_env.prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(),
             0u);
 
@@ -1102,7 +1145,6 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
   };
 
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -1124,14 +1166,15 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
 
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(std::nullopt));
-    service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                          storage_partition_config);
+    service_->TLDEphemeralLifetimeCreated(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
 
     {
       ScopedVerifyAndClearExpectations verify(mock_delegate_);
       ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-      TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+      const auto key =
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
       if (!test_case.is_shred_browsing_history_result.has_value()) {
         EXPECT_CALL(*mock_delegate_, IsShredBrowsingHistoryEnabled())
             .Times(test_case.is_shred_browsing_history_calls);
@@ -1156,7 +1199,7 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
           .WillRepeatedly(
               []() -> std::optional<base::ListValue> { return std::nullopt; });
       service_->TLDEphemeralLifetimeDestroyed(
-          ephemeral_domain, storage_partition_config,
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config),
           !test_case.shields_enabled, test_case.cleanup_source);
       EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(),
                 test_case.cleanup_list_size);
@@ -1252,7 +1295,6 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
   };
 
   const GURL url("https://a.com");
-  const std::string ephemeral_domain = std::string(url.host());
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
 
@@ -1275,8 +1317,8 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
     EXPECT_CALL(*mock_delegate_, GetAutoShredMode(url))
         .WillOnce(testing::Return(test_case.auto_shred_mode));
     // Create tld ephemeral lifetime.
-    service_->TLDEphemeralLifetimeCreated(ephemeral_domain,
-                                          storage_partition_config);
+    service_->TLDEphemeralLifetimeCreated(
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config));
     EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(), 0u);
     // Make sure prefs is filled with the origin to cleanup.
     {
@@ -1290,9 +1332,9 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
           .Times(test_case.is_shred_browsing_history_calls);
       EXPECT_CALL(*mock_delegate_, CleanupTLDBrowsingHistory).Times(0);
 
-      service_->TLDEphemeralLifetimeDestroyed(ephemeral_domain,
-                                              storage_partition_config, false,
-                                              test_case.cleanup_source);
+      service_->TLDEphemeralLifetimeDestroyed(
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config),
+          false, test_case.cleanup_source);
       EXPECT_EQ(prefs()->GetList(kFirstPartyStorageOriginsToCleanup).size(),
                 test_case.saved_to_cleanup_list ? 1u : 0u);
     }
@@ -1314,7 +1356,8 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest, CleanupOnRestart) {
     {
       ScopedVerifyAndClearExpectations verify(mock_delegate_);
       ScopedVerifyAndClearExpectations verify_observer(&mock_observer_);
-      TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+      const auto key =
+          TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
 
       if (test_case.auto_shred_mode !=
           brave_shields::mojom::AutoShredMode::NEVER) {
@@ -1384,8 +1427,8 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
   const GURL url("https://a.com");
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
-  const TLDEphemeralAreaKey key(std::string(url.host()),
-                                storage_partition_config);
+  const auto key =
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
 
   for (const auto& test_case : kTestCases) {
     SCOPED_TRACE(testing::Message() << test_case.name);
@@ -1423,10 +1466,10 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
   const GURL delegate_url("https://b.com");
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
-  const TLDEphemeralAreaKey pref_key(std::string(pref_url.host()),
-                                     storage_partition_config);
-  const TLDEphemeralAreaKey delegate_key(std::string(delegate_url.host()),
-                                         storage_partition_config);
+  const auto pref_key =
+      TLDEphemeralAreaKey::CreateForURL(pref_url, storage_partition_config);
+  const auto delegate_key =
+      TLDEphemeralAreaKey::CreateForURL(delegate_url, storage_partition_config);
 
   prefs()->SetList(kFirstPartyStorageOriginsToCleanup,
                    base::ListValue().Append(pref_url.spec()));
