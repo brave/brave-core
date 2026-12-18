@@ -1228,6 +1228,10 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
   static constexpr char kVictimPage[] = "/simple.html";
   // The title of kVictimPage, it must stay the title of the shown document.
   static constexpr char kVictimPageTitle[] = "OK";
+  // Lives in the scope of kTestPageReadable. Redirects every navigation in its
+  // scope to the url passed in the "victim" query parameter.
+  static constexpr char kRedirectingServiceWorker[] =
+      "/speedreader/article/redirecting_sw.js";
 
   SpeedReaderContentSpoofBrowserTest() = default;
   ~SpeedReaderContentSpoofBrowserTest() override = default;
@@ -1247,7 +1251,7 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
   }
 
   // Opens the readable page which answers the speedreader's reload according to
-  // |mode| ("redirect" or "attachment").
+  // |mode| ("redirect", "self-redirect" or "attachment").
   void NavigateToReadablePage(std::string_view mode) {
     NavigateToPageSynchronously(base::StrCat({kTestPageReadable, "?", mode}),
                                 ui::mojom::WindowOpenDisposition::kCurrentTab);
@@ -1259,6 +1263,22 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
   void TurnOnReaderMode() {
     chrome::BrowserCommandController::From(browser())->ExecuteCommand(
         IDC_SPEEDREADER_ICON_ONCLICK);
+  }
+
+  // Installs the service worker which answers any navigation of the readable
+  // page's scope with a redirect to kVictimPage. The page being shown is not
+  // controlled by it, so only the following navigations are affected.
+  void InstallRedirectingServiceWorker() {
+    const std::string script_url = base::StrCat(
+        {kRedirectingServiceWorker,
+         "?victim=", base::EscapeQueryParamValue(victim_url().spec(), true)});
+    ASSERT_EQ(true, content::EvalJs(ActiveWebContents(), content::JsReplace(
+                                                             R"js((async () => {
+          await navigator.serviceWorker.register($1);
+          await navigator.serviceWorker.ready;
+          return true;
+        })())js",
+                                                             script_url)));
   }
 
   // Checks that the document currently shown is the original kVictimPage and
@@ -1285,15 +1305,32 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
  private:
   std::unique_ptr<net::test_server::HttpResponse> HandleReload(
       const net::test_server::HttpRequest& request) {
+    if (request.GetURL().path() == kRedirectingServiceWorker) {
+      // Redirects every navigation it controls to the victim page.
+      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+      response->set_content_type("text/javascript");
+      response->set_content(content::JsReplace(
+          "self.onfetch = e => { if (e.request.mode === 'navigate') "
+          "e.respondWith(Response.redirect($1)); };",
+          victim_url()));
+      return response;
+    }
     if (request.GetURL().path() != kTestPageReadable ||
         ++requests_count_ == 1) {
       // Let the readable page itself be served from the disk.
       return nullptr;
     }
 
+    if (request.GetURL().query() == "self-redirect" && requests_count_ > 2) {
+      return nullptr;
+    }
+
     auto response = std::make_unique<net::test_server::BasicHttpResponse>();
     response->set_content_type("text/html");
-    if (request.GetURL().query() == "redirect") {
+    if (request.GetURL().query() == "self-redirect") {
+      response->set_code(net::HTTP_FOUND);
+      response->AddCustomHeader("Location", request.relative_url);
+    } else if (request.GetURL().query() == "redirect") {
       response->set_code(net::HTTP_FOUND);
       response->AddCustomHeader("Location", victim_url().spec());
     } else {
@@ -1424,6 +1461,68 @@ IN_PROC_BROWSER_TEST_F(
   ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
 
   ExpectVictimPageIsIntact();
+}
+
+// A reload of the page (e.g. after a back/forward cache eviction) is already in
+// flight when the distilled content is stored, so Speedreader doesn't start its
+// own reload. The page's service worker then redirects the reload to another
+// origin, which restarts its loader at the victim's url. The content must not
+// be sent to this reload.
+IN_PROC_BROWSER_TEST_F(SpeedReaderContentSpoofBrowserTest,
+                       DistilledContentIsNotSentToReloadStartedBeforeIt) {
+  ASSERT_NO_FATAL_FAILURE(NavigateToReadablePage(""));
+  const GURL readable_url = ActiveWebContents()->GetLastCommittedURL();
+  ASSERT_TRUE(content::ExecJs(
+      ActiveWebContents(),
+      content::JsReplace("navigator.serviceWorker.register($1).then("
+                         "() => navigator.serviceWorker.ready)",
+                         readable_url.Resolve(kRedirectingServiceWorker))));
+
+  tab_helper()->DelayNextPageDistillationForTesting();
+  TurnOnReaderMode();
+  ASSERT_TRUE(base::test::RunUntil([this]() {
+    return tab_helper()->CanResumePageDistillationForTesting();
+  }));
+
+  content::TestNavigationManager reload_manager(ActiveWebContents(),
+                                                readable_url);
+  ActiveWebContents()->GetController().Reload(content::ReloadType::NORMAL,
+                                              false);
+  ASSERT_TRUE(reload_manager.WaitForRequestRedirected());
+
+  // Speedreader's reload replaces the one in flight.
+  tab_helper()->ResumePageDistillationForTesting();
+
+  ASSERT_TRUE(reload_manager.WaitForNavigationFinished());
+  ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
+
+  ExpectVictimPageIsIntact();
+}
+
+// Speedreader's reload is redirected to the very same url, so the loader is
+// restarted at the url the content was distilled from. The content is bound to
+// the redirected navigation and must not be sent to it.
+IN_PROC_BROWSER_TEST_F(SpeedReaderContentSpoofBrowserTest,
+                       DistilledContentIsNotSentToSelfRedirectedReload) {
+  ASSERT_NO_FATAL_FAILURE(NavigateToReadablePage("self-redirect"));
+  const GURL readable_url = ActiveWebContents()->GetLastCommittedURL();
+
+  content::TestNavigationManager reload_manager(ActiveWebContents(),
+                                                readable_url);
+  TurnOnReaderMode();
+  ASSERT_TRUE(reload_manager.WaitForNavigationFinished());
+  ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
+
+  EXPECT_EQ(readable_url, ActiveWebContents()->GetLastCommittedURL());
+
+  EXPECT_EQ(
+      speedreader::IsDistilled(tab_helper()->PageDistillState()),
+      content::EvalJs(ActiveWebContents(),
+                      "!!document.getElementById('brave_speedreader_style')",
+                      content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                      ISOLATED_WORLD_ID_BRAVE_INTERNAL)
+          .ExtractBool());
+  EXPECT_FALSE(speedreader::IsDistilling(tab_helper()->PageDistillState()));
 }
 
 class SpeedReaderWithSplitViewBrowserTest : public SpeedReaderBrowserTest {
