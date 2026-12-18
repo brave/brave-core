@@ -15,20 +15,12 @@
 
 namespace speedreader {
 
-namespace {
-
-// The reload which sends the distilled content doesn't include the fragment in
-// the network request, so the URLs are compared ignoring it.
-bool IsSameUrlIgnoringRef(const GURL& a, const GURL& b) {
-  return a.is_valid() && b.is_valid() && a.GetWithoutRef() == b.GetWithoutRef();
-}
-
-}  // namespace
-
 SpeedreaderDistilledPageProducer::SpeedreaderDistilledPageProducer(
     const GURL& request_url,
+    int64_t navigation_id,
     base::WeakPtr<SpeedreaderDelegate> speedreader_delegate)
     : request_url_(request_url),
+      navigation_id_(navigation_id),
       speedreader_delegate_(std::move(speedreader_delegate)) {}
 
 SpeedreaderDistilledPageProducer::~SpeedreaderDistilledPageProducer() {
@@ -43,22 +35,25 @@ SpeedreaderDistilledPageProducer::~SpeedreaderDistilledPageProducer() {
 std::unique_ptr<SpeedreaderDistilledPageProducer>
 SpeedreaderDistilledPageProducer::MaybeCreate(
     const GURL& request_url,
+    std::optional<int64_t> navigation_id,
     base::WeakPtr<SpeedreaderDelegate> speedreader_delegate) {
-  if (!speedreader_delegate || !speedreader_delegate->IsPageContentPresent()) {
+  if (!speedreader_delegate || !navigation_id ||
+      !speedreader_delegate->IsPageContentFor(*navigation_id, request_url)) {
     return nullptr;
   }
   return base::WrapUnique(new SpeedreaderDistilledPageProducer(
-      request_url, std::move(speedreader_delegate)));
+      request_url, *navigation_id, std::move(speedreader_delegate)));
 }
 
 bool SpeedreaderDistilledPageProducer::ShouldProcess(
     const GURL& response_url,
     network::mojom::URLResponseHead* response_head) {
-  // The distilled content belongs to the page it was distilled from and must
-  // never be sent as a body of any other URL, so re-check the URL of the
-  // response, it may differ from the URL the request was started with.
+  // The distilled content belongs to the navigation it was stored for and must
+  // never be sent as a body of any other navigation or URL. The URL of the
+  // response may differ from the URL the request was started with, and the
+  // content may have been dropped since the producer was created.
   return speedreader_delegate_ &&
-         IsSameUrlIgnoringRef(request_url_, response_url);
+         speedreader_delegate_->IsPageContentFor(navigation_id_, response_url);
 }
 
 void SpeedreaderDistilledPageProducer::UpdateResponseHead(
@@ -73,7 +68,8 @@ void SpeedreaderDistilledPageProducer::UpdateResponseHead(
 }
 
 std::string SpeedreaderDistilledPageProducer::TakeContent() {
-  if (speedreader_delegate_) {
+  if (speedreader_delegate_ &&
+      speedreader_delegate_->IsPageContentFor(navigation_id_, request_url_)) {
     return speedreader_delegate_->TakePageContent();
   }
   return {};
