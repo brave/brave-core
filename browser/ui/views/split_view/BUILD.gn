@@ -13,6 +13,7 @@ source_set("browser_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/browser/ui",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/bookmark:bookmark_helper",
     "//brave/browser/ui/split_view",
     "//brave/browser/ui/tabs:tab_model",

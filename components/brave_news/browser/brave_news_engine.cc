@@ -22,7 +22,6 @@
 #include "brave/components/brave_news/browser/feed_v2_builder.h"
 #include "brave/components/brave_news/browser/network.h"
 #include "brave/components/brave_news/browser/publishers_controller.h"
-#include "brave/components/brave_news/browser/suggestions_controller.h"
 #include "brave/components/brave_news/common/features.h"
 #include "brave/components/brave_news/common/subscriptions_snapshot.h"
 #include "brave/components/brave_news/common/types.h"
@@ -102,14 +101,6 @@ void BraveNewsEngine::GetChannels(SubscriptionsSnapshot snapshot,
   GetChannelsController()->GetAllChannels(snapshot, std::move(callback));
 }
 
-void BraveNewsEngine::GetSuggestedPublisherIds(
-    SubscriptionsSnapshot snapshot,
-    m::GetSuggestedPublisherIdsCallback callback) {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  GetSuggestionsController()->GetSuggestedPublisherIds(snapshot,
-                                                       std::move(callback));
-}
-
 void BraveNewsEngine::GetFeed(SubscriptionsSnapshot snapshot,
                               m::GetFeedCallback callback) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -118,15 +109,6 @@ void BraveNewsEngine::GetFeed(SubscriptionsSnapshot snapshot,
   } else {
     std::move(callback).Run(mojom::Feed::New());
   }
-}
-
-void BraveNewsEngine::GetFeedV2(SubscriptionsSnapshot snapshot,
-                                m::GetFeedV2Callback callback) {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  auto* builder = MaybeFeedV2Builder();
-  CHECK(builder);
-
-  builder->BuildAllFeed(snapshot, std::move(callback));
 }
 
 void BraveNewsEngine::GetFollowingFeed(SubscriptionsSnapshot snapshot,
@@ -176,7 +158,7 @@ void BraveNewsEngine::CheckForFeedsUpdate(SubscriptionsSnapshot snapshot,
 void BraveNewsEngine::PrefetchFeed(SubscriptionsSnapshot snapshot) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* builder = MaybeFeedV2Builder()) {
-    builder->BuildAllFeed(snapshot, base::DoNothing());
+    builder->BuildFollowingFeed(snapshot, base::DoNothing());
     return;
   }
 
@@ -194,8 +176,7 @@ FeedV2Builder* BraveNewsEngine::MaybeFeedV2Builder() {
 
   if (!feed_v2_builder_) {
     feed_v2_builder_ = std::make_unique<FeedV2Builder>(
-        *GetPublishersController(), *GetChannelsController(),
-        *GetSuggestionsController(), history_querier_,
+        *GetPublishersController(), *GetChannelsController(), history_querier_,
         GetSharedURLLoaderFactory(), direct_feed_fetcher_delegate_);
   }
 
@@ -256,16 +237,6 @@ ChannelsController* BraveNewsEngine::GetChannelsController() {
   }
 
   return channels_controller_.get();
-}
-
-SuggestionsController* BraveNewsEngine::GetSuggestionsController() {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (!suggestions_controller_) {
-    suggestions_controller_ = std::make_unique<SuggestionsController>(
-        GetPublishersController(), GetApiRequestHelper(), history_querier_);
-  }
-
-  return suggestions_controller_.get();
 }
 
 base::WeakPtr<BraveNewsEngine> BraveNewsEngine::AsWeakPtr() {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-index 9ea8b612df4a7c091843923afe5d44be19738c8f..9dd115c88f09256ecd790efb151107fcac5fce6c 100644
+index 9b1834afe85d52fcfced25390ae6ca66f14d44fd..5c6272d63cc2cc815c168e2ce69df2ed14d76f3f 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -856,6 +856,14 @@ std::string SearchboxHandler::VectorIconToResourceName(
+@@ -853,6 +853,14 @@ std::string SearchboxHandler::VectorIconToResourceName(
  #endif
  
    if (resource_name.empty()) {
@@ -17,7 +17,7 @@ index 9ea8b612df4a7c091843923afe5d44be19738c8f..9dd115c88f09256ecd790efb151107fc
      DUMP_WILL_BE_NOTREACHED()
          << "Every autocomplete icon must have an equivalent SVG "
             "resource for the NTP Realbox. icon.name: '"
-@@ -1508,7 +1516,7 @@ void SearchboxHandler::QueryAutocomplete(
+@@ -1512,7 +1520,7 @@ void SearchboxHandler::QueryAutocomplete(
    current_query_id_ = query_id;
  
    std::u16string input_with_keyword = input;

@@ -21,7 +21,7 @@ class CiIssuesTestApi(RecipeTestApi):
         """Have CI file in *sanitizer* and *test*, linking to *build_url*."""
         return self.properties(
             **{
-                '$ci_issues': {
+                '$browser/ci_issues': {
                     'sanitizer_repository': sanitizer,
                     'test_repository': test,
                     'build_url': build_url,

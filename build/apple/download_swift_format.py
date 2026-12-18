@@ -9,6 +9,11 @@ import argparse
 import os
 import hashlib
 import platform
+import pathlib
+import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
+
 import deps
 
 from brave_chromium_utils import wspath

@@ -1,8 +1,8 @@
 diff --git a/components/sync/base/data_type.cc b/components/sync/base/data_type.cc
-index 5a8e4a4814f9f3bb9d8a9c26284432df2bd9b659..1e1c25267e397c57e5e5f4d6ec89cf0f6c7797c4 100644
+index 5a8e4a4814f9f3bb9d8a9c26284432df2bd9b659..4d69c5e3cd8211a6dcac2bdae47b2e29c805ce4e 100644
 --- a/components/sync/base/data_type.cc
 +++ b/components/sync/base/data_type.cc
-@@ -1179,10 +1179,25 @@ constexpr std::array<DataTypeInfo, syncer::GetNumDataTypes()>
+@@ -1179,10 +1179,41 @@ constexpr std::array<DataTypeInfo, syncer::GetNumDataTypes()>
              .cross_user_sharing_policy = CrossUserSharingPolicy::kNone,
              .local_sync_support_policy = LocalSyncSupportPolicy::kUnsupported,
          },
@@ -21,30 +21,51 @@ index 5a8e4a4814f9f3bb9d8a9c26284432df2bd9b659..1e1c25267e397c57e5e5f4d6ec89cf0f
 +                UnsyncedDataCheckOnSignoutPolicy::kNone,
 +            .cross_user_sharing_policy = CrossUserSharingPolicy::kNone,
 +        },
++        {
++            .type = BRAVE_NEWS,
++            .specifics_field_number =
++                sync_pb::EntitySpecifics::kBraveNewsFieldNumber,
++            .debug_string = "Brave News",
++            .histogram_suffix = "BRAVE_NEWS",
++            .stable_lowercase_string = "brave_news",
++            .encryption_policy = EncryptionPolicy::kEncryptedIfCustomPassphraseSet,
++            .priority = DataTypePriority::kRegular,
++            .communication_direction = CommunicationDirection::kRegularTwoWay,
++            .apply_updates_batch_policy = ApplyUpdatesBatchPolicy::kStandard,
++            .unsynced_data_check_on_signout_policy =
++                UnsyncedDataCheckOnSignoutPolicy::kNone,
++            .cross_user_sharing_policy = CrossUserSharingPolicy::kNone,
++            .local_sync_support_policy = LocalSyncSupportPolicy::kUnsupported,
++        },
      }};
  
  // LINT.IfChange(DataTypeHistogramSuffix)
 -static_assert(GetNumDataTypes() == 64,
-+static_assert(GetNumDataTypes() == 64 + 1,
++static_assert(GetNumDataTypes() == 64 + 2,
                "When adding a new type, update kDataTypeInfoTable, update "
                "histograms.xml and follow the integration checklist in "
                "https://www.chromium.org/developers/design-documents/sync/"
-@@ -1404,6 +1419,9 @@ void AddDefaultFieldValue(DataType type, sync_pb::EntitySpecifics* specifics) {
+@@ -1404,6 +1435,12 @@ void AddDefaultFieldValue(DataType type, sync_pb::EntitySpecifics* specifics) {
      case AUTOFILL_ENTITY_SUPPRESSION:
        specifics->mutable_autofill_entity_suppression();
        break;
 +    case AI_CHAT_CONVERSATION:
 +      specifics->mutable_ai_chat_conversation();
 +      break;
++    case BRAVE_NEWS:
++      specifics->mutable_brave_news();
++      break;
    }
  }
  
-@@ -1735,6 +1753,8 @@ DataTypeForHistograms DataTypeHistogramValue(DataType data_type) {
+@@ -1735,6 +1772,10 @@ DataTypeForHistograms DataTypeHistogramValue(DataType data_type) {
        return DataTypeForHistograms::kJourney;
      case AUTOFILL_ENTITY_SUPPRESSION:
        return DataTypeForHistograms::kAutofillEntitySuppression;
 +    case AI_CHAT_CONVERSATION:
 +      return DataTypeForHistograms::kAIChatConversation;
++    case BRAVE_NEWS:
++      return DataTypeForHistograms::kBraveNews;
    }
    NOTREACHED();
  }

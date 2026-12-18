@@ -7,6 +7,7 @@ import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_education/buildflags.gni")
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//build/config/locales.gni")
@@ -32,6 +33,7 @@ template("brave_repack_percent") {
     forward_variables_from(invoker,
                            [
                              "copy_data_to_bundle",
+                             "mark_as_data",
                              "repack_whitelist",
                              "visibility",
                            ])
@@ -64,6 +66,7 @@ template("brave_extra_paks") {
     forward_variables_from(invoker,
                            [
                              "copy_data_to_bundle",
+                             "mark_as_data",
                              "repack_whitelist",
                              "visibility",
                            ])
@@ -111,13 +114,11 @@ template("brave_extra_paks") {
       deps += [ "//brave/components/brave_rewards/resources" ]
     }
 
-    if (!is_android) {
-      sources += [
-        "$root_gen_dir/brave/browser/resources/brave_recap/brave_recap_all.pak",
-      ]
+    sources += [
+      "$root_gen_dir/brave/browser/resources/brave_recap/brave_recap_all.pak",
+    ]
 
-      deps += [ "//brave/browser/resources/brave_recap" ]
-    }
+    deps += [ "//brave/browser/resources/brave_recap" ]
 
     if (is_brave_origin_branded) {
       sources += [ "$root_gen_dir/brave/browser/resources/brave_origin_startup/brave_origin_startup_all.pak" ]
@@ -135,6 +136,11 @@ template("brave_extra_paks") {
     if (enable_psst) {
       sources += [ "$root_gen_dir/brave/components/psst/resources/brave_psst_resources.pak" ]
       deps += [ "//brave/components/psst/resources" ]
+    }
+
+    if (enable_email_aliases) {
+      sources += [ "$root_gen_dir/brave/components/email_aliases/resources/email_aliases_popups_generated.pak" ]
+      deps += [ "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources" ]
     }
 
     if (enable_extensions) {
@@ -169,6 +175,7 @@ template("brave_extra_paks") {
 #   additional_extra_paks: List of extra .pak sources for resources.pak.
 #   locale_whitelist: if set, override repack_whitelist for locale .pak files.
 #   copy_data_to_bundle:
+#   mark_as_data:
 #   deps:
 #   output_dir:
 #   public_deps:
@@ -184,6 +191,7 @@ template("brave_paks") {
                              [
                                "copy_data_to_bundle",
                                "deps",
+                               "mark_as_data",
                                "output_dir",
                                "repack_whitelist",
                                "visibility",
@@ -197,6 +205,7 @@ template("brave_paks") {
                                [
                                  "copy_data_to_bundle",
                                  "deps",
+                                 "mark_as_data",
                                  "output_dir",
                                  "repack_whitelist",
                                  "visibility",
@@ -210,6 +219,7 @@ template("brave_paks") {
                            [
                              "copy_data_to_bundle",
                              "deps",
+                             "mark_as_data",
                              "output_dir",
                              "repack_whitelist",
                              "visibility",

@@ -114,7 +114,7 @@ const PlaceholderMarker = <Icon />
 
 export function Item(props: { id: FeedView, name: string }) {
   const { feedView, setFeedView, reportSidebarFilterUsage } = useBraveNews()
-  const topLevel = ['all', 'following'].includes(props.id)
+  const topLevel = props.id === 'following'
   return <CustomButton
     selected={props.id === feedView}
     onClick={() => {
@@ -147,7 +147,6 @@ export default function Sidebar() {
     .slice(0, showingMoreChannels ? undefined : DEFAULT_SHOW_COUNT), [subscribedChannels, showingMoreChannels])
 
   return <Container>
-    <Item id='all' name={getLocale(S.BRAVE_NEWS_FOR_YOU_FEED)} />
     <Item id='following' name={getLocale(S.BRAVE_NEWS_FOLLOWING_FEED)} />
     <Section open>
       <summary>

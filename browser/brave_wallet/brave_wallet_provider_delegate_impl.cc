@@ -31,15 +31,7 @@ namespace {
 
 void OnRequestPermissions(
     BraveWalletProviderDelegate::RequestPermissionsCallback callback,
-    std::vector<mojom::AccountIdPtr> queried_accounts,
-    std::vector<std::string> allowed_identifiers) {
-  std::vector<mojom::AccountIdPtr> allowed_accounts;
-  for (auto& account : queried_accounts) {
-    if (std::ranges::contains(allowed_identifiers,
-                              GetAccountPermissionIdentifier(account))) {
-      allowed_accounts.push_back(std::move(account));
-    }
-  }
+    std::vector<mojom::AccountIdPtr> allowed_accounts) {
   std::move(callback).Run(mojom::RequestPermissionsError::kNone,
                           std::move(allowed_accounts));
 }
@@ -119,12 +111,8 @@ void BraveWalletProviderDelegateImpl::RequestPermissions(
   }
 
   permissions::BraveWalletPermissionContext::RequestWalletPermissions(
-      GetAccountPermissionIdentifiers(accounts),
-      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
-          *content_settings_type),
-      origin, content::RenderFrameHost::FromID(host_id_),
-      base::BindOnce(&OnRequestPermissions, std::move(callback),
-                     mojo::Clone(accounts)));
+      accounts, origin, rfh,
+      base::BindOnce(&OnRequestPermissions, std::move(callback)));
 }
 
 bool BraveWalletProviderDelegateImpl::IsAccountAllowed(

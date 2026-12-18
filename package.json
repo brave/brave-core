@@ -1,6 +1,6 @@
 {
   "name": "brave-core",
-  "version": "1.103.19",
+  "version": "1.104.4",
   "description": "Brave browser for Android, iOS, Linux, macOS, and Windows",
   "main": "index.js",
   "type": "module",
@@ -23,7 +23,6 @@
     "update_patches": "node ./build/commands/scripts/commands.js update_patches",
     "apply_patches": "node ./build/commands/scripts/commands.js apply_patches",
     "start": "node ./build/commands/scripts/commands.js start",
-    "network-audit": "node ./build/commands/scripts/test.ts brave_network_audit_tests",
     "push_l10n": "node ./build/commands/scripts/commands.js push_l10n",
     "pull_l10n": "node ./build/commands/scripts/commands.js pull_l10n",
     "chromium_rebase_l10n": "node ./build/commands/scripts/commands.js chromium_rebase_l10n",
@@ -79,7 +78,7 @@
     "projects": {
       "chrome": {
         "dir": "src",
-        "tag": "160.0.8195.11",
+        "tag": "160.0.8195.60",
         "repository": {
           "url": "https://chromium.googlesource.com/chromium/src.git"
         },
@@ -137,7 +136,6 @@
     "acorn": "8.0.5",
     "browserify-zlib": "0.2.0",
     "buffer": "6.0.3",
-    "chalk": "4.1.2",
     "commander": "14.0.3",
     "copy-webpack-plugin": "14.0.0",
     "crypto-browserify": "3.12.0",

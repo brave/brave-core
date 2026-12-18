@@ -5,12 +5,18 @@
 
 import * as React from 'react'
 
+// Types
+import { WalletCardIds } from '$wallet/constants/types'
+
 // Constants
 import { LOCAL_STORAGE_KEYS } from '$wallet/common/constants/local-storage-keys'
 
 // Utils
 import { getLocale } from '$web-common/locale'
 import { useSyncedLocalStorage } from '$wallet/common/hooks/use_local_storage'
+
+// Queries
+import { useGetIsRewardsCardFrozenQuery } from '$wallet/common/slices/api.slice'
 
 // Components
 import { Card } from '../card'
@@ -27,13 +33,17 @@ import {
 import { Column, Row, Text } from '$wallet/components/shared/style'
 
 interface Props {
+  cardId: WalletCardIds
   onClick?: () => void
   onHide?: () => void
   locked?: boolean
 }
 
 export const RewardsCard = (props: Props) => {
-  const { onClick, onHide, locked } = props
+  const { cardId, onClick, onHide, locked } = props
+
+  // Queries
+  const { data: isFrozen = false } = useGetIsRewardsCardFrozenQuery(cardId)
 
   // Local Storage
   const [hidePortfolioBalances] = useSyncedLocalStorage(
@@ -46,6 +56,7 @@ export const RewardsCard = (props: Props) => {
       onClick={onClick}
       onHide={onHide}
       locked={locked}
+      frozen={isFrozen}
     >
       <RewardsCardBackground />
       <Column

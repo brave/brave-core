@@ -42,4 +42,12 @@ void MaybeCloseWebPanelForShutdown(BrowserWindowInterface* browser);
 
 }  // namespace sidebar
 
+// Defined in brave/browser/workspaces/workspace_service.cc.
+//
+// True when |window| is one the workspaces feature hid in order to show
+// another. Such a window is still open as far as Chromium is concerned, so
+// without this it would count towards IsLastWindow() and make the window the
+// user is actually looking at look like it is not the last one.
+bool IsWindowPutAwayByWorkspaces(BrowserWindowInterface* window);
+
 #include <chrome/browser/ui/unload_controller.cc>

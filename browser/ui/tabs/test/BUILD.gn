@@ -11,13 +11,11 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [
-    "brave_tab_strip_model_browsertest.cc",
-    "tree_tabs_browsertest.cc",
-  ]
+  sources = [ "tree_tabs_browsertest.cc" ]
 
   deps = [
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/components/constants",
     "//brave/components/tabs",
     "//chrome/app:command_ids",
@@ -28,6 +26,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/common",
     "//components/prefs",
+    "//content/public/browser",
     "//content/test:test_support",
     "//ui/base",
   ]
@@ -36,8 +35,11 @@ source_set("browser_tests") {
     sources += [
       "brave_tab_features_discard_browsertest.cc",
       "brave_tab_features_discard_browsertest.h",
+      "pinned_tab_reset_browsertest.cc",
+      "pinned_tab_reset_browsertest.h",
       "shared_pinned_tab_service_browsertest.cc",
       "shared_pinned_tab_service_browsertest.h",
+      "tab_cycling_browsertest.cc",
       "tab_data_browsertest.cc",
     ]
     deps += [
@@ -50,6 +52,9 @@ source_set("browser_tests") {
       "//brave/components/resources:scaled_resources",
       "//brave/components/sidebar/browser",
       "//brave/components/sidebar/common",
+      "//chrome/browser/prefs:util",
+      "//chrome/browser/profiles/keep_alive",
+      "//chrome/browser/sessions",
       "//chrome/browser/ui:browser_tabrestore",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui:browser_window_header",
@@ -59,6 +64,7 @@ source_set("browser_tests") {
       "//chrome/browser/ui/browser_web_contents_delegate",
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/browser_window:create_browser_window",
+      "//chrome/browser/ui/startup",
       "//chrome/browser/ui/tabs",
       "//chrome/browser/ui/tabs:tab_enums",
       "//chrome/browser/ui/tabs:utils",
@@ -66,12 +72,15 @@ source_set("browser_tests") {
       "//chrome/browser/ui/views/frame:browser_view_header",
       "//chrome/browser/ui/views/frame:contents_container_view",
       "//chrome/browser/ui/views/frame:contents_web_view",
+      "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
+      "//chrome/browser/ui/views/tabs/common:impl",
       "//chrome/common",
       "//chrome/test:test_support",
       "//chrome/test/base:in_process_browser_test",
       "//chrome/test/base:interactive_test_utils",
       "//chrome/test/base:platform_browser_test",
       "//chrome/test/base:ui_test_utils",
+      "//components/keep_alive_registry",
       "//components/sessions",
       "//components/split_tabs",
       "//components/tab_groups",
@@ -79,6 +88,8 @@ source_set("browser_tests") {
       "//components/tabs:public",
       "//net:test_support",
       "//ui/base",
+      "//ui/events",
+      "//ui/views",
       "//url",
     ]
   }
@@ -109,7 +120,10 @@ source_set("browser_tests") {
   }
 
   if (is_mac) {
-    sources += [ "shared_pinned_tab_service_browsertest_mac.mm" ]
+    sources += [
+      "pinned_tab_reset_browsertest_mac.mm",
+      "shared_pinned_tab_service_browsertest_mac.mm",
+    ]
     deps += [ "//chrome/browser/ui/views/frame:browser_native_widget_mac" ]
   }
 }
@@ -152,12 +166,13 @@ if (use_aura) {
     sources = [ "tab_cycling_controller_interactive_ui_test.cc" ]
 
     deps = [
+      "//base/test:test_support",
       "//brave/browser/ui/tabs:tabs_public",
-      "//chrome/app:command_ids",
       "//chrome/browser",
       "//chrome/browser/profiles:profile",
       "//chrome/browser/ui:browser_commands",
       "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/common",
       "//chrome/test/base:in_process_browser_test",
       "//chrome/test/base:interactive_test_utils",

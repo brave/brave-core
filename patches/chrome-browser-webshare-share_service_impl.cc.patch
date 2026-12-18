@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/webshare/share_service_impl.cc b/chrome/browser/webshare/share_service_impl.cc
+index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..a48014ef24723e1fcea03af1ab6dd26ee5b9559d 100644
+--- a/chrome/browser/webshare/share_service_impl.cc
++++ b/chrome/browser/webshare/share_service_impl.cc
+@@ -15,6 +15,7 @@
+ #include "base/metrics/histogram_macros.h"
+ #include "base/notreached.h"
+ #include "base/strings/string_util.h"
++#include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/bad_message.h"
+ #include "chrome/browser/browser_process.h"
+@@ -311,10 +312,13 @@ void ShareServiceImpl::Share(const std::string& title,
+ void ShareServiceImpl::RunShareOperation(
+     const std::string& title,
+     const std::string& text,
+-    const GURL& share_url,
++    const GURL& unsanitized_share_url,
+     std::vector<blink::mojom::SharedFilePtr> files,
+     ShareCallback callback,
+     bool is_url_safe) {
++  const GURL share_url =
++      brave::SanitizeURLForJsApi(&render_frame_host(), unsanitized_share_url)
++          .value_or(unsanitized_share_url);
+ #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+   safe_browsing_request_.reset();
+ #endif

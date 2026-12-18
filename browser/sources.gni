@@ -5,7 +5,6 @@
 
 import("//brave/browser/brave_vpn/sources.gni")
 import("//brave/browser/cosmetic_filters/sources.gni")
-import("//brave/browser/net/sources.gni")
 import("//brave/browser/themes/sources.gni")
 import("//brave/browser/ui/config.gni")
 import("//brave/browser/updater/buildflags.gni")
@@ -118,7 +117,9 @@ brave_chrome_browser_deps = [
   "//brave/browser/metrics/buildflags",
   "//brave/browser/misc_metrics",
   "//brave/browser/misc_metrics:misc_metrics_impl",
+  "//brave/browser/net",
   "//brave/browser/net:features",
+  "//brave/browser/net:impl",
   "//brave/browser/ntp_background",
   "//brave/browser/perf",
   "//brave/browser/permissions",
@@ -139,6 +140,7 @@ brave_chrome_browser_deps = [
   "//brave/browser/ui:ui_features",
   "//brave/browser/ui/bookmark:brave_bookmark_prefs",
   "//brave/browser/ui/webui/brave_account",
+  "//brave/browser/ui/webui/brave_recap",
   "//brave/browser/updater:buildflags",
   "//brave/browser/url_sanitizer",
   "//brave/browser/webcompat_reporter",
@@ -243,7 +245,6 @@ brave_chrome_browser_deps = [
   "//brave/components/webcompat/content/browser",
   "//brave/components/webcompat/core/common",
   "//brave/components/webcompat_reporter/common",
-  "//brave/extensions:common",
   "//brave/services/network/public/cpp",
   "//brave/third_party/blink/renderer",
   "//brave/ui/webui/brave_color_change_listener",
@@ -437,8 +438,11 @@ if (is_win || is_mac || is_linux) {
 if (!is_android) {
   brave_chrome_browser_deps += [
     "//brave/browser/hid",
+    "//brave/browser/ui:brave_pages",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/commands",
     "//brave/browser/ui/commands:impl",
+    "//brave/browser/ui/omnibox:omnibox_client",
     "//brave/browser/ui/views/commands",
     "//brave/browser/ui/whats_new",
   ]
@@ -457,7 +461,6 @@ if (!is_android) {
     "//brave/browser/ui/views/page_action:impl",
     "//brave/browser/ui/webui/brave_new_tab_page_refresh",
     "//brave/browser/ui/webui/brave_new_tab_page_refresh:mojom",
-    "//brave/browser/ui/webui/brave_recap",
     "//brave/browser/ui/webui/brave_shields",
     "//brave/browser/ui/webui/brave_welcome_page",
     "//brave/browser/ui/webui/brave_welcome_page:mojom",
@@ -662,6 +665,7 @@ if (is_android) {
     "//brave/browser/download/android:jni_headers",
     "//brave/browser/ntp_background/android",
     "//brave/browser/password_manager/android",
+    "//brave/browser/password_manager/android:wipe_model_upon_sync_disabled_behavior",
     "//brave/browser/ui/android/theme",
     "//brave/browser/ui/webui/new_tab_takeover/android:new_tab_takeover",
     "//brave/build/android:jni_headers",
@@ -802,12 +806,10 @@ if (is_mac) {
 
 brave_chrome_browser_sources += brave_browser_brave_vpn_sources
 brave_chrome_browser_sources += brave_browser_cosmetic_filters_sources
-brave_chrome_browser_sources += brave_browser_net_sources
 brave_chrome_browser_sources += brave_browser_themes_sources
 
 brave_chrome_browser_deps += brave_browser_brave_vpn_deps
 brave_chrome_browser_deps += brave_browser_cosmetic_filters_deps
-brave_chrome_browser_deps += brave_browser_net_deps
 brave_chrome_browser_deps += brave_browser_themes_deps
 brave_chrome_browser_deps += brave_chromium_src_chrome_browser_deps
 brave_chrome_browser_deps += brave_chromium_src_chrome_browser_prefs_deps
@@ -822,6 +824,10 @@ if (enable_playlist) {
     "//brave/components/playlist/core/common",
     "//brave/components/playlist/core/common/mojom",
   ]
+}
+
+if (enable_playlist_webui) {
+  brave_chrome_browser_deps += [ "//brave/browser/ui/webui:playlist_ui" ]
 }
 
 if (enable_brave_ai_chat_agent_profile) {

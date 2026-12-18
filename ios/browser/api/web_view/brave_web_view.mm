@@ -45,6 +45,7 @@
 #include "brave/ios/browser/favicon/brave_ios_web_favicon_driver.h"
 #include "brave/ios/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/ios/browser/ui/web_view/features.h"
+#include "brave/ios/browser/ui/webui/brave_recap/brave_recap_page_handler_bridge_holder.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
 #include "brave/ios/browser/web/force_paste/force_paste_javascript_feature.h"
 #include "brave/ios/browser/web/logins/logins_tab_helper.h"
@@ -133,6 +134,14 @@
 namespace {
 ResetConfigurationCallback gDidResetConfigurationCallback;
 
+web::WebStatePolicyDecider::PolicyDecision CancelDecision(NSError* error) {
+  if (error) {
+    return web::WebStatePolicyDecider::PolicyDecision::CancelAndDisplayError(
+        error);
+  }
+  return web::WebStatePolicyDecider::PolicyDecision::Cancel();
+}
+
 class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
  public:
   BraveWebViewWebStatePolicyDecider(web::WebState* web_state,
@@ -158,12 +167,12 @@ class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
       [delegate webView:web_view_
           decidePolicyForBraveNavigationAction:navigationAction
                                decisionHandler:^(
-                                   CWVNavigationActionPolicy policy) {
+                                   CWVNavigationActionPolicy policy,
+                                   NSError* error) {
                                  switch (policy) {
                                    case CWVNavigationActionPolicyCancel:
                                      std::move(block_callback)
-                                         .Run(web::WebStatePolicyDecider::
-                                                  PolicyDecision::Cancel());
+                                         .Run(CancelDecision(error));
                                      break;
                                    case CWVNavigationActionPolicyAllow:
                                      std::move(block_callback)
@@ -287,6 +296,8 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
 @property(nonatomic, weak) id<BraveAccountScreenOpenerBridge>
     braveAccountScreenOpener;
 @property(nonatomic, weak) id<WalletPageHandlerBridge> walletPageHandler;
+@property(nonatomic, weak) id<BraveRecapPageHandlerBridge>
+    braveRecapPageHandler;
 @property(nonatomic, weak) id<LoginsTabHelperBridge> loginsHelper;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
 @property(nonatomic, weak) id<BraveTalkTabHelperBridge> braveTalkHelper;
@@ -426,6 +437,10 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   brave_wallet::PageHandlerBridgeHolder::CreateForWebState(self.webState);
   brave_wallet::PageHandlerBridgeHolder::FromWebState(self.webState)
       ->SetBridge(self.walletPageHandler);
+
+  brave_recap::PageHandlerBridgeHolder::CreateForWebState(self.webState);
+  brave_recap::PageHandlerBridgeHolder::FromWebState(self.webState)
+      ->SetBridge(self.braveRecapPageHandler);
 
   ProfileIOS* profile =
       ProfileIOS::FromBrowserState(self.webState->GetBrowserState());
@@ -799,6 +814,17 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
           brave_wallet::CardanoProviderTabHelper::FromWebState(self.webState)) {
     tabHelper->SetBridge(_walletProviderDelegate);
   }
+}
+
+@end
+
+@implementation BraveWebView (BraveRecap)
+
+- (void)setBraveRecapPageHandler:(id<BraveRecapPageHandlerBridge>)bridge {
+  _braveRecapPageHandler = bridge;
+  brave_recap::PageHandlerBridgeHolder::CreateForWebState(self.webState);
+  brave_recap::PageHandlerBridgeHolder::FromWebState(self.webState)
+      ->SetBridge(bridge);
 }
 
 @end

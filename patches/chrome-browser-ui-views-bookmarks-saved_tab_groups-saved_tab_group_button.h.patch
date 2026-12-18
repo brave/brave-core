@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.h b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.h
-index 89e49d58aa4670e3f6f02d291228e77560c5c6cc..7f6220f03e8e02bfe94d93011a3509230b6d5373 100644
+index b4b2eb8e86719ba274ce905896a778ab2d635da1..c14f9363fedc3e20ee4692937ebe0665a2a72152 100644
 --- a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.h
 +++ b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.h
-@@ -93,13 +93,14 @@ class SavedTabGroupButton : public views::MenuButton,
+@@ -94,13 +94,14 @@ class SavedTabGroupButton : public views::MenuButton,
    const base::Uuid guid() const { return guid_; }
  
   private:

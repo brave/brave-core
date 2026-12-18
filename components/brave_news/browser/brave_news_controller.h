@@ -112,13 +112,10 @@ class BraveNewsController
   void GetPublisherFeed(const std::string& publisher_id,
                         GetPublisherFeedCallback callback) override;
   void EnsureFeedV2IsUpdating() override;
-  void GetFeedV2(GetFeedV2Callback callback) override;
   void GetSignals(GetSignalsCallback callback) override;
   void GetPublishers(GetPublishersCallback callback) override;
   void AddPublishersListener(
       mojo::PendingRemote<mojom::PublishersListener> listener) override;
-  void GetSuggestedPublisherIds(
-      GetSuggestedPublisherIdsCallback callback) override;
   void FindFeeds(const GURL& possible_feed_or_site_url,
                  FindFeedsCallback callback) override;
   // Variant of FindFeeds used by the toolbar action view. |initiator_origin|

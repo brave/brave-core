@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -13,16 +14,20 @@
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
 #include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
+
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/test/base/ui_test_utils.h"
+#endif
 
 namespace {
 
@@ -82,7 +87,7 @@ constexpr char kWaitForShareCard[] = R"(
 
 }  // namespace
 
-class BraveRecapUIBrowserTest : public InProcessBrowserTest {
+class BraveRecapUIBrowserTest : public PlatformBrowserTest {
  public:
   BraveRecapUIBrowserTest() {
     feature_list_.InitAndEnableFeature(brave_recap::features::kBraveRecap);
@@ -94,7 +99,12 @@ class BraveRecapUIBrowserTest : public InProcessBrowserTest {
   }
 
   void NavigateToRecap() {
+#if BUILDFLAG(IS_ANDROID)
+    ASSERT_TRUE(
+        chrome_test_utils::NavigateToURL(web_contents(), GURL(kRecapUrl)));
+#else
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRecapUrl)));
+#endif
     ASSERT_TRUE(content::WaitForLoadStop(web_contents()));
   }
 
@@ -174,7 +184,18 @@ IN_PROC_BROWSER_TEST_F(BraveRecapUIBrowserTest, LoadsAllImages) {
                                 kLoadImages, base::Value(std::move(images)))));
 }
 
-class BraveRecapUIDisabledBrowserTest : public InProcessBrowserTest {
+IN_PROC_BROWSER_TEST_F(BraveRecapUIBrowserTest, UnavailableInPrivateProfile) {
+  GetProfile()->GetPrefs()->SetUint64(brave_shields::prefs::kAdsBlocked, 1000);
+
+  // Created directly so desktop's navigator can't move it to a regular window.
+  std::unique_ptr<content::WebContents> private_contents =
+      content::WebContents::Create(content::WebContents::CreateParams(
+          GetProfile()->GetPrimaryOTRProfile(/*create_if_needed=*/true)));
+  EXPECT_FALSE(content::NavigateToURL(private_contents.get(), GURL(kRecapUrl)));
+  EXPECT_FALSE(private_contents->GetWebUI());
+}
+
+class BraveRecapUIDisabledBrowserTest : public PlatformBrowserTest {
  public:
   BraveRecapUIDisabledBrowserTest() {
     feature_list_.InitAndDisableFeature(brave_recap::features::kBraveRecap);
@@ -185,6 +206,10 @@ class BraveRecapUIDisabledBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(BraveRecapUIDisabledBrowserTest, PageUnavailable) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRecapUrl)));
-  EXPECT_FALSE(chrome_test_utils::GetActiveWebContents(this)->GetWebUI());
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  // The host is not a registered WebUI while the feature is off, so the
+  // navigation commits an error page instead.
+  EXPECT_FALSE(chrome_test_utils::NavigateToURL(web_contents, GURL(kRecapUrl)));
+  EXPECT_FALSE(web_contents->GetWebUI());
 }

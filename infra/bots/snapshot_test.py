@@ -175,12 +175,12 @@ class ComputeFreshOutputTest(unittest.TestCase):
         self.assertEqual(properties['builder_group'], 'brave.test')
         self.assertEqual(properties['recipe'], 'brave_builder')
         self.assertIn(
-            'builder_config', properties['$brave_tests_builder_config']
+            'builder_config', properties['$browser/brave_tests_builder_config']
         )
         self.assertEqual(
             properties['$brave_siso'], {'remote_jobs': 500, 'reapi_priority': 2}
         )
-        self.assertEqual(properties['$isolate'], {'enabled': True})
+        self.assertEqual(properties['$browser/isolate'], {'enabled': True})
 
     def test_properties_json_needs_a_builder_group(self):
         gn_args_registry = GnArgsRegistry()

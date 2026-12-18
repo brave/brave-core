@@ -102,6 +102,7 @@ class SearchPage implements PageInterface {
   setAimButtonVisible(visible: boolean): void {}
   updateAimPopupEligibility(eligible: boolean): void {}
   onPermissionPromptChanged(isShowing: boolean, promptSize: Size): void {}
+  onSpeechAudioLevelChanged(level: number): void { }
   setRestoredTabIds(tabIds: number[]): void { }
   setAimThreadRestoredTabs(tabs: TabInfo[]): void { }
   updateSmartTabSharingActive(active: boolean): void { }

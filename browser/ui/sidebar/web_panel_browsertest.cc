@@ -29,6 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
@@ -38,7 +39,6 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
@@ -70,6 +70,7 @@
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_client.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/tab_restore_service.h"
@@ -100,6 +101,10 @@
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
+#endif
 
 using ContextMenuIDs = SidebarItemsContentsView::ContextMenuIDs;
 
@@ -196,6 +201,15 @@ class WebPanelDisabledBrowserTest : public SidebarBrowserTest {
   base::test::ScopedFeatureList scoped_features_;
 };
 
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       OpeningWebPanelDoesNotRecordPinnedUrl) {
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_TRUE(panel_contents);
+  content::WaitForLoadStopWithoutSuccessCheck(panel_contents);
+  EXPECT_FALSE(pinned_tab_reset::GetPinnedUrl(panel_contents));
+}
+
 // Setting the startup preference to LAST makes the relaunch in the non-PRE_
 // test restore the previous session.
 class WebPanelSessionRestoreBrowserTest : public WebPanelBrowserTest {
@@ -214,7 +228,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
       model()->GetIndexOf(SidebarItem::BuiltInItemType::kBraveTalk);
   ASSERT_TRUE(talk_index);
   const auto talk_item = model()->GetAllSidebarItems()[*talk_index];
-  EXPECT_EQ(GURL(kBraveTalkURL), talk_item.url);
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), talk_item.url);
   EXPECT_EQ(SidebarItem::PanelType::kWebPanel, talk_item.panel_type);
   EXPECT_TRUE(talk_item.is_web_panel_type());
   EXPECT_TRUE(talk_item.opens_in_panel());
@@ -234,7 +248,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
   auto* panel_contents = tab_strip_model->GetTabAtIndex(0)->GetContents();
   EXPECT_TRUE(tab_strip_model->GetTabAtIndex(0)->IsPinned());
   EXPECT_EQ(panel_contents, web_panel_controller()->panel_contents());
-  EXPECT_EQ(GURL(kBraveTalkURL), panel_contents->GetVisibleURL());
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), panel_contents->GetVisibleURL());
   EXPECT_EQ(initial_url,
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(talk_index, model()->active_index());
@@ -265,11 +279,11 @@ IN_PROC_BROWSER_TEST_F(WebPanelDisabledBrowserTest, BraveTalkOpensInTab) {
 
   auto* tab_strip_model = browser()->tab_strip_model();
   ASSERT_EQ(1, tab_strip_model->count());
-  ASSERT_NE(GURL(kBraveTalkURL),
+  ASSERT_NE(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
 
   controller()->OnItemPressed(*talk_index);
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(1, tab_strip_model->count());
   EXPECT_FALSE(model()->active_index());
@@ -300,6 +314,22 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, SidePanelAfterHidingBraveTalk) {
   EXPECT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
+
+// A chrome:// url creates its WebUI controller synchronously from the panel's
+// LoadURLWithParams(), so the panel's contents has to be a fully set up tab by
+// then. SettingsUI, for one, dereferences the tab's autofill client.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebUIUrlOpensWebPanel) {
+  const GURL panel_url("chrome://settings/");
+  OpenWebPanel(panel_url);
+
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_EQ(panel_contents, web_panel_controller()->panel_contents());
+  EXPECT_TRUE(tabs::TabInterface::MaybeGetFromContents(panel_contents));
+  EXPECT_TRUE(autofill::ContentAutofillClient::FromWebContents(panel_contents));
+
+  ASSERT_TRUE(content::WaitForLoadStop(panel_contents));
+  EXPECT_EQ(panel_url, panel_contents->GetLastCommittedURL());
+}
 
 IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebPanelForcesRoundedCornersTest) {
   browser()->GetProfile()->GetPrefs()->SetBoolean(kWebViewRoundedCorners,

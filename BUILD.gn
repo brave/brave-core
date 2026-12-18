@@ -458,6 +458,12 @@ if (!is_ios) {
       copy_data_to_bundle = true
     } else {
       output_dir = root_out_dir
+
+      # Android names the pak files in data directly. Mac uses
+      # copy_data_to_bundle above. Same as //chrome:packed_resources.
+      if (!is_android) {
+        mark_as_data = true
+      }
     }
   }
 }
@@ -538,7 +544,7 @@ group("create_dist") {
     ]
 
     if (build_omaha) {
-      deps += [ "//brave/vendor/omaha" ]
+      deps += [ "//brave/build/win/omaha" ]
     }
 
     if (last_chrome_installer != "") {

@@ -60,7 +60,8 @@ def AddBraveCredits(
             os.path.join('brave', 'third_party', 'rust', 'chromium_crates_io'),
             # Same for upstream
             os.path.join('third_party', 'rust', 'chromium_crates_io'),
-            # Rust code written by Brave and under the same license as the browser.
+            # Rust code written by Brave and under the same license as the
+            # browser.
             os.path.join('brave', 'third_party', 'rust', 'adblock_cxx'),
             os.path.join(
                 'brave', 'third_party', 'rust', 'anonymous_credentials'
@@ -212,6 +213,8 @@ def AddBraveCredits(
             os.path.join('brave', 'third_party', 'ast-grep'),
             # Node.js for tooling, and not shipped with the browser.
             os.path.join('brave', 'third_party', 'node'),
+            # pixz is used only when creating test isolates on Linux.
+            os.path.join('brave', 'third_party', 'pixz'),
             # plaster .toml file location should be skipped.
             os.path.join('brave', 'rewrite', 'third_party'),
             # TODO(https://github.com/brave/brave-browser/issues/54804)

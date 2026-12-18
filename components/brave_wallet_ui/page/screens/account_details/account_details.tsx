@@ -196,6 +196,7 @@ export const AccountDetails = () => {
     WalletSelectors.isZCashShieldedTransactionsEnabled,
   )
   const isPanel = useSafeUISelector(UISelectors.isPanel)
+  const isSidePanel = useSafeUISelector(UISelectors.isSidePanel)
 
   // mutations
   const [startShieldSync] = useStartShieldSyncMutation()
@@ -742,7 +743,10 @@ export const AccountDetails = () => {
         </SyncAlertWrapper>
       )}
       {canShieldAccount && <ShieldAccountAlert account={selectedAccount} />}
-      <ControlsWrapper fullWidth={true}>
+      <ControlsWrapper
+        fullWidth={true}
+        isSidePanel={isSidePanel}
+      >
         <SegmentedControl navOptions={routeOptions} />
       </ControlsWrapper>
 

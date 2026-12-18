@@ -117,6 +117,8 @@ brave_settings_ts_files = [
   "default_brave_shields_page/default_brave_shields_browser_proxy.ts",
   "getting_started_page/brave_account_page.html.ts",
   "getting_started_page/brave_account_page.ts",
+  "getting_started_page/brave_account_section.html.ts",
+  "getting_started_page/brave_account_section.ts",
   "shortcuts_page/shortcuts_page.ts",
 ]
 

@@ -9,11 +9,13 @@
 #include <string_view>
 #include <vector>
 
+#include "base/command_line.h"
 #include "base/json/json_writer.h"
 #include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_view_util.h"
 #include "base/test/run_until.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/types/expected.h"
 #include "base/values.h"
@@ -24,17 +26,25 @@
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/test/base/chrome_test_utils.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
+#include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/permissions_test_utils.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/common/features.h"
+#include "third_party/blink/public/common/permissions/permission_utils.h"
+#include "third_party/blink/public/mojom/permissions/permission_status.mojom.h"
 #include "url/gurl.h"
 
 namespace ai_chat {
@@ -46,7 +56,19 @@ class WorkspaceAssociatedContentPlatformBrowserTest
     : public WorkspaceAssociatedContentBrowserTestBase {
  public:
   WorkspaceAssociatedContentPlatformBrowserTest()
-      : WorkspaceAssociatedContentBrowserTestBase(/*enable_web_mcp=*/true) {}
+      : WorkspaceAssociatedContentBrowserTestBase(/*enable_web_mcp=*/true) {
+    // WebRTC otherwise hides local IPs behind mDNS host names, which not every
+    // test machine can resolve, leaving ICE to time out rather than connect.
+    scoped_feature_list_.InitAndDisableFeature(
+        blink::features::kWebRtcHideLocalIpsWithMdns);
+  }
+
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    WorkspaceAssociatedContentBrowserTestBase::SetUpCommandLine(command_line);
+    // Lets WebRTC connect over loopback, on test machines that have nothing
+    // else.
+    command_line->AppendSwitch(switches::kAllowLoopbackInPeerConnection);
+  }
 
  protected:
   // Creates an OPFS-backed workspace and waits for its page to attach its
@@ -140,6 +162,9 @@ class WorkspaceAssociatedContentPlatformBrowserTest
     const size_t start = media_box + kMediaBox.size();
     return std::string(pdf.substr(start, pdf.find(']', start) - start));
   }
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
 };
 
 // The viewer serves a file from the path of its URL, so a file name containing
@@ -229,6 +254,116 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
       })
   )JS"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "impostor"));
+}
+
+// A file's script can fetch() other workspace files, which the viewer's service
+// worker serves from the workspace, but nothing outside the viewer's origin,
+// not even the workspace page itself.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       FileCanFetchOnlyWorkspaceFiles) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "app/data.json", R"({"greeting": "hello"})");
+  CreateFile(content, "app/index.html", "<!doctype html><p>Hello, fetch</p>");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  DisplayFile(web_contents, content->page_url(), "viewer", "app/index.html");
+  content::RenderFrameHost* viewer =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(viewer);
+  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  ASSERT_TRUE(file);
+  ASSERT_EQ(ViewerURL(content->page_url()).Resolve("/app/index.html"),
+            file->GetLastCommittedURL());
+
+  // Relative to the file, as a generated page would reference it.
+  EXPECT_EQ("hello", content::EvalJs(file, R"JS(
+      fetch('data.json').then(response => response.json())
+                        .then(json => json.greeting)
+  )JS"));
+
+  // Evaluates to the CSP directive that blocked fetching $1, or to
+  // "not blocked" if the fetch went ahead.
+  static constexpr char kBlockingDirectiveJs[] = R"JS(
+      new Promise(resolve => {
+        addEventListener('securitypolicyviolation',
+                         event => resolve(event.effectiveDirective),
+                         {once: true});
+        fetch($1).then(() => resolve('not blocked'), () => {});
+      })
+  )JS";
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     content->page_url())));
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     "https://example.com/")));
+}
+
+// A file's script can't reach the network through WebRTC, which CSP's
+// connect-src doesn't cover: the service worker serves files with a
+// Connection-Allowlist that blocks it. The viewer, served without one, can
+// connect the same way, which shows the file's connection fails because of the
+// allowlist and not because WebRTC doesn't work here.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       FileCannotMakeWebRtcConnection) {
+  // Connects two peer connections to each other, evaluating to "connected" if
+  // both connect, or "blocked" if both fail.
+  static constexpr char kTryConnectJs[] = R"JS(
+      (async () => {
+        const pc1 = new RTCPeerConnection();
+        const pc2 = new RTCPeerConnection();
+        const settled = pc => new Promise(resolve => {
+          pc.oniceconnectionstatechange = () => {
+            if (['connected', 'completed', 'failed'].includes(
+                    pc.iceConnectionState)) {
+              resolve(pc.iceConnectionState !== 'failed');
+            }
+          };
+        });
+        const connected = Promise.all([settled(pc1), settled(pc2)]);
+        // A data channel makes the offer negotiate a transport.
+        pc1.createDataChannel('test');
+        pc1.onicecandidate = ({candidate}) => pc2.addIceCandidate(candidate);
+        pc2.onicecandidate = ({candidate}) => pc1.addIceCandidate(candidate);
+        await pc1.setLocalDescription(await pc1.createOffer());
+        await pc2.setRemoteDescription(pc1.localDescription);
+        await pc2.setLocalDescription(await pc2.createAnswer());
+        await pc1.setRemoteDescription(pc2.localDescription);
+        const [connected1, connected2] = await connected;
+        pc1.close();
+        pc2.close();
+        if (connected1 && connected2) {
+          return 'connected';
+        }
+        return !connected1 && !connected2 ? 'blocked' : 'inconsistent';
+      })()
+  )JS";
+
+  // Some test machines, Android bots among them, have no network interface but
+  // loopback. WebRTC only gathers loopback candidates when told it may, and
+  // only enumerates interfaces at all for a page with camera or microphone
+  // permission, so without both the viewer's ICE would never settle. Granting
+  // the file the permission too only makes it more able to connect, if its
+  // allowlist didn't stop it.
+  content::SetPermissionControllerOverride(
+      chrome_test_utils::GetProfile(this)->GetPermissionController(),
+      /*requesting_origin=*/std::nullopt, /*embedding_origin=*/std::nullopt,
+      blink::PermissionType::VIDEO_CAPTURE,
+      blink::mojom::PermissionStatus::GRANTED);
+
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "page.html", "<!doctype html><p>Hello, WebRTC</p>");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  DisplayFile(web_contents, content->page_url(), "viewer", "page.html");
+  content::RenderFrameHost* viewer =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(viewer);
+  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  ASSERT_TRUE(file);
+  ASSERT_EQ(ViewerURL(content->page_url()).Resolve("/page.html"),
+            file->GetLastCommittedURL());
+
+  EXPECT_EQ("connected", content::EvalJs(viewer, kTryConnectJs));
+  EXPECT_EQ("blocked", content::EvalJs(file, kTryConnectJs));
 }
 
 #if BUILDFLAG(ENABLE_PRINTING)
@@ -330,5 +465,30 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0));
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)
+
+#if BUILDFLAG(ENABLE_PDF)
+// pdf_to_text has the browser read the text of a workspace PDF. Only PDFs are
+// read.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       PdfToTextReadsAPdfsText) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "notes.pdf", "Not a PDF");
+  EXPECT_EQ(
+      "Error: could not extract the text of notes.pdf: The file is not a PDF",
+      RunTool(content, "pdf_to_text",
+              base::DictValue().Set("path", "notes.pdf")));
+
+#if BUILDFLAG(ENABLE_PRINTING)
+  // A PDF made by html_to_pdf has the text of the page it was made from.
+  CreateFile(content, "docs/my page.html", "<!doctype html><p>Hello, PDF</p>");
+  EXPECT_THAT(RunTool(content, "html_to_pdf",
+                      base::DictValue().Set("path", "docs/my page.html")),
+              ::testing::StartsWith("Created docs/my page.pdf ("));
+  EXPECT_EQ("Hello, PDF",
+            RunTool(content, "pdf_to_text",
+                    base::DictValue().Set("path", "docs/my page.pdf")));
+#endif  // BUILDFLAG(ENABLE_PRINTING)
+}
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 }  // namespace ai_chat

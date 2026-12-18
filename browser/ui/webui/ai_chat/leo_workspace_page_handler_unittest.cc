@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/containers/span.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
 #include "base/test/test_future.h"
@@ -24,6 +25,7 @@
 #include "mojo/public/cpp/bindings/remote.h"
 #include "net/http/http_response_headers.h"
 #include "net/http/http_version.h"
+#include "pdf/buildflags.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
@@ -119,6 +121,21 @@ class LeoWorkspacePageHandlerTest : public ChromeRenderViewHostTestHarness {
     handler.PrintFileToPdf(std::string(viewer_frame_name), /*landscape=*/false,
                            printed.GetCallback());
     return printed.Take();
+  }
+
+  // Asks the handler for the workspace for the text of the PDF |pdf|.
+  base::expected<std::string, std::string> ExtractPdfText(
+      std::string_view pdf) {
+    content::TestWebUI web_ui;
+    web_ui.set_web_contents(web_contents());
+    web_ui.set_render_frame_host(workspace());
+    mojo::Remote<mojom::LeoWorkspaceHandler> remote;
+    LeoWorkspacePageHandler handler(&web_ui,
+                                    remote.BindNewPipeAndPassReceiver());
+    base::test::TestFuture<base::expected<std::string, std::string>> extracted;
+    handler.ExtractPdfText(mojo_base::BigBuffer(base::as_byte_span(pdf)),
+                           extracted.GetCallback());
+    return extracted.Take();
   }
 };
 
@@ -218,6 +235,20 @@ TEST_F(LeoWorkspacePageHandlerTest, PrintsNothingForAFileThatFailedToLoad) {
   EXPECT_EQ(
       base::unexpected("The file to print could not be loaded (HTTP 404)"),
       PrintFileToPdf("viewer"));
+}
+
+// Only PDFs are loaded to have their text extracted. Extracting the text of a
+// real one needs the PDF viewer, so is tested by
+// WorkspaceAssociatedContentPlatformBrowserTest.PdfToTextReadsAPdfsText.
+TEST_F(LeoWorkspacePageHandlerTest, ExtractsNoTextFromAFileThatIsNotAPdf) {
+#if BUILDFLAG(ENABLE_PDF)
+  EXPECT_EQ(base::unexpected("The file is not a PDF"),
+            ExtractPdfText("<p>Not a PDF</p>"));
+  EXPECT_EQ(base::unexpected("The file is not a PDF"), ExtractPdfText(""));
+#else
+  EXPECT_EQ(base::unexpected("Reading PDFs is not supported on this platform"),
+            ExtractPdfText("%PDF-1.7"));
+#endif  // BUILDFLAG(ENABLE_PDF)
 }
 
 }  // namespace ai_chat

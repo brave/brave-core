@@ -29,11 +29,12 @@ mangle(
       throw new Error(`[Settings] site-list: couldn't find #listHeader`)
     }
     const wrapper = header.ownerDocument.createElement('div')
+    wrapper.className = 'flex'
     header.replaceWith(wrapper)
     wrapper.append(header)
     wrapper.insertAdjacentHTML('beforeend',
       '${this.cookiesExceptionType === \'third-party\' ? html`'
-      + '<b>$i18n{cookieControlledByShieldsHeader}</b>` : \'\'}')
+      + '<b>${this.getShieldsHeader_()}</b>` : \'\'}')
   },
   (template) => template.text.includes('id="listHeader"'),
 )

@@ -51,7 +51,7 @@ def properties(
     `builder_ids` unless they are given."""
     builder_id = {'builder': name}
     return {
-        '$brave_tests_builder_config': {
+        '$browser/brave_tests_builder_config': {
             'builder_config': {
                 'builder_db': {
                     'entries': [

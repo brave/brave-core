@@ -12,15 +12,33 @@ can be moved or checked out anywhere.
 
 A repository may only use the modules of the repositories it depends on, as
 declared by `deps`, and its own.
+
+brave-core's own repositories, `base` and `browser`, are always known. Any
+other is declared by a `recipes.cfg` at its root, given to the engine with
+`--recipes-repo`:
+
+    {
+      "api_version": 2,
+      "repo_name": "great_infra",
+      "recipes_path": "infra/recipes",
+      "deps": ["base", "browser"]
+    }
+
+`recipes_path`, relative to the repository's root, is where its
+`recipe_modules/` and `recipes/` are, and is the root by default. `deps` names
+repositories the engine knows, which no revision pins, as the engine and the
+repositories it brings are one checkout of brave-core.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 import dataclasses
 import importlib.abc
 import importlib.machinery
+import json
 from pathlib import Path
+import re
 import sys
 import types
 
@@ -36,14 +54,29 @@ class UndeclaredDependencyError(ValueError):
     """A recipe or module uses a repository its own does not depend on."""
 
 
+class BadRepoError(ValueError):
+    """A repository's `recipes.cfg`, or the set of repositories, is invalid."""
+
+
+# The file at a repository's root that declares it.
+CONFIG_FILE = 'recipes.cfg'
+
+_API_VERSION = 2
+_REPO_NAME = re.compile(r'[a-z][a-z0-9_]*')
+_CONFIG_KEYS = {'api_version', 'repo_name', 'recipes_path', 'deps'}
+
+
 @dataclasses.dataclass(frozen=True)
 class RecipesRepo:
     """A repository of recipes and recipe modules."""
 
     name: str
+    # Its checkout, which holds its `recipes.cfg` if it has one.
     root: Path
     # The repositories whose modules its recipes and modules may use.
     deps: tuple[str, ...] = ()
+    # Where its `recipe_modules/` and `recipes/` are, relative to `root`.
+    recipes_path: str = '.'
 
     def may_use(self, repo: str) -> bool:
         """Returns whether its recipes and modules may use a repository's
@@ -51,14 +84,19 @@ class RecipesRepo:
         return repo == self.name or repo in self.deps
 
     @property
+    def source_root(self) -> Path:
+        """The directory its `recipe_modules/` and `recipes/` are in."""
+        return self.root / self.recipes_path
+
+    @property
     def modules_dir(self) -> Path:
         """Where its recipe modules are."""
-        return self.root / MODULES_PKG
+        return self.source_root / MODULES_PKG
 
     @property
     def recipes_dir(self) -> Path:
         """Where its recipes are."""
-        return self.root / RECIPES_PKG
+        return self.source_root / RECIPES_PKG
 
     def module_names(self) -> set[str]:
         """The names of its recipe modules."""
@@ -129,12 +167,124 @@ BASE = RecipesRepo('base', ENGINE_ROOT / 'base')
 # Brave's own recipes and recipe modules, which live beside the engine.
 BROWSER = RecipesRepo('browser', ENGINE_ROOT, deps=(BASE.name,))
 
-_repos: dict[str, RecipesRepo] = {BASE.name: BASE, BROWSER.name: BROWSER}
+# The repositories that come with the engine.
+BUILT_IN = (BASE, BROWSER)
+
+_repos: dict[str, RecipesRepo] = {repo.name: repo for repo in BUILT_IN}
 
 
 def repos() -> Sequence[RecipesRepo]:
     """Returns every known repository."""
     return tuple(_repos.values())
+
+
+def load_config(root: Path) -> RecipesRepo:
+    """Reads the repository a `recipes.cfg` declares.
+
+    Args:
+        root: The repository's root, which holds the file.
+
+    Raises:
+        BadRepoError: The file is missing or invalid.
+    """
+    path = root / CONFIG_FILE
+    try:
+        config = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise BadRepoError(f'{root} has no {CONFIG_FILE}') from None
+    except (OSError, ValueError) as e:
+        raise BadRepoError(f'{path} cannot be read: {e}') from None
+    if not isinstance(config, dict):
+        raise BadRepoError(f'{path} must hold a JSON object')
+
+    unknown = sorted(set(config) - _CONFIG_KEYS)
+    if unknown:
+        raise BadRepoError(f'{path} has unknown fields: {", ".join(unknown)}')
+    if config.get('api_version') != _API_VERSION:
+        raise BadRepoError(
+            f'{path} must have "api_version": {_API_VERSION}, not '
+            f'{config.get("api_version")!r}'
+        )
+    name = config.get('repo_name')
+    if not isinstance(name, str) or not _REPO_NAME.fullmatch(name):
+        raise BadRepoError(
+            f'{path} "repo_name" must be lower-case letters, digits and '
+            f'underscores, starting with a letter, not {name!r}'
+        )
+    recipes_path = config.get('recipes_path', '.')
+    if (
+        not isinstance(recipes_path, str)
+        or Path(recipes_path).is_absolute()
+        or '..' in Path(recipes_path).parts
+    ):
+        raise BadRepoError(
+            f'{path} "recipes_path" must be a path inside the repository, not '
+            f'{recipes_path!r}'
+        )
+    deps = config.get('deps', [])
+    if not isinstance(deps, list) or not all(
+        isinstance(dep, str) for dep in deps
+    ):
+        raise BadRepoError(f'{path} "deps" must be a list of repository names')
+    if len(set(deps)) != len(deps):
+        raise BadRepoError(f'{path} "deps" names a repository twice')
+    if name in deps:
+        raise BadRepoError(f'{path}: {name} depends on itself')
+    repo = RecipesRepo(name, root, tuple(deps), recipes_path)
+    if not repo.source_root.is_dir():
+        raise BadRepoError(
+            f'{path} "recipes_path" {recipes_path!r} is not a directory in '
+            f'{root}'
+        )
+    return repo
+
+
+def register(new: Iterable[RecipesRepo]) -> None:
+    """Makes repositories known, which may depend on each other.
+
+    They are registered all or none, in the order their dependencies need, so
+    the order given does not matter.
+
+    Args:
+        new: The repositories.
+
+    Raises:
+        BadRepoError: One is named like a known repository or another of
+            `new`, depends on one that is unknown, or they depend on each
+            other in a cycle.
+    """
+    pending: dict[str, RecipesRepo] = {}
+    for repo in new:
+        if repo.name in _repos or repo.name in pending:
+            raise BadRepoError(
+                f'there is already a recipes repository {repo.name!r}'
+            )
+        pending[repo.name] = repo
+
+    known = dict(_repos)
+    while pending:
+        ready = [
+            repo
+            for repo in pending.values()
+            if all(dep in known for dep in repo.deps)
+        ]
+        if not ready:
+            for repo in pending.values():
+                for dep in repo.deps:
+                    if dep not in pending:
+                        raise BadRepoError(
+                            f'{repo.name} depends on {dep!r}, which is not a '
+                            f'known repository; known: {", ".join(known)}'
+                        )
+            raise BadRepoError(
+                'these repositories depend on each other: '
+                + ', '.join(sorted(pending))
+            )
+        for repo in ready:
+            known[repo.name] = repo
+            del pending[repo.name]
+    _repos.clear()
+    _repos.update(known)
 
 
 def get(name: str) -> RecipesRepo:

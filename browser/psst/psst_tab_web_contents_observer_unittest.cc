@@ -7,11 +7,13 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "base/check.h"
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/json/json_writer.h"
@@ -113,6 +115,27 @@ std::string WithPsstParams(const base::Value& params,
                            params, base::JSONWriter::OPTIONS_PRETTY_PRINT)
                            .value(),
                        ";\n", script});
+}
+
+// A rule covering every origin used as a navigation URL in this file, so
+// MatchedRule::ShouldInsertScript() behaves like a real rule would for a
+// next_url within the matched site.
+PsstRule CreateTestPsstRule() {
+  static constexpr char kRulesJson[] = R"([{
+    "include": [
+      "https://*.example1.com/*",
+      "https://*.example2.com/*",
+      "https://*.example.com/*"
+    ],
+    "exclude": [],
+    "name": "name",
+    "version": 1,
+    "user_script": "user.js",
+    "policy_script": "policy.js"
+  }])";
+  auto rules = PsstRule::ParseRules(kRulesJson);
+  CHECK(rules && rules->size() == 1u);
+  return (*rules)[0];
 }
 
 }  // namespace
@@ -327,7 +350,8 @@ class PsstTabWebContentsObserverUnitTestBase
   MatchedRule* CreateMatchedRule(const std::string& user_script,
                                  const std::string& policy_script,
                                  int version = 1) {
-    return new MatchedRule("name", user_script, policy_script, version);
+    return new MatchedRule("name", user_script, policy_script, version,
+                           CreateTestPsstRule());
   }
 
   base::MockCallback<PsstTabWebContentsObserver::InjectScriptCallback>&
@@ -448,6 +472,70 @@ class PsstTabWebContentsObserverUnitTest
     ASSERT_FALSE(held_policy_script_callback.is_null());
 
     observer()->CancelInFlightFlow();
+  }
+
+  // Drives a flow from the initial navigation through a policy script result
+  // whose next_url is `next_url_str`, and returns the URL the tab navigated
+  // to as a result, or an empty GURL if it didn't navigate.
+  std::optional<GURL> RunPolicyScriptFlowAndGetNavigatedUrl(
+      const std::string& next_url_str) {
+    base::RunLoop check_loop;
+    EXPECT_CALL(psst_rule_registry(), CheckIfMatch(url_, _, _))
+        .WillOnce(CheckIfMatchCallback(
+            &check_loop, CreateMatchedRule(user_script_, policy_script_)));
+
+    auto script_params = base::Value(
+        base::DictValue()
+            .Set("initial_execution", true)
+            .Set("user_id", user_id_)
+            .Set("site_name", "example")
+            .Set("tasks", base::ListValue().Append(
+                              base::DictValue()
+                                  .Set("uid", "1")
+                                  .Set("url", "https://example1.com")
+                                  .Set("description", "settings"))));
+
+    auto policy_script_result = base::Value(
+        base::DictValue()
+            .Set("next_url", next_url_str)
+            .Set("psst", base::DictValue()
+                             .Set("progress", 100)
+                             .Set("applied_tasks", base::ListValue()))
+            .Set("result", true));
+
+    base::test::TestFuture<base::Value> user_script_insert_future;
+    ExpectUserScriptInjected(user_script_)
+        .WillOnce(InsertScriptInPageCallback(&user_script_insert_future,
+                                             script_params.Clone()));
+
+    EXPECT_CALL(ui_delegate(),
+                GetPsstWebsiteSettings(url::Origin::Create(url_), user_id_));
+
+    base::test::TestFuture<void> consent_future;
+    const std::vector<std::string> expected_uids_to_perform = {"1"};
+    EXPECT_CALL(ui_delegate(), Show(url::Origin::Create(url_), _, 1, _, _))
+        .WillOnce(ShowCallback(&consent_future, expected_uids_to_perform));
+
+    EXPECT_CALL(ui_delegate(),
+                UpdateTasks(100, _, mojom::PsstStatus::kCompleted));
+
+    base::test::TestFuture<base::Value> policy_script_insert_future;
+    EXPECT_CALL(inject_async_script_callback(), Run)
+        .WillOnce(InsertPolicyScriptInPageCallback(
+            &policy_script_insert_future, policy_script_result.Clone()));
+
+    DocumentOnLoadObserver load_observer(web_contents());
+    content::NavigationSimulator::NavigateAndCommitFromBrowser(web_contents(),
+                                                               url_);
+    load_observer.Wait();
+
+    check_loop.Run();
+    EXPECT_TRUE(consent_future.Wait());
+    EXPECT_EQ(policy_script_result, policy_script_insert_future.Take());
+
+    auto* pending_entry = web_contents()->GetController().GetPendingEntry();
+    return pending_entry ? std::optional<GURL>(pending_entry->GetURL())
+                         : std::nullopt;
   }
 
   const std::string user_script_ = "user";
@@ -1643,6 +1731,23 @@ TEST_F(PsstTabWebContentsObserverUnitTest,
   continuation_check_loop.Run();
   EXPECT_EQ(continuation_script_result, continuation_user_script_future.Take());
   EXPECT_TRUE(continuation_policy_script_future.IsReady());
+}
+
+TEST_F(PsstTabWebContentsObserverUnitTest, PolicyScriptNextUrlValidation) {
+  // "example2.com" is covered by the test rule's include patterns, so a
+  // same-site-family next_url must still be followed.
+  const GURL next_url("https://example2.com/next");
+  auto result = RunPolicyScriptFlowAndGetNavigatedUrl(next_url.spec());
+  ASSERT_TRUE(result);
+  EXPECT_EQ(next_url, result.value());
+
+  // "attacker.com" is not covered by any pattern in the matched rule
+  ASSERT_FALSE(RunPolicyScriptFlowAndGetNavigatedUrl("https://attacker.com/"));
+
+  // A page running Psst must not be able to redirect to a brave://
+  // URL (or any other non-https scheme).
+  ASSERT_FALSE(RunPolicyScriptFlowAndGetNavigatedUrl("brave://settings"));
+  ASSERT_FALSE(RunPolicyScriptFlowAndGetNavigatedUrl("chrome://settings"));
 }
 
 class PsstTabWebContentsObserverFeatureDisabledUnitTest

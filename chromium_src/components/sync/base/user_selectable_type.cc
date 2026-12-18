@@ -4,5 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 constexpr char kAIChatTypeName[] = "aiChat";
+constexpr char kBraveNewsTypeName[] = "braveNews";
 
 #include <components/sync/base/user_selectable_type.cc>

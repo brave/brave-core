@@ -210,7 +210,7 @@ class BraveTreeTabSessionRestoreBrowserTest : public InProcessBrowserTest {
     // BraveTabStripModel::BuildTreeTabs() to be called and tree_model() to
     // return non-null.
     browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsEnabled, true);
+        prefs::kBraveVerticalTabsEnabled, true);
     browser()->GetProfile()->GetPrefs()->SetBoolean(
         brave_tabs::kTreeTabsEnabled, true);
   }

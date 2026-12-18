@@ -45,8 +45,9 @@ import org.chromium.ui.display.DisplayUtil;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 
 /**
- * Phone bottom sheet hosting an extension action's popup, with a header for the extension's name,
- * settings and close buttons. It owns the popup and shows once the popup has loaded.
+ * Phone bottom sheet hosting an extension action's popup, or its side panel, with a header for the
+ * extension's name, settings and close buttons. It owns the popup and shows once the popup has
+ * loaded.
  */
 @NullMarked
 class BraveExtensionPopupSheet implements BottomSheetContent {
@@ -69,9 +70,12 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private final ThinWebView mThinWebView;
     private final PopupSheetView mSheetView;
     private final View mHeader;
+    private final ImageView mIconView;
     private final ViewGroup mPopupContainer;
     private final int mBackgroundColor;
     private final Runnable mOnDestroyed;
+    // A side panel fills the sheet instead of sizing it to its content.
+    private final boolean mIsSidePanel;
     private final int[] mHeaderLocation = new int[2];
 
     // The popup's size, as last reported by the renderer. 0 until then.
@@ -124,10 +128,8 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
 
         TextView title = mSheetView.findViewById(R.id.extensions_popup_title);
         title.setText(name);
-        ImageView iconView = mSheetView.findViewById(R.id.extensions_popup_icon);
-        if (icon != null) {
-            iconView.setImageBitmap(icon);
-        }
+        mIconView = mSheetView.findViewById(R.id.extensions_popup_icon);
+        setIcon(icon);
         mSheetView
                 .findViewById(R.id.extensions_popup_settings)
                 .setOnClickListener(v -> onSettingsClicked.run());
@@ -135,6 +137,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
 
         // Same setup as upstream's toolbar popup, ExtensionActionPopup.
         WebContents webContents = contents.getWebContents();
+        mIsSidePanel = BraveExtensionPopupBounds.isSidePanel(webContents);
         mContentView = ContentView.createContentView(activity, webContents);
         webContents.setDelegates(
                 VersionInfo.getProductVersion(),
@@ -175,6 +178,11 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
                 View.MeasureSpec.makeMeasureSpec(
                         mBottomSheetController.getMaxSheetHeight(), View.MeasureSpec.AT_MOST));
         updateBounds();
+    }
+
+    /** Keeps the current icon if {@code icon} is null, e.g. not loaded yet. */
+    void setIcon(@Nullable Bitmap icon) {
+        if (icon != null) mIconView.setImageBitmap(icon);
     }
 
     /** Loads the popup. The sheet shows once it has loaded. */
@@ -222,16 +230,23 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     }
 
     private void sendBounds() {
+        int minWidthDp = mIsSidePanel ? mBoundsWidthDp : mFillWidth ? mFillWidthDp : 0;
         BraveExtensionPopupBounds.set(
                 mContents.getWebContents(),
-                mFillWidth ? mFillWidthDp : 0,
+                minWidthDp,
                 mBoundsWidthDp,
+                mIsSidePanel ? mBoundsMaxHeightDp : 0,
                 mBoundsMaxHeightDp);
     }
 
     /** Zooms a popup narrower than the fill width in to fill it, up to MAX_ZOOM_FACTOR. */
     private void updateZoom() {
-        if (mDestroyed || mZoomPending || mFillWidth || mPopupWidthDp <= 0 || mFillWidthDp <= 0) {
+        if (mDestroyed
+                || mIsSidePanel
+                || mZoomPending
+                || mFillWidth
+                || mPopupWidthDp <= 0
+                || mFillWidthDp <= 0) {
             return;
         }
         double zoomFactor = 1;

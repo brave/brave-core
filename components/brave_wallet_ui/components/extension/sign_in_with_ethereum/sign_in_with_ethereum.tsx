@@ -14,6 +14,9 @@ import {
   useProcessSignMessageRequestMutation, //
 } from '../../../common/slices/api.slice'
 
+// Hooks
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
+
 // Types
 import { BraveWallet } from '../../../constants/types'
 
@@ -133,9 +136,11 @@ export const SignInWithEthereum = (props: Props) => {
   const hasMessageAndResource =
     data.signData.ethSiweData?.statement && data.signData.ethSiweData?.resources
 
+  const isConfirmDelayed = useDisabledDelay(data.id)
+
   // Methods
   const onSignIn = async () => {
-    if (!account) {
+    if (isConfirmDelayed || !account) {
       return
     }
     await processSignMessageRequest({
@@ -313,7 +318,13 @@ export const SignInWithEthereum = (props: Props) => {
           {getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
         </Button>
         <HorizontalSpace space='16px' />
-        <Button onClick={onSignIn}>{getLocale(S.BRAVE_WALLET_SIGN_IN)}</Button>
+        <Button
+          onClick={onSignIn}
+          disabled={isConfirmDelayed}
+          isDisabled={isConfirmDelayed}
+        >
+          {getLocale(S.BRAVE_WALLET_SIGN_IN)}
+        </Button>
       </Row>
     </StyledWrapper>
   )

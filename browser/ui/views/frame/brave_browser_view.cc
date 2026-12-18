@@ -29,6 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/brave_actions/brave_actions_container.h"
 #include "brave/browser/ui/views/frame/focus_mode_title_bar_view.h"
@@ -44,6 +45,8 @@
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
 #include "brave/browser/ui/window_closing_confirm/window_closing_confirm_controller.h"
+#include "brave/browser/workspaces/workspace_service.h"
+#include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commands/common/features.h"
@@ -283,7 +286,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
           &BraveBrowserView::OnPanelVisibilityChanged, base::Unretained(this)));
 
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
@@ -291,7 +294,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
   // Unlike Windows and Mac, Linux frame views don't observe this pref. The
   // frame lays out its title bar when the client view's layout is invalidated.
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      prefs::kVerticalTabsShowTitleOnWindow,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 #endif
@@ -374,13 +377,13 @@ void BraveBrowserView::OnCompactModePrefChanged() {
 }
 
 void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
-  if (pref_name == brave_tabs::kVerticalTabsEnabled) {
+  if (pref_name == prefs::kBraveVerticalTabsEnabled) {
     UpdateTabSearchBubbleHost();
     return;
   }
 
 #if BUILDFLAG(IS_LINUX)
-  if (pref_name == brave_tabs::kVerticalTabsShowTitleOnWindow) {
+  if (pref_name == prefs::kVerticalTabsShowTitleOnWindow) {
     InvalidateLayout();
     return;
   }
@@ -668,6 +671,14 @@ views::CloseRequestResult BraveBrowserView::OnWindowCloseRequested() {
   if (auto* controller = WindowClosingConfirmController::From(browser());
       controller && controller->MaybeAskBeforeClosing()) {
     return views::CloseRequestResult::kCannotClose;
+  }
+
+  // Recorded only once the close is going ahead. Workspaces needs to know a
+  // close came from the user rather than from the tab strip emptying, and
+  // the tabs are still here to tell them apart.
+  if (auto* service = WorkspaceServiceFactory::GetForProfileIfExists(
+          browser()->GetProfile())) {
+    service->NoteWindowCloseRequested(browser());
   }
 
   return BrowserView::OnWindowCloseRequested();
@@ -977,6 +988,13 @@ bool BraveBrowserView::UpdateToolbarSecurityState() {
 }
 
 bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
+  if (int command_id; FindCommandIdForAccelerator(accelerator, &command_id) &&
+                      command_id == IDC_CLOSE_TAB) {
+    auto* controller = PinnedTabResetController::From(browser());
+    if (controller && controller->ResetToRecordedUrl()) {
+      return true;
+    }
+  }
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
       browser()->GetProfile()->GetPrefs()->GetBoolean(
           brave_tabs::kSharedPinnedTab)) {

@@ -544,7 +544,7 @@ TEST_F(AIChatUIPageHandlerTest, ProcessImageFile) {
   }
 }
 
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 TEST_F(AIChatUIPageHandlerTest, ProcessPdfFile_LooksLikePdfRejection) {
   // Data shorter than 50 bytes, even with a valid PDF header.
   {
@@ -565,7 +565,7 @@ TEST_F(AIChatUIPageHandlerTest, ProcessPdfFile_LooksLikePdfRejection) {
     EXPECT_FALSE(future.Take());
   }
 }
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 
 TEST_F(AIChatUIPageHandlerTest, GetFaviconDataURL) {
   const GURL page_url("https://example.com/page");

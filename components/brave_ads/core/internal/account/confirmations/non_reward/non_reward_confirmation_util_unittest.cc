@@ -87,6 +87,42 @@ TEST_F(BraveAdsNonRewardConfirmationUtilDeathTest,
                             kFailureLog);
 }
 
+TEST_F(BraveAdsNonRewardConfirmationUtilTest,
+       BuildNonRewardConfirmationForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+
+  // Act
+  std::optional<ConfirmationInfo> confirmation =
+      BuildNonRewardConfirmation(transaction, /*user_data=*/{});
+  ASSERT_TRUE(confirmation);
+
+  // Assert
+
+  // Matches a genuine non-Rewards user's fields, keeping this confirmation
+  // unlinkable to the same device's reward confirmations.
+  UserDataInfo expected_user_data;
+  expected_user_data.fixed = base::test::ParseJsonDict(
+      R"JSON(
+          {
+            "buildChannel": "release",
+            "platform": "windows",
+            "countryCode": "US",
+            "versionNumber": "1.2.0.0"
+          })JSON");
+
+  EXPECT_THAT(
+      *confirmation,
+      ::testing::FieldsAre(test::kTransactionId, test::kCreativeInstanceId,
+                           mojom::ConfirmationType::kConversion,
+                           mojom::AdType::kNotificationAd,
+                           /*created_at*/ test::Now(),
+                           /*reward*/ std::nullopt, expected_user_data));
+}
+
 TEST_F(BraveAdsNonRewardConfirmationUtilDeathTest,
        DoNotBuildNonRewardConfirmationForRewardsUser) {
   // Arrange

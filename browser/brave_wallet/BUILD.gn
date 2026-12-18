@@ -20,9 +20,6 @@ source_set("brave_wallet") {
     "wallet_data_files_installer_delegate_impl.cc",
     "wallet_data_files_installer_delegate_impl.h",
   ]
-  if (!is_android) {
-    sources += [ "wallet_notification_helper.h" ]
-  }
   deps = [
     "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/browser:constants",
@@ -54,7 +51,10 @@ source_set("brave_wallet") {
       "//brave/components/decentralized_dns/core",
       "//chrome/android:chrome_jni_headers",
     ]
+  } else {
+    sources += [ "wallet_notification_helper.h" ]
   }
+
   if (enable_extensions) {
     deps += [
       "//chrome/browser/extensions",
@@ -103,7 +103,6 @@ source_set("brave_wallet_delegate") {
       "brave_wallet_service_delegate_impl.h",
     ]
     deps += [
-      "//brave/browser/ui",
       "//chrome/browser/notifications",
       "//chrome/browser/ui:browser_tab_strip",
       "//chrome/browser/ui/tabs:tab_strip",
@@ -111,6 +110,10 @@ source_set("brave_wallet_delegate") {
     if (enable_extensions) {
       deps += [ ":external_wallets_importer" ]
     }
+  }
+
+  if (!is_android) {
+    deps += [ "//brave/browser/ui:brave_pages" ]
   }
 }
 
@@ -263,6 +266,7 @@ source_set("browser_tests") {
       "//brave/app:command_ids",
       "//brave/browser",
       "//brave/browser/ui",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/sidebar",
       "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/components/brave_wallet/browser",

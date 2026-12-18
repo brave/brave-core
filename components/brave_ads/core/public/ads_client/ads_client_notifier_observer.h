@@ -10,13 +10,19 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/observer_list_types.h"
 #include "base/time/time.h"
+#include "base/types/optional_ref.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_ADS));
+
+namespace base {
+class DictValue;
+}  // namespace base
 
 namespace brave_ads {
 
@@ -36,6 +42,14 @@ class AdsClientNotifierObserver : public base::CheckedObserver {
 
   // Invoked when a resource component with `id` has been unregistered.
   virtual void OnNotifyDidUnregisterResourceComponent(const std::string& id) {}
+
+  // Invoked when the sponsored content component delivers an updated, or
+  // no longer available, conversion config.
+  virtual void OnNotifySponsoredContentComponentDidChange(
+      base::optional_ref<const base::DictValue> value) {}
+
+  // Invoked when the sponsored content component is unregistered.
+  virtual void OnNotifyDidUnregisterSponsoredContentComponent() {}
 
   // Called when the Brave Rewards wallet did update.
   virtual void OnNotifyRewardsWalletDidUpdate(
@@ -82,6 +96,26 @@ class AdsClientNotifierObserver : public base::CheckedObserver {
 
   // Invoked when a browser tab with the specified `tab_id` is closed.
   virtual void OnNotifyDidCloseTab(int32_t tab_id) {}
+
+  // Invoked when order extraction for `tab_id` resolves. `extracted_for_url`
+  // lets an observer discard a result a later navigation has made stale. Each
+  // campaign ID list names the campaigns that requested that field, and
+  // applies only when the matching `id_requested`/`value_requested` is set. A
+  // requested field with no value is unresolved.
+  virtual void OnNotifyOrderExtractionHasResolved(
+      int32_t tab_id,
+      const GURL& extracted_for_url,
+      base::span<const std::string> id_extraction_campaign_ids,
+      base::span<const std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      base::optional_ref<const std::string> id,
+      bool value_requested,
+      base::optional_ref<const std::string> value,
+      base::optional_ref<const std::string> currency) {}
+
+  // Invoked when the tab specified by `tab_id` navigates away from a page
+  // with an order id/value extraction request that will now never resolve.
+  virtual void OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) {}
 
   // Called when a page navigation was initiated by a user gesture.
   // `page_transition` containing the page transition type, see enums for

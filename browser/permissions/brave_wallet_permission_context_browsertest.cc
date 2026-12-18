@@ -113,9 +113,13 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
 
   // Return allowed accounts after permissions are set.
   std::vector<std::string> expected_addresses = {addresses[0], addresses[2]};
-  for (const auto& account : expected_addresses) {
+  for (const auto& address : expected_addresses) {
     auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-        ContentSettingsType::BRAVE_ETHEREUM, GetLastCommitedOrigin(), account);
+        GetLastCommitedOrigin(),
+        brave_wallet::MakeAccountId(brave_wallet::mojom::CoinType::ETH,
+                                    brave_wallet::mojom::KeyringId::kDefault,
+                                    brave_wallet::mojom::AccountKind::kDerived,
+                                    address));
     ASSERT_TRUE(sub_request_origin);
     host_content_settings_map()->SetContentSettingDefaultScope(
         sub_request_origin->GetURL(), GetLastCommitedOrigin().GetURL(),
@@ -155,11 +159,6 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
   const GURL& url = https_server()->GetURL("a.com", "/empty.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
-  const url::Origin origin = GetLastCommitedOrigin();
-  EXPECT_TRUE(BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, browser()->GetProfile(), origin,
-      std::string(kAccount)));
-
   std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
   for (std::string_view account : {kAccount, kOtherAccount}) {
     accounts.emplace_back(brave_wallet::MakeAccountId(
@@ -167,6 +166,10 @@ IN_PROC_BROWSER_TEST_F(BraveWalletPermissionContextBrowserTest,
         brave_wallet::mojom::KeyringId::kDefault,
         brave_wallet::mojom::AccountKind::kDerived, std::string(account)));
   }
+
+  // Only `kAccount` (the first one) is granted.
+  EXPECT_TRUE(BraveWalletPermissionContext::AddPermission(
+      browser()->GetProfile(), GetLastCommitedOrigin(), accounts.at(0)));
 
   auto allowed_accounts = BraveWalletPermissionContext::GetAllowedAccounts(
       web_contents()->GetPrimaryMainFrame(), accounts);

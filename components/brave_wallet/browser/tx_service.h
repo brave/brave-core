@@ -294,6 +294,7 @@ class TxService : public mojom::TxService,
   friend class BitcoinTxManagerUnitTest;
   friend class CardanoTxManagerUnitTest;
   friend class PolkadotTxManagerUnitTest;
+  friend class ZCashTxManagerUnitTest;
 
   void MigrateTransactionsFromPrefsToDB(PrefService* prefs);
 

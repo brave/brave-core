@@ -4,7 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 """Example: the default config, and a per-module PROPERTIES-driven TARGET.
 
-`bob` uses the schema default TARGET; `anya` supplies the `$hello` module
+`bob` uses the schema default TARGET; `anya` supplies the `$base/hello` module
 property, which `HelloApi.get_config_defaults` feeds in as the TARGET default.
 """
 
@@ -44,10 +44,10 @@ def GenTests(api: TEST_DEPS):
         api.post_process(DropExpectation),
     )
 
-    # The `$hello` block is this module's namespaced PROPERTIES input.
+    # The `$base/hello` block is this module's namespaced PROPERTIES input.
     yield api.test(
         'anya',
-        api.properties(**{'$hello': {'target': 'anya'}}),
+        api.properties(**{'$base/hello': {'target': 'anya'}}),
         api.post_process(
             StepCommandRE,
             'Greet Admired Individual',

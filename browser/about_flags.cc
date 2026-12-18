@@ -611,6 +611,17 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
       kOsAndroid,                                              \
       FEATURE_VALUE_TYPE(features::kBraveAndroidExtensions),   \
   })
+#define BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE                      \
+  EXPAND_FEATURE_ENTRIES({                                                 \
+      "brave-android-sync-passwords-in-profile-store",                     \
+      "Sync passwords in profile store",                                   \
+      "Sync passwords via the profile store (like desktop) instead of "    \
+      "the account store, migrating existing passwords on startup. Not "   \
+      "cleanly reversible once enabled.",                                  \
+      kOsAndroid,                                                          \
+      FEATURE_VALUE_TYPE(                                                  \
+          brave_sync::features::kBraveAndroidSyncPasswordsInProfileStore), \
+  })
 #else
 #define BRAVE_BACKGROUND_VIDEO_PLAYBACK_ANDROID
 #define BRAVE_YOUTUBE_FULLSCREEN_SETTINGS_WORKAROUND_ANDROID
@@ -621,6 +632,7 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
 #define BRAVE_ANDROID_TAB_GROUPS_SETTINGS
 #define BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT
 #define BRAVE_ANDROID_EXTENSIONS
+#define BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE
 #endif  // BUILDFLAG(IS_ANDROID)
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -1155,13 +1167,13 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       }))
 
 #if !BUILDFLAG(IS_ANDROID)
-#define BRAVE_WORKSPACE_FEATURE_ENTRY                            \
-  EXPAND_FEATURE_ENTRIES({                                       \
-      "brave-workspace",                                         \
-      "Brave Workspace",                                         \
-      "Save sets of windows and tabs into loadable workspaces.", \
-      kOsWin | kOsLinux | kOsMac,                                \
-      FEATURE_VALUE_TYPE(features::kWorkspaces),                 \
+#define BRAVE_WORKSPACE_FEATURE_ENTRY                    \
+  EXPAND_FEATURE_ENTRIES({                               \
+      "brave-workspace",                                 \
+      "Brave Workspace",                                 \
+      "Group tabs into distinct Workspaces by category", \
+      kOsWin | kOsLinux | kOsMac,                        \
+      FEATURE_VALUE_TYPE(features::kWorkspaces),         \
   })
 #else
 #define BRAVE_WORKSPACE_FEATURE_ENTRY
@@ -1694,14 +1706,6 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkByDefault),          \
       },                                                                       \
       {                                                                        \
-          "brave-clean-link-js-api",                                           \
-          "Sanitize URLs in the clipboard",                                    \
-          "Sanitize URLs in the clipboard when they are added via the JS API " \
-          "(share/copy buttons). ",                                            \
-          kOsWin | kOsLinux | kOsMac,                                          \
-          FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkFromJs),             \
-      },                                                                       \
-      {                                                                        \
           "brave-global-privacy-control-enabled",                              \
           "Enable Global Privacy Control",                                     \
           "Enable the Sec-GPC request header and the "                         \
@@ -1853,6 +1857,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_ANDROID_TAB_GROUPS_SETTINGS                                            \
   BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT                          \
   BRAVE_ANDROID_EXTENSIONS                                                     \
+  BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE                                \
   BRAVE_CUSTOM_PROFILE_IMAGE_FEATURE_ENTRY                                     \
   BRAVE_CUSTOM_SEARCH_ENGINES                                                  \
   BRAVE_CHANGE_ACTIVE_TAB_ON_SCROLL_EVENT_FEATURE_ENTRIES                      \

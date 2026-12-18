@@ -18,7 +18,7 @@ class VerticalTabStripStateController;
 }  // namespace tabs
 
 // Creates a VerticalTabStripScrollBar which follows
-// brave_tabs::kVerticalTabsShowScrollbar. The scroll bar updates the vertical
+// prefs::kVerticalTabsShowScrollbar. The scroll bar updates the vertical
 // scroll bar mode of its ScrollView whenever the pref changes.
 //
 // This is also forward-declared in the chromium_src override of

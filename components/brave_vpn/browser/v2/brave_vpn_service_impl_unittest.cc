@@ -69,7 +69,7 @@ mojom::RegionPtr MakeUiRegion(std::string name) {
   region->name = std::move(name);
   return region;
 }
-#else   // !BUILDFLAG(IS_ANDROID)
+#else  // !BUILDFLAG(IS_ANDROID)
 constexpr char kTestPurchaseToken[] = "test-purchase-token";
 constexpr char kTestPackage[] = "com.brave.browser_nightly";
 constexpr char kTestProductId[] = "test-product-id";
@@ -472,7 +472,7 @@ TEST_F(BraveVpnServiceImplTest, SafeDefaultsAfterShutdown) {
   // In the order the client produces them: the service counts on a session
   // having been announced by the time it is called stable.
   NotifyAgentNotRunning();
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentNotResponding);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerNotResponding);
   NotifyAgentLaunchFailed(AgentLauncher::LaunchError::kLaunchFailed);
   NotifyAgentConnected();
   NotifyAgentSessionStable();
@@ -655,7 +655,7 @@ TEST_F(BraveVpnServiceImplTest, OnlyMissingAgentTriggersLaunch) {
   UpdateAgentConnection(mojom::PurchasedState::PURCHASED);
 
   NotifyAgentDisconnected();
-  NotifyAgentConnectionFailed(AgentClient::Error::kBrowserRejected);
+  NotifyAgentConnectionFailed(AgentClient::Error::kClientRejected);
 
   EXPECT_EQ(launch_record_.launch_count(), 0u);
 }
@@ -724,7 +724,7 @@ TEST_F(BraveVpnServiceImplTest, AgentErrorShowsConnectFailure) {
   CreateService();
   ASSERT_EQ(connection_state(), mojom::ConnectionState::DISCONNECTED);
 
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   EXPECT_EQ(connection_state(), mojom::ConnectionState::CONNECT_NO_AGENT);
   EXPECT_FALSE(service_->GetLastConnectionError().empty());
 }
@@ -733,7 +733,7 @@ TEST_F(BraveVpnServiceImplTest, StableSessionClearsConnectFailure) {
   CreateService();
   ASSERT_EQ(connection_state(), mojom::ConnectionState::DISCONNECTED);
 
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_EQ(connection_state(), mojom::ConnectionState::CONNECT_NO_AGENT);
   // A session is stable only after it was announced. The agent reported nothing
   // on this one, so what replaces the failure is the default.
@@ -749,7 +749,7 @@ TEST_F(BraveVpnServiceImplTest, ConnectingAloneDoesNotClearTheError) {
   CreateService();
   ASSERT_EQ(connection_state(), mojom::ConnectionState::DISCONNECTED);
 
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_EQ(connection_state(), mojom::ConnectionState::CONNECT_NO_AGENT);
 
   NotifyAgentConnected();
@@ -846,7 +846,7 @@ TEST_F(BraveVpnServiceImplTest, AgentReportedErrorIsTheLastConnectionError) {
 // stable, and what the agent said in the meantime is what replaces it.
 TEST_F(BraveVpnServiceImplTest, AgentReportWaitsBehindFailureUntilStable) {
   CreateService();
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_EQ(connection_state(), mojom::ConnectionState::CONNECT_NO_AGENT);
 
   NotifyAgentConnected();
@@ -864,7 +864,7 @@ TEST_F(BraveVpnServiceImplTest, AgentReportWaitsBehindFailureUntilStable) {
 // what its own agent says rather than from what the last one did.
 TEST_F(BraveVpnServiceImplTest, HeldAgentReportIsDroppedWithItsSession) {
   CreateService();
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
 
   NotifyAgentConnected();
   ReportAgentConnectionState(mojom::VpnConnectionState::kConnected);
@@ -956,7 +956,7 @@ TEST_F(BraveVpnServiceImplTest, LaunchFailureShowsConnectNoAgent) {
 // and any error it reported both belong to a profile that no longer has a VPN.
 TEST_F(BraveVpnServiceImplTest, LosingThePurchaseClearsConnectFailure) {
   CreateService();
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_EQ(connection_state(), mojom::ConnectionState::CONNECT_NO_AGENT);
 
   UpdateAgentConnection(mojom::PurchasedState::NOT_PURCHASED);
@@ -980,13 +980,13 @@ TEST_F(BraveVpnServiceImplTest, AgentFailureNotifiesObservers) {
         [&] { return recorder.agent_failures() >= count; });
   };
 
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_TRUE(wait_for_failures(1u));
   EXPECT_THAT(recorder.states(),
               testing::ElementsAre(mojom::ConnectionState::CONNECT_NO_AGENT));
 
   // Same state, same error: a failure event, but no state event.
-  NotifyAgentConnectionFailed(AgentClient::Error::kAgentUnreachable);
+  NotifyAgentConnectionFailed(AgentClient::Error::kServerUnreachable);
   ASSERT_TRUE(wait_for_failures(2u))
       << "a repeated connection failure was not reported";
   EXPECT_EQ(recorder.states().size(), 1u);

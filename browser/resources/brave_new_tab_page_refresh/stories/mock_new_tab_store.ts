@@ -16,6 +16,8 @@ export function createNewTabStore() {
       adsBlocked: 3245,
       bandwidthSavedBytes: 1024 * 1024,
     },
+    showRecapPromo: false,
+    recapFeatureEnabled: true,
     showTalkWidget: true,
     talkFeatureEnabled: true,
     newsFeatureEnabled: false,
@@ -35,6 +37,10 @@ export function createNewTabStore() {
 
     setShowShieldsStats(showShieldsStats) {
       store.update({ showShieldsStats })
+    },
+
+    dismissRecapPromo() {
+      store.update({ showRecapPromo: false })
     },
 
     setShowTalkWidget(showTalkWidget) {

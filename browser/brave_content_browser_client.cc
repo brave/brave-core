@@ -45,7 +45,7 @@
 #include "brave/browser/ui/brave_ui_features.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
 #include "brave/browser/updater/buildflags.h"
-#include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
+#include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "brave/components/brave_account/features.h"
@@ -101,7 +101,6 @@
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
 #include "brave/components/translate/core/common/brave_translate_switches.h"
-#include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "brave/components/v8/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "brave/third_party/blink/renderer/brave_farbling_constants.h"
@@ -339,6 +338,14 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "content/public/browser/posix_file_descriptor_info.h"
 #include "ui/base/resource/resource_bundle_android.h"
 #endif  // BUILDFLAG(IS_ANDROID)
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
+#endif
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/browser/ai_chat/file_text_extractor_base.h"
+#endif
 
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -907,7 +914,7 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
   }
 #endif
 
-#else   // !BUILDFLAG(IS_ANDROID)
+#else  // !BUILDFLAG(IS_ANDROID)
   registry.ForWebUI<NewTabTakeoverUI>()
       .Add<new_tab_takeover::mojom::NewTabTakeover>();
 
@@ -1869,6 +1876,9 @@ bool BraveContentBrowserClient::OverrideWebPreferencesAfterNavigation(
   changed |=
       UpdateForceDarkModeWebPreference(web_contents, main_frame_site, prefs);
 #endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  changed |= extensions::UpdateViewportMetaForWebStore(web_contents, prefs);
+#endif
 
   return UpdateGlobalPrivacyControlWebPreference(web_contents, prefs) ||
          changed;
@@ -1883,6 +1893,9 @@ void BraveContentBrowserClient::OverrideWebPreferences(
   UpdateGlobalPrivacyControlWebPreference(web_contents, web_prefs);
 #if !BUILDFLAG(IS_ANDROID)
   UpdateForceDarkModeWebPreference(web_contents, main_frame_site, web_prefs);
+#endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  extensions::UpdateViewportMetaForWebStore(web_contents, web_prefs);
 #endif
 
   // WebPreferences are rebuilt from defaults on every recompute (theme, font
@@ -1925,25 +1938,7 @@ blink::UserAgentMetadata BraveContentBrowserClient::GetUserAgentMetadata() {
 std::optional<GURL> BraveContentBrowserClient::SanitizeURL(
     content::RenderFrameHost* render_frame_host,
     const GURL& url) {
-  if (!base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs)) {
-    return std::nullopt;
-  }
-  CHECK(render_frame_host);
-  CHECK(render_frame_host->GetBrowserContext());
-  auto* url_sanitizer_service =
-      brave::URLSanitizerServiceFactory::GetForBrowserContext(
-          render_frame_host->GetBrowserContext());
-  CHECK(url_sanitizer_service);
-  if (!url_sanitizer_service->CheckJsPermission(
-          render_frame_host->GetLastCommittedURL())) {
-    return std::nullopt;
-  }
-  const GURL& sanitized_url = url_sanitizer_service->SanitizeURL(url);
-  if (sanitized_url == url) {
-    // No actual replacements were made.
-    return std::nullopt;
-  }
-  return sanitized_url;
+  return brave::SanitizeURLForJsApi(render_frame_host, url);
 }
 
 bool BraveContentBrowserClient::IsWindowsRecallDisabled() {
@@ -2033,5 +2028,19 @@ void BraveContentBrowserClient::GetAdditionalMappedFilesForChildProcess(
   if (fd != -1) {
     mappings->ShareWithRegion(kBraveResourcesPakDescriptor, fd, region);
   }
+}
+
+bool BraveContentBrowserClient::IsFileAccessAllowed(
+    const base::FilePath& path,
+    const base::FilePath& absolute_path,
+    const base::FilePath& profile_path) {
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // AI Chat loads uploaded files from here to extract their text.
+  if (ai_chat::FileTextExtractorBase::IsInTempFileDir(path)) {
+    return true;
+  }
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
+  return ChromeContentBrowserClient::IsFileAccessAllowed(path, absolute_path,
+                                                         profile_path);
 }
 #endif  // BUILDFLAG(IS_ANDROID)

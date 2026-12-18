@@ -24,8 +24,11 @@ import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
 @NullMarked
 public class BraveAccessibilitySettings extends AccessibilitySettings {
     public static final String PREF_PULL_TO_REFRESH = "pull_to_refresh";
+    public static final String PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY =
+            "lock_toolbar_for_accessibility";
 
     private @Nullable ChromeSwitchPreference mPullToRefreshPref;
+    private @Nullable ChromeSwitchPreference mLockToolbarForAccessibilityPref;
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
@@ -40,6 +43,16 @@ public class BraveAccessibilitySettings extends AccessibilitySettings {
                         .readBoolean(BravePreferenceKeys.PREF_PULL_TO_REFRESH, true));
         mPullToRefreshPref.setOnPreferenceChangeListener(this);
         getPreferenceScreen().addPreference(mPullToRefreshPref);
+
+        mLockToolbarForAccessibilityPref = new ChromeSwitchPreference(requireContext(), null);
+        mLockToolbarForAccessibilityPref.setKey(PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY);
+        mLockToolbarForAccessibilityPref.setTitle(R.string.lock_toolbar_for_accessibility_title);
+        mLockToolbarForAccessibilityPref.setSummary(
+                R.string.lock_toolbar_for_accessibility_summary);
+        mLockToolbarForAccessibilityPref.setChecked(
+                BraveAccessibilityUtils.shouldLockToolbarForAccessibility());
+        mLockToolbarForAccessibilityPref.setOnPreferenceChangeListener(this);
+        getPreferenceScreen().addPreference(mLockToolbarForAccessibilityPref);
     }
 
     @Override
@@ -47,6 +60,13 @@ public class BraveAccessibilitySettings extends AccessibilitySettings {
         if (PREF_PULL_TO_REFRESH.equals(preference.getKey())) {
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BravePreferenceKeys.PREF_PULL_TO_REFRESH, (Boolean) newValue);
+            return true;
+        }
+        if (PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY.equals(preference.getKey())) {
+            ChromeSharedPreferences.getInstance()
+                    .writeBoolean(
+                            BravePreferenceKeys.PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY,
+                            (Boolean) newValue);
             return true;
         }
         return super.onPreferenceChange(preference, newValue);
@@ -68,6 +88,23 @@ public class BraveAccessibilitySettings extends AccessibilitySettings {
                                             frag)
                                     .setSummary(
                                             appContext.getString(R.string.pull_to_refresh_summary))
+                                    .build());
+
+                    String lockToolbarId =
+                            PreferenceParser.createUniqueId(
+                                    frag, PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY);
+                    indexData.addEntry(
+                            lockToolbarId,
+                            new SettingsIndexData.Entry.Builder(
+                                            lockToolbarId,
+                                            PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY,
+                                            appContext.getString(
+                                                    R.string.lock_toolbar_for_accessibility_title),
+                                            frag)
+                                    .setSummary(
+                                            appContext.getString(
+                                                    R.string
+                                                            .lock_toolbar_for_accessibility_summary))
                                     .build());
                 }
             };

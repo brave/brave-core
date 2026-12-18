@@ -12,6 +12,8 @@
 
 #include "base/memory/raw_ptr.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
@@ -26,6 +28,53 @@
 #include "url/origin.h"
 
 namespace permissions {
+
+namespace {
+
+using brave_wallet::mojom::AccountIdPtr;
+
+struct TestAccounts {
+  // Two accounts of the same coin.
+  AccountIdPtr account;
+  AccountIdPtr other_account;
+};
+
+std::vector<TestAccounts> MakeTestAccounts() {
+  using brave_wallet::MakeAccountId;
+  using brave_wallet::MakeIndexBasedAccountId;
+  using brave_wallet::mojom::AccountKind;
+  using brave_wallet::mojom::CoinType;
+  using brave_wallet::mojom::KeyringId;
+
+  std::vector<TestAccounts> accounts;
+  accounts.push_back(
+      {MakeAccountId(CoinType::ETH, KeyringId::kDefault, AccountKind::kDerived,
+                     "0x407637cC04893DA7FA4A7C0B58884F82d69eD448"),
+       MakeAccountId(CoinType::ETH, KeyringId::kDefault, AccountKind::kDerived,
+                     "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A")});
+  accounts.push_back(
+      {MakeAccountId(CoinType::SOL, KeyringId::kSolana, AccountKind::kDerived,
+                     "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8"),
+       MakeAccountId(CoinType::SOL, KeyringId::kSolana, AccountKind::kDerived,
+                     "4Nd1m9JqEDez3tJ6aLzHgk8aG9Qr6X6Pz5jV9uZk1B2C")});
+  accounts.push_back(
+      {MakeIndexBasedAccountId(CoinType::ADA, KeyringId::kCardanoMainnet,
+                               AccountKind::kDerived, 0),
+       MakeIndexBasedAccountId(CoinType::ADA, KeyringId::kCardanoMainnet,
+                               AccountKind::kDerived, 1)});
+  return accounts;
+}
+
+ContentSettingsType GetContentSettingsType(const AccountIdPtr& account_id) {
+  return *brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
+}
+
+blink::PermissionType GetPermissionType(const AccountIdPtr& account_id) {
+  return PermissionUtil::ContentSettingsTypeToPermissionType(
+      GetContentSettingsType(account_id));
+}
+
+}  // namespace
 
 class BraveWalletPermissionContextUnitTest : public testing::Test {
  public:
@@ -74,131 +123,79 @@ class BraveWalletPermissionContextUnitTest : public testing::Test {
 
 TEST_F(BraveWalletPermissionContextUnitTest, AddPermission) {
   url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
-  const struct {
-    const char* address;
-    blink::PermissionType type;
-  } cases[] = {{"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-                blink::PermissionType::BRAVE_ETHEREUM},
-               {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-                blink::PermissionType::BRAVE_SOLANA},
-               {"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psdu"
-                "yk6n4n2qrud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-                blink::PermissionType::BRAVE_CARDANO}};
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool has_permission;
-    bool success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_FALSE(has_permission);
+  for (const auto& test_accounts : MakeTestAccounts()) {
+    const auto& account_id = test_accounts.account;
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
 
-    success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.type, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     // Verify the permission is set
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_TRUE(has_permission);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
 
     // Set blocked content setting for the url.
-    map()->SetContentSettingDefaultScope(
-        origin.GetURL(), origin.GetURL(),
-        PermissionUtil::PermissionTypeToContentSettingsTypeSafe(entry.type),
-        CONTENT_SETTING_BLOCK);
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_FALSE(has_permission);
+    map()->SetContentSettingDefaultScope(origin.GetURL(), origin.GetURL(),
+                                         GetContentSettingsType(account_id),
+                                         CONTENT_SETTING_BLOCK);
+    EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
 
     // Set content setting to default
-    map()->SetContentSettingDefaultScope(
-        origin.GetURL(), origin.GetURL(),
-        PermissionUtil::PermissionTypeToContentSettingsTypeSafe(entry.type),
-        CONTENT_SETTING_DEFAULT);
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_TRUE(has_permission);
+    map()->SetContentSettingDefaultScope(origin.GetURL(), origin.GetURL(),
+                                         GetContentSettingsType(account_id),
+                                         CONTENT_SETTING_DEFAULT);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
   }
 }
 
 TEST_F(BraveWalletPermissionContextUnitTest, ResetPermission) {
   url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
-  const struct {
-    const char* address;
-    blink::PermissionType type;
-  } cases[] = {{"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-                blink::PermissionType::BRAVE_ETHEREUM},
-               {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-                blink::PermissionType::BRAVE_SOLANA},
-               {"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psdu"
-                "yk6n4n2qrud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-                blink::PermissionType::BRAVE_CARDANO}};
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.type, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+  for (const auto& test_accounts : MakeTestAccounts()) {
+    const auto& account_id = test_accounts.account;
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     // Adding twice is OK
-    success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.type, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     // Verify the permission is set
-    bool has_permission;
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_TRUE(has_permission);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
 
     // CONTENT_SETTING_BLOCK shouldn't affect reset.
-    map()->SetContentSettingDefaultScope(
-        origin.GetURL(), origin.GetURL(),
-        PermissionUtil::PermissionTypeToContentSettingsTypeSafe(entry.type),
-        CONTENT_SETTING_BLOCK);
+    map()->SetContentSettingDefaultScope(origin.GetURL(), origin.GetURL(),
+                                         GetContentSettingsType(account_id),
+                                         CONTENT_SETTING_BLOCK);
     // Reset the permission
     ASSERT_TRUE(permissions::BraveWalletPermissionContext::ResetPermission(
-        entry.type, browser_context(), origin, entry.address));
-    map()->SetContentSettingDefaultScope(
-        origin.GetURL(), origin.GetURL(),
-        PermissionUtil::PermissionTypeToContentSettingsTypeSafe(entry.type),
-        CONTENT_SETTING_DEFAULT);
+        browser_context(), origin, account_id));
+    map()->SetContentSettingDefaultScope(origin.GetURL(), origin.GetURL(),
+                                         GetContentSettingsType(account_id),
+                                         CONTENT_SETTING_DEFAULT);
 
     // Verify the permission is reset
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_FALSE(has_permission);
+    EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
   }
 }
 
 TEST_F(BraveWalletPermissionContextUnitTest, ResetAllPermissions) {
   url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
-  const struct {
-    const char* address;
-    blink::PermissionType type;
-  } cases[] = {{"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-                blink::PermissionType::BRAVE_ETHEREUM},
-               {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-                blink::PermissionType::BRAVE_SOLANA},
-               {"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psdu"
-                "yk6n4n2qrud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-                blink::PermissionType::BRAVE_CARDANO}};
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.type, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+  const auto test_accounts = MakeTestAccounts();
+  for (const auto& [account_id, unused_other_account_id] : test_accounts) {
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     // Verify the permission is set
-    bool has_permission;
-    success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_TRUE(has_permission);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
   }
 
   // Reset all permissions
@@ -206,13 +203,10 @@ TEST_F(BraveWalletPermissionContextUnitTest, ResetAllPermissions) {
       browser_context());
 
   // Verify permissions are reset
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool has_permission;
-    bool success = permissions::BraveWalletPermissionContext::HasPermission(
-        entry.type, browser_context(), origin, entry.address, &has_permission);
-    EXPECT_TRUE(success);
-    EXPECT_FALSE(has_permission);
+  for (const auto& [account_id, unused_other_account_id] : test_accounts) {
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+        browser_context(), origin, account_id));
   }
 }
 
@@ -221,49 +215,25 @@ TEST_F(BraveWalletPermissionContextUnitTest, ResetPermissionsForAccount) {
       url::Origin::Create(GURL("https://www.brave.com/"));
   url::Origin second_origin =
       url::Origin::Create(GURL("https://wallet.brave.com/"));
-  const struct {
-    const char* address;
-    const char* other_address;
-    blink::PermissionType permission;
-    ContentSettingsType content_settings_type;
-  } cases[] = {
-      {"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A",
-       blink::PermissionType::BRAVE_ETHEREUM,
-       ContentSettingsType::BRAVE_ETHEREUM},
-      {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-       "4Nd1m9JqEDez3tJ6aLzHgk8aG9Qr6X6Pz5jV9uZk1B2C",
-       blink::PermissionType::BRAVE_SOLANA, ContentSettingsType::BRAVE_SOLANA},
-      {"1815_0_0_0", "1815_1_0_0", blink::PermissionType::BRAVE_CARDANO,
-       ContentSettingsType::BRAVE_CARDANO}};
-
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
+  for (const auto& [account_id, other_account_id] : MakeTestAccounts()) {
+    SCOPED_TRACE(account_id->unique_key);
 
     ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(
-        entry.permission, browser_context(), first_origin, entry.address));
+        browser_context(), first_origin, account_id));
     ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(
-        entry.permission, browser_context(), second_origin, entry.address));
+        browser_context(), second_origin, account_id));
     ASSERT_TRUE(BraveWalletPermissionContext::AddPermission(
-        entry.permission, browser_context(), first_origin,
-        entry.other_address));
+        browser_context(), first_origin, other_account_id));
 
-    BraveWalletPermissionContext::ResetPermissionsForAccount(
-        browser_context(), entry.content_settings_type, entry.address);
+    BraveWalletPermissionContext::ResetPermissionsForAccount(browser_context(),
+                                                             account_id);
 
-    bool has_permission;
-    ASSERT_TRUE(BraveWalletPermissionContext::HasPermission(
-        entry.permission, browser_context(), first_origin, entry.address,
-        &has_permission));
-    EXPECT_FALSE(has_permission);
-    ASSERT_TRUE(BraveWalletPermissionContext::HasPermission(
-        entry.permission, browser_context(), second_origin, entry.address,
-        &has_permission));
-    EXPECT_FALSE(has_permission);
-    ASSERT_TRUE(BraveWalletPermissionContext::HasPermission(
-        entry.permission, browser_context(), first_origin, entry.other_address,
-        &has_permission));
-    EXPECT_TRUE(has_permission);
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), first_origin, account_id));
+    EXPECT_FALSE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), second_origin, account_id));
+    EXPECT_TRUE(BraveWalletPermissionContext::HasPermission(
+        browser_context(), first_origin, other_account_id));
 
     BraveWalletPermissionContext::ResetAllPermissions(browser_context());
   }
@@ -271,33 +241,18 @@ TEST_F(BraveWalletPermissionContextUnitTest, ResetPermissionsForAccount) {
 
 TEST_F(BraveWalletPermissionContextUnitTest, GetWebSitesWithPermission) {
   url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
-  const struct {
-    const char* address;
-    ContentSettingsType type;
-    blink::PermissionType permission;
-  } cases[] = {
-      {"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-       ContentSettingsType::BRAVE_ETHEREUM,
-       blink::PermissionType::BRAVE_ETHEREUM},
-      {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-       ContentSettingsType::BRAVE_SOLANA, blink::PermissionType::BRAVE_SOLANA},
-      {"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psduyk6n4n2qr"
-       "ud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-       ContentSettingsType::BRAVE_CARDANO,
-       blink::PermissionType::BRAVE_CARDANO}};
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.permission, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+  for (const auto& [account_id, unused_other_account_id] : MakeTestAccounts()) {
+    SCOPED_TRACE(account_id->unique_key);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     std::vector<std::string> web_sites =
         permissions::BraveWalletPermissionContext::GetWebSitesWithPermission(
-            entry.permission, browser_context());
+            GetPermissionType(account_id), browser_context());
     ASSERT_EQ(web_sites.size(), 1u);
 
     auto origin_wallet_address =
-        brave_wallet::GetSubRequestOrigin(entry.type, origin, entry.address);
+        brave_wallet::GetSubRequestOrigin(origin, account_id);
     ASSERT_TRUE(origin_wallet_address);
     // origin_wallet_address looks like that
     // "https://www.brave.com__brg44hdsehzapvs8beqzvkq4egwevs3fre6ze2eno6s8/"
@@ -311,43 +266,29 @@ TEST_F(BraveWalletPermissionContextUnitTest, GetWebSitesWithPermission) {
 
 TEST_F(BraveWalletPermissionContextUnitTest, ResetWebSitePermission) {
   url::Origin origin = url::Origin::Create(GURL("https://www.brave.com/"));
-  const struct {
-    const char* address;
-    ContentSettingsType type;
-    blink::PermissionType permission;
-  } cases[] = {
-      {"0x407637cC04893DA7FA4A7C0B58884F82d69eD448",
-       ContentSettingsType::BRAVE_ETHEREUM,
-       blink::PermissionType::BRAVE_ETHEREUM},
-      {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-       ContentSettingsType::BRAVE_SOLANA, blink::PermissionType::BRAVE_SOLANA},
-      {"addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psduyk6n4n2qr"
-       "ud2xlv9fgj53n6ds3t8cs4fvzs05yzmz",
-       ContentSettingsType::BRAVE_CARDANO,
-       blink::PermissionType::BRAVE_CARDANO}};
-  for (auto entry : cases) {
-    SCOPED_TRACE(entry.address);
-    bool success = permissions::BraveWalletPermissionContext::AddPermission(
-        entry.permission, browser_context(), origin, entry.address);
-    EXPECT_TRUE(success);
+  for (const auto& [account_id, unused_other_account_id] : MakeTestAccounts()) {
+    SCOPED_TRACE(account_id->unique_key);
+    const blink::PermissionType permission = GetPermissionType(account_id);
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
+        browser_context(), origin, account_id));
 
     std::vector<std::string> web_sites =
         permissions::BraveWalletPermissionContext::GetWebSitesWithPermission(
-            entry.permission, browser_context());
+            permission, browser_context());
     ASSERT_EQ(web_sites.size(), 1u);
 
     // Not a valid URL test
     EXPECT_FALSE(
         permissions::BraveWalletPermissionContext::ResetWebSitePermission(
-            entry.permission, browser_context(), "not_valid"));
+            permission, browser_context(), "not_valid"));
 
     EXPECT_TRUE(
         permissions::BraveWalletPermissionContext::ResetWebSitePermission(
-            entry.permission, browser_context(), web_sites[0]));
+            permission, browser_context(), web_sites[0]));
 
     web_sites =
         permissions::BraveWalletPermissionContext::GetWebSitesWithPermission(
-            entry.permission, browser_context());
+            permission, browser_context());
     EXPECT_EQ(web_sites.size(), (uint32_t)0);
   }
 }

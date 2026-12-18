@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Use the bundled icon for Brave Search
+
+      A favicon lookup can return another site's icon. The check goes first in
+      retrieveFaviconFromDefaultResources, ahead of the Google check, which is
+      the only other engine with a bundled icon. Brave Search is matched by its
+      search host: users can change the engine's keyword, and Sync can change
+      it from another device, but the URL of a prepopulated engine is locked.
+    add_before_line:
+      line:
+        'if
+        (mTemplateUrlService.getSearchEngineTypeFromTemplateUrl(templateUrl.getKeyword())'
+      code: |2
+                if ("search.brave.com".equals(new GURL(templateUrl.getURL()).getHost())) {
+                    callback.onResult(new StatusIconResource(R.drawable.ic_brave, Resources.ID_NULL));
+                    return;
+                }

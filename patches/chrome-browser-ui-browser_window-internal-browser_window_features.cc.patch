@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_window/internal/browser_window_features.cc b/chrome/browser/ui/browser_window/internal/browser_window_features.cc
-index 089c78aadc53540b2ca96d0413cae2c169336456..9d5283cd7899ed183182b97668f17cc97e2a6362 100644
+index b6230cf12dd581e2a540fa191ce4297f97009595..f10746c33c3898b28dea7c6736403f751d1271a7 100644
 --- a/chrome/browser/ui/browser_window/internal/browser_window_features.cc
 +++ b/chrome/browser/ui/browser_window/internal/browser_window_features.cc
-@@ -264,6 +264,10 @@ BrowserWindowFeatures::BrowserWindowFeatures() = default;
+@@ -265,6 +265,10 @@ BrowserWindowFeatures::BrowserWindowFeatures() = default;
  BrowserWindowFeatures::~BrowserWindowFeatures() = default;
  
  void BrowserWindowFeatures::Init(BrowserWindowInterface* browser) {
@@ -13,7 +13,7 @@ index 089c78aadc53540b2ca96d0413cae2c169336456..9d5283cd7899ed183182b97668f17cc9
    // This is used only for the controllers which will be created on demand
    // later.
    browser_ = browser;
-@@ -346,11 +350,11 @@ void BrowserWindowFeatures::Init(BrowserWindowInterface* browser) {
+@@ -347,11 +351,11 @@ void BrowserWindowFeatures::Init(BrowserWindowInterface* browser) {
    // initializes the default enabled states for UI commands
    // (InitCommandState). If BrowserActions is not built first, those initial
    // enabled updates will be completely dropped.
@@ -27,7 +27,7 @@ index 089c78aadc53540b2ca96d0413cae2c169336456..9d5283cd7899ed183182b97668f17cc9
  
    browser_animation_controller_ =
        GetUserDataFactory().CreateInstance<BrowserAnimationController>(*browser,
-@@ -392,7 +396,7 @@ void BrowserWindowFeatures::Init(BrowserWindowInterface* browser) {
+@@ -393,7 +397,7 @@ void BrowserWindowFeatures::Init(BrowserWindowInterface* browser) {
  
    content_setting_bubble_model_delegate_ =
        GetUserDataFactory()
@@ -36,7 +36,7 @@ index 089c78aadc53540b2ca96d0413cae2c169336456..9d5283cd7899ed183182b97668f17cc9
                                                                      browser);
  
    context_highlight_window_feature_ =
-@@ -829,7 +833,7 @@ void BrowserWindowFeatures::InitPostWindowConstruction(
+@@ -830,7 +834,7 @@ void BrowserWindowFeatures::InitPostWindowConstruction(
  
    // Must be after exclusive_access_manager_,
    // desktop_browser_window_capabilities_, and browser_ui_controller_.
@@ -45,7 +45,7 @@ index 089c78aadc53540b2ca96d0413cae2c169336456..9d5283cd7899ed183182b97668f17cc9
        browser, *exclusive_access_manager_, *browser_command_controller_,
        *unload_controller_, app_browser_controller_.get(),
        *BrowserWindow::FromBrowser(browser),
-@@ -927,7 +931,7 @@ void BrowserWindowFeatures::InitPostWindowConstruction(
+@@ -928,7 +932,7 @@ void BrowserWindowFeatures::InitPostWindowConstruction(
    // this for most browser.h types, we should also stop making the side_panel_.
    if (browser_view) {
      side_panel_coordinator_ =

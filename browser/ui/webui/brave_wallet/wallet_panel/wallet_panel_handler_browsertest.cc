@@ -7,11 +7,17 @@
 
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
+#include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_service.h"
+#include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
@@ -30,23 +36,12 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 namespace {
 
 constexpr char kTestEthAccount[] = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
-
-bool HasEthereumPermission(content::BrowserContext* context,
-                           const url::Origin& origin,
-                           const std::string& account) {
-  bool has_permission = false;
-  return permissions::BraveWalletPermissionContext::HasPermission(
-             blink::PermissionType::BRAVE_ETHEREUM, context, origin, account,
-             &has_permission) &&
-         has_permission;
-}
 
 }  // namespace
 
@@ -114,12 +109,19 @@ class WalletPanelHandlerBrowserTest : public InProcessBrowserTest {
     return main_frame()->GetLastCommittedOrigin().Serialize();
   }
 
-  // RequestPermission and ConnectToSite never touch the WebUI controller, so
-  // the panel does not need to be instantiated to drive them.
+  // RequestPermission, ConnectToSite and GetPendingPermissionRequest never
+  // touch the WebUI controller, so the panel does not need to be instantiated
+  // to drive them.
   std::unique_ptr<WalletPanelHandler> CreateHandler() {
     return std::make_unique<WalletPanelHandler>(
         handler_remote_.BindNewPipeAndPassReceiver(),
         /*webui_controller=*/nullptr, web_contents());
+  }
+
+  brave_wallet::KeyringService* keyring_service() {
+    return brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
+               browser()->GetProfile())
+        ->keyring_service();
   }
 
  protected:
@@ -144,6 +146,89 @@ IN_PROC_BROWSER_TEST_F(
 
   auto handler = CreateHandler();
 
+  auto account_id = brave_wallet::MakeAccountId(
+      brave_wallet::mojom::CoinType::ETH,
+      brave_wallet::mojom::KeyringId::kDefault,
+      brave_wallet::mojom::AccountKind::kDerived, kTestEthAccount);
+
+  permissions::PermissionRequestObserver prompt_observer(web_contents());
+  base::test::TestFuture<bool> granted;
+  handler->RequestPermission(account_id.Clone(), granted.GetCallback());
+  prompt_observer.Wait();
+  ASSERT_TRUE(prompt_observer.request_shown());
+
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account_id.Clone());
+  handler->ConnectToSite(
+      std::move(accounts),
+      brave_wallet::mojom::PermissionLifetimeOption::kForever);
+  EXPECT_TRUE(granted.Get());
+
+  auto* context = browser()->GetProfile();
+  EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, displayed_origin, account_id))
+      << "the panel named " << displayed_origin << " but did not grant to it";
+  EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, focused_origin, account_id))
+      << "granted to focused subframe " << focused_origin
+      << ", an origin the panel never named";
+}
+
+// The panel opens with its default URL and learns about a pending request from
+// the handler, so there is nothing to report without one.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       GetPendingPermissionRequest_NullWithoutRequest) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), main_frame_url_));
+
+  auto handler = CreateHandler();
+
+  base::test::TestFuture<brave_wallet::mojom::PendingPermissionRequestPtr>
+      pending_request;
+  handler->GetPendingPermissionRequest(pending_request.GetCallback());
+  EXPECT_TRUE(pending_request.Take().is_null());
+}
+
+// The pending request names the origin and the wallet accounts that the panel
+// asks the user to connect.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       GetPendingPermissionRequest_DescribesPendingRequest) {
+  ASSERT_NO_FATAL_FAILURE(LoadPageAndFocusSubframe());
+
+  ASSERT_TRUE(keyring_service()->RestoreWalletSync(
+      brave_wallet::kMnemonicDripCaution, brave_wallet::kTestWalletPassword,
+      false));
+  auto account =
+      brave_wallet::AccountUtils(keyring_service()).EnsureEthAccount(0);
+
+  auto handler = CreateHandler();
+
+  permissions::PermissionRequestObserver prompt_observer(web_contents());
+  base::test::TestFuture<bool> granted;
+  handler->RequestPermission(account->account_id.Clone(),
+                             granted.GetCallback());
+  prompt_observer.Wait();
+  ASSERT_TRUE(prompt_observer.request_shown());
+
+  base::test::TestFuture<brave_wallet::mojom::PendingPermissionRequestPtr>
+      pending_request;
+  handler->GetPendingPermissionRequest(pending_request.GetCallback());
+  auto request = pending_request.Take();
+  ASSERT_TRUE(request);
+  EXPECT_EQ(request->origin_info->origin_spec, GetDisplayedOriginSpec());
+  ASSERT_EQ(request->accounts.size(), 1u);
+  EXPECT_EQ(request->accounts[0], account->account_id);
+
+  handler->CancelConnectToSite();
+  EXPECT_FALSE(granted.Get());
+}
+
+// A request for an account the wallet doesn't have is not offered to the user.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       GetPendingPermissionRequest_NullForUnknownAccount) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), main_frame_url_));
+
+  auto handler = CreateHandler();
+
   permissions::PermissionRequestObserver prompt_observer(web_contents());
   base::test::TestFuture<bool> granted;
   handler->RequestPermission(
@@ -155,15 +240,11 @@ IN_PROC_BROWSER_TEST_F(
   prompt_observer.Wait();
   ASSERT_TRUE(prompt_observer.request_shown());
 
-  handler->ConnectToSite(
-      {kTestEthAccount},
-      brave_wallet::mojom::PermissionLifetimeOption::kForever);
-  EXPECT_TRUE(granted.Get());
+  base::test::TestFuture<brave_wallet::mojom::PendingPermissionRequestPtr>
+      pending_request;
+  handler->GetPendingPermissionRequest(pending_request.GetCallback());
+  EXPECT_TRUE(pending_request.Take().is_null());
 
-  auto* context = browser()->GetProfile();
-  EXPECT_TRUE(HasEthereumPermission(context, displayed_origin, kTestEthAccount))
-      << "the panel named " << displayed_origin << " but did not grant to it";
-  EXPECT_FALSE(HasEthereumPermission(context, focused_origin, kTestEthAccount))
-      << "granted to focused subframe " << focused_origin
-      << ", an origin the panel never named";
+  handler->CancelConnectToSite();
+  EXPECT_FALSE(granted.Get());
 }

@@ -522,6 +522,9 @@ export class MockedWalletApiProxy {
     validatePassword: async (password: string) => ({
       result: password === 'password',
     }),
+    verifyMnemonicForRecovery: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
+    }),
     recoverWallet: async () => ({
       result: BraveWallet.RecoverWalletResult.kSuccess,
     }),
@@ -1559,6 +1562,23 @@ export class MockedWalletApiProxy {
         errorMessage: null,
       }
     },
+  }
+
+  // Rewards card freeze state. No core API yet. A missing id is not frozen.
+  frozenRewardsCardIds = new Set<string>()
+
+  getIsRewardsCardFrozen = async (cardId: string) => {
+    return this.frozenRewardsCardIds.has(cardId)
+  }
+
+  freezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.add(cardId)
+    return true
+  }
+
+  unfreezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.delete(cardId)
+    return true
   }
 
   setMockedQuote(newQuote: typeof this.mockZeroExQuote) {

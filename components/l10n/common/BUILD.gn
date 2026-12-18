@@ -21,7 +21,6 @@ static_library("common") {
     "//brave/components/brave_news/common",
     "//brave/components/brave_rewards/core",
     "//brave/components/p3a",
-    "//brave/components/sidebar/browser",
     "//brave/components/text_recognition/browser",
     "//brave/ios/browser/api/ads",
     "//brave/ios/browser/shared/prefs",

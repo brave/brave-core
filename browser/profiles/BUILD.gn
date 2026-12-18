@@ -11,6 +11,7 @@ import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
+import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 import("//components/gcm_driver/config.gni")
 import("//extensions/buildflags/buildflags.gni")
 
@@ -122,6 +123,10 @@ source_set("profiles") {
   if (enable_tor) {
     deps += [ "//brave/components/tor" ]
   }
+
+  if (is_android) {
+    deps += [ "//brave/browser/password_manager/android:password_migration" ]
+  }
 }
 
 source_set("util") {
@@ -150,6 +155,10 @@ source_set("chromium_impl") {
   visibility = [ "//brave/browser:core" ]
   sources = [ "profile_avatar_icon_util.cc" ]
   deps = [ "//brave/app/vector_icons" ]
+  if (!enable_brave_custom_profile_image_webui) {
+    sources += [ "custom_profile_image_disabled.cc" ]
+    deps += [ "//base" ]
+  }
 }
 
 source_set("unit_tests") {

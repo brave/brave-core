@@ -194,6 +194,29 @@ describe('editable_content utilities', () => {
       expect(range.toString()).toBe('/world')
     })
 
+    it('selects from the closest trigger character before the cursor', () => {
+      const { editable, textNode } = setupEditableWithText('a @b.com @c @d')
+      createSelectionAt(textNode, 11)
+      makeEdit(editable).selectRangeToTriggerChar('@')
+      expect(window.getSelection()!.getRangeAt(0).toString()).toBe('@c')
+    })
+
+    it('skips trigger characters in the middle of a word', () => {
+      const { editable, textNode } = setupEditableWithText('Hi @jay@brave.com')
+      createSelectionAt(textNode, 17)
+      makeEdit(editable).selectRangeToTriggerChar('@')
+      expect(window.getSelection()!.getRangeAt(0).toString()).toBe(
+        '@jay@brave.com',
+      )
+    })
+
+    it('selects nothing when the only trigger is in a word', () => {
+      const { editable, textNode } = setupEditableWithText('see http://a/b')
+      createSelectionAt(textNode, 14)
+      makeEdit(editable).selectRangeToTriggerChar('/')
+      expect(window.getSelection()!.isCollapsed).toBe(true)
+    })
+
     it('does nothing when no selection', () => {
       const { editable } = setupEditableWithText('Hello /world')
       window.getSelection()?.removeAllRanges()

@@ -20,13 +20,13 @@
 "AutoRedirectAMPPages" = "Halaman AMP yang Diarahkan Ulang Otomatis";
 
 /* This is a description for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' and 'Accelerated Mobile Page' is not to be translated. */
-"AutoRedirectAMPPagesDescription" = "Selalu kunjungi hanya URL laman orisinal (non-AMP), dan bukan versi Laman Seluler Terakselerasi Google";
+"AutoRedirectAMPPagesDescription" = "Selalu kunjungi URL halaman aslinya (non-AMP), dan bukan versi Halaman Seluler Terakselerasi Google";
 
 /* This is a title for a setting toggle that enables/disables auto-redirection of tracking pages (Debouncing). Debouncing skips certain intermediate tracker pages and goes directly to the target without the intermediate tracker page. */
 "AutoRedirectTrackingURLs" = "URL Pelacakan Alih Otomatis";
 
 /* This is a description for a setting toggle that enables/disables auto-redirect of tracking URLs (i.e. Debouncing). */
-"AutoRedirectTrackingURLsDescription" = "Mengaktifkan dukungan untuk melewati pengarahan ulang tingkat atas URL pelacakan";
+"AutoRedirectTrackingURLsDescription" = "Aktifkan dukungan karena melintasi pengalih ulang URL pelacakan utama";
 
 /* A picker title for selecting a automatic shred setting option */
 "AutoShred" = "Musnahkan Otomatis";
@@ -56,13 +56,13 @@
 "BlockScripts" = "Blokir Skrip";
 
 /* No comment provided by engineer. */
-"BlockScriptsDescription" = "Memblokir JavaScript (dapat merusak situs).";
+"BlockScriptsDescription" = "Memblokir Javascript (mungkin merusak situs).";
 
 /* The label above / exposing the advanced controls on the Shields panel. */
 "BraveShieldsAdvancedControls" = "Kontrol Tingkat Lanjut";
 
 /* The number of ads and trackers blocked will be next to this */
-"BraveShieldsBlockedCountLabel" = "Iklan dan hal mencurigakan lainnya diblokir";
+"BraveShieldsBlockedCountLabel" = "Iklan dan hal mengerikan lainnya diblokir";
 
 /* No comment provided by engineer. */
 "BraveShieldsGlobalChangeButton" = "Ubah Bawaan Global Perisai Brave";

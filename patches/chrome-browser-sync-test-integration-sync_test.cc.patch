@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sync/test/integration/sync_test.cc b/chrome/browser/sync/test/integration/sync_test.cc
-index d9b399789511ad4e379d2b18457d47aa252bd91d..4a64f861bb6c1981e5a4afd992fc2c975c79ee0c 100644
+index d9b399789511ad4e379d2b18457d47aa252bd91d..519e18ebd129207ce251fdb79dccf1fe2ded7697 100644
 --- a/chrome/browser/sync/test/integration/sync_test.cc
 +++ b/chrome/browser/sync/test/integration/sync_test.cc
 @@ -1284,7 +1284,7 @@ std::string SetupSyncModeAsString(SyncTest::SetupSyncMode sync_test_mode) {
@@ -7,7 +7,7 @@ index d9b399789511ad4e379d2b18457d47aa252bd91d..4a64f861bb6c1981e5a4afd992fc2c97
  // SyncUserSettings::SetSelectedTypes().
  syncer::DataTypeSet AllowedTypesInStandaloneTransportMode() {
 -  static_assert(64 == syncer::GetNumDataTypes(),
-+  static_assert(64 + 1 == syncer::GetNumDataTypes(),
++  static_assert(64 + 2 == syncer::GetNumDataTypes(),
                  "Add new types below if they can run in transport mode");
  
    // Only some types will run by default in transport mode (i.e. without their

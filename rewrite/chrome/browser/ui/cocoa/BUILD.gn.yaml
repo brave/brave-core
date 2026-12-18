@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Add Brave-specific deps to :cocoa
+    insert_into_list:
+      target: cocoa
+      list_name: deps
+      values:
+        - //brave/app:brave_generated_resources_grit
+        - //brave/app:command_ids
+        - //brave/browser/ui/commander
+        - //brave/components/resources:strings
+        - //brave/components/tor/buildflags

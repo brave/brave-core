@@ -10,7 +10,6 @@
 -keep class org.chromium.chrome.browser.ChromeTabbedActivity {
     *** mLayoutManager;
     *** mMultiInstanceManager;
-    *** hideOverview(...);
     *** maybeHandleUrlIntent(...);
 }
 

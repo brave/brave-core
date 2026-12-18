@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_FLOW_BASE_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_FLOW_BASE_H_
 
+#include <concepts>
 #include <list>
 #include <string>
 #include <type_traits>
@@ -43,11 +44,11 @@ namespace brave_account {
 // state is destroyed -> its flows are destroyed -> their pending requests are
 // cancelled.
 //
-// Cancelling is synchronous, so a cancelled request's callback never runs.
+// Cancelling is synchronous, so a cancelled request's callback never runs, and
+// response handlers can be bound with `base::Unretained(this)`.
 // `SendFlowOwnedRequest()` binds the slot-erase through `weak_factory_` here,
 // since a response handler's pref write can destroy this flow before the
-// `.Then()` continuation runs. Each class needs its own factory, since
-// `base::WeakPtr` cannot downcast to bind a `&Derived::On...` method.
+// `.Then()` continuation runs.
 //
 // Rules for flow implementers:
 //
@@ -68,14 +69,14 @@ namespace brave_account {
 //     never guaranteed in the first place.
 class FlowBase {
  public:
-  FlowBase(const FlowBase&) = delete;
-  FlowBase& operator=(const FlowBase&) = delete;
-
- protected:
   FlowBase(AccountStatePrefs& account_state_prefs,
            scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
            const os_crypt_async::Encryptor& encryptor);
 
+  FlowBase(const FlowBase&) = delete;
+  FlowBase& operator=(const FlowBase&) = delete;
+
+ protected:
   ~FlowBase();
 
   std::string Encrypt(const std::string& plain_text) const;
@@ -142,15 +143,24 @@ class FlowBase {
   }
 
   // Flow-owned: the handle is parked in `in_flight_` and cancelled by
-  // `~FlowBase`. The default for response-driven flows.
-  template <typename Endpoint, typename Request, typename Response>
+  // `~FlowBase`, so `handler` is bound with `base::Unretained<>()`. The
+  // default for response-driven flows.
+  template <typename Endpoint,
+            typename Request,
+            typename Flow,
+            typename... Params,
+            typename... Args>
+    requires std::derived_from<Flow, FlowBase>
   void SendFlowOwnedRequest(Request request,
-                            base::OnceCallback<void(Response)> callback) {
+                            void (Flow::*handler)(Params...),
+                            Args&&... args) {
     auto slot = in_flight_.emplace(in_flight_.end());
     *slot = SendCallerOwnedRequest<Endpoint>(
         std::move(request),
-        std::move(callback).Then(base::BindOnce(
-            &FlowBase::RemoveRequestHandle, weak_factory_.GetWeakPtr(), slot)));
+        base::BindOnce(handler, base::Unretained(static_cast<Flow*>(this)),
+                       std::forward<Args>(args)...)
+            .Then(base::BindOnce(&FlowBase::RemoveRequestHandle,
+                                 weak_factory_.GetWeakPtr(), slot)));
   }
 
   // Unowned: fire-and-forget, no callback, not cancelable. Use only for

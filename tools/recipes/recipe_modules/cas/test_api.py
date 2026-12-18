@@ -38,7 +38,7 @@ class CasTestApi(RecipeTestApi):
 
     def configured(self, service: str = 'rbe.example.com:443') -> TestData:
         """Configures the module for *service*, with a client certificate."""
-        return self.properties(**{'$cas': {'service': service}}) + (
+        return self.properties(**{'$browser/cas': {'service': service}}) + (
             self.properties.environ(
                 RBE_tls_client_auth_cert='/certs/client.crt',
                 RBE_tls_client_auth_key='/certs/client.key',

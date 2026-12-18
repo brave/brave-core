@@ -25,14 +25,6 @@ using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-Register::Register(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-Register::~Register() = default;
-
 void Register::Step1(const std::string& email,
                      const std::string& blinded_message,
                      mojom::Authentication::RegisterStep1Callback callback) {
@@ -45,9 +37,7 @@ void Register::Step1(const std::string& email,
   request.body.serialize_response = true;
 
   SendFlowOwnedRequest<endpoints::PasswordInit>(
-      std::move(request),
-      base::BindOnce(&Register::OnStep1, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &Register::OnStep1, std::move(callback));
 }
 
 void Register::Step2(const std::string& encrypted_verification_token,
@@ -69,9 +59,8 @@ void Register::Step2(const std::string& encrypted_verification_token,
   request.body.serialized_record = serialized_record;
 
   SendFlowOwnedRequest<endpoints::PasswordFinalize>(
-      std::move(request),
-      base::BindOnce(&Register::OnStep2, weak_factory_.GetWeakPtr(),
-                     std::move(callback), encrypted_verification_token));
+      std::move(request), &Register::OnStep2, std::move(callback),
+      encrypted_verification_token);
 }
 
 void Register::Step3(const std::string& code,
@@ -91,9 +80,7 @@ void Register::Step3(const std::string& code,
   request.body.code = code;
 
   SendFlowOwnedRequest<endpoints::VerifyComplete>(
-      std::move(request),
-      base::BindOnce(&Register::OnStep3, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &Register::OnStep3, std::move(callback));
 }
 
 void Register::OnStep1(mojom::Authentication::RegisterStep1Callback callback,

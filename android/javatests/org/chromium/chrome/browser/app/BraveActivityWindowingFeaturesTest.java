@@ -8,7 +8,6 @@ package org.chromium.chrome.browser.app;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.test.filters.MediumTest;
@@ -69,7 +68,7 @@ public class BraveActivityWindowingFeaturesTest {
 
     @Test
     @MediumTest
-    public void testBridgeUsesRegularProfile() {
+    public void testBridgePerProfile() {
         Tab incognitoTab = newIncognitoTabFromMenu();
         assertTrue(incognitoTab.isIncognito());
         Profile incognitoProfile = incognitoTab.getProfile();
@@ -78,8 +77,8 @@ public class BraveActivityWindowingFeaturesTest {
                 () -> {
                     ChromeAndroidTask task = getChromeAndroidTask();
                     assertNotNull(getBridge(task, getRegularProfile()));
-                    assertNull(getBridge(task, incognitoProfile));
-                    assertEquals(1, countBridges(task));
+                    assertNotNull(getBridge(task, incognitoProfile));
+                    assertEquals(2, countBridges(task));
                 });
     }
 

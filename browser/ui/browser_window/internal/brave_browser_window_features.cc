@@ -13,11 +13,15 @@
 #include "base/functional/bind.h"
 #include "base/types/to_address.h"
 #include "base/unguessable_token.h"
+#include "brave/browser/ui/peek/peek_controller_impl.h"
+#include "brave/browser/ui/peek/peek_features.h"
+#include "brave/browser/ui/peek/public/peek_controller.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/public/before_unload_ignore_controller.h"
 #include "brave/browser/ui/tabs/public/closing_last_tab_controller.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/tab_cycling_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/tabs/tree_tab_session_manager.h"
@@ -112,6 +116,12 @@ void BraveBrowserWindowFeatures::Init() {
   closing_last_tab_controller_ =
       GetUserDataFactory().CreateInstance<ClosingLastTabController>(*browser_,
                                                                     *browser_);
+
+  if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
+    pinned_tab_reset_controller_ =
+        GetUserDataFactory().CreateInstance<PinnedTabResetController>(
+            *browser_, *browser_);
+  }
 
   before_unload_ignore_controller_ =
       GetUserDataFactory().CreateInstance<BeforeUnloadIgnoreController>(
@@ -227,6 +237,15 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
             *browser_, browser_->GetUnownedUserDataHost());
   }
 
+  if (base::FeatureList::IsEnabled(peek::features::kBravePeek) &&
+      browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
+    auto* browser_view =
+        BrowserView::GetBrowserViewForBrowser(base::to_address(browser_));
+    CHECK(browser_view);
+    peek_controller_ = GetUserDataFactory().CreateInstance<PeekControllerImpl>(
+        *browser_, *browser_, *browser_view);
+  }
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (base::FeatureList::IsEnabled(
           ai_chat::features::kAIChatMoveFullPageToSidePanel) &&
@@ -243,6 +262,7 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
 void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   shields_help_bubble_controller_.reset();
   tab_cycling_controller_.reset();
+  peek_controller_.reset();
   screenshot_controller_.reset();
 #if BUILDFLAG(ENABLE_AI_CHAT)
   ai_chat_side_panel_tab_transfer_bridge_.reset();

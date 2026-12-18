@@ -464,7 +464,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
   EXPECT_FALSE(browser_view()->ShouldShowWindowIcon());
 
   browser()->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsEnabled, true);
+      prefs::kBraveVerticalTabsEnabled, true);
 }
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
@@ -501,7 +501,7 @@ class BraveBrowserViewWithRoundedCornersTest
 
   void SetHideCompletelyWhenCollapsed(bool hide) {
     browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
+        prefs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
   }
 
   BraveVerticalTabStripRegionView* vertical_tab_strip_region() {
@@ -824,7 +824,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
 
   // Second window: vertical tabs on at startup.
   browser()->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsEnabled, true);
+      prefs::kBraveVerticalTabsEnabled, true);
   BrowserWindowInterface* browser_with_vertical_at_startup =
       CreateBrowser(browser()->GetProfile());
   BraveBrowserView* view_with_vertical_at_startup = BraveBrowserView::From(

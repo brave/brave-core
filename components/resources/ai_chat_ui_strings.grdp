@@ -438,6 +438,12 @@
   <message name="IDS_CHAT_UI_NEW_CONVERSATION_BUTTON_LABEL" desc="A label for the button which starts a new conversation" formatter_data="webui=AiChat">
     Start a new conversation
   </message>
+  <message name="IDS_CHAT_UI_SHOW_SIDEBAR_BUTTON_LABEL" desc="A label for the button which expands the conversation list sidebar in the full page AI chat" formatter_data="webui=AiChat">
+    Show Leo AI sidebar
+  </message>
+  <message name="IDS_CHAT_UI_HIDE_SIDEBAR_BUTTON_LABEL" desc="A label for the button which collapses the conversation list sidebar in the full page AI chat" formatter_data="webui=AiChat">
+    Hide Leo AI sidebar
+  </message>
   <message name="IDS_CHAT_UI_SHARE_CONVERSATION_LABEL" desc="Label for sharing the current conversation" formatter_data="webui=AiChat">
     Share this conversation
   </message>

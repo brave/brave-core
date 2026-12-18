@@ -33,7 +33,8 @@ export interface TestConditionMatcherFormState {
 export interface ConversionUrlPattern {
   'Campaign ID': string
   'Ad Type': string
-  'URL Pattern': string
+  'Checkout URL Pattern': string
+  'Thank You URL Pattern': string
   'Expires At': number
   'Observation Window': number
 }
@@ -45,6 +46,32 @@ export interface AdEvent {
   'Ad Type': string
   'Event Type': string
   'Created At': number
+  // Only present on a conversion event; whether an order ID/value was
+  // actually attached to it.
+  'Has Order ID'?: boolean
+  'Has Order Value'?: boolean
+}
+
+// One campaign conversion that matched this tab's page for order
+// extraction, what it asked extraction to do, and what it produced.
+export interface MatchingCampaignConversion {
+  'Campaign ID': string
+  'Order ID': boolean
+  'Order Value': boolean
+
+  // Omitted if this campaign never requested the field or extraction has not
+  // resolved for it, an empty string if it resolved without finding it.
+  'Extracted Order ID'?: string
+  'Extracted Order Value'?: string
+  'Extracted Order Currency'?: string
+}
+
+// Live per-tab order extraction state, held per campaign and listing only
+// the campaigns matching the tab's current page.
+export interface OrderExtraction {
+  'Tab ID': number
+  'URL': string
+  'Matching Campaigns': MatchingCampaignConversion[]
 }
 
 export interface ConfirmationQueueItem {
@@ -150,6 +177,7 @@ export interface AppState {
   rewardsEnabled: boolean
   conversionUrlPatterns: ConversionUrlPattern[]
   adEvents: AdEvent[]
+  orderExtractions: OrderExtraction[]
   confirmationQueue: ConfirmationQueueItem[]
   paymentTokens: PaymentToken[]
   nextPaymentTokenRedemptionAt: number | null
@@ -197,6 +225,7 @@ export interface AppState {
   errorsOnlyEnabled: boolean
   eventsDateRangeFilter: DateRangeFilterState
   transactionsDateRangeFilter: DateRangeFilterState
+  conversionsDateRangeFilter: DateRangeFilterState
   testConditionMatcherForm: TestConditionMatcherFormState
   actions: {
     loadAdsInternals: () => void
@@ -211,6 +240,7 @@ export interface AppState {
     setErrorsOnlyEnabled: (enabled: boolean) => void
     setEventsDateRangeFilter: (filter: DateRangeFilterState) => void
     setTransactionsDateRangeFilter: (filter: DateRangeFilterState) => void
+    setConversionsDateRangeFilter: (filter: DateRangeFilterState) => void
     setTestConditionMatcherForm: (form: TestConditionMatcherFormState) => void
     testConditionMatcher: (
       prefPath: string, condition: string, testValue: string | null) =>
@@ -225,6 +255,7 @@ export function defaultAppStore() {
     rewardsEnabled: false,
     conversionUrlPatterns: [],
     adEvents: [],
+    orderExtractions: [],
     confirmationQueue: [],
     paymentTokens: [],
     nextPaymentTokenRedemptionAt: null,
@@ -266,6 +297,7 @@ export function defaultAppStore() {
     errorsOnlyEnabled: true,
     eventsDateRangeFilter: { preset: 'day', fromDate: '', toDate: '' },
     transactionsDateRangeFilter: { preset: 'day', fromDate: '', toDate: '' },
+    conversionsDateRangeFilter: { preset: 'day', fromDate: '', toDate: '' },
     testConditionMatcherForm: { prefPath: '', condition: '', testValue: '' },
     actions: {
       loadAdsInternals() {},
@@ -284,6 +316,7 @@ export function defaultAppStore() {
       setErrorsOnlyEnabled(enabled) {},
       setEventsDateRangeFilter(filter) {},
       setTransactionsDateRangeFilter(filter) {},
+      setConversionsDateRangeFilter(filter) {},
       setTestConditionMatcherForm(form) {},
       async testConditionMatcher() {
         return { currentValue: 'Unknown', matches: 'N/A' }

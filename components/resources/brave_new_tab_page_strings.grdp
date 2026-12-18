@@ -133,6 +133,14 @@
     Refresh on every new tab
   </message>
 
+  <message name="IDS_NEW_TAB_RECAP_PROMO_TEXT" desc="Description text for the Brave Shields recap promo widget on the new tab page. $1 is the link to open the recap page." formatter_data="webui=BraveNewTabPage">
+    Brave has been busy blocking the bad stuff for you! <ph name="LINK_BEGIN">$1</ph>See your recap<ph name="LINK_END">/$1</ph>
+  </message>
+
+  <message name="IDS_NEW_TAB_RECAP_PROMO_TITLE" desc="Title for the Brave Shields recap promo widget on the new tab page" formatter_data="webui=BraveNewTabPage">
+    Your Shields recap is ready
+  </message>
+
   <message name="IDS_NEW_TAB_REMOVE_SPONSORED_SITES_LABEL" desc="Label for button that disables sponsored sites" formatter_data="webui=BraveNewTabPage">
     Remove new tab page ads
   </message>
@@ -291,6 +299,10 @@
 
   <message name="IDS_NEW_TAB_SPONSORED_SITES_DESCRIPTION" desc="Description shown below the toggle that controls sponsored site visibility in top sites, explaining what sponsored sites are." formatter_data="webui=BraveNewTabPage">
     New tab page ads help keep Brave free. If you use them, you're supporting Brave's mission. <ph name="LINK_BEGIN">$1</ph>Learn more<ph name="LINK_END">/$1</ph>.
+  </message>
+
+  <message name="IDS_NEW_TAB_STATS_SHOW_RECAP" desc="Text for popup menu item linking to the Brave Recap page" formatter_data="webui=BraveNewTabPage">
+    Launch Brave recap
   </message>
 
   <message name="IDS_NEW_TAB_STATS_ADS_BLOCKED_TEXT" desc="Text for trackers and ads blocked stat" formatter_data="webui=BraveNewTabPage">

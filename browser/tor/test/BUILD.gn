@@ -66,6 +66,7 @@ source_set("browser_tests") {
     "password_favicon_off_the_record_browsertest.cc",
     "samesite_strict_cookie_tor_browsertest.cc",
     "tor_custom_proxy_browsertest.cc",
+    "tor_http_auth_browsertest.cc",
     "tor_profile_manager_browsertest.cc",
     "tor_profile_proxy_browsertest.cc",
   ]
@@ -79,6 +80,7 @@ source_set("browser_tests") {
     "//brave/browser:browser_process",
     "//brave/browser/tor",
     "//brave/browser/ui",
+    "//brave/browser/ui:browser_commands",
     "//brave/common",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_component_updater/browser",

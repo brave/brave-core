@@ -8,7 +8,7 @@ import path from 'node:path'
 import type { Builder } from './builderTypes.ts'
 import config from './config.ts'
 import { mockConfig } from './configMock.ts'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 
 describe('config', () => {
   it('throws when read before a config is installed', async () => {

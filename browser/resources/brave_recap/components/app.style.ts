@@ -11,9 +11,17 @@ import introImage from '../images/intro.webp'
 import shareImage from '../images/share.webp'
 import timeImage from '../images/time.webp'
 
-// Desktops and landscape tablets get the wide card.
+// Desktops and landscape tablets get the wide card. With a mouse or trackpad, a
+// small viewport comes from display scaling, page zoom or the window size
+// rather than a phone, so any landscape window keeps the wide card.
 export const LANDSCAPE_QUERY =
-  '(orientation: landscape) and (min-width: 768px) and (min-height: 540px)'
+  '(orientation: landscape) and (min-width: 768px) and (min-height: 540px), '
+  + '(orientation: landscape) and (hover: hover) and (pointer: fine)'
+
+// The wide card's size. Where the viewport is smaller, the whole card shrinks
+// to fit rather than reflowing.
+export const LANDSCAPE_CARD_WIDTH = 800
+export const LANDSCAPE_CARD_HEIGHT = 500
 
 export const style = scoped.css`
   /* Always dark: the page sets data-theme="dark" so Leo's semantic tokens
@@ -36,7 +44,6 @@ export const style = scoped.css`
     --recap-hero-size: 85px;
     --recap-card-max-height: 800px;
     --recap-card-min-height: 600px;
-    --recap-landscape-max-width: 800px;
     --recap-landscape-action-width: 200px;
     --recap-slide-duration: 8s;
     /* The background photos drift slowly for as long as their slide is up. */
@@ -365,16 +372,18 @@ export const style = scoped.css`
     }
   }
 
+  /* A fixed size, so the content always fits; the card is zoomed to fit the
+   * viewport instead. */
   @media ${LANDSCAPE_QUERY} {
+    & {
+      padding: var(--leo-spacing-3xl);
+    }
+
     .recap-card {
-      --recap-card-width: min(
-        var(--recap-landscape-max-width),
-        100vw - 2 * var(--leo-spacing-3xl),
-        (100dvh - 2 * var(--leo-spacing-3xl)) * 16 / 10
-      );
       --recap-column-width: 50cqi;
-      width: var(--recap-card-width);
-      height: calc(var(--recap-card-width) * 10 / 16);
+      width: ${LANDSCAPE_CARD_WIDTH}px;
+      height: ${LANDSCAPE_CARD_HEIGHT}px;
+      border-radius: var(--leo-radius-m);
     }
 
     .bottom-bar {
@@ -416,7 +425,9 @@ style.passthrough.css`
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* Safe, so content taller than the slide scrolls instead of losing its
+     * top. */
+    justify-content: safe center;
     gap: var(--leo-spacing-5xl);
     cursor: pointer;
   }

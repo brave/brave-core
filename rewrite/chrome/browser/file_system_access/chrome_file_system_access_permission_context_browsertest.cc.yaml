@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Don't enable `kFileSystemAccessAPIExperimental`.
+
+      Brave generates no `base::Feature` for the runtime feature, so the
+      constant doesn't exist. The suite is filtered out, as Brave disables
+      the File System Access API.
+    regex:
+      re_pattern: '(features::kFileSystemAccessMoveWithOverwrite,)\s*//[^\n]*\n\s*blink::features::kFileSystemAccessAPIExperimental(\})'
+      replace: '\1\2'

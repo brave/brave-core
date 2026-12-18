@@ -1018,12 +1018,15 @@
 -WebUIReadOnlyOmniboxTest.*
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_ContextMenuDoesNotSetInvocationSource
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_CurrentTabChipSetsInvocationSource
+-WebuiOmniboxHandlerTabScopingTest.AddTabContext_RejectsInvalidCrossProfileDetachedAndIncompleteTabs
 -WebuiOmniboxHandlerTabScopingTest.QueryAutocomplete_*
 -WebuiOmniboxHandlerTest.OnActiveTabChanged_SavesAndRestoresState
 -WebuiOmniboxHandlerTest.OpenLensSearch
 -WebuiOmniboxHandlerTest.OpenPopupSelection_CtrlEnterWithMatch
 -WebuiOmniboxHandlerTest.OpenPopupSelection_CtrlEnterWithNoMatch
 -WebuiOmniboxHandlerTest.OpenPopupSelection_RespectsModifiers
+-WebuiOmniboxHandlerTest.SetPopupSelection_NoMatchClearsInlineAutocompletionAndKeepsKeyword
+-WebuiOmniboxHandlerTest.SetPopupSelection_NoMatchWithoutResultsKeepsInlineAutocompletion
 
 # #brave-colors-omnibox
 # Upstream expects kColorOmniboxResultsBackground to equal the Omnibox
@@ -1136,6 +1139,7 @@
 # #aim-disabled
 # These tests fail because we disable kAimEnabled.
 -AimEligibilityRefreshNavigationThrottleTest.FetchEligibilityOnAimSearchUrl
+-ChromeAimEligibilityServiceTest.*
 -SearchboxHandlerAimEligibilityTest.GetCyclingPlaceholderConfig_AimEligibleReturnsEvergreenPlaceholders
 
 # #brave-page-action-metrics
@@ -1318,6 +1322,7 @@
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchDefault
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchWithFinchJsonOverrides
 -RemoteActorCredentialSharingImplTest.SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
+-RemoteActorCredentialSharingImplTest.UserHasAlreadyConsented_FeatureEnabled_SingleCredentialSkipsDialog
 -RemoteActorCredentialSharingPolicyMatrixTest.EnforcesEnterprisePolicy/SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
 
 # #live-caption-disabled
@@ -1386,6 +1391,12 @@
 # config (chromium_src/components/soda/constants.cc) instead of upstream's fr-FR
 # fallback, so PrecacheSodaForHotl() installs nothing.
 -SodaHotlInstallerTest.ResolvesUiLocaleAndExplicitLiveCaptionLanguage
+
+# #permission-prompt-retry
+# This test fails because Brave shows a queued permission prompt again when a
+# primary-frame navigation ends without committing, which upstream leaves
+# queued.
+-DownloadRequestLimiterTest.BrowserNavigationAbortedWhilePromptIsPending
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

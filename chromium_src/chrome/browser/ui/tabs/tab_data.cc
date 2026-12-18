@@ -74,7 +74,9 @@ std::optional<tabs::TabData> MaybeGetSharedPinnedTabData(
   }
   auto* shared_pinned_tab_service =
       SharedPinnedTabServiceFactory::GetForProfile(model->profile());
-  DCHECK(shared_pinned_tab_service);
+  if (!shared_pinned_tab_service) {
+    return std::nullopt;
+  }
   auto* contents = model->GetWebContentsAt(index);
   if (shared_pinned_tab_service->IsDummyContents(contents)) {
     if (const auto* data =

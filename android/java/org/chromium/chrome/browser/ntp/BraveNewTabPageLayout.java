@@ -85,7 +85,6 @@ import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.rate.RateUtils;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
 import org.chromium.chrome.browser.settings.BraveNewsPreferencesV2;
@@ -471,9 +470,12 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
         if (mNtpAdapter == null) {
             if (mActivity != null && !mActivity.isDestroyed() && !mActivity.isFinishing()) {
+                Profile profile = assertNonNull(mProfile);
                 mNtpAdapter =
                         new BraveNtpAdapter(
                                 mActivity,
+                                profile,
+                                UserPrefs.get(profile),
                                 this,
                                 Glide.with(mActivity),
                                 mNewsItemsFeedCard,
@@ -1303,7 +1305,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     }
 
     protected boolean useFixedMVTLayout() {
-        return !UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+        return !UserPrefs.get(assertNonNull(mProfile))
                 .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE);
     }
 
@@ -1330,7 +1332,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         } else {
             maybeResetSponsoredRichMediaBackground();
 
-            if (UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            if (UserPrefs.get(assertNonNull(mProfile))
                             .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE)
                     && mSponsoredTab != null
                     && NTPImageUtil.shouldEnableNTPFeature()) {

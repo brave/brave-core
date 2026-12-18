@@ -12,10 +12,6 @@
 #include "components/policy/core/common/policy_service.h"
 #include "components/policy/core/common/policy_types.h"
 
-#define ShouldDisplayManagedUi ShouldDisplayManagedUi_ChromiumImpl
-#include <chrome/browser/ui/managed_ui.cc>
-#undef ShouldDisplayManagedUi
-
 namespace brave_policy {
 
 bool ShouldHideManagedUI(const policy::PolicyMap& policies) {
@@ -33,23 +29,18 @@ bool ShouldHideManagedUI(const policy::PolicyMap& policies) {
 
 }  // namespace brave_policy
 
-// Our override implementation
-bool ShouldDisplayManagedUi(Profile* profile) {
-  if (!ShouldDisplayManagedUi_ChromiumImpl(profile)) {
-    return false;
-  }
-
+// Called from the patched upstream ShouldDisplayManagedUi() (see
+// rewrite/chrome/browser/ui/managed_ui.cc.yaml).
+bool BraveShouldHideManagedUi(Profile* profile) {
   // Check if we should hide due to Brave-only management
   policy::PolicyService* policy_service =
       profile->GetProfilePolicyConnector()->policy_service();
-  if (policy_service) {
-    const policy::PolicyMap& policies = policy_service->GetPolicies(
-        policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
-
-    if (brave_policy::ShouldHideManagedUI(policies)) {
-      return false;
-    }
+  if (!policy_service) {
+    return false;
   }
-
-  return true;
+  const policy::PolicyMap& policies = policy_service->GetPolicies(
+      policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
+  return brave_policy::ShouldHideManagedUI(policies);
 }
+
+#include <chrome/browser/ui/managed_ui.cc>

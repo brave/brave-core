@@ -137,8 +137,9 @@ suite('BraveSiteListCookiesHeader', () => {
     const shieldsHeader = testElement.$.listHeader.parentElement!
         .querySelector('b')
     assertTrue(!!shieldsHeader)
-    assertEquals(loadTimeData.getString('cookieControlledByShieldsHeader'),
-        shieldsHeader.textContent.trim())
+    assertEquals('Some cookie settings are controlled by Brave Shields. ' +
+        'You can see them here.', shieldsHeader.textContent.trim())
+    assertTrue(!!shieldsHeader.querySelector('a'))
   })
 
   test('other exceptions have no Shields header', async () => {

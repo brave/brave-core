@@ -5,6 +5,7 @@
 
 import BraveCore
 import BraveShared
+import BraveStrings
 import BraveUI
 import DesignSystem
 import Favicon
@@ -19,6 +20,8 @@ public struct ShieldsPanelView: View {
   private let displayHost: String
   @ObservedObject private var viewModel: ShieldsPanelViewModel
   private var action: (ShieldsPanelAction) -> Void
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
 
   @ScaledMetric private var faviconCircleSize = 32
 
@@ -61,7 +64,8 @@ public struct ShieldsPanelView: View {
         }
       }
       .listSectionSpacing(.compact)
-      .contentMargins(.top, 16, for: .scrollContent)
+      // navigation bar shown when voice over is enabled, less top padding needed
+      .contentMargins(.top, isVoiceOverEnabled ? 8 : 16, for: .scrollContent)
       // `isAdvancedControlsExpanded` is backed by UserDefaults, so it's change
       // lands outside of a `withAnimation` transaction. Need to animate off
       // value instead.
@@ -69,9 +73,33 @@ public struct ShieldsPanelView: View {
       // A `Form` has no usable ideal size (it always fills its container),
       // so pull height from underlying ScrollView instead.
       .onScrollGeometryChange(for: CGFloat.self) { geometry in
-        geometry.contentSize.height
+        // Insets include the navigation bar, which sits outside the content
+        geometry.contentSize.height + geometry.contentInsets.top
       } action: { _, height in
         onContentHeightChanged?(height)
+      }
+      .navigationTitle(Strings.Shields.shieldsPanelTitle)
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbarVisibility(isVoiceOverEnabled ? .visible : .hidden, for: .navigationBar)
+      .toolbar {
+        if isVoiceOverEnabled {
+          ToolbarItem(placement: .confirmationAction) {
+            if #available(iOS 26.0, *) {
+              Button(role: .close) {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+              }
+            } else {
+              Button {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+                  .labelStyle(.titleOnly)
+              }
+            }
+          }
+        }
       }
     }
     .environment(

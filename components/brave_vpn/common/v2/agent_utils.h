@@ -11,8 +11,11 @@
 #include <optional>
 
 #include "base/files/file_path.h"
+#include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "mojo/public/cpp/platform/named_platform_channel.h"
+
+static_assert(BUILDFLAG(ENABLE_BRAVE_VPN_V2_APPS));
 
 namespace brave_vpn::v2 {
 

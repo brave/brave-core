@@ -509,8 +509,7 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
   void AddEthereumPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_ETHEREUM, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   void ResetEthereumPermission(const mojom::AccountIdPtr& account_id) {

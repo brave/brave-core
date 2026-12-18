@@ -7,6 +7,10 @@
 import os
 import shutil
 import hashlib
+import pathlib
+import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'script'))
 
 from brave_chromium_utils import wspath
 

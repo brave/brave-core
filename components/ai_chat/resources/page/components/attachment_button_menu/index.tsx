@@ -36,8 +36,8 @@ type Props = Pick<
     onSelectWorkspaceFolder?: () => void
   }
 
-// On Android we don't run the SandboxedTextExtractor or PdfExtractor, so we need some mime protections.
-const accept =
+// Android needs `accept` for `capture` to open the camera.
+const cameraAccept =
   // <if expr="is_android">
   'image/*,application/pdf'
 // <else>
@@ -79,7 +79,6 @@ export default function AttachmentButtonMenu(props: Props) {
           onClick={async () => {
             const files = await pickFiles({
               multiple: true,
-              accept,
             })
             if (files.length > 0) {
               props.attachFiles(files)
@@ -117,7 +116,7 @@ export default function AttachmentButtonMenu(props: Props) {
             onClick={async () => {
               const files = await pickFiles({
                 capture: 'environment',
-                accept,
+                accept: cameraAccept,
               })
               if (files.length > 0) {
                 props.attachFiles(files)

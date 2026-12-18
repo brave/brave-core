@@ -18,6 +18,7 @@
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/containers/container_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
@@ -371,6 +372,13 @@ void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
     canvas->DrawPath(path, flags);
     canvas->Restore();
   }
+}
+
+bool BraveTab::OnMousePressed(const ui::MouseEvent& event) {
+  if (pinned_tab_reset::MaybeResetOnMousePressed(tab_handle().Get(), event)) {
+    return true;
+  }
+  return Tab::OnMousePressed(event);
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)

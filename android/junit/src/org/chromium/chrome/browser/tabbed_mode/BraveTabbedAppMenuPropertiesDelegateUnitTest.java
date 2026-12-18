@@ -56,6 +56,8 @@ import org.chromium.base.test.BaseRobolectricTestRule;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensions;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensionsJni;
 import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
@@ -128,6 +130,7 @@ import org.chromium.ui.accessibility.AccessibilityStateTestHelper;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 import org.chromium.ui.modelutil.MVCListAdapter;
 import org.chromium.ui.modelutil.PropertyModel;
+import org.chromium.url.GURL;
 import org.chromium.url.JUnitTestGURLs;
 
 import java.util.ArrayList;
@@ -172,6 +175,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     @Mock private ToolbarManager mToolbarManager;
     @Mock private LayoutStateProvider mLayoutStateProvider;
     @Mock private ManagedBrowserUtils.Natives mManagedBrowserUtilsJniMock;
+    @Mock private BraveAndroidExtensions.Natives mBraveAndroidExtensionsJniMock;
     @Mock private Profile mProfile;
     @Mock private AppMenuDelegate mAppMenuDelegate;
     @Mock private ModalDialogManager mDialogManager;
@@ -254,6 +258,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         when(mIncognitoTabModel.isIncognito()).thenReturn(true);
         when(mTabModel.getProfile()).thenReturn(mProfile);
         ManagedBrowserUtilsJni.setInstanceForTesting(mManagedBrowserUtilsJniMock);
+        BraveAndroidExtensionsJni.setInstanceForTesting(mBraveAndroidExtensionsJniMock);
         ProfileManager.setLastUsedProfileForTesting(mProfile);
         WebsitePreferenceBridgeJni.setInstanceForTesting(mWebsitePreferenceBridgeJniMock);
         OfflinePageUtils.setInstanceForTesting(mOfflinePageUtils);
@@ -529,6 +534,53 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
                 menuContainsId(
                         mTabbedAppMenuPropertiesDelegate.buildMainMenuModelListWithPolicy(),
                         R.id.brave_extensions_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_WebStore_NotShown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mBraveAndroidExtensionsJniMock.areAllowed()).thenReturn(true);
+        when(mWebContents.getLastCommittedUrl())
+                .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
+
+        assertFalse(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_OtherSite_Shown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.EXAMPLE_URL);
+
+        assertTrue(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
+    }
+
+    // The Brave flag is on, but a companion feature is off.
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testRequestDesktopSite_WebStoreExtensionsNotAllowed_Shown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mBraveAndroidExtensionsJniMock.areAllowed()).thenReturn(false);
+        when(mWebContents.getLastCommittedUrl())
+                .thenReturn(new GURL("https://chromewebstore.google.com/detail/abc"));
+
+        assertTrue(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.request_desktop_site_id));
     }
 
     @Test

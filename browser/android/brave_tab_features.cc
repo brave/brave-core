@@ -30,6 +30,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "extensions/buildflags/buildflags.h"
 #include "third_party/widevine/cdm/buildflags.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -47,6 +48,10 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#endif
+
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
@@ -158,6 +163,10 @@ BraveTabFeatures::BraveTabFeatures(content::WebContents* web_contents,
 
   youtube_script_injector_ =
       std::make_unique<YouTubeScriptInjectorTabHelper>(tab_interface);
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  web_store_desktop_mode_tab_helper_ =
+      extensions::WebStoreDesktopModeTabHelper::MaybeCreate(tab_interface);
+#endif
   perf_predictor_tab_helper_ =
       std::make_unique<brave_perf_predictor::PerfPredictorTabHelper>(
           tab_interface);

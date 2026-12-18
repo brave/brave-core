@@ -4,7 +4,12 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { kFileDisplayed, kFileDisplayFailed } from './message_handler'
-import { createPdfPrinter, readBigBuffer } from './pdf'
+import {
+  createPdfPrinter,
+  createPdfTextExtractor,
+  readBigBuffer,
+  toBigBuffer,
+} from './pdf'
 
 // The real bindings need Mojo, which jsdom doesn't have. Every test passes its
 // own remote.
@@ -195,6 +200,70 @@ describe('readBigBuffer', () => {
   it('fails for an invalid buffer', () => {
     expect(() => readBigBuffer({ invalidBuffer: true } as never)).toThrow(
       'the browser returned no PDF',
+    )
+  })
+})
+
+describe('toBigBuffer', () => {
+  let createSharedBuffer: jest.Mock
+  let mapped: ArrayBuffer
+
+  beforeEach(() => {
+    mapped = new ArrayBuffer(0)
+    createSharedBuffer = jest.fn((size: number) => {
+      mapped = new ArrayBuffer(size)
+      return {
+        result: 0,
+        handle: { mapBuffer: () => ({ result: 0, buffer: mapped }) },
+      }
+    })
+    ;(globalThis as unknown as { Mojo: object }).Mojo = {
+      RESULT_OK: 0,
+      createSharedBuffer,
+    }
+  })
+
+  it('inlines small buffers', () => {
+    expect(toBigBuffer(new Uint8Array(kPdf))).toEqual({ bytes: kPdf })
+    expect(toBigBuffer(new Uint8Array(0))).toEqual({ bytes: [] })
+    expect(createSharedBuffer).not.toHaveBeenCalled()
+  })
+
+  it('shares large buffers in shared memory', () => {
+    const bytes = new Uint8Array(64 * 1024 + 1).fill(7)
+    const buffer = toBigBuffer(bytes)
+    expect(createSharedBuffer).toHaveBeenCalledWith(bytes.byteLength)
+    expect(buffer.bytes).toBeUndefined()
+    expect(buffer.sharedMemory!.size).toBe(bytes.byteLength)
+    expect(new Uint8Array(mapped)).toEqual(bytes)
+    // What the browser is sent reads back as what was shared.
+    expect(readBigBuffer(buffer)).toEqual(bytes)
+  })
+
+  it('fails when shared memory cannot be had', () => {
+    createSharedBuffer.mockReturnValue({ result: 8, handle: {} })
+    expect(() => toBigBuffer(new Uint8Array(64 * 1024 + 1))).toThrow(
+      'could not allocate memory to share the PDF',
+    )
+  })
+})
+
+describe('createPdfTextExtractor', () => {
+  it('sends the PDF to the browser and returns its text', async () => {
+    const extractPdfText = jest.fn(async () => 'Hello, PDF')
+    const extract = createPdfTextExtractor(() => ({ extractPdfText }))
+    expect(await extract(new Uint8Array(kPdf))).toBe('Hello, PDF')
+    expect(extractPdfText).toHaveBeenCalledWith({ bytes: kPdf })
+  })
+
+  it('rejects with the browser failing to extract the text', async () => {
+    // The bindings reject with the browser's error message.
+    const extractPdfText = jest
+      .fn<Promise<string>, [unknown]>()
+      .mockRejectedValue('The file is not a PDF')
+    const extract = createPdfTextExtractor(() => ({ extractPdfText }))
+    await expect(extract(new Uint8Array(kPdf))).rejects.toBe(
+      'The file is not a PDF',
     )
   })
 })

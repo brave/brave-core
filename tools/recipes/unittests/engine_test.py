@@ -538,7 +538,9 @@ class WorkspaceTest(unittest.TestCase):
     def test_brave_core_ref_from_module_properties(self):
         eng = engine._Engine()
         eng._properties = {  # pylint: disable=protected-access
-            '$brave_core_checkout': {'brave_core_ref': 'refs/heads/feature/x'}
+            '$browser/brave_core_checkout': {
+                'brave_core_ref': 'refs/heads/feature/x'
+            }
         }
         inst = eng._instantiate_module  # pylint: disable=protected-access
         with _real_git_cache():
@@ -582,12 +584,12 @@ class ModulePropertiesTest(unittest.TestCase):
 
     def test_properties_bound_from_namespaced_block(self):
         eng = engine._Engine()
-        eng._properties = {'$hello': {'target': 'Ada'}}
+        eng._properties = {'$base/hello': {'target': 'Ada'}}
         hello = eng._instantiate_module(_module('hello'), [])
         self.assertEqual(hello._target, 'Ada')
 
     def test_absent_block_yields_proto_defaults(self):
-        # No `$hello` block: the message defaults (empty target -> None).
+        # No `$base/hello` block: the message defaults (empty target -> None).
         hello = engine._Engine()._instantiate_module(_module('hello'), [])
         self.assertIsNone(hello._target)
 
@@ -600,14 +602,14 @@ class ModulePropertiesTest(unittest.TestCase):
 
     def test_property_feeds_config_end_to_end(self):
         eng = engine._Engine()
-        eng._properties = {'$hello': {'target': 'Ada'}}
+        eng._properties = {'$base/hello': {'target': 'Ada'}}
         hello = eng._instantiate_module(_module('hello'), [])
         hello.set_config('default_tool')
         self.assertEqual(hello.c.TARGET, 'Ada')
 
     def test_arg_order_properties_then_env(self):
         eng = engine._Engine()
-        eng._properties = {'$fake': {'chromium_ref': 'x'}}
+        eng._properties = {'$browser/fake': {'chromium_ref': 'x'}}
         eng._environ = {'git_cache_path': '/c'}  # lower: must be upper-cased
         pkg = types.SimpleNamespace(
             PROPERTIES=self.InputProperties, ENV_PROPERTIES=self.EnvProperties
@@ -616,6 +618,43 @@ class ModulePropertiesTest(unittest.TestCase):
         self.assertEqual(len(args), 2)
         self.assertEqual(args[0].chromium_ref, 'x')
         self.assertEqual(args[1].GIT_CACHE_PATH, '/c')
+
+    def test_a_module_reads_only_its_own_repositorys_block(self):
+        eng = engine._Engine()
+        eng._properties = {'$browser/hello': {'target': 'Ada'}}
+        hello = eng._instantiate_module(_module('hello'), [])
+        self.assertIsNone(hello._target)
+
+    def test_a_block_keyed_by_the_bare_name_is_refused(self):
+        for key, expected in (
+            ('$hello', 'use `$base/hello`, not `$hello`'),
+            (
+                '$brave_core_checkout',
+                'use `$browser/brave_core_checkout`, '
+                'not `$brave_core_checkout`',
+            ),
+        ):
+            with self.subTest(key), self.assertRaises(ValueError) as raised:
+                engine.check_module_property_keys({key: {}})
+            self.assertEqual(str(raised.exception), expected)
+
+    def test_other_keys_are_not_module_blocks(self):
+        engine.check_module_property_keys(
+            {
+                '$base/hello': {},
+                '$browser/brave_core_checkout': {},
+                '$result': {},
+                '$no_such_module': {},
+                'hello': {},
+                'milestone': 158,
+            }
+        )
+
+    def test_a_run_with_a_bare_key_fails(self):
+        with self.assertRaisesRegex(ValueError, r'use `\$base/hello`'):
+            engine._Engine().run_loaded_recipe(
+                types.SimpleNamespace(), 'x', {'$hello': {'target': 'Ada'}}
+            )
 
     def test_no_defs_means_no_args(self):
         pkg = types.SimpleNamespace(DEPS=[])

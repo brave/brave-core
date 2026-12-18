@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc b/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
-index 11eb861bc07f4f6c4f084e1a080014f57bbac373..e849f15dec7d4224a08ec594aacdd7888af795fa 100644
+index a6bff77e981b1b0fb8db9211d0fca77543d0ece2..4bef829ce93ec616d8267a6b88dbbaf30d32677a 100644
 --- a/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
 +++ b/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
-@@ -478,6 +478,7 @@ bool ClipboardCommands::ExecuteCopy(LocalFrame& frame,
+@@ -494,6 +494,7 @@ bool ClipboardCommands::ExecuteCopy(LocalFrame& frame,
        frame.Selection().IsHidden())
      return true;
  

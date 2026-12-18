@@ -7,16 +7,8 @@ package org.chromium.chrome.browser.privacy.settings;
 
 import static org.chromium.build.NullUtil.assumeNonNull;
 
+import android.content.Context;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.RadioButton;
-
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
@@ -31,9 +23,11 @@ import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.privacy.BraveBrowserLockManager;
 import org.chromium.chrome.browser.privacy.R;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.settings.ProfileDependentSetting;
-import org.chromium.components.browser_ui.settings.EmbeddableSettingsPage;
-import org.chromium.components.browser_ui.settings.SettingsFragment.AnimationType;
+import org.chromium.chrome.browser.settings.ChromeBaseSettingsFragment;
+import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
+import org.chromium.components.browser_ui.settings.SettingsUtils;
+import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
+import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
 import org.chromium.components.user_prefs.UserPrefs;
 
 /**
@@ -48,34 +42,48 @@ import org.chromium.components.user_prefs.UserPrefs;
  * <p>A "Screen capture" section presents a 3-way radio choice ({@link
  * BraveBrowserLockManager#getScreenshotMode()}), independent of the two lock toggles above —
  * changing it also requires authentication, so there is no need to gate its availability on
- * anything else being locked first. Each option is a row with the label on the start side and the
- * radio indicator on the end side (matching the design), so the indicator itself is non-clickable
- * and the row click listener re-selecting the already-checked option is explicitly a no-op.
+ * anything else being locked first.
  *
  * <p>This fragment is only reachable when a device screen lock is configured; the main settings
  * item redirects to OS security settings instead when none is set up.
  *
  * <p>Only one reauth flow runs at a time across all three controls — rapid taps while one is
- * pending are rejected (and any switch that auto-flipped itself on tap is reverted) rather than
+ * pending are rejected (and any control that optimistically changed on tap is reverted) rather than
  * launching a second, concurrent {@link IncognitoReauthManager}.
  */
 @NullMarked
-public class BraveBrowserLockSettingsFragment extends Fragment
-        implements EmbeddableSettingsPage, ProfileDependentSetting {
+public class BraveBrowserLockSettingsFragment extends ChromeBaseSettingsFragment {
+    private static final String PREF_ENTIRE_APPLICATION = "browser_lock_entire_application";
+    private static final String PREF_PRIVATE_TABS = "browser_lock_private_tabs";
+    private static final String PREF_SCREENSHOT_MODE = "browser_lock_screenshot_mode";
 
     private final SettableMonotonicObservableSupplier<String> mPageTitle =
             ObservableSuppliers.createMonotonic();
-
-    private @Nullable Profile mProfile;
 
     // Guards against rapid taps across any of the three controls below launching concurrent
     // reauth flows (each would create its own IncognitoReauthManager/biometric prompt).
     private boolean mReauthInFlight;
 
-    @Override
-    public void setProfile(Profile profile) {
-        mProfile = profile;
-    }
+    // This fragment's preferences are indexed from brave_browser_lock_preferences.xml.
+    public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
+            new BaseSearchIndexProvider(
+                    BraveBrowserLockSettingsFragment.class.getName(),
+                    R.xml.brave_browser_lock_preferences) {
+                @Override
+                public void updateDynamicPreferences(Context context, SettingsIndexData indexData) {
+                    // BraveMainPreferencesBase already removes the "Browser lock" entry point
+                    // when unreachable, which also orphans these sub-items via
+                    // SettingsIndexData#resolveIndex's reachability pruning — but that's an
+                    // indirect mechanism this provider doesn't control. Removing them explicitly
+                    // here keeps them hidden even if that pruning ever stops applying.
+                    if (!IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
+                            || !IncognitoReauthSettingUtils.isDeviceScreenLockEnabled()) {
+                        indexData.removeEntry(getUniqueId(PREF_ENTIRE_APPLICATION));
+                        indexData.removeEntry(getUniqueId(PREF_PRIVATE_TABS));
+                        indexData.removeEntry(getUniqueId(PREF_SCREENSHOT_MODE));
+                    }
+                }
+            };
 
     @Override
     public MonotonicObservableSupplier<String> getPageTitle() {
@@ -88,99 +96,74 @@ public class BraveBrowserLockSettingsFragment extends Fragment
     }
 
     @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+    public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+        SettingsUtils.addPreferencesFromResource(this, R.xml.brave_browser_lock_preferences);
         mPageTitle.set(getString(R.string.brave_browser_lock_settings_title));
-        return inflater.inflate(R.layout.fragment_brave_browser_lock_settings, container, false);
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        MaterialSwitch switchEntireApp = view.findViewById(R.id.switch_entire_application);
-        MaterialSwitch switchPrivateTabs = view.findViewById(R.id.switch_private_tabs);
-        View rowScreenshotAllow = view.findViewById(R.id.row_screenshot_allow);
-        View rowScreenshotPrivateTabsOnly =
-                view.findViewById(R.id.row_screenshot_private_tabs_only);
-        View rowScreenshotEverything = view.findViewById(R.id.row_screenshot_everything);
-        RadioButton radioScreenshotAllow = view.findViewById(R.id.radio_screenshot_allow);
-        RadioButton radioScreenshotPrivateTabsOnly =
-                view.findViewById(R.id.radio_screenshot_private_tabs_only);
-        RadioButton radioScreenshotEverything = view.findViewById(R.id.radio_screenshot_everything);
-
-        assumeNonNull(switchEntireApp);
-        assumeNonNull(switchPrivateTabs);
-        assumeNonNull(rowScreenshotAllow);
-        assumeNonNull(rowScreenshotPrivateTabsOnly);
-        assumeNonNull(rowScreenshotEverything);
-        assumeNonNull(radioScreenshotAllow);
-        assumeNonNull(radioScreenshotPrivateTabsOnly);
-        assumeNonNull(radioScreenshotEverything);
 
         boolean available =
                 IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
                         && IncognitoReauthSettingUtils.isDeviceScreenLockEnabled();
-        switchEntireApp.setEnabled(available);
-        switchPrivateTabs.setEnabled(available);
 
-        Profile profile = mProfile;
-        switchEntireApp.setChecked(isEntireAppEnabled());
-        switchPrivateTabs.setChecked(profile != null && isPrivateTabsEnabled(profile));
+        ChromeSwitchPreference entireAppPref =
+                (ChromeSwitchPreference) findPreference(PREF_ENTIRE_APPLICATION);
+        ChromeSwitchPreference privateTabsPref =
+                (ChromeSwitchPreference) findPreference(PREF_PRIVATE_TABS);
+        BraveRadioButtonGroupScreenshotModePreference screenshotPref =
+                (BraveRadioButtonGroupScreenshotModePreference)
+                        findPreference(PREF_SCREENSHOT_MODE);
+        assumeNonNull(entireAppPref);
+        assumeNonNull(privateTabsPref);
+        assumeNonNull(screenshotPref);
 
-        switchEntireApp.setOnCheckedChangeListener(
-                (buttonView, isChecked) ->
+        entireAppPref.setEnabled(available);
+        privateTabsPref.setEnabled(available);
+        screenshotPref.setEnabled(available);
+
+        entireAppPref.setChecked(isEntireAppEnabled());
+        privateTabsPref.setChecked(isPrivateTabsEnabled(getProfile()));
+        screenshotPref.initialize(BraveBrowserLockManager.getScreenshotMode());
+
+        entireAppPref.setOnPreferenceChangeListener(
+                (preference, newValue) ->
                         onToggleChanged(
+                                entireAppPref,
                                 BravePreferenceKeys.BRAVE_BROWSER_LOCK,
-                                switchEntireApp,
-                                isChecked));
-        switchPrivateTabs.setOnCheckedChangeListener(
-                (buttonView, isChecked) ->
-                        onPrivateTabsToggleChanged(switchPrivateTabs, isChecked));
-
-        RadioButton[] screenshotRadios = {
-            radioScreenshotAllow, radioScreenshotPrivateTabsOnly, radioScreenshotEverything
-        };
-        int[] screenshotModes = {
-            BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_ALLOW,
-            BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY,
-            BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING
-        };
-        View[] screenshotRows = {
-            rowScreenshotAllow, rowScreenshotPrivateTabsOnly, rowScreenshotEverything
-        };
-
-        setScreenshotModeRadioChecked(
-                screenshotRadios, screenshotModes, BraveBrowserLockManager.getScreenshotMode());
-
-        for (int i = 0; i < screenshotRows.length; i++) {
-            screenshotRows[i].setEnabled(available);
-            screenshotRadios[i].setEnabled(available);
-            int newMode = screenshotModes[i];
-            screenshotRows[i].setOnClickListener(
-                    v -> onScreenshotModeChanged(screenshotRadios, screenshotModes, newMode));
-        }
+                                (boolean) newValue));
+        privateTabsPref.setOnPreferenceChangeListener(
+                (preference, newValue) ->
+                        onPrivateTabsToggleChanged(privateTabsPref, (boolean) newValue));
+        screenshotPref.setOnPreferenceChangeListener(
+                (preference, newValue) -> {
+                    onScreenshotModeChanged(screenshotPref, (int) newValue);
+                    return false;
+                });
     }
 
-    private void onToggleChanged(String prefKey, MaterialSwitch toggle, boolean isChecked) {
-        Profile profile = mProfile;
-        if (profile == null) return;
+    // Returns the value TwoStatePreference.onClick() should apply: true lets it optimistically
+    // flip to isChecked; false leaves the switch exactly as it was. onIncognitoReauthSuccess
+    // below never calls preference.setChecked() itself — the "true" return is the only apply on
+    // that path, by design — but IncognitoReauthManager may resolve either synchronously or
+    // asynchronously, and finish() (shared by the failure/not-possible paths) must handle both:
+    // if it runs asynchronously, this method has already returned true and the switch has
+    // already optimistically flipped, so finish()'s own preference.setChecked(previous) call is
+    // what reverts it; if it runs synchronously (e.g. in tests, where the reauth bridge is
+    // mocked), this method hasn't returned yet, and acceptFlip's false is what's needed instead
+    // — returning true there would make onClick() clobber finish()'s revert right after.
+    // The same contract applies to onPrivateTabsToggleChanged below.
+    private boolean onToggleChanged(
+            ChromeSwitchPreference preference, String prefKey, boolean isChecked) {
         boolean previous = ChromeSharedPreferences.getInstance().readBoolean(prefKey, false);
-        if (previous == isChecked) return;
-        if (mReauthInFlight) {
-            revertToggle(toggle, prefKey, previous);
-            return;
-        }
+        if (previous == isChecked) return true;
+        if (mReauthInFlight) return false;
         mReauthInFlight = true;
 
-        IncognitoReauthManager reauth = new IncognitoReauthManager(requireActivity(), profile);
+        boolean[] acceptFlip = {true};
+        IncognitoReauthManager reauth = new IncognitoReauthManager(requireActivity(), getProfile());
         reauth.startReauthenticationFlow(
                 new IncognitoReauthManager.IncognitoReauthCallback() {
                     @Override
                     public void onIncognitoReauthNotPossible() {
-                        mReauthInFlight = false;
-                        reauth.destroy();
-                        revertToggle(toggle, prefKey, previous);
+                        finish();
                     }
 
                     @Override
@@ -192,42 +175,34 @@ public class BraveBrowserLockSettingsFragment extends Fragment
 
                     @Override
                     public void onIncognitoReauthFailure() {
+                        finish();
+                    }
+
+                    private void finish() {
                         mReauthInFlight = false;
                         reauth.destroy();
-                        revertToggle(toggle, prefKey, previous);
+                        acceptFlip[0] = false;
+                        if (isAdded()) preference.setChecked(previous);
                     }
                 });
+        return acceptFlip[0];
     }
 
-    private void revertToggle(MaterialSwitch toggle, String prefKey, boolean previousValue) {
-        if (!isAdded()) {
-            return;
-        }
-        toggle.setOnCheckedChangeListener(null);
-        toggle.setChecked(previousValue);
-        toggle.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> onToggleChanged(prefKey, toggle, isChecked));
-    }
-
-    private void onPrivateTabsToggleChanged(MaterialSwitch toggle, boolean isChecked) {
-        Profile profile = mProfile;
-        if (profile == null) return;
+    private boolean onPrivateTabsToggleChanged(
+            ChromeSwitchPreference preference, boolean isChecked) {
+        Profile profile = getProfile();
         boolean previous = isPrivateTabsEnabled(profile);
-        if (previous == isChecked) return;
-        if (mReauthInFlight) {
-            revertPrivateTabsToggle(toggle, previous);
-            return;
-        }
+        if (previous == isChecked) return true;
+        if (mReauthInFlight) return false;
         mReauthInFlight = true;
 
+        boolean[] acceptFlip = {true};
         IncognitoReauthManager reauth = new IncognitoReauthManager(requireActivity(), profile);
         reauth.startReauthenticationFlow(
                 new IncognitoReauthManager.IncognitoReauthCallback() {
                     @Override
                     public void onIncognitoReauthNotPossible() {
-                        mReauthInFlight = false;
-                        reauth.destroy();
-                        revertPrivateTabsToggle(toggle, previous);
+                        finish();
                     }
 
                     @Override
@@ -240,38 +215,43 @@ public class BraveBrowserLockSettingsFragment extends Fragment
 
                     @Override
                     public void onIncognitoReauthFailure() {
+                        finish();
+                    }
+
+                    private void finish() {
                         mReauthInFlight = false;
                         reauth.destroy();
-                        revertPrivateTabsToggle(toggle, previous);
+                        acceptFlip[0] = false;
+                        if (isAdded()) preference.setChecked(previous);
                     }
                 });
+        return acceptFlip[0];
     }
 
-    private void revertPrivateTabsToggle(MaterialSwitch toggle, boolean previousValue) {
-        if (!isAdded()) {
-            return;
-        }
-        toggle.setOnCheckedChangeListener(null);
-        toggle.setChecked(previousValue);
-        toggle.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> onPrivateTabsToggleChanged(toggle, isChecked));
-    }
-
-    private void onScreenshotModeChanged(RadioButton[] radios, int[] modes, int newMode) {
-        Profile profile = mProfile;
-        if (profile == null) return;
+    private void onScreenshotModeChanged(
+            BraveRadioButtonGroupScreenshotModePreference preference, int newMode) {
         int previous = BraveBrowserLockManager.getScreenshotMode();
         if (previous == newMode) return;
-        if (mReauthInFlight) return;
+        if (mReauthInFlight) {
+            preference.updateSelection(previous);
+            return;
+        }
         mReauthInFlight = true;
+        // This intentionally behaves unlike the two switches above, which stay optimistically
+        // flipped while reauth is pending (matching upstream's own IncognitoReauthSettingSwitch
+        // Preference): a native RadioButton/RadioGroup flips its own checked state on tap before
+        // any listener runs, with no "ask, then apply" gate to lean on like TwoStatePreference
+        // has, so there's no way to keep the tapped option showing selected during the pending
+        // window — it's reverted immediately here and only re-applied below once reauth
+        // actually succeeds.
+        preference.updateSelection(previous);
 
-        IncognitoReauthManager reauth = new IncognitoReauthManager(requireActivity(), profile);
+        IncognitoReauthManager reauth = new IncognitoReauthManager(requireActivity(), getProfile());
         reauth.startReauthenticationFlow(
                 new IncognitoReauthManager.IncognitoReauthCallback() {
                     @Override
                     public void onIncognitoReauthNotPossible() {
-                        mReauthInFlight = false;
-                        reauth.destroy();
+                        finish();
                     }
 
                     @Override
@@ -279,23 +259,20 @@ public class BraveBrowserLockSettingsFragment extends Fragment
                         mReauthInFlight = false;
                         reauth.destroy();
                         BraveBrowserLockManager.setScreenshotMode(newMode, getActivity());
-                        if (isAdded()) {
-                            setScreenshotModeRadioChecked(radios, modes, newMode);
-                        }
+                        if (isAdded()) preference.updateSelection(newMode);
                     }
 
                     @Override
                     public void onIncognitoReauthFailure() {
+                        finish();
+                    }
+
+                    private void finish() {
                         mReauthInFlight = false;
                         reauth.destroy();
+                        if (isAdded()) preference.updateSelection(previous);
                     }
                 });
-    }
-
-    private static void setScreenshotModeRadioChecked(RadioButton[] radios, int[] modes, int mode) {
-        for (int i = 0; i < radios.length; i++) {
-            radios[i].setChecked(modes[i] == mode);
-        }
     }
 
     private static boolean isEntireAppEnabled() {

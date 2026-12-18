@@ -14,12 +14,15 @@
 #include "base/message_loop/message_pump_type.h"
 #include "base/power_monitor/power_monitor.h"
 #include "base/power_monitor/power_monitor_source.h"
+#include "base/scoped_observation.h"
 #include "base/strings/utf_ostream_operators.h"
 #include "base/threading/thread.h"
+#include "brave/components/brave_vpn/app/v2/agent/agent_endpoint_impl.h"
 #include "brave/components/brave_vpn/app/v2/agent/browser_registry.h"
 #include "brave/components/brave_vpn/app/v2/agent/connection_api.h"
 #include "brave/components/brave_vpn/app/v2/agent/connection_api_simulator.h"
 #include "brave/components/brave_vpn/app/v2/agent/connection_manager.h"
+#include "brave/components/brave_vpn/app/v2/agent/helper_client.h"
 #include "brave/components/brave_vpn/common/v2/agent_utils.h"
 #include "components/power_monitor/make_power_monitor_device_source.h"
 #include "mojo/core/embedder/configuration.h"
@@ -70,6 +73,16 @@ int AgentApp::RunMainLoop(base::OnceClosure run_until_shutdown) {
     mojo::core::ScopedIPCSupport ipc_support(
         ipc_thread.task_runner(),
         mojo::core::ScopedIPCSupport::ShutdownPolicy::CLEAN);
+
+    // The connection to the helper, which the VPN tunnel depends on. The
+    // connection manager follows it, and the agent connects right away rather
+    // than on the first request, so that the helper is ready by then.
+    AgentEndpointImpl agent_endpoint;
+    HelperClient helper_client(&agent_endpoint);
+    base::ScopedObservation<HelperClient, HelperClient::Observer>
+        helper_observation(&connection_manager);
+    helper_observation.Observe(&helper_client);
+    helper_client.EnsureConnected();
 
     // Initialize the browser registry, which will manage the lifetime of
     // client browser instances and their associated Mojo connections.

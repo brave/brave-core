@@ -327,34 +327,34 @@ BraveVerticalTabStripRegionView::BraveVerticalTabStripRegionView(
   auto* prefs = browser_->GetProfile()->GetPrefs();
 
   expanded_width_pref_.Init(
-      brave_tabs::kVerticalTabsExpandedWidth, prefs,
+      prefs::kVerticalTabsExpandedWidth, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnExpandedWidthPrefChanged,
           base::Unretained(this)));
   OnExpandedWidthPrefChanged();
 
   show_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsEnabled, prefs,
+      prefs::kBraveVerticalTabsEnabled, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnShowVerticalTabsPrefChanged,
           base::Unretained(this)));
   UpdateLayout();
 
   collapsed_pref_.Init(
-      brave_tabs::kVerticalTabsCollapsed, prefs,
+      prefs::kVerticalTabsCollapsed, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnCollapsedPrefChanged,
           base::Unretained(this)));
   OnCollapsedPrefChanged();
 
   expanded_state_per_window_pref_.Init(
-      brave_tabs::kVerticalTabsExpandedStatePerWindow, prefs,
+      prefs::kVerticalTabsExpandedStatePerWindow, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnExpandedStatePerWindowPrefChanged,
           base::Unretained(this)));
 
   floating_mode_pref_.Init(
-      brave_tabs::kVerticalTabsFloatingEnabled, prefs,
+      prefs::kVerticalTabsFloatingEnabled, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnFloatingModePrefChanged,
           base::Unretained(this)));
@@ -368,21 +368,21 @@ BraveVerticalTabStripRegionView::BraveVerticalTabStripRegionView(
 #endif
 
   vertical_tab_on_right_.Init(
-      brave_tabs::kVerticalTabsOnRight, prefs,
+      prefs::kVerticalTabsOnRight, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnVerticalTabSideChanged,
           base::Unretained(this)));
 
   if (base::FeatureList::IsEnabled(tabs::kBraveVerticalTabHideCompletely)) {
     hide_completely_when_collapsed_pref_.Init(
-        brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, prefs,
+        prefs::kVerticalTabsHideCompletelyWhenCollapsed, prefs,
         base::BindRepeating(&BraveVerticalTabStripRegionView::
                                 OnHideComopletelyWhenCollapsedPrefChanged,
                             base::Unretained(this)));
   }
 
   show_toggle_button_pref_.Init(
-      brave_tabs::kVerticalTabsShowToggleButton, prefs,
+      prefs::kVerticalTabsShowToggleButton, prefs,
       base::BindRepeating(
           &BraveVerticalTabStripRegionView::OnShowToggleButtonPrefChanged,
           base::Unretained(this)));
@@ -963,7 +963,7 @@ int BraveVerticalTabStripRegionView::GetTabStripViewportMaxHeight() const {
 
 void BraveVerticalTabStripRegionView::ResetExpandedWidth() {
   auto* prefs = browser_->GetProfile()->GetPrefs();
-  prefs->ClearPref(brave_tabs::kVerticalTabsExpandedWidth);
+  prefs->ClearPref(prefs::kVerticalTabsExpandedWidth);
 
   PreferredSizeChanged();
 }

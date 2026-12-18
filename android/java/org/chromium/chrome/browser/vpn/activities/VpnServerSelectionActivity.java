@@ -82,6 +82,17 @@ public class VpnServerSelectionActivity extends BraveVpnParentActivity
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    public void onResumeWithNative() {
+        super.onResumeWithNative();
+        if (mBraveVpnServerSelectionAdapter != null) {
+            boolean isAutomatic = BraveVpnPrefUtils.isAutomaticServerSelection();
+            mAutomaticSwitch.setChecked(isAutomatic);
+            updateAutomaticSelection(isAutomatic);
+            mBraveVpnServerSelectionAdapter.refreshSelectedRegion();
+        }
+    }
+
     private void initializeViews() {
         setContentView(R.layout.activity_vpn_server_selection);
 
@@ -114,6 +125,9 @@ public class VpnServerSelectionActivity extends BraveVpnParentActivity
                         } else {
                             BraveVpnPrefUtils.setAutomaticServerSelection(
                                     mAutomaticSwitch.isChecked());
+                            if (mBraveVpnServerSelectionAdapter != null) {
+                                mBraveVpnServerSelectionAdapter.refreshSelectedRegion();
+                            }
                         }
 
                         updateAutomaticSelection(mAutomaticSwitch.isChecked());

@@ -89,3 +89,12 @@ substitutions:
         '(base::DictValue
         GetDefaultProfileAvatarIconAndLabel\([^}]*?l10n_util::GetStringUTF16\(\s*)profiles::GetDefaultAvatarLabelResourceIDAtIndex\(index\)'
       replace: '\1IDS_BRAVE_AVATAR_LABEL_PLACEHOLDER'
+
+  - description: |-
+      Brave has no Google sign-in, so the account picture slot only holds the
+      custom profile image. Name its file after Brave. Upstream records the
+      name in Local State when it saves, so a file saved earlier keeps its
+      name.
+    regex:
+      pattern: 'FILE_PATH_LITERAL("Google Profile Picture.png")'
+      replace: 'FILE_PATH_LITERAL("Brave Profile Picture.png")'

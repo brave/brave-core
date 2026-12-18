@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="false">
+    <org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout
+        android:id="@+id/browser_lock_screenshot_radio_group"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- backgroundStyle deliberately left unset (defaults to STANDARD): that's what gives
+             each row the position-aware margin/divider styling from Chromium's Containment
+             system (see ContainmentViewStyler#recursivelyFindStyledViews), matching the
+             separators on e.g. tri_state_site_settings_preference.xml's Notification/Camera/
+             Location permission rows. -->
+        <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+            android:id="@+id/browser_lock_screenshot_allow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/min_touch_target_size"
+            android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+            android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+            app:primaryText="@string/brave_browser_lock_screenshot_allow" />
+
+        <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+            android:id="@+id/browser_lock_screenshot_private_tabs_only"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/min_touch_target_size"
+            android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+            android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+            app:primaryText="@string/brave_browser_lock_screenshot_private_tabs_only" />
+
+        <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+            android:id="@+id/browser_lock_screenshot_everything"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/min_touch_target_size"
+            android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+            android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+            app:primaryText="@string/brave_browser_lock_screenshot_everything" />
+
+    </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
+</LinearLayout>

@@ -169,21 +169,16 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
 
     @Override
     public void onClick(View view) {
+        // Read the engine before super, which rebuilds the list and shifts positions.
+        TemplateUrlSnapshot templateUrlSnapshot =
+                view.getTag() == null ? null : getItem((int) view.getTag());
+
         super.onClick(view);
 
-        if (view.getTag() == null) {
+        if (templateUrlSnapshot == null) {
             return;
         }
 
-        int position = (int) view.getTag();
-
-        if (getItemViewType(position) == ViewType.SITE_SEARCH_SETTINGS) {
-            // Super class already processed it, see
-            // SearchEngineAdapter.onClick.
-            return;
-        }
-
-        TemplateUrlSnapshot templateUrlSnapshot = getItem(position);
         setDSEPrefs(templateUrlSnapshot.getShortName(), mProfile);
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.DEFAULT_SEARCH_ENGINE_CHANGED, true);

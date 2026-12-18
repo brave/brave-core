@@ -37,11 +37,11 @@ public class BraveShredPreferencesFragment extends BravePreferenceFragment {
 
         BraveShredPreference autoShredPreference =
                 (BraveShredPreference) findPreference(PREF_AUTO_SHRED_STORAGE);
-        autoShredPreference.initialize(BraveShieldsContentSettings.getAutoShredPref());
+        autoShredPreference.initialize(BraveShieldsContentSettings.getAutoShredPref(getProfile()));
 
         autoShredPreference.setOnPreferenceChangeListener(
                 (preference, newValue) -> {
-                    BraveShieldsContentSettings.setAutoShredPref(newValue.toString());
+                    BraveShieldsContentSettings.setAutoShredPref(getProfile(), newValue.toString());
                     return true;
                 });
 

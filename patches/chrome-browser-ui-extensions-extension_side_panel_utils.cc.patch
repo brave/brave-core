@@ -1,0 +1,59 @@
+diff --git a/chrome/browser/ui/extensions/extension_side_panel_utils.cc b/chrome/browser/ui/extensions/extension_side_panel_utils.cc
+index c78f519b86819d5723a09cac0329940e3e63acb4..2d2a1b714257fdaff3ec9b5bd7c285c6b9d4774f 100644
+--- a/chrome/browser/ui/extensions/extension_side_panel_utils.cc
++++ b/chrome/browser/ui/extensions/extension_side_panel_utils.cc
+@@ -53,6 +53,10 @@ bool IsKeyActiveInRegistry(SidePanelRegistry* registry,
+ // Defined in extension_side_panel_utils.h
+ void ToggleExtensionSidePanel(BrowserWindowInterface* browser_window,
+                               const ExtensionId& extension_id) {
++  if (MaybeShowSidePanelAsPopup(browser_window, extension_id,
++                                /*web_contents=*/nullptr)) {
++    return;
++  }
+   if (!browser_window) {
+     return;
+   }
+@@ -71,6 +75,10 @@ void ToggleExtensionSidePanel(BrowserWindowInterface* browser_window,
+ void OpenGlobalExtensionSidePanel(BrowserWindowInterface& browser_window,
+                                   content::WebContents* web_contents,
+                                   const ExtensionId& extension_id) {
++  if (MaybeShowSidePanelAsPopup(&browser_window, extension_id,
++                                web_contents)) {
++    return;
++  }
+   SidePanelUI* side_panel_ui = SidePanelUI::From(&browser_window);
+   if (!side_panel_ui) {
+     return;
+@@ -144,6 +152,10 @@ void OpenGlobalExtensionSidePanel(BrowserWindowInterface& browser_window,
+ void OpenContextualExtensionSidePanel(BrowserWindowInterface& browser_window,
+                                       content::WebContents& web_contents,
+                                       const ExtensionId& extension_id) {
++  if (MaybeShowSidePanelAsPopup(&browser_window, extension_id,
++                                &web_contents)) {
++    return;
++  }
+   SidePanelEntry::Key extension_key =
+       SidePanelEntry::Key(SidePanelEntry::Id::kExtension, extension_id);
+ 
+@@ -171,6 +183,10 @@ void OpenContextualExtensionSidePanel(BrowserWindowInterface& browser_window,
+ // Declared in extension_side_panel_utils.h
+ void CloseGlobalExtensionSidePanel(BrowserWindowInterface* browser_window,
+                                    const ExtensionId& extension_id) {
++  if (MaybeCloseSidePanelPopup(browser_window, extension_id,
++                               /*web_contents=*/nullptr)) {
++    return;
++  }
+   if (!browser_window) {
+     return;
+   }
+@@ -208,6 +224,10 @@ void CloseGlobalExtensionSidePanel(BrowserWindowInterface* browser_window,
+ void CloseContextualExtensionSidePanel(BrowserWindowInterface* browser_window,
+                                        content::WebContents* web_contents,
+                                        const ExtensionId& extension_id) {
++  if (MaybeCloseSidePanelPopup(browser_window, extension_id,
++                               web_contents)) {
++    return;
++  }
+   if (!browser_window || !web_contents) {
+     return;
+   }

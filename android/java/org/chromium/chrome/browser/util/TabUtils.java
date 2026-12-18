@@ -18,7 +18,6 @@ import android.provider.Browser;
 import android.view.ContextThemeWrapper;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.PopupMenu;
 
 import androidx.browser.customtabs.CustomTabsIntent;
@@ -34,10 +33,8 @@ import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
-import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.ui.util.ColorUtils;
 
@@ -79,17 +76,6 @@ public class TabUtils {
         }
     }
 
-    public static void openNewTab() {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            boolean isIncognito =
-                    braveActivity != null && braveActivity.getCurrentTabModel().isIncognito();
-            openNewTab(braveActivity, isIncognito);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openNewTab", e);
-        }
-    }
-
     private static void openNewTab(BraveActivity braveActivity, boolean isIncognito) {
         if (braveActivity == null) return;
 
@@ -109,28 +95,6 @@ public class TabUtils {
             braveActivity.getTabCreator(isIncognito).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "openUrlInNewTab", e);
-        }
-    }
-
-    public static void openUrlInNewTabInBackground(boolean isIncognito, String url) {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-
-            MonotonicObservableSupplier<TabModelSelector> supplier =
-                    braveActivity.getTabModelSelectorSupplier();
-            TabModelSelector selector = supplier.get();
-
-            if (selector != null && braveActivity.getActivityTab() != null) {
-                selector.openNewTab(
-                        new LoadUrlParams(url),
-                        BraveTabUiFeatureUtilities.isBraveTabGroupsEnabled()
-                                ? TabLaunchType.FROM_LONGPRESS_BACKGROUND_IN_GROUP
-                                : TabLaunchType.FROM_LONGPRESS_BACKGROUND,
-                        braveActivity.getActivityTab(),
-                        isIncognito);
-            }
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openUrlInNewTabInBackground", e);
         }
     }
 
@@ -157,26 +121,6 @@ public class TabUtils {
         }
     }
 
-    public static void enableRewardsButton() {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            if (braveActivity.getToolbarManager() == null) {
-                return;
-            }
-            View toolbarView = braveActivity.findViewById(R.id.toolbar);
-            if (toolbarView == null) {
-                return;
-            }
-            FrameLayout rewardsLayout = toolbarView.findViewById(R.id.brave_rewards_button_layout);
-            if (rewardsLayout == null) {
-                return;
-            }
-            rewardsLayout.setVisibility(View.VISIBLE);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "enableRewardsButton", e);
-        }
-    }
-
     /**
      * Brings the ChromeTabbedActivity to the foreground of the screen. Creates an intent that
      * clears the activity stack and brings ChromeTabbedActivity to the top with ACTION_VIEW.
@@ -188,16 +132,6 @@ public class TabUtils {
         braveActivityIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         braveActivityIntent.setAction(Intent.ACTION_VIEW);
         activity.startActivity(braveActivityIntent);
-    }
-
-    /**
-     * Open link in a (normal/non-incognito) tab
-     * @param activity packageContext/source of the intent
-     * @param link to be opened
-     */
-    public static void openLinkWithFocus(Activity activity, String link) {
-        TabUtils.openUrlInNewTab(false, link);
-        TabUtils.bringChromeTabbedActivityToTheTop(activity);
     }
 
     /**
@@ -241,21 +175,5 @@ public class TabUtils {
         IntentUtils.addTrustedIntentExtras(intent);
 
         context.startActivity(intent);
-    }
-
-    /** Returns transition for the given tab */
-    public static int getTransition(Tab tab) {
-        if (tab != null
-                && tab.getWebContents() != null
-                && tab.getWebContents().getNavigationController() != null
-                && tab.getWebContents().getNavigationController().getVisibleEntry() != null) {
-            int transition =
-                    tab.getWebContents()
-                            .getNavigationController()
-                            .getVisibleEntry()
-                            .getTransition();
-            return transition;
-        }
-        return 0;
     }
 }

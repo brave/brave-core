@@ -174,6 +174,14 @@ class AdsService : public KeyedService {
       mojom::SearchResultAdEventType mojom_ad_event_type,
       ResultCallback callback) = 0;
 
+  // Called, possibly repeatedly, for a checkout/thank-you page eligible for
+  // order extraction; `callback` gets null patterns if none is pending.
+  virtual void MaybeGetOrderPatterns(
+      int32_t tab_id,
+      const GURL& url,
+      std::optional<std::string> detected_language,
+      MaybeGetOrderPatternsCallback callback) = 0;
+
   // Called to purge orphaned served ad events for the specified `mojom_ad_type`
   // before calling `MaybeServe*Ad`. The callback takes one argument - `bool` is
   // set to `true` if successful otherwise `false`.
@@ -264,6 +272,27 @@ class AdsService : public KeyedService {
 
   // Called when a browser tab with the specified `tab_id` is closed.
   virtual void NotifyDidCloseTab(int32_t tab_id) = 0;
+
+  // Called when order extraction for `tab_id` resolves. `extracted_for_url`
+  // is the URL extraction ran against, not the tab's current URL, letting an
+  // observer discard a result that a later navigation has made stale. Each
+  // campaign ID list names the campaigns that requested that field, and
+  // applies only when the matching `id_requested`/`value_requested` is set.
+  // A requested field with no value is unresolved.
+  virtual void NotifyOrderExtractionHasResolved(
+      int32_t tab_id,
+      const GURL& extracted_for_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      std::optional<std::string> id,
+      bool value_requested,
+      std::optional<std::string> value,
+      std::optional<std::string> currency) = 0;
+
+  // Called when the tab specified by `tab_id` navigates away from a page
+  // with an order id/value extraction request that will now never resolve.
+  virtual void NotifyOrderExtractionWillNotResolve(int32_t tab_id) = 0;
 
   // Called when a page navigation was initiated by a user gesture.
   // `page_transition` containing the page transition type, see enums for

@@ -31,6 +31,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
+#include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/blink/public/common/service_worker/service_worker_status_code.h"
@@ -127,6 +128,8 @@ void CreateAndAddWorkspaceDataSource(content::BrowserContext* browser_context,
   // Whether LeoWorkspaceHandler.PrintFileToPdf can print, so that the page
   // only offers html_to_pdf where it works.
   source->AddBoolean("isPrintToPdfSupported", BUILDFLAG(ENABLE_PRINTING));
+  // Likewise for LeoWorkspaceHandler.ExtractPdfText and pdf_to_text.
+  source->AddBoolean("isPdfTextExtractionSupported", BUILDFLAG(ENABLE_PDF));
 
   // Workspace-specific CSP overrides: allow inline styles and framing the
   // viewer origin.

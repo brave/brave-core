@@ -87,7 +87,7 @@ BraveWalletPermissionPrompt::BraveWalletPermissionPrompt(
 BraveWalletPermissionPrompt::~BraveWalletPermissionPrompt() {}
 
 void BraveWalletPermissionPrompt::ConnectToSite(
-    const std::vector<std::string>& accounts,
+    std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
     int permission_lifetime_option) {
   has_interacted_with_dialog_ = true;
   dialog_controller_.reset();

@@ -38,11 +38,14 @@ namespace content {
 class WebContents;
 }
 
+namespace ntp_background_images {
+class SponsoredSitesProvider;
+}  // namespace ntp_background_images
+
 namespace brave_new_tab_page_refresh {
 
 class BackgroundFacade;
 class CustomImageChooser;
-class SponsoredSitesFacade;
 class TopSitesFacade;
 class VPNFacade;
 
@@ -55,7 +58,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
       mojo::PendingReceiver<mojom::NewTabPageHandler> receiver,
       std::unique_ptr<CustomImageChooser> custom_image_chooser,
       std::unique_ptr<BackgroundFacade> background_facade,
-      std::unique_ptr<SponsoredSitesFacade> sponsored_sites_facade,
+      std::unique_ptr<ntp_background_images::SponsoredSitesProvider>
+          sponsored_sites_provider,
       std::unique_ptr<TopSitesFacade> top_sites_facade,
       std::unique_ptr<VPNFacade> vpn_facade,
       std::unique_ptr<ChromeAutocompleteSchemeClassifier> scheme_classifier,
@@ -185,6 +189,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void SetShowShieldsStats(bool show_shields_stats,
                            SetShowShieldsStatsCallback callback) override;
   void GetShieldsStats(GetShieldsStatsCallback callback) override;
+  void GetShowRecapPromo(GetShowRecapPromoCallback callback) override;
+  void DismissRecapPromo(DismissRecapPromoCallback callback) override;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
   void GetShowTalkWidget(GetShowTalkWidgetCallback callback) override;
   void SetShowTalkWidget(bool show_talk_widget,
@@ -220,7 +226,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   UpdateObserver update_observer_;
   std::unique_ptr<CustomImageChooser> custom_image_chooser_;
   std::unique_ptr<BackgroundFacade> background_facade_;
-  std::unique_ptr<SponsoredSitesFacade> sponsored_sites_facade_;
+  std::unique_ptr<ntp_background_images::SponsoredSitesProvider>
+      sponsored_sites_provider_;
   std::unique_ptr<TopSitesFacade> top_sites_facade_;
   std::unique_ptr<VPNFacade> vpn_facade_;
   std::unique_ptr<ChromeAutocompleteSchemeClassifier> scheme_classifier_;

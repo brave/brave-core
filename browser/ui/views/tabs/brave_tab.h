@@ -95,6 +95,8 @@ class BraveTab : public Tab
   void AddedToWidget() override;
   void RemovedFromWidget() override;
   bool IsHovering() const override;
+  bool OnMousePressed(const ui::MouseEvent& event) override;
+
   void PaintChildren(const views::PaintInfo& info) override;
 
   // gfx::AnimationDelegate:

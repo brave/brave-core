@@ -20,7 +20,9 @@ class BraveTestsBuilderConfigTestApi(RecipeTestApi):
     def properties(self, properties: InputProperties) -> TestData:
         """Set the module's properties."""
         assert isinstance(properties, InputProperties)
-        return super().properties(**{'$brave_tests_builder_config': properties})
+        return super().properties(
+            **{'$browser/brave_tests_builder_config': properties}
+        )
 
     def ci_build(
         self,

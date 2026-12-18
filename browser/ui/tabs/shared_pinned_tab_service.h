@@ -65,6 +65,11 @@ class SharedPinnedTabService : public KeyedService,
   bool IsSharedContents(content::WebContents* contents) const;
   bool IsDummyContents(content::WebContents* contents) const;
 
+  // Returns the shared contents that `contents` stand in for, or nullptr when
+  // `contents` aren't dummy contents.
+  static content::WebContents* GetSharedContentsForDummyContents(
+      const content::WebContents* contents);
+
   // Returns nullptr if it's not dummy contents or the data isn't ready yet.
   const tabs::TabData* GetTabDataForDummyContents(
       int raw_index,
@@ -123,7 +128,7 @@ class SharedPinnedTabService : public KeyedService,
                      int raw_index);
 
   void SynchronizeNewPinnedTab(int canonical_index);
-  void SynchronizeDeletedPinnedTab(int canonical_index);
+  void SynchronizeDeletedPinnedTab(content::WebContents* shared_contents);
   void SynchronizeMovedPinnedTab(int canonical_from, int canonical_to);
   void SynchronizeNewBrowser(BrowserWindowInterface* browser);
 
@@ -155,6 +160,12 @@ class SharedPinnedTabService : public KeyedService,
   bool IsTrackedContentsFor(content::WebContents* contents,
                             content::WebContents* shared_contents) const;
 
+  // Raw index of |model|'s pinned tab that is |shared_contents| or a dummy for
+  // it, or std::nullopt if |model| has none.
+  std::optional<int> FindPinnedTabIndexFor(
+      TabStripModel* model,
+      content::WebContents* shared_contents) const;
+
   // Indices into |pinned_tab_data_| of the shared pinned tabs |model|'s window
   // is currently displaying. A window can display a pinned tab that isn't
   // TabStripModel::active_index(): the active tab's split siblings are on
@@ -163,7 +174,7 @@ class SharedPinnedTabService : public KeyedService,
   std::vector<int> GetDisplayedCanonicalIndices(TabStripModel* model);
 
   // A window may contain one pinned tab that must never be tracked in
-  // |pinned_tab_data_| (see SharedPinnedTabExclusionMarker), which offsets
+  // |pinned_tab_data_| (see WebPanelMarker), which offsets
   // every raw pinned-tab index in that window relative to |pinned_tab_data_|.
   // These three helpers translate between the two index spaces.
 

@@ -24,6 +24,7 @@
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "build/build_config.h"
@@ -40,7 +41,6 @@
 #include "services/network/test/test_url_loader_factory.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "third_party/blink/public/common/storage_key/storage_key.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -197,31 +197,38 @@ TEST_F(BraveWalletServiceDelegateImplUnitTest, Reset) {
                             base::Time(), base::Time::Max()));
 #endif
 
-  const std::string eth_addr = "0x407637cC04893DA7FA4A7C0B58884F82d69eD448";
-  const std::string sol_addr = "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8";
-  const std::string ada_addr =
-      "Ae2tdPwUPEZFSi1cTyL1ZL6bgixhc2vSy5heg6Zg9uP7PpumkAJ82Qprt8b";
+  const auto eth_account_id =
+      MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
+                    mojom::AccountKind::kDerived,
+                    "0x407637cC04893DA7FA4A7C0B58884F82d69eD448");
+  const auto sol_account_id =
+      MakeAccountId(mojom::CoinType::SOL, mojom::KeyringId::kSolana,
+                    mojom::AccountKind::kDerived,
+                    "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8");
+  const auto ada_account_id = MakeIndexBasedAccountId(
+      mojom::CoinType::ADA, mojom::KeyringId::kCardanoMainnet,
+      mojom::AccountKind::kDerived, 0);
 
   auto origin = url::Origin::Create(GURL(kBraveUrl));
   auto* delegate = service_->GetDelegateForTesting();
   ASSERT_TRUE(delegate);
 
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, profile_.get(), origin, eth_addr));
+      profile_.get(), origin, eth_account_id));
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_SOLANA, profile_.get(), origin, sol_addr));
+      profile_.get(), origin, sol_account_id));
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_CARDANO, profile_.get(), origin, ada_addr));
+      profile_.get(), origin, ada_account_id));
 
-  ASSERT_TRUE(delegate->HasPermission(mojom::CoinType::ETH, origin, eth_addr));
-  ASSERT_TRUE(delegate->HasPermission(mojom::CoinType::SOL, origin, sol_addr));
-  ASSERT_TRUE(delegate->HasPermission(mojom::CoinType::ADA, origin, ada_addr));
+  ASSERT_TRUE(delegate->HasPermission(origin, eth_account_id));
+  ASSERT_TRUE(delegate->HasPermission(origin, sol_account_id));
+  ASSERT_TRUE(delegate->HasPermission(origin, ada_account_id));
 
   service_->Reset();
 
-  EXPECT_FALSE(delegate->HasPermission(mojom::CoinType::ETH, origin, eth_addr));
-  EXPECT_FALSE(delegate->HasPermission(mojom::CoinType::SOL, origin, sol_addr));
-  EXPECT_FALSE(delegate->HasPermission(mojom::CoinType::ADA, origin, ada_addr));
+  EXPECT_FALSE(delegate->HasPermission(origin, eth_account_id));
+  EXPECT_FALSE(delegate->HasPermission(origin, sol_account_id));
+  EXPECT_FALSE(delegate->HasPermission(origin, ada_account_id));
   EXPECT_FALSE(GetPrefs()->HasPrefPath(kDefaultBaseCurrency));
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -248,24 +255,16 @@ TEST_F(BraveWalletServiceDelegateImplUnitTest,
 
   auto derived_account = GetAccountUtils().EnsureEthAccount(0);
   const auto origin = url::Origin::Create(GURL(kBraveUrl));
-  const auto imported_account_permission =
-      GetAccountPermissionIdentifier(imported_account->account_id);
-  const auto derived_account_permission =
-      GetAccountPermissionIdentifier(derived_account->account_id);
 
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, profile_.get(), origin,
-      imported_account_permission));
+      profile_.get(), origin, imported_account->account_id));
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, profile_.get(), origin,
-      derived_account_permission));
+      profile_.get(), origin, derived_account->account_id));
 
   auto* delegate = service_->GetDelegateForTesting();
   ASSERT_TRUE(delegate);
-  ASSERT_TRUE(delegate->HasPermission(mojom::CoinType::ETH, origin,
-                                      imported_account_permission));
-  ASSERT_TRUE(delegate->HasPermission(mojom::CoinType::ETH, origin,
-                                      derived_account_permission));
+  ASSERT_TRUE(delegate->HasPermission(origin, imported_account->account_id));
+  ASSERT_TRUE(delegate->HasPermission(origin, derived_account->account_id));
 
   keyring_service_->Lock();
   base::test::TestFuture<mojom::RecoverWalletResult> recover_future;
@@ -273,10 +272,8 @@ TEST_F(BraveWalletServiceDelegateImplUnitTest,
                                   true, recover_future.GetCallback());
   EXPECT_EQ(recover_future.Get(), mojom::RecoverWalletResult::kSuccess);
 
-  EXPECT_FALSE(delegate->HasPermission(mojom::CoinType::ETH, origin,
-                                       imported_account_permission));
-  EXPECT_TRUE(delegate->HasPermission(mojom::CoinType::ETH, origin,
-                                      derived_account_permission));
+  EXPECT_FALSE(delegate->HasPermission(origin, imported_account->account_id));
+  EXPECT_TRUE(delegate->HasPermission(origin, derived_account->account_id));
 }
 
 TEST_F(BraveWalletServiceDelegateImplUnitTest, HasPermissionSync) {
@@ -285,14 +282,13 @@ TEST_F(BraveWalletServiceDelegateImplUnitTest, HasPermissionSync) {
   auto account_id_1 = GetAccountUtils().EnsureEthAccount(0)->account_id.Clone();
   auto account_id_2 = GetAccountUtils().EnsureEthAccount(1)->account_id.Clone();
 
-  // First account addr
-  const std::string eth_addr = GetAccountUtils().EthAccount(0)->address;
   auto origin = url::Origin::Create(GURL(kBraveUrl));
   auto* delegate = service_->GetDelegateForTesting();
   ASSERT_TRUE(delegate);
 
+  // Only the first account is granted.
   ASSERT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-      blink::PermissionType::BRAVE_ETHEREUM, profile_.get(), origin, eth_addr));
+      profile_.get(), origin, account_id_1));
 
   EXPECT_TRUE(service_->HasPermissionSync(origin, account_id_1));
   EXPECT_FALSE(service_->HasPermissionSync(origin, account_id_2));

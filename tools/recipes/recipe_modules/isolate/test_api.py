@@ -14,7 +14,7 @@ class IsolateTestApi(RecipeTestApi):
 
     def enabled(self) -> TestData:
         """Opts the builder in, as `archive_isolates` does in infra/config."""
-        return self.properties(**{'$isolate': {'enabled': True}})
+        return self.properties(**{'$browser/isolate': {'enabled': True}})
 
     @staticmethod
     def isolate_file(target: str) -> dict:

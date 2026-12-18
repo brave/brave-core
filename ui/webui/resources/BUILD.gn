@@ -219,6 +219,8 @@ leo_icons_sources = [
   "browser-home.svg",
   "browser-ntp-widget.svg",
   "browser-refresh.svg",
+  "browser-sidebar-off.svg",
+  "browser-sidebar.svg",
   "btc-color.svg",
   "bug.svg",
   "calendar-check.svg",
@@ -525,6 +527,7 @@ leo_icons_sources = [
   "sort-desc.svg",
   "sparkles-off.svg",
   "sparkles.svg",
+  "speed.svg",
   "stack.svg",
   "star-outline.svg",
   "startpage-color.svg",
@@ -669,7 +672,6 @@ if (enable_speedreader) {
     "readermode-sans.svg",
     "readermode-serif.svg",
     "rewind-outline.svg",
-    "speed.svg",
   ]
 }
 

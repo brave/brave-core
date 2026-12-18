@@ -71,10 +71,21 @@ class TarballInstaller:
     # True when the dep owns dest_dir (wiped before extract); False when it
     # overlays an existing upstream tree (extracted on top).
     owns_dest: bool
+    # False to leave each extracted file with the time it was written, as CIPD
+    # does, instead of the mtime recorded in the archive. Archives built
+    # reproducibly record mtime 0 for every member, which mtime-based build
+    # tools can't tell apart across versions. Zips extracted on Windows never
+    # keep their recorded mtimes.
+    preserve_mtime: bool = True
 
     @classmethod
     def for_object(
-        cls, dest_dir: Path, bucket: str, obj: Mapping
+        cls,
+        dest_dir: Path,
+        bucket: str,
+        obj: Mapping,
+        *,
+        preserve_mtime: bool = True,
     ) -> TarballInstaller:
         """Build an installer for a single caller-provided archive object.
 
@@ -87,6 +98,7 @@ class TarballInstaller:
             sha256sum=obj['sha256sum'],
             size_bytes=obj['size_bytes'],
             owns_dest=not obj.get('overlayed_on'),
+            preserve_mtime=preserve_mtime,
         )
 
     @classmethod
@@ -253,7 +265,16 @@ class TarballInstaller:
                 for member in members:
                     if member.issym():
                         member.linkname = member.linkname.replace('/', '\\')
-            tar.extractall(path=self.dest_dir, filter='data')
+            extract_filter = 'data'
+            if not self.preserve_mtime:
+                # `tarfile` skips setting the mtime of a member whose mtime
+                # is None.
+                def extract_filter(member, path):
+                    return tarfile.data_filter(member, path).replace(
+                        mtime=None, deep=False
+                    )
+
+            tar.extractall(path=self.dest_dir, filter=extract_filter)
             return [member.name for member in members]
 
     def _check_members(self, members: list[tarfile.TarInfo]) -> None:
@@ -336,8 +357,12 @@ class TarballInstaller:
         # `zipfile.extractall`, which makes the whole path -- so make sure
         # `dest_dir` (freshly wiped for an owned dep) exists first.
         self.dest_dir.mkdir(parents=True, exist_ok=True)
+        args = ['unzip', '-o', '-q']
+        if not self.preserve_mtime:
+            # Skip restoring the timestamps of files and directories.
+            args.append('-DD')
         subprocess.run(
-            ['unzip', '-o', '-q', str(archive_path), '-d', str(self.dest_dir)],
+            [*args, str(archive_path), '-d', str(self.dest_dir)],
             check=True,
         )
         return names

@@ -35,30 +35,22 @@ void BraveWalletServiceDelegate::GetImportInfoFromExternalWallet(
   std::move(callback).Run(base::unexpected(ImportError::kInternalError));
 }
 
-bool BraveWalletServiceDelegate::AddPermission(mojom::CoinType coin,
-                                               const url::Origin& origin,
-                                               const std::string& account) {
+bool BraveWalletServiceDelegate::HasPermission(
+    const url::Origin& origin,
+    const mojom::AccountIdPtr& account_id) {
   NOTIMPLEMENTED();
   return false;
 }
 
-bool BraveWalletServiceDelegate::HasPermission(mojom::CoinType coin,
-                                               const url::Origin& origin,
-                                               const std::string& account) {
-  NOTIMPLEMENTED();
-  return false;
-}
-
-bool BraveWalletServiceDelegate::ResetPermission(mojom::CoinType coin,
-                                                 const url::Origin& origin,
-                                                 const std::string& account) {
+bool BraveWalletServiceDelegate::ResetPermission(
+    const url::Origin& origin,
+    const mojom::AccountIdPtr& account_id) {
   NOTIMPLEMENTED();
   return false;
 }
 
 void BraveWalletServiceDelegate::ResetPermissionsForAccount(
-    mojom::CoinType coin,
-    const std::string& account) {
+    const mojom::AccountIdPtr& account_id) {
   NOTIMPLEMENTED();
 }
 

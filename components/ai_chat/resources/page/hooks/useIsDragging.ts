@@ -10,6 +10,9 @@ interface DocumentDragHandlers {
   setDragActive: (active: boolean) => void
   setDragOver: (over: boolean) => void
   clearDragState: () => void
+  // The thread displayed by the ConversationContext using this hook, or null
+  // for the main conversation.
+  threadUuid: string | null
 }
 
 /**
@@ -20,12 +23,16 @@ export function useIsDragging({
   setDragActive,
   setDragOver,
   clearDragState,
+  threadUuid,
 }: DocumentDragHandlers) {
   // Iframe drag detection
   const aiChat = useAIChat()
 
   // Forward events from child frame
-  aiChat.api.useDragStart(() => {
+  aiChat.api.useDragStart((sourceThreadUuid) => {
+    if (sourceThreadUuid !== threadUuid) {
+      return
+    }
     setDragActive(true)
     setDragOver(true)
   })

@@ -23,6 +23,7 @@
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
+#include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service_delegate.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
@@ -791,6 +792,75 @@ TEST_F(PolkadotApiImplUnitTest, SignPayload_InvalidAddresses) {
     EXPECT_THAT(error, EqualsMojo(UserRejectedErrorBundle()));
     EXPECT_FALSE(HasPendingRequests());
   }
+}
+
+TEST_F(PolkadotApiImplUnitTest, SignPayload_RestrictedSigner) {
+  // Prove that we prevent a restricted address from being the signer.
+
+  AddRuntimeVersionForPayload(kSpecVersion);
+  polkadot_mock_rpc()->FinalizeSetup();
+  auto account = SetUpGrantedAccount();
+  ASSERT_TRUE(account);
+
+  BlockchainRegistry::ScopedRestrictedAddressesForTesting restricted(
+      {account->address});
+
+  EXPECT_CALL(*delegate(), ShowPanel(_)).Times(0);
+
+  auto [result, error] = SignPayload(std::string(kPayloadJson)).Take();
+
+  EXPECT_FALSE(result);
+  ASSERT_TRUE(error);
+  EXPECT_THAT(error, EqualsMojo(InternalErrorBundle()));
+  EXPECT_FALSE(HasPendingRequests());
+}
+
+TEST_F(PolkadotApiImplUnitTest, SignPayload_AssetIdIsUnsupported) {
+  // Prove that we currently reject SignerPayloads that include a non-null asset
+  // id. This is because fee and tip are affected by this and showing the
+  // accurate amounts and symbols is non-trivial.
+  // TransactionPaymentApi_query_info only fetches the execution fees in the
+  // native token of the parachain so we'd need a way to quote the swap for the
+  // given asset, which even by itself can be non-trivial to resolve.
+
+  AddRuntimeVersionForPayload(kSpecVersion);
+  polkadot_mock_rpc()->FinalizeSetup();
+  ASSERT_TRUE(SetUpGrantedAccount());
+
+  EXPECT_CALL(*delegate(), ShowPanel(_)).Times(0);
+
+  // Both versions a dapp might use: Asset Hub's encoded MultiLocation and the
+  // plain numeric id.
+  const base::Value asset_ids[] = {
+      base::Value("0x0101000002043205011f"),
+      base::Value(1984),
+  };
+
+  for (const auto& asset_id : asset_ids) {
+    SCOPED_TRACE(asset_id.DebugString());
+
+    auto [result, error] =
+        SignPayload(PayloadWith("assetId", asset_id.Clone())).Take();
+
+    EXPECT_FALSE(result);
+    ASSERT_TRUE(error);
+    EXPECT_THAT(error, EqualsMojo(InternalErrorBundle()));
+    EXPECT_FALSE(HasPendingRequests());
+  }
+}
+
+TEST_F(PolkadotApiImplUnitTest, SignPayload_AbsentAssetIdIsStillSignable) {
+  // Prove that we treat a missing assetId as valid.
+
+  AddRuntimeVersionForPayload(kSpecVersion);
+  polkadot_mock_rpc()->FinalizeSetup();
+  ASSERT_TRUE(SetUpGrantedAccount());
+
+  EXPECT_CALL(*delegate(), ShowPanel(url::Origin::Create(GURL(kDappUrl))));
+
+  auto future = SignPayload(PayloadWithout("assetId"));
+
+  EXPECT_TRUE(WaitForPendingRequest());
 }
 
 TEST_F(PolkadotApiImplUnitTest, SignPayload_ApprovedWithoutASignaturePayload) {

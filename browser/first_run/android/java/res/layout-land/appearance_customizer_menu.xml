@@ -24,6 +24,7 @@
         android:layout_marginEnd="8dp"
         android:paddingVertical="8dp"
         android:background="@drawable/appearance_customizer_background"
+        android:src="@drawable/customize_menu_illustration"
         android:contentDescription="@null"
         app:layout_constraintHeight_max="@dimen/appearance_customizer_preview_height"
         app:layout_constraintVertical_bias="0"
@@ -32,12 +33,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/appearance_customizer_guideline" />
 
-    <FrameLayout
-        android:id="@+id/appearance_customizer_content"
+    <include
+        layout="@layout/appearance_customizer_menu_content"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="8dp"
-        android:background="@drawable/onboarding_card_background"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/appearance_customizer_guideline"

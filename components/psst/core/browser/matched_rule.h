@@ -32,18 +32,24 @@ class MatchedRule {
   int version() const { return version_; }
   const std::string& name() const { return name_; }
 
+  bool ShouldInsertScript(const GURL& url) const {
+    return rule_.ShouldInsertScript(url);
+  }
+
  private:
   friend class RuleDataReaderUnitTest;
   friend class PsstTabWebContentsObserverUnitTestBase;
   MatchedRule(const std::string& name,
               const std::string& user_script,
               const std::string& policy_script,
-              int version);
+              int version,
+              const PsstRule& rule);
 
   const std::string name_;
   const std::string user_script_;
   const std::string policy_script_;
   int version_;
+  const PsstRule rule_;
 };
 
 }  // namespace psst

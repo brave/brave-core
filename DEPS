@@ -36,8 +36,18 @@ deps = {
     "condition": "checkout_android",
     "dep_type": "cipd",
   },
+  "third_party/pixz": {
+    "packages": [
+      {
+        "package": "chromiumos/infra/tools/pixz",
+        "version": "VE3Jcg6BVel2ylKC8T2H7aQhc7WhUO6_Sz2IkOzhStIC",
+      },
+    ],
+    "condition": 'host_os == "linux" and host_cpu == "x64"',
+    "dep_type": "cipd",
+  },
   "vendor/omaha": {
-    "url": "https://github.com/brave/omaha.git@846b535b45365499c9097059502aaae2ed69fc85",
+    "url": "https://github.com/brave/omaha.git@3c78eb778ac53a2eef1ec3699ec4328f39f7c418",
     "condition": "checkout_win",
   },
   "vendor/sparkle": {
@@ -68,8 +78,9 @@ recursedeps = [
 hooks = [
   {
     # Link Brave's checked-in agent skills (agents/skills/) into the Claude Code
-    # discovery dir (.claude/skills/) so every developer discovers them with no
-    # manual step. Idempotent; the generated links are gitignored. See
+    # discovery dir (.claude/skills/) and .agents/skills/ (for agent tools that
+    # discover skills there, e.g. Codex) so every developer discovers them with
+    # no manual step. Idempotent; the generated links are gitignored. See
     # agents/skills/setup.py.
     'name': 'link_agent_skills',
     'pattern': '.',
@@ -92,8 +103,7 @@ hooks = [
     'name': 'configure_reclient',
     'pattern': '.',
     'action': ['python3', 'third_party/reclient_configs/src/configure_reclient.py',
-               '--src_dir=..',
-               '--custom_py=third_party/reclient_configs/brave_custom/brave_custom.py'],
+               '--src_dir=..'],
   },
   {
     'name': 'hardlink_brave_siso_config',
@@ -123,6 +133,15 @@ hooks = [
                'src/brave/third_party/updater/mac',
                'src/third_party/updater/chromium_mac_amd64/cipd/BraveUpdater_test.app',
                'src/third_party/updater/chromium_mac_arm64/cipd/BraveUpdater_test.app']
+  },
+  {
+    'name': 'download_omaha3',
+    'pattern': '.',
+    'condition': 'checkout_win',
+    'action': ['vpython3',
+               'tools/cr/install_extra_deps.py',
+               'sync',
+               'src/brave/third_party/updater/omaha3']
   },
   {
     # Remove files and directories no longer needed, whose leftover copies

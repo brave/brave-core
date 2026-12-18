@@ -18,6 +18,7 @@
 #include "base/sequence_checker.h"
 #include "base/values.h"
 #include "brave/components/brave_component_updater/browser/dat_file_util.h"
+#include "brave/components/brave_shields/core/browser/ad_block_replace_rule.h"
 #include "brave/components/brave_shields/core/browser/ad_block_request_type.h"
 #include "brave/components/brave_shields/core/common/adblock/rs/src/lib.rs.h"
 #include "third_party/rust/cxx/v1/cxx.h"
@@ -54,6 +55,13 @@ class AdBlockEngine {
       AdBlockRequestType request_type,
       const url::Origin& first_party_origin,
       const std::string& method);
+  // Returns the `$replace` rules that apply to the request, empty if there are
+  // none.
+  std::vector<adblock::ReplaceRule> GetReplaceRules(
+      const GURL& url,
+      AdBlockRequestType request_type,
+      const url::Origin& first_party_origin,
+      const std::string& method);
   void UseResources(const adblock::BraveCoreResourceStorage& storage);
 
   base::DictValue GetDebugInfo();
@@ -73,6 +81,12 @@ class AdBlockEngine {
             const adblock::BraveCoreResourceStorage& storage);
 
   DATFileDataBuffer Serialize();
+
+  // The Rust engine can't parse `$replace` rules yet, so GetReplaceRules()
+  // returns |rule| for the URLs containing |url_substring| and nothing else.
+  void AddReplaceRuleForTesting(std::string url_substring,
+                                adblock::ReplaceRule rule);
+  void ClearReplaceRulesForTesting();
 
  protected:
   void AddKnownTagsToAdBlockInstance();
@@ -99,6 +113,9 @@ class AdBlockEngine {
       GUARDED_BY_CONTEXT(sequence_checker_);
 
   bool is_default_engine_;
+
+  std::vector<std::pair<std::string, adblock::ReplaceRule>>
+      replace_rules_for_testing_ GUARDED_BY_CONTEXT(sequence_checker_);
 
   SEQUENCE_CHECKER(sequence_checker_);
 };

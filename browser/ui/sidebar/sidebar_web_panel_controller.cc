@@ -14,7 +14,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -121,13 +121,14 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
 
   // Always pre-create the WebContents, so the exclusion marker is attached
   // before Navigate() inserts it into the tab strip. That insertion notifies
-  // TabStripModelObservers (e.g. SharedPinnedTabService) synchronously, so
-  // attaching the marker only afterwards would already be too late.
+  // TabStripModelObservers (e.g. SharedPinnedTabService and
+  // PinnedTabResetController) synchronously, so attaching the marker only
+  // afterwards would already be too late.
   content::WebContents::CreateParams create_params(
       browser_view_->browser()->GetProfile());
   std::unique_ptr<content::WebContents> web_contents =
       content::WebContents::Create(create_params);
-  SharedPinnedTabExclusionMarker::CreateForWebContents(web_contents.get());
+  WebPanelMarker::CreateForWebContents(web_contents.get());
 
   content::NavigationController::LoadURLParams load_url_params(item.url);
   load_url_params.transition_type = ui::PAGE_TRANSITION_TYPED;
@@ -137,17 +138,27 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
     load_url_params.override_user_agent =
         content::NavigationController::UA_OVERRIDE_TRUE;
   }
-
-  // Navigate() skips loading `url` when `contents_to_insert` is set, so start
-  // the load here.
-  web_contents->GetController().LoadURLWithParams(load_url_params);
   nav_params.contents_to_insert = std::move(web_contents);
 
   Navigate(&nav_params);
+
+  // Navigate(&nav_params) has several early-return paths that leave
+  // nav_params.navigated_or_inserted_contents as nullptr.
+  if (!nav_params.navigated_or_inserted_contents.get()) {
+    return;
+  }
+
   panel_contents_ = nav_params.navigated_or_inserted_contents.get();
   panel_item_ = item;
   state_ = State::kOpen;
   GetMultiContentsView()->SetWebPanelContents(panel_contents_, animate);
+
+  // Navigate() skips loading `url` when `contents_to_insert` is set, so start
+  // the load here. It has to happen after Navigate() inserted the contents: a
+  // chrome:// url creates its WebUI controller synchronously from this call,
+  // and that controller expects a fully set up tab (TabFeatures, autofill
+  // client, WebUI embedding context) which only the insertion provides.
+  panel_contents_->GetController().LoadURLWithParams(load_url_params);
   web_panel_state_changed_.Run();
 }
 

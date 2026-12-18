@@ -49,6 +49,18 @@ size_t CalculatePendingTxCount(
   return counter;
 }
 
+// Errors without a dedicated string use the generic unified-address message.
+int GetZCashAddressErrorMessageId(mojom::ZCashAddressError error) {
+  switch (error) {
+    case mojom::ZCashAddressError::kInvalidAddressNetworkMismatch:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH;
+    case mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART;
+    default:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS;
+  }
+}
+
 }  // namespace
 
 TxService::TxService(JsonRpcService* json_rpc_service,
@@ -365,16 +377,27 @@ void TxService::AddUnapprovedZCashTransaction(
     return;
   }
 
-  if (BlockchainRegistry::GetInstance()->IsRestrictedAddress(params->to)) {
-    std::move(callback).Run(false, "", WalletInternalErrorMessage());
-    return;
+  std::optional<std::string> transparent_part;
+  if (IsUnifiedAddress(params->to)) {
+    const bool testnet = IsZCashTestnetKeyring(params->from->keyring_id);
+    auto receivers = ParseZCashUnifiedAddress(params->to, testnet);
+    if (!receivers.has_value()) {
+      std::move(callback).Run(
+          false, "",
+          l10n_util::GetStringUTF8(
+              GetZCashAddressErrorMessageId(receivers.error())));
+      return;
+    }
+
+    auto transparent = GetTransparentReceiverAddress(*receivers, testnet);
+    if (transparent.has_value()) {
+      transparent_part = std::move(*transparent);
+    }
   }
 
-  auto transparent_part = ExtractTransparentPart(
-      params->to, IsZCashTestnetKeyring(params->from->keyring_id));
-  if (transparent_part &&
-      BlockchainRegistry::GetInstance()->IsRestrictedAddress(
-          *transparent_part)) {
+  auto* registry = BlockchainRegistry::GetInstance();
+  if (registry->IsRestrictedAddress(params->to) ||
+      (transparent_part && registry->IsRestrictedAddress(*transparent_part))) {
     std::move(callback).Run(false, "", WalletInternalErrorMessage());
     return;
   }

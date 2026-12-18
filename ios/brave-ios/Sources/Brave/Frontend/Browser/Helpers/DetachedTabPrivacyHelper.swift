@@ -79,10 +79,14 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
   ) async -> WebPolicyDecision {
     guard let mainDocumentURL = request.mainDocumentURL else { return .allow }
 
-    let pageData = PageData(mainFrameURL: mainDocumentURL)
-    if mainDocumentURL != tab.currentPageData?.mainFrameURL {
-      tab.currentPageData = pageData
+    if requestInfo.isMainFrame || tab.currentPageData == nil,
+      mainDocumentURL != tab.currentPageData?.mainFrameURL
+    {
+      tab.currentPageData = PageData(mainFrameURL: mainDocumentURL)
     }
+    // A subframe of another page, such as the previous page while a main-frame navigation is
+    // pending, must not replace the page scripts prepared for the current page.
+    guard mainDocumentURL == tab.currentPageData?.mainFrameURL else { return .allow }
 
     let isAdBlockEnabled =
       tab.braveShieldsHelper?.shieldLevel(

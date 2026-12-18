@@ -634,8 +634,8 @@ class SolanaProviderTest : public InProcessBrowserTest {
                            const mojom::AccountInfoPtr& account_info) {
     if (granted) {
       permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          std::vector<std::string>{account_info->address},
-          mojom::PermissionLifetimeOption::kForever, web_contents());
+          account_info->account_id, mojom::PermissionLifetimeOption::kForever,
+          web_contents());
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());
     }
@@ -933,9 +933,8 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderTest, ConnectedStatusAndPermission) {
       base::BindLambdaForTesting(
           [&url, &account_0](const ContentSettingsPattern& primary_pattern,
                              const ContentSettingsPattern& secondary_pattern) {
-            if (auto new_origin = GetSubRequestOrigin(
-                    ContentSettingsType::BRAVE_SOLANA, url::Origin::Create(url),
-                    account_0->address)) {
+            if (auto new_origin = GetSubRequestOrigin(url::Origin::Create(url),
+                                                      account_0->account_id)) {
               return primary_pattern.Matches(new_origin->GetURL());
             }
             return false;
@@ -992,8 +991,8 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderTest, ConnectedStatusInIframes) {
 
   CallSolanaConnect(ChildFrameAt(main_frame, 0), true);
   permissions::BraveWalletPermissionContext::AcceptOrCancel(
-      std::vector<std::string>{account_0->address},
-      mojom::PermissionLifetimeOption::kForever, web_contents());
+      account_0->account_id, mojom::PermissionLifetimeOption::kForever,
+      web_contents());
   // Wait for the connect() reply to be handled in the first iframe.
   ASSERT_TRUE(
       EvalJs(ChildFrameAt(main_frame, 0), "getConnectedAccount()").is_ok());
@@ -1548,8 +1547,8 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderTest, Request) {
   CallSolanaRequest(R"({method: "connect"})");
   EXPECT_TRUE(WaitForWalletBubble(web_contents()));
   permissions::BraveWalletPermissionContext::AcceptOrCancel(
-      std::vector<std::string>{account_0->address},
-      mojom::PermissionLifetimeOption::kForever, web_contents());
+      account_0->account_id, mojom::PermissionLifetimeOption::kForever,
+      web_contents());
   WaitForResultReady();
   EXPECT_EQ(GetRequestResult(), account_0->address);
   ASSERT_TRUE(IsSolanaConnected(web_contents()));

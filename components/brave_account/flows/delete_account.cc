@@ -26,14 +26,6 @@ using endpoints::AccountsDelete;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-DeleteAccount::DeleteAccount(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-DeleteAccount::~DeleteAccount() = default;
-
 void DeleteAccount::operator()(
     mojom::Authentication::DeleteAccountCallback callback) {
   auto authentication_token =
@@ -47,9 +39,7 @@ void DeleteAccount::operator()(
   SetBearerToken(request, *authentication_token);
 
   SendFlowOwnedRequest<AccountsDelete>(
-      std::move(request),
-      base::BindOnce(&DeleteAccount::OnResponse, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &DeleteAccount::OnResponse, std::move(callback));
 }
 
 void DeleteAccount::OnResponse(

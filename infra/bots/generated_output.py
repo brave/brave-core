@@ -109,12 +109,12 @@ def _properties(builder) -> dict:
     """A builder's `properties.json`: the input properties of its builds.
 
     As lucicfg generates them upstream, with the builder's config under the
-    `$brave_tests_builder_config` recipe module's properties (upstream's
+    `$browser/brave_tests_builder_config` recipe module's properties (upstream's
     `$build/chromium_tests_builder_config`), so that consumers learn what it
     builds and syncs for from here, never from its GN args.
     """
     properties = {
-        '$brave_tests_builder_config': {
+        '$browser/brave_tests_builder_config': {
             'builder_config': {
                 'builder_db': {'entries': [_entry(builder)]},
                 'builder_ids': [_builder_id(builder)],
@@ -134,7 +134,7 @@ def _properties(builder) -> dict:
     if siso:
         properties['$brave_siso'] = siso
     if builder.archive_isolates:
-        properties['$isolate'] = {'enabled': True}
+        properties['$browser/isolate'] = {'enabled': True}
     if builder.recipe:
         properties['recipe'] = builder.recipe
     return properties
@@ -437,7 +437,7 @@ class GeneratedBuilder:
 
         def find(properties: dict) -> Any:
             builder_config = properties.get(
-                '$brave_tests_builder_config', {}
+                '$browser/brave_tests_builder_config', {}
             ).get('builder_config', {})
             for entry in builder_config.get('builder_db', {}).get(
                 'entries', ()
@@ -448,7 +448,7 @@ class GeneratedBuilder:
 
         def check(properties: dict) -> list[str]:
             builder_ids = (
-                properties.get('$brave_tests_builder_config', {})
+                properties.get('$browser/brave_tests_builder_config', {})
                 .get('builder_config', {})
                 .get('builder_ids', ())
             )

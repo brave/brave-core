@@ -20,7 +20,6 @@
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
-#include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header_controller.h"
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
@@ -57,7 +56,7 @@ namespace {
 
 std::optional<SidePanelEntry::Id> GetDefaultEntryId(Profile* profile) {
   auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile);
-  auto panel_item = service->GetDefaultPanelItem();
+  auto panel_item = sidebar::GetDefaultPanelItem(service->items());
   if (panel_item.has_value()) {
     return SidePanelIdFromSideBarItem(panel_item.value());
   }

@@ -299,7 +299,7 @@ class TreeTabsBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
 
     // Prerequisite for enabling tree tabs.
-    profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+    profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   }
 
   // Counts DidStartLoading() calls on a WebContents, so tests can tell which
@@ -692,7 +692,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
   // Enable both tree tabs and vertical tabs through preference change.
   // Both must be true for OnTreeTabRelatedPrefChanged to call BuildTreeTabs().
   profile()->GetPrefs()->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
-  profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // Verify tree structure is created automatically via
   // OnTreeTabRelatedPrefChanged.
@@ -714,7 +714,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
 
   // Enable tree tabs first to create tree structure.
   profile()->GetPrefs()->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
-  profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // Verify tree structure is created.
   for (int i = 0; i < tab_strip_model().count(); ++i) {
@@ -752,7 +752,7 @@ IN_PROC_BROWSER_TEST_F(
 
   // Enable both preferences to create tree structure.
   profile()->GetPrefs()->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
-  profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // Verify tree structure is created.
   for (int i = 0; i < tab_strip_model().count(); ++i) {
@@ -763,7 +763,7 @@ IN_PROC_BROWSER_TEST_F(
   // Disable vertical tabs while keeping tree tabs enabled.
   // This should trigger OnTreeTabRelatedPrefChanged to call FlattenTreeTabs()
   // because both prefs must be true for tree structure.
-  profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
 
   // Should flatten because both prefs must be true for tree structure.
   for (int i = 0; i < tab_strip_model().count(); ++i) {
@@ -783,7 +783,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
   // test
   ASSERT_FALSE(profile()->GetPrefs()->GetBoolean(brave_tabs::kTreeTabsEnabled));
   ASSERT_TRUE(
-      profile()->GetPrefs()->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+      profile()->GetPrefs()->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // Verify flat structure.
   for (int i = 0; i < tab_strip_model().count(); ++i) {
@@ -802,7 +802,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
   // Initially tree tabs are disabled, but vertical tabs are enabled.
   ASSERT_FALSE(profile()->GetPrefs()->GetBoolean(brave_tabs::kTreeTabsEnabled));
   ASSERT_TRUE(
-      profile()->GetPrefs()->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+      profile()->GetPrefs()->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // Verify initial flat structure.
   for (int i = 0; i < tab_strip_model().count(); ++i) {
@@ -811,7 +811,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest,
   }
 
   // Enable only tree tabs (not vertical tabs).
-  profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   profile()->GetPrefs()->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
 
   // Should remain flat because both prefs must be true for tree structure.

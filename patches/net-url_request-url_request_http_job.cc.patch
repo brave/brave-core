@@ -1,5 +1,5 @@
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index 8c551d16326a27012746d423793b30d29613affc..90ab57314565ba91855e4f3707cceee1213c71ba 100644
+index dc383706eab76b9b1d9326a0de66f61f4ca9ed53..9229a3105f505c830e6d1776f7f01f1da5897685 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
 @@ -370,7 +370,7 @@ std::unique_ptr<URLRequestJob> URLRequestHttpJob::Create(URLRequest* request) {
@@ -11,7 +11,7 @@ index 8c551d16326a27012746d423793b30d29613affc..90ab57314565ba91855e4f3707cceee1
          url.GetHost(),
          /*is_top_level_nav=*/
          request->isolation_info().IsOutermostMainFrameRequest(),
-@@ -795,6 +795,7 @@ void URLRequestHttpJob::AddExtraHeaders() {
+@@ -796,6 +796,7 @@ void URLRequestHttpJob::AddExtraHeaders() {
        request()->context()->enable_brotli(),
        request()->context()->enable_zstd());
  
@@ -19,7 +19,7 @@ index 8c551d16326a27012746d423793b30d29613affc..90ab57314565ba91855e4f3707cceee1
    if (http_user_agent_settings_) {
      // Only add default Accept-Language if the request didn't have it
      // specified.
-@@ -1297,7 +1298,7 @@ void URLRequestHttpJob::ProcessStrictTransportSecurityHeader() {
+@@ -1298,7 +1299,7 @@ void URLRequestHttpJob::ProcessStrictTransportSecurityHeader() {
    std::optional<std::string_view> value;
    if ((value =
             headers->EnumerateHeader(nullptr, "Strict-Transport-Security"))) {
@@ -28,7 +28,7 @@ index 8c551d16326a27012746d423793b30d29613affc..90ab57314565ba91855e4f3707cceee1
    }
  }
  
-@@ -1377,7 +1378,7 @@ void URLRequestHttpJob::OnStartCompleted(int result) {
+@@ -1378,7 +1379,7 @@ void URLRequestHttpJob::OnStartCompleted(int result) {
      TransportSecurityState* state = context->transport_security_state();
      NotifySSLCertificateError(
          result, transaction_->GetResponseInfo()->ssl_info,

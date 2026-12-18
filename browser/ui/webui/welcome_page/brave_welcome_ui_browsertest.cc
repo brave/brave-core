@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -156,18 +157,28 @@ IN_PROC_BROWSER_TEST_P(BraveWelcomeUIDefaultBrowserPolicyTest,
   content::WebContents* web_contents =
       browser()->tab_strip_model()->GetActiveWebContents();
 
-  EXPECT_EQ(IsPolicySet(),
-            content::EvalJs(
-                web_contents,
-                "loadTimeData.getBoolean('isDefaultBrowserDisabledByPolicy')")
-                .ExtractBool());
+  const content::EvalJsResult state_result = content::EvalJs(
+      web_contents,
+      "import('chrome://resources/js/cr.js')"
+      ".then((m) => m.sendWithPromise('requestDefaultBrowserState'))");
+  ASSERT_TRUE(state_result.is_ok()) << state_result.ExtractError();
+  const base::DictValue& state = state_result.ExtractDict();
+
+  const std::optional<bool> is_disabled_by_policy =
+      state.FindBool("isDisabledByPolicy");
+  const std::optional<bool> can_be_default = state.FindBool("canBeDefault");
+  const std::optional<bool> is_default = state.FindBool("isDefault");
+  ASSERT_TRUE(is_disabled_by_policy.has_value());
+  ASSERT_TRUE(can_be_default.has_value());
+  ASSERT_TRUE(is_default.has_value());
+  EXPECT_EQ(IsPolicySet(), *is_disabled_by_policy);
 
   const std::vector<std::string> labels = GetActionLabels(web_contents);
-  if (IsPolicySet()) {
-    EXPECT_THAT(labels, ::testing::ElementsAre(l10n_util::GetStringUTF8(
-                            IDS_BRAVE_WELCOME_NEXT_BUTTON_LABEL)));
-  } else {
+  if (!IsPolicySet() && *can_be_default && !*is_default) {
     EXPECT_THAT(labels, ::testing::Contains(l10n_util::GetStringUTF8(
-                            IDS_BRAVE_WELCOME_SET_DEFAULT_BUTTON_LABEL)));
+                            IDS_WELCOME_PAGE_SET_AS_DEFAULT_BUTTON_LABEL)));
+  } else {
+    EXPECT_THAT(labels, ::testing::ElementsAre(l10n_util::GetStringUTF8(
+                            IDS_WELCOME_PAGE_CONTINUE_BUTTON_LABEL)));
   }
 }

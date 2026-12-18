@@ -132,7 +132,6 @@ import org.chromium.chrome.browser.tab.TabObscuringHandler;
 import org.chromium.chrome.browser.tab_ui.TabContentManager;
 import org.chromium.chrome.browser.tab_ui.TabListFaviconProvider;
 import org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar.UndoBarThrottle;
-import org.chromium.chrome.browser.tabmodel.AsyncTabParamsManager;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
 import org.chromium.chrome.browser.tabmodel.TabCreator;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
@@ -334,8 +333,6 @@ public class BytecodeTest {
         Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate"));
-        Assert.assertTrue(classExists("org/chromium/chrome/browser/tabmodel/ChromeTabCreator"));
-        Assert.assertTrue(classExists("org/chromium/chrome/browser/tabmodel/RedirectTabCreator"));
         Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/safe_browsing/settings/StandardProtectionSettingsFragment")); // presubmit: ignore-long-line
@@ -1247,13 +1244,6 @@ public class BytecodeTest {
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/ChromeTabbedActivity",
-                        "hideOverview",
-                        MethodModifier.REGULAR,
-                        void.class,
-                        boolean.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/ChromeTabbedActivity",
                         "maybeHandleUrlIntent",
                         MethodModifier.REGULAR,
                         boolean.class,
@@ -1451,18 +1441,6 @@ public class BytecodeTest {
                         Supplier.class,
                         NonNullObservableSupplier.class,
                         BooleanSupplier.class));
-        Assert.assertTrue(
-                constructorsMatch(
-                        "org/chromium/chrome/browser/tabmodel/ChromeTabCreator",
-                        "org/chromium/chrome/browser/tabmodel/BraveTabCreator",
-                        Activity.class,
-                        WindowAndroid.class,
-                        Supplier.class,
-                        OneshotSupplier.class,
-                        boolean.class,
-                        AsyncTabParamsManager.class,
-                        Supplier.class,
-                        Supplier.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/toolbar/ToolbarManager",
@@ -3002,10 +2980,6 @@ public class BytecodeTest {
                 checkSuperName(
                         "org/chromium/chrome/browser/tab_group_sync/StartupHelper",
                         "org/chromium/chrome/browser/tab_group_sync/BraveStartupHelper"));
-        Assert.assertTrue(
-                checkSuperName(
-                        "org/chromium/chrome/browser/tabmodel/RedirectTabCreator",
-                        "org/chromium/chrome/browser/tabmodel/BraveTabCreator"));
         Assert.assertTrue(
                 checkSuperName(
                         "org/chromium/chrome/browser/tab/TabImpl$DeferredContentViewStub",

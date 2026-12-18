@@ -12,7 +12,6 @@
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
-#include "base/memory/raw_ptr.h"
 #include "base/no_destructor.h"
 #include "brave/browser/ai_chat/ai_chat_utils.h"
 #include "brave/browser/ai_chat/browser_tool_provider_factory.h"
@@ -48,26 +47,6 @@
 #endif
 
 namespace ai_chat {
-
-namespace {
-
-// Deletes a workspace's site data and settings from the profile.
-class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
- public:
-  explicit WorkspaceDataDeleterDelegate(content::BrowserContext* context)
-      : context_(context) {}
-
-  // WorkspaceDataDeleter::Delegate:
-  void DeleteWorkspaceData(const GURL& workspace_url) override {
-    WorkspaceAssociatedContent::DeleteWorkspaceData(workspace_url, context_);
-  }
-
- private:
-  // The AIChatService for |context_|, which owns this, is shut down first.
-  raw_ptr<content::BrowserContext> context_;
-};
-
-}  // namespace
 
 // static
 AIChatServiceFactory* AIChatServiceFactory::GetInstance() {
@@ -184,7 +163,7 @@ AIChatServiceFactory::BuildServiceInstanceForBrowserContext(
         },
         context));
     service->SetWorkspaceDataDeleter(std::make_unique<WorkspaceDataDeleter>(
-        *service, std::make_unique<WorkspaceDataDeleterDelegate>(context)));
+        *service, std::make_unique<WorkspaceDataDeleterDelegate>(*context)));
   }
 
 #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)

@@ -103,7 +103,7 @@ def GenTests(api: TEST_DEPS):
     )
     yield api.test(
         'no credentials',
-        api.properties(**{'$cas': {'service': SERVICE}}),
+        api.properties(**{'$browser/cas': {'service': SERVICE}}),
         api.post_process(post_process.StatusException),
         api.post_process(post_process.DropExpectation),
         status='EXCEPTION',

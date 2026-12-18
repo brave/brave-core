@@ -50,11 +50,12 @@ if (enable_brave_education) {
       [ "//brave/browser/ui/webui/brave_education" ]
 }
 
+brave_browser_ui_webui_configs_deps +=
+    [ "//brave/browser/ui/webui/brave_recap" ]
+
 if (!is_android) {
-  brave_browser_ui_webui_configs_deps += [
-    "//brave/browser/ui/webui/brave_recap",
-    "//brave/browser/ui/webui/private_new_tab_page",
-  ]
+  brave_browser_ui_webui_configs_deps +=
+      [ "//brave/browser/ui/webui/private_new_tab_page" ]
 }
 
 if (enable_brave_rewards && !is_android) {

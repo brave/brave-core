@@ -11,6 +11,11 @@
 
 <cr-view-manager id="viewManager" class="cr-centered-card-container"
     show-all$="[[shouldShowAll]]">
+  <template is="dom-if" if="[[isBraveAccountEnabled_]]">
+    <settings-brave-account-section slot="view" id="braveAccountSection">
+    </settings-brave-account-section>
+  </template>
+
   <brave-settings-getting-started slot="view" id="parent">
   </brave-settings-getting-started>
 
@@ -26,7 +31,7 @@
 
   <template is="dom-if" if="[[isBraveAccountEnabled_]]">
     <settings-brave-account-page slot="view" id="braveAccount"
-        data-parent-view-id="parent">
+        data-parent-view-id="braveAccountSection">
     </settings-brave-account-page>
   </template>
 </cr-view-manager>

@@ -99,6 +99,26 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
         ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED);
         ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS);
         ChromeSharedPreferences.getInstance().removeKey(BOTTOM_BAR_ENABLED);
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(false);
+    }
+
+    @Test
+    public void testWalletHiddenWhenDisabledByPolicy() {
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(true);
+
+        FragmentScenario<AdaptiveToolbarSettingsFragment> scenario = buildFragmentScenario();
+        scenario.onFragment(
+                fragment -> {
+                    mRadioPreference =
+                            (RadioButtonGroupAdaptiveToolbarPreference)
+                                    fragment.findPreference(
+                                            AdaptiveToolbarSettingsFragment
+                                                    .PREF_ADAPTIVE_RADIO_GROUP);
+
+                    Assert.assertEquals(
+                            View.GONE,
+                            getButton(AdaptiveToolbarButtonVariant.WALLET).getVisibility());
+                });
     }
 
     @Test

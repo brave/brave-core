@@ -76,9 +76,10 @@ void AssociatedContentManager::LoadArchivedContent(
            << " metadata size: " << metadata->associated_content.size()
            << ", archive size: " << archive->associated_content.size();
 
-  // Remove all owned content - it should be reloaded from the DB.
+  // Remove all owned content - it should be reloaded from the DB. Workspaces
+  // removed here are restored below, so their data mustn't be deleted.
   for (int i = owned_content_.size() - 1; i >= 0; --i) {
-    RemoveContent(owned_content_[i].get(), /*notify_updated=*/false);
+    RemoveContentWithoutNotifying(owned_content_[i].get());
   }
 
   for (size_t i = 0; i < archive->associated_content.size(); ++i) {
@@ -219,12 +220,30 @@ void AssociatedContentManager::RemoveContent(
     bool notify_updated) {
   DVLOG(1) << __func__;
 
+  std::optional<GURL> workspace_url = RemoveContentWithoutNotifying(delegate);
+
+  if (notify_updated) {
+    conversation_->OnAssociatedContentUpdated();
+  }
+  if (workspace_url) {
+    conversation_->OnWorkspacesRemoved(
+        base::flat_set<GURL>({std::move(*workspace_url)}));
+  }
+}
+
+std::optional<GURL> AssociatedContentManager::RemoveContentWithoutNotifying(
+    AssociatedContentDelegate* delegate) {
   auto it = std::ranges::find(content_delegates_, delegate,
                               [](const auto& ptr) { return ptr; });
   url::Origin origin;
+  std::optional<GURL> workspace_url;
   if (it != content_delegates_.end()) {
     // Captured now, as erasing owned content below may delete |delegate|.
     origin = delegate->GetOrigin();
+    if (delegate->cached_page_content().content_type ==
+        mojom::ContentType::Workspace) {
+      workspace_url = delegate->url();
+    }
     // Let the content know it isn't associated with this conversation
     // anymore.
     content_observations_.RemoveObservation(delegate);
@@ -243,9 +262,18 @@ void AssociatedContentManager::RemoveContent(
 
   MaybeResetToolPermissionsForOrigin(origin);
 
-  if (notify_updated) {
-    conversation_->OnAssociatedContentUpdated();
+  return workspace_url;
+}
+
+base::flat_set<GURL> AssociatedContentManager::GetWorkspaceUrls() const {
+  base::flat_set<GURL> urls;
+  for (const AssociatedContentDelegate* delegate : content_delegates_) {
+    if (delegate->cached_page_content().content_type ==
+        mojom::ContentType::Workspace) {
+      urls.insert(delegate->url());
+    }
   }
+  return urls;
 }
 
 void AssociatedContentManager::RemoveContent(std::string_view content_uuid,
@@ -450,9 +478,13 @@ void AssociatedContentManager::ClearContent() {
     return;
   }
 
+  base::flat_set<GURL> workspace_urls = GetWorkspaceUrls();
   DetachContent();
 
   conversation_->OnAssociatedContentUpdated();
+  if (!workspace_urls.empty()) {
+    conversation_->OnWorkspacesRemoved(std::move(workspace_urls));
+  }
 }
 
 void AssociatedContentManager::AssociateUnsentContentWithTurn(
@@ -506,11 +538,23 @@ void AssociatedContentManager::RemoveContentAssociatedWithTurns(
     return;
   }
 
+  std::vector<GURL> workspace_urls;
   for (const auto& content_uuid : to_remove) {
     content_uuid_to_conversation_turns_.erase(content_uuid);
-    RemoveContent(content_uuid, /*notify_updated=*/false);
+    auto it = std::ranges::find(content_delegates_, content_uuid,
+                                [](const auto& ptr) { return ptr->uuid(); });
+    if (it == content_delegates_.end()) {
+      continue;
+    }
+    if (auto workspace_url = RemoveContentWithoutNotifying(*it)) {
+      workspace_urls.push_back(std::move(*workspace_url));
+    }
   }
   conversation_->OnAssociatedContentUpdated();
+  if (!workspace_urls.empty()) {
+    conversation_->OnWorkspacesRemoved(
+        base::flat_set<GURL>(std::move(workspace_urls)));
+  }
 }
 
 std::vector<mojom::AssociatedContentPtr>

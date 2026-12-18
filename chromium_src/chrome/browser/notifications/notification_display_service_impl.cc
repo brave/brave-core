@@ -7,10 +7,15 @@
 
 #include <memory>
 
+#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
+
+#if BUILDFLAG(ENABLE_AI_CHAT) && !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ai_chat/ai_chat_notification_handler.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
 #include "brave/browser/notifications/ads_notification_handler.h"
@@ -33,6 +38,11 @@ void AddBraveNotificationHandlers(NotificationDisplayServiceImpl& service,
   service.AddNotificationHandler(
       NotificationHandler::Type::BRAVE_WALLET,
       std::make_unique<brave_wallet::BraveWalletNotificationHandler>(profile));
+#endif
+#if BUILDFLAG(ENABLE_AI_CHAT) && !BUILDFLAG(IS_ANDROID)
+  service.AddNotificationHandler(
+      NotificationHandler::Type::AI_CHAT,
+      std::make_unique<ai_chat::AIChatNotificationHandler>());
 #endif
 }
 

@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
+
+assert(enable_brave_wallet && toolkit_views)
+
+source_set("wallet") {
+  sources = [
+    "wallet_side_panel_contents_wrapper.cc",
+    "wallet_side_panel_contents_wrapper.h",
+    "wallet_side_panel_web_view.cc",
+    "wallet_side_panel_web_view.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/views/side_panel",
+    "//chrome/browser/ui/webui/top_chrome",
+  ]
+
+  deps = [
+    "//brave/browser/ui/webui/brave_wallet/wallet_panel",
+    "//brave/components/brave_wallet/common:common_constants",
+    "//brave/components/resources:strings_grit",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/side_panel",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//ui/base",
+    "//url",
+  ]
+}

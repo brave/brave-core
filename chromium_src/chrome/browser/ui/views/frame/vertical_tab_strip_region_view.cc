@@ -185,7 +185,7 @@ void VerticalTabStripRegionView::ObserveHideCompletelyPref() {
   PrefService* prefs = browser_view()->GetProfile()->GetPrefs();
   hide_completely_pref_registrar_.Init(prefs);
   hide_completely_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+      prefs::kVerticalTabsHideCompletelyWhenCollapsed,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnHideCompletelyPrefChanged,
           base::Unretained(this)));
@@ -235,7 +235,7 @@ void VerticalTabStripRegionView::ObserveVerticalTabOnRightPref() {
   vertical_tab_on_right_pref_registrar_.Init(
       browser_view()->GetProfile()->GetPrefs());
   vertical_tab_on_right_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsOnRight,
+      prefs::kVerticalTabsOnRight,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnVerticalTabOnRightPrefChanged,
           base::Unretained(this)));
@@ -255,7 +255,7 @@ void VerticalTabStripRegionView::ObserveShowToggleButtonPref() {
   show_toggle_button_pref_registrar_.Init(
       browser_view()->GetProfile()->GetPrefs());
   show_toggle_button_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsShowToggleButton,
+      prefs::kVerticalTabsShowToggleButton,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnShowToggleButtonPrefChanged,
           base::Unretained(this)));
@@ -265,7 +265,7 @@ void VerticalTabStripRegionView::ObserveShowToggleButtonPref() {
 void VerticalTabStripRegionView::OnShowToggleButtonPrefChanged() {
   const bool show_toggle_button =
       browser_view()->GetProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsShowToggleButton);
+          prefs::kVerticalTabsShowToggleButton);
   if (auto* collapse_action = actions::ActionManager::Get().FindAction(
           kActionToggleCollapseVertical, root_action_item())) {
     collapse_action->SetVisible(show_toggle_button);
