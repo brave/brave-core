@@ -1,24 +1,26 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 23a56131e3f17654eec61d54b9fdc8577657e1c4..7a5c2818b3a580d1c25d27f350b3c27bab37fc24 100644
+index 23a56131e3f17654eec61d54b9fdc8577657e1c4..f2a618f7a1f728f492cecf1495ce8a4ceaa28067 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -432,6 +432,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -432,7 +432,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
        params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
+-      Navigate(&params);
 +      BraveModifyStartupTabNavigationParams(tab, browser, params);
-       Navigate(&params);
        continue;
      }
-@@ -467,6 +468,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+ 
+@@ -467,7 +467,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      }
  #endif  // BUILDFLAG(ENABLE_RLZ)
  
+-    Navigate(&params);
 +    BraveModifyStartupTabNavigationParams(tab, browser, params);
-     Navigate(&params);
      first_tab = false;
    }
-@@ -546,7 +548,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+   if (!browser->GetTabStripModel()->GetActiveWebContents() &&
+@@ -546,7 +546,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
        whats_new::ShouldShowForState(local_state, promotions_enabled);
  
    auto result = DetermineStartupTabs(
@@ -27,7 +29,7 @@ index 23a56131e3f17654eec61d54b9fdc8577657e1c4..7a5c2818b3a580d1c25d27f350b3c27b
        is_post_crash_launch, promotions_enabled, whats_new_enabled);
    StartupTabs tabs = std::move(result.tabs);
  
-@@ -882,6 +884,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
+@@ -882,6 +882,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
  void StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast(
      BrowserWindowInterface* browser,
      std::string_view current_version_string) {

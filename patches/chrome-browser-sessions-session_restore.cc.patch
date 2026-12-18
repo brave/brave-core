@@ -1,12 +1,13 @@
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
-index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..32bf3782be98eebadce89a7316eb39e151c0a8ec 100644
+index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..6201fe56cfc8f95ae85012583bac266f2a602f5d 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -1470,6 +1470,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -1470,7 +1470,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
                         : ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
        params.tabstrip_add_types = add_types;
        is_first_tab = false;
+-      Navigate(&params);
 +      BraveModifyStartupTabNavigationParams(startup_tab, browser, params);
-       Navigate(&params);
      }
    }
+ 

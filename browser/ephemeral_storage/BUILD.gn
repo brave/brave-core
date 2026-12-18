@@ -15,7 +15,6 @@ source_set("ephemeral_storage") {
     "browsing_history_cleaner.h",
     "ephemeral_storage_service_factory.cc",
     "ephemeral_storage_service_factory.h",
-    "ephemeral_storage_session_restore_helpers.cc",
     "ephemeral_storage_tab_helper.cc",
     "ephemeral_storage_tab_helper.h",
     "tld_ephemeral_lifetime.cc",
