@@ -86,6 +86,9 @@ describe('AliasList', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    // Default to desktop layout; individual tests can override this.
+    jest.spyOn(loadTimeData, 'getBoolean').mockReturnValue(false)
+
     // Mock dialog.showModal
     HTMLDialogElement.prototype.showModal = jest.fn()
     HTMLDialogElement.prototype.close = jest.fn()
