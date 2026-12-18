@@ -38,6 +38,7 @@
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/startup/startup_browser_creator_impl.h"
 #include "chrome/browser/ui/startup/startup_types.h"
 #include "chrome/browser/ui/tabs/features.h"
@@ -678,10 +679,13 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
       SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
   ASSERT_TRUE(service);
 
-  BrowserWindowInterface* browser_2 = chrome::OpenEmptyWindow(
-      browser()->GetProfile(), /*should_trigger_session_restore=*/false);
+  // Like session restore, add the tab to a window before it's activated, so
+  // it doesn't have the shared pinned tab yet.
+  BrowserWindowInterface* browser_2 = CreateBrowserWindow(
+      BrowserWindowCreateParams(browser()->GetProfile(),
+                                /*from_user_gesture=*/true));
+  chrome::AddTabAt(browser_2, GURL(), /*index=*/-1, /*foreground=*/true);
   TabStripModel* model_2 = browser_2->GetTabStripModel();
-  ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
 
   auto contents = content::WebContents::Create(
       content::WebContents::CreateParams(browser()->GetProfile()));
