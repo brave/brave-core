@@ -6,6 +6,7 @@
 #ifndef BRAVE_BROWSER_UI_TABS_PUBLIC_TAB_CYCLING_CONTROLLER_H_
 #define BRAVE_BROWSER_UI_TABS_PUBLIC_TAB_CYCLING_CONTROLLER_H_
 
+#include <cstddef>
 #include <memory>
 #include <vector>
 
@@ -43,10 +44,12 @@ class TabCyclingController : public TabStripModelObserver,
   // Returns the instance owned by `browser`, or nullptr.
   static TabCyclingController* From(BrowserWindowInterface* browser);
 
-  // Advances the cycling session one step and returns the tab to activate, or
-  // nullptr if there's nothing to cycle to. The first call snapshots the most
-  // recently used order and starts the session; later calls walk that
-  // snapshot until the session ends.
+  // Advances the cycling session one step through the most recently used order
+  // and returns the tab to activate, or nullptr if there's nothing to cycle
+  // to. The first call starts the session; later calls keep walking until it
+  // ends. Stepping doesn't reorder the list, so a cycle can pass over tabs
+  // without making them the next cycle's first stop; only the tab the session
+  // ends on is promoted.
   tabs::TabInterface* AdvanceCycle(Direction direction);
 
   bool is_cycling() const { return !!monitor_; }
@@ -68,11 +71,19 @@ class TabCyclingController : public TabStripModelObserver,
   void OnWidgetActivationChanged(views::Widget* widget, bool active) override;
   void OnWidgetClosing(views::Widget* widget) override;
 
+  // Moves `handle` to the front of `mru_tabs_`, inserting it if absent.
+  void PromoteTabInMRU(tabs::TabHandle handle);
+
   const raw_ref<BrowserWindowInterface> browser_;
 
-  // Tabs in most recently used order, frozen for the current cycling session.
-  // Empty when not cycling.
-  std::vector<tabs::TabHandle> mru_cycle_list_;
+  // Every tab in the window, most recently used first. Maintained across the
+  // window's lifetime, not just while cycling. Order is positional: an
+  // activation moves its tab to the front and an insertion appends, so only
+  // the activations this controller has seen count as use.
+  std::vector<tabs::TabHandle> mru_tabs_;
+
+  // How far the current session has stepped from the front of `mru_tabs_`.
+  size_t mru_cycle_offset_ = 0;
 
   std::unique_ptr<views::EventMonitor> monitor_;
   base::ScopedObservation<views::Widget, views::WidgetObserver>
