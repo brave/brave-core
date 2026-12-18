@@ -123,6 +123,14 @@ inline constexpr char kMiscMetricsCaptchaDictionaryPref[] =
 // implementation details.
 inline constexpr char kMiscMetricsCaptchaLastRecordTime[] =
     "brave.misc_metrics.captcha_last_record_time";
+// Recorded in captcha_rate_metrics.cc. Stores weekly interactive-captcha rates
+// keyed by browsing configuration. Baseline is the first key.
+inline constexpr char kMiscMetricsCaptchaRatesDictionaryPref[] =
+    "brave.misc_metrics.captcha_rates";
+// Similar to kMiscMetricsCaptchaLastRecordTime but for the 7-day
+// interactive-rate window.
+inline constexpr char kMiscMetricsCaptchaRatesLastRecordTime[] =
+    "brave.misc_metrics.captcha_rates_last_record_time";
 
 }  // namespace misc_metrics
 

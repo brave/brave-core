@@ -8,14 +8,18 @@
 #include <array>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "base/memory/ptr_util.h"
 #include "base/notreached.h"
 #include "base/time/time.h"
 #include "base/values.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_stats/brave_stats_updater_params.h"
+#include "brave/browser/misc_metrics/captcha_metrics_report.h"
+#include "brave/browser/misc_metrics/captcha_rate_metrics.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/components/misc_metrics/pref_names.h"
 #include "brave/components/p3a_utils/bucket.h"
@@ -77,15 +81,11 @@ inline constexpr char kCaptchaHcaptchaDictKey[] = "hcaptcha";
 // provider.
 inline constexpr char kCaptchaDictValueTotalKey[] = "total";
 inline constexpr char kCaptchaDictValueUserActivatedKey[] = "user_activated";
-
 constexpr char kCloudflareJavascriptDetectionPath[] =
     "/cdn-cgi/challenge-platform/";
-
 constexpr base::TimeDelta kReportInterval = base::Days(1);
-
 // 0, 1, 2, 3-5, 6-10, 11+
 constexpr int kCaptchaCountBuckets[] = {0, 1, 2, 5, 10};
-
 constexpr auto kCaptchaProvidersToReport =
     std::to_array<CaptchaProviderMetricDetails>({
         {
@@ -115,7 +115,6 @@ bool IsSupportedForProfile(Profile* profile) {
   return profile &&
          (profile->IsRegularProfile() || profile->IsIncognitoProfile());
 }
-
 }  // namespace
 
 class BraveCaptchaPageLoadMetricsObserver
@@ -145,6 +144,15 @@ class BraveCaptchaPageLoadMetricsObserver
   // Full-page captchas loaded in the top level frame.
   ObservePolicy OnCommit(
       content::NavigationHandle* navigation_handle) override {
+    // Page-load denominator for interactive rate metrics.
+    if (!navigation_handle->IsSameDocument() &&
+        navigation_handle->GetURL().SchemeIsHTTPOrHTTPS()) {
+      if (content::WebContents* web_contents = GetDelegate().GetWebContents()) {
+        captcha_metrics_->rate_metrics_->RecordPageLoad(
+            Profile::FromBrowserContext(web_contents->GetBrowserContext()));
+      }
+    }
+
     captcha_metrics_->MaybeRecordCaptchaForUrl(navigation_handle->GetURL(),
                                                /*is_user_activated= */ false);
     return CONTINUE_OBSERVING;
@@ -189,6 +197,11 @@ class BraveCaptchaPageLoadMetricsObserver
       recorded_user_activation_ = true;
       captcha_metrics_->MaybeRecordCaptchaForUrl(url,
                                                  /*is_user_activated= */ true);
+      if (content::WebContents* web_contents =
+              content::WebContents::FromRenderFrameHost(render_frame_host)) {
+        captcha_metrics_->rate_metrics_->RecordUserActivatedCaptcha(
+            Profile::FromBrowserContext(web_contents->GetBrowserContext()));
+      }
     }
   }
 
@@ -285,8 +298,10 @@ void CaptchaMetrics::CloudflareJsDetectionTabHelper::OnDiscardContents(
                                                        new_contents);
 }
 
-CaptchaMetrics::CaptchaMetrics(PrefService* local_state)
-    : local_state_(local_state) {
+CaptchaMetrics::CaptchaMetrics(PrefService* local_state,
+                               std::unique_ptr<CaptchaRateMetrics> rate_metrics)
+    : rate_metrics_(std::move(rate_metrics)), local_state_(local_state) {
+  CHECK(rate_metrics_);
   MaybeReport();
 }
 
@@ -296,6 +311,7 @@ CaptchaMetrics::~CaptchaMetrics() = default;
 void CaptchaMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kMiscMetricsCaptchaDictionaryPref, {});
   registry->RegisterTimePref(kMiscMetricsCaptchaLastRecordTime, {});
+  CaptchaRateMetrics::RegisterPrefs(registry);
 }
 
 // static
@@ -388,37 +404,15 @@ void CaptchaMetrics::MaybeRecordCaptchaForUrl(const GURL& url,
 }
 
 void CaptchaMetrics::MaybeReport() {
-  base::Time now = base::Time::Now();
-  base::Time last_recorded_time =
-      local_state_->GetTime(kMiscMetricsCaptchaLastRecordTime);
-
-  // We have already collected the metrics at the |last_recorded_time| but
-  // if hit this condition, it means the browser process was destroyed
-  // in between. So, we need to re-schedule the timer again to capture the
-  // reports.
-  if (!last_recorded_time.is_null() &&
-      now - last_recorded_time < kReportInterval) {
-    report_timer_.Start(FROM_HERE, last_recorded_time + kReportInterval, this,
-                        &CaptchaMetrics::MaybeReport);
-    return;
-  }
-
-  // In the first ever recorded run, last_recorded_time is null and so are the
-  // various captcha storages. So, we can skip emitting as it doesn't reflect
-  // no captchas were seen.
-  if (!last_recorded_time.is_null()) {
-    for (const auto& provider : kCaptchaProvidersToReport) {
-      MaybeReportProvider(provider);
-    }
-
-    // Re-initialize the dict.
-    local_state_->ClearPref(kMiscMetricsCaptchaDictionaryPref);
-  }
-
-  // Update the last recorded time to now, and start the timer.
-  local_state_->SetTime(kMiscMetricsCaptchaLastRecordTime, now);
-  report_timer_.Start(FROM_HERE, now + kReportInterval, this,
-                      &CaptchaMetrics::MaybeReport);
+  MaybeReportAndReschedule(
+      local_state_, kMiscMetricsCaptchaLastRecordTime, kReportInterval,
+      report_timer_,
+      base::BindRepeating(&CaptchaMetrics::MaybeReport, base::Unretained(this)),
+      kMiscMetricsCaptchaDictionaryPref, [this]() {
+        for (const auto& provider : kCaptchaProvidersToReport) {
+          MaybeReportProvider(provider);
+        }
+      });
 }
 
 void CaptchaMetrics::MaybeReportProvider(
