@@ -140,8 +140,6 @@ void BraveContentRendererClient::
 
   // Disable the fenced frames API; kFencedFrames is disabled browser-side.
   blink::WebRuntimeFeatures::EnableFencedFrames(false);
-  // Disable topics APIs because kBrowsingTopics feature is disabled
-  blink::WebRuntimeFeatures::EnableTopicsAPI(false);
   blink::WebRuntimeFeatures::EnableWebGPUExperimentalFeatures(false);
   blink::WebRuntimeFeatures::EnableWebNFC(false);
 
