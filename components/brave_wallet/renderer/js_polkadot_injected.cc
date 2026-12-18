@@ -308,20 +308,35 @@ v8::Local<v8::Promise> JSPolkadotInjected::SignPayload(
 
   v8::Local<v8::Context> context = isolate->GetCurrentContext();
   v8::Local<v8::String> payload_json;
+
+  bool stringified = false;
   {
     v8::TryCatch try_catch(isolate);
-    // Stringify can fail for cyclic data structures and certain bigint
-    // payloads. If we hit this, it means we definitely did not receive a
-    // well-formed SignerPayloadJSON.
-    if (!v8::JSON::Stringify(context, payload.As<v8::Object>())
-             .ToLocal(&payload_json)) {
-      return RejectedPromise(isolate, kInvalidPayloadError);
+    auto weak_this = weak_ptr_factory_.GetWeakPtr();
+
+    stringified = v8::JSON::Stringify(context, payload.As<v8::Object>())
+                      .ToLocal(&payload_json);
+
+    // Copy chromium pattern used in execute_js_console_capture.cc's
+    // `FormatConsoleArg`.
+    if (try_catch.HasTerminated()) {
+      try_catch.ReThrow();
+      return v8::Local<v8::Promise>();
+    }
+    try_catch.Reset();
+    if (!weak_this) {
+      return v8::Local<v8::Promise>();
     }
   }
 
-  // Treat all JSON.stringify() calls as a code-execution surface, which means
-  // it can even do something nefarious like removing the polkadot-bridge
-  // iframe.
+  // Stringify can fail for cyclic data structures and certain bigint
+  // payloads. If we hit this, it means we definitely did not receive a
+  // well-formed SignerPayloadJSON.
+  if (!stringified) {
+    return RejectedPromise(isolate, kInvalidPayloadError);
+  }
+
+  // A nested message loop (alert(), sync XHR) can process a pipe disconnect.
   if (!polkadot_api_.is_bound() || !polkadot_api_.is_connected()) {
     return RejectedPromise(isolate, kRequestFailedError);
   }
