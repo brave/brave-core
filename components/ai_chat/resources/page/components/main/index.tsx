@@ -37,7 +37,7 @@ import styles from './style.module.scss'
 import Attachments from '../attachments'
 import useHasConversationStarted from '../../hooks/useHasConversationStarted'
 import useIsDocumentVisible from '../../hooks/useIsDocumentVisible'
-import { useExtractedQuery } from '../filter_menu/query'
+import { useExtractedQuery, useIsTriggerTyped } from '../filter_menu/query'
 import TabsMenu from '../filter_menu/attachments_menu'
 import { stringifyContent } from '../input_box/editable_content'
 
@@ -114,13 +114,14 @@ function Main() {
     return false
   }
 
-  const extractedQuery = useExtractedQuery(
-    stringifyContent(conversationContext.inputText),
-    {
-      onlyAtStart: true,
-      triggerCharacter: '/',
-    },
-  )
+  const input = stringifyContent(conversationContext.inputText)
+  const queryOptions = { onlyAtStart: true, triggerCharacter: '/' }
+  const extractedQuery = useExtractedQuery(input, queryOptions)
+
+  // Only filter tools for a / the user typed. Otherwise pasting text which
+  // starts with one (e.g. a file path) opens the menu over the input.
+  const [isSlashTyped, setIsSlashTyped] = useIsTriggerTyped(input, queryOptions)
+  const toolsQuery = isSlashTyped ? extractedQuery : null
 
   // Transform skills into ActionGroup format and append to actionList
   const categoriesWithSkills = React.useMemo(() => {
@@ -149,10 +150,12 @@ function Main() {
       requestAnimationFrame(() => {
         inputBoxRef.current?.focusInput()
       })
+      setIsSlashTyped(false)
     },
     [
       conversationContext.handleSkillClick,
       conversationContext.handleActionTypeClick,
+      setIsSlashTyped,
     ],
   )
 
@@ -285,7 +288,7 @@ function Main() {
             && conversationContext.isToolsMenuOpen
           }
           setIsOpen={conversationContext.setIsToolsMenuOpen}
-          query={extractedQuery}
+          query={toolsQuery}
           categories={categoriesWithSkills}
           isMobile={aiChatContext.isMobile}
           handleClick={handleToolsMenuClick}

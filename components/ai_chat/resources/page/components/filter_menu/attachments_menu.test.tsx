@@ -12,12 +12,47 @@ import { ContentType } from 'gen/brave/components/ai_chat/core/common/mojom/comm
 import * as Mojom from '../../../common/mojom'
 import { MockContext, MockContextProps } from '../../state/mock_context'
 import TabsMenu from './attachments_menu'
+import { stringifyContent } from '../input_box/editable_content'
 
-// The menu's open state is gated on a transition of `query !== null`. Render
-// once without input so any async data (bookmarks, history) can settle, then
-// rerender with the desired `inputText` so the transition fires and the menu
-// actually opens.
-async function renderOpenedMenu(props: Omit<MockContextProps, 'children'>) {
+// Dispatches the `input` event the editor gets when the user types or pastes.
+// Uses the test's editor if it has one, or else a stand-in containing `text`,
+// with the cursor after the last @, as if the user just typed it.
+function dispatchEditorInput(text: string, init: InputEventInit) {
+  const existing = document.querySelector<HTMLElement>('[data-editor]')
+  const editor = existing ?? document.createElement('div')
+  if (!existing) {
+    editor.setAttribute('data-editor', 'true')
+    editor.textContent = text
+    document.body.appendChild(editor)
+  }
+
+  const node = editor.firstChild
+  if (node) {
+    const range = document.createRange()
+    range.setStart(node, (node.textContent ?? '').lastIndexOf('@') + 1)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+  }
+
+  act(() => {
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true, ...init }))
+  })
+  if (!existing) editor.remove()
+}
+
+const typeAt = (text: string) =>
+  dispatchEditorInput(text, { inputType: 'insertText', data: '@' })
+const paste = (text: string) =>
+  dispatchEditorInput(text, { inputType: 'insertFromPaste' })
+
+// The menu's open state is gated on a transition of `query !== null`, and only
+// opens for an @ the user typed. Render once without input so any async data
+// (bookmarks, history) can settle, then type the @ and rerender with the
+// desired `inputText` so the transition fires and the menu actually opens.
+async function renderOpenedMenu(
+  props: Omit<MockContextProps, 'children'>,
+  enterTrigger: (text: string) => void = typeAt,
+) {
   const result = render(
     <MockContext
       {...props}
@@ -31,6 +66,7 @@ async function renderOpenedMenu(props: Omit<MockContextProps, 'children'>) {
   await act(async () => {
     await Promise.resolve()
   })
+  enterTrigger(stringifyContent(props.conversationOverrides?.inputText ?? []))
   result.rerender(
     <MockContext {...props}>
       <TabsMenu />
@@ -407,14 +443,10 @@ describe('TabsMenu', () => {
       }),
     )
 
-    render(
-      <MockContext
-        conversationOverrides={{ inputText: ['@ab'] }}
-        historyService={{ getHistory }}
-      >
-        <TabsMenu />
-      </MockContext>,
-    )
+    await renderOpenedMenu({
+      conversationOverrides: { inputText: ['@ab'] },
+      historyService: { getHistory },
+    })
 
     expect(getHistory).toHaveBeenCalledWith('ab', null)
   })
@@ -461,6 +493,131 @@ describe('TabsMenu', () => {
 
     expect(await findByText('GitHub')).toBeInTheDocument()
     expect(queryByText('Brave Search')).not.toBeInTheDocument()
+  })
+
+  describe('only opens for a typed @', () => {
+    const tabs = [
+      {
+        contentId: 1,
+        title: 'brave.com',
+        url: { url: 'https://brave.com' },
+        id: 1,
+      },
+      {
+        contentId: 2,
+        title: 'Test 2',
+        url: { url: 'https://test2.com' },
+        id: 2,
+      },
+    ]
+
+    const flush = () =>
+      act(async () => {
+        await Promise.resolve()
+      })
+
+    const getMenu = (container: HTMLElement) =>
+      container.querySelector('leo-buttonmenu')
+
+    it('stays closed when the @ was pasted', async () => {
+      const getHistory = jest.fn(() => Promise.resolve({ history: [] }))
+      const { container } = await renderOpenedMenu(
+        {
+          conversationOverrides: { inputText: ['Email jay@brave.com'] },
+          initialState: { tabs },
+          historyService: { getHistory },
+        },
+        paste,
+      )
+      await flush()
+
+      expect(getMenu(container)).toHaveProperty('isOpen', false)
+      expect(getHistory).not.toHaveBeenCalledWith('brave.com', null)
+    })
+
+    it('stays closed when the @ was not typed', async () => {
+      const { container } = await renderOpenedMenu(
+        {
+          conversationOverrides: { inputText: ['Email jay@brave.com'] },
+          initialState: { tabs },
+        },
+        () => {},
+      )
+      await flush()
+
+      expect(getMenu(container)).toHaveProperty('isOpen', false)
+    })
+
+    it('stays closed when an @ is typed in the middle of a word', async () => {
+      const { container } = await renderOpenedMenu({
+        conversationOverrides: { inputText: ['Email jay@'] },
+        initialState: { tabs },
+      })
+      await flush()
+
+      expect(getMenu(container)).toHaveProperty('isOpen', false)
+    })
+
+    it('filters by the text after a typed @ following a pasted one', async () => {
+      const { container } = await renderOpenedMenu({
+        conversationOverrides: { inputText: ['Email jay@brave.com @Test'] },
+        initialState: { tabs },
+      })
+
+      await waitFor(() => {
+        expect(getMenu(container)).toHaveProperty('isOpen', true)
+        const matches = Array.from(container.querySelectorAll('.matchedText'))
+        expect(matches).toHaveLength(1)
+        expect(matches[0]).toHaveTextContent('Test')
+      })
+    })
+
+    it('closes when text is pasted while it is open', async () => {
+      const props = {
+        conversationOverrides: { inputText: ['@'] },
+        initialState: { tabs },
+      }
+      const { container, rerender } = await renderOpenedMenu(props)
+      await waitFor(() =>
+        expect(getMenu(container)).toHaveProperty('isOpen', true),
+      )
+
+      paste('@Test')
+      rerender(
+        <MockContext
+          {...props}
+          conversationOverrides={{ inputText: ['@Test'] }}
+        >
+          <TabsMenu />
+        </MockContext>,
+      )
+      await flush()
+
+      expect(getMenu(container)).toHaveProperty('isOpen', false)
+    })
+
+    it('closes when the typed @ is deleted, even with a pasted one left', async () => {
+      const props = {
+        conversationOverrides: { inputText: ['Email jay@brave.com @'] },
+        initialState: { tabs },
+      }
+      const { container, rerender } = await renderOpenedMenu(props)
+      await waitFor(() =>
+        expect(getMenu(container)).toHaveProperty('isOpen', true),
+      )
+
+      rerender(
+        <MockContext
+          {...props}
+          conversationOverrides={{ inputText: ['Email jay@brave.com '] }}
+        >
+          <TabsMenu />
+        </MockContext>,
+      )
+      await flush()
+
+      expect(getMenu(container)).toHaveProperty('isOpen', false)
+    })
   })
 
   describe('attachment insertion', () => {
@@ -587,6 +744,50 @@ describe('TabsMenu', () => {
 
       // Cleanup
       document.body.removeChild(editor)
+    })
+
+    it('should keep pasted text containing @ before the trigger', async () => {
+      const editor = document.createElement('div')
+      editor.setAttribute('data-editor', 'true')
+      editor.contentEditable = 'true'
+      editor.textContent = 'Email jay@brave.com @my'
+      document.body.appendChild(editor)
+
+      const { container } = await renderOpenedMenu({
+        conversationOverrides: { inputText: ['Email jay@brave.com @my'] },
+        initialState: {
+          conversationState: { conversationUuid: '1' },
+          tabs: [
+            {
+              contentId: 1,
+              title: 'My Tab',
+              url: { url: 'https://example.com' },
+              id: 1,
+            },
+          ],
+        },
+      })
+
+      const menuItem = await waitFor(() => {
+        const item = container.querySelector<HTMLElement>('leo-menu-item')
+        expect(item).toBeTruthy()
+        return item!
+      })
+
+      const range = document.createRange()
+      range.setStart(editor.firstChild!, 23)
+      range.collapse(true)
+      window.getSelection()!.removeAllRanges()
+      window.getSelection()!.addRange(range)
+
+      menuItem.click()
+
+      expect(editor.textContent).toBe('Email jay@brave.com My Tab')
+      expect(
+        editor.querySelector('[data-type="attachment"]')?.textContent,
+      ).toBe('My Tab')
+
+      editor.remove()
     })
   })
 
