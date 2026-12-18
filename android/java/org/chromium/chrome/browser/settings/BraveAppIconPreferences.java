@@ -118,7 +118,11 @@ public class BraveAppIconPreferences extends BravePreferenceFragment {
                 new AlertDialog.Builder(
                                 requireContext(), R.style.ThemeOverlay_BrowserUI_AlertDialog)
                         .setTitle(R.string.change_app_icon_dialog_title)
-                        .setMessage(R.string.change_app_icon_dialog_message)
+                        .setMessage(
+                                getString(R.string.change_app_icon_dialog_restart_message)
+                                        + "\n\n"
+                                        + getString(
+                                                R.string.change_app_icon_dialog_shortcut_message))
                         .setNegativeButton(R.string.cancel, null)
                         .setPositiveButton(
                                 R.string.change_app_icon_dialog_confirm,

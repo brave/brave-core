@@ -848,8 +848,11 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_CHANGE_APP_ICON_DIALOG_TITLE" desc="Title of the dialog that confirms changing the launcher icon.">
         Change app icon?
       </message>
-      <message name="IDS_CHANGE_APP_ICON_DIALOG_MESSAGE" desc="Message of the dialog that confirms changing the launcher icon, which restarts the app and may remove the home screen shortcut.">
-        Brave needs to restart to change its icon.\n\nYour home screen shortcut may be removed. If it is, open your app list, then touch and hold Brave to add it back.
+      <message name="IDS_CHANGE_APP_ICON_DIALOG_RESTART_MESSAGE" desc="First paragraph of the dialog that confirms changing the launcher icon. Says that the app restarts.">
+        Brave needs to restart to change its icon.
+      </message>
+      <message name="IDS_CHANGE_APP_ICON_DIALOG_SHORTCUT_MESSAGE" desc="Second paragraph of the dialog that confirms changing the launcher icon. Says that the home screen shortcut may be removed and how to add it back.">
+        Your home screen shortcut may be removed. If it is, open your app list, then touch and hold Brave to add it back.
       </message>
       <message name="IDS_CHANGE_APP_ICON_DIALOG_CONFIRM" desc="Button in the change app icon dialog that changes the icon and restarts the app.">
         Restart
