@@ -63,7 +63,6 @@ import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ActivityTabProvider;
 import org.chromium.chrome.browser.app.appmenu.AppMenuPropertiesDelegateImpl.MenuGroup;
-import org.chromium.chrome.browser.app.appmenu.BraveExtensionsMenuItemViewBinder;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
 import org.chromium.chrome.browser.bookmarks.PowerBookmarkUtils;
 import org.chromium.chrome.browser.commerce.ShoppingServiceFactory;
@@ -492,30 +491,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         assertEquals(
                 R.id.divider_line_id,
                 modelList.get(index + 1).model.get(AppMenuItemProperties.MENU_ITEM_ID));
-        PropertyModel model = modelList.get(index).model;
-        assertTrue(model.get(AppMenuItemProperties.ENABLED));
-        assertNull(model.get(BraveExtensionsMenuItemViewBinder.SUBTITLE));
-    }
-
-    @Test
-    @Config(qualifiers = "sw320dp")
-    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
-    public void testExtensionsItem_InternalPage_DisabledWithSubtitle() {
-        setUpMocksForPageMenu();
-        setMenuOptions(new MenuOptions());
-        // The visible URL is a regular site, but the committed page is internal.
-        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.CHROME_ABOUT);
-
-        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
-
-        int index = indexOfMenuId(modelList, R.id.brave_extensions_menu_id);
-        assertTrue("Extensions item missing:" + getMenuTitles(modelList), index >= 0);
-        PropertyModel model = modelList.get(index).model;
-        assertFalse(model.get(AppMenuItemProperties.ENABLED));
-        assertEquals(
-                ContextUtils.getApplicationContext()
-                        .getString(R.string.brave_menu_extensions_unavailable_on_internal_pages),
-                model.get(BraveExtensionsMenuItemViewBinder.SUBTITLE));
+        assertTrue(modelList.get(index).model.get(AppMenuItemProperties.ENABLED));
     }
 
     @Test
@@ -627,7 +603,8 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     @Test
     @Config(qualifiers = "sw320dp")
     @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
-    public void testPinnedExtensions_InternalPage_Disabled() {
+    public void testExtensions_InternalPage_Enabled() {
+        // Matches tablets: extension permissions, not the menu, keep extensions off internal pages.
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());
         when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.CHROME_ABOUT);
@@ -635,9 +612,12 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
 
         MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
 
-        int index = indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id);
-        assertTrue("Pinned item missing:" + getMenuTitles(modelList), index >= 0);
-        assertFalse(modelList.get(index).model.get(AppMenuItemProperties.ENABLED));
+        int index = indexOfMenuId(modelList, R.id.brave_extensions_menu_id);
+        assertTrue("Extensions item missing:" + getMenuTitles(modelList), index >= 0);
+        assertTrue(modelList.get(index).model.get(AppMenuItemProperties.ENABLED));
+        int pinnedIndex = indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id);
+        assertTrue("Pinned item missing:" + getMenuTitles(modelList), pinnedIndex >= 0);
+        assertTrue(modelList.get(pinnedIndex).model.get(AppMenuItemProperties.ENABLED));
     }
 
     @Test

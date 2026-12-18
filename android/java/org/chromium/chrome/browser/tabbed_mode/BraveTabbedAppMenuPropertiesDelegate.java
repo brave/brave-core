@@ -16,7 +16,6 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -45,7 +44,6 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ActivityTabProvider;
 import org.chromium.chrome.browser.app.appmenu.AppMenuIconRowFooter;
 import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;
-import org.chromium.chrome.browser.app.appmenu.BraveExtensionsMenuItemViewBinder;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.homepage.HomepageManager;
@@ -82,9 +80,7 @@ import org.chromium.components.embedder_support.util.UrlConstants;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.modaldialog.ModalDialogManager;
-import org.chromium.ui.modelutil.LayoutViewBuilder;
 import org.chromium.ui.modelutil.MVCListAdapter;
-import org.chromium.ui.modelutil.ModelListAdapter;
 import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.url.GURL;
 
@@ -92,16 +88,12 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /** Brave's extension for TabbedAppMenuPropertiesDelegate */
 @NullMarked
 public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertiesDelegate {
-    // The menu's ListView needs contiguous view types, so this follows upstream's last one.
-    private static final int BRAVE_EXTENSIONS_ITEM = TabbedAppMenuItemType.NEW_INCOGNITO + 1;
-    private static final String BRAVE_SCHEME = "brave";
     public static final String EXTENSION_ACTION_ID_BUNDLE_KEY = "extension_action_id";
 
     private final AppMenuDelegate mBraveAppMenuDelegate;
@@ -777,8 +769,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     private MVCListAdapter.ListItem buildBraveExtensionsItem() {
         PropertyModel model =
                 AppMenuItemUtils.populateBaseModelForTextItem(
-                                new PropertyModel.Builder(
-                                        BraveExtensionsMenuItemViewBinder.ALL_KEYS),
+                                new PropertyModel.Builder(AppMenuItemProperties.ALL_KEYS),
                                 mAppMenuItemTheme,
                                 R.id.brave_extensions_menu_id,
                                 isMenuIconAtStart())
@@ -790,14 +781,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                                 AppCompatResources.getDrawable(
                                         mContext, R.drawable.ic_browser_extensions))
                         .build();
-        if (!canRunExtensionsOnCurrentPage()) {
-            model.set(
-                    BraveExtensionsMenuItemViewBinder.SUBTITLE,
-                    mContext.getString(
-                            R.string.brave_menu_extensions_unavailable_on_internal_pages));
-            model.set(AppMenuItemProperties.ENABLED, false);
-        }
-        return new MVCListAdapter.ListItem(BRAVE_EXTENSIONS_ITEM, model);
+        return new MVCListAdapter.ListItem(AppMenuHandler.AppMenuItemType.STANDARD, model);
     }
 
     // Customize menu hides them along with the Extensions item they follow.
@@ -812,7 +796,6 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         mPinnedExtensionsCoordinator = coordinator;
         coordinator.setActionUpdatedListener(this::updatePinnedExtensionIcon);
 
-        boolean enabled = canRunExtensionsOnCurrentPage();
         List<Integer> previousItemIds =
                 Arrays.asList(R.id.brave_extensions_menu_id, R.id.brave_pinned_extension_menu_id);
         for (String actionId : coordinator.getPinnedActionIds()) {
@@ -829,7 +812,6 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                             .with(AppMenuItemProperties.TITLE_CONDENSED, name)
                             // The extension's own icon.
                             .with(AppMenuItemProperties.ICON_NO_TINT, true)
-                            .with(AppMenuItemProperties.ENABLED, enabled)
                             .build();
             mPinnedExtensionActionIds.put(model, actionId);
             setPinnedExtensionIcon(model, coordinator.getActionIcon(actionId));
@@ -908,12 +890,6 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         // The ids stay until the next build: the click is handled after the menu is dismissed.
     }
 
-    private boolean canRunExtensionsOnCurrentPage() {
-        Tab tab = mActivityTabProvider.get();
-        WebContents webContents = tab != null ? tab.getWebContents() : null;
-        return webContents != null && !isInternalPage(webContents.getLastCommittedUrl());
-    }
-
     @Override
     public @Nullable Bundle getBundleForMenuItem(PropertyModel model) {
         String actionId = mPinnedExtensionActionIds.get(model);
@@ -923,23 +899,6 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
             return bundle;
         }
         return super.getBundleForMenuItem(model);
-    }
-
-    private static boolean isInternalPage(GURL url) {
-        return UrlUtilities.isInternalScheme(url) || BRAVE_SCHEME.equals(url.getScheme());
-    }
-
-    @Override
-    public void registerCustomViewBinders(
-            ModelListAdapter modelListAdapter,
-            SparseArray<BiFunction<Context, PropertyModel, Integer>> customSizingSuppliers) {
-        super.registerCustomViewBinders(modelListAdapter, customSizingSuppliers);
-        modelListAdapter.registerType(
-                BRAVE_EXTENSIONS_ITEM,
-                new LayoutViewBuilder<>(R.layout.brave_extensions_menu_item),
-                BraveExtensionsMenuItemViewBinder::bind);
-        customSizingSuppliers.append(
-                BRAVE_EXTENSIONS_ITEM, BraveExtensionsMenuItemViewBinder::getPixelHeight);
     }
 
     private MVCListAdapter.ListItem buildBraveVpnItem() {
