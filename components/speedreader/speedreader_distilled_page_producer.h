@@ -38,11 +38,13 @@ class SpeedreaderDistilledPageProducer : public body_sniffer::BodyProducer {
   void OnComplete() override;
 
  private:
-  explicit SpeedreaderDistilledPageProducer(
+  SpeedreaderDistilledPageProducer(
       const GURL& request_url,
+      int64_t navigation_id,
       base::WeakPtr<SpeedreaderDelegate> speedreader_delegate);
 
   GURL request_url_;
+  int64_t navigation_id_;
   base::WeakPtr<SpeedreaderDelegate> speedreader_delegate_;
 };
 
