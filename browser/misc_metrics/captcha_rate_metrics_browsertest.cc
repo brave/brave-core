@@ -110,21 +110,31 @@ class CaptchaInteractiveRateMetricsBrowserTest
 
 IN_PROC_BROWSER_TEST_P(CaptchaInteractiveRateMetricsBrowserTest,
                        RecordsInteractiveRatePageLoads) {
-  const int page_loads_before = GetInteractiveRateCount("page_loads");
+  const int page_loads_before =
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey);
   NavigateAndWaitForLoad(GetURL("example.com", "/simple.html"));
 
-  EXPECT_EQ(GetInteractiveRateCount("page_loads"), page_loads_before + 1);
-  EXPECT_EQ(GetInteractiveRateCount("user_activated"), 0);
+  EXPECT_EQ(
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey),
+      page_loads_before + 1);
+  EXPECT_EQ(
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValueUserActivatedKey),
+      0);
 }
 
 IN_PROC_BROWSER_TEST_P(CaptchaInteractiveRateMetricsBrowserTest,
                        RecordsInteractiveRateUserActivatedCaptcha) {
-  const int page_loads_before = GetInteractiveRateCount("page_loads");
+  const int page_loads_before =
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey);
   NavigateAndWaitForLoad(GoogleCaptchaUrl());
   ASSERT_TRUE(content::ExecJs(web_contents(), "true"));
 
-  EXPECT_EQ(GetInteractiveRateCount("page_loads"), page_loads_before + 1);
-  EXPECT_EQ(GetInteractiveRateCount("user_activated"), 1);
+  EXPECT_EQ(
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValuePageLoadKey),
+      page_loads_before + 1);
+  EXPECT_EQ(
+      GetInteractiveRateCount(kCaptchaInteractiveRateDictValueUserActivatedKey),
+      1);
 }
 
 INSTANTIATE_TEST_SUITE_P(

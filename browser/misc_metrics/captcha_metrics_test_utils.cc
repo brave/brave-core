@@ -42,7 +42,7 @@ Profile* LoadBaselineConfiguration(Profile* profile, int configuration_bits) {
 const char* CaptchaInteractiveRateDictKey(CaptchaInteractiveRateConfig config) {
   switch (config) {
     case CaptchaInteractiveRateConfig::kBaseline:
-      return "baseline";
+      return kCaptchaInteractiveRateBaselineDictKey;
   }
   NOTREACHED();
 }

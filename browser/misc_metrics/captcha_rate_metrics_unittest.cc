@@ -62,12 +62,7 @@ class CaptchaInteractiveRateMetricsTest
     active_profile_ = profile_.get();
 
     metrics_ = std::make_unique<CaptchaRateMetrics>(
-        &pref_service_, BraveShieldsSettingsServiceFactory::GetInstance()
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-                            ,
-        brave_vpn::BraveVpnServiceFactory::GetInstance()
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-    );
+        &pref_service_, BraveShieldsSettingsServiceFactory::GetInstance());
     // Construction sets last-report time without emitting. Advance so later
     // records stay inside the reporting window.
     task_environment_.FastForwardBy(base::Seconds(1));
@@ -207,8 +202,9 @@ TEST_P(CaptchaInteractiveRateMetricsTest, RecordsPageLoadsAndUserActivated) {
 
   const base::DictValue* counts = RecordedCounts();
   ASSERT_TRUE(counts);
-  EXPECT_EQ(counts->FindInt("page_loads"), 2);
-  EXPECT_EQ(counts->FindInt("user_activated"), 1);
+  EXPECT_EQ(counts->FindInt(kCaptchaInteractiveRateDictValuePageLoadKey), 2);
+  EXPECT_EQ(counts->FindInt(kCaptchaInteractiveRateDictValueUserActivatedKey),
+            1);
 }
 
 TEST_P(CaptchaInteractiveRateMetricsTest,

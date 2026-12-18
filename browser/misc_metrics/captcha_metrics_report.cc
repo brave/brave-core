@@ -5,6 +5,8 @@
 
 #include "brave/browser/misc_metrics/captcha_metrics_report.h"
 
+#include <string_view>
+
 #include "base/location.h"
 #include "base/timer/wall_clock_timer.h"
 #include "components/prefs/pref_service.h"
@@ -12,11 +14,11 @@
 namespace misc_metrics {
 
 void MaybeReportAndReschedule(PrefService* local_state,
-                              const char* last_record_time_pref,
+                              std::string_view last_record_time_pref,
                               base::TimeDelta interval,
                               base::WallClockTimer& timer,
                               base::RepeatingClosure callback,
-                              const char* counts_dict_pref,
+                              std::string_view counts_dict_pref,
                               base::FunctionRef<void()> report) {
   base::Time now = base::Time::Now();
   base::Time last_recorded_time = local_state->GetTime(last_record_time_pref);

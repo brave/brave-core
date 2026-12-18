@@ -14,7 +14,6 @@
 #include "brave/browser/misc_metrics/media_session_metrics_impl.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
 #include "brave/browser/serp_metrics/serp_metrics_p3a.h"
-#include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/misc_metrics/default_browser_monitor.h"
 #include "brave/components/misc_metrics/features.h"
@@ -32,9 +31,6 @@
 #include "brave/components/misc_metrics/privacy_hub_metrics.h"
 #include "brave/components/misc_metrics/tab_metrics.h"
 #endif
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-#include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
 
 namespace misc_metrics {
 
@@ -63,12 +59,7 @@ ProcessMiscMetrics::ProcessMiscMetrics(PrefService* local_state)
     captcha_metrics_ = std::make_unique<CaptchaMetrics>(
         local_state,
         std::make_unique<CaptchaRateMetrics>(
-            local_state, BraveShieldsSettingsServiceFactory::GetInstance()
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-                             ,
-            brave_vpn::BraveVpnServiceFactory::GetInstance()
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-                ));
+            local_state, BraveShieldsSettingsServiceFactory::GetInstance()));
   }
   image_metadata_stripper_metrics_ =
       std::make_unique<ImageMetadataStripperMetrics>(local_state);

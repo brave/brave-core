@@ -6,6 +6,8 @@
 #ifndef BRAVE_BROWSER_MISC_METRICS_CAPTCHA_METRICS_REPORT_H_
 #define BRAVE_BROWSER_MISC_METRICS_CAPTCHA_METRICS_REPORT_H_
 
+#include <string_view>
+
 #include "base/functional/callback.h"
 #include "base/functional/function_ref.h"
 #include "base/time/time.h"
@@ -23,11 +25,11 @@ namespace misc_metrics {
 // Skips |report| on a first-ever run. Reschedules without reporting when the
 // interval has not yet elapsed.
 void MaybeReportAndReschedule(PrefService* local_state,
-                              const char* last_record_time_pref,
+                              std::string_view last_record_time_pref,
                               base::TimeDelta interval,
                               base::WallClockTimer& timer,
                               base::RepeatingClosure callback,
-                              const char* counts_dict_pref,
+                              std::string_view counts_dict_pref,
                               base::FunctionRef<void()> report);
 
 }  // namespace misc_metrics

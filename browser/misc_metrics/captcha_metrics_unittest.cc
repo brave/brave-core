@@ -14,7 +14,6 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "brave/browser/misc_metrics/captcha_rate_metrics.h"
-#include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/misc_metrics/pref_names.h"
 #include "brave/components/p3a_utils/test_event_relay_observer.h"
 #include "components/prefs/testing_pref_service.h"
@@ -55,12 +54,7 @@ class CaptchaMetricsTest : public testing::Test {
     CaptchaMetrics::RegisterPrefs(pref_service_.registry());
     metrics_ = std::make_unique<CaptchaMetrics>(
         &pref_service_,
-        std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-                                             ,
-                                             nullptr
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-                                             ));
+        std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr));
     metrics_->EnsureDefaultCaptchaProviders();
 
     // Construction sets last-report time to t=0 without emitting. Events
@@ -113,12 +107,7 @@ TEST_F(CaptchaMetricsTest, DoesNotRecordNonCaptchaUrl) {
 TEST_F(CaptchaMetricsTest, DoesNotRereportOnRestartWithinInterval) {
   metrics_ = std::make_unique<CaptchaMetrics>(
       &pref_service_,
-      std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-                                           ,
-                                           nullptr
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-                                           ));
+      std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr));
 
   ExpectNoSamples();
 }

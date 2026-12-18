@@ -7,6 +7,7 @@
 
 #include <array>
 #include <optional>
+#include <string_view>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
@@ -31,10 +32,10 @@
 #include "content/public/browser/browser_thread.h"
 #include "url/gurl.h"
 
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#if BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
 #include "brave/components/brave_vpn/browser/brave_vpn_service.h"
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
+#endif  // BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
 
 namespace misc_metrics {
 
@@ -52,11 +53,6 @@ namespace {
 //          "user_activated": user_activated_count
 //      },
 //  }
-inline constexpr char kCaptchaInteractiveRateBaselineDictKey[] = "baseline";
-inline constexpr char kCaptchaInteractiveRateDictValuePageLoadKey[] =
-    "page_loads";
-inline constexpr char kCaptchaInteractiveRateDictValueUserActivatedKey[] =
-    "user_activated";
 constexpr base::TimeDelta kReportInterval = base::Days(7);
 // Values are percentages: 0, 1, 2, 3-5, 6-10, 11-25, 26-50, 50+
 constexpr int kCaptchaRateBuckets[] = {0, 1, 2, 5, 10, 25, 50};
@@ -117,23 +113,41 @@ const char* CaptchaInteractiveRateHistogramName(
   NOTREACHED();
 }
 
+void ReportRates(const base::DictValue& rates) {
+  for (const auto& details : kCaptchaConfigsToReport) {
+    const base::DictValue* counts =
+        rates.FindDict(CaptchaInteractiveRateDictKey(details.config));
+    if (!counts) {
+      continue;
+    }
+
+    const int page_loads =
+        counts->FindInt(kCaptchaInteractiveRateDictValuePageLoadKey)
+            .value_or(0);
+    if (page_loads <= 0) {
+      continue;
+    }
+
+    const int user_activated =
+        counts->FindInt(kCaptchaInteractiveRateDictValueUserActivatedKey)
+            .value_or(0);
+
+    p3a_utils::SetCustomAttribute(
+        kCaptchaCustomAttributeBotName,
+        brave_stats::IsHeadlessOrAutomationMode() ? "true" : "false");
+    p3a_utils::RecordPercentageHistogram(
+        CaptchaInteractiveRateHistogramName(details.config),
+        kCaptchaRateBuckets, user_activated, page_loads);
+  }
+}
+
 }  // namespace
 
 CaptchaRateMetrics::CaptchaRateMetrics(
     PrefService* local_state,
-    BraveShieldsSettingsServiceFactory* shields_settings_factory
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-    ,
-    brave_vpn::BraveVpnServiceFactory* vpn_service_factory
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-    )
+    BraveShieldsSettingsServiceFactory* shields_settings_factory)
     : local_state_(local_state),
-      shields_settings_factory_(shields_settings_factory)
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-      ,
-      vpn_service_factory_(vpn_service_factory)
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-{
+      shields_settings_factory_(shields_settings_factory) {
   MaybeReport();
 }
 
@@ -177,11 +191,9 @@ CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile,
 
   // Android does not expose connection state on BraveVpnService.
 #if BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
-  if (vpn_service_factory_) {
-    brave_vpn::BraveVpnService* vpn_service =
-        vpn_service_factory_->GetForProfile(profile);
-    state.is_vpn_connected = vpn_service && vpn_service->IsConnected();
-  }
+  brave_vpn::BraveVpnService* vpn_service =
+      brave_vpn::BraveVpnServiceFactory::GetForProfile(profile);
+  state.is_vpn_connected = vpn_service && vpn_service->IsConnected();
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
 
   for (const auto& details : kCaptchaConfigsToReport) {
@@ -194,7 +206,7 @@ CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile,
 
 void CaptchaRateMetrics::MaybeIncrementCount(Profile* profile,
                                              const GURL& url,
-                                             const char* count_key) {
+                                             std::string_view count_key) {
   std::optional<CaptchaInteractiveRateConfig> config =
       GetInteractiveRateConfig(profile, url);
   if (!config) {
@@ -211,40 +223,14 @@ void CaptchaRateMetrics::MaybeIncrementCount(Profile* profile,
 }
 
 void CaptchaRateMetrics::MaybeReport() {
-  MaybeReportAndReschedule(
-      local_state_, kMiscMetricsCaptchaRatesLastRecordTime, kReportInterval,
-      report_timer_,
-      base::BindRepeating(&CaptchaRateMetrics::MaybeReport,
-                          base::Unretained(this)),
-      kMiscMetricsCaptchaRatesDictionaryPref, [this]() {
-        const base::DictValue& rates =
-            local_state_->GetDict(kMiscMetricsCaptchaRatesDictionaryPref);
-        for (const auto& details : kCaptchaConfigsToReport) {
-          const base::DictValue* counts =
-              rates.FindDict(CaptchaInteractiveRateDictKey(details.config));
-          if (!counts) {
-            continue;
-          }
-
-          const int page_loads =
-              counts->FindInt(kCaptchaInteractiveRateDictValuePageLoadKey)
-                  .value_or(0);
-          if (page_loads <= 0) {
-            continue;
-          }
-
-          const int user_activated =
-              counts->FindInt(kCaptchaInteractiveRateDictValueUserActivatedKey)
-                  .value_or(0);
-
-          p3a_utils::SetCustomAttribute(
-              kCaptchaCustomAttributeBotName,
-              brave_stats::IsHeadlessOrAutomationMode() ? "true" : "false");
-          p3a_utils::RecordPercentageHistogram(
-              CaptchaInteractiveRateHistogramName(details.config),
-              kCaptchaRateBuckets, user_activated, page_loads);
-        }
-      });
+  MaybeReportAndReschedule(local_state_, kMiscMetricsCaptchaRatesLastRecordTime,
+                           kReportInterval, report_timer_,
+                           base::BindRepeating(&CaptchaRateMetrics::MaybeReport,
+                                               base::Unretained(this)),
+                           kMiscMetricsCaptchaRatesDictionaryPref, [this] {
+                             ReportRates(local_state_->GetDict(
+                                 kMiscMetricsCaptchaRatesDictionaryPref));
+                           });
 }
 
 }  // namespace misc_metrics

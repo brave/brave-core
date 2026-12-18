@@ -7,22 +7,16 @@
 #define BRAVE_BROWSER_MISC_METRICS_CAPTCHA_RATE_METRICS_H_
 
 #include <optional>
+#include <string_view>
 
 #include "base/memory/raw_ptr.h"
 #include "base/timer/wall_clock_timer.h"
-#include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 
 class BraveShieldsSettingsServiceFactory;
 class GURL;
 class PrefRegistrySimple;
 class PrefService;
 class Profile;
-
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-namespace brave_vpn {
-class BraveVpnServiceFactory;
-}  // namespace brave_vpn
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
 
 namespace misc_metrics {
 
@@ -38,21 +32,22 @@ enum class CaptchaInteractiveRateConfig {
 inline constexpr char kCaptchaInteractiveRateBaselineHistogramName[] =
     "Brave.Captcha.InteractiveRate.Baseline";
 
+inline constexpr char kCaptchaInteractiveRateBaselineDictKey[] = "baseline";
+inline constexpr char kCaptchaInteractiveRateDictValuePageLoadKey[] =
+    "page_loads";
+inline constexpr char kCaptchaInteractiveRateDictValueUserActivatedKey[] =
+    "user_activated";
+
 // Records weekly interactive-captcha rates for matching browsing
 // configurations. Owned by CaptchaMetrics, which forwards page-load and
 // user-activation events.
 class CaptchaRateMetrics {
  public:
   // Schedules the first P3A report. Does not emit on a first-ever registration.
-  // |shields_settings_factory| and |vpn_service_factory| may be null in tests.
+  // |shields_settings_factory| may be null in tests.
   CaptchaRateMetrics(
       PrefService* local_state,
-      BraveShieldsSettingsServiceFactory* shields_settings_factory
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-      ,
-      brave_vpn::BraveVpnServiceFactory* vpn_service_factory
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-  );
+      BraveShieldsSettingsServiceFactory* shields_settings_factory);
   ~CaptchaRateMetrics();
 
   CaptchaRateMetrics(const CaptchaRateMetrics&) = delete;
@@ -88,7 +83,7 @@ class CaptchaRateMetrics {
   // no configuration.
   void MaybeIncrementCount(Profile* profile,
                            const GURL& url,
-                           const char* count_key);
+                           std::string_view count_key);
 
   // Reports interactive-rate histograms for the last 7-day window and
   // schedules the next report. Does not emit on a first-ever registration.
@@ -98,9 +93,6 @@ class CaptchaRateMetrics {
   base::WallClockTimer report_timer_;
   raw_ptr<PrefService> local_state_;
   raw_ptr<BraveShieldsSettingsServiceFactory> shields_settings_factory_;
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-  raw_ptr<brave_vpn::BraveVpnServiceFactory> vpn_service_factory_;
-#endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
 };
 
 }  // namespace misc_metrics
