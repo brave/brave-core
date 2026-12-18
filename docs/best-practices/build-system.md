@@ -1010,8 +1010,8 @@ feature it covers is available on Android.** If the functionality ships on
 Android, the browser test that covers it on desktop MUST run on Android too.
 Make the test build there instead: derive from `PlatformBrowserTest`, get the
 tab with `chrome_test_utils::GetActiveWebContents(this)` rather than
-`browser()`, and guard only the desktop-only parts with
-`#if !BUILDFLAG(IS_ANDROID)`.
+`browser()`, and only use platform guards such as `#if !BUILDFLAG(IS_ANDROID)`
+for platform-specific code.
 
 ```gn
 # ❌ WRONG - the feature works on Android, the test is excluded
