@@ -6,13 +6,6 @@ include_rules = [
 ]
 
 specific_include_rules = {
-  "shields_settings_origin_browsertest\\.cc": [
-    "+content/browser/renderer_host/browsing_context_state.h",
-    "+content/browser/renderer_host/frame_tree_node.h",
-    "+content/browser/renderer_host/render_frame_host_impl.h",
-    "+content/browser/renderer_host/render_view_host_impl.h",
-    "+content/test/test_render_frame_host_factory.h",
-  ],
   "brave_timestamp_rounding_browsertest\\.cc": [
     "!content/public/renderer/render_frame.h",
   ],
