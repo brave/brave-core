@@ -163,7 +163,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &commerce::kPriceAnnotations,
       &commerce::kShoppingList,
       &commerce::kShoppingPDPMetrics,
-      &commerce::kRetailCoupons,
       &compose::features::kComposeEligible,
       &contextual_tasks::kContextualTasks,
       &contextual_tasks::kContextualTasksCookiePrefetch,
