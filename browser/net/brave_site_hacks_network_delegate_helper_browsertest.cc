@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <optional>
@@ -33,6 +34,7 @@
 #include "net/http/http_request_headers.h"
 #include "net/test/embedded_test_server/default_handlers.h"
 #include "net/test/embedded_test_server/http_response.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -354,8 +356,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   NavigateToURLAndWaitForRedirects(browser(), first_party_url,
                                    filtered_first_party_url);
   EXPECT_TRUE(RequestedUrl(filtered_first_party_url));
-  EXPECT_NE(std::string::npos,
-            last_cookie(filtered_first_party_url).find("tp_none=1"));
+  EXPECT_THAT(last_cookie(filtered_first_party_url),
+              testing::HasSubstr("tp_none=1"));
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), https_server().GetURL("a.com", "/simple.html")));
@@ -366,13 +368,15 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   ASSERT_TRUE(LoadThirdPartyScript(filtered_script));
   EXPECT_TRUE(RequestedUrl(stripped_script));
   EXPECT_FALSE(RequestedUrl(filtered_script));
-  EXPECT_EQ(std::string::npos, last_cookie(stripped_script).find("tp_none"));
+  EXPECT_THAT(last_cookie(stripped_script),
+              testing::Not(testing::HasSubstr("tp_none")));
 
   const GURL unfiltered_script =
       landing_url("keep=1", https_server().GetURL("b.com", "/ping.js"));
   ASSERT_TRUE(LoadThirdPartyScript(unfiltered_script));
   EXPECT_TRUE(RequestedUrl(unfiltered_script));
-  EXPECT_EQ(std::string::npos, last_cookie(unfiltered_script).find("tp_none"));
+  EXPECT_THAT(last_cookie(unfiltered_script),
+              testing::Not(testing::HasSubstr("tp_none")));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
