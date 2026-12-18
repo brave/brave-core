@@ -161,17 +161,28 @@ if (enable_brave_wallet) {
 }
 
 if (enable_extensions_core && !is_desktop_android) {
-  android_only_test_sources += [ "//brave/browser/extensions/android/brave_extension_management_browsertest.cc" ]
+  android_only_test_sources += [
+    "//brave/browser/extensions/android/brave_extension_management_browsertest.cc",
+    "//brave/browser/extensions/android/extension_side_panel_popup_browsertest.cc",
+  ]
   android_only_test_deps += [
     "//brave/browser/extensions",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/extensions:test_support",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/extensions",
+    "//chrome/browser/ui/extensions:extension_popup_types",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/common/extensions/api",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/common",
     "//content/test:test_support",
+    "//extensions:test_support",
     "//extensions/browser",
     "//net:test_support",
     "//services/network/public/cpp",
     "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/gfx",
   ]
 }

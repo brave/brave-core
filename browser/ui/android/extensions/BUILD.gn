@@ -14,6 +14,7 @@ android_library("java") {
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionWindowFeatures.java",
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionsMenuCoordinator.java",
     "java/src/org/chromium/brave/browser/extensions/BraveExtensionsSheetUtils.java",
+    "java/src/org/chromium/brave/browser/extensions/BraveSidePanelPopupFitter.java",
     "java/src/org/chromium/brave/browser/extensions/ExtensionsSettingsBridge.java",
   ]
 

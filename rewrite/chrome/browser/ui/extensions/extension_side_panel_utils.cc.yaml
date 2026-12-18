@@ -1,0 +1,68 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Show the extension's side panel in its popup sheet on Android phones.
+
+      Phones have no side panel UI, so toggling one, e.g. from an action with
+      openPanelOnActionClick set, would otherwise do nothing.
+    preempt_function_impl:
+      function_name: ToggleExtensionSidePanel
+      code: |-
+        if (MaybeShowSidePanelAsPopup(browser_window, extension_id,
+                                      /*web_contents=*/nullptr)) {
+          return;
+        }
+
+  - description: |-
+      Show the global side panel opened by sidePanel.open() in the popup sheet.
+
+      Upstream does nothing without a side panel UI, yet sidePanel.open()
+      still resolves, so the extension believes the panel is open.
+    preempt_function_impl:
+      function_name: OpenGlobalExtensionSidePanel
+      code: |-
+        if (MaybeShowSidePanelAsPopup(&browser_window, extension_id,
+                                      web_contents)) {
+          return;
+        }
+
+  - description: |-
+      Show the tab's side panel opened by sidePanel.open() in the popup sheet.
+
+      Same as for OpenGlobalExtensionSidePanel.
+    preempt_function_impl:
+      function_name: OpenContextualExtensionSidePanel
+      code: |-
+        if (MaybeShowSidePanelAsPopup(&browser_window, extension_id,
+                                      &web_contents)) {
+          return;
+        }
+
+  - description: |-
+      Close the global side panel shown in the popup sheet on sidePanel.close().
+
+      Upstream does nothing without a side panel UI, so the sheet would stay
+      open.
+    preempt_function_impl:
+      function_name: CloseGlobalExtensionSidePanel
+      code: |-
+        if (MaybeCloseSidePanelPopup(browser_window, extension_id,
+                                     /*web_contents=*/nullptr)) {
+          return;
+        }
+
+  - description: |-
+      Close the tab's side panel shown in the popup sheet on sidePanel.close().
+
+      Same as for CloseGlobalExtensionSidePanel.
+    preempt_function_impl:
+      function_name: CloseContextualExtensionSidePanel
+      code: |-
+        if (MaybeCloseSidePanelPopup(browser_window, extension_id,
+                                     web_contents)) {
+          return;
+        }
