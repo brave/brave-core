@@ -60,6 +60,12 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private static final int ZOOMED_WIDTH_MARGIN_DP = 2;
     // Absorbs rounding in the reported width.
     private static final double ZOOM_FACTOR_TOLERANCE = 0.02;
+    // Matches kMinSize in brave_extension_popup_bounds.cc.
+    private static final int MIN_SIZE_DP = 25;
+    // A zoomed popup at the min height can report a bit more, as its CSS height is rounded.
+    private static final int MIN_HEIGHT_ROUNDING_DP = 2;
+    // A popup's reported size can be off for a while after loading, e.g. until it renders.
+    private static final long SETTLE_DELAY_MS = 500;
 
     private final Activity mActivity;
     private final WindowAndroid mWindowAndroid;
@@ -77,15 +83,23 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     // A side panel fills the sheet instead of sizing it to its content.
     private final boolean mIsSidePanel;
     private final int[] mHeaderLocation = new int[2];
+    private final Runnable mFillHeightCheck = this::fillHeightIfCollapsed;
+    private final Runnable mFillWidthCheck = this::fillWidthIfTooNarrow;
 
     // The popup's size, as last reported by the renderer. 0 until then.
     private int mPopupWidthDp;
+    private int mPopupHeightDp;
     private int mPopupHeightPx;
     private double mZoomFactor = 1;
     // Set until the popup reports its size at the new zoom.
     private boolean mZoomPending;
-    // Set once a loaded popup needs more than MAX_ZOOM_FACTOR, until the fill width changes.
+    // Set once a loaded popup's settled width needs more than MAX_ZOOM_FACTOR, until the fill
+    // width changes.
     private boolean mFillWidth;
+    // Set once the popup's width has gone unchanged for SETTLE_DELAY_MS.
+    private boolean mWidthSettled;
+    // Set once a loaded popup stays at the min height, e.g. one sized to the viewport.
+    private boolean mFillHeight;
     private boolean mLoaded;
     // Bounds last sent to native, in dp.
     private int mBoundsWidthDp;
@@ -220,7 +234,10 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
             return;
         }
         // Re-measured at its own width.
-        if (fillWidthDp != mFillWidthDp) mFillWidth = false;
+        if (fillWidthDp != mFillWidthDp) {
+            mFillWidth = false;
+            mWidthSettled = false;
+        }
         mBoundsWidthDp = widthDp;
         mFillWidthDp = fillWidthDp;
         mBoundsMaxHeightDp = maxHeightDp;
@@ -235,7 +252,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
                 mContents.getWebContents(),
                 minWidthDp,
                 mBoundsWidthDp,
-                mIsSidePanel ? mBoundsMaxHeightDp : 0,
+                mIsSidePanel || mFillHeight ? mBoundsMaxHeightDp : 0,
                 mBoundsMaxHeightDp);
     }
 
@@ -245,18 +262,24 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
                 || mIsSidePanel
                 || mZoomPending
                 || mFillWidth
-                || mPopupWidthDp <= 0
+                // A blank page, e.g. before the popup renders, has nothing to fit.
+                || mPopupWidthDp <= MIN_SIZE_DP
                 || mFillWidthDp <= 0) {
             return;
         }
+        mSheetView.removeCallbacks(mFillWidthCheck);
         double zoomFactor = 1;
         // At the fill width it may have grown, so it's re-measured unzoomed.
         if (mPopupWidthDp < mFillWidthDp) {
             double unzoomedWidthDp = mPopupWidthDp / mZoomFactor;
             double fillFactor = (mFillWidthDp - ZOOMED_WIDTH_MARGIN_DP) / unzoomedWidthDp;
-            // Often a responsive popup at its narrowest. Waits for the load, as the width
-            // reported before it can be the empty page's.
+            // Often a responsive popup at its narrowest. Waits for the width to settle after
+            // loading, as one reported while rendering or before a new zoom applies can be off.
             if (fillFactor > MAX_ZOOM_FACTOR && mLoaded) {
+                if (!mWidthSettled) {
+                    mSheetView.postDelayed(mFillWidthCheck, SETTLE_DELAY_MS);
+                    return;
+                }
                 mFillWidth = true;
                 sendBounds();
             } else {
@@ -267,6 +290,34 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         mZoomFactor = zoomFactor;
         mZoomPending = true;
         BraveExtensionPopupBounds.setZoomFactor(mContents.getWebContents(), zoomFactor);
+    }
+
+    private void fillWidthIfTooNarrow() {
+        mWidthSettled = true;
+        updateZoom();
+    }
+
+    // A blank page is at the min width too.
+    private boolean isCollapsed() {
+        return mPopupWidthDp > MIN_SIZE_DP
+                && mPopupHeightDp > 0
+                && mPopupHeightDp <= MIN_SIZE_DP + MIN_HEIGHT_ROUNDING_DP;
+    }
+
+    /**
+     * Fills the sheet's height with a loaded popup that stays at the min height, e.g. one sized to
+     * the viewport.
+     */
+    private void updateFillHeight() {
+        mSheetView.removeCallbacks(mFillHeightCheck);
+        if (mDestroyed || mIsSidePanel || mFillHeight || !mLoaded || !isCollapsed()) return;
+        mSheetView.postDelayed(mFillHeightCheck, SETTLE_DELAY_MS);
+    }
+
+    private void fillHeightIfCollapsed() {
+        if (mDestroyed || mFillHeight || !isCollapsed()) return;
+        mFillHeight = true;
+        sendBounds();
     }
 
     private int getMaxPopupHeightPx() {
@@ -325,6 +376,8 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     public void destroy() {
         if (mDestroyed) return;
         mDestroyed = true;
+        mSheetView.removeCallbacks(mFillHeightCheck);
+        mSheetView.removeCallbacks(mFillWidthCheck);
         mContents.setDelegate(null);
         mThinWebView.destroy();
         mPopupWindowAndroid.destroy();
@@ -387,11 +440,14 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private class ContentsDelegate implements ExtensionActionPopupContents.Delegate {
         @Override
         public void resizeDueToAutoResize(int width, int height) {
+            if (width != mPopupWidthDp) mWidthSettled = false;
             mPopupWidthDp = width;
             mZoomPending = false;
+            mPopupHeightDp = height;
             mPopupHeightPx = DisplayUtil.dpToPx(mWindowAndroid.getDisplay(), height);
             updatePopupWidth();
             updatePopupHeight();
+            updateFillHeight();
             updateZoom();
         }
 
@@ -413,6 +469,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
         @Override
         public void onLoaded() {
             mLoaded = true;
+            updateFillHeight();
             updateZoom();
             mBottomSheetController.requestShowContent(BraveExtensionPopupSheet.this, true);
             mContentView.requestFocus();
