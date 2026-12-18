@@ -87,14 +87,14 @@ BraveWalletPermissionPrompt::BraveWalletPermissionPrompt(
 BraveWalletPermissionPrompt::~BraveWalletPermissionPrompt() {}
 
 void BraveWalletPermissionPrompt::ConnectToSite(
-    std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
+    brave_wallet::mojom::AccountIdPtr account,
     int permission_lifetime_option) {
   has_interacted_with_dialog_ = true;
   dialog_controller_.reset();
   // TODO(SergeyZhukovsky): Use the real option that the user chooses, using
   // `kForever` here is for landing new API changes separately.
   permissions::BraveWalletPermissionContext::AcceptOrCancel(
-      accounts, brave_wallet::mojom::PermissionLifetimeOption::kForever,
+      account, brave_wallet::mojom::PermissionLifetimeOption::kForever,
       web_contents_);
 }
 

@@ -119,7 +119,7 @@ export const sitePermissionEndpoints = ({
           const { panelHandler, keyringService } = api
 
           if (panelHandler) {
-            panelHandler.connectToSite([arg.accountIdToConnect], arg.duration)
+            panelHandler.connectToSite(arg.accountIdToConnect, arg.duration)
           }
 
           // Sync global selected dapp account to the one the user connected

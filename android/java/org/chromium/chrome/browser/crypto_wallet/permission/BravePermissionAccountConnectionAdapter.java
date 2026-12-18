@@ -1,0 +1,169 @@
+/* Copyright (c) 2022 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+package org.chromium.chrome.browser.crypto_wallet.permission;
+
+import android.annotation.SuppressLint;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
+
+import org.chromium.brave_wallet.mojom.AccountInfo;
+import org.chromium.chrome.R;
+import org.chromium.chrome.browser.crypto_wallet.util.Utils;
+
+import java.util.HashSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Shows for every account supported by a given DApp its relative permission, giving also the
+ * ability to grant, or revoke it for that DApp.
+ *
+ * @see org.chromium.chrome.browser.crypto_wallet.fragments.dapps.ConnectAccountFragment
+ */
+public class BravePermissionAccountConnectionAdapter
+        extends RecyclerView.Adapter<BravePermissionAccountConnectionAdapter.ViewHolder> {
+    private final ExecutorService mExecutor;
+    private final Handler mHandler;
+    @NonNull private final PermissionListener mDelegate;
+    @NonNull private AccountInfo[] mAccountInfoArray;
+    private HashSet<AccountInfo> mAccountsWithPermissions;
+    private AccountInfo mSelectedAccount;
+
+    public interface PermissionListener {
+        @Nullable
+        HashSet<AccountInfo> getAccountsWithPermissions();
+
+        @Nullable
+        AccountInfo getSelectedAccount();
+
+        void connectAccount(@NonNull final AccountInfo account);
+
+        void disconnectAccount(@NonNull final AccountInfo account);
+
+        void switchAccount(@NonNull final AccountInfo account);
+    }
+
+    public BravePermissionAccountConnectionAdapter(
+            @NonNull final AccountInfo[] accountInfo, @NonNull final PermissionListener delegate) {
+        mAccountInfoArray = accountInfo;
+        mDelegate = delegate;
+        mExecutor = Executors.newSingleThreadExecutor();
+        mHandler = new Handler(Looper.getMainLooper());
+    }
+
+    /**
+     * Replaces the accounts shown in the list and refreshes it.
+     *
+     * @param accountInfo accounts to show.
+     */
+    @SuppressLint("NotifyDataSetChanged")
+    public void setAccounts(@NonNull final AccountInfo[] accountInfo) {
+        mAccountInfoArray = accountInfo;
+        notifyDataSetChanged();
+    }
+
+    public void setAccountsWithPermissions(HashSet<AccountInfo> accountsWithPermissions) {
+        mAccountsWithPermissions = accountsWithPermissions;
+    }
+
+    public void setSelectedAccount(AccountInfo selectedAccount) {
+        mSelectedAccount = selectedAccount;
+    }
+
+    @Override
+    @NonNull
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        View view = inflater.inflate(R.layout.brave_wallet_accounts_list_item, parent, false);
+        mAccountsWithPermissions = mDelegate.getAccountsWithPermissions();
+        mSelectedAccount = mDelegate.getSelectedAccount();
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, final int position) {
+        final AccountInfo accountInfo = mAccountInfoArray[position];
+        holder.titleText.setText(accountInfo.name);
+        holder.subTitleText.setText(Utils.getTruncatedAddress(accountInfo.address));
+        Utils.setBlockiesBitmapResourceFromAccount(
+                mExecutor, mHandler, holder.iconImg, accountInfo, true, false);
+
+        int connectionButtonText;
+        final boolean hasPermission = hasPermission(accountInfo.address);
+        final boolean isConnected =
+                mSelectedAccount != null && accountInfo.address.equals(mSelectedAccount.address);
+        if (hasPermission) {
+            if (isConnected) {
+                connectionButtonText = R.string.fragment_connect_account_disconnect;
+            } else {
+                connectionButtonText = R.string.fragment_connect_account_switch;
+            }
+        } else {
+            connectionButtonText = R.string.fragment_connect_account_connect;
+        }
+        holder.accountAction.setText(
+                holder.accountAction.getContext().getResources().getString(connectionButtonText));
+
+        holder.accountAction.setVisibility(View.VISIBLE);
+        holder.accountAction.setOnClickListener(
+                v -> {
+                    if (hasPermission) {
+                        if (isConnected) {
+                            mDelegate.disconnectAccount(accountInfo);
+                        } else {
+                            mDelegate.switchAccount(accountInfo);
+                        }
+                    } else {
+                        mDelegate.connectAccount(accountInfo);
+                    }
+                });
+    }
+
+    @Override
+    public int getItemCount() {
+        return mAccountInfoArray.length;
+    }
+
+    @Override
+    public long getItemId(int position) {
+        return position;
+    }
+
+    private boolean hasPermission(String address) {
+        assert mAccountsWithPermissions != null;
+        for (AccountInfo mAccountsWithPermission : mAccountsWithPermissions) {
+            if (mAccountsWithPermission.address.equals(address)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        public ImageView iconImg;
+        public TextView titleText;
+        public TextView subTitleText;
+        public TextView accountAction;
+
+        public ViewHolder(View itemView) {
+            super(itemView);
+            this.iconImg = itemView.findViewById(R.id.icon);
+            this.titleText = itemView.findViewById(R.id.title);
+            this.subTitleText = itemView.findViewById(R.id.sub_title);
+            this.accountAction = itemView.findViewById(R.id.account_action);
+        }
+    }
+}
