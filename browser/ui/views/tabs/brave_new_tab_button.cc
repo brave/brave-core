@@ -59,10 +59,8 @@ class BraveNewTabButtonHighlightPathGenerator
     gfx::Rect rect(view->GetContentsBounds());
     rect.set_y(view->GetLocalBounds().CenterPoint().y() - rect.height() / 2);
 
-    const SkScalar left_radius = button_->GetScaledCornerRadius(
-        button_->GetLeftCornerRadius(), Edge::kLeft);
-    const SkScalar right_radius = button_->GetScaledCornerRadius(
-        button_->GetRightCornerRadius(), Edge::kRight);
+    const SkScalar left_radius = button_->GetLeftCornerRadius();
+    const SkScalar right_radius = button_->GetRightCornerRadius();
     const SkVector radii[4] = {{left_radius, left_radius},
                                {right_radius, right_radius},
                                {right_radius, right_radius},
@@ -153,31 +151,17 @@ gfx::Size BraveNewTabButton::CalculatePreferredSize(
 
 BraveNewTabButton::BraveNewTabButton(
     PressedCallback callback,
-    const gfx::VectorIcon& icon,
-    Edge fixed_flat_edge,
-    Edge animated_flat_edge,
+    const gfx::VectorIcon& icon /* this won't be used */,
     BrowserWindowInterface* browser_window_interface)
     : NewTabButton(base::BindRepeating(&BraveNewTabButton::OnPressed,
                                        base::Unretained(this)),
                    kLeoPlusAddIcon,
-                   fixed_flat_edge,
-                   animated_flat_edge,
                    browser_window_interface),
       callback_(std::move(callback)),
       browser_window_interface_(CHECK_DEREF(browser_window_interface)) {
   views::HighlightPathGenerator::Install(
       this, std::make_unique<BraveNewTabButtonHighlightPathGenerator>(*this));
 }
-
-BraveNewTabButton::BraveNewTabButton(
-    PressedCallback callback,
-    const gfx::VectorIcon& icon /* this won't be used */,
-    BrowserWindowInterface* browser_window_interface)
-    : BraveNewTabButton(std::move(callback),
-                        icon,
-                        Edge::kNone,
-                        Edge::kNone,
-                        browser_window_interface) {}
 
 BraveNewTabButton::~BraveNewTabButton() = default;
 
