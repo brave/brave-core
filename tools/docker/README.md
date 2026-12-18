@@ -114,8 +114,9 @@ such as `PasswordSettingsSearchTest*`. Use `--config` for other AVDs, and
 
 ## Verify the tooling
 
-Run the tooling tests without Docker or remote build credentials:
+Presubmit runs the tooling tests, which need no Docker or remote build
+credentials. To run them directly:
 
 ```sh
-python3 -m unittest discover -s tools/docker -p 'test_*.py'
+python3 -m unittest discover -s tools/docker -p '*_test.py'
 ```

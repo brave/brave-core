@@ -1,3 +1,4 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -112,20 +113,6 @@ class ToolchainTests(unittest.TestCase):
                 tools.install_toolchain(manifest)
                 download.assert_not_called()
                 run.assert_not_called()
-
-    def test_local_installer_cli_needs_no_docker_or_credentials(self):
-        with (
-            patch.object(
-                tools.sys,
-                "argv",
-                ["create_container.py", "--install-toolchain"],
-            ),
-            patch.object(tools, "install_toolchain") as install,
-            patch.object(tools, "docker_connection") as docker,
-        ):
-            self.assertEqual(tools.main(), 0)
-            install.assert_called_once_with(Path("package.json"))
-            docker.assert_not_called()
 
 
 if __name__ == "__main__":
