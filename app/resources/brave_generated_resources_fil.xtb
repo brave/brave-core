@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Matuto pa tungkol sa Widevine</translation>
-<translation id="3318169548229684688">Mag-download ng speech recognition model (<ph name="DOWNLOAD_SIZE"/>) para maproseso ang pananalita sa device na ito</translation>
+<translation id="1492721339708236137">mag-download ng modelo sa pagkilala ng boses (humigit-kumulang 700 MB) para magproseso ng pagsasalita sa device na ito</translation>
+<translation id="3438207944895781728">palitan ang modelo sa pagkilala ng boses para sa Ingles ng modelo para sa Ingles at iba pang wika (humigit-kumulang 700 MB) para magproseso ng pagsasalita sa device na ito</translation>
 <translation id="6061083111980694767">Hinihiling sa iyo ng <ph name="SITE_NAME"/> na</translation>
 <translation id="3218385319396786393">Na-block sa page na ito ang pag-autoplay</translation>
 <translation id="4988333904713528597">Palaging payagan ang autoplay sa <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">Higit pang impormasyon</translation>
 <translation id="780301667611848630">Hindi, salamat na lang</translation>
-<translation id="1162706247109707219">Sa pag-click ng OK, tinatanggap mong HINDI makakatanggap ng mga kritikal na pag-aayos sa seguridad ang pag-install mo ng Brave hanggang makapag-update ka sa Windows 10 o mas bago. HINDI na muling lilitaw ang babalang ito.</translation>
+<translation id="8676825130735205504">Sa pag-click ng OK, tinatanggap mong HINDI makakatanggap ng mga kritikal na pag-aayos sa seguridad ang pag-install mo ng Brave hanggang makapag-update ka sa Windows 10 bersyon 1809 o mas bago. HINDI na muling lilitaw ang babalang ito.</translation>
 <translation id="2971591422768125177">Sa pag-click ng OK, tinatanggap mong HINDI makakatanggap ng mga kritikal na pag-aayos sa seguridad ang pag-install mo ng Brave hanggang makapag-update ka sa macOS 13 o mas bago. HINDI na muling lilitaw ang babalang ito.</translation>
 <translation id="6020553119523541665">Aktibo ang tab na ito sa isa pang window</translation>
 <translation id="4987392683074136770">Kapag na-click ang tab na ito, mapupunta ang mga content nito sa window na ito</translation>
 <translation id="8355523213948477234">Button ng menu ng split view</translation>
+<translation id="5676222075684431564">Peek preview ng isang Link</translation>
 <translation id="6040143037577758943">Isara</translation>
 <translation id="6665472986740899785">Brave Notification Ad</translation>
 <translation id="5253166205743627564">Salamat sa pagsuporta sa Brave Search sa pamamagitan ng pag-click sa isang private ad. Hindi kagaya ng Big Tech, sinusukat namin ang performance ng ad nang anonymous para mapanatili ang privacy mo.</translation>
@@ -179,9 +181,17 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">I-hide ang sidebar icon</translation>
 <translation id="2613033293035359003">I-hide ang sidebar</translation>
 <translation id="4233010476457917696">Ipakita ang sidebar</translation>
+<translation id="2366861772984716643">Ipakita ang mobile na bersyon</translation>
+<translation id="2605900499867742421">Ipakita ang desktop na bersyon</translation>
+<translation id="5096629228858841636">Buksan sa panel</translation>
+<translation id="6323406350879995440">Buksan sa tab</translation>
 <translation id="7829322605042304637">I-hide ang Sidebar Icon</translation>
 <translation id="7349915168363514678">I-hide ang Sidebar</translation>
 <translation id="5404213409401164238">Ipakita ang Sidebar</translation>
+<translation id="6132192266829502401">Ipakita ang Mobile na Bersyon</translation>
+<translation id="5216791116109025054">Ipakita ang Desktop na Bersyon</translation>
+<translation id="7795485631246221742">Buksan sa Panel</translation>
+<translation id="7431031462514584914">Buksan sa Tab</translation>
 <translation id="9149866541089851383">I-edit...</translation>
 <translation id="1181037720776840403">Alisin</translation>
 <translation id="7513769021866698486">I-edit ang item</translation>
@@ -224,8 +234,14 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Walang available na naka-archive na bersyon</translation>
 <translation id="4515057635283480525">Ini-save ng Internet Archive ang mga nakaraang bersyon ng maraming web page. Gusto mo bang hanapin ang pahinang ito sa Archive?</translation>
 <translation id="8252977752585110703">Paumanhin, tiningnan namin ang Internet Archive at wala itong naka-archive na bersyon ng pahinang ito.</translation>
+<translation id="8760033542299950706">May naka-archive na bersyon ng pahinang ito ang Internet Archive.</translation>
+<translation id="9058191570984399120">Pumunta sa naka-archive na bersyon</translation>
 <translation id="8748778103033196270">Hanapin sa Archive</translation>
 <translation id="7369915833843501413">Hinahanap sa Archive</translation>
+<translation id="7624590129416334752">Nawawala ang pahinang ito, ngunit may available na naka-archive na bersyon</translation>
+<translation id="8866449065844831005">Dinadala ka sa naka-archive na bersyon mula sa <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Dinadala ka sa naka-archive na bersyon.</translation>
+<translation id="5705005007579711853">Magre-redirect sa loob ng <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Ang Brave ay ginawang available sa iyo sa ilalim ng <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) at may kasama itong <ph name="BEGIN_LINK_OSS"/>open source na software<ph name="END_LINK_OSS"/> sa ilalim ng iba't ibang lisensya.
         Maaari mong basahin ang <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>mga tagubilin sa kung paano i-download at gawin nang mag-isa<ph name="END_LINK_BUILD_INSTRUCTIONS"/> ang partikular na <ph name="BEGIN_LINK_SOURCE_CODE"/>source code na ginamit para gawin ang kopyang ito<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">I-bookmark ang lahat ng tab...</translation>
@@ -300,6 +316,8 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">I-minimize ang Mga Tab</translation>
 <translation id="7194343495483122559">Palawakin ang mga tab</translation>
 <translation id="1199054713803577378">I-minimize ang mga tab</translation>
+<translation id="620063008506210600">Palawakin ang tab tree</translation>
+<translation id="4208654390747064450">I-collapse ang tab tree</translation>
 <translation id="1337946268962884806">Custom na order</translation>
 <translation id="8373664339577369248">custom na order</translation>
 <translation id="8120600068258956006">Idagdag sa Playlist</translation>
@@ -379,6 +397,7 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">Kapag binuksan, awtomatiko nitong ipapadala ang mga pamagat at origin ng lahat ng hindi-pribadong tab sa Leo upang i-classify ang mga ito. Kung i-on mo rin ang pagpapadala ng nilalaman ng pahina, maipapadala rin ang mga maikling sipi ng teksto ng bawat tab.</translation>
 <translation id="3435896845095436175">I-enable</translation>
 <translation id="9031526219709160683">Brave ay maaaring tumulong sa iyo na i-optimize ang mga setting ng privacy ng site na ito. Gusto mo bang suriin ang mga mungkahi ng Brave?</translation>
+<translation id="8460673600067363558">Maaaring awtomatikong isaayos ng Brave ang mga setting ng privacy sa mga compatible na site para sa pinakamataas na proteksyon.</translation>
 <translation id="5739953050957336013">Suriin ang Mga Mungkahi</translation>
 <translation id="515462386448976244">Privacy Settings Suggestion Tool</translation>
 <translation id="6911328085206170823">Huwag ipakita para sa site na ito</translation>
@@ -388,6 +407,8 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Tema at mga kulay</translation>
 <translation id="6724227215236550330">Makikita rito ang mga naka-save na password. Para i-import ang mga password sa <ph name="BRAND"/> sa device na ito, <ph name="BEGIN_LINK"/> pumili ng CSV file<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Para mag-import ng mga password sa <ph name="BRAND"/> sa device na igto, pumili ng CSV file</translation>
+<translation id="6818157257618475668">Awtomatikong i-fill ang mga password gamit ang Brave</translation>
+<translation id="7501197127389963009">I-off ito para pigilan ang Brave sa pag-fill at pag-save ng mga password (halimbawa, kapag gumagamit ka ng third-party na password manager).</translation>
 <translation id="8570228839666486945">On-Device AI</translation>
 <translation id="7447041379556102185">Pagkilala sa Pananalita sa Device</translation>
 <translation id="3456536577668402695">Ang iyong mga paghahanap at mga nilalaman ng pahina ay pinoproseso sa device na ito. Walang ipinapadala sa Brave o nakikita ng mga human reviewer.</translation>
@@ -397,6 +418,7 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Hindi</translation>
 <translation id="2356070529366658676">Magtanong</translation>
 <translation id="4472575034687746823">Magsimula</translation>
+<translation id="142389341645668510">I-customize ang Brave</translation>
 <translation id="8081858229109418493">Pangalan at icon ng profile</translation>
 <translation id="6786747875388722282">Mga Extension</translation>
 <translation id="984275831282074731">Mga paraan ng pagbabayad</translation>
@@ -409,6 +431,8 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Pareho sa Windows</translation>
 <translation id="8721331068159819483">Kapareho ng macOS</translation>
 <translation id="4171684937791228083">Laging ipakita ang toolbar sa full screen.</translation>
+<translation id="3623948252408240879">Night Mode</translation>
+<translation id="391604213407228713">Pilitin ang dark mode para sa nilalaman ng web kapag gumagamit ka ng dark mode sa browser</translation>
 <translation id="5840822070878669614">Buksan ang Brave Web Store</translation>
 <translation id="1692470335103807198">Kumuha pa ng mga theme</translation>
 <translation id="2906510232093002459">Mga default na image ng Brave</translation>
@@ -469,7 +493,8 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Malaki</translation>
 <translation id="2658845370685508484">Buong lapad</translation>
 <translation id="1215972473274650670">Gumamit ng nakarolang tab strip</translation>
-<translation id="5219886318310413094">Ipakita ang mga naka-pin na tab sa lahat ng window</translation>
+<translation id="5405586650297060187">Mga shared na naka-pin na tab</translation>
+<translation id="3728057095856923016">Ibabahagi ang mga naka-pin na tab sa lahat ng window sa parehong profile</translation>
 <translation id="2396127686705429331">Ipakita ang bookmarks button</translation>
 <translation id="443318149139185498">Gamitin ang outline logo sa pangunahing menu button</translation>
 <translation id="2814998458708016836">Gumamit ng malapad na address bar</translation>
@@ -605,7 +630,7 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Payagan ang mga Facebook login at naka-embed na post</translation>
 <translation id="7791141927430186653">Pahintulutan ang mga naka-embed na tweet ng X (dating Twitter)</translation>
 <translation id="958971637207126733">Payagan ang mga naka-embed na post sa LinkedIn</translation>
-<translation id="1244912498725894944">Kontrolado ng Brave Shields ang ilang setting ng cookie. Makikita mo ang mga ito &lt;a href="/content/braveShields"&gt;rito&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Kontrolado ng Brave Shields ang ilang setting ng cookie. Makikita mo ang mga ito &lt;a href="chrome://settings/content/braveShields"&gt;rito&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Kontrolado ng Brave Shields ang setting na ito.</translation>
 <translation id="352287031024189516">Kontrolado ng Google Sign-in ang setting na ito.</translation>
 <translation id="8792121506918889955">Patakaran sa pangangasiwa ng IP ng WebRTC</translation>
@@ -617,7 +642,9 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Semantic na paghahanap sa history</translation>
 <translation id="6045998903985162478">I-index ang mga pahinang binibisita mo upang madali mo itong mahanap sa history, mga bukas na tab at Leo.</translation>
 <translation id="3962946446120925966">Pagkilala sa pananalita sa device</translation>
-<translation id="6408242130028978631">Mag-download ng modelo sa pagkilala ng pananalita (<ph name="DOWNLOAD_SIZE"/>) para maproseso ng mga site ang pananalita sa device na ito. I-off ito para alisin ang modelo.</translation>
+<translation id="1496673868427056940">Mag-download ng speech recognition model (humigit-kumulang 700 MB) para makapagproseso ng pagsasalita ang mga site sa device na ito. Piliin ang "Naka-off" para alisin ang model.</translation>
+<translation id="8666678546361132282">Ingles</translation>
+<translation id="8740605753151105820">Ingles at iba pang wika</translation>
 <translation id="5813105074916486721">Local na pagpapanatili ng history</translation>
 <translation id="5671611745062206644">Kung gaano katagal iniimbak ng Brave ang iyong browsing history nang lokal</translation>
 <translation id="7184510058087008090">1 araw</translation>
@@ -669,6 +696,7 @@ O baguhin mamaya sa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Nagsusuri ng mga URL sa pamamagitan ng listahan ng mga hindi ligtas na site na naka-store sa Brave.</translation>
 <translation id="1144810021918451336">Hindi ka pinoprotektahan laban sa mga mapanganib na website, pag-download, at extension.</translation>
 <translation id="4905744245455598930">Nagpoprotekta laban sa mga site, pag-download, at extension na kilalang mapanganib.</translation>
+<translation id="2662389865993375281">Bina-block din ang mga extension na na-flag bilang malware ng Socket.</translation>
 <translation id="5570470519803062774">Mga Setting ng Site at Mga Shield</translation>
 <translation id="410351446219883937">Pag-autoplay</translation>
 <translation id="3512883292907992390">Payagan ang mga site na mag-autoplay ng mga video</translation>

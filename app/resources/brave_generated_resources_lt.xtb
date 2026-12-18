@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Daugiau sužinokite apie „Widevine“</translation>
-<translation id="3318169548229684688">atsisiųsti kalbos atpažinimo modelį (<ph name="DOWNLOAD_SIZE"/>), kad kalba būtų apdorojama šiame įrenginyje</translation>
+<translation id="1492721339708236137">atsisiųsti kalbos atpažinimo modelį (apie 700 MB), kad kalba būtų apdorojama šiame įrenginyje</translation>
+<translation id="3438207944895781728">pakeisti anglų kalbos atpažinimo modelį modeliu, skirtu anglų ir kitoms kalboms (apie 700 MB), kad kalba būtų apdorojama šiame įrenginyje</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> prašo jūsų</translation>
 <translation id="3218385319396786393">Šiame puslapyje automatinio leidimo funkcija buvo užblokuota</translation>
 <translation id="4988333904713528597">Visada leisti automatinį leidimą svetainėje <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="7404610376221341525">„Brave“ paieška</translation>
 <translation id="8184318863960255706">Daugiau informacijos</translation>
 <translation id="780301667611848630">Ačiū, ne</translation>
-<translation id="1162706247109707219">Spustelėdami „Gerai“, patvirtinate, kad jūsų įdiegtai „Brave“ naršyklei NEBUS atlikti kritiniai saugumo taisymai, kol neatnaujinsite į „Windows 10“ ar naujesnę versiją. Šis įspėjimas NEBEBUS rodomas.</translation>
+<translation id="8676825130735205504">Spustelėdami „Gerai“, patvirtinate, kad jūsų įdiegtai „Brave“ naršyklei NEBUS atlikti kritiniai saugumo taisymai, kol neatnaujinsite į „Windows 10“ 1809 ar naujesnę versiją. Šis įspėjimas NEBEBUS rodomas.</translation>
 <translation id="2971591422768125177">Spustelėdami „Gerai“, patvirtinate, kad jūsų įdiegtai „Brave“ naršyklei NEBUS atlikti kritiniai saugumo taisymai, kol neatnaujinsite į „macOS 13“ ar naujesnę versiją. Šis įspėjimas NEBEBUS rodomas.</translation>
 <translation id="6020553119523541665">Šis skirtukas yra aktyvus kitame lange</translation>
 <translation id="4987392683074136770">Spustelėjus šį skirtuką, jo turinys bus perkeltas į šį langą.</translation>
 <translation id="8355523213948477234">Padalyto rodinio meniu mygtukas</translation>
+<translation id="5676222075684431564">„Peek“ nuorodos peržiūra</translation>
 <translation id="6040143037577758943">Uždaryti</translation>
 <translation id="6665472986740899785">„Brave“ reklamos pranešimas</translation>
 <translation id="5253166205743627564">Ačiū, kad remiate „Brave“ paiešką paspaudę privačią reklamą. Skirtingai nei technologijų milžinės, reklamų efektyvumą vertiname anonimiškai saugodami jūsų privatumą.</translation>
@@ -179,9 +181,17 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4375473250631001683">Slėpti šoninės juostos piktogramą</translation>
 <translation id="2613033293035359003">Slėpti šoninę juostą</translation>
 <translation id="4233010476457917696">Rodyti šoninę juostą</translation>
+<translation id="2366861772984716643">Rodyti mobiliąją versiją</translation>
+<translation id="2605900499867742421">Rodyti kompiuterio versiją</translation>
+<translation id="5096629228858841636">Atidaryti skydelyje</translation>
+<translation id="6323406350879995440">Atidaryti skirtuke</translation>
 <translation id="7829322605042304637">Slėpti šoninės juostos piktogramą</translation>
 <translation id="7349915168363514678">Slėpti šoninę juostą</translation>
 <translation id="5404213409401164238">Rodyti šoninę juostą</translation>
+<translation id="6132192266829502401">Rodyti mobiliąją versiją</translation>
+<translation id="5216791116109025054">Rodyti kompiuterio versiją</translation>
+<translation id="7795485631246221742">Atidaryti skydelyje</translation>
+<translation id="7431031462514584914">Atidaryti skirtuke</translation>
 <translation id="9149866541089851383">Redaguoti...</translation>
 <translation id="1181037720776840403">Pašalinti</translation>
 <translation id="7513769021866698486">Redaguoti elementą</translation>
@@ -224,8 +234,14 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="208311458690012764">Nėra prieinamos archyvuotos versijos</translation>
 <translation id="4515057635283480525">Interneto archyvas išsaugo daugelio tinklalapių ankstesnes versijas. Ar norite ieškoti šio puslapio archyve?</translation>
 <translation id="8252977752585110703">Deja, patikrinome interneto archyvą ir jame nėra archyvuotos šio puslapio versijos.</translation>
+<translation id="8760033542299950706">Interneto archyve yra archyvuota šio puslapio versija.</translation>
+<translation id="9058191570984399120">Eiti į archyvuotą versiją</translation>
 <translation id="8748778103033196270">Ieškoti archyve</translation>
 <translation id="7369915833843501413">Ieškoma archyve</translation>
+<translation id="7624590129416334752">Šio puslapio nėra, bet yra archyvuota versija</translation>
+<translation id="8866449065844831005">Nukreipiame į archyvuotą versiją iš <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Nukreipiame į archyvuotą versiją.</translation>
+<translation id="5705005007579711853">Nukreipiama po <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">„Brave“ jums pasiekiama pagal <ph name="BEGIN_LINK_MPL"/>„Mozilla“ viešąją licenciją 2.0<ph name="END_LINK_MPL"/> (MPL) ir apima <ph name="BEGIN_LINK_OSS"/>atvirojo kodo programinę įrangą<ph name="END_LINK_OSS"/> pagal įvairias kitas licencijas.
         Galite perskaityti <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instrukcijas, kaip atsisiųsti ir sau susikurti<ph name="END_LINK_BUILD_INSTRUCTIONS"/> specialų <ph name="BEGIN_LINK_SOURCE_CODE"/>šaltinio kodą, naudojamą šiai kopijai sukurti<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Pažymėti visus skirtukus...</translation>
@@ -300,6 +316,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="480565261566115689">Suskliausti skirtukus</translation>
 <translation id="7194343495483122559">Išplėsti skirtukus</translation>
 <translation id="1199054713803577378">Suskliausti skirtukus</translation>
+<translation id="620063008506210600">Išplėsti skirtukų medį</translation>
+<translation id="4208654390747064450">Sutraukti skirtukų medį</translation>
 <translation id="1337946268962884806">Tinkinamas užsakymas</translation>
 <translation id="8373664339577369248">tinkinamas užsakymas</translation>
 <translation id="8120600068258956006">Įtraukti į grojaraštį</translation>
@@ -379,6 +397,7 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="7103144720752576727">Atidarius, tai automatiškai išsiųs visų neprivačių kortelių pavadinimus ir Origin į Leo, kad juos suklasifikuotų. Jei taip pat įjungsite puslapio turinio siuntimą, bus siunčiamos ir trumpos kiekvienos kortelės teksto ištraukos.</translation>
 <translation id="3435896845095436175">Įgalinti</translation>
 <translation id="9031526219709160683">Brave gali padėti jums optimizuoti šios svetainės privatumo nustatymus. Ar norėtumėte peržiūrėti Brave pasiūlymus?</translation>
+<translation id="8460673600067363558">„Brave“ gali automatiškai pakoreguoti privatumo nustatymus suderinamose svetainėse, kad užtikrintų maksimalią apsaugą.</translation>
 <translation id="5739953050957336013">Peržiūrėti pasiūlymus</translation>
 <translation id="515462386448976244">Privatumo nustatymų pasiūlymų įrankis</translation>
 <translation id="6911328085206170823">Nerodyti šiai svetainei</translation>
@@ -388,6 +407,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="6501807887341963552">Apipavidalinimas ir spalvos</translation>
 <translation id="6724227215236550330">Čia rodomi išsaugoti slaptažodžiai. Norėdami importuoti slaptažodžius į <ph name="BRAND"/> šiame įrenginyje, <ph name="BEGIN_LINK"/> pasirinkite CSV failą<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Norėdami importuoti slaptažodžius į <ph name="BRAND"/> šiame įrenginyje, pasirinkite CSV failą</translation>
+<translation id="6818157257618475668">Automatiškai užpildyti slaptažodžius naudojant „Brave“</translation>
+<translation id="7501197127389963009">Išjunkite, kad „Brave“ nebeužpildytų ir neišsaugotų slaptažodžių (pavyzdžiui, kai naudojate trečiosios šalies slaptažodžių tvarkyklę).</translation>
 <translation id="8570228839666486945">Įrenginėje veikiantis AI</translation>
 <translation id="7447041379556102185">Kalbos atpažinimas įrenginyje</translation>
 <translation id="3456536577668402695">Jūsų paieškos ir puslapių turinys apdorojami šiame įrenginyje. Niekas nesiunčiama „Brave“ ir nematoma žmonių peržiūrėtojų.</translation>
@@ -397,6 +418,7 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4250680216510889253">Ne</translation>
 <translation id="2356070529366658676">Paklausti</translation>
 <translation id="4472575034687746823">Pradėkite</translation>
+<translation id="142389341645668510">Tinkinti „Brave“</translation>
 <translation id="8081858229109418493">Profilio pavadinimas ir piktograma</translation>
 <translation id="6786747875388722282">Plėtiniai</translation>
 <translation id="984275831282074731">Mokėjimo metodai</translation>
@@ -409,6 +431,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="1336940801687497203">Atitinka „Windows“</translation>
 <translation id="8721331068159819483">Atitinka „MacOS“</translation>
 <translation id="4171684937791228083">Visada rodyti įrankių juostą viso ekrano režimu</translation>
+<translation id="3623948252408240879">Nakties režimas</translation>
+<translation id="391604213407228713">Priverstinai naudoti tamsųjį režimą žiniatinklio turiniui, kai naršyklėje naudojate tamsųjį režimą</translation>
 <translation id="5840822070878669614">Atverti internetinę parduotuvę</translation>
 <translation id="1692470335103807198">Gauti daugiau temų</translation>
 <translation id="2906510232093002459">„Brave“ numatytieji vaizdai</translation>
@@ -469,7 +493,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="4209092469652827314">Didelis</translation>
 <translation id="2658845370685508484">Visas plotis</translation>
 <translation id="1215972473274650670">Naudoti slankų skirtuko juostą</translation>
-<translation id="5219886318310413094">Rodyti prisegtus skirtukus visuose languose</translation>
+<translation id="5405586650297060187">Bendri prisegti skirtukai</translation>
+<translation id="3728057095856923016">Prisegti skirtukai bus bendrai naudojami visuose to paties profilio languose</translation>
 <translation id="2396127686705429331">Rodyti žymių mygtuką</translation>
 <translation id="443318149139185498">Naudoti kontūro logotipą pagrindinėje meniu mygtuke</translation>
 <translation id="2814998458708016836">Naudoti plačią adreso juostą</translation>
@@ -605,7 +630,7 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="863171915776379000">Leisti rodyti prisijungimo per „Facebook“ formą ir įterptuosius įrašus</translation>
 <translation id="7791141927430186653">Leisti rodyti įterptąsias „X“ (anksčiau „Twitter“) žinutes</translation>
 <translation id="958971637207126733">Leisti rodyti įterptuosius „LinkedIn“ įrašus</translation>
-<translation id="1244912498725894944">Kai kurias slapukų nuostatas valdo „Brave“ skydai. Juos galite pamatyti &lt;a href="/content/braveShields"&gt;čia&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Kai kurias slapukų nuostatas valdo „Brave Shields“. Jas galite pamatyti &lt;a href="chrome://settings/content/braveShields"&gt;čia&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Šią nuostatą valdo „Brave“ skydai.</translation>
 <translation id="352287031024189516">Šią nuostatą valdo „Google“ prisijungimas.</translation>
 <translation id="8792121506918889955">„WebRTC“ IP tvarkymo politika</translation>
@@ -617,7 +642,9 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="2224032129673914306">Semantinė istorijos paieška</translation>
 <translation id="6045998903985162478">Indeksuokite lankomus puslapius, kad galėtumėte juos lengvai rasti istorijoje, atidarytose kortelėse ir Leo.</translation>
 <translation id="3962946446120925966">Kalbos atpažinimas įrenginyje</translation>
-<translation id="6408242130028978631">Atsisiųskite kalbos atpažinimo modelį (<ph name="DOWNLOAD_SIZE"/>), kad svetainės galėtų apdoroti kalbą šiame įrenginyje. Išjunkite, kad pašalintumėte modelį.</translation>
+<translation id="1496673868427056940">Atsisiųskite kalbos atpažinimo modelį (apie 700 MB), kad svetainės galėtų apdoroti kalbą šiame įrenginyje. Pasirinkite „Išjungta“, kad pašalintumėte modelį.</translation>
+<translation id="8666678546361132282">Anglų</translation>
+<translation id="8740605753151105820">Anglų kalba ir kitos kalbos</translation>
 <translation id="5813105074916486721">Vietinės istorijos saugojimas</translation>
 <translation id="5671611745062206644">Kiek ilgai „Brave“ saugo jūsų naršymo istoriją vietoje</translation>
 <translation id="7184510058087008090">1 diena</translation>
@@ -669,6 +696,7 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="814018970995616154">Tikrina nesaugių svetainių sąrašą ir universaliuosius adresus, saugomus sistemoje „Brave“.</translation>
 <translation id="1144810021918451336">Neapsaugo nuo pavojingų svetainių, siuntų ir plėtinių.</translation>
 <translation id="4905744245455598930">Apsaugo nuo svetainių, atsisiuntimų ir plėtinių, kurie laikomi pavojingais.</translation>
+<translation id="2662389865993375281">Taip pat blokuoja plėtinius, kuriuos „Socket“ pažymėjo kaip kenkėjišką programinę įrangą.</translation>
 <translation id="5570470519803062774">Svetainės ir skydų nuostatos</translation>
 <translation id="410351446219883937">Leisti automatiškai</translation>
 <translation id="3512883292907992390">Leisti svetainėms automatiškai paleisti vaizdo įrašus</translation>

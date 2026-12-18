@@ -185,6 +185,11 @@
 <translation id="3559735673608367395">وقتی برنامه بسته می‌شود</translation>
 <translation id="9140049656798805345">پاک‌کردن داده‌های سایت اکنون</translation>
 <translation id="1680858055899097121">بین جلسه‌های مرور وب، زبانه‌ها نگه داشته نمی‌شوند</translation>
+<translation id="3640032588085310280">قفل مرورگر</translation>
+<translation id="6801669043381499140">برگه‌های خصوصی قفل شد</translation>
+<translation id="3923670775625289769">باز کردن قفل برگه‌های خصوصی</translation>
+<translation id="1898641817963032998">باز کردن برگه‌های عادی</translation>
+<translation id="7948624720465979899">برگه‌های خصوصی یا کل برنامه Brave را با قفل صفحه دستگاه خود قفل کنید</translation>
 <translation id="7142548388914389999">مجاز کردن تجزیه‌وتحلیل‌های محصول حفاظت‌کننده از حریم‌خصوصی (P3A)</translation>
 <translation id="5254037869598726291">اطلاعات P3A بی‌نام‌شده به Brave کمک می‌کند مصرف کلی را تخمین بزند و تضمین می‌کند که ما ویژگی‌های پرطرفدار را بهبود می‌بخشیم.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -240,6 +245,13 @@
 <translation id="6277590914988156928">مرورگر را به دلخواه خود شخصی‌سازی کنید: تم، موقعیت نوار آدرس، میان‌برها و موارد بیشتر.</translation>
 <translation id="7180865173735832675">سفارشی کردن</translation>
 <translation id="4485415417734000333">استفاده از پیش‌فرض‌ها</translation>
+<translation id="142389341645668510">سفارشی‌سازی Brave</translation>
+<translation id="157768355422369573">بعدی: میان‌بر نوار ابزار</translation>
+<translation id="3267408532523306551">بعدی: سفارشی‌سازی منو</translation>
+<translation id="7192842096576108479">بعدی: تم</translation>
+<translation id="2453860139492968684">پایان</translation>
+<translation id="4869146460927742717">موقعیت نوار آدرس</translation>
+<translation id="8595331512840078460">نمایش نوار ابزار پایین</translation>
 <translation id="7818938154803162778">حتماً، کمک خواهم کرد</translation>
 <translation id="5298784657468199167">ارسال گزارش‌های خرابی</translation>
 <translation id="6188781052835527980">اگر با از کار افتادن یا توقف مواجه شدید، گزارش‌های عیب‌یابی را ارسال کنید.</translation>
@@ -389,8 +401,8 @@
 <translation id="3974348661685061050">به‌مدت ۷ روز رایگان امتحان کنید</translation>
 <translation id="5789441016350810005">وقتی مرورگر در پس‌زمینه بود، «آگهی‌های Brave» ارسال شد</translation>
 <translation id="7781069478569868053">صفحه برگه جدید</translation>
-<translation id="5927196110206824867">تصاویر پس‌زمینه دارای حامی مالی از مأموریت Brave برای ساخت یک وب مستقل با اولویت کاربر پشتیبانی می‌کند. برخلاف شرکت‌های بزرگ فناوری، ما عملکرد تبلیغات را به‌صورت ناشناس اندازه‌گیری می‌کنیم تا حریم خصوصی شما حفظ شود.</translation>
-<translation id="6165508094623778733">بیشتر بدانید</translation>
+<translation id="1368293912421988271">اسپانسرشده</translation>
+<translation id="4087245663782762873">با Ads اسپانسرشده به مأموریت Brave برای ساختن وبی مستقل و کاربرمحور کمک کنید. ما عملکرد آگهی‌ها را به‌صورت خصوصی و بدون شناسایی شما اندازه‌گیری می‌کنیم. <ph name="BEGIN_LINK"/>اطلاعات بیشتر/گزینه‌های انصراف<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">تصاویر پس‌زمینه</translation>
 <translation id="8522669544471808198">نمایش تصاویر پس‌زمینه</translation>
 <translation id="6258554626602400736">نمایش تبلیغات در صفحه زبانه جدید</translation>
@@ -485,7 +497,6 @@
 <translation id="8903462729414407077">دریافت به‌روزرسانی‌های هفتگی</translation>
 <translation id="7450323860390658083">بدانید کدام وب‌سایت‌هایی که بازدید می‌کنید، بیشتر به حریم‌خصوصی تجاوز می‌کنند.\n\nفقط شما می‌توانید این آمار حریم‌خصوصی را مشاهده کنید. هیچ‌گونه داده شخصی یا سابقه مروری از مرورگر Brave در دستگاهتان خارج نمی‌شود.</translation>
 <translation id="6170159749517116894">روشن کردن گزارش‌های حریم‌خصوصی</translation>
-<translation id="1669047024429367828">قابلیت دیدن</translation>
 <translation id="5966707198760109579">هفته</translation>
 <translation id="8987927404178983737">ماه</translation>
 <translation id="4302754476737420523">3 ماه</translation>
@@ -521,9 +532,16 @@
 <translation id="8710601165725654801">رنگ‌های پویا</translation>
 <translation id="7865194971711852999">طرح‌زمینه برنامه با رنگ‌های تصویر پس‌زمینه مطابقت دارد</translation>
 <translation id="1383876407941801731">جستجو</translation>
+<translation id="6165508094623778733">بیشتر بدانید</translation>
 <translation id="13296465911709339">نوشتار شما در بریده‌دان کپی شده است.</translation>
 <translation id="2735834606413553397">نشانی عمومی در بریده‌دان کپی شده است.</translation>
 <translation id="2977461003134694205">آمار حریم خصوصی</translation>
+<translation id="5596627076506792578">گزینه‌های بیشتر</translation>
+<translation id="3679710115586761518">گزارش حریم‌خصوصی</translation>
+<translation id="1339885674700561397">اجرای مرور Brave</translation>
+<translation id="8967142489858814610">پنهان کردن آمار حریم خصوصی</translation>
+<translation id="2600529277811550000">مرور سپرهای شما آماده است</translation>
+<translation id="8429031532928230614">Brave در حال مسدود کردن موارد مضر برای شماست! <ph name="BEGIN_LINK"/>مرور خود را ببینید<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">خط مشی حریم خصوصی</translation>
 <translation id="5705882733397021510">برگشتن</translation>
 <translation id="8450375131309292971">کشیدن برای به‌روزرسانی</translation>
@@ -798,9 +816,6 @@
 <translation id="4945690646623486292">انتخاب شبکه</translation>
 <translation id="8006088103295786154">دسترسی به کیف پول Brave</translation>
 <translation id="5308380583665731573">اتصال</translation>
-<translation id="8030169304546394654">ارتباط قطع شد</translation>
-<translation id="3423275441470187644">اعتماد</translation>
-<translation id="2391762656119864333">ابطال</translation>
 <translation id="3432029672560911238">حساب کاربر</translation>
 <translation id="5753378322046059140">تغییر حساب</translation>
 <translation id="3897092660631435901">مینو</translation>
@@ -924,6 +939,7 @@
 <translation id="616021855350068202">راه‌اندازی مینت</translation>
 <translation id="4377316227435786423">راه‌اندازی حساب</translation>
 <translation id="7474306790151660826">راه‌اندازی چند امضایی</translation>
+<translation id="2391762656119864333">ابطال</translation>
 <translation id="363258595406850968">ثبت اعتبار</translation>
 <translation id="2091563464450586155">مینت به</translation>
 <translation id="1252941298291625577">سوزاندن</translation>
@@ -956,7 +972,7 @@
 <translation id="7751715172931488388">افزودن ویجت</translation>
 <translation id="7285167584112910782">جستجوی عمل سریع Brave</translation>
 <translation id="2326703104633309781">استفاده از ترجمه Brave</translation>
-<translation id="5802752138057422257">نویسه‌های غیر ASCII شناسایی شدند!</translation>
+<translation id="6980520267116175375">نویسه‌های غیرمنتظره شناسایی شدند</translation>
 <translation id="442709594176931966">نمایش پیام اصلی</translation>
 <translation id="2239252396088484499">نمایش پیام با رمزگذاری ASCII</translation>
 <translation id="4530494379350999373">مبدأ</translation>
@@ -1125,11 +1141,18 @@
 <translation id="1336494649091412226">مطمئنید می‌خواهید از Brave خارج شوید؟</translation>
 <translation id="6061635824229591714">داده‌های سایت حذف شوند؟</translation>
 <translation id="1265051174491933207">حذف امن داده‌ها باعث حذف اطلاعات سایت و بستن تمام تب‌های «<ph name="SITE_NAME"/>» می‌شود. این عملیات قابل بازگشت نیست.</translation>
+<translation id="6723018374385654082">افزونه‌ها در صفحه‌های داخلی در دسترس نیستند</translation>
+<translation id="7139930474949607640">افزونه‌های نصب‌شده</translation>
+<translation id="5734827796031203983">تنظیمات افزونه‌ها</translation>
+<translation id="4477067049793511066">تنظیمات افزونه</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> نمی‌تواند در این صفحه اجرا شود</translation>
+<translation id="2695943520968279338">کشف افزونه‌ها</translation>
+<translation id="5600670687554041027">پشتیبانی از افزونه هنوز آزمایشی است. برخی افزونه‌ها برای موبایل ساخته نشده‌اند، بنابراین ممکن است طبق انتظار کار نکنند.</translation>
+<translation id="8429928917752180743">گزینه‌های بیشتر برای <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">سنجاق‌شده</translation>
 <translation id="4426990318287827331">حذف امن داده‌ها</translation>
 <translation id="7942415993090181327">سابقه گفتگو</translation>
 <translation id="6859935199732075666">نمایش خطاهای مرور ایمن</translation>
-<translation id="2735247450315842119">اجازه گرفتن عکس صفحه در برگه‌های خصوصی</translation>
-<translation id="8420414929552321089">در صورت دادن اجازه، برگه‌های خصوصی هنگام باز بودن چندین برنامه نیز قابل مشاهده خواهند بود.</translation>
 <translation id="7956713633345437162">نشانک‌های موبایل</translation>
 <translation id="7984508421152399880">اکنون بخرید</translation>
 <translation id="6261139507111008244">از مأموریت و فعالیت‌های متن‌باز ما پشتیبانی کنید</translation>

@@ -49,7 +49,8 @@
 <translation id="2200626478572277092">Widevine dažkārt ir vajadzīgs, lai atskaņotu mediju failus tīmekļa vietnē. Tas ir Google paplašinājums, ko ielādē no Google serveriem, bet ko Brave nevar pārbaudīt. Instalējot jūs piekrītat Google lietošanas noteikumiem.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/> vai mainīt vēlāk <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">Uzzināt vairāk par Widevine</translation>
-<translation id="3318169548229684688">lejupielādēt runas atpazīšanas modeli (<ph name="DOWNLOAD_SIZE"/>), lai apstrādātu runu šajā ierīcē</translation>
+<translation id="1492721339708236137">lejupielādēt runas atpazīšanas modeli (aptuveni 700 MB), lai apstrādātu runu šajā ierīcē</translation>
+<translation id="3438207944895781728">aizstāt angļu valodas runas atpazīšanas modeli ar modeli angļu un citām valodām (aptuveni 700 MB), lai apstrādātu runu šajā ierīcē</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vēlas, lai jūs</translation>
 <translation id="3218385319396786393">Automātiskā atskaņošana šajā lapā tika bloķēta</translation>
 <translation id="4988333904713528597">Vienmēr atļaut automātisku ieslēgšanu vietnē <ph name="HOST"/></translation>
@@ -162,11 +163,12 @@
 <translation id="7404610376221341525">Brave meklēšana</translation>
 <translation id="8184318863960255706">Plašāka informācija</translation>
 <translation id="780301667611848630">Nē, paldies</translation>
-<translation id="1162706247109707219">Nospiežot OK, jūs piekrītat, ka jūsu Brave instalētā versija NESAŅEMS svarīgus drošības labojumus, līdz nebūsiet pārgājis uz Windows 10 vai jaunāku operētājsistēmu. Šis brīdinājums NETIKS rādīts atkārtoti.</translation>
+<translation id="8676825130735205504">Nospiežot OK, jūs piekrītat, ka jūsu Brave instalētā versija NESAŅEMS svarīgus drošības labojumus, līdz nebūsiet pārgājis uz Windows 10 versiju 1809 vai jaunāku. Šis brīdinājums NETIKS rādīts atkārtoti.</translation>
 <translation id="2971591422768125177">Nospiežot OK, jūs piekrītat, ka jūsu Brave instalētā versija NESAŅEMS svarīgus drošības labojumus, līdz nebūsiet pārgājis uz macOS 13 vai jaunāku operētājsistēmu. Šis brīdinājums NETIKS rādīts atkārtoti.</translation>
 <translation id="6020553119523541665">Šī cilne ir aktīva citā logā</translation>
 <translation id="4987392683074136770">Noklikšķinot uz šīs cilnes, tās saturs tiks pārnests uz šo logu</translation>
 <translation id="8355523213948477234">Dalītā skata izvēlnes spoga</translation>
+<translation id="5676222075684431564">Saites priekšskatījums (Peek)</translation>
 <translation id="6040143037577758943">Aizvērt</translation>
 <translation id="6665472986740899785">Brave Ad paziņojums</translation>
 <translation id="5253166205743627564">Paldies, ka atbalstāt Brave meklēšanu, klikšķinot uz privātumu cienošām reklāmām. Atšķirībā no lielajiem tehnoloģiju uzņēmumiem mēs vērtējam reklāmu veiktspēju, saglabājot jūsu anonomitāti.</translation>
@@ -178,9 +180,17 @@
 <translation id="4375473250631001683">Paslēpt sānjoslas ikonu</translation>
 <translation id="2613033293035359003">Paslēpt sānjoslu</translation>
 <translation id="4233010476457917696">Rādīt sānjoslu</translation>
+<translation id="2366861772984716643">Rādīt mobilo versiju</translation>
+<translation id="2605900499867742421">Rādīt datora versiju</translation>
+<translation id="5096629228858841636">Atvērt panelī</translation>
+<translation id="6323406350879995440">Atvērt cilnē</translation>
 <translation id="7829322605042304637">Paslēpt sānjoslas ikonu</translation>
 <translation id="7349915168363514678">Paslēpt sānjoslu</translation>
 <translation id="5404213409401164238">Rādīt sānjoslu</translation>
+<translation id="6132192266829502401">Rādīt mobilo versiju</translation>
+<translation id="5216791116109025054">Rādīt datora versiju</translation>
+<translation id="7795485631246221742">Atvērt panelī</translation>
+<translation id="7431031462514584914">Atvērt cilnē</translation>
 <translation id="9149866541089851383">Rediģēt ...</translation>
 <translation id="1181037720776840403">Noņemt</translation>
 <translation id="7513769021866698486">Rediģēt vienumu</translation>
@@ -223,8 +233,14 @@
 <translation id="208311458690012764">Nav pieejama arhivēta versija</translation>
 <translation id="4515057635283480525">Interneta arhīvs saglabā daudzu tīmekļa lapu iepriekšējās versijas. Vai vēlaties meklēt šo lapu arhīvā?</translation>
 <translation id="8252977752585110703">Diemžēl mēs pārbaudījām Interneta arhīvu, un tajā nav šīs lapas arhivētās versijas.</translation>
+<translation id="8760033542299950706">Interneta arhīvā ir šīs lapas arhivēta versija.</translation>
+<translation id="9058191570984399120">Pāriet uz arhivēto versiju</translation>
 <translation id="8748778103033196270">Meklēt arhīvā</translation>
 <translation id="7369915833843501413">Meklēšana arhīvā</translation>
+<translation id="7624590129416334752">Šīs lapas nav, taču ir pieejama arhivēta versija</translation>
+<translation id="8866449065844831005">Pārejam uz arhivēto versiju no <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Pārejam uz arhivēto versiju.</translation>
+<translation id="5705005007579711853">Novirzīšana pēc <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave pieejamu padarījusi <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0 (Mozilla publiskā licence 2.0)<ph name="END_LINK_MPL"/> (MPL) un tā ietver <ph name="BEGIN_LINK_OSS"/>atklātā pirmkoda programmatūras<ph name="END_LINK_OSS"/> ar daudzām citām licencēm.
         Varat izlasīt <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>norādījumus un uzzināt, kā pašam izveidot<ph name="END_LINK_BUILD_INSTRUCTIONS"/> konkrēto<ph name="BEGIN_LINK_SOURCE_CODE"/>pirmkodu, kas izmantots šī eksemplāra izveidošanai<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Saglabāt visas cilnes kā grāmatzīmes...</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">Minimizēt cilnes</translation>
 <translation id="7194343495483122559">Izvērst cilnes</translation>
 <translation id="1199054713803577378">Minimizēt cilnes</translation>
+<translation id="620063008506210600">Izvērst cilņu koku</translation>
+<translation id="4208654390747064450">Sakļaut cilņu koku</translation>
 <translation id="1337946268962884806">Pielāgots pasūtījums</translation>
 <translation id="8373664339577369248">pielāgots pasūtījums</translation>
 <translation id="8120600068258956006">Pievienot atskaņošanas sarakstam</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">Atverot, tas automātiski nosūtīs Leo visu nepriväto ciļņu nosaukumus un izcelsmi (origin), lai tās klasificētu. Ja arī ieslēgsiet lapas satura nosūtīšanu, tiek nosūtīti arī īsi katras cilnes teksta fragmenti.</translation>
 <translation id="3435896845095436175">Iespējot</translation>
 <translation id="9031526219709160683">Brave var jums palīdzēt optimizēt šīs vietnes privātuma iestatījumus. Vai vēlaties pārskatīt Brave ieteikumus?</translation>
+<translation id="8460673600067363558">Brave var automātiski pielāgot privātuma iestatījumus saderīgās vietnēs, lai nodrošinātu maksimālu aizsardzību.</translation>
 <translation id="5739953050957336013">Pārskatīt ieteikumus</translation>
 <translation id="515462386448976244">Privātuma iestatījumu ieteikumu rīks</translation>
 <translation id="6911328085206170823">Nerādīt šai vietnei</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">Dizains un krāsas</translation>
 <translation id="6724227215236550330">Šeit tiks rādītas saglabātās paroles. Lai importētu paroles uz <ph name="BRAND"/> šajā ierīcē, <ph name="BEGIN_LINK"/> atlasiet CSV failu<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Lai importētu paroles uz <ph name="BRAND"/> šajā ierīcē, atlasiet CSV failu</translation>
+<translation id="6818157257618475668">Automātiski aizpildīt paroles, izmantojot Brave</translation>
+<translation id="7501197127389963009">Izslēdziet šo, lai Brave pārtrauktu aizpildīt un saglabāt paroles (piemēram, ja izmantojat trešās puses paroļu pārvaldnieku).</translation>
 <translation id="8570228839666486945">Uz ierīces AI</translation>
 <translation id="7447041379556102185">Ierīcē veikta runas atpazīšana</translation>
 <translation id="3456536577668402695">Jūsu meklējumi un lapu saturs tiek apstrādāti šajā ierīcē. Nekas netiek nosūtīts Brave vai redzēts cilvēkiem pārskatītājiem.</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">Nē</translation>
 <translation id="2356070529366658676">Vaicāt</translation>
 <translation id="4472575034687746823">Sākt darbu</translation>
+<translation id="142389341645668510">Pielāgot Brave</translation>
 <translation id="8081858229109418493">Profila nosaukums un ikona</translation>
 <translation id="6786747875388722282">Paplašinājumi</translation>
 <translation id="984275831282074731">Maksājumu veidi</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">Tāds pats kā Windows</translation>
 <translation id="8721331068159819483">Tāds pats kā macOS</translation>
 <translation id="4171684937791228083">Vienmēr rādīt rīkjoslu pilnekrāna režīmā</translation>
+<translation id="3623948252408240879">Nakts režīms</translation>
+<translation id="391604213407228713">Piespiedu kārtā rādīt tīmekļa saturu tumšajā režīmā, kad pārlūkprogrammā izmantojat tumšo režīmu</translation>
 <translation id="5840822070878669614">Atveriet interneta veikalu</translation>
 <translation id="1692470335103807198">Iegūt vairāk motīvu</translation>
 <translation id="2906510232093002459">Brave noklusējuma attēli</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">Liels</translation>
 <translation id="2658845370685508484">Pilns platums</translation>
 <translation id="1215972473274650670">Izmantot ritināmu cilnes joslu</translation>
-<translation id="5219886318310413094">Rādīt piespraustās cilnes visos logos</translation>
+<translation id="5405586650297060187">Koplietotas piespraustās cilnes</translation>
+<translation id="3728057095856923016">Piespraustās cilnes tiks koplietotas visos viena profila logos</translation>
 <translation id="2396127686705429331">Parādīt grāmatzīmju pogu</translation>
 <translation id="443318149139185498">Izmantot kontūrlīnijas logotipu galvenajā izvēlnes pogā</translation>
 <translation id="2814998458708016836">Izmantot platu adreses joslu</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">Atļaut Facebook pieteikšanos un iegultās ziņas</translation>
 <translation id="7791141927430186653">Atļaut X (iepriekš Twitter) iegultos tvītus</translation>
 <translation id="958971637207126733">Atļaut LinkedIn iegultās ziņas</translation>
-<translation id="1244912498725894944">Dažus sīkfailu iestatījumus kontrolē Brave aizsargi. Tos var apskatīt &lt;a href="/content/braveShields"&gt;šeit&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Dažus sīkfailu iestatījumus kontrolē Brave vairogi. Tos var apskatīt &lt;a href="chrome://settings/content/braveShields"&gt;šeit&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Šo iestatījumu kontrolē Brave aizsargi.</translation>
 <translation id="352287031024189516">Šo iestatījumu kontrolē pierakstīšanās ar Google.</translation>
 <translation id="8792121506918889955">WebRTC IP apstrādes politika</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">Semantiskā vēstures meklēšana</translation>
 <translation id="6045998903985162478">Indeksējiet apmeklētās lapas, lai tās viegli atrastu vēsturē, atvērtajās cilnēs un Leo.</translation>
 <translation id="3962946446120925966">Ierīcē veikta runas atpazīšana</translation>
-<translation id="6408242130028978631">Lejupielādējiet runas atpazīšanas modeli (<ph name="DOWNLOAD_SIZE"/>), lai vietnes varētu apstrādāt runu šajā ierīcē. Izslēdziet šo opciju, lai noņemtu modeli.</translation>
+<translation id="1496673868427056940">Lejupielādējiet runas atpazīšanas modeli (aptuveni 700 MB), lai vietnes varētu apstrādāt runu šajā ierīcē. Izvēlieties “Izslēgts”, lai noņemtu modeli.</translation>
+<translation id="8666678546361132282">Angļu</translation>
+<translation id="8740605753151105820">Angļu un citas valodas</translation>
 <translation id="5813105074916486721">Lokālās vēstures saglabāšana</translation>
 <translation id="5671611745062206644">Cik ilgi Brave lokāli glabā jūsu pārlūkošanas vēsturi</translation>
 <translation id="7184510058087008090">1 diena</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">Salīdzina URL ar Brave saglabāto nedrošo vietņu sarakstu.</translation>
 <translation id="1144810021918451336">Nepasargā jūs no bīstamām vietnēm, lejupielādēm un paplašinājumiem.</translation>
 <translation id="4905744245455598930">Aizsargā pret zināmām bīstamām vietnēm, lejupielādēm un paplašinājumiem.</translation>
+<translation id="2662389865993375281">Bloķē arī paplašinājumus, ko Socket atzīmējis kā ļaunprātīgu programmatūru.</translation>
 <translation id="5570470519803062774">Vietņu un vairogu iestatījumi</translation>
 <translation id="410351446219883937">Automātiska atskaņošana</translation>
 <translation id="3512883292907992390">Atļaut vietnēm automātiski atskaņot video</translation>

@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">ເມື່ອອອກຈາກແອັບ</translation>
 <translation id="9140049656798805345">ທຳລາຍຂໍ້ມູນເວັບໄຊສ໌ຕອນນີ້</translation>
 <translation id="1680858055899097121">ບໍ່ໃຊ້ໃຫມ່ແຖບໃນເວລາຫວ່າງການຄົ້ນຫາ</translation>
+<translation id="3640032588085310280">ລັອກບຣາວເຊີ</translation>
+<translation id="6801669043381499140">ແທັບສ່ວນຕົວຖືກລັອກແລ້ວ</translation>
+<translation id="3923670775625289769">ປົດລັອກແທັບສ່ວນຕົວ</translation>
+<translation id="1898641817963032998">ເປີດແທັບປົກກະຕິ</translation>
+<translation id="7948624720465979899">ລັອກແທັບສ່ວນຕົວ ຫຼື ແອັບ Brave ທັງໝົດດ້ວຍການລັອກໜ້າຈໍຂອງອຸປະກອນຂອງທ່ານ</translation>
 <translation id="7142548388914389999">ອະນຸຍາດການວິເຄາະຜະລິດຕະພັນກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ</translation>
 <translation id="5254037869598726291">P3A ທີ່ບໍ່ໄດ້ໄປໃຊ້ຂໍ້ມູນການເປັນນິຄົມແລະໃຫ້ເປັນຕາຫຼັ່ງນັກເມົາຫລາຍ.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -237,6 +242,13 @@
 <translation id="6277590914988156928">ປັບແຕ່ງເບົາເຊີຕາມທີ່ທ່ານມັກ: ຮູບແບບສີ, ຕຳແໜ່ງແຖບທີ່ຢູ່, ທາງລັດ ແລະ ອື່ນໆ.</translation>
 <translation id="7180865173735832675">ປັບແຕ່ງຟີດ</translation>
 <translation id="4485415417734000333">ໃຊ້ຄ່າເລີ່ມຕົ້ນ</translation>
+<translation id="142389341645668510">ປັບແຕ່ງ Brave</translation>
+<translation id="157768355422369573">ຖັດໄປ: ທາງລັດແຖບເຄື່ອງມື</translation>
+<translation id="3267408532523306551">ຖັດໄປ: ປັບແຕ່ງເມນູ</translation>
+<translation id="7192842096576108479">ຖັດໄປ: ຮູບແບບ</translation>
+<translation id="2453860139492968684">ສຳເລັດ</translation>
+<translation id="4869146460927742717">ຕຳແໜ່ງແຖບທີ່ຢູ່</translation>
+<translation id="8595331512840078460">ສະແດງແຖບເຄື່ອງມືດ້ານລຸ່ມ</translation>
 <translation id="7818938154803162778">ໄດ້ເລີຍ, ຂ້ອຍຍິນດີຊ່ວຍ.</translation>
 <translation id="5298784657468199167">ສົ່ງລາຍງານການວິເຄາະຖ້າຂັດຂ້ອງ</translation>
 <translation id="6188781052835527980">ສົ່ງລາຍງານການວິເຄາະຖ້າແອັບຂັດຂ້ອງ ຫຼື ຄ້າງ.</translation>
@@ -389,8 +401,8 @@ Enter the sync chain code words shown below.</translation>
 <translation id="3974348661685061050">ທົດລອງໃຊ້ຟຣີ 7 ມື້</translation>
 <translation id="5789441016350810005">Brave Ads ຫຼາຍຮູປ</translation>
 <translation id="7781069478569868053">ໜ້າແທັບໃໝ່</translation>
-<translation id="5927196110206824867">ພາບພື້ນຫຼັງທີ່ໄດ້ຮັບການສະໜັບສະໜູນໄດ້ສະໜັບສະໜູນພັນທະກິດຂອງ Brave ທີ່ຈະສ້າງເວັບທີ່ເປັນເອກະລາດ ແລະສົນໃຈຜູ້ໃຊ້ກ່ອນ. ແລະບໍ່ເຫມືອນບໍລິສັດ Big Tech ພວກເຮົາວັດຜົນໂຄສະນາຢ່າງບໍ່ລະບຸຕົວເພື່ອປົກປ້ອງຄວາມເປັນສ່ວນຕົວຂອງທ່ານ.</translation>
-<translation id="6165508094623778733">ຮຽນຮູ້ເພີ່ມເຕີມ</translation>
+<translation id="1368293912421988271">ໄດ້ຮັບການສະໜັບສະໜູນ</translation>
+<translation id="4087245663782762873">ຊ່ວຍສະໜັບສະໜູນພາລະກິດຂອງ Brave ໃນການສ້າງເວັບທີ່ເປັນອິດສະຫຼະ, ໃຫ້ຄວາມສໍາຄັນກັບຜູ້ໃຊ້ເປັນອັນດັບໜຶ່ງດ້ວຍ Sponsored Ads. ພວກເຮົາວັດແທກປະສິດທິພາບຂອງ ad ຢ່າງເປັນສ່ວນຕົວ, ໂດຍບໍ່ໄດ້ລະບຸຕົວທ່ານ. <ph name="BEGIN_LINK"/>ສຶກສາເພີ່ມເຕີມ/ຕົວເລືອກການເລືອກອອກ<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">ພາບພື້ນຫຼັງ</translation>
 <translation id="8522669544471808198">ສະແດງຮູບພື້ນຫຼັງ</translation>
 <translation id="6258554626602400736">ສະແດງໂຄສະນາໜ້າແທັບໃໝ່</translation>
@@ -479,7 +491,6 @@ Enter the sync chain code words shown below.</translation>
 <translation id="8903462729414407077">ຮັບການອັບເດດປະຈຳອາທິດ</translation>
 <translation id="7450323860390658083">ເບິ່ງຂໍ້ມູນວ່າເວັບໄຊທ໌ໃດທີ່ທ່ານເຂົ້າເບິ່ງມີແນວໂນ້ມລະເມີດຄວາມເປັນສ່ວນຕົວຫຼາຍທີ່ສຸດ.\n\nຂໍ້ມູນສະຖິຕິຄວາມເປັນສ່ວນຕົວເຫຼົ່ານີ້ຈະເຫັນໄດ້ສະເພາະທ່ານເທົ່ານັ້ນ. ບໍ່ມີຂໍ້ມູນສ່ວນຕົວ ຫຼື ປະຫວັດການເຂົ້າເບິ່ງໃດໆອອກຈາກ Brave ໃນອຸປະກອນຂອງທ່ານ.</translation>
 <translation id="6170159749517116894">ເປີດລາຍງານຄວາມເປັນສ່ວນຕົວ</translation>
-<translation id="1669047024429367828">ມາກໍ</translation>
 <translation id="5966707198760109579">ອາທິດ</translation>
 <translation id="8987927404178983737">ເດືອນ</translation>
 <translation id="4302754476737420523">3 ເດືອນ</translation>
@@ -515,9 +526,16 @@ Enter the sync chain code words shown below.</translation>
 <translation id="8710601165725654801">ສີແບບໄດນາມິກ</translation>
 <translation id="7865194971711852999">ຮູບແບບແອັບຕົງກັບສີຂອງພາບພື້ນຫຼັງ</translation>
 <translation id="1383876407941801731">ຊອກຫາ</translation>
+<translation id="6165508094623778733">ຮຽນຮູ້ເພີ່ມເຕີມ</translation>
 <translation id="13296465911709339">ຂໍຄວາມຂອງທ່ານຖືກ​ສຳ​ນຳ​ບາງ​ເລືອນ​ສະ​ຂອງ​ໄລບາດ.</translation>
 <translation id="2735834606413553397">ທີ່ຢູ່ສາທານາຂອງທ່ານຖືກ​ສຳ​ນຳ​ບາງ​ເລືອນ​ສະ​ຂອງ​ໄລບາດ.</translation>
 <translation id="2977461003134694205">ສະຖິຕິຄວາມເປັນສ່ວນຕົວ</translation>
+<translation id="5596627076506792578">ຕົວເລືອກເພີ່ມເຕີມ</translation>
+<translation id="3679710115586761518">ລາຍງານຄວາມເປັນສ່ວນຕົວ</translation>
+<translation id="1339885674700561397">ເປີດສະຫຼຸບຂອງ Brave</translation>
+<translation id="8967142489858814610">ເຊື່ອງສະຖິຕິຄວາມເປັນສ່ວນຕົວ</translation>
+<translation id="2600529277811550000">ສະຫຼຸບ Shields ຂອງທ່ານພ້ອມແລ້ວ</translation>
+<translation id="8429031532928230614">Brave ໄດ້ຊ່ວຍບລັອກສິ່ງບໍ່ດີໃຫ້ທ່ານຢ່າງຂະຍັນຂັນແຂງ! <ph name="BEGIN_LINK"/>ເບິ່ງສະຫຼຸບຂອງທ່ານ<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">ນະໂຍບາຍຄວາມສ່ວນຕົວ</translation>
 <translation id="5705882733397021510">ກັບໄປ</translation>
 <translation id="8450375131309292971">ດຶງເພື່ອໂຫຼດຄືນໃໝ່</translation>
@@ -790,9 +808,6 @@ Enter the sync chain code words shown below.</translation>
 <translation id="4945690646623486292">ເລືອກເຄືອຂ່າຍ</translation>
 <translation id="8006088103295786154">ເຂົ້າເຖິງ Brave Wallet</translation>
 <translation id="5308380583665731573">ເຊື່ອມຕໍ່</translation>
-<translation id="8030169304546394654">ຕັດການເຊື່ອມຕໍ່ສຳເລັດ</translation>
-<translation id="3423275441470187644">ເຊື່ອມໄວ້ແລ້ວ</translation>
-<translation id="2391762656119864333">ຍົກເລີກເຊື່ອມຕໍ່</translation>
 <translation id="3432029672560911238">ບັນຊີຜູ້ໃຊ້</translation>
 <translation id="5753378322046059140">ປ່ຽນບັນຊີ</translation>
 <translation id="3897092660631435901">ເມນູ</translation>
@@ -916,6 +931,7 @@ Enter the sync chain code words shown below.</translation>
 <translation id="616021855350068202">ເລີ່ມຕົ້ນການສ້າງເງິນ</translation>
 <translation id="4377316227435786423">ເລີ່ມຕົ້ນ account</translation>
 <translation id="7474306790151660826">ເລີ່ມຕົ້ນ multisig</translation>
+<translation id="2391762656119864333">ຍົກເລີກ</translation>
 <translation id="363258595406850968">ຕອບສິດອໍານາດ</translation>
 <translation id="2091563464450586155">ເງິນສ້າງ</translation>
 <translation id="1252941298291625577">ເຜົາ</translation>
@@ -948,7 +964,7 @@ Enter the sync chain code words shown below.</translation>
 <translation id="7751715172931488388">ເພີ່ມ widget</translation>
 <translation id="7285167584112910782">ຄົ້ນຫາໂດຍດ່ວນຂອງ Brave</translation>
 <translation id="2326703104633309781">ໃຊ້ Brave Translate</translation>
-<translation id="5802752138057422257">ຮູບແບບ non-ASCII characters ຄິດໄບນາຍແລ້ວ!</translation>
+<translation id="6980520267116175375">ພົບຕົວອັກສອນທີ່ບໍ່ຄາດຄິດ</translation>
 <translation id="442709594176931966">ເບິ່ງຂໍ້ຄວາມຕົ້ນສະບັບ</translation>
 <translation id="2239252396088484499">ເບິ່ງຂໍ້ຄວາມໃນຮູບແບບ ASCII</translation>
 <translation id="4530494379350999373">ໃບແກ້ນພື້ນທີ່</translation>
@@ -1117,11 +1133,18 @@ Enter the sync chain code words shown below.</translation>
 <translation id="1336494649091412226">ທ່ານແນ່ໃຈທີ່ຈະອອກຈາກ Brave ບໍ?</translation>
 <translation id="6061635824229591714">ທ່ານຈະກຳຈັດຂໍ້ມູນເວັບໄຊທ໌ນີ້ບໍ?</translation>
 <translation id="1265051174491933207">ການກຳຈັດຈະລຶບຂໍ້ມູນເວັບໄຊທ໌ ແລະປິດແທັບ '<ph name="SITE_NAME"/>' ທັງໝົດ. ບໍ່ສາມາດຍ້ອນກັບໄດ້.</translation>
+<translation id="6723018374385654082">ສ່ວນຂະຫຍາຍບໍ່ສາມາດໃຊ້ງານໄດ້ໃນໜ້າພາຍໃນ</translation>
+<translation id="7139930474949607640">ສ່ວນຂະຫຍາຍທີ່ຕິດຕັ້ງແລ້ວ</translation>
+<translation id="5734827796031203983">ການຕັ້ງຄ່າສ່ວນຂະຫຍາຍ</translation>
+<translation id="4477067049793511066">ການຕັ້ງຄ່າສ່ວນຂະຫຍາຍ</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ບໍ່ສາມາດເຮັດວຽກໃນໜ້ານີ້ໄດ້</translation>
+<translation id="2695943520968279338">ຄົ້ນພົບສ່ວນຂະຫຍາຍ</translation>
+<translation id="5600670687554041027">ການຮອງຮັບສ່ວນຂະຫຍາຍຍັງຢູ່ໃນໄລຍະທົດລອງ. ສ່ວນຂະຫຍາຍບາງອັນບໍ່ໄດ້ຖືກສ້າງມາສຳລັບມືຖື, ດັ່ງນັ້ນອາດຈະເຮັດວຽກບໍ່ຖືກຕ້ອງຕາມທີ່ຄາດໄວ້.</translation>
+<translation id="8429928917752180743">ຕົວເລືອກເພີ່ມເຕີມສຳລັບ <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">ປັກໝຸດແລ້ວ</translation>
 <translation id="4426990318287827331">ກຳຈັດຂໍ້ມູນ</translation>
 <translation id="7942415993090181327">ປະຫວັດການສົນທະນາ</translation>
 <translation id="6859935199732075666">ສະແດງຄວາມຜິດພາດຂອງ Safe Browsing</translation>
-<translation id="2735247450315842119">ເະົາຈັບພາບຢູ່ໃນແທັບສ່ວນຕົວ</translation>
-<translation id="8420414929552321089">ຖ້າອະນຸຍາດ, ແທັບສ່ວນຕົວຈະເຫັນ ຂ້ອງໃນຂະແໜງຜູ້ໃຊ້ຂອງທ່ານ.</translation>
 <translation id="7956713633345437162">ທີ່ຄັ່ນໜ້າມືອຖື</translation>
 <translation id="7984508421152399880">ຊື້​ໃນ​ປະ​ຈຸ​ບັນ</translation>
 <translation id="6261139507111008244">ສະໜັບສະໜູນພັນທະກິດ &amp; ການພັດທະນາໂຄງການເປີດແຫຼ່ງ</translation>

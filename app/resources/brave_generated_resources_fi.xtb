@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Lue lisää Widevinestä</translation>
-<translation id="3318169548229684688">Ladata puheentunnistusmallin (<ph name="DOWNLOAD_SIZE"/>) puheen käsittelemiseksi tällä laitteella</translation>
+<translation id="1492721339708236137">ladata puheentunnistusmallin (noin 700 Mt) puheen käsittelemiseksi tällä laitteella</translation>
+<translation id="3438207944895781728">korvata englannin puheentunnistusmallin mallilla, joka tukee englantia ja muita kieliä (noin 700 Mt), puheen käsittelemiseksi tällä laitteella</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> pyytää sinua</translation>
 <translation id="3218385319396786393">Automaattinen toisto on estetty tällä sivulla</translation>
 <translation id="4988333904713528597">Salli aina automaattinen toisto <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="7404610376221341525">Brave-haku</translation>
 <translation id="8184318863960255706">Lisätietoja</translation>
 <translation id="780301667611848630">Ei kiitos</translation>
-<translation id="1162706247109707219">Napsauttamalla OK myönnät, että Brave-asennukseesi EI tehdä kriittisiä tietoturvakorjauksia, ennen kuin päivität Windows 10:een tai uudempaan. Tätä varoitusta EI näytetä uudelleen.</translation>
+<translation id="8676825130735205504">Napsauttamalla OK myönnät, että Brave-asennukseesi EI tehdä kriittisiä tietoturvakorjauksia, ennen kuin päivität Windows 10:n versioon 1809 tai uudempaan. Tätä varoitusta EI näytetä uudelleen.</translation>
 <translation id="2971591422768125177">Napsauttamalla OK myönnät, että Brave-asennukseesi EI tehdä kriittisiä tietoturvakorjauksia, ennen kuin päivität macOS 13 tai uudempaan. Tätä varoitusta EI näytetä uudelleen.</translation>
 <translation id="6020553119523541665">Tämä välilehti on aktiivinen toisessa ikkunassa</translation>
 <translation id="4987392683074136770">Tämän välilehden napsauttaminen tuo sen sisällön tähän ikkunaan</translation>
 <translation id="8355523213948477234">Jaettu näkymä -valikkopainike</translation>
+<translation id="5676222075684431564">Linkin esikatselu (Peek)</translation>
 <translation id="6040143037577758943">Sulje</translation>
 <translation id="6665472986740899785">Brave-ilmoitusmainos</translation>
 <translation id="5253166205743627564">Kiitos, että tuet Braven hakua klikkaamalla yksityistä mainosta. Me mittaamme mainosten suorituskykyä anonyymisti yksityisyytesi säilyttämiseksi toisin kuin suuret teknologiayritykset.</translation>
@@ -179,9 +181,17 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="4375473250631001683">Piilota sivupalkin kuvake</translation>
 <translation id="2613033293035359003">Piilota sivupalkki</translation>
 <translation id="4233010476457917696">Näytä sivupalkki</translation>
+<translation id="2366861772984716643">Näytä mobiiliversio</translation>
+<translation id="2605900499867742421">Näytä työpöytäversio</translation>
+<translation id="5096629228858841636">Avaa paneelissa</translation>
+<translation id="6323406350879995440">Avaa välilehdessä</translation>
 <translation id="7829322605042304637">Piilota sivupalkin kuvake</translation>
 <translation id="7349915168363514678">Piilota sivupalkki</translation>
 <translation id="5404213409401164238">Näytä sivupalkki</translation>
+<translation id="6132192266829502401">Näytä mobiiliversio</translation>
+<translation id="5216791116109025054">Näytä työpöytäversio</translation>
+<translation id="7795485631246221742">Avaa paneelissa</translation>
+<translation id="7431031462514584914">Avaa välilehdessä</translation>
 <translation id="9149866541089851383">Muokkaa...</translation>
 <translation id="1181037720776840403">Poista</translation>
 <translation id="7513769021866698486">Muokkaa kohdetta</translation>
@@ -224,8 +234,14 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="208311458690012764">Arkistoitua versiota ei ole saatavilla</translation>
 <translation id="4515057635283480525">Internet Archive tallentaa monien verkkosivujen aiempia versioita. Haluatko etsiä tätä sivua arkistosta?</translation>
 <translation id="8252977752585110703">Valitettavasti tarkistimme Internet Archiven, eikä siitä löydy arkistoitua versiota tästä sivusta.</translation>
+<translation id="8760033542299950706">Internet Archivessa on arkistoitu versio tästä sivusta.</translation>
+<translation id="9058191570984399120">Siirry arkistoituun versioon</translation>
 <translation id="8748778103033196270">Etsi arkistosta</translation>
 <translation id="7369915833843501413">Etsitään arkistosta</translation>
+<translation id="7624590129416334752">Tätä sivua ei löydy, mutta arkistoitu versio on saatavilla</translation>
+<translation id="8866449065844831005">Siirrytään arkistoituun versioon ajalta <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Siirrytään arkistoituun versioon.</translation>
+<translation id="5705005007579711853">Uudelleenohjataan <ph name="SECONDS"/> kuluttua…</translation>
 <translation id="191143826155037518">Brave on annettu käyttöösi <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0:n<ph name="END_LINK_MPL"/> (MPL) nojalla, ja se sisältää <ph name="BEGIN_LINK_OSS"/>avoimen lähdekoodin ohjelmistoja<ph name="END_LINK_OSS"/> useiden muiden lisenssien nojalla.
         Voit lukea <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>ohjeita siitä, miten voit ladata ja koota itsellesi<ph name="END_LINK_BUILD_INSTRUCTIONS"/> juuri sen <ph name="BEGIN_LINK_SOURCE_CODE"/>lähdekoodin, jota on käytetty tämän kappaleen luomiseen<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Lisää kaikki välilehdet kirjanmerkkeihin...</translation>
@@ -300,6 +316,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="480565261566115689">Pienennä välilehdet</translation>
 <translation id="7194343495483122559">Laajenna välilehdet</translation>
 <translation id="1199054713803577378">Pienennä välilehdet</translation>
+<translation id="620063008506210600">Laajenna välilehtipuu</translation>
+<translation id="4208654390747064450">Tiivistä välilehtipuu</translation>
 <translation id="1337946268962884806">Asiakaskohtainen tilaus</translation>
 <translation id="8373664339577369248">asiakaskohtainen tilaus</translation>
 <translation id="8120600068258956006">Lisää soittolistaan</translation>
@@ -379,6 +397,7 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="7103144720752576727">Avattaessa tämä lähettää automaattisesti kaikkien ei-yksityisten välilehtien otsikot ja Origin-tiedot Leolle luokittelua varten. Jos otat käyttöön myös sivun sisällön lähettämisen, myös lyhyitä otteita kunkin välilehden tekstistä lähetetään.</translation>
 <translation id="3435896845095436175">Ota käyttöön</translation>
 <translation id="9031526219709160683">Brave voi auttaa sinua optimoimaan tämän sivuston yksityisyysasetuksia. Haluatko tarkistaa Braven ehdotukset?</translation>
+<translation id="8460673600067363558">Brave voi säätää tietosuoja-asetukset automaattisesti yhteensopivilla sivustoilla parhaan suojan saamiseksi.</translation>
 <translation id="5739953050957336013">Tarkista ehdotukset</translation>
 <translation id="515462386448976244">Yksityisyysasetusten ehdotustyökalu</translation>
 <translation id="6911328085206170823">Älä näytä tälle sivustolle</translation>
@@ -388,6 +407,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="6501807887341963552">Teema ja värit</translation>
 <translation id="6724227215236550330">Tallennetut salasanat näkyvät tässä. Jos haluat tuoda salasanat kohteeseen <ph name="BRAND"/> tässä laitteessa, <ph name="BEGIN_LINK"/> valitse CSV-tiedosto<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Jos haluat tuoda salasanat kohteeseen <ph name="BRAND"/> tässä laitteessa, valitse CSV-tiedosto</translation>
+<translation id="6818157257618475668">Täytä salasanat automaattisesti Bravella</translation>
+<translation id="7501197127389963009">Poista tämä käytöstä, jos haluat estää Bravea täyttämästä ja tallentamasta salasanoja (esimerkiksi kun käytät kolmannen osapuolen salasanahallintaa).</translation>
 <translation id="8570228839666486945">Laitteella toimiva AI</translation>
 <translation id="7447041379556102185">Laitteessa suoritettava puheentunnistus</translation>
 <translation id="3456536577668402695">Hakusi ja sivujen sisältö käsitellään tällä laitteella. Mitään ei lähetetä Bravelle, eivätkä ihmiset näe niitä.</translation>
@@ -397,6 +418,7 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="4250680216510889253">Ei</translation>
 <translation id="2356070529366658676">Kysy</translation>
 <translation id="4472575034687746823">Aloita</translation>
+<translation id="142389341645668510">Mukauta Bravea</translation>
 <translation id="8081858229109418493">Profiilin nimi ja kuvake</translation>
 <translation id="6786747875388722282">Laajennukset</translation>
 <translation id="984275831282074731">Maksutavat</translation>
@@ -409,6 +431,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="1336940801687497203">Sama kuin Windows</translation>
 <translation id="8721331068159819483">Sama kuin macOS</translation>
 <translation id="4171684937791228083">Näytä työkalupalkki aina koko näytöllä</translation>
+<translation id="3623948252408240879">Yötila</translation>
+<translation id="391604213407228713">Pakota verkkosisältö tummaan tilaan, kun käytät selaimessa tummaa tilaa</translation>
 <translation id="5840822070878669614">Avaa verkkokauppa</translation>
 <translation id="1692470335103807198">Löydä lisää teemoja</translation>
 <translation id="2906510232093002459">Braven oletuskuvat</translation>
@@ -469,7 +493,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="4209092469652827314">Suuri</translation>
 <translation id="2658845370685508484">Täysi leveys</translation>
 <translation id="1215972473274650670">Käytä vieritettävää välilehtiriviä</translation>
-<translation id="5219886318310413094">Näytä kiinnitetyt välilehdet kaikissa ikkunoissa</translation>
+<translation id="5405586650297060187">Jaetut kiinnitetyt välilehdet</translation>
+<translation id="3728057095856923016">Kiinnitetyt välilehdet jaetaan kaikkien saman profiilin ikkunoiden kesken</translation>
 <translation id="2396127686705429331">Näytä kirjanmerkkipainike</translation>
 <translation id="443318149139185498">Käytä outline-logoa päävalikkonapissa</translation>
 <translation id="2814998458708016836">Käytä leveää osoitekenttää</translation>
@@ -605,7 +630,7 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="863171915776379000">Salli Facebookin sisäänkirjautumiset ja upotetut julkaisut</translation>
 <translation id="7791141927430186653">Salli X:n (aiemmin Twitter) upotetut tviitit</translation>
 <translation id="958971637207126733">Salli LinkedIn-upotuksen sisältävät julkaisut</translation>
-<translation id="1244912498725894944">Brave-suojaus hallinnoi joitakin evästeasetuksia. Näet ne &lt;a href="/content/braveShields"&gt;täällä&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Brave-suojaus hallinnoi joitakin evästeasetuksia. Näet ne &lt;a href="chrome://settings/content/braveShields"&gt;täällä&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Tätä asetusta hallinnoidaan Brave-suojauksen kautta.</translation>
 <translation id="352287031024189516">Tätä asetusta hallinnoidaan Googlen kirjautumisen kautta.</translation>
 <translation id="8792121506918889955">WebRTC IP:n käsittelykäytäntö</translation>
@@ -617,7 +642,9 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="2224032129673914306">Semanttinen historiahaku</translation>
 <translation id="6045998903985162478">Indeksoi vierailemasi sivut, jotta löydät ne helposti historiasta, avoimista välilehdistä ja Leosta.</translation>
 <translation id="3962946446120925966">Laitteessa suoritettava puheentunnistus</translation>
-<translation id="6408242130028978631">Lataa puheentunnistusmalli (<ph name="DOWNLOAD_SIZE"/>), jotta sivustot voivat käsitellä puhetta tällä laitteella. Poista malli poistamalla tämä asetus käytöstä.</translation>
+<translation id="1496673868427056940">Lataa puheentunnistusmalli (noin 700 Mt), jotta sivustot voivat käsitellä puhetta tällä laitteella. Valitse "Pois" poistaaksesi mallin.</translation>
+<translation id="8666678546361132282">englanti</translation>
+<translation id="8740605753151105820">Englanti ja muut kielet</translation>
 <translation id="5813105074916486721">Paikallisen historian säilytys</translation>
 <translation id="5671611745062206644">Kuinka kauan Brave tallentaa selaushistoriasi paikallisesti</translation>
 <translation id="7184510058087008090">1 päivä</translation>
@@ -669,6 +696,7 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="814018970995616154">Tarkistaa URL-osoitteet käyttäen Braveen tallennettua luetteloa paikoista, jotka eivät ole turvallisia.</translation>
 <translation id="1144810021918451336">Ei suojele sinua vaarallisilta verkkosivustoilta, latauksilta ja laajennuksilta.</translation>
 <translation id="4905744245455598930">Suojaa vaarallisiksi tiedetyiltä sivustoilta, latauksilta ja laajennuksilta.</translation>
+<translation id="2662389865993375281">Estää myös laajennukset, jotka Socket on merkinnyt haittaohjelmiksi.</translation>
 <translation id="5570470519803062774">Sivuston ja suojien asetukset</translation>
 <translation id="410351446219883937">Toista automaattisesti</translation>
 <translation id="3512883292907992390">Salli sivustojen toistaa videoita automaattisesti</translation>

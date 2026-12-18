@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="cy">
+<translation id="1003917207516838287">Hanes lawrlwytho diweddar</translation>
 <translation id="5572558661069030949">Defnyddio clo sgrîn i weld ffenestri Anhysbys sydd ar agor</translation>
 <translation id="1010283278930414892">Dim cyfrineiriau wedi'u cadw ar y ddyfais hon</translation>
 <translation id="1011749477052068769">Symud yma</translation>
@@ -58,13 +59,13 @@
 <translation id="4606796610935634842">I wneud yn siŵr y gallwch bob amser ddefnyddio'r cyfrineiriau yn eich Cyfrif Brave, cadarnhewch mai chi sydd yno</translation>
 <translation id="1187810343066461819">Hefyd dileu nodau tudalen, yr hanes, a rhagor o'r car hwn</translation>
 <translation id="1191987227666124897">Cais optio allan</translation>
+<translation id="119220636935771414">Tabiau anweithredol, grwpiau o ddyfeisiau eraill</translation>
 <translation id="1193729455103054076">Defnyddio cyfrinair cryf?</translation>
 <translation id="11947597112837849">cyfeiriad ebost</translation>
 <translation id="1197267115302279827">Symud nodau tudalen</translation>
 <translation id="1197761954713363183">Dalen cadarnhau cod pas ar gau</translation>
 <translation id="1197933394627598677">Dangos y Modd darllen</translation>
 <translation id="1197935538609051549">Dadweithredu</translation>
-<translation id="119944043368869598">Clirio popeth</translation>
 <translation id="1201402288615127009">Nesaf</translation>
 <translation id="1202892408424955784">Cynhyrchion sy'n cael eu dilyn</translation>
 <translation id="1204037785786432551">Dolen lawrlwytho</translation>
@@ -115,6 +116,7 @@
 Am ragor o osodiadau sy'n defnyddio data i wella'ch profiad Brave, ewch i <ph name="BEGIN_LINK2"/>Gwasanaethau Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Thema dywyll</translation>
 <translation id="1407135791313364759">Agor pob un</translation>
+<translation id="1408135466133328510">Chwyddo diofyn, capsiynau</translation>
 <translation id="1409879593029778104">Ataliwyd lawrlwytho <ph name="FILE_NAME"/> oherwydd bod y ffeil eisoes yn bodoli.</translation>
 <translation id="3219606989239049572">Cadw data yn eich Cyfrif Brave</translation>
 <translation id="1414919006379339073">Cau'r ffenestr bresennol</translation>
@@ -150,7 +152,6 @@ Am ragor o osodiadau sy'n defnyddio data i wella'ch profiad Brave, ewch i <ph na
 <translation id="1543035591122163372">Mewngofnodwch i gael eich cyfrineiriau a rhagor gan <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Ni fydd dulliau talu a chyfeiriadau yn cael eu hamgryptio. Ni fydd hanes pori o Brave yn cysoni.
 Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamgryptio. Nid yw'r cyfrinymadrodd yn cael ei anfon at Brave na'i storio. Os byddwch yn anghofio'ch cyfrinymadrodd neu eisiau newid y gosodiad hwn, <ph name="BEGIN_LINK"/>cliriwch y data Brave yn eich cyfrif<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">I reoli'ch cyfrif Brave, tapiwch y botwm "Rheoli cyfrif"</translation>
 <translation id="1549000191223877751">Symud i ffenestr arall</translation>
 <translation id="1705567146636171298">Diweddarwch Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> ar gyfer "<ph name="SEARCH_TERMS"/>"</translation>
@@ -167,7 +168,6 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, Tab Rhannu</translation>
 <translation id="1601378265092360672">Mae data pori yn cynnwys eich hanes pori, cwcis a data gwefan eraill, lluniau a ffeiliau sydd wedi'u storio mewn storfa, a thabiau agored</translation>
 <translation id="1851107663393500801">Pan fydd ymlaen, defnyddiwch a chadwch ddata yn eich Cyfrif Brave. Pan fydd wedi'i ddiffodd, dim ond i'r ddyfais hon y caiff data eu cadw.</translation>
-<translation id="7206159703314941733">Croeso i Brave, porwr mwyaf diogel y byd</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Tynnu'r 1 eitem a ddewisir}zero{Tynnu'r # eitem a ddewisir}two{Tynnu'r # eitem a ddewisir}few{Tynnu'r # eitem a ddewisir}many{Tynnu'r # eitem a ddewisir}other{Tynnu'r # eitem a ddewisir}}</translation>
 <translation id="1639239467298939599">Wrthi'n llwytho</translation>
 <translation id="1641113438599504367">Pori'n Ddiogel</translation>
@@ -179,6 +179,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="1672586136351118594">Peidio â dangos eto</translation>
 <translation id="1683774088349393383">\u0020ac wedi cau ar ôl <ph name="MONTHS_ARCHIVED"/> o fisoedd</translation>
 <translation id="1689333818294560261">Llysenw</translation>
+<translation id="1692712537475336402">Data pori, gwiriad diogelwch</translation>
 <translation id="1696555181932908973">Gallwch roi cynnig ar ffyrdd eraill o barhau ar <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Newid eich gosodiadau thema dywyll?</translation>
 <translation id="1702907158640575240">Porwr a reolir</translation>
@@ -212,6 +213,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="1820408774134375111">Dalen waelod mewngofnodi</translation>
 <translation id="1824902652744048041">Tapiwch Dileu data pori</translation>
 <translation id="1829244130665387512">Chwilio'r dudalen</translation>
+<translation id="1831587114257679402">Wedi'i adeiladu ar gyfer diogelwch fel y gallwch bori'n hyderus</translation>
 <translation id="1832459821645506983">Iawn, rwy'n cydsynio</translation>
 <translation id="4544426875066706571">I ddiogelu eich data, gadewch i Brave dynnu caniatadau o wefannau nad ydych wedi ymweld â nhw yn ddiweddar</translation>
 <translation id="1851551847729706116">Yn rhannu <ph name="TAB_NAME"/> i'r tab hwn</translation>
@@ -283,6 +285,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="2122601567107267586">Methu ag agor yr ap</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, Tab Rhannu wedi'i Binio a Aml-ddewisir</translation>
 <translation id="213279576345780926">Wedi cau <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Rhoi cynnig arall ar <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Eicon rheoli</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, Tab Recordio a Ddewisir</translation>
 <translation id="2141396931810938595">Yn seiliedig ar eich defnydd</translation>
@@ -386,6 +389,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="2496180316473517155">Hanes pori</translation>
 <translation id="7229462727772664332">Byddwch yn gweld eich statws mewngofnodi, pori data, a data gwefan <ph name="SITE_NAME"/> yn Brave</translation>
 <translation id="2501278716633472235">Mynd yn ôl</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# lawrlwythiad ar y gweill}zero{# lawrlwythiad ar y gweill}two{# lawrlwythiad ar y gweill}few{# lawrlwythiad ar y gweill}many{# lawrlwythiad ar y gweill}other{# lawrlwythiad ar y gweill}}</translation>
 <translation id="2510106555128151389">Wrthi'n gosod <ph name="WEBAPK_NAME"/>...</translation>
 <translation id="2512234228327349533">Chwilio opsiynau prynu</translation>
 <translation id="7222718784508482526">Am ragor o osodiadau sy'n ymwneud â phreifatrwydd, diogelwch a chasglu data, gweler <ph name="BEGIN_LINK"/>Cysoni a gwasanaethau Brave<ph name="END_LINK"/></translation>
@@ -449,6 +453,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="2762000892062317888">newydd ddigwydd</translation>
 <translation id="276378135349383280">Dangos Gemini yn y bar offer gwaelod</translation>
 <translation id="276969039800130567">Wedi mewngofnodi fel <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Seibio <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> eiliad ar ôl</translation>
 <translation id="2779651927720337254">wedi methu</translation>
 <translation id="2781151931089541271">1 eiliad ar ôl</translation>
@@ -530,6 +535,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Cael help<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Yn dilyn y pris</translation>
 <translation id="3251012123600267109">Dangos anogwyr i fewngofnodi i Brave</translation>
+<translation id="3038505649933066250">Hidlo yn ôl dyddiad</translation>
 <translation id="3044436568790455247">Agorodd "Dewiswch ddyfais" ar uchder llawn.</translation>
 <translation id="3057938290530993634">Tapiwch a daliwch i binio'ch gwefannau yr ymwelir â nhw amlaf i gael mynediad hawdd y tro nesaf</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> nod tudalen}zero{<ph name="BOOKMARKS_COUNT_MANY"/> nod tudalen}two{<ph name="BOOKMARKS_COUNT_MANY"/> nod tudalen}few{<ph name="BOOKMARKS_COUNT_MANY"/> nod tudalen}many{<ph name="BOOKMARKS_COUNT_MANY"/> nod tudalen}other{<ph name="BOOKMARKS_COUNT_MANY"/> nod tudalen}}</translation>
@@ -577,6 +583,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="3243650379537999343">Llunio</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Os ydych hefyd yn rhannu adroddiadau defnydd Brave, mae'r adroddiadau hynny'n cynnwys y cyfeiriadau URL rydych yn ymweld â nhw</translation>
+<translation id="3248185426436836442">Ar y gweill</translation>
 <translation id="3250563604907490871">Bydd disgrifiadau lluniau'n dechrau eto pan fyddwch yn cysylltu â Wi-Fi</translation>
 <translation id="3254409185687681395">Creu nod tudalen ar gyfer y dudalen hon</translation>
 <translation id="3265093782546847662">Pob tudalen o <ph name="DOMAIN"/></translation>
@@ -696,6 +703,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="3740290940447881599">Gwnewch yn siŵr eich bod yn ymddiried yn y wefan hon</translation>
 <translation id="3740525748616366977">Nid yw chwilio â llais ar gael ar y ddyfais hon</translation>
 <translation id="3749289110408117711">Enw'r ffeil</translation>
+<translation id="3751708358601675711">Golygu olrhain prisiau</translation>
 <translation id="3756823472711156529">Adfer y grŵp</translation>
 <translation id="3759306015475526475">Rheoli gosodiadau data defnydd a data chwalfa</translation>
 <translation id="3763110477555836428">Bydd rhif cerdyn rhithwir yn cael ei lenwi pan fyddwch yn talu gyda'r cerdyn hwn i warchod eich manylion gwirioneddol. Rheoli yn Google Wallet. <ph name="BEGIN_LINK1"/>Dysgu rhagor am gardiau rhithwir<ph name="END_LINK1"/></translation>
@@ -788,6 +796,7 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="37459938731864814">Ni fydd angen i chi gofio'r cyfrinair hwn. Bydd yn cael ei gadw i'r Rheolwr Cyfrineiriau Brave ar gyfer <ph name="USERNAME"/>.</translation>
 <translation id="8224394968561330811">Cloi eich tabiau Anhysbys</translation>
 <translation id="4132137475637520539">Gadewch i unrhyw un sydd â'r ddolen ymuno</translation>
+<translation id="4132969033912447558">Ailddechrau <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, Tab Recordio wedi'i Binio a Aml-ddewisir</translation>
 <translation id="4137746084635924146">Iaith ddyfais bresennol</translation>
 <translation id="414128724510021958">Gofynnir am wefannau bwrdd gwaith yn ddiofyn</translation>
@@ -863,7 +872,6 @@ Dim ond rhywun sydd â'ch cyfrinymadrodd all ddarllen eich data sydd wedi'u hamg
 <translation id="4374192654218566997">\n\nGallwch hefyd dynnu'r data hyn o'r ddyfais hon:</translation>
 <translation id="4378154925671717803">Ffôn</translation>
 <translation id="4380055775103003110">Os bydd y mater hwn yn dal i ddigwydd, gallwch roi cynnig ar ffyrdd eraill o barhau ar <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Mewngofnodwch i gael eich nodau tudalen, cyfrineiriau, a gwybodaeth Awtolenwi ar draws eich holl ddyfeisiau.</translation>
 <translation id="4384468725000734951">Wrthi'n defnyddio Sogou i chwilio</translation>
 <translation id="4387647248986092471">Creu clo proffil car</translation>
 <translation id="4387817230000841154">Agor Lawrlwythiadau</translation>
@@ -918,6 +926,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="4585793705637313973">Golygu tudalen</translation>
 <translation id="4587589328781138893">Gwefannau</translation>
 <translation id="248909535888660225">Mae gan Brave far offer gwaelod newydd, wedi'i adeiladu er hwylustod. Gallwch newid yn ôl unrhyw bryd yn y <ph name="BEGIN_LINK"/>gosodiadau<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Gofyn Brave am y llun hwn</translation>
 <translation id="4594952190837476234">Daw'r dudalen all-lein hon o <ph name="CREATION_TIME"/> a gall fod yn wahanol i'r fersiwn ar-lein.</translation>
 <translation id="4595237294768457124">Agor tudalen Tab newydd</translation>
 <translation id="4595276580892809760">Atodi lluniau o'r oriel</translation>
@@ -977,7 +986,6 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="4777866634702576038">Dileu'r grŵp tabiau?</translation>
 <translation id="4778653490315793244">Nid oes unrhyw beth i'w ddangos eto</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> yw eich peiriant chwilio diofyn</translation>
-<translation id="4784349455504343791">Mae <ph name="WEBSITE_ORIGIN"/> eisiau defnyddio gwybodaeth bersonol o'ch waled ddigidol.</translation>
 <translation id="4787736314074622408">Ydych chi eisiau dileu <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Dysgu sut mae Brave yn eich cadw'n ddiogel</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -1015,6 +1023,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="4925120120285606924">Sgrinlun <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Gallwch gadw lluniau a ffeiliau i'w gweld all-lein neu eu rhannu mewn apiau eraill</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{Mae 1 nod tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}zero{Mae # nodau tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}two{Mae # nod tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}few{Mae # nod tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}many{Mae # nod tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}other{Mae # nod tudalen ac eitemau eraill wedi'u cadw i'r ddyfais hon yn unig. Er mwyn eu defnyddio ar eich dyfeisiau eraill, cadwch nhw yn eich Cyfrif Brave.}}</translation>
+<translation id="4932733599132424254">Dyddiad</translation>
 <translation id="4943703118917034429">Rhithwirionedd</translation>
 <translation id="4943872375798546930">Dim canlyniadau</translation>
 <translation id="4957722034734105353">Dysgu rhagor...</translation>
@@ -1069,6 +1078,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="5142281402488957685">Ar gyfer straeon newydd, tynnwch i lawr i ail-lwytho</translation>
 <translation id="8164849572238219995">Mae rhai o'r tudalennau rydych yn ymweld â nhw wedi'u rhaglwytho. Gall tudalennau gael eu llwytho ymlaen llaw trwy weinyddion Brave pan fyddant wedi'u cysylltu o wefan neu ap Brave.</translation>
 <translation id="5152843274749979095">Nid oes unrhyw apiau a gefnogir wedi'u gosod</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Mae teitl yn ofynnol</translation>
 <translation id="5161262286013276579">Dalen cadarnhau cod pas wedi'i hagor</translation>
 <translation id="5163361352003913350">Mae <ph name="NAME"/> wedi'i ddewis ar hyn o bryd. Dewis cyfrif.</translation>
@@ -1098,6 +1108,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="5257142004843671642">Newid maint y panel ochr</translation>
 <translation id="5264813352784073502">24 awr ddiwethaf</translation>
 <translation id="5267572070504076962">Trowch Bori'n Ddiogel ymlaen i gael amddiffyniad rhag gwefannau peryglus</translation>
+<translation id="526760395289305534">Ehangu neu grebachu tabiau fertigol</translation>
 <translation id="5273031377282080577">Eich gweinyddwr sy'n rheoli'r gosodiad hwn.</translation>
 <translation id="5284295735376057059">Priodweddau'r ddogfen</translation>
 <translation id="5286907366254680517">Wedi'i ganfod</translation>
@@ -1121,7 +1132,6 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="7586033733961176770"><ph name="TAB_TITLE"/>, Tab Anhysbys Rhannu wedi'i Binio</translation>
 <translation id="5375374982898812658">Byddwch yn colli mynediad at y grŵp tabiau "<ph name="GROUP_NAME"/>" ar unwaith, a bydd yn cael ei ddileu o'ch holl ddyfeisiau</translation>
 <translation id="537865165090710757">Cadw a rhannu</translation>
-<translation id="5390367025924544771">Mae <ph name="WEBSITE_ORIGIN"/> eisiau defnyddio gwybodaeth bersonol o'ch waled ddigidol. Dim ond os ydych yn ymddiried yn y wefan hon y dylech barhau. Gallai gwefannau peryglus eich twyllo i ddatgelu pethau megis eich enw cyfreithiol neu rif adnabod.</translation>
 <translation id="4799771635362945886">Gwnewch yn siŵr y gallwch bob amser ddefnyddio'r data Brave yn eich Cyfrif Brave</translation>
 <translation id="5397794290049113714">Chi</translation>
 <translation id="539881862970320163">Cyfrinair cryf wedi'i awgrymu. Mae'r bysellfwrdd wedi'i guddio.</translation>
@@ -1133,6 +1143,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="5415871492522952905">Bydd gennych eich hanes a'ch tabiau ar eich holl ddyfeisiau fel y gallwch barhau â'r hyn yr oeddech yn ei wneud</translation>
 <translation id="542073632571549028">Bydd <ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) yn colli mynediad at y grŵp tabiau "<ph name="GROUP_NAME"/>" ar unwaith</translation>
 <translation id="5424588387303617268">Mae <ph name="GIGABYTES"/> GB ar gael</translation>
+<translation id="5430861625274552852">Gofynnwch am gynnwys tudalen neu gymharu ar draws tabiau</translation>
 <translation id="9155597906448699781"><ph name="TAB_TITLE"/>, Tab Anhysbys Llun-mewn-Llun a Aml-ddewiswyd</translation>
 <translation id="5436928407363358055">I barhau'n hawdd o ble'r oeddech chi, cysonwch eich hanes a'ch tabiau</translation>
 <translation id="5438292632479953702">Lawrlwytho eto</translation>
@@ -1152,6 +1163,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="5494920125229734069">Dewis pob un</translation>
 <translation id="549660026907543296">Ymuno fel <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Taflen waelod gweithgaredd diweddar</translation>
+<translation id="5519516356611866228">Gyda'ch newidiadau</translation>
 <translation id="5526281268548144413">Nid oes modd ei gau ar draws sawl ffenestr</translation>
 <translation id="5532536403031755365">Ychwanegu haen ychwanegol o amddiffyniad rhag bygythiadau ar-lein gyda gwell amddiffyniad</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Agor nod tudalen}zero{Agor pob un (#)}two{Agor pob un (#)}few{Agor pob un (#)}many{Agor pob un (#)}other{Agor pob un (#)}}</translation>
@@ -1168,6 +1180,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="557018954714092179">Creu ffolder newydd</translation>
 <translation id="5578795271662203820">Chwilio <ph name="SEARCH_ENGINE"/> am y llun hwn</translation>
 <translation id="558563010977877295">Agor tudalen benodol neu set o dudalennau</translation>
+<translation id="5594132774273121146">Defnyddiwr a chyfrif</translation>
 <translation id="5596627076506792578">Rhagor o ddewisiadau</translation>
 <translation id="4968908871398201967">Modd anhysbys</translation>
 <translation id="6894318537270274409">Am ragor o osodiadau sy'n defnyddio data i wella'ch profiad Brave, ewch i <ph name="BEGIN_LINK"/>Gwasanaethau Brave<ph name="END_LINK"/>.</translation>
@@ -1225,6 +1238,7 @@ Mae'n bosib y bydd gan eich cyfrif Brave fathau eraill o hanes pori megis chwili
 <translation id="583281660410589416">Anhysbys</translation>
 <translation id="5833984609253377421">Rhannu'r ddolen</translation>
 <translation id="2225291765389142805">Brave Dino</translation>
+<translation id="5839059463554891940">Diogelwch ac amddiffyniad</translation>
 <translation id="5841444063256914865">Ydych chi am lawrlwytho "<ph name="FILE_NAME"/>" beth bynnag?</translation>
 <translation id="4783542788057285695">Gwnaeth Brave atal gwefannau camdriniol a heb eu defnyddio rhag anfon hysbysiadau</translation>
 <translation id="5848257610304005265">Agor y PDF gyda <ph name="APP_NAME"/>?</translation>
@@ -1341,7 +1355,6 @@ Er enghraifft, gall rhai gwefannau ymateb i'r cais hwn drwy ddangos hysbysebion 
 <translation id="6259107733340311168">Taflen waelod ymwadiad signalau Enterprise wedi'i hagor ar uchder llawn</translation>
 <translation id="6260260490042862943">Rheolyddion gwefan</translation>
 <translation id="6264376385120300461">Lawrlwytho beth bynnag</translation>
-<translation id="6264485186158353794">Yn ôl i dudalen ddiogel</translation>
 <translation id="1239706734048905478">Hysbysiadau <ph name="SEPARATOR"/> Tynnodd Brave y caniatadau hyn oherwydd e-bost sothach neu gynnwys dichellgar</translation>
 <translation id="6276708887952587684">Gweld ffynhonnell y dudalen</translation>
 <translation id="62768169905160414">Copïo ffrâm fideo</translation>
@@ -1416,6 +1429,7 @@ Er enghraifft, gall rhai gwefannau ymateb i'r cais hwn drwy ddangos hysbysebion 
 <translation id="6482749332252372425">Methu â lawrlwytho <ph name="FILE_NAME"/> oherwydd diffyg gofod storio.</translation>
 <translation id="6486420406192123355">Daw'r ffeil PDF hon o wefan sy'n defnyddio cysylltiad anniogel</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Wedi lawrlwytho ffeil}zero{Mae # lawrlwythiad wedi'u cwblhau}two{Mae # lawrlwythiad wedi'u cwblhau}few{Mae # lawrlwythiad wedi'u cwblhau}many{Mae # lawrlwythiad wedi'u cwblhau}other{Mae # lawrlwythiad wedi'u cwblhau}}</translation>
+<translation id="6502991525169604759">Heb eich newidiadau</translation>
 <translation id="3960299545138990065">Ailgychwyn Brave</translation>
 <translation id="6513924416597632811">Copïo dolen i dudalen canlyniadau chwilio ar gyfer: <ph name="SEARCH_QUERY"/>. Ffynhonnell: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Dilysu</translation>
@@ -1438,8 +1452,8 @@ Er enghraifft, gall rhai gwefannau ymateb i'r cais hwn drwy ddangos hysbysebion 
 <translation id="6573096386450695060">Caniatáu bob amser</translation>
 <translation id="1571495184426713852">Mae fersiwn newydd o Brave ar gael</translation>
 <translation id="658099107946526506">Diogelwch eich pori preifat gyda phin i atal mynediad diangen</translation>
-<translation id="65829135876155327">Cyfnod amser</translation>
 <translation id="6583199322650523874">Creu nod tudalen ar gyfer y dudalen hon</translation>
+<translation id="6583902294974160967">Cymorth</translation>
 <translation id="6588043302623806746">Defnyddio DNS diogel</translation>
 <translation id="6590471736817333463">Arbedwch hyd at 60% o ddata</translation>
 <translation id="6593061639179217415">Gwefan bwrdd gwaith</translation>
@@ -1459,7 +1473,6 @@ Er enghraifft, gall rhai gwefannau ymateb i'r cais hwn drwy ddangos hysbysebion 
 <translation id="6659594942844771486">Tab</translation>
 <translation id="666731172850799929">Agor yn <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Rhoi gwybod i mi</translation>
-<translation id="6670742294143102726">Dewiswch un neu fwy o dabiau i'w hychwanegu at eich chwiliad</translation>
 <translation id="6671495933530132209">Copïo’r llun</translation>
 <translation id="6672697278890207089">Rhowch eich cyfrinymadrodd</translation>
 <translation id="6675622031235530028">Daliwch Ctrl+Q i adael</translation>
@@ -1700,7 +1713,6 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="7493994139787901920"><ph name="VERSION"/> (Diweddarwyd <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Arhoswch…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Tab wedi'i Binio a'i Ddistewi</translation>
-<translation id="7500851014030446046">Wrthi'n lawrlwytho PDF</translation>
 <translation id="7501135638693251872">Pob nod tudalen</translation>
 <translation id="7504076214066136798">Methu â chadw golygiadau</translation>
 <translation id="7507207699631365376">Gweld <ph name="BEGIN_LINK"/>polisi preifatrwydd<ph name="END_LINK"/> y darparwr hwn</translation>
@@ -1726,6 +1738,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> tab safonol}zero{<ph name="TABS_COUNT_MANY"/> tab safonol}two{<ph name="TABS_COUNT_MANY"/> dab safonol}few{<ph name="TABS_COUNT_MANY"/> thab safonol}many{<ph name="TABS_COUNT_MANY"/> thab safonol}other{<ph name="TABS_COUNT_MANY"/> tab safonol}}</translation>
 <translation id="7603168929588204083">Dyddiad annilys</translation>
 <translation id="7605594153474022051">Nid yw Cysoni yn gweithio</translation>
+<translation id="7607002721634913082">Wedi seibio</translation>
 <translation id="3521275212779698128">Mae dalen waelod optio i mewn i Brave Finds wedi'i agor ar uchder llawn</translation>
 <translation id="649070405679044769">Wedi mewngofnodi i Brave fel</translation>
 <translation id="7612989789287281429">Wrthi'n mewngofnodi…</translation>
@@ -1743,6 +1756,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="5278260521317049275">Troi Clo anhysbys ymlaen</translation>
 <translation id="7658239707568436148">Canslo</translation>
 <translation id="7663320421139257046">I barhau, bydd <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> yn rhannu'ch <ph name="FIELDS_STRING"/> â'r wefan hon. Gweld <ph name="BEGIN_LINK1"/>polisi preifatrwydd<ph name="END_LINK1"/> y wefan hon.</translation>
+<translation id="7665445336029073980">Hanes lawrlwytho llawn</translation>
 <translation id="766587987807204883">Mae erthyglau yn ymddangos yma, y gallwch eu darllen hyd yn oed pan fyddwch all-lein</translation>
 <translation id="7666185984446444960">Cafodd <ph name="TAB_GROUPS_AND_TABS_PART"/> eu cau</translation>
 <translation id="4561249691379785743">Mewngofnodwch i'r wefan hon a Brave i gael eich cyfrineiriau a rhagor ar eich holl ddyfeisiau</translation>
@@ -1833,6 +1847,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="800155843932969169">Creu a storio'ch cyfrineiriau yn ddiogel, mewngofnodi'n gyflymach, ac adnabod problemau diogelwch cyfrinair i'ch cadw'n ddiogel</translation>
 <translation id="8004582292198964060">Porwr</translation>
 <translation id="8006630792898017994">Space neu Tab</translation>
+<translation id="802154636333426148">Wedi methu â lawrlwytho</translation>
 <translation id="6860042518876405074"><ph name="TAB_TITLE"/>, Tab Anhysbys Rhannu wedi'i Binio a Aml-ddewisir</translation>
 <translation id="8025972204417227828">Ychwanegu newydd</translation>
 <translation id="8027863900915310177">Dewiswch ble i lawrlwytho</translation>
@@ -1840,9 +1855,9 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8032569120109842252">Yn dilyn</translation>
 <translation id="4396052189379130746"><ph name="TAB_TITLE"/>, Tab Anhysbys wedi'i Ddistewi a Ddewisir</translation>
 <translation id="637056629897848211">Gall rhai estyniadau ychwanegu peiriannau chwilio at Brave.</translation>
+<translation id="803703704549420287">Clirio hidlyddion</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> o ddiwrnodau ar ôl</translation>
 <translation id="8037801708772278989">Newydd ei wirio</translation>
-<translation id="8038975372993801438">Hidlo yn ôl cyfnod amser</translation>
 <translation id="804335162455518893">Ni chanfuwyd cerdyn SD.</translation>
 <translation id="5048396920203761159">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> tab anhysbys}zero{<ph name="TAB_COUNT_NORMAL"/> tab anhysbys}two{<ph name="TAB_COUNT_NORMAL"/> dab anhysbys}few{<ph name="TAB_COUNT_NORMAL"/> thab anhysbys}many{<ph name="TAB_COUNT_NORMAL"/> thab anhysbys}other{<ph name="TAB_COUNT_NORMAL"/> tab anhysbys}}</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB ar gael</translation>
@@ -1882,6 +1897,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8152331954420209374">Mynd i Lens</translation>
 <translation id="8153206878708357851">Toglo pori gyda'r caret</translation>
 <translation id="8154784523622173959">Personoleiddio cefndir y dudalen hon</translation>
+<translation id="8161480780962562636">Gwneud yn siŵr bod eich cyfrineiriau yn ddiogel, darganfod a ydynt wedi cael eu peryglu, a chael cyngor i helpu i amddiffyn eich hun ar-lein</translation>
 <translation id="6779735068647643024">I ddefnyddio a chadw cyfrineiriau yn eich Cyfrif Brave, cadarnhewch mai chi sydd yno</translation>
 <translation id="8174047975335711832">Gwybodaeth am y ddyfais</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) eitem anweithredol}zero{(#) eitemau anweithredol}two{(#) eitemau anweithredol}few{(#) eitemau anweithredol}many{(#) eitemau anweithredol}other{(#) eitemau anweithredol}}</translation>
@@ -1896,7 +1912,6 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8210770465353466621">Byddwch yn gweld eich tabiau yma</translation>
 <translation id="8212799748012101103">Agor chwilio tabiau</translation>
 <translation id="8215740705341534369">Dalen ochr</translation>
-<translation id="8218622182176210845">Rheoli'ch cyfrif</translation>
 <translation id="8221985041778490865">Wrthi'n dileu data pori</translation>
 <translation id="8223642481677794647">Dewislen cerdyn y ffrwd</translation>
 <translation id="82296173028782770">Golygu ymholiad chwilio: <ph name="SEARCH_QUERY"/></translation>
@@ -2027,6 +2042,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8676789164135894283">Gwiriadau mewngofnodi</translation>
 <translation id="867914734596684889">Dangos neu guddio bar Nodau Tudalen</translation>
 <translation id="8683039184091909753">llun</translation>
+<translation id="8687103160920393343">Canslo <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, Tab a Ddewisir</translation>
 <translation id="8694622119922491927">Mae angen caniatâd ar <ph name="APP_NAME"/> i gael mynediad at ddyfeisiau rhyngwyneb dynol (HIDs) ar gyfer y wefan hon. Gallwch newid y gosodiad hwn yn nes ymlaen yn Gosodiadau &gt; Apiau &gt; Mynediad ap arbennig.</translation>
 <translation id="8696297579102085705">Anfon at eich dyfais</translation>
@@ -2038,6 +2054,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8725066075913043281">Rhoi cynnig arall arni</translation>
 <translation id="6614332522102257453">Manteisio i'r eithaf ar Brave</translation>
 <translation id="8728810647305130936">Agor tabiau newydd</translation>
+<translation id="8730621377337864115">Wedi gorffen</translation>
 <translation id="8731268612289859741">Cod diogelwch</translation>
 <translation id="8738163682604285902">Gweld y Modd darllen?</translation>
 <translation id="8746155870861185046">Rhannu'r testun a amlygir</translation>
@@ -2072,8 +2089,10 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="8863714995118816041">Cafwyd caniatâd eto ar gyfer <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Wrthi'n rhannu <ph name="TAB_NAME"/> i <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Data Brave yn eich cyfrif</translation>
+<translation id="8866771569205959287">Ieithoedd dewisol, cyfieithiadau</translation>
 <translation id="886968456388055613">Hidlo yn ôl pwy fu'n pori</translation>
 <translation id="8872506776304248286">Agor mewn ap</translation>
+<translation id="8876112961028111440">Mewngofnodwch i gael eich nodau tudalen, cyfrineiriau, gwybodaeth Awtolenwi, a rhagor ar draws eich holl ddyfeisiau.</translation>
 <translation id="8880275451109933094">Golwg dwy dudalen</translation>
 <translation id="4325212706000356062">Chwilio eich tabiau Anhysbys</translation>
 <translation id="8892234476517513962">Rydych eisoes wedi mewngofnodi</translation>
@@ -2145,6 +2164,7 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="9106148373857059373">Llif cadw nodau tudalen ar gau</translation>
 <translation id="9108808586816295166">Mae'n bosib na fydd y DNS diogel ar gael o hyd</translation>
 <translation id="9112483451228487295">Dileu data pori yn gyflym</translation>
+<translation id="9114157328827328761">Thema, hafan, llwybr byr bar offer</translation>
 <translation id="9124978074365039456">Siopa, cyfieithu, a nodi'r hyn a welwch gan ddefnyddio'ch camera a'ch oriel luniau</translation>
 <translation id="9130135798965366513">I barhau, bydd <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> yn rhannu'ch <ph name="FIELDS_STRING"/> â'r wefan hon. Gweld <ph name="BEGIN_LINK1"/>polisi preifatrwydd<ph name="END_LINK1"/> a <ph name="BEGIN_LINK2"/>thelerau gwasanaeth<ph name="END_LINK2"/> y wefan hon.</translation>
 <translation id="9133397713400217035">Archwilio All-lein</translation>
@@ -2154,7 +2174,6 @@ I newid y gosodiad hwn, <ph name="BEGIN_LINK"/>dileu'r data Brave yn eich cyfrif
 <translation id="9153056436992761257">Dewiswch eich safle dewisol</translation>
 <translation id="9157212632995922070">Dewiswch gyfrif i barhau ar <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Rhannu cynnwys yn unig</translation>
-<translation id="9161172953291434881">Ydych chi'n ymddiried yn y wefan hon gyda'ch data?</translation>
 <translation id="916607977885256133">Llun mewn Llun</translation>
 <translation id="9168847423516963845">Symud y bar cyfeiriad i'r gwaelod</translation>
 <translation id="9169507124922466868">Mae hanes llywio wedi'i hanner agor</translation>

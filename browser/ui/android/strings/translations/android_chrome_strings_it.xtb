@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="it">
+<translation id="1003917207516838287">Cronologia dei download recenti</translation>
 <translation id="1010283278930414892">Nessuna password salvata su questo dispositivo</translation>
 <translation id="1011749477052068769">Sposta qui</translation>
 <translation id="1014083013111769343">Preferenze della modalità Lettura aperte a schermo intero</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Verifica la tua identità per assicurarti di poter usare sempre le password nel tuo Account Brave</translation>
 <translation id="1187810343066461819">Elimina anche preferiti, cronologia e altri dati da questa auto</translation>
 <translation id="1191987227666124897">Richiesta di revoca del consenso</translation>
+<translation id="119220636935771414">Schede non attive, gruppi da altri dispositivi</translation>
 <translation id="1193729455103054076">Vuoi usare una password efficace?</translation>
 <translation id="11947597112837849">indirizzo email</translation>
 <translation id="1197267115302279827">Sposta i Preferiti</translation>
 <translation id="1197761954713363183">Foglio di conferma della passkey chiuso</translation>
 <translation id="1197933394627598677">Mostra modalità Lettura</translation>
 <translation id="1197935538609051549">Disattiva</translation>
-<translation id="119944043368869598">Cancella tutto</translation>
 <translation id="1201402288615127009">Avanti</translation>
 <translation id="1202892408424955784">Prodotti monitorati</translation>
 <translation id="1204037785786432551">Scarica link</translation>
@@ -112,6 +113,7 @@
 Per altre impostazioni che utilizzano i dati per migliorare la tua esperienza con Brave, vai alle impostazioni dei <ph name="BEGIN_LINK2"/>servizi Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Tema scuro</translation>
 <translation id="1407135791313364759">Apri tutte</translation>
+<translation id="1408135466133328510">Zoom predefinito, sottotitoli codificati</translation>
 <translation id="1409879593029778104">Download di <ph name="FILE_NAME"/> impedito perché il file esiste già.</translation>
 <translation id="3219606989239049572">Salva i dati nel tuo Account Brave</translation>
 <translation id="1414919006379339073">Chiudi la finestra in uso</translation>
@@ -146,7 +148,6 @@ Per altre impostazioni che utilizzano i dati per migliorare la tua esperienza co
 <translation id="1543035591122163372">Accedi per trovare le password e altri dati del <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">I metodi di pagamento e gli indirizzi non verranno criptati. La cronologia di navigazione di Brave non verrà sincronizzata.
 Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphrase non viene inviata a Brave o memorizzata da Brave. Se dimentichi la passphrase o vuoi modificare questa impostazione, <ph name="BEGIN_LINK"/>cancella i dati di Brave nel tuo account<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Per gestire il tuo Account Brave, tocca il pulsante "Gestisci account"</translation>
 <translation id="1549000191223877751">Passa a un'altra finestra</translation>
 <translation id="1705567146636171298">Aggiorna Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/>: "<ph name="SEARCH_TERMS"/>"</translation>
@@ -163,7 +164,6 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, scheda condivisa</translation>
 <translation id="1601378265092360672">I dati di navigazione includono la cronologia di navigazione, i cookie e altri dati dei siti, le immagini e i file memorizzati nella cache e le schede aperte</translation>
 <translation id="1851107663393500801">Quando l'opzione è attiva, utilizza e salva i dati nel tuo Account Brave. Se è disattivata, i dati vengono salvati solo su questo dispositivo.</translation>
-<translation id="7206159703314941733">Ti diamo il benvenuto in Brave, il browser più sicuro al mondo</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Rimuovi 1 elemento selezionato}other{Rimuovi # elementi selezionati}}</translation>
 <translation id="1639239467298939599">Caricamento</translation>
 <translation id="1641113438599504367">Navigazione sicura</translation>
@@ -175,6 +175,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="1672586136351118594">Non visualizzare più</translation>
 <translation id="1683774088349393383">\u0020e chiusi dopo <ph name="MONTHS_ARCHIVED"/> mesi</translation>
 <translation id="1689333818294560261">Nickname</translation>
+<translation id="1692712537475336402">Dati di navigazione, controllo di sicurezza</translation>
 <translation id="1696555181932908973">Puoi provare altri metodi per continuare su <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Vuoi cambiare le impostazioni del tema scuro?</translation>
 <translation id="1702907158640575240">Browser gestito</translation>
@@ -205,6 +206,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="1820408774134375111">Riquadro inferiore di accesso</translation>
 <translation id="1824902652744048041">Tocca Elimina dati di navigazione</translation>
 <translation id="1829244130665387512">Trova nella pagina</translation>
+<translation id="1831587114257679402">Progettato per la sicurezza, per navigare in tutta tranquillità</translation>
 <translation id="1832459821645506983">Ok</translation>
 <translation id="4544426875066706571">Per proteggere i tuoi dati, consenti a Brave di rimuovere le autorizzazioni dai siti che non hai visitato di recente</translation>
 <translation id="1851551847729706116">Condivisione di <ph name="TAB_NAME"/> con questa scheda in corso…</translation>
@@ -273,6 +275,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="2122601567107267586">Impossibile aprire l'app</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, schede condivise fissate selezionate</translation>
 <translation id="213279576345780926">La scheda <ph name="TAB_TITLE"/> è stata chiusa</translation>
+<translation id="2133857665503360653">Riprova l'azione per il file <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Icona Gestisci</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, scheda con registrazione selezionata</translation>
 <translation id="2141396931810938595">In base al tuo utilizzo</translation>
@@ -372,6 +375,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="2496180316473517155">Cronologia di navigazione</translation>
 <translation id="7229462727772664332">Troverai lo stato di accesso a <ph name="SITE_NAME"/>, i dati di navigazione e i dati relativi al sito in Brave</translation>
 <translation id="2501278716633472235">Indietro</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# download in corso}other{# download in corso}}</translation>
 <translation id="2510106555128151389">Installazione di <ph name="WEBAPK_NAME"/> in corso…</translation>
 <translation id="2512234228327349533">Cerca opzioni di acquisto</translation>
 <translation id="7222718784508482526">Per altre impostazioni relative a privacy, sicurezza e raccolta dei dati, consulta la sezione <ph name="BEGIN_LINK"/>Sincronizzazione e servizi Brave<ph name="END_LINK"/></translation>
@@ -433,6 +437,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="2762000892062317888">in questo istante</translation>
 <translation id="276378135349383280">Mostra Gemini nella barra sotto</translation>
 <translation id="276969039800130567">Accesso eseguito come <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Metti in pausa <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> sec rimanenti</translation>
 <translation id="2779651927720337254">non riuscito</translation>
 <translation id="2781151931089541271">1 sec rimanente</translation>
@@ -509,6 +514,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Richiedi assistenza<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Monitoraggio del prezzo</translation>
 <translation id="3251012123600267109">Mostra le richieste di accesso a Brave</translation>
+<translation id="3038505649933066250">Filtra per data</translation>
 <translation id="3044436568790455247">"Scegli un dispositivo" aperta a schermo intero.</translation>
 <translation id="3057938290530993634">Tocca e tieni premuto per fissare i siti web più visitati e accedervi facilmente la prossima volta</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> preferito}other{<ph name="BOOKMARKS_COUNT_MANY"/> preferiti}}</translation>
@@ -553,6 +559,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="3243650379537999343">Traccia</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Se condividi anche report sull'utilizzo di Brave, tali report includono gli URL visitati</translation>
+<translation id="3248185426436836442">In attesa</translation>
 <translation id="3250563604907490871">Le descrizioni delle immagini verranno ripristinate quando avrai effettuato la connessione alla rete Wi-Fi</translation>
 <translation id="3254409185687681395">Aggiungi ai Preferiti</translation>
 <translation id="3265093782546847662">Tutte le pagine di <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="3740290940447881599">Assicurati che il sito sia attendibile</translation>
 <translation id="3740525748616366977">Ricerca vocale non disponibile su questo dispositivo</translation>
 <translation id="3749289110408117711">Nome file</translation>
+<translation id="3751708358601675711">Modifica monitoraggio del prezzo</translation>
 <translation id="3756823472711156529">Ripristina gruppo</translation>
 <translation id="3759306015475526475">Gestisci le impostazioni dei dati sull'utilizzo e sugli arresti anomali</translation>
 <translation id="3763110477555836428">Quando effettui un pagamento con questa carta, verrà inserito un numero di carta virtuale per proteggere i tuoi dati effettivi. Gestisci in Google Wallet. <ph name="BEGIN_LINK1"/>Scopri di più sulle carte virtuali<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="4116038641877404294">Scarica le pagine per usarle offline</translation>
 <translation id="37459938731864814">Non dovrai ricordare questa password perché verrà salvata in Gestore delle password di Brave per <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Consenti a chiunque abbia il link di partecipare</translation>
+<translation id="4132969033912447558">Riprendi <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, schede con registrazione fissate selezionate</translation>
 <translation id="4137746084635924146">Lingua attuale del dispositivo</translation>
 <translation id="414128724510021958">Siti desktop richiesti per impostazione predefinita</translation>
@@ -826,7 +835,6 @@ Solo chi conosce la tua passphrase può leggere i tuoi dati criptati. La passphr
 <translation id="4374192654218566997">\n\nPuoi anche rimuovere questi dati dal dispositivo:</translation>
 <translation id="4378154925671717803">Telefono</translation>
 <translation id="4380055775103003110">Se il problema persiste, puoi provare altri metodi per continuare su <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Accedi per avere a disposizione i preferiti, le password e i dati di Compilazione automatica su tutti i tuoi dispositivi.</translation>
 <translation id="4384468725000734951">Sogou in uso per la ricerca</translation>
 <translation id="4387647248986092471">Crea un blocco del profilo dell'auto</translation>
 <translation id="4387817230000841154">Apri Download</translation>
@@ -879,6 +887,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="4585793705637313973">Modifica pagina</translation>
 <translation id="4587589328781138893">Siti</translation>
 <translation id="248909535888660225">Brave ha una nuova barra degli strumenti in basso, più pratica da usare. Puoi ripristinare la versione precedente in qualsiasi momento nella pagina delle <ph name="BEGIN_LINK"/>impostazioni<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Chiedi a Brave informazioni su questa immagine</translation>
 <translation id="4594952190837476234">Questa pagina offline risale al giorno <ph name="CREATION_TIME"/> e potrebbe essere diversa dalla versione online.</translation>
 <translation id="4595237294768457124">Apri una pagina Nuova scheda</translation>
 <translation id="4595276580892809760">Allega immagini dalla galleria</translation>
@@ -936,7 +945,6 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="4777866634702576038">Eliminare il gruppo di schede?</translation>
 <translation id="4778653490315793244">Nessun contenuto da mostrare</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> è il tuo motore di ricerca predefinito</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> vuole usare le informazioni personali del tuo portafoglio digitale.</translation>
 <translation id="4787736314074622408">Eliminare il file <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Scopri in che modo Brave ti protegge</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="4925120120285606924">Screenshot <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Puoi salvare immagini e file per visualizzarli offline o condividerli in altre app</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 preferito e altri elementi sono stati salvati solo su questo dispositivo. Per usarli sugli altri dispositivi, salvali nel tuo Account Brave.}other{# preferiti e altri elementi sono stati salvati solo su questo dispositivo. Per usarli sugli altri dispositivi, salvali nel tuo Account Brave.}}</translation>
+<translation id="4932733599132424254">Data</translation>
 <translation id="4943703118917034429">Realtà virtuale</translation>
 <translation id="4943872375798546930">Nessun risultato</translation>
 <translation id="4957722034734105353">Scopri di più...</translation>
@@ -1025,6 +1034,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="5142281402488957685">Per accedere a nuove notizie, trascina verso il basso per aggiornare</translation>
 <translation id="8164849572238219995">Alcune delle pagine che visiti sono precaricate. Le pagine potrebbero essere precaricate tramite i server di Brave quando il sito che ti rimanda è un sito o un'app Brave.</translation>
 <translation id="5152843274749979095">Nessuna app supportata installata</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Titolo obbligatorio</translation>
 <translation id="5161262286013276579">Foglio di conferma della passkey aperto</translation>
 <translation id="5163361352003913350">Selezione attuale: <ph name="NAME"/>. Scegli un account.</translation>
@@ -1053,6 +1063,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="5257142004843671642">Ridimensiona il riquadro laterale</translation>
 <translation id="5264813352784073502">ultime 24 ore</translation>
 <translation id="5267572070504076962">Attiva Navigazione sicura per proteggerti da siti pericolosi</translation>
+<translation id="526760395289305534">Espandi o comprimi le schede verticali</translation>
 <translation id="5273031377282080577">Questa impostazione è gestita dall'amministratore.</translation>
 <translation id="5284295735376057059">Proprietà documento</translation>
 <translation id="5286907366254680517">Rilevata</translation>
@@ -1074,7 +1085,6 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="5355191726083956201">Protezione avanzata è attiva</translation>
 <translation id="5375374982898812658">Perderai immediatamente l'accesso al gruppo di schede "<ph name="GROUP_NAME"/>", che verrà eliminato da tutti i tuoi dispositivi</translation>
 <translation id="537865165090710757">Salva e condividi</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> vuole usare le informazioni personali del tuo portafoglio digitale. Continua soltanto se ritieni attendibile questo sito. Siti pericolosi potrebbero indurti con l'inganno a rivelare dati come il tuo nome legale o il numero del tuo documento di identità.</translation>
 <translation id="4799771635362945886">Assicurati di poter usare sempre i dati di Brave nel tuo Account Brave</translation>
 <translation id="5397794290049113714">Tu</translation>
 <translation id="539881862970320163">È stata suggerita una password efficace. Tastiera nascosta.</translation>
@@ -1086,6 +1096,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="5415871492522952905">La cronologia e le schede saranno disponibili su tutti i tuoi dispositivi, così potrai continuare ciò che stavi facendo</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) perderà immediatamente l'accesso al gruppo di schede "<ph name="GROUP_NAME"/>"</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB disponibili</translation>
+<translation id="5430861625274552852">Chiedi informazioni sui contenuti di una pagina o confronta più schede</translation>
 <translation id="5436928407363358055">Per riprendere facilmente da dove avevi interrotto, sincronizza la cronologia e le schede</translation>
 <translation id="5438292632479953702">Scarica di nuovo</translation>
 <translation id="2766925507720001104">Ricevi un avviso in caso di siti pericolosi, inclusi quelli di cui Brave non era a conoscenza, analizzando più dati provenienti dai siti rispetto al livello Protezione standard. Puoi scegliere di ignorare gli avvisi di Brave.</translation>
@@ -1104,6 +1115,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="5494920125229734069">Seleziona tutto</translation>
 <translation id="549660026907543296">Partecipa come <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Riquadro inferiore Attività recente</translation>
+<translation id="5519516356611866228">Con le tue modifiche</translation>
 <translation id="5526281268548144413">Impossibile eseguire la chiusura in più finestre</translation>
 <translation id="5532536403031755365">Aggiungi un ulteriore livello di protezione contro le minacce online con la Protezione avanzata</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Apri preferito}other{Apri tutti (#)}}</translation>
@@ -1120,6 +1132,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="557018954714092179">Crea nuova cartella</translation>
 <translation id="5578795271662203820">Cerca questa immagine su <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Apri una pagina o un insieme di pagine specifiche</translation>
+<translation id="5594132774273121146">Utente e account</translation>
 <translation id="5596627076506792578">Altre opzioni</translation>
 <translation id="6894318537270274409">Per altre impostazioni che utilizzano i dati per migliorare la tua esperienza con Brave, vai alle impostazioni dei <ph name="BEGIN_LINK"/>servizi Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Trova le tue schede e altro su tutti i tuoi dispositivi</translation>
@@ -1174,6 +1187,7 @@ Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione, ad
 <translation id="583281660410589416">Sconosciuto</translation>
 <translation id="5833984609253377421">Condividi link</translation>
 <translation id="2225291765389142805">Dino di Brave</translation>
+<translation id="5839059463554891940">Sicurezza e protezione</translation>
 <translation id="5841444063256914865">Scaricare comunque "<ph name="FILE_NAME"/>"?</translation>
 <translation id="4783542788057285695">Brave ha impedito a siti illeciti e inutilizzati di inviare notifiche</translation>
 <translation id="5848257610304005265">Aprire il PDF con <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Ad esempio, alcuni siti web potrebbero rispondere alla richiesta mostrando annun
 <translation id="6259107733340311168">Riquadro inferiore della limitazione di responsabilità per gli indicatori di Enterprise aperto a schermo intero</translation>
 <translation id="6260260490042862943">Impostazioni del sito</translation>
 <translation id="6264376385120300461">Scarica comunque</translation>
-<translation id="6264485186158353794">Torna nell'area protetta</translation>
 <translation id="1239706734048905478">Notifiche <ph name="SEPARATOR"/> Brave ha rimosso queste autorizzazioni a causa di spam o contenuti ingannevoli</translation>
 <translation id="6276708887952587684">Visualizza il codice sorgente della pagina</translation>
 <translation id="62768169905160414">Copia frame</translation>
@@ -1357,6 +1370,7 @@ Ad esempio, alcuni siti web potrebbero rispondere alla richiesta mostrando annun
 <translation id="6482749332252372425">Download di <ph name="FILE_NAME"/> non riuscito a causa dello spazio di archiviazione insufficiente.</translation>
 <translation id="6486420406192123355">Questo file PDF proviene da un sito che utilizza una connessione non sicura</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{File scaricato}other{# download completati}}</translation>
+<translation id="6502991525169604759">Senza le tue modifiche</translation>
 <translation id="3960299545138990065">Riavvia Brave</translation>
 <translation id="6513924416597632811">Copia il link alla pagina dei risultati di ricerca per: <ph name="SEARCH_QUERY"/>. Fonte: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Verifica</translation>
@@ -1379,8 +1393,8 @@ Ad esempio, alcuni siti web potrebbero rispondere alla richiesta mostrando annun
 <translation id="6573096386450695060">Consenti sempre</translation>
 <translation id="1571495184426713852">È disponibile una nuova versione di Brave</translation>
 <translation id="658099107946526506">Proteggi la tua navigazione privata con un PIN per impedire l'accesso indesiderato</translation>
-<translation id="65829135876155327">Periodo di tempo</translation>
 <translation id="6583199322650523874">Aggiungi la pagina corrente ai Preferiti</translation>
+<translation id="6583902294974160967">Assistenza</translation>
 <translation id="6588043302623806746">Usa DNS sicuro</translation>
 <translation id="6590471736817333463">Risparmia fino al 60% di dati</translation>
 <translation id="6593061639179217415">Sito desktop</translation>
@@ -1399,7 +1413,6 @@ Ad esempio, alcuni siti web potrebbero rispondere alla richiesta mostrando annun
 <translation id="6659594942844771486">Scheda</translation>
 <translation id="666731172850799929">Apri in <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Avvisami</translation>
-<translation id="6670742294143102726">Seleziona una o più schede da aggiungere alla ricerca</translation>
 <translation id="6671495933530132209">Copia immagine</translation>
 <translation id="6672697278890207089">Inserisci la passphrase</translation>
 <translation id="6675622031235530028">Tieni premuto Ctrl+Q per uscire</translation>
@@ -1631,7 +1644,6 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="7493994139787901920"><ph name="VERSION"/> (Ultimo aggiornamento: <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Attendi…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, scheda con audio disattivato fissata</translation>
-<translation id="7500851014030446046">Download del PDF in corso…</translation>
 <translation id="7501135638693251872">Tutti i Preferiti</translation>
 <translation id="7504076214066136798">Impossibile salvare le modifiche</translation>
 <translation id="7507207699631365376">Vedi le <ph name="BEGIN_LINK"/>norme sulla privacy<ph name="END_LINK"/> del fornitore di servizi</translation>
@@ -1656,6 +1668,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> scheda standard}other{<ph name="TABS_COUNT_MANY"/> schede standard}}</translation>
 <translation id="7603168929588204083">Data non valida</translation>
 <translation id="7605594153474022051">La sincronizzazione non funziona</translation>
+<translation id="7607002721634913082">In pausa</translation>
 <translation id="3521275212779698128">Attivazione di Brave Finds aperta a schermo intero</translation>
 <translation id="649070405679044769">Accesso effettuato a Brave come</translation>
 <translation id="7612989789287281429">Accesso in corso…</translation>
@@ -1672,6 +1685,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="7656721520530864426">Nessun sito</translation>
 <translation id="7658239707568436148">Annulla</translation>
 <translation id="7663320421139257046">Per continuare, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> condividerà il tuo <ph name="FIELDS_STRING"/> con questo sito. Leggi le <ph name="BEGIN_LINK1"/>norme sulla privacy<ph name="END_LINK1"/> del sito.</translation>
+<translation id="7665445336029073980">Cronologia dei download completa</translation>
 <translation id="766587987807204883">Qui vengono visualizzati gli articoli che potrai leggere anche offline</translation>
 <translation id="7666185984446444960">Chiusi: <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Accedi a questo sito e a Brave per trovare le tue password e altri dati su tutti i tuoi dispositivi.</translation>
@@ -1761,14 +1775,15 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="800155843932969169">Crea e memorizza le password in modo sicuro, accedi più rapidamente e individua i problemi di sicurezza delle password per proteggerti</translation>
 <translation id="8004582292198964060">Browser</translation>
 <translation id="8006630792898017994">Spazio o Tab</translation>
+<translation id="802154636333426148">Download non riuscito</translation>
 <translation id="8025972204417227828">Aggiungi nuova</translation>
 <translation id="8027863900915310177">Scegli dove effettuare il download</translation>
 <translation id="8030852056903932865">Approva</translation>
 <translation id="8032569120109842252">Stai seguendo</translation>
 <translation id="637056629897848211">Alcune estensioni possono aggiungere motori di ricerca a Brave.</translation>
+<translation id="803703704549420287">Cancella filtri</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> giorni rimanenti</translation>
 <translation id="8037801708772278989">Controllo appena eseguito</translation>
-<translation id="8038975372993801438">Filtra per periodo di tempo</translation>
 <translation id="804335162455518893">Scheda SD non trovata</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB disponibili</translation>
 <translation id="2317945146070194624">Apri in nuova scheda di Brave</translation>
@@ -1806,6 +1821,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="8152331954420209374">Vai a Lens</translation>
 <translation id="8153206878708357851">Attiva/disattiva la navigazione con cursore</translation>
 <translation id="8154784523622173959">Personalizza lo sfondo di questa pagina</translation>
+<translation id="8161480780962562636">Assicurati che le tue password siano al sicuro, scopri se sono state compromesse e ricevi consigli per proteggerti online</translation>
 <translation id="6779735068647643024">Verifica la tua identità per usare e salvare le password nel tuo Account Brave</translation>
 <translation id="8174047975335711832">Informazioni del dispositivo</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) elemento non attivo}other{(#) elementi non attivi}}</translation>
@@ -1820,7 +1836,6 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="8210770465353466621">Qui troverai le tue schede</translation>
 <translation id="8212799748012101103">Apri ricerca di schede</translation>
 <translation id="8215740705341534369">Riquadro laterale</translation>
-<translation id="8218622182176210845">Gestisci il tuo account</translation>
 <translation id="8221985041778490865">Eliminazione dei dati di navigazione in corso…</translation>
 <translation id="8223642481677794647">Menu scheda feed</translation>
 <translation id="82296173028782770">Modifica query di ricerca: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="8676789164135894283">Verifiche degli accessi</translation>
 <translation id="867914734596684889">Mostra o nascondi la barra dei preferiti</translation>
 <translation id="8683039184091909753">immagine</translation>
+<translation id="8687103160920393343">Cancella <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, scheda selezionata</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> ha bisogno dell'autorizzazione per accedere ai dispositivi HID (Human Interface Device) per questo sito. Puoi modificare questa impostazione in un secondo momento in Impostazioni &gt; App &gt; Accesso speciale per le app.</translation>
 <translation id="8696297579102085705">Invia al tuo dispositivo</translation>
@@ -1957,6 +1973,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="8725066075913043281">Riprova</translation>
 <translation id="6614332522102257453">Ottieni il massimo da Brave</translation>
 <translation id="8728810647305130936">Apri nuove schede</translation>
+<translation id="8730621377337864115">Fine</translation>
 <translation id="8731268612289859741">Codice di sicurezza</translation>
 <translation id="8738163682604285902">Visualizzare modalità Lettura?</translation>
 <translation id="8746155870861185046">Condividi evidenziazione</translation>
@@ -1990,8 +2007,10 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="8863714995118816041">Autorizzazioni consentite di nuovo per il sito <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Condivisione di <ph name="TAB_NAME"/> con <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Dati di Brave nel tuo account</translation>
+<translation id="8866771569205959287">Lingue preferite, traduzioni</translation>
 <translation id="886968456388055613">Filtra per utente che ha navigato</translation>
 <translation id="8872506776304248286">Apri nell'app</translation>
+<translation id="8876112961028111440">Accedi per avere a disposizione i preferiti, le password, i dati di Compilazione automatica e altro ancora su tutti i tuoi dispositivi.</translation>
 <translation id="8880275451109933094">Visualizzazione a due pagine</translation>
 <translation id="8892234476517513962">Hai già eseguito l'accesso</translation>
 <translation id="1984646864943401749">Invia a Brave gli URL di alcune pagine visitate, informazioni limitate sul sistema e alcuni contenuti delle pagine per contribuire a scoprire le nuove minacce e proteggere tutti gli utenti del web.</translation>
@@ -2057,6 +2076,7 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="9106148373857059373">Flusso di salvataggio dei preferiti chiuso</translation>
 <translation id="9108808586816295166">Il sistema DNS sicuro potrebbe non essere sempre disponibile</translation>
 <translation id="9112483451228487295">Elimina rapidamente dati di navigazione</translation>
+<translation id="9114157328827328761">Tema, home page, scorciatoia per la barra degli strumenti</translation>
 <translation id="9124978074365039456">Acquista, traduci e identifica ciò che vedi usando la fotocamera e la galleria fotografica</translation>
 <translation id="9130135798965366513">Per continuare, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> condividerà il tuo <ph name="FIELDS_STRING"/> con questo sito. Leggi le <ph name="BEGIN_LINK1"/>norme sulla privacy<ph name="END_LINK1"/> e i <ph name="BEGIN_LINK2"/>termini di servizio<ph name="END_LINK2"/> del sito.</translation>
 <translation id="9133397713400217035">Esplora offline</translation>
@@ -2066,7 +2086,6 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK"/>elimina i dati di Bra
 <translation id="9153056436992761257">Scegli la posizione che preferisci</translation>
 <translation id="9157212632995922070">Scegli un account per continuare su <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Condividi solo contenuti</translation>
-<translation id="9161172953291434881">Autorizzi questo sito a usare i tuoi dati?</translation>
 <translation id="916607977885256133">Picture in picture</translation>
 <translation id="9168847423516963845">Sposta la barra degli indirizzi in basso</translation>
 <translation id="9169507124922466868">La cronologia di navigazione è aperta fino a metà</translation>

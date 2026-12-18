@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="no">
+<translation id="1003917207516838287">Logg over nylige nedlastinger</translation>
 <translation id="1010283278930414892">Ingen lagrede passord på denne enheten</translation>
 <translation id="1011749477052068769">Flytt hit</translation>
 <translation id="1014083013111769343">Innstillingene for lesemodus er åpnet i full høyde</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">For å sikre at du alltid kan bruke passordene i Brave-kontoen din, må du bekrefte at det er deg</translation>
 <translation id="1187810343066461819">Slett også bokmerker, logg og annet fra denne bilen</translation>
 <translation id="1191987227666124897">Forespørsel om bortvelging</translation>
+<translation id="119220636935771414">Inaktive faner, grupper fra andre enheter</translation>
 <translation id="1193729455103054076">Vil du bruke det sterke passordet?</translation>
 <translation id="11947597112837849">e-postadressen din</translation>
 <translation id="1197267115302279827">Flytt bokmerker</translation>
 <translation id="1197761954713363183">Arket for passnøkkelbekreftelse er lukket</translation>
 <translation id="1197933394627598677">Vis lesemodus</translation>
 <translation id="1197935538609051549">Deaktiver</translation>
-<translation id="119944043368869598">Fjern alle</translation>
 <translation id="1201402288615127009">Neste</translation>
 <translation id="1202892408424955784">Sporede produkter</translation>
 <translation id="1204037785786432551">Last ned linken</translation>
@@ -112,6 +113,7 @@
 For å se flere innstillinger som bruker data for å forbedre Brave-opplevelsen din, gå til <ph name="BEGIN_LINK2"/>Brave-tjenester<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Mørkt tema</translation>
 <translation id="1407135791313364759">Åpne alle</translation>
+<translation id="1408135466133328510">Standard zoom, teksting</translation>
 <translation id="1409879593029778104">Nedlastingen av <ph name="FILE_NAME"/> ble avbrutt fordi filen finnes allerede.</translation>
 <translation id="3219606989239049572">Lagre data i Brave-kontoen din</translation>
 <translation id="1414919006379339073">Lukke gjeldende vindu</translation>
@@ -146,7 +148,6 @@ For å se flere innstillinger som bruker data for å forbedre Brave-opplevelsen 
 <translation id="1543035591122163372">Logg på for å få passordene dine med mer fra <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Betalingsmåter og adresser krypteres ikke. Nettleserloggen fra Brave synkroniseres ikke.
 Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordfrasen blir verken sendt til eller lagret av Brave. Hvis du glemmer passordfrasen eller vil endre denne innstillingen, kan du <ph name="BEGIN_LINK"/>slette Brave-dataene i kontoen din<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">For å administrere Brave-kontoen din, trykk på «Administrer kontoen»-knappen</translation>
 <translation id="1549000191223877751">Flytt til det andre vinduet</translation>
 <translation id="1705567146636171298">Oppdater Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> for «<ph name="SEARCH_TERMS"/>»</translation>
@@ -163,7 +164,6 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, delingsfane</translation>
 <translation id="1601378265092360672">Nettlesingsdata omfatter nettleserloggen, informasjonskapsler og andre nettstedsdata, bufrede bilder og filer samt åpne faner</translation>
 <translation id="1851107663393500801">Når dette er på, kan du bruke og lagre data i Brave-kontoen din. Når dette er slått av, lagres data bare på denne enheten.</translation>
-<translation id="7206159703314941733">Velkommen til Brave – verdens sikreste nettleser</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Fjern 1 valgt element}other{Fjern # valgte elementer}}</translation>
 <translation id="1639239467298939599">Laster inn</translation>
 <translation id="1641113438599504367">Safe Browsing</translation>
@@ -175,6 +175,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="1672586136351118594">Ikke vis igjen</translation>
 <translation id="1683774088349393383">\u0020og stengt etter <ph name="MONTHS_ARCHIVED"/> måneder</translation>
 <translation id="1689333818294560261">Kallenavn</translation>
+<translation id="1692712537475336402">Nettlesingsdata, sikkerhetssjekk</translation>
 <translation id="1696555181932908973">Du kan prøve å fortsette på <ph name="SITE_ETLD_PLUS_ONE"/> på andre måter.</translation>
 <translation id="1702543251015153180">Vil du endre innstillingene for mørkt tema?</translation>
 <translation id="1702907158640575240">Administrert nettleser</translation>
@@ -205,6 +206,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="1820408774134375111">Påloggingsfeltet nederst</translation>
 <translation id="1824902652744048041">Trykk på Slett nettlesingsdata.</translation>
 <translation id="1829244130665387512">Finn på side</translation>
+<translation id="1831587114257679402">Laget med fokus på sikkerhet, slik at du kan surfe trygt</translation>
 <translation id="1832459821645506983">Ja, den er grei</translation>
 <translation id="4544426875066706571">For å beskytte dataene dine, la Brave fjerne tillatelser fra nettsteder du ikke har besøkt i det siste</translation>
 <translation id="1851551847729706116">Deler <ph name="TAB_NAME"/> med denne fanen</translation>
@@ -273,6 +275,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="2122601567107267586">Kunne ikke åpne appen</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, flere valgte festede delingsfaner</translation>
 <translation id="213279576345780926">Lukket <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Prøv å laste ned <ph name="FILE_NAME"/> på nytt</translation>
 <translation id="2138283760993967204">Administrer-ikon</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, valgt opptaksfane</translation>
 <translation id="2141396931810938595">Basert på bruken din</translation>
@@ -372,6 +375,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="2496180316473517155">Nettleserlogg</translation>
 <translation id="7229462727772664332">Du kommer til å se påloggingsstatus, nettlesingsdata og nettstedsdata for <ph name="SITE_NAME"/> i Brave</translation>
 <translation id="2501278716633472235">Gå tilbake</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# nedlasting pågår}other{# nedlastinger pågår}}</translation>
 <translation id="2510106555128151389">Installerer <ph name="WEBAPK_NAME"/> …</translation>
 <translation id="2512234228327349533">Søk etter kjøpsalternativer</translation>
 <translation id="7222718784508482526">Se <ph name="BEGIN_LINK"/>Synkronisering og Brave tjenester<ph name="END_LINK"/> for flere innstillinger knyttet til personvern, sikkerhet og datainnsamling.</translation>
@@ -433,6 +437,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="2762000892062317888">akkurat nå</translation>
 <translation id="276378135349383280">Vis Gemini på bunnverktøylinjen</translation>
 <translation id="276969039800130567">Pålogget som <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Sett <ph name="FILE_NAME"/> på pause</translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> sekunder igjen</translation>
 <translation id="2779651927720337254">mislyktes</translation>
 <translation id="2781151931089541271">1 sekund igjen</translation>
@@ -509,6 +514,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Få hjelp<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Sporer prisen</translation>
 <translation id="3251012123600267109">Viser beskjeder om å logge på Brave</translation>
+<translation id="3038505649933066250">Filtrer etter dato</translation>
 <translation id="3044436568790455247">«Velg en enhet» er åpnet i full høyde.</translation>
 <translation id="3057938290530993634">Trykk og hold for å feste de mest besøkte nettstedene dine, slik at du enkelt kan finne dem neste gang</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> bokmerke}other{<ph name="BOOKMARKS_COUNT_MANY"/> bokmerker}}</translation>
@@ -553,6 +559,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="3243650379537999343">Tegn</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Hvis du også deler Brave-bruksrapporter, inneholder disse rapportene nettadressene du besøker</translation>
+<translation id="3248185426436836442">Venter</translation>
 <translation id="3250563604907490871">Bildebeskrivelser gjenopptas når du kobler til wifi</translation>
 <translation id="3254409185687681395">Legg til bokmerke for denne siden</translation>
 <translation id="3265093782546847662">Alle sider på <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="3740290940447881599">Sørg for at du stoler på dette nettstedet</translation>
 <translation id="3740525748616366977">Talesøk er ikke tilgjengelig på denne enheten</translation>
 <translation id="3749289110408117711">Filnavn</translation>
+<translation id="3751708358601675711">Endre prissporing</translation>
 <translation id="3756823472711156529">Gjenopprett gruppe</translation>
 <translation id="3759306015475526475">Administrer innstillinger for bruks- og krasjdata</translation>
 <translation id="3763110477555836428">Når du betaler med dette kortet, fylles et virtuelt kortnummer inn for å beskytte kortopplysningene dine. Administrer dette i Google Wallet.  <ph name="BEGIN_LINK1"/>Finn ut mer om virtuelle kort<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="4116038641877404294">Last ned sidene for å bruke dem uten nett</translation>
 <translation id="37459938731864814">Du trenger ikke å huske dette passordet. Det blir lagret i Brave Passordlagring for <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">La alle som har linken, bli med</translation>
+<translation id="4132969033912447558">Fortsett å laste ned <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, flere valgte festede opptaksfaner</translation>
 <translation id="4137746084635924146">Nåværende enhetsspråk</translation>
 <translation id="414128724510021958">Nettsteder for datamaskiner blir forespurt som standard</translation>
@@ -826,7 +835,6 @@ Bare personer som har passordfrasen din, kan lese de krypterte dataene. Passordf
 <translation id="4374192654218566997">\n\nDu kan også fjerne disse dataene fra denne enheten:</translation>
 <translation id="4378154925671717803">Telefon</translation>
 <translation id="4380055775103003110">Hvis problemet vedvarer, kan du prøve å fortsette på <ph name="SITE_ETLD_PLUS_ONE"/> på andre måter.</translation>
-<translation id="4381351546374507910">Logg på for å få bokmerker, passord og autofyllinformasjon på alle enhetene dine.</translation>
 <translation id="4384468725000734951">Bruker Sogou til å søke</translation>
 <translation id="4387647248986092471">Lag en profillås for bilen</translation>
 <translation id="4387817230000841154">Åpne Nedlastinger</translation>
@@ -879,6 +887,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="4585793705637313973">Endre siden</translation>
 <translation id="4587589328781138893">Nettsteder</translation>
 <translation id="248909535888660225">Brave har en ny, praktisk verktøylinje nederst. Du kan når som helst bytte tilbake i <ph name="BEGIN_LINK"/>innstillingene<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Spør Brave om dette bildet</translation>
 <translation id="4594952190837476234">Denne siden uten nett er fra <ph name="CREATION_TIME"/> og kan avvike fra nettversjonen.</translation>
 <translation id="4595237294768457124">Åpne en Ny fane-side</translation>
 <translation id="4595276580892809760">Legg ved bilder fra galleriet</translation>
@@ -936,7 +945,6 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="4777866634702576038">Vil du slette fanegruppen?</translation>
 <translation id="4778653490315793244">Ingenting å vise ennå</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> er standardsøkemotoren din</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> vil bruke personopplysninger fra den digitale lommeboken din.</translation>
 <translation id="4787736314074622408">Vil du slette <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Finn ut hvordan Brave holder deg trygg</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="4925120120285606924">Skjermbilde <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Du kan lagre bilder og filer for å se dem uten nett eller dele dem i andre apper</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 bokmerke og andre elementer er bare lagret på denne enheten. For å bruke dem på andre enheter, lagre dem i Brave-kontoen din.}other{# bokmerker og andre elementer er bare lagret på denne enheten. For å bruke dem på andre enheter, lagre dem i Brave-kontoen din.}}</translation>
+<translation id="4932733599132424254">Dato</translation>
 <translation id="4943703118917034429">Virtuell virkelighet</translation>
 <translation id="4943872375798546930">Ingen resultater</translation>
 <translation id="4957722034734105353">Les mer</translation>
@@ -1025,6 +1034,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="5142281402488957685">For å se nye artikler, dra ned for å laste inn feeden på nytt</translation>
 <translation id="8164849572238219995">Noen av sidene du besøker, er forhåndslastede. Sider kan bli forhåndslastet via Braves tjenere når de er linket på Brave-nettsteder eller i Brave-apper.</translation>
 <translation id="5152843274749979095">Ingen støttede apper er installert</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Du må oppgi en tittel</translation>
 <translation id="5161262286013276579">Arket for passnøkkelbekreftelse er åpnet</translation>
 <translation id="5163361352003913350"><ph name="NAME"/> er valgt. Velg en konto.</translation>
@@ -1053,6 +1063,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="5257142004843671642">Endre størrelsen på sidepanelet</translation>
 <translation id="5264813352784073502">de siste 24 timene</translation>
 <translation id="5267572070504076962">Slå på Safe Browsing for å beskytte deg mot farlige nettsteder</translation>
+<translation id="526760395289305534">Vis eller skjul vertikale faner</translation>
 <translation id="5273031377282080577">Administratoren din administrerer denne innstillingen.</translation>
 <translation id="5284295735376057059">Dokumentegenskaper</translation>
 <translation id="5286907366254680517">Registrert</translation>
@@ -1074,7 +1085,6 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="5355191726083956201">Økt beskyttelse er på</translation>
 <translation id="5375374982898812658">Du mister umiddelbart tilgangen til fanegruppen «<ph name="GROUP_NAME"/>», og den blir slettet fra alle enhetene dine</translation>
 <translation id="537865165090710757">Lagre og del</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> vil bruke personopplysninger fra den digitale lommeboken din. Fortsett bare hvis du stoler på dette nettstedet. Farlige nettsteder kan lure deg til å oppgi ting som juridisk navn eller ID-nummer.</translation>
 <translation id="4799771635362945886">Sørg for at du alltid kan bruke Brave-dataene i Brave-kontoen din</translation>
 <translation id="5397794290049113714">Deg</translation>
 <translation id="539881862970320163">Et sterkt passord er foreslått. Tastaturet er skjult.</translation>
@@ -1086,6 +1096,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="5415871492522952905">Du får loggen din og fanene dine på alle enhetene dine, slik at du kan fortsette med det du holdt på med</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) mister umiddelbart tilgangen til fanegruppen «<ph name="GROUP_NAME"/>»</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB er tilgjengelig</translation>
+<translation id="5430861625274552852">Spør om innholdet på en side, eller sammenlign mellom faner</translation>
 <translation id="5436928407363358055">Synkroniser loggen og fanene dine for å fortsette enkelt der du slapp</translation>
 <translation id="5438292632479953702">Last ned på nytt</translation>
 <translation id="2766925507720001104">Advarer deg om farlige nettsteder, også nettsteder som Brave ikke kjenner til fra før, ved å analysere mer data fra nettsteder enn ved standardbeskyttelse. Du kan velge å hoppe over Brave-advarsler.</translation>
@@ -1104,6 +1115,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="5494920125229734069">Velg alle</translation>
 <translation id="549660026907543296">Bli med som <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Felt nederst for nylig aktivitet</translation>
+<translation id="5519516356611866228">Med endringene dine</translation>
 <translation id="5526281268548144413">Kan ikke lukkes i flere vinduer</translation>
 <translation id="5532536403031755365">Legg til et ekstra lag med beskyttelse mot trusler på nettet med økt beskyttelse</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Åpne bokmerke}other{Åpne alle (#)}}</translation>
@@ -1120,6 +1132,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="557018954714092179">Opprett en ny mappe</translation>
 <translation id="5578795271662203820">Søk etter dette bildet i <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Åpne en bestemt side eller et sett med sider</translation>
+<translation id="5594132774273121146">Bruker og konto</translation>
 <translation id="5596627076506792578">Flere alternativer</translation>
 <translation id="6894318537270274409">For å se flere innstillinger som bruker data for å forbedre Brave-opplevelsen din, gå til <ph name="BEGIN_LINK"/>Brave-tjenester<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Få fanene dine med mer på alle enhetene dine</translation>
@@ -1174,6 +1187,7 @@ Brave-kontoen din kan ha andre former for nettleserlogger, for eksempel søk og 
 <translation id="583281660410589416">Ukjent</translation>
 <translation id="5833984609253377421">Del en link</translation>
 <translation id="2225291765389142805">Brave Dino</translation>
+<translation id="5839059463554891940">Sikkerhet og beskyttelse</translation>
 <translation id="5841444063256914865">Vil du laste ned «<ph name="FILE_NAME"/>» likevel?</translation>
 <translation id="4783542788057285695">Brave har stoppet varsler fra misbrukende og ubrukte nettsteder</translation>
 <translation id="5848257610304005265">Vil du åpne PDF-filen med <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Noen nettsteder kan for eksempel svare på denne forespørselen ved å vise deg 
 <translation id="6259107733340311168">Feltet nederst for ansvarsfraskrivelsen for Enterprise-signaler er åpnet i full høyde</translation>
 <translation id="6260260490042862943">Nettstedskontroller</translation>
 <translation id="6264376385120300461">Last ned likevel</translation>
-<translation id="6264485186158353794">Tilbake til trygg grunn</translation>
 <translation id="1239706734048905478">Varsler <ph name="SEPARATOR"/> Brave har fjernet disse tillatelsene på grunn av søppelpost eller villedende innhold</translation>
 <translation id="6276708887952587684">Se sidekilden</translation>
 <translation id="62768169905160414">Kopier videorammen</translation>
@@ -1357,6 +1370,7 @@ Noen nettsteder kan for eksempel svare på denne forespørselen ved å vise deg 
 <translation id="6482749332252372425">Nedlastingen av <ph name="FILE_NAME"/> ble avbrutt på grunn av mangel på lagringsplass.</translation>
 <translation id="6486420406192123355">Denne PDF-filen er fra et nettsted som bruker en usikker tilkobling</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Filen er lastet ned}other{# nedlastinger er fullført}}</translation>
+<translation id="6502991525169604759">Uten endringene dine</translation>
 <translation id="3960299545138990065">Start Brave på nytt</translation>
 <translation id="6513924416597632811">Kopier linken til søkeresultatsiden for <ph name="SEARCH_QUERY"/>. Kilde: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Bekreft</translation>
@@ -1379,8 +1393,8 @@ Noen nettsteder kan for eksempel svare på denne forespørselen ved å vise deg 
 <translation id="6573096386450695060">Tillat alltid</translation>
 <translation id="1571495184426713852">En ny versjon av Brave er tilgjengelig</translation>
 <translation id="658099107946526506">Beskytt privat surfing med en PIN-kode for å forhindre uønsket tilgang</translation>
-<translation id="65829135876155327">Tidsperiode</translation>
 <translation id="6583199322650523874">Sett den aktive siden som bokmerke</translation>
+<translation id="6583902294974160967">Brukerstøtte</translation>
 <translation id="6588043302623806746">Bruk sikker DNS</translation>
 <translation id="6590471736817333463">Spar opptil 60 % data</translation>
 <translation id="6593061639179217415">Side for datamaskiner</translation>
@@ -1399,7 +1413,6 @@ Noen nettsteder kan for eksempel svare på denne forespørselen ved å vise deg 
 <translation id="6659594942844771486">Fane</translation>
 <translation id="666731172850799929">Åpne i <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Varsle meg</translation>
-<translation id="6670742294143102726">Velg én eller flere faner du vil legge til i søket</translation>
 <translation id="6671495933530132209">Kopiér bildet</translation>
 <translation id="6672697278890207089">Angi passordfrasen din</translation>
 <translation id="6675622031235530028">Hold inne Ctrl+Q for å avslutte</translation>
@@ -1631,7 +1644,6 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="7493994139787901920"><ph name="VERSION"/> (oppdatert <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Vent litt</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, festet fane med dempet lyd</translation>
-<translation id="7500851014030446046">Laster ned PDF-filen</translation>
 <translation id="7501135638693251872">Alle bokmerker</translation>
 <translation id="7504076214066136798">Kan ikke lagre endringene</translation>
 <translation id="7507207699631365376">Se denne leverandørens <ph name="BEGIN_LINK"/>personvernerklæring<ph name="END_LINK"/></translation>
@@ -1656,6 +1668,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> standardfane}other{<ph name="TABS_COUNT_MANY"/> standardfaner}}</translation>
 <translation id="7603168929588204083">Datoen er ugyldig</translation>
 <translation id="7605594153474022051">Synkronisering fungerer ikke</translation>
+<translation id="7607002721634913082">Satt på pause</translation>
 <translation id="3521275212779698128">Samtykket for Brave Finds er åpnet i full høyde</translation>
 <translation id="649070405679044769">Logget på Brave som</translation>
 <translation id="7612989789287281429">Logger på …</translation>
@@ -1672,6 +1685,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="7656721520530864426">Ingen nettsteder</translation>
 <translation id="7658239707568436148">Avbryt</translation>
 <translation id="7663320421139257046">Før du kan fortsette, må <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> dele <ph name="FIELDS_STRING"/> med dette nettstedet. Se nettstedets <ph name="BEGIN_LINK1"/>personvernregler<ph name="END_LINK1"/>.</translation>
+<translation id="7665445336029073980">Fullstendig nedlastingslogg</translation>
 <translation id="766587987807204883">Her vises artikler, som du kan lese selv om du er uten nett</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> ble lukket</translation>
 <translation id="4561249691379785743">Logg på dette nettstedet og Brave for å få passordene dine med mer på alle enhetene dine</translation>
@@ -1761,14 +1775,15 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="800155843932969169">Opprett og lagre passordene dine på en sikker måte, logg på raskere, og identifiser sikkerhetsproblemer med passord for å holde deg trygg</translation>
 <translation id="8004582292198964060">Nettleser</translation>
 <translation id="8006630792898017994">Mellomrom eller Tab</translation>
+<translation id="802154636333426148">Nedlastingen mislyktes</translation>
 <translation id="8025972204417227828">Legg til ny</translation>
 <translation id="8027863900915310177">Velg hvor du vil laste ned til</translation>
 <translation id="8030852056903932865">Godkjenn</translation>
 <translation id="8032569120109842252">Følger</translation>
 <translation id="637056629897848211">Noen utvidelser kan legge til søkemotorer i Brave.</translation>
+<translation id="803703704549420287">Fjern filtrene</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> dager igjen</translation>
 <translation id="8037801708772278989">Sjekket nettopp</translation>
-<translation id="8038975372993801438">Filtrer etter tidsperiode</translation>
 <translation id="804335162455518893">Finner ikke SD-kort</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB tilgjengelig</translation>
 <translation id="2317945146070194624">Åpne i en ny Brave-fane</translation>
@@ -1806,6 +1821,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="8152331954420209374">Gå til Lens</translation>
 <translation id="8153206878708357851">Slå markørsurfing av/på</translation>
 <translation id="8154784523622173959">Tilpass bakgrunnen på denne siden</translation>
+<translation id="8161480780962562636">Sørg for at passordene dine er trygge, finn ut om de har vært utsatt for sikkerhetsbrudd, og få råd om å beskytte deg på nettet</translation>
 <translation id="6779735068647643024">For å bruke og lagre passord i Brave-kontoen din, bekreft at det er deg</translation>
 <translation id="8174047975335711832">Enhetsinformasjon</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) inaktivt element}other{(#) inaktive elementer}}</translation>
@@ -1820,7 +1836,6 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="8210770465353466621">Her finner du fanene dine</translation>
 <translation id="8212799748012101103">Åpne fanesøket</translation>
 <translation id="8215740705341534369">Sidefelt</translation>
-<translation id="8218622182176210845">Administrer kontoen din</translation>
 <translation id="8221985041778490865">Sletter nettlesingsdata</translation>
 <translation id="8223642481677794647">Feedkortmeny</translation>
 <translation id="82296173028782770">Endre søket: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="8676789164135894283">Påloggingsbekreftelser</translation>
 <translation id="867914734596684889">Vis eller skjul bokmerkeraden</translation>
 <translation id="8683039184091909753">bilde</translation>
+<translation id="8687103160920393343">Avbryt <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/> – valgt fane</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> trenger tilgang til HID-enheter (Human Interface Devices) for dette nettstedet. Du kan endre denne innstillingen senere i Innstillinger &gt; Apper &gt; Spesiell apptilgang.</translation>
 <translation id="8696297579102085705">Send til enheten din</translation>
@@ -1957,6 +1973,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="8725066075913043281">Prøv på nytt</translation>
 <translation id="6614332522102257453">Få mest mulig ut av Brave</translation>
 <translation id="8728810647305130936">Åpne nye faner</translation>
+<translation id="8730621377337864115">Ferdig</translation>
 <translation id="8731268612289859741">Sikkerhetskode</translation>
 <translation id="8738163682604285902">Vil du åpne lesemodus?</translation>
 <translation id="8746155870861185046">Del merket tekst</translation>
@@ -1990,8 +2007,10 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="8863714995118816041"><ph name="SITE_NAME"/> har fått tillatelsene tilbake</translation>
 <translation id="8864055848767439877">Deler <ph name="TAB_NAME"/> med <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Brave-data i kontoen din</translation>
+<translation id="8866771569205959287">Foretrukne språk, oversettelser</translation>
 <translation id="886968456388055613">Filtrer etter hvem som har surfet</translation>
 <translation id="8872506776304248286">Åpne i appen</translation>
+<translation id="8876112961028111440">Logg på for å få bokmerker, passord, autofyllinformasjon med mer på alle enhetene dine.</translation>
 <translation id="8880275451109933094">Visning med to sider</translation>
 <translation id="8892234476517513962">Du er allerede logget på</translation>
 <translation id="1984646864943401749">Sender nettadresser for noen av sidene du besøker, begrenset systeminformasjon og noe sideinnhold til Brave for å bidra til å oppdage nye trusler og beskytte alle på nettet.</translation>
@@ -2057,6 +2076,7 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="9106148373857059373">Flyt for lagring av bokmerke er lukket</translation>
 <translation id="9108808586816295166">Sikker DNS er kanskje ikke tilgjengelig hele tiden</translation>
 <translation id="9112483451228487295">Slett nettlesingsdata raskt</translation>
+<translation id="9114157328827328761">Tema, startside, snarvei på verktøylinjen</translation>
 <translation id="9124978074365039456">Kjøp, oversett og identifiser det du ser, ved bruk av kameraet og bildegalleriet</translation>
 <translation id="9130135798965366513">Før du kan fortsette, må <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> dele <ph name="FIELDS_STRING"/> med dette nettstedet. Se nettstedets <ph name="BEGIN_LINK1"/>personvernregler<ph name="END_LINK1"/> og <ph name="BEGIN_LINK2"/>vilkår for bruk<ph name="END_LINK2"/>.</translation>
 <translation id="9133397713400217035">Utforsk uten nett</translation>
@@ -2066,7 +2086,6 @@ For å endre denne innstillingen, <ph name="BEGIN_LINK"/>slett Brave-dataene i k
 <translation id="9153056436992761257">Velg ønsket posisjon</translation>
 <translation id="9157212632995922070">Velg en konto for å fortsette på <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Del kun innhold</translation>
-<translation id="9161172953291434881">Vil du gi dette nettstedet tilgang til dataene dine?</translation>
 <translation id="916607977885256133">Bilde i bilde</translation>
 <translation id="9168847423516963845">Flytt adressefeltet til bunnen</translation>
 <translation id="9169507124922466868">Navigasjonshistorikken er halvveis åpnet</translation>

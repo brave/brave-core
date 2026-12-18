@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Găsește și completează cu Gemini</translation>
 <translation id="1096545575934602868">Acest câmp nu poate să conțină mai mult de <ph name="MAX_ITEMS_LIMIT"/> intrări. Toate intrările suplimentare vor fi șterse.</translation>
 <translation id="1099928364755383720">picture-in-picture automat</translation>
-<translation id="7584468665743195331">Butonul Continuă-ți parcursul, apasă pe Enter pentru a-ți continua parcursul și a vedea activitatea relevantă din istoricul Brave</translation>
 <translation id="1101672080107056897">Eroare privind acțiunea</translation>
 <translation id="1104409666019087579">Unele câmpuri obligatorii sunt necompletate. Completează-le înainte de a salva.</translation>
 <translation id="8424280348953443220">Butonul Gestionează parolele, activează pentru a vedea și a gestiona parolele în setările Brave</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504">Selectează permisiunea pentru <ph name="PERMISSION_NAME"/></translation>
 <translation id="1113000785583998331">Salvezi codul IBAN?</translation>
 <translation id="1113869188872983271">&amp;Anulați reordonarea</translation>
-<translation id="111897705806685148">Folosește o cheie de acces de pe alt dispozitiv</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a gestiona informațiile din Brave pe care le salvezi în Contul Brave</translation>
 <translation id="1121990216147052230">Creează o listă de activități</translation>
 <translation id="1123753900084781868">Funcția Subtitrări live nu este disponibilă în acest moment</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">Memoria cache pentru politică este OK</translation>
 <translation id="1131264053432022307">Imaginea copiată de tine</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – Pentru a ieși din ecranul complet, trage din partea de sus și atinge butonul Înapoi</translation>
+<translation id="1132789342529761192">Nu se recomandă încărcarea</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, bifat, element de meniu. Selectează pentru a dezactiva permiterea accesului</translation>
+<translation id="11370190534773372">Detaliile cardului au fost completate</translation>
 <translation id="1138458427267715730">Primește alerte când scade prețul pe orice site de pe web</translation>
 <translation id="1142713751288681188">Tip de hârtie</translation>
 <translation id="1142965388643537393">Informații de călătorie</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">Notificările sunt blocate automat pentru toate site-urile, cu excepția celor pe care le accepți</translation>
 <translation id="1197088940767939838">Portocaliu</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> a eliminat fila <ph name="WEBSITE_TITLE"/></translation>
-<translation id="119944043368869598">Șterge-le pe toate</translation>
 <translation id="1201402288615127009">Înainte</translation>
 <translation id="1201895884277373915">Mai multe de la acest site</translation>
 <translation id="1204184165594298176">{0,plural, =1{Fișierul nu poate fi copiat}few{<ph name="FILE_COUNT"/> fișiere nu pot fi copiate}other{<ph name="FILE_COUNT"/> de fișiere nu pot fi copiate}}</translation>
@@ -287,12 +287,12 @@
 <translation id="1462951478840426066">să folosească fonturile de pe computer ca să poți crea conținut de înaltă fidelitate.</translation>
 <translation id="4855177403643365941">Codul IBAN a fost salvat în Contul Brave</translation>
 <translation id="1467432559032391204">Stânga</translation>
+<translation id="1468664791493211953">Oferte</translation>
 <translation id="1472675084647422956">Afișați mai multe</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Introdu trei sau mai multe cuvinte pentru a obține ajutor la scriere</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Schimbă parola</translation>
-<translation id="1481450969185702334">Găsește și completează</translation>
 <translation id="1482372785911828880">Foarte subțire</translation>
 <translation id="1483493594462132177">Trimite</translation>
 <translation id="1484449009683144042">Acesta este un ajutor experimental de scriere cu ajutorul AI și nu va fi întotdeauna corect.
@@ -374,6 +374,7 @@
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> a eliminat o filă</translation>
 <translation id="1620510694547887537">Cameră</translation>
 <translation id="1623104350909869708">Restricționați capacitatea acestei pagini de a crea casete de dialog suplimentare</translation>
+<translation id="1624535934412288769">Coloane</translation>
 <translation id="1629390138158333592">Căutați pe Web</translation>
 <translation id="1633137413609266904">{0,plural, =1{Deschiderea acestui fișier este blocată de politica implementată de administrator}few{Deschiderea a # fișiere este blocată de politica implementată de administrator}other{Deschiderea a # de fișiere este blocată de politica implementată de administrator}}</translation>
 <translation id="1634828734222219955">Total</translation>
@@ -583,6 +584,7 @@
 <translation id="1988881251331415125">Dacă scrierea este corectă, <ph name="BEGIN_LINK"/>încearcă să rulezi Diagnosticarea de conectivitate<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Încearcă să permiți cookie-urile terță parte, ceea ce înseamnă mai puțină protecție pentru navigare, dar există șanse mai mari ca funcțiile site-urilor să funcționeze conform așteptărilor.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Se scanează conținutul...</translation>
 <translation id="1996557034791506430">Elimini permisiunea?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> dorește să stocheze permanent cantități mari de date pe computer</translation>
 <translation id="1997774360448418989">Hârtie (ușoară)</translation>
@@ -602,6 +604,7 @@
 <translation id="2025891858974379949">Conținut nesecurizat</translation>
 <translation id="2027465737841872819">Plastic</translation>
 <translation id="2027707238798802149">Cardul nu este disponibil</translation>
+<translation id="2028329426302356196">Nu se recomandă descărcarea</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>să verifici proxy-ul și firewallul;<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">Această instanță de Brave rulează cu funcții experimentale în linia de comandă setate manual. Reține că funcțiile experimentale în linia de comandă se pot modifica oricând și nu sunt acceptate.</translation>
 <translation id="2033900728810589426">Comanda rapidă nu poate fi identică cu cuvântul cheie prestabilit al furnizorului de căutare, definit de <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>: <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@
 <translation id="2126374524350484896">PDF Producer:</translation>
 <translation id="2127090458081644412">Parola s-a salvat pe acest dispozitiv</translation>
 <translation id="2127747486437921899">Cursiv</translation>
-<translation id="2129163794581571479">Dezvoltat de Gemini cu Inteligență personalizată. Solicitările, titlurile paginilor și adresele URL pot fi examinate pentru a îmbunătăți completarea automată îmbunătățită. <ph name="BEGIN_LINK"/>Gestionarea setărilor<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">Șabloanele specificate nu pot fi aplicate, deoarece politica DnsOverHttpsMode nu este setată.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">Opțiunea Activează completarea automată pentru plăți s-a deschis la înălțimea completă.</translation>
@@ -689,7 +691,6 @@
 <translation id="2155260325161282517">5 x 7 in</translation>
 <translation id="8044375818484186220">Poți folosi adresele salvate în toate produsele Brave. Această acțiune nu va modifica adresa de serviciu existentă. Adresa se va salva în Contul tău Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="2157640075051554492">Notificări privind urmărirea prețurilor</translation>
-<translation id="2158964559178498011">Completarea automată funcționează în mai multe locuri. Apasă de două ori pe Ctrl pentru a găsi și completa informații</translation>
 <translation id="2161656808144014275">Text</translation>
 <translation id="2162435186600002085">Sigla principală din antet</translation>
 <translation id="2162535140284745414">Primește sugestii în timp real care te pot ajuta să găsești noi moduri de a naviga cu AI.</translation>
@@ -725,7 +726,6 @@
 <translation id="22081806969704220">Tava 3</translation>
 <translation id="2210794033760923560">Încarcă raportul</translation>
 <translation id="2212735316055980242">Politica nu a fost găsită</translation>
-<translation id="2213606439339815911">Se preiau intrările...</translation>
 <translation id="2213612003795704869">Pagina este printată</translation>
 <translation id="4680299265942129298">Actualizează Brave pentru a folosi în continuare grupurile de file comune</translation>
 <translation id="2214453882118345682">Cumpără, tradu și identifică ceea ce vezi cu camera foto.</translation>
@@ -926,6 +926,7 @@
 <translation id="2526062290525841862">Pentru a rula această aplicație, reactivează modul pentru dezvoltatori de aplicații web izolate</translation>
 <translation id="5151177152796946073">Poți folosi adresele salvate în toate produsele Brave. Această adresă se va salva în Contul tău Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="2527451058878391043">Codul CVC se află pe partea din față a cardului. Este codul din patru cifre din dreapta sus, deasupra numărului cardului.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, bifat</translation>
 <translation id="2529899080962247600">Acest câmp nu poate să conțină mai mult de <ph name="MAX_ITEMS_LIMIT"/> intrări. Intrările suplimentare vor fi ignorate.</translation>
 <translation id="2530042584066815841">Blocarea și utilizarea mouse-ului</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{și încă una}few{și încă #}other{și încă #}}</translation>
@@ -1006,6 +1007,7 @@
 <translation id="2666092431469916601">Sus</translation>
 <translation id="2666117266261740852">închide celelalte file sau aplicații;</translation>
 <translation id="266935134738038806">Accesează site-ul</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, element de meniu. Selectează pentru a activa permiterea accesului</translation>
 <translation id="2672201172023654893">Browserul tău nu este gestionat.</translation>
 <translation id="2674170444375937751">Sigur doriți să ștergeți aceste pagini din istoric?</translation>
 <translation id="2675716371350192683">Conținutul tău nu va fi folosit pentru a îmbunătăți AI. Organizația poate să modifice oricând aceste setări.</translation>
@@ -1077,6 +1079,7 @@
 <translation id="2803320044666896137">Această valoare a politicii este ignorată deoarece utilizatorul nu este afiliat.</translation>
 <translation id="2807052079800581569">Poziția Y a imaginii</translation>
 <translation id="2808278141522721006">Poți să activezi sau să dezactivezi Windows Hello în <ph name="SETTINGS"/></translation>
+<translation id="2820159698793041599">Serverul proxy nu a putut stabili o conexiune securizată.</translation>
 <translation id="2820957248982571256">Se scanează...</translation>
 <translation id="282457273878278063">Gestionează informațiile de contact</translation>
 <translation id="2824775600643448204">Bara de adrese și de căutare</translation>
@@ -1206,7 +1209,6 @@
 <translation id="3041584414879052436">Lista emitentelor Cumpără acum, plătește mai târziu este închisă.</translation>
 <translation id="3041612393474885105">Informații despre certificat</translation>
 <translation id="5109572183258601052">Brave poate acum să detecteze și să completeze mai multe formulare cu ajutorul Completării inteligente a formularelor. În acest scop, conținutul paginii și adresele URL pot fi procesate într-un spațiu privat din cloud. Gestionează în setări.</translation>
-<translation id="9014065296419901407">Salvează informațiile în <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/> și lucrează mai productiv, de exemplu, completează formulare în produsele Brave. Poți să <ph name="BEGIN_LINK"/>gestionezi informațiile<ph name="END_LINK"/> în <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> pentru <ph name="ACCOUNT"/></translation>
 <translation id="8418829431154568330">Istoricul Desktopului la distanță Brave, inclusiv marcajele temporale, gazdele și ID-urile sesiunii de client</translation>
 <translation id="2396578282884469363">De obicei, te conectezi în siguranță la site-uri, dar Brave nu a putut folosi o conexiune securizată de data aceasta. Un atacator ar putea încerca să intercepteze sau să modifice conexiunea la rețea. <ph name="BEGIN_LEARN_MORE_LINK"/>Află mai multe despre acest mesaj de avertisment<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138">Scădere de preț de <ph name="PRICE_DROP"/> pentru <ph name="PRODUCT_NAME"/></translation>
@@ -1255,6 +1257,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3120807611504813890">Plic (greu)</translation>
 <translation id="3121994479408824897">Accesează <ph name="DOMAIN"/></translation>
 <translation id="3126023634486644099">Etichete (permanente)</translation>
+<translation id="3128081114752791872">Certificatul de securitate al serverului proxy este nevalid.</translation>
 <translation id="3131746543143948171">Acest site pare similar cu alte site-uri asociate cu phishing, programe malware și escrocherii. <ph name="BEGIN_LEARN_MORE_LINK"/>Află mai multe<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Salvează numărul de remediere</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> este acum motorul de căutare prestabilit</translation>
@@ -1266,7 +1269,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3141337053413339205">Treci la această filă.</translation>
 <translation id="3144458715650412431">Politicile de testare au fost aplicate. Examinează-le și resetează-le la chrome://policy/test. Politicile pentru administratori nu vor fi aplicate.</translation>
 <translation id="3145945101586104090">Răspunsul nu a putut fi decodificat</translation>
-<translation id="479428530563775053">Salvează informațiile în <ph name="GOOGLE_WALLET_TITLE"/> și lucrează mai productiv, de exemplu, completează formulare în produsele Brave. Poți să gestionezi <ph name="HOW_INFO_IS_USED_LINK"/> în setările pentru acte private pentru <ph name="ACCOUNT"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Eroare temporară de server</translation>
 <translation id="6312561205154152917">Butonul Creează o foaie, activează pentru a crea rapid o Foaie de calcul Brave</translation>
 <translation id="3154506275960390542">Pagina include un formular care este posibil să nu fie trimis în siguranță. Alți utilizatori pot vedea datele trimise în timpul transferului sau acestea ar putea fi modificate de un atacator pentru a schimba conținutul primit de server.</translation>
@@ -1299,6 +1301,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3196374699162453920">Codul rezervării</translation>
 <translation id="3196902089458890316">Permiți întotdeauna accesul la filele relevante pentru răspunsuri mai bune?</translation>
 <translation id="3197136577151645743">Poate solicita permisiunea de a afla când folosești activ dispozitivul</translation>
+<translation id="3201749168732432347">Oferte și carduri de fidelitate</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a gestiona informațiile de sincronizat din setările Brave</translation>
 <translation id="3203025201812691413">Adresa URL trebuie completată</translation>
 <translation id="320323717674993345">Anulează plata</translation>
@@ -1446,6 +1449,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3443504041532578451">Disc optic (satin)</translation>
 <translation id="3447661539832366887">Proprietarul acestui dispozitiv a dezactivat jocul cu dinozaurul.</translation>
 <translation id="3447884698081792621">Afișează certificatul (emis de <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">Nu se recomandă printarea</translation>
 <translation id="3450323514459570273">Poate solicita permisiunea de a controla și a reprograma dispozitivele MIDI</translation>
 <translation id="3452404311384756672">Interval de preluare:</translation>
 <translation id="345268527248907593">Acest site nu a putut fi accesat</translation>
@@ -1486,6 +1490,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3525435918300186947">Controlezi și reprogramezi dispozitivele MIDI?</translation>
 <translation id="3527624163937328588">Elimină atașamentul</translation>
 <translation id="3528171143076753409">Certificatul serverului nu este de încredere.</translation>
+<translation id="3530523231174451299">Include informații precum coduri promoționale și carduri de fidelitate</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Cel puțin 1 element pe dispozitivele sincronizate}=1{1 element (și mai multe pe dispozitivele sincronizate)}few{# elemente (și mai multe pe dispozitivele sincronizate)}other{# de elemente (și mai multe pe dispozitivele sincronizate)}}</translation>
 <translation id="3531366304259615706">Folosește blocarea ecranului</translation>
 <translation id="3531780078352352885">Foile sarcinii</translation>
@@ -1510,7 +1515,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3558335486599406178">Codul IBAN a fost salvat în Portofelul Brave</translation>
 <translation id="3558573058928565255">În timpul zilei</translation>
 <translation id="3559897352860026926">Solicită-i administratorului să verifice setările de configurare pentru <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="3560824484345057728">Vezi site-urile conexe</translation>
 <translation id="3566021033012934673">Conexiunea nu este privată</translation>
 <translation id="3566336457819493938">215 x 315 mm</translation>
 <translation id="3566681680543111735">Copiază șirul de variante</translation>
@@ -1547,7 +1551,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a rula verificarea de siguranță în setările Brave</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Codul IBAN nu a putut fi salvat în Portofelul Brave. A fost salvat în Brave pe acest dispozitiv. Brave te va întreba din nou data viitoare când folosești acest IBAN.</translation>
-<translation id="3621401353678567613">Pentru a primi alerte privind scăderea prețurilor pentru produsele pe care le urmărești, activează notificările în setări.</translation>
 <translation id="362276910939193118">Afișează întregul istoric</translation>
 <translation id="5043591794632164789">Pentru a folosi camera foto, permite accesul browserului Brave în <ph name="LINK"/>.</translation>
 <translation id="3624292976554877583">Etichete (mat)</translation>
@@ -1575,7 +1578,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3655670868607891010">Dacă această pagină se afișează în mod frecvent, încercați <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">Versiune</translation>
 <translation id="3659521826520353662">Ce site-uri definite de administrator sunt accesate și când: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">Dezvoltat de Gemini cu Inteligență personalizată. <ph name="BEGIN_LINK"/>Gestionarea setărilor<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">Caută mai multe opțiuni de cumpărare de la alte magazine care vând acest produs.</translation>
 <translation id="3664782872746246217">Cuvinte cheie:</translation>
 <translation id="3670030362669914947">Număr</translation>
@@ -1626,7 +1628,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="8077319455765501118">Pentru a folosi Managerul de parole Brave cu macOS Keychain, relansează Brave și permite accesul Keychain. Filele se vor redeschide după relansare.</translation>
 <translation id="2967969024210491578">Browserul Brave nu va mai avea nevoie de amprente pentru a completa automat parolele</translation>
 <translation id="3729811201279509483">Adaugă manual file</translation>
-<translation id="3732370487905329239">Dată estimată de livrare</translation>
 <translation id="8656776619448807468">Browserul Brave încearcă să completeze informații sensibile în <ph name="APP_NAME"/>.</translation>
 <translation id="3738166223076830879">Browserul este gestionat de administratorul tău.</translation>
 <translation id="3739842843727261045">Îmi place: trimite feedback conform căruia îți plac aceste rezultate</translation>
@@ -1671,7 +1672,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3800436529451849929">De pe <ph name="SITE"/></translation>
 <translation id="3801297763951514916">Accesezi des</translation>
 <translation id="380329542618494757">Nume</translation>
-<translation id="3309359684969494714">Când faci achiziții în Brave, vezi portofelul electronic ca opțiune</translation>
 <translation id="3803801106042434208">Aceste motoare de căutare sunt populare în regiunea ta</translation>
 <translation id="3804112825000113857">Vezi setările pentru completarea automată</translation>
 <translation id="9139904989334087578">Salvează o metodă de plată în Contul Brave pentru a o completa automat pentru achizițiile făcute în Brave</translation>
@@ -1849,11 +1849,9 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4107047499377819067">Instalarea serviciilor VPN în fundal a început. Poate dura câteva minute.</translation>
 <translation id="4110642094637545339">Sigla Google Pay, AfterPay</translation>
 <translation id="4110652170750985508">Examinează plata</translation>
-<translation id="411071007970303441">Toți actorii</translation>
 <translation id="4112140312785995938">Derulează înapoi</translation>
 <translation id="270198531912208609">Dorești să salvezi acest card în Contul Brave și pe acest dispozitiv?</translation>
 <translation id="4114146879518089587">Accesează site-ul</translation>
-<translation id="4115378294792113321">Magenta</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Domeniul politicii nu este acceptat.</translation>
@@ -1964,6 +1962,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4297502707443874121">Miniatură pentru pagina <ph name="THUMBNAIL_PAGE"/></translation>
 <translation id="4297937944457164390">S-au actualizat următoarele: <ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">Plătește instantaneu fără încărcarea unui cod QR</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">Cookie-urile pentru acest site se sincronizează pe dispozitivele tale ChromeOS. Pentru a gestiona ce sincronizezi, accesează <ph name="SYNC_SETTINGS"/>.</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/> sursă <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Numele comenzii rapide depășește lungimea maximă permisă de <ph name="MAX_LENGTH"/> caractere.</translation>
@@ -2061,7 +2060,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="3741072729587003870">S-a trimis deja la Brave pe <ph name="DEVICE_NAME"/></translation>
 <translation id="7615139038297294584">Butonul Gestionează setările pentru site-uri, activează pentru a gestiona permisiunile și datele stocate pe toate site-urile din setările Brave</translation>
 <translation id="4451135742916150903">Poate solicita permisiunea de a se conecta la dispozitive HID</translation>
-<translation id="8416018650396907203">Parola pe care tocmai ai folosit-o a fost găsită într-o încălcare a securității datelor. Pentru a-ți proteja conturile, Managerul de parole Brave îți recomandă să verifici parolele salvate.</translation>
 <translation id="4454620051637646665">Închide bannerul</translation>
 <translation id="4458013283022578512">Introdu o întrebare</translation>
 <translation id="4458516738555515761">Preluarea politicii</translation>
@@ -2073,6 +2071,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">Melodia următoare</translation>
 <translation id="4480760608050410381">Videoclip MP4</translation>
+<translation id="4487815908577379452">Completează ofertele și cardurile de fidelitate</translation>
 <translation id="4489023393592172404">Plic Kaku 4</translation>
 <translation id="4489977488133295402">Confirmă-ți identitatea pentru a completa automat metodele de plată</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2133,10 +2132,10 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4603727370377253901">Rezervări de zboruri</translation>
 <translation id="8338928872956435647">Vezi sfaturile privind Brave</translation>
 <translation id="460848736049414407">Blocat de administrator</translation>
-<translation id="4610279718074907952">Site-ul face parte dintr-un grup, definit de <ph name="SET_OWNER"/>, care îți poate vedea activitatea</translation>
 <translation id="4612631413844865947">A apărut o eroare la procesarea comenzii pe <ph name="MERCHANT_ORIGIN"/> prin <ph name="PAYMENT_APP_ORIGIN"/>.</translation>
 <translation id="4612904677925722054">Site-ul poate include conținut destinat adulților. Părintele sau tutorele trebuie să spună că poți accesa acest site.</translation>
 <translation id="4613873770449493819">Adresa URL trebuie să trimită la un domeniu <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/>.</translation>
+<translation id="4615154194248230658">Acest model nu pare să corespundă unui domeniu de adresă de e-mail valid. Este posibil ca utilizatorii să nu se poată conecta sau ca profilurile existente să fie eliminate.</translation>
 <translation id="4619564267100705184">Confirmă-ți identitatea</translation>
 <translation id="4619669610757527494">Salvează permisul de conducere în Portofelul Brave</translation>
 <translation id="4622292761762557753">Transferă oricum</translation>
@@ -2173,8 +2172,8 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Află mai multe<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Traduci pagina?</translation>
 <translation id="468314109939257734">Vezi numărul de card virtual</translation>
-<translation id="4684818564800397688">Completarea automată funcționează în mai multe locuri. Apasă de două ori pe ⌘ pentru a găsi și a completa informații.</translation>
 <translation id="4686942373615810936">Creat chiar acum</translation>
+<translation id="468826602575103388">Selectează pentru a dezactiva permiterea accesului</translation>
 <translation id="4690205240253392065">Alege un furnizor de plăți ulterioare</translation>
 <translation id="4692623383562244444">Motoare de căutare</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> – Întreabă <ph name="KEYWORD_SHORT_NAME"/></translation>
@@ -2239,6 +2238,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4775456404799771098">Vei pierde definitiv fișierul</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Fereastră pop-up blocată}few{# ferestre pop-up blocate}other{# de ferestre pop-up blocate}}</translation>
 <translation id="4780366598804516005">Căsuța de e-mail 1</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> dorește să-ți folosească informațiile cu caracter personal din portofelul digital.</translation>
 <translation id="4785273477715803444">Filtrează jurnalele</translation>
 <translation id="752757955979594126">Gestionează Contul Brave</translation>
 <translation id="4785689107224900852">Comută la această filă</translation>
@@ -2280,6 +2280,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="4850886885716139402">Afișează</translation>
 <translation id="3418609161696289726">Creează rapid o notă în Brave Keep</translation>
 <translation id="4855395119669662878">Administratorul va începe să-ți încarce fișierele în <ph name="CLOUD_PROVIDER"/> la <ph name="DATE_TIME"/>. Păstrează dispozitivul conectat până la finalizarea încărcării fișierului. În timpul încărcării, vei putea doar să citești fișierele locale.</translation>
+<translation id="3197352265731042725">Salvează informațiile în <ph name="GOOGLE_WALLET_TITLE"/> și lucrează mai productiv; de exemplu, completează formulare în produsele Brave. Poți să gestionezi <ph name="HOW_INFO_IS_USED_LINK"/> în setările pentru acte private pentru <ph name="ACCOUNT"/>.</translation>
 <translation id="485902285759009870">Codul se verifică...</translation>
 <translation id="4860260582253463350">Pentru a continua pe YouTube, trebuie să ne asigurăm că ești tu. Vei primi setările pe care părintele sau tutorele tău le-a configurat în Family Link.</translation>
 <translation id="4861514638281352187">Adaugă în siguranță numărul de remediere</translation>
@@ -2642,7 +2643,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5447235695608032700">Permite ca <ph name="SITE"/> să folosească informațiile pe care le salvează despre tine</translation>
 <translation id="5447973833955560753">Parolă de recuperare</translation>
 <translation id="5452270690849572955">Această pagină de pe <ph name="HOST_NAME"/> nu poate fi găsită</translation>
-<translation id="5452923259299906094">Plătește cu portofelul electronic și Pix</translation>
 <translation id="5455374756549232013">Marcaj temporal greșit pentru politică</translation>
 <translation id="5456428544444655325">Nu se afișează niciodată</translation>
 <translation id="5457082343331641453">Adaugă la căutare</translation>
@@ -2702,7 +2702,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5540224163453853">Articolul solicitat nu poate fi găsit.</translation>
 <translation id="5541086400771735334">Căsuța de e-mail 7</translation>
 <translation id="5541546772353173584">Adaugă o adresă de e-mail</translation>
-<translation id="5541735141423273733">Dată de sosire</translation>
 <translation id="1985854928719036429">Textul, conținutul și adresa URL a paginii pe care scrii vor fi trimise la Brave. Conținutul tău nu va fi folosit de evaluatori umani pentru a îmbunătăți AI-ul. Organizația poate să modifice oricând aceste setări.</translation>
 <translation id="5543722831081909240">180 de grade</translation>
 <translation id="5546252337258681768">Dispozitiv deblocat</translation>
@@ -2756,7 +2755,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5619721953841297650">Presetare</translation>
 <translation id="5624120631404540903">Gestionați parolele</translation>
 <translation id="5627344039351500898">Treci la locația exactă</translation>
-<translation id="5109810772708173100">Salvează-ți informațiile pentru a lucra mai productiv în produsele Brave. Informațiile tale sunt salvate în <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> pentru <ph name="ACCOUNT"/>.</translation>
 <translation id="5629630648637658800">Setările pentru politică nu au putut fi încărcate</translation>
 <translation id="3863024219771184526">Butonul Întreabă Brave despre această pagină, activează pentru a întreba Brave despre această pagină</translation>
 <translation id="5631439013527180824">Indicativ nevalid pentru gestionarea gadgetului</translation>
@@ -2793,7 +2791,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="569000877158168851">Valoarea DnsOverHttpsTemplates nu este relevantă și nu va fi folosită decât dacă politica DnsOverHttpsMode este setată la <ph name="SECURE_DNS_MODE_AUTOMATIC"/> sau la <ph name="SECURE_DNS_MODE_SECURE"/>.</translation>
 <translation id="5691848789297492617">Salvează cardul deschis la înălțimea completă.</translation>
 <translation id="5701381305118179107">Pe centru</translation>
-<translation id="5707154300732650394">Continuă-ți parcursul</translation>
 <translation id="57094364128775171">Sugerează o parolă puternică…</translation>
 <translation id="570953204696852961">Roșu 3</translation>
 <translation id="5072319759819261375">Întreabă Gemini în Brave</translation>
@@ -2805,7 +2802,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5718326209176373202">Adaugă adnotări pentru text</translation>
 <translation id="5718601519531438273">Include informații precum pașapoartele și permisele de conducere</translation>
 <translation id="5720705177508910913">Utilizator curent</translation>
-<translation id="5721147290164931316">Scanează pentru a te conecta cu telefonul</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} și încă unul}few{{website_1}, {website_2} și încă {more_count}}other{{website_1}, {website_2} și încă {more_count}}}</translation>
 <translation id="5722778418591961221">Planifică o rutină de fitness pentru acasă care să mă ajute să-mi ating obiectivele</translation>
 <translation id="572328651809341494">File recente</translation>
@@ -2821,7 +2817,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="573974402615125334">Pentru a permite accesul, a te alătura și a colabora la grupuri de file, sincronizează istoricul și filele</translation>
 <translation id="5740911612628596808">Plic C9</translation>
 <translation id="574392208103952083">Mediu</translation>
-<translation id="5744350700955456407">Completarea automată îmbunătățită poate acum să găsească și să completeze informații, cum ar fi numerele de comandă și codurile de confirmare a zborurilor, din aplicații precum Gmail și Foto</translation>
 <translation id="932970570458196494">Brave procesează titlurile paginilor și adresele URL în cloud</translation>
 <translation id="5745733273847572235">Poate solicita permisiunea de a accesa locația</translation>
 <translation id="5750869797196646528">Urmărirea mâinilor</translation>
@@ -2849,7 +2844,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5787146423283493983">Acord privind cheia</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">Metoda de plată se va șterge de pe acest dispozitiv</translation>
-<translation id="5794065675298686371">Activează notificările de urmărire a prețurilor</translation>
 <translation id="5794093550048860249">Număr de urmărire</translation>
 <translation id="7504725958983465699">Activează <ph name="BEGIN_LINK"/>Funcții inteligente în alte produse Brave<ph name="LINK_END"/></translation>
 <translation id="5797916798049571144">S-a salvat împreună cu informațiile cardului, astfel încât să fie completat automat la finalizarea achiziției</translation>
@@ -2879,6 +2873,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="5851548754964597211">Listă de file</translation>
 <translation id="5851868085455377790">Emitent</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">Nu se recomandă copierea</translation>
 <translation id="5860491529813859533">Activează</translation>
 <translation id="5862579898803147654">Receptorul de hârtie 8</translation>
 <translation id="5863515189965725638">Editează codul IBAN</translation>
@@ -3129,7 +3124,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="6264636978858465832">Managerul de parole are nevoie de mai multe permisiuni de acces</translation>
 <translation id="6265794661083428563">Copiază valoarea pentru politica <ph name="POLICY_NAME"/></translation>
 <translation id="6271264012613848937">Nu ai putut accesa <ph name="URL"/> din cauza politicilor organizației tale. Dacă nu te așteptai la acest lucru, contactează administratorul.</translation>
-<translation id="1300170712564922349">Continuă-ți parcursul pentru a vedea activitatea relevantă din istoricul Brave</translation>
 <translation id="9136010393039243713">Actualizare Brave</translation>
 <translation id="6278015583149890680">Google Drive și OneDrive</translation>
 <translation id="6279228081537458128">Plătește mai târziu</translation>
@@ -3153,7 +3147,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="6311410654831092784">Mucava</translation>
 <translation id="6311642842034740437">Locație denumită</translation>
 <translation id="6312113039770857350">Pagina web nu este disponibilă</translation>
-<translation id="6313189007657889655">Codul comenzii</translation>
 <translation id="6316110367871394043">Încărcarea fișierului în <ph name="CLOUD_PROVIDER"/> s-a întrerupt</translation>
 <translation id="63172326633386613">Gestionează setările de accesibilitate</translation>
 <translation id="7867333304076398451">Site-ul va rămâne blocat deoarece faci parte din programul Protecție avansată de la Brave. <ph name="BEGIN_LEARN_MORE_LINK"/>Află mai multe despre acest avertisment<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3286,6 +3279,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> s-a alăturat grupului de file <ph name="GROUP_NAME"/></translation>
 <translation id="6521745193039995384">Inactivă</translation>
 <translation id="7379829935006425840">Butonul Gestionează setările de accesibilitate, activează pentru a personaliza instrumentele de accesibilitate în setările Brave.</translation>
+<translation id="652643331002043144">Acest site pare similar cu alte site-uri asociate cu phishing, programe malware și escrocherii.</translation>
 <translation id="6529173248185917884">A șaptea rolă</translation>
 <translation id="6529602333819889595">&amp;Repetați ștergerea</translation>
 <translation id="6532101170117367231">Salvați în Google Drive</translation>
@@ -3398,6 +3392,7 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Te-ai conectat folosind contul</translation>
 <translation id="6732087373923685049">Cameră</translation>
+<translation id="6736243959894955139">Adresă</translation>
 <translation id="6738516213925468394">Datele au fost criptate cu <ph name="BEGIN_LINK"/>expresia de acces pentru sincronizare<ph name="END_LINK"/> la <ph name="TIME"/>. Introdu expresia de acces pentru a începe sincronizarea.</translation>
 <translation id="6740851646645036700">Deocamdată ai atins limita pentru ajutor la scriere. Încearcă din nou mai târziu.</translation>
 <translation id="674375294223700098">Eroare de certificat de server necunoscută.</translation>
@@ -3498,7 +3493,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="691046363691324218">Numărul de remediere</translation>
 <translation id="6915804003454593391">Utilizator:</translation>
 <translation id="6916193791494646625">Indică motivul descărcării (obligatoriu)</translation>
-<translation id="6917795328362592458">Parola pe care tocmai ai folosit-o a fost găsită într-o încălcare a securității datelor. Pentru a-ți proteja conturile, Managerul de parole îți recomandă să verifici parolele salvate.</translation>
 <translation id="8995127535539248248">Pentru a trimite, a te alătura și a colabora la grupuri de file, deschide setările și activează Permite conectarea la Brave</translation>
 <translation id="6921197121276419421">Este permisă instalarea aplicațiilor web</translation>
 <translation id="6922905531092220751">Elimină atașamentul imagine.</translation>
@@ -3656,7 +3650,6 @@ Pentru a ascunde opțiunile de plată mai târziu, accesează <ph name="BEGIN_LI
 <translation id="7173338713290252554">Istoricul prețurilor pe web</translation>
 <translation id="7174545416324379297">Îmbinată</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> și încă <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}few{<ph name="SHIPPING_OPTION_PREVIEW"/> și încă <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> și încă <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">Actualizați</translation>
 <translation id="7182878459783632708">Nu au fost setate politici</translation>
 <translation id="7186833457841277072">Plic (inkjet)</translation>
 <translation id="7186840261985974511">Plic 12</translation>
@@ -3841,7 +3834,6 @@ Detalii suplimentare:
 <translation id="7489919936111034362">Spațiul de stocare Google Drive este plin</translation>
 <translation id="7490622939531327327">Înțelegere mai inteligentă a formularelor</translation>
 <translation id="7495528107193238112">Acest conținut este blocat. Contactează proprietarul site-ului pentru a remedia problema.</translation>
-<translation id="1314010941893038514">Când faci achiziții în Brave, vezi portofelul electronic și Pix ca opțiuni</translation>
 <translation id="7499684925421947861">Permiți ca <ph name="ACTOR_NAME"/> să te conecteze la <ph name="DOMAIN"/>?</translation>
 <translation id="7501663406926337752">Site-ul care urmează este semnalat de organizația ta</translation>
 <translation id="7502044688973049724">îți gestionezi informațiile</translation>
@@ -3964,7 +3956,6 @@ Detalii suplimentare:
 <translation id="7676840398262504532">Organizația ta monitorizează copierea</translation>
 <translation id="767806704757698045">Funcționează numai pe site-urile acceptate</translation>
 <translation id="7678730592635586336">Înregistrează din nou videoclipul</translation>
-<translation id="7679287273775285018">Plătește cu portofelul electronic</translation>
 <translation id="4628681623692678085">Vezi și gestionează istoricul de navigare în setările Brave</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, expiră pe <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">Expediere</translation>
@@ -4039,7 +4030,6 @@ Detalii suplimentare:
 <translation id="7791543448312431591">Adaugă</translation>
 <translation id="7798389633136518089">Ignorată, deoarece politica nu este configurată de o sursă din cloud.</translation>
 <translation id="7800304661137206267">Conexiunea este criptată utilizând <ph name="CIPHER"/>, cu <ph name="MAC"/> pentru autentificarea mesajelor și <ph name="KX"/> ca mecanism de schimb al cheii.</translation>
-<translation id="780228007282527248">Adaugă o filă sau o imagine pentru a îmbunătăți căutarea</translation>
 <translation id="7802523362929240268">Site-ul este legitim</translation>
 <translation id="7802989406998618639">Introdu codul de securitate din <ph name="NUMBER_OF_DIGITS"/> cifre în <ph name="SIDE_OF_CARD"/>, pentru ca banca să-ți poată confirma identitatea</translation>
 <translation id="780301667611848630">Nu, mulțumesc</translation>
@@ -4064,7 +4054,6 @@ Detalii suplimentare:
 <translation id="7844689747373518809">{COUNT,plural, =0{Niciuna}=1{O aplicație (<ph name="EXAMPLE_APP_1"/>)}=2{Două aplicații (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}few{# aplicații (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}other{# de aplicații (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">A apărut o eroare. Încearcă din nou.</translation>
 <translation id="784623644169604270">Nicio activitate recentă</translation>
-<translation id="7848926355794727168">Navigare automată</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">Opțiunea Plătește mai târziu nu este disponibilă pentru această monedă.</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="FORMATTED_TOTAL_AMOUNT"/> <ph name="CURRENCY_CODE"/></translation>
@@ -4103,6 +4092,7 @@ Detalii suplimentare:
 <translation id="7916162853251942238">Bază Flexo</translation>
 <translation id="7916802424606434188">Deschide fereastra <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> file) într-o fereastră nouă</translation>
 <translation id="791698251820376781">Organizația nu îți permite să te conectezi</translation>
+<translation id="7918936720558783139">Oferta salvată va fi disponibilă la finalizarea achiziției folosind completarea automată. <ph name="BEGIN_LINK"/>Gestionează ofertele<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">Salvează bilete, evenimente și alte informații din paginile pe care le vezi, nu doar formularele pe care le completezi. Apoi accesează rapid permisele, cum ar fi biletele la evenimente și cardurile de fidelitate. Informațiile salvate pot apărea pe dispozitivele tale și în produsele Brave.</translation>
 <translation id="7930282586031445870">Ecranul cu termenii și condițiile opțiunii Cumpără acum, plătește mai târziu este închis.</translation>
 <translation id="7932035970207573919">Adresa de serviciu, <ph name="ADDRESS"/></translation>
@@ -4110,7 +4100,6 @@ Detalii suplimentare:
 <translation id="7932579305932748336">Acoperire</translation>
 <translation id="79338296614623784">Introdu un număr de telefon valid</translation>
 <translation id="8329449853370113380"><ph name="URL"/> vrea să redea conținut protejat. Brave va verifica identitatea dispozitivului tău.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">Folosirea senzorilor de mișcare este permisă</translation>
 <translation id="7937163678541954811">Codul CVC al acestui card va fi criptat și salvat pe dispozitivul tău pentru finalizarea mai rapidă a achiziției</translation>
 <translation id="7937554595067888181">Expiră pe <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4119,6 +4108,7 @@ Detalii suplimentare:
 <translation id="7942349550061667556">Roșu</translation>
 <translation id="7943397946612013052">Descărcare blocată</translation>
 <translation id="7943893128817522649">Poate solicita permisiunea de a descărca automat mai multe fișiere</translation>
+<translation id="7947144323420971076">Selectează pentru a activa permiterea accesului</translation>
 <translation id="7947285636476623132">Verifică anul în care expiră și încearcă din nou</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a afla despre funcțiile Brave</translation>
 <translation id="7947964969544524438">Salvează în siguranță numărul de călător cunoscut</translation>
@@ -4156,7 +4146,6 @@ Detalii suplimentare:
 <translation id="7997855386298213183">file comune</translation>
 <translation id="7999482381722829925">Creează o listă de verificare prioritizată pentru curățenie în profunzime, cameră cu cameră, care vizează locurile omise frecvent</translation>
 <translation id="800218591365569300">Încearcă să închizi celelalte file sau programe pentru a elibera memoria.</translation>
-<translation id="8002230960325005199">Vezi site-urile conexe într-o filă nouă</translation>
 <translation id="8003046808285812021">„<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">Browser</translation>
 <translation id="8009225694047762179">Gestionează parolele</translation>
@@ -4172,6 +4161,7 @@ Detalii suplimentare:
 <translation id="8029829038322015001">Roșu 1</translation>
 <translation id="8032546467100845887">Transparență</translation>
 <translation id="8035152190676905274">Stilou</translation>
+<translation id="803703704549420287">Șterge filtrele</translation>
 <translation id="8037117624646282037">Cine a folosit recent dispozitivul</translation>
 <translation id="803771048473350947">Fișier</translation>
 <translation id="8038182528865038593">Roșu 2</translation>
@@ -4196,7 +4186,6 @@ Detalii suplimentare:
 <translation id="8079976827192572403">Site periculos</translation>
 <translation id="8086971161893892807">Schiță</translation>
 <translation id="8087558780672230449">Se încarcă <ph name="APP_ORIGIN"/> pentru a procesa plata pe <ph name="MERCHANT_ORIGIN"/>.</translation>
-<translation id="8088680233425245692">Articolul nu a fost vizualizat.</translation>
 <translation id="808894953321890993">Schimbă parola</translation>
 <translation id="8091372947890762290">Se așteaptă activarea pe server</translation>
 <translation id="8092254339843485299">6 x 8 in</translation>
@@ -4244,6 +4233,7 @@ Detalii suplimentare:
 <translation id="8172809706700703589">Creează o listă de bagaje pentru călătorie</translation>
 <translation id="8174047975335711832">Informații despre dispozitiv</translation>
 <translation id="8175053171643471349">Gestionează cardurile de fidelitate</translation>
+<translation id="817536628389054635">Informațiile de contact au fost completate: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Brave oferă salvarea cardurilor în Contul Brave pentru că te-ai conectat. Poți schimba acest comportament în setări.</translation>
 <translation id="8176440868214972690">Administratorul dispozitivului a trimis câteva informații următoarelor site-uri, cum ar fi setări sau politici.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> a fost blocat din cauza conținutului}few{<ph name="FILE_COUNT"/> fișiere au fost blocate din cauza conținutului}other{<ph name="FILE_COUNT"/> de fișiere au fost blocate din cauza conținutului}}</translation>
@@ -4357,6 +4347,7 @@ Detalii suplimentare:
 <translation id="8363502534493474904">să dezactivezi modul Avion;</translation>
 <translation id="8363929499301563123">cookie-urile de la site-uri (starea de conectare pe site-urile accesate recent va fi păstrată).</translation>
 <translation id="8364627913115013041">Nesetată.</translation>
+<translation id="8364664414979300296">Adaugă file, fotografii și multe altele pentru a îmbunătăți căutarea</translation>
 <translation id="836616551641291797">Află mai multe despre gestionarea browserului</translation>
 <translation id="8367705492654390392">Întreabă orice</translation>
 <translation id="8368001212524806591">Urmărește prețul</translation>
@@ -4479,6 +4470,7 @@ Detalii suplimentare:
 <translation id="8577348305244205642">Cardul virtual nu este disponibil</translation>
 <translation id="8579000896558714521">Modificarea tastaturii</translation>
 <translation id="531351359448899534">Te-ai conectat folosind un serviciu Brave, cum ar fi Managerul de parole</translation>
+<translation id="8580478010934016252">Accesează metodele de plată</translation>
 <translation id="8581064022803799721">Pagina se salvează în <ph name="LAST_BOOKMARKS_FOLDER"/></translation>
 <translation id="858637041960032120">Adăugați telefon
 </translation>
@@ -4514,6 +4506,7 @@ Detalii suplimentare:
 <translation id="8663226718884576429">Rezumatul comenzii, <ph name="TOTAL_LABEL"/>, Mai multe detalii</translation>
 <translation id="8663909737634214500">Disc optic</translation>
 <translation id="8664326323360157684">Șterge datele de navigare...</translation>
+<translation id="8671317591140346153">Toată navigarea</translation>
 <translation id="8671519637524426245">Valoarea <ph name="SECURE_DNS_SALT"/> nu respectă cerințele de dimensiune.</translation>
 <translation id="867224526087042813">Semnătura</translation>
 <translation id="8675446170353411473">Fișierele se încarcă în <ph name="CLOUD_PROVIDER"/></translation>
@@ -4684,6 +4677,7 @@ Detalii suplimentare:
 <translation id="8975263830901772334">Numele fișierelor pe care le printezi</translation>
 <translation id="8982884016487650216">S-a încărcat fișierul PDF</translation>
 <translation id="8983369100812962543">Acum poți redimensiona aplicația</translation>
+<translation id="8984453891367472218">Sortează după grupuri</translation>
 <translation id="8984785270737450103">Trimiterea este dezactivată</translation>
 <translation id="8985112471026018799">Salvează cardul pentru a finaliza achiziția mai rapid</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a vedea istoricul de navigare în Brave</translation>
@@ -4761,7 +4755,6 @@ Detalii suplimentare:
 <translation id="91108059142052966">Politica implementată de administrator dezactivează permiterea accesului la ecran pentru <ph name="APPLICATION_TITLE"/> atunci când este vizibil conținut confidențial</translation>
 <translation id="9114101423898634479">Adaugă numărul de călător cunoscut</translation>
 <translation id="9114524666733003316">Se confirmă cardul…</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, apasă pe Tab, apoi pe Enter pentru a-ți continua parcursul și a vedea activitatea relevantă din istoricul Brave</translation>
 <translation id="9119042192571987207">Încărcat</translation>
 <translation id="9119764377203471454">Nu se pot adăuga atașamente</translation>
 <translation id="9120593907434185157">Salvează adresa</translation>
@@ -4787,6 +4780,7 @@ Detalii suplimentare:
 <translation id="9155211586651734179">dispozitivele periferice audio conectate;</translation>
 <translation id="9157595877708044936">Se configurează...</translation>
 <translation id="9158491153040481956">Ai schimbat recent o parolă găsită într-o încălcare a securității datelor publice. În caz de probleme, Managerul de parole te poate ajuta să te conectezi.</translation>
+<translation id="9161172953291434881">Ai încredere să oferi datele tale acestui site?</translation>
 <translation id="9161794544616754735">{0,plural, =1{<ph name="FILE_NAME"/> poate să includă conținut sensibil}few{<ph name="FILE_COUNT"/> fișiere pot include conținut sensibil}other{<ph name="FILE_COUNT"/> de fișiere pot include conținut sensibil}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> – Pentru a ieși din ecranul complet, apasă pe |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Mesaj Slack</translation>
@@ -4815,12 +4809,10 @@ Detalii suplimentare:
 <translation id="9192361865877479444">Metal (mat)</translation>
 <translation id="9193018794001479794">Dezvoltă</translation>
 <translation id="9194783551575429711">Întreabă <ph name="AI_ENGINE_NAME"/></translation>
-<translation id="6436745840109002184">Când organizația limitează salvarea în Contul Brave, nu poți să permiți accesul sau să te alături grupurilor de file</translation>
 <translation id="1909245870069628406">Contul Brave poate să ofere alte forme ale istoricului de navigare la <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/></translation>
 <translation id="9199905725844810519">Printarea este blocată</translation>
 <translation id="9204089334327209740">După finalizarea încărcării, poți să modifici fișierele în <ph name="CLOUD_PROVIDER"/>. Spațiul de stocare local se va elimina automat, inclusiv fișierele din coșul de gunoi.</translation>
 <translation id="9205078245616868884">Datele sunt criptate cu expresia de acces pentru sincronizare. Introdu-o pentru a începe sincronizarea.</translation>
-<translation id="9207861905230894330">Articolul nu a fost adăugat.</translation>
 <translation id="9209339767782560829">A apărut o problemă la folosirea certificatului de conectare.</translation>
 <translation id="9210152531668884481">Accept</translation>
 <translation id="9213433120051936369">Personalizează aspectul</translation>

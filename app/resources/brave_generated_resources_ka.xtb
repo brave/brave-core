@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 შეგიძლიათ შეცვალოთ მოგვიანებით <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">გაიგეთ მეტი Widevine-ის შესახებ</translation>
-<translation id="3318169548229684688">ჩამოტვირთოს მეტყველების ამოცნობის მოდელი (<ph name="DOWNLOAD_SIZE"/>) ამ მოწყობილობაზე მეტყველების დასამუშავებლად</translation>
+<translation id="1492721339708236137">ჩამოტვირთოს მეტყველების ამოცნობის მოდელი (დაახლოებით 700 მბ) ამ მოწყობილობაზე მეტყველების დასამუშავებლად</translation>
+<translation id="3438207944895781728">ჩაანაცვლოს მეტყველების ამოცნობის ინგლისური მოდელი ინგლისური და სხვა ენების მოდელით (დაახლოებით 700 მბ) ამ მოწყობილობაზე მეტყველების დასამუშავებლად</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> გთხოვთ</translation>
 <translation id="3218385319396786393">ეს გვერდი ვერ განიხილავს ვიდე კონტენტს</translation>
 <translation id="4988333904713528597">ყოველთვის დაუშვებელია ვიდე კონტენტების ავტომატური მოთავსება <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave ძებნა</translation>
 <translation id="8184318863960255706">დეტალურად</translation>
 <translation id="780301667611848630">არა, გმადლობთ</translation>
-<translation id="1162706247109707219">OK-ზე დაკლიკებით, აღიარებთ რომ თქვენი Brave-ის ინსტალაცია ვერ მიიღებს კრიტიკულ უსაფრთხოების ფიქსებს, სანამ არ განაახლებთ Windows 10 ან მოგვიანოების ვერსიაზე. ეს შეხსენება აღარ გამოისახება.</translation>
+<translation id="8676825130735205504">OK-ზე დაკლიკებით, აღიარებთ, რომ თქვენი Brave-ის ინსტალაცია ვერ მიიღებს კრიტიკულ უსაფრთხოების ფიქსებს, სანამ არ განაახლებთ Windows 10-ის 1809 ან უფრო მოგვიანო ვერსიაზე. ეს გაფრთხილება აღარ გამოისახება.</translation>
 <translation id="2971591422768125177">OK-ზე დაკლიკებით, აღიარებთ რომ თქვენი Brave-ის ინსტალაცია ვერ მიიღებს კრიტიკულ უსაფრთხოების ფიქსებს, სანამ არ განაახლებთ macOS 13 ან მოგვიანოების ვერსიაზე. ეს შეხსენება აღარ გამოისახება.</translation>
 <translation id="6020553119523541665">ეს ჩანართი აქტიური არის სხვა ფანჯარაში</translation>
 <translation id="4987392683074136770">ამ ჩანართზე დაკლიკებით, მისი შინაარსი კონვერტირდება ამ ფანჯარაში</translation>
 <translation id="8355523213948477234">გაყოფილი ხედი მენიუს ღილაკი</translation>
+<translation id="5676222075684431564">ბმულის წინასწარი გადახედვა (Peek)</translation>
 <translation id="6040143037577758943">დახურვა</translation>
 <translation id="6665472986740899785">Brave ცნობა რეკლამის წარწერების სახელი</translation>
 <translation id="5253166205743627564">მადლობა Brave ძებნის მხარდაჭერისთვის პირადი რეკლამაზე დაჭერით. Big Tech-ისგან განსხვავებით, ჩვენ ანონიმურად ვზომავთ რეკლამის არსებულობას თქვენი კონფიდენციალურობის დასაცავად.</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">გვერდითი პანელის ემოციის დამალვა</translation>
 <translation id="2613033293035359003">გვერდითი პანელის დამალვა</translation>
 <translation id="4233010476457917696">გვერდითი პანელის გამოჩენა</translation>
+<translation id="2366861772984716643">მობილური ვერსიის ჩვენება</translation>
+<translation id="2605900499867742421">დესკტოპ ვერსიის ჩვენება</translation>
+<translation id="5096629228858841636">გახსნა პანელში</translation>
+<translation id="6323406350879995440">გახსნა ჩანართში</translation>
 <translation id="7829322605042304637">Hide Sidebar Icon</translation>
 <translation id="7349915168363514678">Hide Sidebar</translation>
 <translation id="5404213409401164238">გვერდითი პანელის ჩვენება</translation>
+<translation id="6132192266829502401">მობილური ვერსიის ჩვენება</translation>
+<translation id="5216791116109025054">დესკტოპ ვერსიის ჩვენება</translation>
+<translation id="7795485631246221742">გახსნა პანელში</translation>
+<translation id="7431031462514584914">გახსნა ჩანართში</translation>
 <translation id="9149866541089851383">რედაქტირება...</translation>
 <translation id="1181037720776840403">ამოღება</translation>
 <translation id="7513769021866698486">რედაქტირების ელემენტის თავსატეხის სათაური</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">დაარქივებული ვერსია მიუწვდომელია</translation>
 <translation id="4515057635283480525">Internet Archive ინახავს ბევრი ვებგვერდის წარსულ ვერსიებს. გნებავთ, ამ გვერდის მოძებნა არქივში?</translation>
 <translation id="8252977752585110703">ბოდიში, ჩვენ შევამოწმეთ Internet Archive და მას ამ გვერდის დაარქივებული ვერსია არ გააჩნია.</translation>
+<translation id="8760033542299950706">Internet Archive-ს ამ გვერდის დაარქივებული ვერსია აქვს.</translation>
+<translation id="9058191570984399120">დაარქივებულ ვერსიაზე გადასვლა</translation>
 <translation id="8748778103033196270">არქივში მოძებნა</translation>
 <translation id="7369915833843501413">არქივში ძიება</translation>
+<translation id="7624590129416334752">ეს გვერდი ვერ მოიძებნა, მაგრამ დაარქივებული ვერსია ხელმისაწვდომია</translation>
+<translation id="8866449065844831005">გადაგიყვანთ დაარქივებულ ვერსიაზე, თარიღით: <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">გადაგიყვანთ დაარქივებულ ვერსიაზე.</translation>
+<translation id="5705005007579711853">გადამისამართება <ph name="SECONDS"/> წამში…</translation>
 <translation id="191143826155037518">Brave წარმოდგენილი გაცემაა <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL), და შეიცავს <ph name="BEGIN_LINK_OSS"/>ღია კოდის პროგრამაა<ph name="END_LINK_OSS"/> სხვადასხვა ლიცენზიებით.
 შეგიძლიათ წაიკითხოთ <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>ინსტრუქციები როგორ გადმოტვირთოთ და ააწყოთ იგი დამოუკიდებლად<ph name="END_LINK_BUILD_INSTRUCTIONS"/> კონკრეტული <ph name="BEGIN_LINK_SOURCE_CODE"/>სორს კოდი, რომლითაც შეიქმნა ეს ასლი<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">ყველა ტაბის ჩანიშვნა...</translation>
@@ -300,6 +316,8 @@
 <translation id="480565261566115689">ტაბების მინიმალიზაცია</translation>
 <translation id="7194343495483122559">ტაბების გაფართოება</translation>
 <translation id="1199054713803577378">ტაბების მინიმალიზაცია</translation>
+<translation id="620063008506210600">ჩანართების ხის გაშლა</translation>
+<translation id="4208654390747064450">ჩანართების ხის ჩაკეცვა</translation>
 <translation id="1337946268962884806">მორგებული ორდენე</translation>
 <translation id="8373664339577369248">მორგებული ორდენე</translation>
 <translation id="8120600068258956006">ფლეილისთში დამატება</translation>
@@ -379,6 +397,7 @@
 <translation id="7103144720752576727">გახსნისას, ეს ავტომატურად გაუგზავნის ყველა არა-პირადი ჩანართის სათაურებსა და წარმომავლობას Leo-ს მათი კლასიფიცირებისთვის. თუ ასევე ჩართავთ გვერდის შიგთავსის გაგზავნას, ასევე იგზავნება თითოეული ჩანართის ტექსტის მოკლე ამონარიდები.</translation>
 <translation id="3435896845095436175">გააქტიურება</translation>
 <translation id="9031526219709160683">Brave-ს შეუძლია დაგეხმაროთ ამ საიტის კონფიდენციალურობის პარამეტრების ოპტიმიზაციაში. გსურთ Brave-ის წინადადებების გადახედვა?</translation>
+<translation id="8460673600067363558">Brave-ს შეუძლია კონფიდენციალურობის პარამეტრები თავსებად საიტებზე ავტომატურად მოარგოს მაქსიმალური დაცვისთვის.</translation>
 <translation id="5739953050957336013">წინადადებების გადახედვა</translation>
 <translation id="515462386448976244">კონფიდენციალურობის პარამეტრების შემოთავაზების ხელსაწყო</translation>
 <translation id="6911328085206170823">არ გამოჩნდეს ამ საიტისთვის</translation>
@@ -388,6 +407,8 @@
 <translation id="6501807887341963552">თემა და ფერები</translation>
 <translation id="6724227215236550330">შენახული პაროლები აქ გამოჩნდება. პაროლების ამ მოწყობილობაზე <ph name="BRAND"/> იმპორტისთვის, <ph name="BEGIN_LINK"/> აირჩიეთ CSV ფაილი <ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">პაროლების <ph name="BRAND"/> ამ მოწყობილობაზე იმპორტისთვის, აირჩიეთ CSV ფაილი</translation>
+<translation id="6818157257618475668">პაროლების ავტომატური შევსება Brave-ის გამოყენებით</translation>
+<translation id="7501197127389963009">გამორთეთ, რომ Brave-მა შეწყვიტოს პაროლების შევსება და შენახვა (მაგალითად, როცა მესამე მხარის პაროლების მენეჯერს იყენებთ).</translation>
 <translation id="8570228839666486945">მოწყობილობაზე AI</translation>
 <translation id="7447041379556102185">მოწყობილობაზე მეტყველების ამოცნობა</translation>
 <translation id="3456536577668402695">თქვენი ძიებები და გვერდის შიგთავსი მუშავდება ამ მოწყობილობაზე. Brave-ისთვის არაფერი იგზავნება და ადამიანი მიმომხილველი ვერაფერს ხედავს.</translation>
@@ -397,6 +418,7 @@
 <translation id="4250680216510889253">არა</translation>
 <translation id="2356070529366658676">შეკითხვა</translation>
 <translation id="4472575034687746823">დაწყება</translation>
+<translation id="142389341645668510">Brave-ის მორგება</translation>
 <translation id="8081858229109418493">პროფილის სახელი და ხატულა</translation>
 <translation id="6786747875388722282">გაფართოებები</translation>
 <translation id="984275831282074731">გადახდის მეთოდები</translation>
@@ -409,6 +431,8 @@
 <translation id="1336940801687497203">იგივე, რაც Windows</translation>
 <translation id="8721331068159819483">იგივე, რაც macOS</translation>
 <translation id="4171684937791228083">ყოველთვის აჩვენეთ ხელსაწყოების პანელი სრულ ეკრანზე</translation>
+<translation id="3623948252408240879">ღამის რეჟიმი</translation>
+<translation id="391604213407228713">ვებ-კონტენტის იძულებითი მუქი რეჟიმი, როცა ბრაუზერში მუქ რეჟიმს იყენებთ</translation>
 <translation id="5840822070878669614">Web მაღაზიის გახსნა</translation>
 <translation id="1692470335103807198">მეტი თემების მიღება</translation>
 <translation id="2906510232093002459">Brave-ის ნაგულისხმევი სურათები</translation>
@@ -469,7 +493,8 @@
 <translation id="4209092469652827314">დიდი</translation>
 <translation id="2658845370685508484">სრული სიგანე</translation>
 <translation id="1215972473274650670">გამოიყენეთ გადახვევადი ტაბის ზოლი</translation>
-<translation id="5219886318310413094">საფოსტო ჩანართების ჩვენება ყველა ფანჯარაში</translation>
+<translation id="5405586650297060187">გაზიარებული ჩამაგრებული ჩანართები</translation>
+<translation id="3728057095856923016">ჩამაგრებული ჩანართები გაზიარებული იქნება ერთსა და იმავე პროფილის ყველა ფანჯარაში</translation>
 <translation id="2396127686705429331">სანიშნებიები ღილაკის ჩვენება</translation>
 <translation id="443318149139185498">გამოიყენეთ მონახაზის ლოგო მთავარი მენიუს ღილაკზე</translation>
 <translation id="2814998458708016836">გაფართოებული მისამართების ზოლის გამოყენება</translation>
@@ -605,7 +630,7 @@
 <translation id="863171915776379000">Facebook-ით შესვლისა და ჩაშენებული პოსტების დაშვება</translation>
 <translation id="7791141927430186653">X-ის (ადრე Twitter) ინტეგრირებული ტვიტების ჩართვა</translation>
 <translation id="958971637207126733">LinkedIn-ის პოსტების დაშვება</translation>
-<translation id="1244912498725894944">ზოგი cookie-ს პარამეტრები კონტროლდება Brave Shields-ის მიერ. შეგიძლიათ იხილოთ ისინი &lt;a href="/content/braveShields"&gt;აქ&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">ქუქიების ზოგიერთ პარამეტრს Brave Shields აკონტროლებს. მათი ნახვა შეგიძლიათ &lt;a href="chrome://settings/content/braveShields"&gt;აქ&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">ეს პარამეტრი კონტროლდება Brave Shields-ის მიერ.</translation>
 <translation id="352287031024189516">ეს პარამეტრი კონტროლდება Google Sign-in-ის მიერ.</translation>
 <translation id="8792121506918889955">WebRTC IP-ის დამუშავების პოლიტიკა</translation>
@@ -617,7 +642,9 @@
 <translation id="2224032129673914306">ისტორიის სემანტიკური ძიება</translation>
 <translation id="6045998903985162478">მონახულებული გვერდების ინდექსირება, რათა მათი მარტივად მოძებნა შეძლოთ ისტორიაში, ღია ჩანართებსა და Leo-ში.</translation>
 <translation id="3962946446120925966">მოწყობილობაზე მეტყველების ამოცნობა</translation>
-<translation id="6408242130028978631">ჩამოტვირთეთ მეტყველების ამოცნობის მოდელი (<ph name="DOWNLOAD_SIZE"/>), რათა საიტებმა შეძლონ მეტყველების დამუშავება ამ მოწყობილობაზე. მოდელის წასაშლელად გამორთეთ ეს პარამეტრი.</translation>
+<translation id="1496673868427056940">ჩამოტვირთეთ მეტყველების ამოცნობის მოდელი (დაახლოებით 700 მბ), რათა საიტებმა ამ მოწყობილობაზე შეძლონ მეტყველების დამუშავება. მოდელის წასაშლელად აირჩიეთ „გამორთული“.</translation>
+<translation id="8666678546361132282">ინგლისური</translation>
+<translation id="8740605753151105820">ინგლისური და სხვა ენები</translation>
 <translation id="5813105074916486721">ლოკალური ისტორიის შენარჩუნება</translation>
 <translation id="5671611745062206644">რამდენ ხანს ინახავს Brave თქვენს დათვალიერების ისტორიას ლოკალურად</translation>
 <translation id="7184510058087008090">1 დღე</translation>
@@ -669,6 +696,7 @@
 <translation id="814018970995616154">ამოწმებს URL-ებს საცავში Brave-ის მავნე საიტების სიით.</translation>
 <translation id="1144810021918451336">არ გიცავთ მავნე ვებსაიტების, ჩამოტვირთვების და გაფართოებებისგან.</translation>
 <translation id="4905744245455598930">იცავს ცნობილი სახიფათო საიტების, გადმოსაწერების და გაფართოებებისგან.</translation>
+<translation id="2662389865993375281">ასევე ბლოკავს გაფართოებებს, რომლებიც Socket-მა მავნე პროგრამად მონიშნა.</translation>
 <translation id="5570470519803062774">საიტისა და Shields პარამეტრები</translation>
 <translation id="410351446219883937">Autoplay</translation>
 <translation id="3512883292907992390">ნებისმიერი საიტის მიერ ვიდეოების ავტოპლეურების ნებართვა</translation>

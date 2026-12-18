@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Gemini-р олж, бөглөх</translation>
 <translation id="1096545575934602868">Энэ талбар нь <ph name="MAX_ITEMS_LIMIT"/>-с илүү оролттой байж болохгүй. Цаашдын бүх оролтыг устгах болно.</translation>
 <translation id="1099928364755383720">автомат дэлгэц доторх дэлгэц</translation>
-<translation id="7584468665743195331">Аяллаа үргэлжлүүлэх товчлуур, аяллаа үргэлжлүүлэх болон Brave-н түүхдээ хамааралтай үйл ажиллагааг харахын тулд Enter дээр дарна уу</translation>
 <translation id="1101672080107056897">Алдаа гарахад хийх үйлдэл</translation>
 <translation id="1104409666019087579">Зарим заавал бөглөх хэсэг хоосон байна. Хадгалахаасаа өмнө тэдгээрийг бөглөнө үү.</translation>
 <translation id="8424280348953443220">Нууц үгнүүд удирдах товчлуур, Brave-н тохиргоонд нууц үгнүүдээ харах болон удирдахын тулд идэвхжүүлнэ үү</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504"><ph name="PERMISSION_NAME"/>-д зөвшөөрөл сонгох</translation>
 <translation id="1113000785583998331">Олон улсын банк акаунтны дугаарыг хадгалах уу?</translation>
 <translation id="1113869188872983271">&amp; Дахин эрэмбэлэх үйлдлийг буцаах</translation>
-<translation id="111897705806685148">Өөр төхөөрөмжөөс нэвтрэх түлхүүр ашиглах</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Бүртгэлдээ Brave-н ямар мэдээллийг хадгалахаа удирдахын тулд Tab, дараа нь Enter дээр дарна уу</translation>
 <translation id="1121990216147052230">Надад хийх зүйлсийн жагсаалт гаргаж өгнө үү</translation>
 <translation id="1123753900084781868">Шууд тайлбар яг одоо боломжгүй байна</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">Тохиргооны кэш болж байна</translation>
 <translation id="1131264053432022307">Таны хуулсан зураг</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – Бүтэн дэлгэцээс гарахын тулд дээрээс чирч, буцах товчинд хүрнэ үү</translation>
+<translation id="1132789342529761192">Байршуулахыг зөвлөдөггүй</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, тэмдэглэсэн, цэсийн зүйл. Хуваалцахыг унтраахын тулд сонгоно уу</translation>
+<translation id="11370190534773372">Картын мэдээллийг бөглөсөн</translation>
 <translation id="1138458427267715730">Веб дээрх аливаа сайт дээр үнэ буурах үед дохио аваарай</translation>
 <translation id="1142713751288681188">Цаасны төрөл</translation>
 <translation id="1142965388643537393">Аяллын мэдээлэл</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">Таны зөвшөөрөх сайтаас бусад бүх сайтын мэдэгдлийг автоматаар хориглоно</translation>
 <translation id="1197088940767939838">Улбар шар</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> “<ph name="WEBSITE_TITLE"/>” табыг хассан</translation>
-<translation id="119944043368869598">Бүгдийг арилгах</translation>
 <translation id="1201402288615127009">Дараагийнх</translation>
 <translation id="1201895884277373915">Энэ сайтаас илүү ихийг</translation>
 <translation id="1204184165594298176">{0,plural, =1{Файлыг хуулахыг блоклосон}other{<ph name="FILE_COUNT"/> файлыг хуулахыг блоклосон}}</translation>
@@ -287,12 +287,12 @@
 <translation id="1462951478840426066">Компьютер дээрээ фонтыг ашигласнаар та дуу авиаг яг таг шилжүүлэх контент үүсгэх боломжтой болно</translation>
 <translation id="4855177403643365941">Олон улсын банк акаунтны дугаарыг таны Brave Бүртгэлд хадгалсан</translation>
 <translation id="1467432559032391204">Зүүн</translation>
+<translation id="1468664791493211953">Саналууд</translation>
 <translation id="1472675084647422956">Дэлгэрэнгүй харуулах</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Бичих тусламж авахын тулд 3 эсвэл түүнээс олон үг оруулна уу</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Нууц үгээ өөрчилнө үү</translation>
-<translation id="1481450969185702334">Олоод, бөглөх</translation>
 <translation id="1482372785911828880">Хэт нарийн</translation>
 <translation id="1483493594462132177">Илгээх</translation>
 <translation id="1484449009683144042">Энэ нь туршилтын ХОУ-ы бичихэд зориулсан туслах бөгөөд үүнийг үргэлж зөв хийхгүй.
@@ -374,6 +374,7 @@
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> таб хассан</translation>
 <translation id="1620510694547887537">Камер</translation>
 <translation id="1623104350909869708">Энэ хуудсыг нэмэлт хэлэлцүүлэг үүсгэхээс нь урьдчилан сэргийлэх</translation>
+<translation id="1624535934412288769">Багана</translation>
 <translation id="1629390138158333592">Вебээс хайх</translation>
 <translation id="1633137413609266904">{0,plural, =1{Энэ файлыг нээхийг администраторын бодлогоор блоклосон}other{# файлыг нээхийг администраторын бодлогоор блоклосон}}</translation>
 <translation id="1634828734222219955">Нийт</translation>
@@ -583,6 +584,7 @@
 <translation id="1988881251331415125">Хэрэв алдаагүй, зөв бичсэн бол <ph name="BEGIN_LINK"/>Холболтын оношилгоог ажиллуулж үзнэ үү<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Гуравдагч талын күүкинүүдийг зөвшөөрч үзнэ үү. Ингэснээр үзэх үеийн хамгаалалт багасах ч сайтын онцлогууд хэвийн ажиллах магадлал нэмэгдэнэ.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Танилт хийгдэж байна ...</translation>
 <translation id="1996557034791506430">Зөвшөөрөл хасах уу?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> таны дотоод компьютерт том хэмжээний өгөгдлийг бүрмөсөн хадгалах хүсэлтэй байна</translation>
 <translation id="1997774360448418989">Цаас (хөнгөн)</translation>
@@ -602,6 +604,7 @@
 <translation id="2025891858974379949">Аюултай контент</translation>
 <translation id="2027465737841872819">Хуванцар</translation>
 <translation id="2027707238798802149">Карт боломжгүй байна</translation>
+<translation id="2028329426302356196">Татаж авахыг зөвлөдөггүй</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>Прокси болон галт ханыг шалгаж байна<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">Brave-н энэ инстансыг гар аргаар тохируулсан тушаалын мөрийн дарцгуудаар ажиллуулж байна. Тушаалын мөрийн дарцгууд хэзээ ч өөрчлөгдөж болох бөгөөд дэмжигддэггүй болохыг анхаарна уу.</translation>
 <translation id="2033900728810589426">Товчлол нь <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>-с тодорхойлсон өгөгдмөл хайлтын үйлчилгээ үзүүлэгчийн түлхүүр үгтэй ижил байх боломжгүй: <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@
 <translation id="2126374524350484896">PDF бүтээгч:</translation>
 <translation id="2127090458081644412">Нууц үгийг энэ төхөөрөмжид хадгалсан</translation>
 <translation id="2127747486437921899">Налуу</translation>
-<translation id="2129163794581571479">Personal Intelligence-тэй Gemini-р дэмжсэн. Сайжруулсан автомат бөглөлтийг сайжруулахын тулд таны хүсэлт, хуудасны гарчиг, URL-г хянаж магадгүй. <ph name="BEGIN_LINK"/>Тохиргоог удирдах<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">DnsOverHttpsMode удирдамжийг тохируулаагүй байгаа учраас таны тодорхойлсон загваруудыг хэрэгжүүлэхгүй байж болзошгүй.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">Төлбөрийг автоматаар бөглөхийг идэвхжүүлэх сонголтыг бүтэн өндрөөр нээсэн.</translation>
@@ -689,7 +691,6 @@
 <translation id="2155260325161282517">5 x 7 инч</translation>
 <translation id="8044375818484186220">Та хадгалсан хаягаа Brave-н бүтээгдэхүүн даяар ашиглаж болно. Энэ нь таны одоо байгаа ажлын хаягийг өөрчлөхгүй. Үүнийг таны <ph name="ACCOUNT"/> Brave Бүртгэлд хадгална.</translation>
 <translation id="2157640075051554492">Үнэ хяналтын мэдэгдэл</translation>
-<translation id="2158964559178498011">Автоматаар бөглөх онцлог илүү олон газарт ажилладаг — мэдээлэл олж, бөглөхийн тулд Ctrl дээр хоёр удаа дарна уу</translation>
 <translation id="2161656808144014275">Текст</translation>
 <translation id="2162435186600002085">Үндсэн толгой хэсгийн лого</translation>
 <translation id="2162535140284745414">Танд ХОУ-аар үзэх шинэ аргуудыг олоход туслах бодит цагийн зөвлөмж аваарай.</translation>
@@ -725,7 +726,6 @@
 <translation id="22081806969704220">Гарах цаасны тавиур 3</translation>
 <translation id="2210794033760923560">Тайлан байршуулах</translation>
 <translation id="2212735316055980242">Тохиргоо олдсонгүй</translation>
-<translation id="2213606439339815911">Оролтыг оруулж байна...</translation>
 <translation id="2213612003795704869">Хуудсыг хэвлэсэн</translation>
 <translation id="4680299265942129298">Дундын табын бүлгээ үргэлжлүүлэн ашиглахын тулд Brave-г шинэчилнэ үү</translation>
 <translation id="2214453882118345682">Камераа ашиглан дэлгүүр хэсэж, орчуулж, тодорхойлоорой.</translation>
@@ -926,6 +926,7 @@
 <translation id="2526062290525841862">Энэ аппыг ажиллуулахын тулд Тусгаарласан веб аппын хөгжүүлэгч горимыг дахин идэвхжүүлнэ үү</translation>
 <translation id="5151177152796946073">Та Brave-н бүтээгдэхүүнүүдэд хадгалсан хаягуудыг ашиглах боломжтой. Энэ хаягийг таны <ph name="ACCOUNT"/> Brave Бүртгэлд хадгална.</translation>
 <translation id="2527451058878391043">Таны Карт баталгаажуулалтын код нь картын тань урд талд байдаг. Энэ нь таны картын дугаарын баруун дээд талд байх 4 оронтой код юм.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, тэмдэглэсэн</translation>
 <translation id="2529899080962247600">Энэ талбар нь <ph name="MAX_ITEMS_LIMIT"/>-с олон оролттой байж болохгүй. Цаашдын бүх оролтыг үл хэрэгсэнэ.</translation>
 <translation id="2530042584066815841">Хулганын түгжээ болон ашиглалт</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{болон бусад 1}other{болон бусад #}}</translation>
@@ -1006,6 +1007,7 @@
 <translation id="2666092431469916601">Дээд</translation>
 <translation id="2666117266261740852">Бусад таб, аппыг хаах</translation>
 <translation id="266935134738038806">Сайтад зочлох</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, цэсийн зүйл. Хуваалцахыг асаахын тулд сонгоно уу</translation>
 <translation id="2672201172023654893">Таны хөтчийг удирдаагүй байна.</translation>
 <translation id="2674170444375937751">Та өөрийн түүхээс эдгээр хуудсыг устгахдаа итгэлтэй байна уу?</translation>
 <translation id="2675716371350192683">Таны контентыг ХОУ-ыг сайжруулахад ашиглахгүй. Танай байгууллага хүссэн үедээ эдгээр тохиргоог өөрчилж болзошгүй.</translation>
@@ -1077,6 +1079,7 @@
 <translation id="2803320044666896137">Хэрэглэгч хамааралгүй тул энэ бодлогын утгыг үл хэрэгссэн.</translation>
 <translation id="2807052079800581569">Y тэнхлэгийн дагуу зургийн байршил</translation>
 <translation id="2808278141522721006">Та Windows Hello-г <ph name="SETTINGS"/>-д асаах эсвэл унтраах боломжтой</translation>
+<translation id="2820159698793041599">Прокси сервер аюулгүй холболт тогтоож чадсангүй.</translation>
 <translation id="2820957248982571256">Шалгаж байна...</translation>
 <translation id="282457273878278063">Холбоо барих мэдээллийг удирдах</translation>
 <translation id="2824775600643448204">Хаяг ба хайлтын цонх</translation>
@@ -1206,7 +1209,6 @@
 <translation id="3041584414879052436">"Одоо ав, дараа төл" төлбөрийн хэрэгсэл гаргагчдын жагсаалтыг хаасан.</translation>
 <translation id="3041612393474885105">Гэрчилгээний мэдээлэл</translation>
 <translation id="5109572183258601052">Brave одоо маягтыг ухаалгаар таних онцлогийн тусламжтай илүү олон маягтыг илрүүлж, бөглөх боломжтой. Үүнийг хийхийн тулд хуудасны контент, URL-г үүлэн дэх хаалттай орон зайд боловсруулах боломжтой. Тохиргооноос удирдана уу.</translation>
-<translation id="9014065296419901407">Мэдээллээ <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>-д хадгалаад, Brave-н бүтээгдэхүүнүүд дээрх маягтыг бөглөх зэрэг зүйлсийг илүү хурдан хийгээрэй. Та <ph name="ACCOUNT"/>-н <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/>-д байгаа <ph name="BEGIN_LINK"/>мэдээллээ удирдах<ph name="END_LINK"/> боломжтой</translation>
 <translation id="8418829431154568330">Хугацаа тэмдэглэгч, хост болон клиентийн харилцан үйлдлийн ID зэргийг багтаасан Brave Remote Desktop-н түүх</translation>
 <translation id="2396578282884469363">Та сайтуудад ихэвчлэн аюулгүй холбогддог ч Brave энэ удаад аюулгүй холболт ашиглаж чадсангүй. Халдагч таны сүлжээний холболтыг чагнах эсвэл өөрчлөхөөр оролдож байж магадгүй. <ph name="BEGIN_LEARN_MORE_LINK"/>Энэ сануулгын талаар нэмэлт мэдээлэл авах<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRODUCT_NAME"/>-н үнэ <ph name="PRICE_DROP"/>-р буурсан</translation>
@@ -1255,6 +1257,7 @@
 <translation id="3120807611504813890">Дугтуй (хөнгөн)</translation>
 <translation id="3121994479408824897"><ph name="DOMAIN"/> руу очих</translation>
 <translation id="3126023634486644099">Шошго (салдаггүй)</translation>
+<translation id="3128081114752791872">Прокси серверийн аюулгүй байдлын гэрчилгээ хүчингүй байна.</translation>
 <translation id="3131746543143948171">Энэ сайт фишинг, хортой программ, заль мэхтэй холбоотой бусад сайттай төстэй бололтой. <ph name="BEGIN_LEARN_MORE_LINK"/>Нэмэлт мэдээлэл авах<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Нөхөн төлөх дугаарыг хадгалах</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> нь одоо таны өгөгдмөл хайлтын систем юм</translation>
@@ -1266,7 +1269,6 @@
 <translation id="3141337053413339205">Энэ таб руу сэлгэнэ үү.</translation>
 <translation id="3144458715650412431">Туршилтын бодлогуудыг хэрэглэсэн. Brave://policy/test дээрээс тэдгээрийг шалгаж шинэчилнэ үү. Админы бодлогуудыг хэрэглээгүй.</translation>
 <translation id="3145945101586104090">Хариуг шифрлэж чадсангүй</translation>
-<translation id="479428530563775053">Мэдээллээ <ph name="GOOGLE_WALLET_TITLE"/>-д хадгалаад, Brave-н бүтээгдэхүүнүүд дээрх маягтыг бөглөх зэрэг зүйлсийг илүү хурдан хийгээрэй. Та <ph name="ACCOUNT"/>-н хувийн картын тохиргооноосоо <ph name="HOW_INFO_IS_USED_LINK"/>-г хянах боломжтой. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Серверийн түр хугацааны алдаа</translation>
 <translation id="6312561205154152917">Хүснэгт үүсгэх товчлуур, шинэ Brave Хүснэгтийг шуурхай үүсгэхийн тулд идэвхжүүлнэ үү</translation>
 <translation id="3154506275960390542">Энэ хуудас нь илгээхэд аюултай байж болзошгүй маягтыг агуулдаг. Таны илгээх өгөгдлийг шилжүүлэх зуур бусад хүмүүс харах, халдагч этгээд серверийн хүлээн авах зүйлийг өөрчлөх боломжтой.</translation>
@@ -1299,6 +1301,7 @@
 <translation id="3196374699162453920">Захиалгын код</translation>
 <translation id="3196902089458890316">Илүү сайн хариулт авахын тулд хамааралтай табуудыг үргэлж хуваалцах уу?</translation>
 <translation id="3197136577151645743">Таныг энэ төхөөрөмжийг хэзээ идэвхтэй ашиглаж буйг мэдэхийг хүсэх боломжтой</translation>
+<translation id="3201749168732432347">Санал, лояалти карт</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Brave-н тохиргоонд ямар мэдээлэл синк хийхээ удирдахын тулд Tab, дараа нь Enter дээр дарна уу</translation>
 <translation id="3203025201812691413">URL хоосон байх боломжгүй</translation>
 <translation id="320323717674993345">Төлбөрийг цуцлах</translation>
@@ -1447,6 +1450,7 @@
 <translation id="3443504041532578451">Оптик диск (сатин)</translation>
 <translation id="3447661539832366887">Энэ төхөөрөмжийг эзэмшигч нь үлэг гүрвэлтэй тоглоомыг унтраасан байна.</translation>
 <translation id="3447884698081792621">Гэрчилгээ харуулах (<ph name="ISSUER"/>-с олгосон)</translation>
+<translation id="3449239216441121005">Хэвлэхийг зөвлөдөггүй</translation>
 <translation id="3450323514459570273">Таны MIDI төхөөрөмжүүдийг хянах болон дахин программчлахыг хүсэх боломжтой</translation>
 <translation id="3452404311384756672">Интервалыг татаж авчрах:</translation>
 <translation id="345268527248907593">Энэ сайтад холбогдож чадсангүй</translation>
@@ -1487,6 +1491,7 @@
 <translation id="3525435918300186947">MIDI төхөөрөмжүүдийг хянаж, дахин программчлах уу?</translation>
 <translation id="3527624163937328588">Хавсралт хасах</translation>
 <translation id="3528171143076753409">Серверийн гэрчилгээнд найдахгүй байна.</translation>
+<translation id="3530523231174451299">Урамшууллын код, лояалти карт зэрэг мэдээлэл багтана</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Синк хийсэн төхөөрөмжид хамгийн багадаа 1 зүйл байна}=1{1 зүйл (болон түүнээс дээш зүйл синк хийсэн төхөөрөмжид байна)}other{# зүйл (болон түүнээс дээш зүйл синк хийсэн төхөөрөмжид байна)}}</translation>
 <translation id="3531366304259615706">Дэлгэцийн түгжээг ашиглах</translation>
 <translation id="3531780078352352885">Ажлын хүснэгт</translation>
@@ -1511,7 +1516,6 @@
 <translation id="3558335486599406178">IBAN-г Google Wallet-д хадгалсан</translation>
 <translation id="3558573058928565255">Өдөр цаг</translation>
 <translation id="3559897352860026926">Администратораасаа <ph name="CLOUD_PROVIDER"/>-н тохируулгын тохиргоогоо баталгаажуулахыг хүснэ үү.</translation>
-<translation id="3560824484345057728">Холбоотой сайтуудыг харах</translation>
 <translation id="3566021033012934673">Таны холболт хаалттай бус байна</translation>
 <translation id="3566336457819493938">215 x 315 мм</translation>
 <translation id="3566681680543111735">Хувилбаруудын мөрийг хуулах</translation>
@@ -1548,7 +1552,6 @@
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave-н тохиргоонд аюулгүй байдлын шалгалтыг ажиллуулахын тулд Tab, дараа нь Enter дээр дарна уу</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Энэ IBAN-г Google Wallet-д хадгалж чадсангүй. Оронд нь үүнийг энэ төхөөрөмж дээрх Brave-д хадгалсан. Brave таныг дараагийн удаа энэ IBAN дугаарыг ашиглахад дахин асууна.</translation>
-<translation id="3621401353678567613">Мөшгөдөг бүтээгдэхүүнүүдийнхээ үнэ буурсан талаарх дохиолол авахын тулд тохиргоонд мэдэгдлийг асаана уу.</translation>
 <translation id="362276910939193118">Түүхийг бүрнээр нь харуул</translation>
 <translation id="5043591794632164789">Камераа ашиглахын тулд <ph name="LINK"/>-д Brave-д хандах эрх өгнө үү.</translation>
 <translation id="3624292976554877583">Шошго (мaтте)</translation>
@@ -1576,7 +1579,6 @@
 <translation id="3655670868607891010">Хэрэв та энэ мессежийг хэт олон удаа харж байга бол <ph name="HELP_LINK"/>-ийг үзээрэй.</translation>
 <translation id="3658742229777143148">Засвар хийгдсэн</translation>
 <translation id="3659521826520353662">Администраторын тодорхойлсон аль вебсайтад хэзээ зочилсон болох: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">Personal Intelligence-тэй Gemini-р дэмжсэн. <ph name="BEGIN_LINK"/>Тохиргоог удирдах<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">Энэ бүтээгдэхүүнийг борлуулдаг бусад дэлгүүрээс худалдан авах бусад сонголтыг хайна уу.</translation>
 <translation id="3664782872746246217">Түлхүүр үг:</translation>
 <translation id="3670030362669914947">Тоо</translation>
@@ -1627,7 +1629,6 @@
 <translation id="8077319455765501118">Brave Password Manager-г macOS Keychain-тэй ашиглахын тулд Brave-г дахин ачаалж, Keychain-н хандалтыг зөвшөөрнө үү. Дахин ачаалсны дараа таны табуудыг дахин нээнэ.</translation>
 <translation id="2967969024210491578">Brave хөтөч цаашид нууц үгнүүдийг автоматаар бөглөхөд хурууны хээг тань шаардахгүй</translation>
 <translation id="3729811201279509483">Табуудыг гар аргаар нэмэх</translation>
-<translation id="3732370487905329239">Хүргэлтийн тооцоолсон огноо</translation>
 <translation id="8656776619448807468">Brave хөтөч таны эмзэг мэдээллийг <ph name="APP_NAME"/> дээр бөглөхөөр оролдож байна.</translation>
 <translation id="3738166223076830879">Танай администратор хөтчийг тань удирддаг.</translation>
 <translation id="3739842843727261045">Сайн тэмдэглэгээ нь танд эдгээр илэрц таалагдсан талаарх санал хүсэлтийг илгээнэ</translation>
@@ -1672,7 +1673,6 @@
 <translation id="3800436529451849929"><ph name="SITE"/>-с</translation>
 <translation id="3801297763951514916">Та ихэвчлэн зочилдог</translation>
 <translation id="380329542618494757">Нэр</translation>
-<translation id="3309359684969494714">Та Brave-д худалдан авалт хийхдээ цахим хэтэвчийг сонголт болгон харна уу</translation>
 <translation id="3803801106042434208">Эдгээр хайлтын систем нь танай бүс нутагт эрэлттэй байна</translation>
 <translation id="3804112825000113857">Автоматаар бөглөх тохиргоог харах</translation>
 <translation id="9139904989334087578">Brave-д хийх худалдан авалтад зориулж төлбөрийн хэрэгслийг автоматаар бөглөхийн тулд Brave Бүртгэлдээ хадгална уу</translation>
@@ -1850,11 +1850,9 @@
 <translation id="4107047499377819067">VPN-н дэвсгэрийн үйлчилгээг суулгаж эхэлсэн. Үүнд цөөн хэдэн минут зарцуулж магадгүй.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay-н лого</translation>
 <translation id="4110652170750985508">Төлбөрөө хянах</translation>
-<translation id="411071007970303441">Бүх оролцогч</translation>
 <translation id="4112140312785995938">Ухраах</translation>
 <translation id="270198531912208609">Та энэ картыг Brave Бүртгэлдээ болон энэ төхөөрөмжид хадгалахыг хүсэж байна уу?</translation>
 <translation id="4114146879518089587">Сайт руу үргэлжлүүлэх</translation>
-<translation id="4115378294792113321">Гүн ягаавтар улаан өнгө</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Журмын хамрах хүрээг дэмждэггүй.</translation>
@@ -1965,6 +1963,7 @@
 <translation id="4297502707443874121"><ph name="THUMBNAIL_PAGE"/> хуудасны өнгөц зураг</translation>
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/>-г шинэчилсэн</translation>
 <translation id="4298148761711700950">QR код байршуулахгүйгээр шуурхай төлөх</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">Энэ сайтын күүкиг таны ChromeOS төхөөрөмжүүд дээр синк хийдэг. Юу синк хийхээ удирдахын тулд <ph name="SYNC_SETTINGS"/> руу очно уу.</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/>-н эх сурвалж <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Товчлолын нэр <ph name="MAX_LENGTH"/> тэмдэгтийн зөвшөөрөгдсөн хязгаараас хэтэрсэн байна.</translation>
@@ -2062,7 +2061,6 @@
 <translation id="3741072729587003870">Таны <ph name="DEVICE_NAME"/> дээрх Brave-д аль хэдийн илгээсэн</translation>
 <translation id="7615139038297294584">Сайтын тохиргоог удирдах товчлуур, Brave-н тохиргоонд зөвшөөрөл болон сайтуудад хадгалсан өгөгдлийг удирдахын тулд идэвхжүүлнэ үү</translation>
 <translation id="4451135742916150903">HID төхөөрөмжүүдэд холбогдохыг хүсэх боломжтой</translation>
-<translation id="8416018650396907203">Таны дөнгөж сая ашигласан нууц үгийг өгөгдлийн зөрчлөөс оллоо. Таны бүртгэлүүдийг хамгаалахын тулд Brave-н Нууц үгний менежер нь хадгалсан нууц үгнүүдээ шалгахыг зөвлөж байна.</translation>
 <translation id="4454620051637646665">Баннерыг хаах</translation>
 <translation id="4458013283022578512">Асуулт оруулна уу</translation>
 <translation id="4458516738555515761">Бодлогыг дуудах</translation>
@@ -2074,6 +2072,7 @@
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">Дараагийн бичлэг</translation>
 <translation id="4480760608050410381">MP4 видео</translation>
+<translation id="4487815908577379452">Санал, лояалти картыг бөглөх</translation>
 <translation id="4489023393592172404">Каку дугтуй 4</translation>
 <translation id="4489977488133295402">Төлбөрийн хэрэгслийг автоматаар бөглөхийн тулд өөрийгөө мөн болохыг баталгаажуулах</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2134,10 +2133,10 @@
 <translation id="4603727370377253901">Нислэгийн захиалга</translation>
 <translation id="8338928872956435647">Brave-н зөвлөгөөг харах</translation>
 <translation id="460848736049414407">Админ блоклосон</translation>
-<translation id="4610279718074907952">Энэ сайт <ph name="SET_OWNER"/>-с тодорхойлсон бүлэгт байгаа бөгөөд таны үйл ажиллагааг харах боломжтой</translation>
 <translation id="4612631413844865947"><ph name="PAYMENT_APP_ORIGIN"/>-р <ph name="MERCHANT_ORIGIN"/> дээрх таны захиалгыг боловсруулахад алдаа гарлаа.</translation>
 <translation id="4612904677925722054">Энэ сайт насанд хүрэгчдийн контенттой байж болзошгүй. Эцэг эх, асран хамгаалагч таныг энэ вебсайтад зочилж БОЛНО гэж хэлэх ёстой.</translation>
 <translation id="4613873770449493819">URL нь <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/>-н домэйныг заах ёстой.</translation>
+<translation id="4615154194248230658">Энэ загвар хүчинтэй имэйл хаягийн домэйнтай таарахгүй байна. Хэрэглэгчид нэвтрэх боломжгүй эсвэл одоо байгаа профайлуудыг хасаж болзошгүй.</translation>
 <translation id="4619564267100705184">Өөрийгөө мөн болохыг бататгах</translation>
 <translation id="4619669610757527494">Google Wallet-д жолооны үнэмлэх хадгална уу</translation>
 <translation id="4622292761762557753">Ямартай ч шилжүүлэх</translation>
@@ -2174,8 +2173,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Дэлгэрэнгүй үзэх<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Хуудсыг орчуулах уу?</translation>
 <translation id="468314109939257734">Таны виртуал картын дугаар</translation>
-<translation id="4684818564800397688">Автоматаар бөглөх онцлог илүү олон газарт ажилладаг — мэдээлэл олж, бөглөхийн тулд ⌘ дээр хоёр удаа дарна уу</translation>
 <translation id="4686942373615810936">Дөнгөж сая үүсгэсэн</translation>
+<translation id="468826602575103388">Хуваалцахыг унтраахын тулд сонгоно уу</translation>
 <translation id="4690205240253392065">Дараа төлөх үйлчилгээ үзүүлэгч сонгоно уу</translation>
 <translation id="4692623383562244444">Хайлтын систем</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> - <ph name="KEYWORD_SHORT_NAME"/>-с асуух</translation>
@@ -2240,6 +2239,7 @@
 <translation id="4775456404799771098">Та файлыг бүрмөсөн алдана</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Үзэгдэх зүйлийг блоклосон}other{# үзэгдэх зүйлийг блоклосон}}</translation>
 <translation id="4780366598804516005">Шуудангийн хайрцаг 1</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> таны дижитал түрийвчээс хувийн мэдээллийг ашиглахыг хүсэж байна.</translation>
 <translation id="4785273477715803444">Логуудыг шүүх</translation>
 <translation id="752757955979594126">Brave Бүртгэлийг удирдах</translation>
 <translation id="4785689107224900852">Энэ таб руу сэлгэх</translation>
@@ -2281,6 +2281,7 @@
 <translation id="4850886885716139402">Харах</translation>
 <translation id="3418609161696289726">Brave Keep-д шинэ тэмдэглэл шуурхай үүсгээрэй</translation>
 <translation id="4855395119669662878">Танай администратор <ph name="DATE_TIME"/>-д таны файлуудыг <ph name="CLOUD_PROVIDER"/>-д байршуулж эхэлнэ. Файлаа байршуулж дуусах хүртэл төхөөрөмжөө холбоотой байлгана уу. Байршуулах үеэр та зөвхөн дотоод файлуудыг унших боломжтой болно.</translation>
+<translation id="3197352265731042725">Мэдээллээ <ph name="GOOGLE_WALLET_TITLE"/>-д хадгалаад, Brave-н бүтээгдэхүүнүүд дээрх маягтыг бөглөх зэрэг зүйлийг илүү хурдан хийгээрэй. Та <ph name="ACCOUNT"/>-н хувийн картын тохиргооноосоо <ph name="HOW_INFO_IS_USED_LINK"/>-г хянах боломжтой.</translation>
 <translation id="485902285759009870">Кодыг баталгаажуулж байна...</translation>
 <translation id="4860260582253463350">YouTube рүү үргэлжлүүлэхийн тулд бид таныг мөн болохыг баталгаажуулах шаардлагатай. Та эцэг эх эсвэл асран хамгаалагчийнхаа Family Link-д тохируулсан тохиргоог авна.</translation>
 <translation id="4861514638281352187">Залруулгын хяналтын дугаарыг (redress number) аюулгүй нэмэх</translation>
@@ -2643,7 +2644,6 @@
 <translation id="5447235695608032700"><ph name="SITE"/>-д таны талаар хадгалсан мэдээллээ ашиглахыг зөвшөөрнө үү</translation>
 <translation id="5447973833955560753">Сэргээх нууц үг</translation>
 <translation id="5452270690849572955">Энэ <ph name="HOST_NAME"/> хуудас олдсонгүй</translation>
-<translation id="5452923259299906094">Цахим хэтэвч, Pix-р төлөх</translation>
 <translation id="5455374756549232013">Журмын кодлол сул байна</translation>
 <translation id="5456428544444655325">Хэзээ ч бүү харуул</translation>
 <translation id="5457082343331641453">Хайлтдаа нэмэх</translation>
@@ -2703,7 +2703,6 @@
 <translation id="5540224163453853">Хүссэн өгүүлэлийг олж чадсангүй.</translation>
 <translation id="5541086400771735334">Шуудангийн хайрцаг 7</translation>
 <translation id="5541546772353173584">Имэйл нэмэх</translation>
-<translation id="5541735141423273733">Ирэх огноо</translation>
 <translation id="1985854928719036429">Таны текст, контент, дээр нь бичиж буй хуудасны URL-г Brave-д илгээдэг. Таны контентыг ХОУ-ыг сайжруулахын тулд хянагч хүмүүс ашиглахгүй. Танай байгууллага хүссэн үедээ эдгээр тохиргоог өөрчилж болзошгүй.</translation>
 <translation id="5543722831081909240">180 хэм</translation>
 <translation id="5546252337258681768">Төхөөрөмжийн түгжээг тайлсан</translation>
@@ -2757,7 +2756,6 @@
 <translation id="5619721953841297650">Урьдчилсан тохируулга</translation>
 <translation id="5624120631404540903">Нууц үгийг удирдах</translation>
 <translation id="5627344039351500898">Нарийвчилсан болгож өөрчлөх</translation>
-<translation id="5109810772708173100">Brave-н бүтээгдэхүүнүүд дээр юмсыг илүү хурдан хийхийн тулд мэдээллээ хадгална уу. Таны мэдээллийг <ph name="ACCOUNT"/>-д зориулж <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/>-д хадгалдаг.</translation>
 <translation id="5629630648637658800">Тохиргоог ачаалж чадсангүй.</translation>
 <translation id="3863024219771184526">Brave-с энэ хуудасны тухай асуух товч, Brave-с энэ хуудасны тухай асуухын тулд идэвхжүүлнэ үү</translation>
 <translation id="5631439013527180824">Хүчин төгөлдөр бус төхөөрөмжийн удирдлагын тэмдэглэгээ</translation>
@@ -2794,7 +2792,6 @@
 <translation id="569000877158168851">DnsOverHttpsTemplates-н утга нь хамааралгүй байгаа бөгөөд DnsOverHttpsMode удирдамжийг <ph name="SECURE_DNS_MODE_AUTOMATIC"/> эсвэл <ph name="SECURE_DNS_MODE_SECURE"/> болгож тохируулахгүй бол түүнийг ашиглахгүй.</translation>
 <translation id="5691848789297492617">Бүтэн өндрөөр нь нээсэн картыг хадгална уу.</translation>
 <translation id="5701381305118179107">Төв</translation>
-<translation id="5707154300732650394">Аяллаа үргэлжлүүлэх</translation>
 <translation id="57094364128775171">Хүчтэй нууц үг санал болгох...</translation>
 <translation id="570953204696852961">Улаан 3</translation>
 <translation id="5072319759819261375">Оронд нь Brave дахь Gemini-с асуугаарай</translation>
@@ -2806,7 +2803,6 @@
 <translation id="5718326209176373202">Текстэн тэмдэглэгээ нэмэх</translation>
 <translation id="5718601519531438273">Паспорт, жолооны үнэмлэх зэрэг мэдээлэл багтана</translation>
 <translation id="5720705177508910913">Одоогийн хэрэглэгч</translation>
-<translation id="5721147290164931316">Утсаараа нэвтрэхийн тулд скан хийгээрэй</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} болон өөр 1}other{{website_1}, {website_2} болон өөр {more_count}}}</translation>
 <translation id="5722778418591961221">Зорилгодоо хүрэхэд минь туслах гэрийн дасгалын төлөвлөгөө гаргаж өгнө үү</translation>
 <translation id="572328651809341494">Саяхан нээсэн табууд</translation>
@@ -2822,7 +2818,6 @@
 <translation id="573974402615125334">Табын бүлэг хуваалцах, нэгдэх, хамтран ажиллахын тулд түүх, табаа синк хийнэ үү</translation>
 <translation id="5740911612628596808">Дугтуй C9</translation>
 <translation id="574392208103952083">Дунд зэрэг</translation>
-<translation id="5744350700955456407">Сайжруулсан автомат бөглөлт нь Gmail, Зураг зэрэг аппаас захиалгын дугаар, нислэгийн баталгаажуулах код зэрэг мэдээллийг олж, автоматаар бөглөх боломжтой боллоо</translation>
 <translation id="932970570458196494">Brave хуудасны гарчиг, URL-г үүлэнд боловсруулдаг</translation>
 <translation id="5745733273847572235">Таны байршлыг хүсэх боломжтой</translation>
 <translation id="5750869797196646528">Гар хянах</translation>
@@ -2850,7 +2845,6 @@
 <translation id="5787146423283493983">Гол хэлэлцээр</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">Энэ төлбөрийн хэрэгслийг энэ төхөөрөмжөөс устгана</translation>
-<translation id="5794065675298686371">Үнэ мөшгөх мэдэгдлийг асаах</translation>
 <translation id="5794093550048860249">Хяналтын дугаар</translation>
 <translation id="7504725958983465699">“<ph name="BEGIN_LINK"/>Brave-н бусад бүтээгдэхүүн дэх ухаалаг онцлогууд<ph name="LINK_END"/>”-ыг асаана уу</translation>
 <translation id="5797916798049571144">Үүнийг таны картын мэдээлэлтэй хамт хадгалсан тул тооцоо хийх үед автоматаар бөглөнө</translation>
@@ -2880,6 +2874,7 @@
 <translation id="5851548754964597211">Цонхны жагсаалт</translation>
 <translation id="5851868085455377790">Сертификатыг олгосон</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">Хуулахыг зөвлөдөггүй</translation>
 <translation id="5860491529813859533">Асаах</translation>
 <translation id="5862579898803147654">Гарах цаасыг зэрэгцүүлэх тавцан 8</translation>
 <translation id="5863515189965725638">Олон улсын банк акаунтны дугаарыг засах</translation>
@@ -3129,7 +3124,6 @@
 <translation id="6264636978858465832">Нууц үгний менежерт хандах илүү эрх шаардлагатай</translation>
 <translation id="6265794661083428563"><ph name="POLICY_NAME"/> удирдамжийн утгыг хуулах</translation>
 <translation id="6271264012613848937">Танай байгууллагын бодлогын улмаас таныг <ph name="URL"/>-д зочлохыг блоклосон. Хэрэв энэ нь гэнэтийн зүйл бол администратортайгаа холбогдоно уу.</translation>
-<translation id="1300170712564922349">Brave-н түүхдээ хамааралтай үйл ажиллагааг харахын тулд аяллаа үргэлжлүүлнэ үү</translation>
 <translation id="9136010393039243713">Brave Шинэчлэл</translation>
 <translation id="6278015583149890680">Brave Драйв болон OneDrive</translation>
 <translation id="6279228081537458128">Дараа төлөх</translation>
@@ -3153,7 +3147,6 @@
 <translation id="6311410654831092784">Картон цаас</translation>
 <translation id="6311642842034740437">Нэртэй байршил</translation>
 <translation id="6312113039770857350">Веб хуудас боломжгүй байна</translation>
-<translation id="6313189007657889655">Захиалгын ID</translation>
 <translation id="6316110367871394043"><ph name="CLOUD_PROVIDER"/>-д файл байршуулахыг түр зогсоосон</translation>
 <translation id="63172326633386613">Хүртээмжтэй тохиргоог удирдах</translation>
 <translation id="7867333304076398451">Та Brave-н Дэвшилтэт хамгаалалтын хөтөлбөрт байгаа тул энэ сайтыг блоклосон хэвээр үлдэнэ. <ph name="BEGIN_LEARN_MORE_LINK"/>Энэ сануулгын талаар нэмэлт мэдээлэл авах<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3286,6 +3279,7 @@
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> "<ph name="GROUP_NAME"/>" табын бүлэгт нэгдсэн</translation>
 <translation id="6521745193039995384">Идэвхгүй</translation>
 <translation id="7379829935006425840">Хүртээмжтэй тохиргоог удирдах товчлуур, Brave-н тохиргоонд хүртээмжтэй хэрэгслээ хувийн болгохын тулд идэвхжүүлнэ үү</translation>
+<translation id="652643331002043144">Энэ сайт фишинг, хортой программ, заль мэхтэй холбоотой бусад сайттай төстэй бололтой.</translation>
 <translation id="6529173248185917884">Долоо дахь хуйлмал</translation>
 <translation id="6529602333819889595">&amp; Устгах үйлдлийг дахин хийх</translation>
 <translation id="6532101170117367231">Brave Драйвд хадгалах</translation>
@@ -3398,6 +3392,7 @@
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Бүртгэлээр нэвтэрсэн</translation>
 <translation id="6732087373923685049">камер</translation>
+<translation id="6736243959894955139">Хаяг</translation>
 <translation id="6738516213925468394">Таны өгөгдлийг таны <ph name="BEGIN_LINK"/>синкийн нэвтрэх үгтэй<ph name="END_LINK"/> <ph name="TIME"/>-д синк хийсэн байна. Синкийг эхлүүлэхийн тулд үүнийг оруулна уу.</translation>
 <translation id="6740851646645036700">Та одоогоор бичих тусламжийн хязгаартаа хүрлээ. Дараа дахин оролдоно уу.</translation>
 <translation id="674375294223700098">Серверийн гэрчилгээний алдаа танигдахгүй байна.</translation>
@@ -3498,7 +3493,6 @@
 <translation id="691046363691324218">Нөхөн төлөх дугаар</translation>
 <translation id="6915804003454593391">Хэрэглэгч:</translation>
 <translation id="6916193791494646625">Татаж буй шалтгааныг өгнө үү (шаардлагатай)</translation>
-<translation id="6917795328362592458">Таны дөнгөж сая ашигласан нууц үгийг өгөгдлийн зөрчлөөс оллоо. Таны бүртгэлүүдийг хамгаалахын тулд Нууц үгний менежер хадгалсан нууц үгнүүдээ шалгахыг зөвлөж байна.</translation>
 <translation id="8995127535539248248">Табын бүлэг хуваалцах, нэгдэх, хамтран ажиллахын тулд тохиргоог нээж, Brave-д нэвтрэхийг зөвшөөрөхийг асаана уу</translation>
 <translation id="6921197121276419421">Веб аппликэйшнүүдийг суулгахыг зөвшөөрсөн</translation>
 <translation id="6922905531092220751">Зурган хавсралтыг хасах</translation>
@@ -3655,7 +3649,6 @@
 <translation id="7173338713290252554">Веб дээрх үнийн түүх</translation>
 <translation id="7174545416324379297">Нэгтгэсэн</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> болон бусад <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> болон бусад <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">Дахин сэргээх</translation>
 <translation id="7182878459783632708">Журам тохируулаагүй</translation>
 <translation id="7186833457841277072">Дугтуй (бэхэн)</translation>
 <translation id="7186840261985974511">Дугтуй #12</translation>
@@ -3840,7 +3833,6 @@
 <translation id="7489919936111034362">Таны Brave Драйв сан дүүрсэн байна</translation>
 <translation id="7490622939531327327">Маягтын илүү ухаалаг ойлголт</translation>
 <translation id="7495528107193238112">Энэ контентыг блоклосон байна. Асуудлыг шийдвэрлэхийн тулд сайтын өмчлөгчтэй холбогдоно уу.</translation>
-<translation id="1314010941893038514">Та Brave-д худалдан авалт хийхдээ цахим хэтэвч, Pix-г сонголт болгон харна уу</translation>
 <translation id="7499684925421947861"><ph name="ACTOR_NAME"/>-д таны өмнөөс <ph name="DOMAIN"/>-д нэвтрэхийг зөвшөөрөх үү?</translation>
 <translation id="7501663406926337752">Танай админ уг сайтыг дарцагласан байна</translation>
 <translation id="7502044688973049724">мэдээллээ удирдах</translation>
@@ -3963,7 +3955,6 @@
 <translation id="7676840398262504532">Танай байгууллага хуулахыг хянадаг</translation>
 <translation id="767806704757698045">Зөвхөн дэмжигдсэн сайт дээр ажилладаг</translation>
 <translation id="7678730592635586336">Видеог дахин бичих</translation>
-<translation id="7679287273775285018">Цахим хэтэвчээр төлөх</translation>
 <translation id="4628681623692678085">Brave-н тохиргоонд хөтчийн түүхээ үзэх болон удирдана уу</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, хугацаа нь <ph name="CARD_EXPIRATION"/>-д дуусна</translation>
 <translation id="7682287625158474539">Хүргэлт</translation>
@@ -4038,7 +4029,6 @@
 <translation id="7791543448312431591">Нэмэх</translation>
 <translation id="7798389633136518089">Үүлэн эх сурвалжаар удирдамжийг тохируулаагүй тул үл хэрэгссэн.</translation>
 <translation id="7800304661137206267">Мессеж баталгаажуулалт болон <ph name="KX"/> түлхүүр солилцооны механизмд зориулан <ph name="MAC"/>-ийн холболт <ph name="CIPHER"/>-ийн тусламжтай кодлогдсон.</translation>
-<translation id="780228007282527248">Хайлтаа сайжруулахын тулд таб, зураг нэмнэ үү</translation>
 <translation id="7802523362929240268">Энэ нь хууль ёсны сайт байна</translation>
 <translation id="7802989406998618639"><ph name="SIDE_OF_CARD"/>-д байх <ph name="NUMBER_OF_DIGITS"/> оронтой аюулгүй байдлын кодыг оруулснаар таны банк таныг өөрөө мөн болохыг баталгаажуулах боломжтой</translation>
 <translation id="780301667611848630">Үгүй, баярлалаа</translation>
@@ -4063,7 +4053,6 @@
 <translation id="7844689747373518809">{COUNT,plural, =0{Байхгүй}=1{1 апп (<ph name="EXAMPLE_APP_1"/>)}=2{2 апп (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}other{# апп (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">Алдаа гарлаа. Дахин оролдоно уу.</translation>
 <translation id="784623644169604270">Саяхны үйл ажиллагаа байхгүй байна</translation>
-<translation id="7848926355794727168">Автомат хөтөч</translation>
 <translation id="7851768487828137624">Канар</translation>
 <translation id="7853222852810008596">Дараа төлөх үйлчилгээг энэ валютаар ашиглах боломжгүй</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4102,6 +4091,7 @@
 <translation id="7916162853251942238">Флексо суурь</translation>
 <translation id="7916802424606434188"><ph name="WINDOW_INDEX"/> цонхыг (<ph name="NUM_TABS"/> таб) шинэ цонхонд нээх</translation>
 <translation id="791698251820376781">Танай байгууллага танд нэвтрэхийг зөвшөөрдөггүй</translation>
+<translation id="7918936720558783139">Таны хадгалсан саналыг автоматаар бөглөх хэсгийг ашиглан тооцоо хийх үед ашиглах боломжтой. <ph name="BEGIN_LINK"/>Санал удирдах<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">Тасалбар, арга хэмжээ болон бусад мэдээллийг зөвхөн бөглөсөн маягтаасаа бус үзсэн хуудаснуудаасаа хадгалаарай. Дараа нь арга хэмжээний тасалбар, лояалти карт зэрэг картууддаа шуурхай хандаарай. Таны хадгалсан мэдээлэл таны төхөөрөмж, Brave-н бүтээгдэхүүн дээр харагдах боломжтой.</translation>
 <translation id="7930282586031445870">"Одоо ав, дараа төл" төлбөрийн хэрэгслийн үйлчилгээний нөхцөлийн дэлгэцийг хаасан.</translation>
 <translation id="7932035970207573919">Ажлын хаяг, <ph name="ADDRESS"/></translation>
@@ -4109,7 +4099,6 @@
 <translation id="7932579305932748336">Хамгаалалтын өнгөлгөө хийх</translation>
 <translation id="79338296614623784">Зөв утасны дугаар оруулна уу</translation>
 <translation id="8329449853370113380"><ph name="URL"/> хамгаалсан агуулгыг тоглуулах хүсэлтэй байна. Таны төхөөрөмжийн таниулбарыг Brave-с баталгаажуулна.</translation>
-<translation id="7935318582918952113">DOM цэвэршүүлэгч</translation>
 <translation id="7935520077478121175">Хөдөлгөөн мэдрэгчийг зөвшөөрсөн</translation>
 <translation id="7937163678541954811">Энэ картын Карт баталгаажуулалтын кодыг шифрлэх бөгөөд илүү хурдан тооцоо хийхэд зориулж таны төхөөрөмжид хадгална</translation>
 <translation id="7937554595067888181"><ph name="EXPIRATION_DATE_ABBR"/>-д дуусна</translation>
@@ -4118,6 +4107,7 @@
 <translation id="7942349550061667556">Улаан</translation>
 <translation id="7943397946612013052">Татахыг блоклосон</translation>
 <translation id="7943893128817522649">Олон файлыг автоматаар татахыг хүсэх боломжтой</translation>
+<translation id="7947144323420971076">Хуваалцахыг асаахын тулд сонгоно уу</translation>
 <translation id="7947285636476623132">Хүчингүй болох жилийг шалгаад дахин оролдоно уу</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave-н онцлогуудын талаар мэдэж авахын тулд эхлээд Tab, дараа нь Enter дээр дарна уу</translation>
 <translation id="7947964969544524438">Бүртгэлтэй зорчигчийн дугаарыг (Known Traveler Number) аюулгүй хадгалаарай</translation>
@@ -4155,7 +4145,6 @@
 <translation id="7997855386298213183">хуваалцсан таб</translation>
 <translation id="7999482381722829925">Нийтлэг орхигддог хэсгүүдэд чиглэсэн, өрөө бүрээр нь ангилсан гүн цэвэрлэгээний дараалал бүхий шалгах хуудас үүсгэнэ үү</translation>
 <translation id="800218591365569300">Санах ойн багтаамжийг нэмэгдүүлэхийн тулд бусад таб, эсвэл программыг хаана уу.</translation>
-<translation id="8002230960325005199">Холбоотой сайтуудыг шинэ табд харна уу</translation>
 <translation id="8003046808285812021">“<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">Хөтөч</translation>
 <translation id="8009225694047762179">Нууц үгийг удирдах</translation>
@@ -4171,6 +4160,7 @@
 <translation id="8029829038322015001">Улаан 1</translation>
 <translation id="8032546467100845887">Тунгалаг</translation>
 <translation id="8035152190676905274">Үзэг</translation>
+<translation id="803703704549420287">Шүүлтүүр арилгах</translation>
 <translation id="8037117624646282037">Энэ төхөөрөмжийг саяхан хэн ашигласан бэ?</translation>
 <translation id="803771048473350947">Файл</translation>
 <translation id="8038182528865038593">Улаан 2</translation>
@@ -4195,7 +4185,6 @@
 <translation id="8079976827192572403">Аюултай сайт</translation>
 <translation id="8086971161893892807">Ноорог</translation>
 <translation id="8087558780672230449"><ph name="MERCHANT_ORIGIN"/> дээр таны төлбөрийг зохицуулахын тулд <ph name="APP_ORIGIN"/>-г ачаалж байна.</translation>
-<translation id="8088680233425245692">Өгүүллийг үзэх үйлдэл амжилтгүй болсон байна.</translation>
 <translation id="808894953321890993">Нууц үгийг солих</translation>
 <translation id="8091372947890762290">Сервер дээр идэвхжүүлэхийг хүлээж байна</translation>
 <translation id="8092254339843485299">6 x 8 инч</translation>
@@ -4243,6 +4232,7 @@
 <translation id="8172809706700703589">Миний аялалд зориулж авч явах зүйлсийн жагсаалт үүсгэнэ үү</translation>
 <translation id="8174047975335711832">Төхөөрөмжийн мэдээлэл</translation>
 <translation id="8175053171643471349">Лояалти картыг удирдах</translation>
+<translation id="817536628389054635">Холбоо барих мэдээллийг бөглөсөн: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Та нэвтэрсэн тул Brave таны картыг таны Brave Бүртгэлд хадгалахыг санал болгож байна. Та энэ ажиллах төлөвийг тохиргоонд өөрчилж болно.</translation>
 <translation id="8176440868214972690">Энэ төхөөрөмжийн администратор дараах вебсайтууд руу тохиргоо эсвэл бодлого зэрэг зарим мэдээллийг илгээсэн.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/>-г контентын улмаас блоклосон}other{<ph name="FILE_COUNT"/> файлыг контентын улмаас блоклосон}}</translation>
@@ -4356,6 +4346,7 @@
 <translation id="8363502534493474904">Нислэгийн горимыг унтрааж байна</translation>
 <translation id="8363929499301563123">Вебсайтын күүки (саяхан зочилсон вебсайт дээрх нэвтэрсэн төлөвийг хадгална)</translation>
 <translation id="8364627913115013041">Тохиргоо хийгдээгүй.</translation>
+<translation id="8364664414979300296">Хайлтаа сайжруулахын тулд таб, зураг болон бусад зүйлийг нэмнэ үү</translation>
 <translation id="836616551641291797">Таны хөтчийг хэрхэн удирддаг талаар нэмэлт мэдээлэл авах</translation>
 <translation id="8367705492654390392">Хүссэн зүйлээ асуугаарай</translation>
 <translation id="8368001212524806591">Үнэ хянах</translation>
@@ -4478,6 +4469,7 @@
 <translation id="8577348305244205642">Виртуал карт боломжгүй байна</translation>
 <translation id="8579000896558714521">Гарыг дарах</translation>
 <translation id="531351359448899534">Нууц үгний менежер зэрэг Brave-н үйлчилгээг ашиглан нэвтэрсэн</translation>
+<translation id="8580478010934016252">Төлбөрийн хэрэгсэл рүү очих</translation>
 <translation id="8581064022803799721">Энэ хуудсыг <ph name="LAST_BOOKMARKS_FOLDER"/>-д хадгалсан.</translation>
 <translation id="858637041960032120">Утасны дугаар нэмэх</translation>
 <translation id="8587100480629037893">Гар хянахыг зөвшөөрөөгүй</translation>
@@ -4512,6 +4504,7 @@
 <translation id="8663226718884576429">Захиалгын дүн, <ph name="TOTAL_LABEL"/>, Дэлгэрэнгүй</translation>
 <translation id="8663909737634214500">Оптик диск</translation>
 <translation id="8664326323360157684">Интернэтээр үзсэн өгөгдлийг устгах...</translation>
+<translation id="8671317591140346153">Бүх үзэлт</translation>
 <translation id="8671519637524426245"><ph name="SECURE_DNS_SALT"/>-н утга нь шаардлагатай хэмжээнд нийцэхгүй байна.</translation>
 <translation id="867224526087042813">Гарын үсэг</translation>
 <translation id="8675446170353411473">Таны файлуудыг <ph name="CLOUD_PROVIDER"/>-д байршуулж байна</translation>
@@ -4682,6 +4675,7 @@
 <translation id="8975263830901772334">Таны хэвлэх файлуудын нэр</translation>
 <translation id="8982884016487650216">PDF-г ачаалж дууслаа</translation>
 <translation id="8983369100812962543">Та одоо энэ аппын хэмжээг өөрчлөх боломжтой</translation>
+<translation id="8984453891367472218">Бүлгээр эрэмбэлэх</translation>
 <translation id="8984785270737450103">Одоогоор хуваалцахыг унтраасан</translation>
 <translation id="8985112471026018799">Илүү хурдан тооцоо хийхэд зориулж картаа хадгалах</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave-д хөтчийн түүхээ үзэхийн тулд эхлээд tab, дараа нь Enter дээр дарна уу</translation>
@@ -4759,7 +4753,6 @@
 <translation id="91108059142052966">Администраторын бодлого нь нууцлалтай контент харагдах үед <ph name="APPLICATION_TITLE"/>-тай дэлгэц хуваалцахыг идэвхгүй болгоно</translation>
 <translation id="9114101423898634479">Бүртгэлтэй аялагчийн дугаар нэмэх</translation>
 <translation id="9114524666733003316">Картыг баталгаажуулж байна...</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Аяллаа үргэлжлүүлэх болон Brave-н түүхдээ хамааралтай үйл ажиллагааг харахын тулд Tab, дараа нь Enter дээр дарна уу</translation>
 <translation id="9119042192571987207">Байршуулсан</translation>
 <translation id="9119764377203471454">Хавсралт нэмэх боломжгүй</translation>
 <translation id="9120593907434185157">Хаягийг хадгалах</translation>
@@ -4785,6 +4778,7 @@
 <translation id="9155211586651734179">Аудионы нэмэлт хэрэгслийг залгасан</translation>
 <translation id="9157595877708044936">Тохиргоог хийж байна ...</translation>
 <translation id="9158491153040481956">Та олон нийтийн өгөгдлийн зөрчлөөс олдсон нууц үгийг саяхан өөрчилсөн. Асуудал гарсан тохиолдолд Нууц үгний менежер танд нэвтрэхэд туслах боломжтой.</translation>
+<translation id="9161172953291434881">Та энэ сайтад өгөгдлөө даатгахдаа итгэлтэй байна уу?</translation>
 <translation id="9161794544616754735">{0,plural, =1{<ph name="FILE_NAME"/> эмзэг контент агуулж байж магадгүй}other{<ph name="FILE_COUNT"/> файл эмзэг контент агуулж байж магадгүй}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> – Бүтэн дэлгэцээс гарахын тулд |<ph name="ACCELERATOR"/>| дээр дарна уу</translation>
 <translation id="9163287596625611517">Slack-н мессеж</translation>
@@ -4813,12 +4807,10 @@
 <translation id="9192361865877479444">Металл (мaтте)</translation>
 <translation id="9193018794001479794">Сайтар боловсруулах</translation>
 <translation id="9194783551575429711"><ph name="AI_ENGINE_NAME"/>-с асуух</translation>
-<translation id="6436745840109002184">Танай байгууллага таны Brave Бүртгэлд хадгалахыг хязгаарлахад та табын бүлэг хуваалцах, нэгдэх боломжгүй</translation>
 <translation id="1909245870069628406">Таны Brave Бүртгэл <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> дээр хөтчийн түүхийн өөр хэлбэртэй байж болзошгүй</translation>
 <translation id="9199905725844810519">Хэвлэхийг блоклосон байна</translation>
 <translation id="9204089334327209740">Байршуулж дууссаны дараа та <ph name="CLOUD_PROVIDER"/> дахь файлуудаа өөрчлөх боломжтой. Хогийн саван дахь аливаа файл зэрэг дотоод хадгалах санг автоматаар хасна.</translation>
 <translation id="9205078245616868884">Таны өгөгдлийг таны синк хийх нэвтрэх үгтэй шифрлэсэн. Синкийг эхлүүлэхийн тулд үүнийг оруулна уу.</translation>
-<translation id="9207861905230894330">Өгүүллийг нэмэх явц амжилтгүй боллоо.</translation>
 <translation id="9209339767782560829">Таны нэвтрэх сертификатыг ашиглахад асуудал гарлаа.</translation>
 <translation id="9210152531668884481">Би зөвшөөрч байна</translation>
 <translation id="9213433120051936369">Харагдах байдлыг өөрчлөх</translation>

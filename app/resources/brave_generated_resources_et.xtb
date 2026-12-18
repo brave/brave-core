@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Lisateave Widevine'i kohta</translation>
-<translation id="3318169548229684688">laadida alla kõnetuvastusmudel (<ph name="DOWNLOAD_SIZE"/>), et töödelda kõnet selles seadmes</translation>
+<translation id="1492721339708236137">laadida alla kõnetuvastusmudel (umbes 700 MB), et töödelda kõnet selles seadmes</translation>
+<translation id="3438207944895781728">asendada ingliskeelne kõnetuvastusmudel inglise ja teisi keeli toetava mudeliga (umbes 700 MB), et töödelda kõnet selles seadmes</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> palub teil</translation>
 <translation id="3218385319396786393">Automaatesitus blokeeriti sellel lehel</translation>
 <translation id="4988333904713528597">Luba alati automaatesitust saidil <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="7404610376221341525">Brave’i otsing</translation>
 <translation id="8184318863960255706">Lisateave</translation>
 <translation id="780301667611848630">Ei, aitäh</translation>
-<translation id="1162706247109707219">Klõpsates nupul OK kinnitate, et teie Brave'i install EI saa kriitilisi turvaparandusi enne värskendamist Windows 10-ks või uuemaks versiooniks. Seda hoiatust rohkem EI kuvata.</translation>
+<translation id="8676825130735205504">Klõpsates nupul OK kinnitate, et teie Brave'i install EI saa kriitilisi turvaparandusi enne, kui värskendate Windows 10 versioonile 1809 või uuemale. Seda hoiatust rohkem EI kuvata.</translation>
 <translation id="2971591422768125177">Klõpsates nupul OK kinnitate, et teie Brave'i install EI saa kriitilisi turvaparandusi enne kui värskendamist macOS 13 või uuemaks versiooniks. Seda hoiatust rohkem EI kuvata.</translation>
 <translation id="6020553119523541665">See vaheleht on teises aknas aktiivne</translation>
 <translation id="4987392683074136770">Sellel vahelehel klõpsamine toob selle sisu sellesse aknasse</translation>
 <translation id="8355523213948477234">Tükeldatud vaate menüünupp</translation>
+<translation id="5676222075684431564">Lingi kiirvaade</translation>
 <translation id="6040143037577758943">Sulge</translation>
 <translation id="6665472986740899785">Brave'i Teavituse reklaam</translation>
 <translation id="5253166205743627564">Täname, et toetate Brave Searchi, klõpsates erakuulutusel. Erinevalt Big Techist mõõdame reklaami tulemuslikkust anonüümselt, et säilitada teie privaatsust.</translation>
@@ -179,9 +181,17 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="4375473250631001683">Peida külgriba ikoon</translation>
 <translation id="2613033293035359003">Peida külgriba</translation>
 <translation id="4233010476457917696">Näita külgriba</translation>
+<translation id="2366861772984716643">Kuva mobiiliversioon</translation>
+<translation id="2605900499867742421">Kuva lauaarvuti versioon</translation>
+<translation id="5096629228858841636">Ava paneelis</translation>
+<translation id="6323406350879995440">Ava vahelehel</translation>
 <translation id="7829322605042304637">Peida külgriba ikoon</translation>
 <translation id="7349915168363514678">Peida külgriba</translation>
 <translation id="5404213409401164238">Näita külgriba</translation>
+<translation id="6132192266829502401">Kuva mobiiliversioon</translation>
+<translation id="5216791116109025054">Kuva lauaarvuti versioon</translation>
+<translation id="7795485631246221742">Ava paneelis</translation>
+<translation id="7431031462514584914">Ava vahelehel</translation>
 <translation id="9149866541089851383">Muuda...</translation>
 <translation id="1181037720776840403">Eemalda</translation>
 <translation id="7513769021866698486">Üksuse muutmine</translation>
@@ -224,8 +234,14 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="208311458690012764">Arhiveeritud versiooni pole saadaval</translation>
 <translation id="4515057635283480525">Interneti Arhiiv salvestab paljude veebilehtede varasemad versioonid. Kas soovid seda lehte arhiivist otsida?</translation>
 <translation id="8252977752585110703">Vabandust, kontrollisime Interneti Arhiivi ja sellel puudub selle lehe arhiveeritud versioon.</translation>
+<translation id="8760033542299950706">Interneti Arhiivis on sellest lehest arhiveeritud versioon.</translation>
+<translation id="9058191570984399120">Mine arhiveeritud versioonile</translation>
 <translation id="8748778103033196270">Otsi arhiivist</translation>
 <translation id="7369915833843501413">Otsin arhiivist</translation>
+<translation id="7624590129416334752">See leht puudub, kuid arhiveeritud versioon on saadaval</translation>
+<translation id="8866449065844831005">Suuname teid arhiveeritud versioonile kuupäevaga <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Suuname teid arhiveeritud versioonile.</translation>
+<translation id="5705005007579711853">Ümbersuunamine <ph name="SECONDS"/> pärast…</translation>
 <translation id="191143826155037518">Brave’i pakutakse teile <ph name="BEGIN_LINK_MPL"/>Mozilla avaliku litsentsi 2.0<ph name="END_LINK_MPL"/> (MPL) alusel ja see sisaldab <ph name="BEGIN_LINK_OSS"/>avatud lähtekoodiga tarkvara<ph name="END_LINK_OSS"/> erinevate teiste litsentside alusel.
         Saate lugeda <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>juhiseid selle kohta, kuidas laadida alla ja luua endale<ph name="END_LINK_BUILD_INSTRUCTIONS"/> spetsiifiline <ph name="BEGIN_LINK_SOURCE_CODE"/>lähtekood, mida kasutati selle koopia loomiseks<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Lisa kõik vahelehed järjehoidjatesse...</translation>
@@ -300,6 +316,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="480565261566115689">Minimeeri vahelehed</translation>
 <translation id="7194343495483122559">Laienda vahelehti</translation>
 <translation id="1199054713803577378">Minimeeri vahelehed</translation>
+<translation id="620063008506210600">Laienda vahelehtede puu</translation>
+<translation id="4208654390747064450">Ahenda vahelehtede puu</translation>
 <translation id="1337946268962884806">Kohandatud järjestus</translation>
 <translation id="8373664339577369248">kohandatud järjestus</translation>
 <translation id="8120600068258956006">Lisa esitusloendisse</translation>
@@ -379,6 +397,7 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="7103144720752576727">Avamisel saadab see automaatselt kõigi mitteprivaatsete vahekaartide pealkirjad ja päritolu Leole nende klassifitseerimiseks. Kui lülitate sisse ka lehesisu saatmise, saadetakse ka iga vahekaardi teksti lühikesed väljavõtted.</translation>
 <translation id="3435896845095436175">Luba</translation>
 <translation id="9031526219709160683">Brave saab aidata optimeerimist sellel saidil. Kas soovite vaadata Brave soovitusi?</translation>
+<translation id="8460673600067363558">Brave saab ühilduvatel saitidel privaatsusseadeid maksimaalse kaitse tagamiseks automaatselt kohandada.</translation>
 <translation id="5739953050957336013">Vaata soovitusi</translation>
 <translation id="515462386448976244">Privaatsusseadete soovitustööriist</translation>
 <translation id="6911328085206170823">Ära näita selle saidi puhul</translation>
@@ -388,6 +407,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="6501807887341963552">Teema ja värvid</translation>
 <translation id="6724227215236550330">Salvestatud paroolid ilmuvad siia. Paroolide importimiseks <ph name="BRAND"/> sellesse seadmesse <ph name="BEGIN_LINK"/> valige CSV-fail<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Paroolide importimiseks selle seadme asukohta <ph name="BRAND"/> valige CSV-fail</translation>
+<translation id="6818157257618475668">Täida paroolid automaatselt Brave'iga</translation>
+<translation id="7501197127389963009">Lülitage see välja, et Brave ei täidaks ega salvestaks paroole (näiteks kui kasutate kolmanda osapoole paroolihaldurit).</translation>
 <translation id="8570228839666486945">Seadmega AI</translation>
 <translation id="7447041379556102185">Seadmes toimuv kõnetuvastus</translation>
 <translation id="3456536577668402695">Sinu otsinguid ja lehe sisu töödeldakse selles seadmes. Mitte midagi ei saadeta Brave'ile ega näe inimülevaatajad.</translation>
@@ -397,6 +418,7 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="4250680216510889253">Ei</translation>
 <translation id="2356070529366658676">Küsi</translation>
 <translation id="4472575034687746823">Alustamine</translation>
+<translation id="142389341645668510">Kohanda Brave'i</translation>
 <translation id="8081858229109418493">Profiili nimi ja ikoon</translation>
 <translation id="6786747875388722282">Laiendused</translation>
 <translation id="984275831282074731">Makseviisid</translation>
@@ -409,6 +431,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="1336940801687497203">Sama mis Windowsil</translation>
 <translation id="8721331068159819483">Sama mis macOSil</translation>
 <translation id="4171684937791228083">Kuva täisekraanil alati tööriistariba</translation>
+<translation id="3623948252408240879">Öörežiim</translation>
+<translation id="391604213407228713">Sunni veebisisu tumedasse režiimi, kui kasutate brauseris tumedat režiimi</translation>
 <translation id="5840822070878669614">Ava Brave'i veebipood</translation>
 <translation id="1692470335103807198">Hangi rohkem teemasid</translation>
 <translation id="2906510232093002459">Brave'i tavapildid</translation>
@@ -469,7 +493,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="4209092469652827314">Suur</translation>
 <translation id="2658845370685508484">Täislaius</translation>
 <translation id="1215972473274650670">Kasuta keritavat kaardi riba</translation>
-<translation id="5219886318310413094">Kuva kinnitatud vahelehed kõigis akendes</translation>
+<translation id="5405586650297060187">Jagatud kinnitatud vahelehed</translation>
+<translation id="3728057095856923016">Kinnitatud vahelehti jagatakse kõigi sama profiili akende vahel</translation>
 <translation id="2396127686705429331">Kuva järjehoidjate nupp</translation>
 <translation id="443318149139185498">Kasuta kontuuri logot peamisel menüü nupul</translation>
 <translation id="2814998458708016836">Kasuta laia aadressiriba</translation>
@@ -605,7 +630,7 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="863171915776379000">Luba Facebooki sisselogimised ja manustatud postitused</translation>
 <translation id="7791141927430186653">Lubage X-i (varem Twitteri) manustatud säutsud</translation>
 <translation id="958971637207126733">Luba LinkedIni manustatud postitused</translation>
-<translation id="1244912498725894944">Mõnda küpsise seadistust kontrollib Brave Shields. Saate neid näha &lt;a href="/content/braveShields"&gt;siin&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Mõnda küpsiste seadistust kontrollib Brave kaitse. Saate neid näha &lt;a href="chrome://settings/content/braveShields"&gt;siin&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Seda seadistust kontrollib Brave Shields.</translation>
 <translation id="352287031024189516">Seda seadistust kontrollib Google Sign-in.</translation>
 <translation id="8792121506918889955">WebRTC IP lahendamise kord</translation>
@@ -617,7 +642,9 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="2224032129673914306">Semantiline ajaloo otsing</translation>
 <translation id="6045998903985162478">Indekseeri külastatud lehed, et leiaksid need hõlpsalt ajaloost, avatud kaartidelt ja Leolt.</translation>
 <translation id="3962946446120925966">Seadmes toimuv kõnetuvastus</translation>
-<translation id="6408242130028978631">Laadige alla kõnetuvastusmudel (<ph name="DOWNLOAD_SIZE"/>), et saidid saaksid kõnet selles seadmes töödelda. Mudeli eemaldamiseks lülitage see säte välja.</translation>
+<translation id="1496673868427056940">Laadige alla kõnetuvastusmudel (umbes 700 MB), et saidid saaksid kõnet selles seadmes töödelda. Mudeli eemaldamiseks valige „Väljas“.</translation>
+<translation id="8666678546361132282">Inglise</translation>
+<translation id="8740605753151105820">Inglise ja muud keeled</translation>
 <translation id="5813105074916486721">Lokaalse ajaloo säilitamine</translation>
 <translation id="5671611745062206644">Kui kaua Brave sinu sirvimisajalugu lokaalselt säilitab</translation>
 <translation id="7184510058087008090">1 päev</translation>
@@ -669,6 +696,7 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="814018970995616154">Kontrollib URL-e koos Brave'i salvestatud ohtlike saitide loendiga.</translation>
 <translation id="1144810021918451336">Ei kaitse sind ohtlike veebisaitide, allalaaditavate failide ja laienduste eest.</translation>
 <translation id="4905744245455598930">Kaitseb ohtlikena tuntud saitide, allalaadimiste ja laienduste eest.</translation>
+<translation id="2662389865993375281">Blokeerib ka laiendused, mille Socket on pahavarana märkinud.</translation>
 <translation id="5570470519803062774">Saitide ja Kaitse sätted</translation>
 <translation id="410351446219883937">Automaatesitus</translation>
 <translation id="3512883292907992390">Luba veebisaitidel videote automaatne taasesitus</translation>

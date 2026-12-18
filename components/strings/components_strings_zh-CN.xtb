@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Gemini 智能查找和填充</translation>
 <translation id="1096545575934602868">此字段最多仅能包含 <ph name="MAX_ITEMS_LIMIT"/> 个条目，超出的条目会被舍弃。</translation>
 <translation id="1099928364755383720">自动进入画中画模式</translation>
-<translation id="7584468665743195331">“继续您的历程”按钮，按 Enter 键即可继续您的历程，以查看您的 Brave 历史记录中的相关活动记录</translation>
 <translation id="1101672080107056897">错误操作</translation>
 <translation id="1104409666019087579">请先填写所有必填字段，然后再保存。</translation>
 <translation id="8424280348953443220">“管理密码”按钮，激活它即可在 Brave 设置中查看和管理您的密码</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504">选择对<ph name="PERMISSION_NAME"/>的权限</translation>
 <translation id="1113000785583998331">保存 IBAN？</translation>
 <translation id="1113869188872983271">撤消顺序调整(&amp;U)</translation>
-<translation id="111897705806685148">使用另一部设备中的通行密钥</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键，即可管理要将哪些 Brave 信息保存到 Brave 账号中</translation>
 <translation id="1121990216147052230">为我列一个待办事项清单</translation>
 <translation id="1123753900084781868">暂时无法使用实时字幕功能</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">策略缓存良好</translation>
 <translation id="1131264053432022307">您复制的图片</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> - 如需退出全屏模式，请从顶部拖动，然后轻触返回按钮</translation>
+<translation id="1132789342529761192">不建议上传</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>，已勾选的菜单项。选择即可关闭分享功能</translation>
+<translation id="11370190534773372">已填写银行卡详细信息</translation>
 <translation id="1138458427267715730">当网络中任一网站上的商品降价时，您会收到提醒</translation>
 <translation id="1142713751288681188">纸张类型</translation>
 <translation id="1142965388643537393">旅行信息</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">除您允许的网站外，已自动阻止所有其他网站显示通知</translation>
 <translation id="1197088940767939838">橙色</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/>移除了标签页“<ph name="WEBSITE_TITLE"/>”</translation>
-<translation id="119944043368869598">全部清除</translation>
 <translation id="1201402288615127009">下一步</translation>
 <translation id="1201895884277373915">来自该网站的更多内容</translation>
 <translation id="1204184165594298176">{0,plural, =1{此文件已被禁止复制}other{<ph name="FILE_COUNT"/> 个文件已被禁止复制}}</translation>
@@ -287,12 +287,12 @@
 <translation id="1462951478840426066">使用您计算机上的字体，以便您能够创作高保真内容</translation>
 <translation id="4855177403643365941">IBAN 已保存到您的 Brave 账号</translation>
 <translation id="1467432559032391204">向左</translation>
+<translation id="1468664791493211953">优惠</translation>
 <translation id="1472675084647422956">展开</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">输入 3 个或更多字词，即可获得写作帮助</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">更改您的密码</translation>
-<translation id="1481450969185702334">查找并填充</translation>
 <translation id="1482372785911828880">超细</translation>
 <translation id="1483493594462132177">发送</translation>
 <translation id="1484449009683144042">这是一项实验性 AI 写作辅助功能，有时可能会出错。
@@ -374,6 +374,7 @@
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/>移除了标签页</translation>
 <translation id="1620510694547887537">摄像头</translation>
 <translation id="1623104350909869708">阻止此页创建其他对话框</translation>
+<translation id="1624535934412288769">列</translation>
 <translation id="1629390138158333592">搜索网络</translation>
 <translation id="1633137413609266904">{0,plural, =1{管理员政策禁止打开这个文件}other{管理员政策禁止打开 # 个文件}}</translation>
 <translation id="1634828734222219955">总计</translation>
@@ -546,7 +547,7 @@
 <translation id="1919526244108283799">400 x 600 毫米</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{无}=1{1 个网站}other{# 个网站}}</translation>
 <translation id="192095259937375524">“分享此标签页”按钮，激活它即可通过分享链接、创建二维码、投放等操作分享此标签页</translation>
-<translation id="1924727005275031552">新</translation>
+<translation id="1924727005275031552">新地址：</translation>
 <translation id="4527827173940627753">Brave 会记录您对该功能的使用情况，例如您的请求以及您在面对建议时是选择接受还是忽略</translation>
 <translation id="1932098463447129402">不早于</translation>
 <translation id="1932629105611536854">配送邮政编码</translation>
@@ -583,6 +584,7 @@
 <translation id="1988881251331415125">如果拼写无误，请<ph name="BEGIN_LINK"/>尝试运行连接诊断工具<ph name="END_LINK"/>。</translation>
 <translation id="1991370806334788445">请尝试允许使用第三方 Cookie。虽然这会降低浏览保护力度，但更有助于确保网站功能按预期正常运行。</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">正在扫描内容...</translation>
 <translation id="1996557034791506430">移除权限？</translation>
 <translation id="1997484222658892567"><ph name="URL"/> 想在您的本地计算机上永久存储大量数据</translation>
 <translation id="1997774360448418989">纸（轻质纸）</translation>
@@ -602,6 +604,7 @@
 <translation id="2025891858974379949">不安全内容</translation>
 <translation id="2027465737841872819">塑料</translation>
 <translation id="2027707238798802149">卡不可用</translation>
+<translation id="2028329426302356196">不建议下载</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>检查代理服务器和防火墙<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">此 Brave 实例在运行时使用了手动设置的命令行 flag。请注意，命令行 flag 随时可能更改，且不在官方支持范围内。</translation>
 <translation id="2033900728810589426">下述快捷字词不能与 <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/> 所定义的默认搜索服务提供商关键字相同：<ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@
 <translation id="2126374524350484896">PDF 制作工具：</translation>
 <translation id="2127090458081644412">密码已保存到此设备</translation>
 <translation id="2127747486437921899">斜体</translation>
-<translation id="2129163794581571479">由 Gemini 中的个性化智能服务提供支持。为改进增强型自动填充功能，我们可能会审核您的请求、网页标题和网址。<ph name="BEGIN_LINK"/>管理设置<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">您指定的模板未必会被应用，因为 DnsOverHttpsMode 政策未设置。</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">“启用支付信息自动填充”底部动作条已以最大高度显示。</translation>
@@ -689,7 +691,6 @@
 <translation id="2155260325161282517">5 x 7 英寸</translation>
 <translation id="8044375818484186220">已保存的地址可在各 Brave 产品中通用。这不会更改现有工作地址。此地址将保存至您的 Brave 账号：<ph name="ACCOUNT"/>。</translation>
 <translation id="2157640075051554492">价格跟踪通知</translation>
-<translation id="2158964559178498011">自动填充功能可在更多位置使用 - 按两次 Ctrl 键即可查找并填充信息</translation>
 <translation id="2161656808144014275">文字</translation>
 <translation id="2162435186600002085">主要标题徽标</translation>
 <translation id="2162535140284745414">获取实时建议，探索 AI 助力的浏览新方式。</translation>
@@ -725,7 +726,6 @@
 <translation id="22081806969704220">纸匣 3</translation>
 <translation id="2210794033760923560">上传报告</translation>
 <translation id="2212735316055980242">找不到策略</translation>
-<translation id="2213606439339815911">正在获取条目…</translation>
 <translation id="2213612003795704869">打印页面</translation>
 <translation id="4680299265942129298">更新 Brave，即可继续使用共享标签页分组</translation>
 <translation id="2214453882118345682">打开相机，轻松购物、实时翻译、拍照识物。</translation>
@@ -854,7 +854,7 @@
 <translation id="240450251994300576">次要标题徽标</translation>
 <translation id="2404715426538856682">信用卡和借记卡 · IBAN · 会员卡</translation>
 <translation id="2404884497378469141">尝试重新复制文件</translation>
-<translation id="2413155254802890957">旧</translation>
+<translation id="2413155254802890957">旧地址：</translation>
 <translation id="2413528052993050574">此服务器无法证明它是<ph name="DOMAIN"/>；其安全证书可能已被撤消。出现此问题的原因可能是配置有误或您的连接被拦截了。</translation>
 <translation id="2414676293664737497">Markdown</translation>
 <translation id="2414886740292270097">深色调</translation>
@@ -926,6 +926,7 @@
 <translation id="2526062290525841862">如需运行此应用，请重新启用独立式 Web 应用 (IWA) 开发者模式</translation>
 <translation id="5151177152796946073">已保存的地址可在各 Brave 产品中通用。此地址将保存至您的 Brave 账号：<ph name="ACCOUNT"/>。</translation>
 <translation id="2527451058878391043">您的银行卡验证码 (CVC) 位于银行卡的正面，即卡号右上角的 4 位数代码。</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>，已勾选</translation>
 <translation id="2529899080962247600">此字段最多只能包含 <ph name="MAX_ITEMS_LIMIT"/> 个条目，在达到这一上限后添加的所有条目都将被忽略。</translation>
 <translation id="2530042584066815841">锁定和使用鼠标</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{以及另外 1 个网域}other{以及另外 # 个网域}}</translation>
@@ -1006,6 +1007,7 @@
 <translation id="2666092431469916601">顶部</translation>
 <translation id="2666117266261740852">关闭其他标签页或应用</translation>
 <translation id="266935134738038806">访问网站</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>，菜单项。选择即可开启分享功能</translation>
 <translation id="2672201172023654893">您的浏览器不受管理。</translation>
 <translation id="2674170444375937751">确定要从历史记录中删除这些页吗？</translation>
 <translation id="2675716371350192683">您的内容不会用于改进 AI 技术。您的组织可能会随时更改这些设置。</translation>
@@ -1077,6 +1079,7 @@
 <translation id="2803320044666896137">由于用户不是关联用户，此政策值将被忽略。</translation>
 <translation id="2807052079800581569">图片 Y 轴位置</translation>
 <translation id="2808278141522721006">您可在“<ph name="SETTINGS"/>”中开启或关闭 Windows Hello</translation>
+<translation id="2820159698793041599">代理服务器无法建立安全连接。</translation>
 <translation id="2820957248982571256">正在扫描…</translation>
 <translation id="282457273878278063">管理联系信息</translation>
 <translation id="2824775600643448204">地址和搜索栏</translation>
@@ -1206,7 +1209,6 @@
 <translation id="3041584414879052436">“先买后付”发卡机构列表已关闭。</translation>
 <translation id="3041612393474885105">证书信息</translation>
 <translation id="5109572183258601052">现在，Brave 可以更智能地理解表单，从而检测和填充更多表单。为此，系统可能会在云端的私密空间中处理网页内容和网址。您可以在“设置”中进行管理。</translation>
-<translation id="9014065296419901407">在 <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>中保存信息可以提升效率，例如在不同 Brave 产品中快速填写表单。您可在 <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/>中<ph name="BEGIN_LINK"/>管理<ph name="END_LINK"/> <ph name="ACCOUNT"/> 的信息</translation>
 <translation id="8418829431154568330">Brave 远程桌面历史记录，包括时间戳、主机和客户端会话 ID</translation>
 <translation id="2396578282884469363">您通常可以安全地连接到网站，但目前 Brave 无法使用安全连接。攻击者可能会试图对您的网络连接进行窃听或修改。<ph name="BEGIN_LEARN_MORE_LINK"/>详细了解此警告<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRODUCT_NAME"/>降价 <ph name="PRICE_DROP"/></translation>
@@ -1255,6 +1257,7 @@
 <translation id="3120807611504813890">信封（轻质纸）</translation>
 <translation id="3121994479408824897">前往 <ph name="DOMAIN"/></translation>
 <translation id="3126023634486644099">标签（永久性）</translation>
+<translation id="3128081114752791872">代理服务器的安全证书无效。</translation>
 <translation id="3131746543143948171">此网站似乎与其他涉嫌钓鱼式攻击、恶意软件和欺诈的网站十分相似。<ph name="BEGIN_LEARN_MORE_LINK"/>了解详情<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">保存身份纠正识别号</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> 现在已经是默认搜索引擎</translation>
@@ -1266,7 +1269,6 @@
 <translation id="3141337053413339205">切换到这个标签页。</translation>
 <translation id="3144458715650412431">已应用测试政策。如需查看政策或重新设置，请访问 chrome://policy/test。系统不会应用管理员政策。</translation>
 <translation id="3145945101586104090">无法对响应解码</translation>
-<translation id="479428530563775053">在 <ph name="GOOGLE_WALLET_TITLE"/>中保存信息可以提升效率，例如在不同 Brave 产品中快速填写表单。您可以在 <ph name="ACCOUNT"/> 的私人凭证设置中控制 <ph name="HOW_INFO_IS_USED_LINK"/>。<ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">服务器临时错误</translation>
 <translation id="6312561205154152917">“创建表格”按钮，激活它即可快速创建新的 Brave 表格</translation>
 <translation id="3154506275960390542">此页包含一个可能无法安全提交的表单。他人可能会在传输过程中查看您所发送的数据；攻击者也可能会修改这些数据，从而改变服务器收到的内容。</translation>
@@ -1297,6 +1299,7 @@
 <translation id="3196374699162453920">预订代码</translation>
 <translation id="3196902089458890316">要始终分享相关标签页，以便获得更优质的回答吗？</translation>
 <translation id="3197136577151645743">可以询问您何时在使用此设备</translation>
+<translation id="3201749168732432347">优惠和会员卡</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键即可在 Brave 设置中管理您要同步的信息</translation>
 <translation id="3203025201812691413">网址不能为空</translation>
 <translation id="320323717674993345">取消付款</translation>
@@ -1444,6 +1447,7 @@
 <translation id="3443504041532578451">光盘（磨光）</translation>
 <translation id="3447661539832366887">此设备的所有者已关闭恐龙游戏。</translation>
 <translation id="3447884698081792621">显示证书（由<ph name="ISSUER"/>签发）</translation>
+<translation id="3449239216441121005">不建议打印</translation>
 <translation id="3450323514459570273">可以请求控制您的 MIDI 设备以及为其重新编程</translation>
 <translation id="3452404311384756672">抓取时间间隔：</translation>
 <translation id="345268527248907593">无法访问此网站</translation>
@@ -1483,6 +1487,7 @@
 <translation id="3525435918300186947">控制 MIDI 设备以及为其重新编程？</translation>
 <translation id="3527624163937328588">移除附件</translation>
 <translation id="3528171143076753409">服务器的证书不受信任。</translation>
+<translation id="3530523231174451299">包括促销代码和会员卡等信息</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{在已同步的设备上至少有 1 项内容}=1{1 项内容（在已同步的设备上还有更多内容）}other{# 项内容（在已同步的设备上还有更多内容）}}</translation>
 <translation id="3531366304259615706">使用屏幕锁定解锁凭证</translation>
 <translation id="3531780078352352885">工作表</translation>
@@ -1507,7 +1512,6 @@
 <translation id="3558335486599406178">IBAN 已保存到 Brave 钱包</translation>
 <translation id="3558573058928565255">日间</translation>
 <translation id="3559897352860026926">请让您的管理员验证其“<ph name="CLOUD_PROVIDER"/>”配置设置。</translation>
-<translation id="3560824484345057728">查看相关网站</translation>
 <translation id="3566021033012934673">您的连接不是私密连接</translation>
 <translation id="3566336457819493938">215 x 315 毫米</translation>
 <translation id="3566681680543111735">复制变体字符串</translation>
@@ -1544,7 +1548,6 @@
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键即可从 Brave 设置中运行安全检查</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>，<ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">此 IBAN 无法保存到 Brave 钱包中，已改为保存到此设备上的 Brave 中。Brave 会在您下次使用此 IBAN 时再次询问您。</translation>
-<translation id="3621401353678567613">如需接收所跟踪商品的降价提醒，请在设置中开启通知。</translation>
 <translation id="362276910939193118">显示全部历史记录</translation>
 <translation id="5043591794632164789">如需使用摄像头，请在<ph name="LINK"/>中授予 Brave 访问权限。</translation>
 <translation id="3624292976554877583">标签（哑光）</translation>
@@ -1571,7 +1574,6 @@
 <translation id="3655670868607891010">如果您频繁遇到此问题，请尝试这些<ph name="HELP_LINK"/>。</translation>
 <translation id="3658742229777143148">修订版本</translation>
 <translation id="3659521826520353662">访问了哪些管理员定义的网站以及访问时间：<ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">由 Gemini 中的个性化智能服务提供支持。<ph name="BEGIN_LINK"/>管理设置<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">搜索销售此商品的其他商店的更多购买选项。</translation>
 <translation id="3664782872746246217">关键字：</translation>
 <translation id="3670030362669914947">号码</translation>
@@ -1622,7 +1624,6 @@
 <translation id="8077319455765501118">若要将 Brave 密码管理工具与 macOS 钥匙串搭配使用，请重新启动 Brave 并允许访问钥匙串。您的标签页会在重新启动后重新打开。</translation>
 <translation id="2967969024210491578">Brave 浏览器将不再需要您的指纹来自动填充密码</translation>
 <translation id="3729811201279509483">手动添加标签页</translation>
-<translation id="3732370487905329239">预计送达日期</translation>
 <translation id="8656776619448807468">Brave 浏览器正尝试在 <ph name="APP_NAME"/> 上填充您的敏感信息。</translation>
 <translation id="3738166223076830879">您的浏览器由管理员管理。</translation>
 <translation id="3739842843727261045">选择“我喜欢”可对这些结果给予正面反馈</translation>
@@ -1667,7 +1668,6 @@
 <translation id="3800436529451849929">来自 <ph name="SITE"/></translation>
 <translation id="3801297763951514916">您经常访问</translation>
 <translation id="380329542618494757">姓名</translation>
-<translation id="3309359684969494714">当您在 Brave 中购物时，可看到电子钱包选项</translation>
 <translation id="3803801106042434208">这些搜索引擎在您所在地区非常热门</translation>
 <translation id="3804112825000113857">查看自动填充功能设置</translation>
 <translation id="9139904989334087578">将支付方式保存在您的 Brave 账号中，以便在 Brave 中购物时自动填充</translation>
@@ -1747,7 +1747,7 @@
 <translation id="3949601375789751990">您的浏览记录会显示在此处</translation>
 <translation id="3949790930165450333"><ph name="DEVICE_NAME"/> (<ph name="DEVICE_ID"/>)</translation>
 <translation id="3949870428812919180">尚未保存任何付款方式</translation>
-<translation id="3950560191811267370">商务底部动作条已关闭</translation>
+<translation id="3950560191811267370">商务底栏已关闭</translation>
 <translation id="3950574001630941635">重启教程</translation>
 <translation id="3950820424414687140">登录</translation>
 <translation id="3953505489397572035">此价格即是一般价格</translation>
@@ -1845,11 +1845,9 @@
 <translation id="4107047499377819067">已开始安装 VPN 后台服务，这可能需要几分钟时间。</translation>
 <translation id="4110642094637545339">Google Pay、AfterPay 徽标</translation>
 <translation id="4110652170750985508">查看您的付款</translation>
-<translation id="411071007970303441">所有操作者</translation>
 <translation id="4112140312785995938">快退</translation>
 <translation id="270198531912208609">要将这张卡的信息保存到您的 Brave 账号中和此设备上吗？</translation>
 <translation id="4114146879518089587">继续访问网站</translation>
-<translation id="4115378294792113321">洋红色</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">政策范围不受支持。</translation>
@@ -1960,6 +1958,7 @@
 <translation id="4297502707443874121">第 <ph name="THUMBNAIL_PAGE"/> 页的缩略图</translation>
 <translation id="4297937944457164390">已更新<ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">无需上传二维码就能即时付款</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">此网站的 Cookie 会在您的 ChromeOS 设备之间同步。如需管理同步内容，请前往<ph name="SYNC_SETTINGS"/>。</translation>
 <translation id="4299360487321267760">“<ph name="APP_NAME"/>”来源 <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">快捷方式的名称超出了允许的长度上限（<ph name="MAX_LENGTH"/> 个字符）。</translation>
@@ -2057,7 +2056,6 @@
 <translation id="3741072729587003870">已发送到 <ph name="DEVICE_NAME"/> 上的 Brave</translation>
 <translation id="7615139038297294584">“管理网站设置”按钮，激活它即可在 Brave 设置中管理各网站的权限及存储的数据</translation>
 <translation id="4451135742916150903">可以询问能否连接到 HID 设备</translation>
-<translation id="8416018650396907203">您刚才使用的密码遭遇了数据泄露。为确保您的账号安全，Brave 密码管理工具建议您检查已保存的所有密码。</translation>
 <translation id="4454620051637646665">关闭横幅</translation>
 <translation id="4458013283022578512">输入问题</translation>
 <translation id="4458516738555515761">政策提取</translation>
@@ -2069,6 +2067,7 @@
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>。<ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">下一首</translation>
 <translation id="4480760608050410381">MP4 视频</translation>
+<translation id="4487815908577379452">填充优惠和会员卡</translation>
 <translation id="4489023393592172404">Kaku 4 信封</translation>
 <translation id="4489977488133295402">先验证身份，再自动填充支付方式</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2129,10 +2128,10 @@
 <translation id="4603727370377253901">航班预订</translation>
 <translation id="8338928872956435647">查看 Brave 使用窍门</translation>
 <translation id="460848736049414407">已被管理员屏蔽</translation>
-<translation id="4610279718074907952">此网站属于由 <ph name="SET_OWNER"/> 定义的群组，该群组可查看您的活动记录</translation>
 <translation id="4612631413844865947">通过 <ph name="PAYMENT_APP_ORIGIN"/> 处理您在 <ph name="MERCHANT_ORIGIN"/> 上的订单时出错。</translation>
 <translation id="4612904677925722054">此网站可能含有少儿不宜的内容。你必须获得家长或监护人的同意，才能访问此网站。</translation>
 <translation id="4613873770449493819">网址必须指向 <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/> 网域。</translation>
+<translation id="4615154194248230658">此模式似乎无法匹配有效的邮箱域名。用户可能无法登录，或者现有个人资料可能会被移除。</translation>
 <translation id="4619564267100705184">请验证是您本人在操作</translation>
 <translation id="4619669610757527494">将驾照保存到 Brave 钱包</translation>
 <translation id="4622292761762557753">仍然转移</translation>
@@ -2169,8 +2168,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>了解详情<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">翻译网页吗？</translation>
 <translation id="468314109939257734">查看您的虚拟卡号</translation>
-<translation id="4684818564800397688">自动填充功能可在更多位置使用 - 按两次 ⌘ 键即可查找并填充信息</translation>
 <translation id="4686942373615810936">创建时间：刚刚</translation>
+<translation id="468826602575103388">选择即可关闭分享功能</translation>
 <translation id="4690205240253392065">选择先买后付服务提供商</translation>
 <translation id="4692623383562244444">搜索引擎</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> - 问问 <ph name="KEYWORD_SHORT_NAME"/></translation>
@@ -2235,6 +2234,7 @@
 <translation id="4775456404799771098">您将永久丢失该文件</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{已拦截弹出式窗口}other{已拦截 # 个弹出式窗口}}</translation>
 <translation id="4780366598804516005">信箱 1</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> 想使用您数字钱包中的个人信息。</translation>
 <translation id="4785273477715803444">过滤日志</translation>
 <translation id="752757955979594126">管理 Brave 账号</translation>
 <translation id="4785689107224900852">切换到这个标签页</translation>
@@ -2276,6 +2276,7 @@
 <translation id="4850886885716139402">查看</translation>
 <translation id="3418609161696289726">在 Brave Keep 中快速创建新记事</translation>
 <translation id="4855395119669662878">您的管理员将于 <ph name="DATE_TIME"/>开始将文件上传到<ph name="CLOUD_PROVIDER"/>。在文件上传完成之前，请让设备保持连接状态。在上传期间，您将只能读取本地文件。</translation>
+<translation id="3197352265731042725">在 <ph name="GOOGLE_WALLET_TITLE"/>中保存信息可以提升效率，例如在不同 Brave 产品中快速填写表单。您可以在 <ph name="ACCOUNT"/> 的私人凭证设置中控制<ph name="HOW_INFO_IS_USED_LINK"/>。</translation>
 <translation id="485902285759009870">正在核对动态密码…</translation>
 <translation id="4860260582253463350">若要继续访问 YouTube，我们需要确认你的身份。系统将会沿用家长或监护人在 Family Link 中的设置。</translation>
 <translation id="4861514638281352187">安全地添加身份纠正识别号</translation>
@@ -2503,7 +2504,7 @@
 <translation id="5216942107514965959">上次访问时间：今天</translation>
 <translation id="5217759126664161410">协议格式无效。</translation>
 <translation id="5221377878828867877">您的组织会监控密码重复使用情况</translation>
-<translation id="5222676887888702881">退出</translation>
+<translation id="5222676887888702881">退出账号</translation>
 <translation id="5222812217790122047">需要提供电子邮件地址</translation>
 <translation id="5226979307236834587">如何礼貌地拒绝邀约？</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>。<ph name="LOGO_DESCRIPTION"/></translation>
@@ -2575,7 +2576,7 @@
 <translation id="5331585574693522196">设为默认</translation>
 <translation id="5332219387342487447">送货方式</translation>
 <translation id="5332769172018416402">发消息申请</translation>
-<translation id="533323551986281710">商务底部动作条已全屏打开</translation>
+<translation id="533323551986281710">商务底栏已全屏打开</translation>
 <translation id="5334013548165032829">详细的系统日志</translation>
 <translation id="5340250774223869109">此应用已被禁用</translation>
 <translation id="5342666539242413840">文本已复制到剪贴板</translation>
@@ -2638,7 +2639,6 @@
 <translation id="5447235695608032700">允许 <ph name="SITE"/> 使用其保存的与您相关的信息</translation>
 <translation id="5447973833955560753">恢复密码</translation>
 <translation id="5452270690849572955">找不到 <ph name="HOST_NAME"/> 的网页</translation>
-<translation id="5452923259299906094">使用电子钱包和 Pix 付款</translation>
 <translation id="5455374756549232013">策略时间戳无效</translation>
 <translation id="5456428544444655325">永不显示</translation>
 <translation id="5457082343331641453">添加更多搜索条件</translation>
@@ -2698,7 +2698,6 @@
 <translation id="5540224163453853">找不到请求的文章。</translation>
 <translation id="5541086400771735334">信箱 7</translation>
 <translation id="5541546772353173584">添加电子邮件地址</translation>
-<translation id="5541735141423273733">到达日期</translation>
 <translation id="1985854928719036429">您的文本以及您撰写时所在网页的内容和网址会发送给 Brave。人工审核员不会使用您的内容来改进 AI 技术。您的组织可能会随时更改这些设置。</translation>
 <translation id="5543722831081909240">180 度</translation>
 <translation id="5546252337258681768">设备已解锁</translation>
@@ -2752,7 +2751,6 @@
 <translation id="5619721953841297650">预设</translation>
 <translation id="5624120631404540903">管理密码</translation>
 <translation id="5627344039351500898">改为精确位置</translation>
-<translation id="5109810772708173100">保存您的信息，即可在各项 Brave 产品中更快地完成操作。您的信息会保存到 <ph name="ACCOUNT"/> 的 <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/>。</translation>
 <translation id="5629630648637658800">无法加载策略设置</translation>
 <translation id="3863024219771184526">“问问 Brave 有关此页面的问题”按钮，启用即可问问 Brave 有关此页面的问题</translation>
 <translation id="5631439013527180824">设备管理令牌无效</translation>
@@ -2777,7 +2775,7 @@
 <translation id="5663955426505430495">此设备的管理员已安装了一些扩展程序来提供更多功能。这些扩展程序有权访问您的部分数据。</translation>
 <translation id="5664075349639500330">详细了解如何在隔离模式下浏览。</translation>
 <translation id="5675650730144413517">该网页无法正常运作</translation>
-<translation id="567604591393105935">商务底部动作条已半屏打开</translation>
+<translation id="567604591393105935">商务底栏已半屏打开</translation>
 <translation id="5676124785522323481">管理关联的应用</translation>
 <translation id="5676641328629468296">Google Pay、Pix</translation>
 <translation id="5678007133659493065">箔</translation>
@@ -2789,7 +2787,6 @@
 <translation id="569000877158168851">DnsOverHttpsTemplates 值不相关，因此不会被使用，除非 DnsOverHttpsMode 政策设为“<ph name="SECURE_DNS_MODE_AUTOMATIC"/>”或“<ph name="SECURE_DNS_MODE_SECURE"/>”。</translation>
 <translation id="5691848789297492617">保存的卡片已全屏打开。</translation>
 <translation id="5701381305118179107">居中</translation>
-<translation id="5707154300732650394">继续您的历程</translation>
 <translation id="57094364128775171">建议安全系数高的密码…</translation>
 <translation id="570953204696852961">红色 3</translation>
 <translation id="5072319759819261375">去问问 Brave 中的 Gemini</translation>
@@ -2801,7 +2798,6 @@
 <translation id="5718326209176373202">添加文字注释</translation>
 <translation id="5718601519531438273">包括护照和驾照等信息</translation>
 <translation id="5720705177508910913">当前用户</translation>
-<translation id="5721147290164931316">扫描即可使用手机登录</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}、{website_2}}=3{{website_1}、{website_2} 和另外 1 个}other{{website_1}、{website_2} 和另外 {more_count} 个}}</translation>
 <translation id="5722778418591961221">制定一个居家健身计划，帮我达成目标</translation>
 <translation id="572328651809341494">最近访问的标签页</translation>
@@ -2817,7 +2813,6 @@
 <translation id="573974402615125334">如需分享、加入标签页分组并在其中协作，请同步历史记录和标签页</translation>
 <translation id="5740911612628596808">C9 信封</translation>
 <translation id="574392208103952083">中等</translation>
-<translation id="5744350700955456407">增强型自动填充功能现在可以从 Gmail 和 Brave 相册等应用中查找和填充订单号和航班确认码等信息</translation>
 <translation id="932970570458196494">Brave 会在云端处理网页标题和网址</translation>
 <translation id="5745733273847572235">可以询问能否获取您的位置信息</translation>
 <translation id="5750869797196646528">手部追踪</translation>
@@ -2845,7 +2840,6 @@
 <translation id="5787146423283493983">密钥协议</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">此付款方式将从本设备中删除</translation>
-<translation id="5794065675298686371">开启价格跟踪通知</translation>
 <translation id="5794093550048860249">跟踪编号</translation>
 <translation id="7504725958983465699">开启“<ph name="BEGIN_LINK"/>其他 Brave 产品中的智能功能<ph name="LINK_END"/>”</translation>
 <translation id="5797916798049571144">此信息已与卡信息一起保存，因此在结账时会自动填充</translation>
@@ -2875,6 +2869,7 @@
 <translation id="5851548754964597211">标签列表</translation>
 <translation id="5851868085455377790">颁发者</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">不建议复制</translation>
 <translation id="5860491529813859533">开启</translation>
 <translation id="5862579898803147654">堆叠出纸器 8</translation>
 <translation id="5863515189965725638">修改 IBAN</translation>
@@ -3124,7 +3119,6 @@
 <translation id="6264636978858465832">密码管理工具需要更多访问权限</translation>
 <translation id="6265794661083428563">复制 <ph name="POLICY_NAME"/> 政策的值</translation>
 <translation id="6271264012613848937">根据您组织的政策，您无法访问 <ph name="URL"/>。若有疑问，请与管理员联系。</translation>
-<translation id="1300170712564922349">继续您的历程，以查看您的 Brave 历史记录中的相关活动记录</translation>
 <translation id="9136010393039243713">Brave 更新</translation>
 <translation id="6278015583149890680">Brave 云端硬盘和 OneDrive</translation>
 <translation id="6279228081537458128">先买后付</translation>
@@ -3148,7 +3142,6 @@
 <translation id="6311410654831092784">卡纸</translation>
 <translation id="6311642842034740437">具有特定名称的地点</translation>
 <translation id="6312113039770857350">网页无法打开</translation>
-<translation id="6313189007657889655">订单 ID</translation>
 <translation id="6316110367871394043">已暂停向“<ph name="CLOUD_PROVIDER"/>”上传文件</translation>
 <translation id="63172326633386613">管理无障碍设置</translation>
 <translation id="7867333304076398451">由于您已加入 Brave 的高级保护计划，此网站将继续被屏蔽。<ph name="BEGIN_LEARN_MORE_LINK"/>详细了解此警告<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3281,6 +3274,7 @@
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/>加入了“<ph name="GROUP_NAME"/>”标签页分组</translation>
 <translation id="6521745193039995384">无效</translation>
 <translation id="7379829935006425840">“管理无障碍设置”按钮，激活它即可在 Brave 设置中定制您的个性化无障碍工具</translation>
+<translation id="652643331002043144">此网站似乎与其他涉嫌钓鱼式攻击、恶意软件和欺诈的网站十分相似。</translation>
 <translation id="6529173248185917884">第 7 卷</translation>
 <translation id="6529602333819889595">恢复删除(&amp;R)</translation>
 <translation id="6532101170117367231">保存到 Brave 云端硬盘</translation>
@@ -3393,6 +3387,7 @@
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">已使用账号登录</translation>
 <translation id="6732087373923685049">摄像头</translation>
+<translation id="6736243959894955139">地址</translation>
 <translation id="6738516213925468394">您的数据已于 <ph name="TIME"/>使用您的<ph name="BEGIN_LINK"/>同步密码<ph name="END_LINK"/>加密。输入该密码即可开始同步。</translation>
 <translation id="6740851646645036700">您目前已达到“帮我写”请求次数上限。请稍后再试。</translation>
 <translation id="674375294223700098">未知的服务器证书错误。</translation>
@@ -3493,7 +3488,6 @@
 <translation id="691046363691324218">身份纠正识别号</translation>
 <translation id="6915804003454593391">用户：</translation>
 <translation id="6916193791494646625">请提供下载原因（必填）</translation>
-<translation id="6917795328362592458">系统检测到，您刚才使用的密码遭遇了数据泄露。为确保您的账号安全，密码管理工具建议您检查已保存的所有密码。</translation>
 <translation id="8995127535539248248">如需分享、加入标签页分组并在其中协作，请打开“设置”并开启“允许登录 Brave”</translation>
 <translation id="6921197121276419421">允许安装 Web 应用</translation>
 <translation id="6922905531092220751">移除图片附件</translation>
@@ -3651,7 +3645,6 @@
 <translation id="7173338713290252554">网上的既往价格</translation>
 <translation id="7174545416324379297">已合并</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/>以及另外 <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> 种送货方式}other{<ph name="SHIPPING_OPTION_PREVIEW"/>以及另外 <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> 种送货方式}}</translation>
-<translation id="7180611975245234373">刷新</translation>
 <translation id="7182878459783632708">未设置任何政策</translation>
 <translation id="7186833457841277072">信封（喷墨纸）</translation>
 <translation id="7186840261985974511">#12 信封</translation>
@@ -3755,7 +3748,7 @@
 <translation id="73750335798090836">为提高安全性，在使用旅行证件和身份证件等敏感信息时，请始终使用指纹、面孔或其他屏幕解锁方式</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{没有允许任何网站}=1{已允许 1 个网站}other{已允许 # 个网站}}</translation>
 <translation id="7375818412732305729">附加文件</translation>
-<translation id="7376031331622621328">商务底部动作条</translation>
+<translation id="7376031331622621328">商务底栏</translation>
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">媒体控件</translation>
 <translation id="7378810950367401542">/</translation>
@@ -3836,7 +3829,6 @@
 <translation id="7489919936111034362">您的 Brave 云端硬盘存储空间已满</translation>
 <translation id="7490622939531327327">更智能地理解表单</translation>
 <translation id="7495528107193238112">该内容被屏蔽了。请联系网站所有者以解决此问题。</translation>
-<translation id="1314010941893038514">当您在 Brave 中购物时，可看到电子钱包和 Pix 选项</translation>
 <translation id="7499684925421947861">要允许 <ph name="ACTOR_NAME"/> 为您登录 <ph name="DOMAIN"/> 吗？</translation>
 <translation id="7501663406926337752">您要访问的网站已被贵组织标记</translation>
 <translation id="7502044688973049724">管理您的信息</translation>
@@ -3959,7 +3951,6 @@
 <translation id="7676840398262504532">您的组织会对复制操作进行监控</translation>
 <translation id="767806704757698045">仅适用于受支持的网站</translation>
 <translation id="7678730592635586336">重拍视频</translation>
-<translation id="7679287273775285018">使用电子钱包付款</translation>
 <translation id="4628681623692678085">在 Brave 设置中查看和管理您的浏览记录</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>，<ph name="CARD_LAST_FOUR_DIGITS"/>，有效期至：<ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">送货地址</translation>
@@ -4034,7 +4025,6 @@
 <translation id="7791543448312431591">添加</translation>
 <translation id="7798389633136518089">此政策不是由云端来源设置，因此已被忽略。</translation>
 <translation id="7800304661137206267">该连接是使用 <ph name="CIPHER"/> 进行加密的，同时使用 <ph name="MAC"/> 进行讯息身份验证并使用 <ph name="KX"/> 作为密钥交换机制。</translation>
-<translation id="780228007282527248">添加标签页或图片，让搜索更精准</translation>
 <translation id="7802523362929240268">网站是合规的</translation>
 <translation id="7802989406998618639">输入<ph name="SIDE_OF_CARD"/>的 <ph name="NUMBER_OF_DIGITS"/> 位数安全码，以便银行验证您的身份</translation>
 <translation id="780301667611848630">不用了</translation>
@@ -4059,7 +4049,6 @@
 <translation id="7844689747373518809">{COUNT,plural, =0{无}=1{1 个应用（<ph name="EXAMPLE_APP_1"/>）}=2{2 个应用（<ph name="EXAMPLE_APP_1"/>、<ph name="EXAMPLE_APP_2"/>）}other{# 个应用（<ph name="EXAMPLE_APP_1"/>、<ph name="EXAMPLE_APP_2"/>、<ph name="AND_MORE"/>）}}</translation>
 <translation id="7846161022626028328">出错了，请重试。</translation>
 <translation id="784623644169604270">近期无活动</translation>
-<translation id="7848926355794727168">自动浏览</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">先买后付服务不支持此币种</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4098,6 +4087,7 @@
 <translation id="7916162853251942238">柔印底基</translation>
 <translation id="7916802424606434188">在新窗口中打开窗口 <ph name="WINDOW_INDEX"/>（<ph name="NUM_TABS"/> 个标签页）</translation>
 <translation id="791698251820376781">您所在的组织不允许您登录</translation>
+<translation id="7918936720558783139">结账时，您可以使用自动填充功能应用已保存的优惠。<ph name="BEGIN_LINK"/>管理优惠<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">不只可以保存您填写的表单信息，您浏览的网页中的票券、活动及其他信息也能一并保存。随后，您就能轻松使用各类卡券，例如活动门票和会员卡。您保存的信息可能会显示在您的设备上以及各项 Brave 产品中。</translation>
 <translation id="7930282586031445870">“先买后付”服务条款界面已关闭。</translation>
 <translation id="7932035970207573919">工作地址：<ph name="ADDRESS"/></translation>
@@ -4105,7 +4095,6 @@
 <translation id="7932579305932748336">涂层</translation>
 <translation id="79338296614623784">请输入有效的电话号码</translation>
 <translation id="8329449853370113380"><ph name="URL"/> 想播放受保护的内容。Brave 将对您的设备进行身份验证。</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">允许使用移动传感器</translation>
 <translation id="7937163678541954811">此卡的银行卡验证码 (CVC) 将会被加密并保存到您的设备上，以便您更快捷地结账</translation>
 <translation id="7937554595067888181">到期时间：<ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4114,6 +4103,7 @@
 <translation id="7942349550061667556">红色</translation>
 <translation id="7943397946612013052">禁止下载</translation>
 <translation id="7943893128817522649">可以询问能否自动下载多个文件</translation>
+<translation id="7947144323420971076">选择即可开启分享功能</translation>
 <translation id="7947285636476623132">请检查您的信用卡到期年份，然后重试</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键即可了解各项 Brave 功能</translation>
 <translation id="7947964969544524438">安全地保存已知旅客编号</translation>
@@ -4151,7 +4141,6 @@
 <translation id="7997855386298213183">分享的标签页</translation>
 <translation id="7999482381722829925">帮我按房间制定一份全屋深度清洁清单，并按优先级对各项内容进行排序，重点关注平常打扫时容易忽视的地方</translation>
 <translation id="800218591365569300">请尝试关闭其他标签页或程序以释放内存。</translation>
-<translation id="8002230960325005199">在新标签页中查看相关网站</translation>
 <translation id="8003046808285812021">“<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">浏览器</translation>
 <translation id="8009225694047762179">管理密码</translation>
@@ -4167,6 +4156,7 @@
 <translation id="8029829038322015001">红色 1</translation>
 <translation id="8032546467100845887">透明</translation>
 <translation id="8035152190676905274">钢笔</translation>
+<translation id="803703704549420287">清除过滤条件</translation>
 <translation id="8037117624646282037">最近使用过这部设备的用户</translation>
 <translation id="803771048473350947">文件</translation>
 <translation id="8038182528865038593">红色 2</translation>
@@ -4191,7 +4181,6 @@
 <translation id="8079976827192572403">危险网站</translation>
 <translation id="8086971161893892807">草稿</translation>
 <translation id="8087558780672230449">正在加载“<ph name="APP_ORIGIN"/>”，以便在<ph name="MERCHANT_ORIGIN"/>上处理您的付款。</translation>
-<translation id="8088680233425245692">无法查看文章。</translation>
 <translation id="808894953321890993">更改密码</translation>
 <translation id="8091372947890762290">正等待在服务器上激活</translation>
 <translation id="8092254339843485299">6 x 8 英寸</translation>
@@ -4239,6 +4228,7 @@
 <translation id="8172809706700703589">为我的行程列一份打包清单</translation>
 <translation id="8174047975335711832">设备信息</translation>
 <translation id="8175053171643471349">管理会员卡</translation>
+<translation id="817536628389054635">已填写联系信息：<ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">Brave 会主动询问是否要将您的卡保存到您的 Brave 账号中，因为您已登录。您可在“设置”中更改此行为。</translation>
 <translation id="8176440868214972690">此设备的管理员已将某些信息（例如设置或政策）发送给下列网站。</translation>
 <translation id="818254048113802060">{0,plural, =1{由于内容原因，<ph name="FILE_NAME"/> 已被屏蔽}other{由于内容原因，<ph name="FILE_COUNT"/> 个文件已被屏蔽}}</translation>
@@ -4352,6 +4342,7 @@
 <translation id="8363502534493474904">关闭飞行模式</translation>
 <translation id="8363929499301563123">网站 Cookie（最近访问过的网站上的已登录状态将被保留）</translation>
 <translation id="8364627913115013041">未设置。</translation>
+<translation id="8364664414979300296">添加标签页、照片等，提升搜索体验</translation>
 <translation id="836616551641291797">详细了解您的浏览器的管理方式</translation>
 <translation id="8367705492654390392">尽情提问</translation>
 <translation id="8368001212524806591">跟踪价格</translation>
@@ -4412,12 +4403,12 @@
 <translation id="8449836157089738489">在新标签页分组中打开全部网址</translation>
 <translation id="8451518040456311377">保存并自动填充身份文件</translation>
 <translation id="1785963607001474601">您的管理员可以远程更改您的个人资料和浏览器设置，通过报告分析浏览器的相关信息，以及执行其他必要的任务。此设备上的活动可能也在接受 Brave 外部的管理。<ph name="BEGIN_LINK"/>了解详情<ph name="END_LINK"/></translation>
-<translation id="8456383681414356368">底部动作条已关闭。</translation>
+<translation id="8456383681414356368">底栏已关闭。</translation>
 <translation id="8456775115498700722">您的 <ph name="CARD_ISSUER_NAME"/> 账号已关联到 Google Pay，因此您现在可以自动填充 <ph name="CARD_ISSUER_NAME"/> 卡的信息。</translation>
 <translation id="8457125768502047971">无限期</translation>
 <translation id="8458202188076138974">Letter Extra</translation>
 <translation id="8461289985785035071">修改身份纠正识别号</translation>
-<translation id="8461694314515752532">使用您自己的同步口令加密已同步的数据</translation>
+<translation id="8461694314515752532">使用您自己的同步口令加密同步的数据</translation>
 <translation id="8461973047386722744">找不到任何密码</translation>
 <translation id="1912557825937556898">前往“设置”中的 Brave 安全检查页面</translation>
 <translation id="8468358362970107653">C3 信封</translation>
@@ -4474,6 +4465,7 @@
 <translation id="8577348305244205642">无法使用虚拟卡</translation>
 <translation id="8579000896558714521">替换键盘按键</translation>
 <translation id="531351359448899534">已使用密码管理工具等 Brave 服务登录</translation>
+<translation id="8580478010934016252">前往“支付方式”设置</translation>
 <translation id="8581064022803799721">该网页保存在“<ph name="LAST_BOOKMARKS_FOLDER"/>”中。</translation>
 <translation id="858637041960032120">添加电话号码
 </translation>
@@ -4509,6 +4501,7 @@
 <translation id="8663226718884576429">订单摘要，<ph name="TOTAL_LABEL"/>，更多详情</translation>
 <translation id="8663909737634214500">光盘</translation>
 <translation id="8664326323360157684">删除浏览数据…</translation>
+<translation id="8671317591140346153">全部浏览</translation>
 <translation id="8671519637524426245"><ph name="SECURE_DNS_SALT"/> 值不符合大小要求。</translation>
 <translation id="867224526087042813">签名</translation>
 <translation id="8675446170353411473">正在将文件上传到“<ph name="CLOUD_PROVIDER"/>”</translation>
@@ -4577,7 +4570,7 @@
 <translation id="8776789089819232268">您的所有订单</translation>
 <translation id="877985182522063539">A4</translation>
 <translation id="5756777435786575965">当您请求使用增强型自动填充功能时，系统会与 Brave 分享您的使用情况数据、请求和页面详细信息，以改进自动填充体验</translation>
-<translation id="514805123051954646">“翻译网页”按钮，激活它即可使用谷歌翻译来翻译此网页</translation>
+<translation id="514805123051954646">“翻译网页”按钮，激活它即可使用 Brave 翻译来翻译此网页</translation>
 <translation id="8790007591277257123">恢复删除(&amp;R)</translation>
 <translation id="8790668801880409584">保存并自动填充旅行信息</translation>
 <translation id="8792272652220298572">塑料（平滑）</translation>
@@ -4679,6 +4672,7 @@
 <translation id="8975263830901772334">已打印的文件的名称</translation>
 <translation id="8982884016487650216">PDF 已加载完毕</translation>
 <translation id="8983369100812962543">现在，您可以调整应用大小</translation>
+<translation id="8984453891367472218">按分组排序</translation>
 <translation id="8984785270737450103">目前已关闭分享功能</translation>
 <translation id="8985112471026018799">保存卡信息可更快地结账</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键即可查看您在 Brave 中的浏览记录</translation>
@@ -4756,7 +4750,6 @@
 <translation id="91108059142052966">管理员政策禁止在屏幕显示机密内容时与<ph name="APPLICATION_TITLE"/>共享屏幕</translation>
 <translation id="9114101423898634479">添加已知旅客编号</translation>
 <translation id="9114524666733003316">正在确认信用卡…</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>，依次按 Tab 键和 Enter 键即可继续您的历程，以查看您的 Brave 历史记录中的相关活动记录</translation>
 <translation id="9119042192571987207">已上传</translation>
 <translation id="9119764377203471454">无法添加附件</translation>
 <translation id="9120593907434185157">保存地址</translation>
@@ -4781,6 +4774,7 @@
 <translation id="9155211586651734179">已连接音频外围设备</translation>
 <translation id="9157595877708044936">正在设置...</translation>
 <translation id="9158491153040481956">您最近更改的密码已在某次公开数据泄露事件中外泄。如果您遇到问题，密码管理工具可以帮助您登录。</translation>
+<translation id="9161172953291434881">您是否信任此网站处理您的数据？</translation>
 <translation id="9161794544616754735">{0,plural, =1{“<ph name="FILE_NAME"/>”可能包含敏感内容}other{<ph name="FILE_COUNT"/> 个文件可能包含敏感内容}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> - 若要退出全屏模式，请按 |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Slack 消息</translation>
@@ -4809,12 +4803,10 @@
 <translation id="9192361865877479444">金属（哑光）</translation>
 <translation id="9193018794001479794">详述</translation>
 <translation id="9194783551575429711">问问 <ph name="AI_ENGINE_NAME"/></translation>
-<translation id="6436745840109002184">如果您所在的组织限制您将内容保存到 Brave 账号，您将无法分享或加入标签页分组</translation>
 <translation id="1909245870069628406">您的 Brave 账号在 <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> 上可能有其他形式的浏览记录</translation>
 <translation id="9199905725844810519">打印功能已被禁用</translation>
 <translation id="9204089334327209740">上传完成后，您可以在<ph name="CLOUD_PROVIDER"/>中修改文件。本地存储空间（包括回收站中的所有文件）将被自动移除。</translation>
 <translation id="9205078245616868884">您的数据已使用您的同步密码加密。输入该密码即可开始同步。</translation>
-<translation id="9207861905230894330">无法添加文章。</translation>
 <translation id="9209339767782560829">使用您的登录证书时出现问题。</translation>
 <translation id="9210152531668884481">保存</translation>
 <translation id="9213433120051936369">自定义外观</translation>

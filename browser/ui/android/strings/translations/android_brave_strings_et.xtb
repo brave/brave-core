@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Kui rakendus suletakse</translation>
 <translation id="9140049656798805345">Hävita saidi andmed nüüd</translation>
 <translation id="1680858055899097121">Ära säilita kaarte sirvimissessioonide vältel</translation>
+<translation id="3640032588085310280">Brauseri lukk</translation>
+<translation id="6801669043381499140">Privaatsed vahelehed on lukustatud</translation>
+<translation id="3923670775625289769">Ava privaatsete vahelehtede lukk</translation>
+<translation id="1898641817963032998">Ava tavalised vahelehed</translation>
+<translation id="7948624720465979899">Lukusta privaatsed vahelehed või kogu Brave'i rakendus oma seadme ekraanilukuga</translation>
 <translation id="7142548388914389999">Võimalda privaatsust säilitav tooteanalüüs (P3A)</translation>
 <translation id="5254037869598726291">Anonüümitud P3A teave aitab Brave'il hinnata üldist kasutust ja tagada, et parandame menukaid funktsioone.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Kohanda brauser oma maitse järgi: teema, aadressiriba asukoht, otseteed ja palju muud.</translation>
 <translation id="7180865173735832675">Kohanda</translation>
 <translation id="4485415417734000333">Kasuta vaikeseadeid</translation>
+<translation id="142389341645668510">Kohanda Brave'i</translation>
+<translation id="157768355422369573">Järgmine: tööriistariba otsetee</translation>
+<translation id="3267408532523306551">Järgmine: menüü kohandamine</translation>
+<translation id="7192842096576108479">Järgmine: teema</translation>
+<translation id="2453860139492968684">Valmis</translation>
+<translation id="4869146460927742717">Aadressiriba asukoht</translation>
+<translation id="8595331512840078460">Kuva alumine tööriistariba</translation>
 <translation id="7818938154803162778">Muidugi ma aitan</translation>
 <translation id="5298784657468199167">Saada krahhiaruanded</translation>
 <translation id="6188781052835527980">Saatke anonüümne diagnostikaaruanne, kui kogete krahhi minekut või hangumist.</translation>
@@ -388,8 +400,8 @@ Kas soovite seda kindlasti teha?</translation>
 <translation id="3974348661685061050">Proovige 7 päeva tasuta</translation>
 <translation id="5789441016350810005">Brave Ads saadetakse, kui veebilehitseja töötab taustal</translation>
 <translation id="7781069478569868053">Uus vaheleht</translation>
-<translation id="5927196110206824867">Sponsoreeritud taustapildid toetavad Brave'i missiooni luua sõltumatu, kasutajakesksem veeb. Ja erinevalt Big Techist mõõdame reklaami tulemuslikkust anonüümselt, et säilitada teie privaatsust.</translation>
-<translation id="6165508094623778733">Loe lisaks</translation>
+<translation id="1368293912421988271">Sponsoreeritud</translation>
+<translation id="4087245663782762873">Aita toetada Brave'i missiooni luua sõltumatu, kasutajakeskne veeb sponsoreeritud reklaamidega. Me mõõdame reklaamide toimivust privaatselt, sind tuvastamata. <ph name="BEGIN_LINK"/>Lisateave/loobumisvalikud<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Taustapildid</translation>
 <translation id="8522669544471808198">Kuva taustapildid</translation>
 <translation id="6258554626602400736">Näita uue vahelehe reklaame</translation>
@@ -484,7 +496,6 @@ Kas soovite seda kindlasti teha?</translation>
 <translation id="8903462729414407077">Saa iganädalasi uuendusi</translation>
 <translation id="7450323860390658083">Olge kursis sellega, milliseid veebisaite külastate ja millised neist on kõige rohkem privaatsust rikkuvad.\n\nAinult teie saate näha seda privaatsust käsitlevat statistikat. Teie seadme Brave'i brauserist ei lähe kunagi välja isikuandmeid ega sirvimisajalugu.</translation>
 <translation id="6170159749517116894">Lülita sisse privaatsusaruanded</translation>
-<translation id="1669047024429367828">Nähtavus</translation>
 <translation id="5966707198760109579">Nädal</translation>
 <translation id="8987927404178983737">kuu</translation>
 <translation id="4302754476737420523">3 kuud</translation>
@@ -520,9 +531,16 @@ Kas soovite seda kindlasti teha?</translation>
 <translation id="8710601165725654801">Dünaamilised värvid</translation>
 <translation id="7865194971711852999">Rakenduse teema vastab taustapildi värvidele</translation>
 <translation id="1383876407941801731">Otsi</translation>
+<translation id="6165508094623778733">Lisateave</translation>
 <translation id="13296465911709339">Sinu tekst kopeeriti lõikelauale.</translation>
 <translation id="2735834606413553397">Avalik aadress kopeeriti lõikelauale.</translation>
 <translation id="2977461003134694205">Privaatsuse statistika</translation>
+<translation id="5596627076506792578">Rohkem valikuid</translation>
+<translation id="3679710115586761518">Privaatsusaruanne</translation>
+<translation id="1339885674700561397">Ava Brave'i kokkuvõte</translation>
+<translation id="8967142489858814610">Peida privaatsuse statistika</translation>
+<translation id="2600529277811550000">Sinu Kaitse kokkuvõte on valmis</translation>
+<translation id="8429031532928230614">Brave on sinu heaks kurja blokeerinud! <ph name="BEGIN_LINK"/>Vaata oma kokkuvõtet<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Privaatsuspoliitika</translation>
 <translation id="5705882733397021510">Mine tagasi</translation>
 <translation id="8450375131309292971">Tõmba värskendamiseks</translation>
@@ -797,9 +815,6 @@ Kui te selle taotlusega ei nõustu, siis VPN-i ühendust ei taastata ja teie int
 <translation id="4945690646623486292">Valige võrk</translation>
 <translation id="8006088103295786154">Pääs Brave'i rahakotti</translation>
 <translation id="5308380583665731573">Ühendamine</translation>
-<translation id="8030169304546394654">Lahti ühendatud</translation>
-<translation id="3423275441470187644">Usaldus</translation>
-<translation id="2391762656119864333">Tühista</translation>
 <translation id="3432029672560911238">Kasutajakonto</translation>
 <translation id="5753378322046059140">Konto vahetamine</translation>
 <translation id="3897092660631435901">Menüü</translation>
@@ -923,6 +938,7 @@ Kui te selle taotlusega ei nõustu, siis VPN-i ühendust ei taastata ja teie int
 <translation id="616021855350068202">Lähtesta müntimine</translation>
 <translation id="4377316227435786423">Lähtesta konto</translation>
 <translation id="7474306790151660826">Lähtesta multiallkiri</translation>
+<translation id="2391762656119864333">Tühista</translation>
 <translation id="363258595406850968">Määra volitus</translation>
 <translation id="2091563464450586155">Mündi vääringuks</translation>
 <translation id="1252941298291625577">Põleta</translation>
@@ -955,7 +971,7 @@ Kui te selle taotlusega ei nõustu, siis VPN-i ühendust ei taastata ja teie int
 <translation id="7751715172931488388">Lisa vidin</translation>
 <translation id="7285167584112910782">Brave'i kiirtoimingute otsing</translation>
 <translation id="2326703104633309781">Kasutage Brave'i tõlget</translation>
-<translation id="5802752138057422257">Tuvastati mitte-ASCII-märgid!</translation>
+<translation id="6980520267116175375">Tuvastati ootamatud märgid</translation>
 <translation id="442709594176931966">Kuva algne sõnum</translation>
 <translation id="2239252396088484499">Kuva sõnum ASCII-kodeeringus</translation>
 <translation id="4530494379350999373">Päritolu</translation>
@@ -1127,11 +1143,18 @@ Seda tegevust ei saa tagasi võtta.</translation>
 <translation id="1336494649091412226">Kas olete kindel, et soovite Brave'ist väljuda?</translation>
 <translation id="6061635824229591714">Kas hävitada saidi andmed?</translation>
 <translation id="1265051174491933207">Hävitamine kustutab saidi andmed ja sulgeb kõik '<ph name="SITE_NAME"/>' kaardid. Seda ei saa tagasi võtta.</translation>
+<translation id="6723018374385654082">Laiendused pole sisemistel lehtedel saadaval</translation>
+<translation id="7139930474949607640">Installitud laiendused</translation>
+<translation id="5734827796031203983">Laienduste seaded</translation>
+<translation id="4477067049793511066">Laienduse seaded</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ei saa sellel lehel töötada</translation>
+<translation id="2695943520968279338">Avasta laiendusi</translation>
+<translation id="5600670687554041027">Laienduste tugi on endiselt eksperimentaalne. Mõned laiendused pole mobiilile loodud, mistõttu need ei pruugi ootuspäraselt töötada.</translation>
+<translation id="8429928917752180743">Rohkem valikuid laiendusele <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Kinnitatud</translation>
 <translation id="4426990318287827331">Hävita andmed</translation>
 <translation id="7942415993090181327">Vestluse ajalugu</translation>
 <translation id="6859935199732075666">Näita turvalise lehitsemise vigu</translation>
-<translation id="2735247450315842119">Luba ekraanipildid privaatsetel vahelehtedel</translation>
-<translation id="8420414929552321089">Kui see on lubatud, on privaatsed vahelehed nähtavad ka siis, kui mitu rakendust on avatud.</translation>
 <translation id="7956713633345437162">Mobiilne järjehoidja</translation>
 <translation id="7984508421152399880">Osta nüüd</translation>
 <translation id="6261139507111008244">Toetage meie missiooni &amp; avatud lähtekoodiga töö</translation>

@@ -22,6 +22,7 @@
 <translation id="2017237562285586622">Разрешете достъпа на Brave до мрежата от настройките на защитната стена
 или антивирусния си софтуер.</translation>
 <translation id="4949828774841497663">Отворете Applications &gt; System Settings &gt; Network, изберете активната мрежа, кликнете върху бутона Details... и премахнете избора от всички евентуално избрани прокси сървъри.</translation>
+<translation id="8478154085901340543">Напомняне: Най-добрите функции на Brave за безопасност в джоба ви</translation>
 <translation id="3269554930871094325">Отворете
 менюто на Brave &gt;
 <ph name="SETTINGS_TITLE"/>
@@ -37,6 +38,7 @@
 <translation id="9156965752763025780">Промените ви ще влязат в сила следващия път, когато стартирате отново Brave.</translation>
 <translation id="8828443087767259398">Brave се нуждае от достъп до Bluetooth, за да продължи
 сдвояването. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Използвайте приложението Brave, за да се възползвате от безопасността на Brave в движение</translation>
 <translation id="6477625882876869143">Браузърът Brave е възможен благодарение на проекта с отворен код <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Отворете
 менюто на Brave &gt;

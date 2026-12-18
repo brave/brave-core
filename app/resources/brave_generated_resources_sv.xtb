@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Läs mer om Widevine</translation>
-<translation id="3318169548229684688">ladda ned en taligenkänningsmodell (<ph name="DOWNLOAD_SIZE"/>) för att bearbeta tal på den här enheten</translation>
+<translation id="1492721339708236137">ladda ned en taligenkänningsmodell (cirka 700 MB) för att bearbeta tal på den här enheten</translation>
+<translation id="3438207944895781728">ersätta den engelska taligenkänningsmodellen med en modell för engelska och andra språk (cirka 700 MB) för att bearbeta tal på den här enheten</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ber dig att</translation>
 <translation id="3218385319396786393">Autouppspelning blockerades på denna sida</translation>
 <translation id="4988333904713528597">Autospela alltid på <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">Mer info</translation>
 <translation id="780301667611848630">Nej tack</translation>
-<translation id="1162706247109707219">Genom att klicka på OK bekräftar du att din installation av Brave INTE kommer att få kritiska säkerhetskorrigeringar förrän du uppdaterar till Windows 10 eller senare. Denna varning kommer INTE att visas igen.</translation>
+<translation id="8676825130735205504">Genom att klicka på OK bekräftar du att din installation av Brave INTE kommer att få kritiska säkerhetskorrigeringar förrän du uppdaterar till Windows 10 version 1809 eller senare. Denna varning kommer INTE att visas igen.</translation>
 <translation id="2971591422768125177">Genom att klicka på OK bekräftar du att din installation av Brave INTE kommer att få kritiska säkerhetskorrigeringar förrän du uppdaterar till macOS 13 eller senare. Denna varning kommer INTE att visas igen.</translation>
 <translation id="6020553119523541665">Den här fliken är aktiv i ett annat fönster</translation>
 <translation id="4987392683074136770">Om du klickar på den här fliken kommer dess innehåll att visas i det här fönstret</translation>
 <translation id="8355523213948477234">Menyknappen Delad vy</translation>
+<translation id="5676222075684431564">Peek-förhandsvisning av en länk</translation>
 <translation id="6040143037577758943">Stäng</translation>
 <translation id="6665472986740899785">Brave-notifikationsannons</translation>
 <translation id="5253166205743627564">Tack för att du stöder Brave Sökning genom att klicka på en privat annons. Till skillnad från Big Tech mäter vi annonsprestanda anonymt för att bevara din integritet.</translation>
@@ -179,9 +181,17 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Dölj sidofältsikon</translation>
 <translation id="2613033293035359003">Dölj sidofält</translation>
 <translation id="4233010476457917696">Visa sidofält</translation>
+<translation id="2366861772984716643">Visa mobilversion</translation>
+<translation id="2605900499867742421">Visa datorversion</translation>
+<translation id="5096629228858841636">Öppna i panel</translation>
+<translation id="6323406350879995440">Öppna i flik</translation>
 <translation id="7829322605042304637">Dölj sidofältsikon</translation>
 <translation id="7349915168363514678">Dölj sidofält</translation>
 <translation id="5404213409401164238">Visa sidofält</translation>
+<translation id="6132192266829502401">Visa mobilversion</translation>
+<translation id="5216791116109025054">Visa datorversion</translation>
+<translation id="7795485631246221742">Öppna i panel</translation>
+<translation id="7431031462514584914">Öppna i flik</translation>
 <translation id="9149866541089851383">Redigera...</translation>
 <translation id="1181037720776840403">Ta bort</translation>
 <translation id="7513769021866698486">Redigera objekt</translation>
@@ -224,8 +234,14 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Ingen arkiverad version är tillgänglig</translation>
 <translation id="4515057635283480525">Internet Archive sparar tidigare versioner av många webbsidor. Vill du leta efter den här sidan i arkivet?</translation>
 <translation id="8252977752585110703">Tyvärr, vi kontrollerade Internet Archive och det finns ingen arkiverad version av den här sidan.</translation>
+<translation id="8760033542299950706">Internet Archive har en arkiverad version av den här sidan.</translation>
+<translation id="9058191570984399120">Gå till arkiverad version</translation>
 <translation id="8748778103033196270">Sök i arkivet</translation>
 <translation id="7369915833843501413">Söker i arkivet</translation>
+<translation id="7624590129416334752">Den här sidan saknas, men det finns en arkiverad version</translation>
+<translation id="8866449065844831005">Tar dig till den arkiverade versionen från <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Tar dig till den arkiverade versionen.</translation>
+<translation id="5705005007579711853">Omdirigerar om <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave görs tillgängligt för dig under <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) och inkluderar <ph name="BEGIN_LINK_OSS"/>öppen källkod<ph name="END_LINK_OSS"/> under flera andra licenser.
         Du kan läsa <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hur du laddar ner och själv kan bygga<ph name="END_LINK_BUILD_INSTRUCTIONS"/> den specifika <ph name="BEGIN_LINK_SOURCE_CODE"/>källkod som använts för att skapa denna version<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Skapa bokmärken för alla flikar ...</translation>
@@ -300,6 +316,8 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Minimera flikar</translation>
 <translation id="7194343495483122559">Expandera flikar</translation>
 <translation id="1199054713803577378">Minimera flikar</translation>
+<translation id="620063008506210600">Expandera flikträd</translation>
+<translation id="4208654390747064450">Komprimera flikträd</translation>
 <translation id="1337946268962884806">Anpassad beställning</translation>
 <translation id="8373664339577369248">anpassad beställning</translation>
 <translation id="8120600068258956006">Lägg till i spellista</translation>
@@ -379,6 +397,7 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">När du öppnar detta skickas automatiskt titlar och ursprung för alla icke-privata flikar till Leo för att klassificera dem. Om du även aktiverar sändning av sidinnehåll skickas även korta utdrag av texten från varje flik.</translation>
 <translation id="3435896845095436175">Aktivera</translation>
 <translation id="9031526219709160683">Brave kan hjälpa dig att optimera denna webbplats integritetsinställningar. Vill du granska Braves förslag?</translation>
+<translation id="8460673600067363558">Brave kan automatiskt justera sekretessinställningar på kompatibla webbplatser för maximalt skydd.</translation>
 <translation id="5739953050957336013">Sökförslag</translation>
 <translation id="515462386448976244">Verktyg för förslag på integritetsinställningar</translation>
 <translation id="6911328085206170823">Visa inte för denna webbplats</translation>
@@ -388,6 +407,8 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Tema och färger</translation>
 <translation id="6724227215236550330">Sparade lösenord visas här. För att importera lösenord till <ph name="BRAND"/> på den här enheten, <ph name="BEGIN_LINK"/> välj en CSV-fil<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">För att importera lösenord till <ph name="BRAND"/> på denna enhet, välj en CSV-fil</translation>
+<translation id="6818157257618475668">Fyll i lösenord automatiskt med Brave</translation>
+<translation id="7501197127389963009">Stäng av detta för att hindra Brave från att fylla i och spara lösenord (till exempel när du använder en lösenordshanterare från tredje part).</translation>
 <translation id="8570228839666486945">AI på enheten</translation>
 <translation id="7447041379556102185">Taligenkänning på enheten</translation>
 <translation id="3456536577668402695">Dina sökningar och sidinnehåll bearbetas på den här enheten. Inget skickas till Brave eller ses av mänskliga granskare.</translation>
@@ -397,6 +418,7 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Nej</translation>
 <translation id="2356070529366658676">Fråga</translation>
 <translation id="4472575034687746823">Kom igång</translation>
+<translation id="142389341645668510">Anpassa Brave</translation>
 <translation id="8081858229109418493">Profilnamn och ikon</translation>
 <translation id="6786747875388722282">Tillägg</translation>
 <translation id="984275831282074731">Betalningsmetoder</translation>
@@ -409,6 +431,8 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Samma som Windows</translation>
 <translation id="8721331068159819483">Samma som MacOS</translation>
 <translation id="4171684937791228083">Visa alltid verktygsfältet i helskärmsläge</translation>
+<translation id="3623948252408240879">Nattläge</translation>
+<translation id="391604213407228713">Tvinga mörkt läge för webbinnehåll när du använder mörkt läge i webbläsaren</translation>
 <translation id="5840822070878669614">Öppna Brave Web Store</translation>
 <translation id="1692470335103807198">Få fler teman</translation>
 <translation id="2906510232093002459">Ordinarie bilder i Brave</translation>
@@ -469,7 +493,8 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Stor</translation>
 <translation id="2658845370685508484">Full bredd</translation>
 <translation id="1215972473274650670">Använd rullningsbar flikremsa</translation>
-<translation id="5219886318310413094">Visa fästade flikar i alla fönster</translation>
+<translation id="5405586650297060187">Delade fästa flikar</translation>
+<translation id="3728057095856923016">Fästa flikar delas mellan alla fönster i samma profil</translation>
 <translation id="2396127686705429331">Visa bokmärkesknapp</translation>
 <translation id="443318149139185498">Använd dispositionslogo på huvudmenyknappar</translation>
 <translation id="2814998458708016836">Använd brett adressfält</translation>
@@ -605,7 +630,7 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Tillåt Facebook-inloggningar och inbäddade poster</translation>
 <translation id="7791141927430186653">Tillåt inbäddade tweets från X (tidigare Twitter)</translation>
 <translation id="958971637207126733">Tillåt inbäddningar från LinkedIn</translation>
-<translation id="1244912498725894944">Vissa cookie-inställningar styrs av Brave Shields. Du kan se dem &lt;a href="/content/braveShields"&gt;här&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Vissa cookie-inställningar styrs av Brave Shields. Du kan se dem &lt;a href="chrome://settings/content/braveShields"&gt;här&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Denna inställning styrs av Brave Shields.</translation>
 <translation id="352287031024189516">Den här inställningen styrs av Google Sign-in.</translation>
 <translation id="8792121506918889955">WebRTC IP-hanteringspolicy</translation>
@@ -617,7 +642,9 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Semantisk historiksökning</translation>
 <translation id="6045998903985162478">Indexera sidor du besöker så att du enkelt kan hitta dem i historik, öppna flikar och Leo.</translation>
 <translation id="3962946446120925966">Taligenkänning på enheten</translation>
-<translation id="6408242130028978631">Ladda ned en taligenkänningsmodell (<ph name="DOWNLOAD_SIZE"/>) så att webbplatser kan bearbeta tal på den här enheten. Stäng av detta för att ta bort modellen.</translation>
+<translation id="1496673868427056940">Ladda ner en modell för taligenkänning (cirka 700 MB) så att webbplatser kan bearbeta tal på den här enheten. Välj "Av" för att ta bort modellen.</translation>
+<translation id="8666678546361132282">Engelska</translation>
+<translation id="8740605753151105820">Engelska och andra språk</translation>
 <translation id="5813105074916486721">Lokal historiklagring</translation>
 <translation id="5671611745062206644">Hur länge Brave lagrar din webbhistorik lokalt</translation>
 <translation id="7184510058087008090">1 dag</translation>
@@ -669,6 +696,7 @@ Eller ändra senare på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Kontrollerar webbadresser mot en lista över osäkra webbplatser som lagras i Brave.</translation>
 <translation id="1144810021918451336">Skyddar dig inte mot farliga webbplatser, nedladdningar eller tillägg.</translation>
 <translation id="4905744245455598930">Skyddar mot webbplatser, nedladdningar och tillägg som är kända för att vara farliga.</translation>
+<translation id="2662389865993375281">Blockerar även tillägg som flaggats som skadlig kod av Socket.</translation>
 <translation id="5570470519803062774">Inställningar för sajt och Shields</translation>
 <translation id="410351446219883937">Autospela</translation>
 <translation id="3512883292907992390">Tillåt att webbplatser spelar upp videor automatiskt</translation>

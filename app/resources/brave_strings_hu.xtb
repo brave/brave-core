@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="hu">
+<translation id="1006344083777662909">Ön megosztja ezt a lapot a Keresővel</translation>
 <translation id="1026101648481255140">Telepítés folytatása</translation>
 <translation id="7099479769133613710">Indítsa újra a ChromeOS frissítéséhez</translation>
 <translation id="2479110114759182442">A Brave a bővítmény ellenőrzését javasolja</translation>
@@ -12,7 +13,6 @@
 <translation id="3257316091303113323">A Keresés a Bravemal szolgáltatás megjelenítése a tálcán, valamint a billentyűparancs bekapcsolása</translation>
 <translation id="5918095577778020936">A Brave exportálni szeretné a jelszavakat. Ennek engedélyezéséhez írja be Windows-jelszavát.</translation>
 <translation id="112640046208448578">Azonosíthat dolgokat és helyeket, valamint szöveget másolhat vagy fordíthat le. A Képkereső használatakor a rendszer elküldi az oldal képernyőképét a szervernek. <ph name="LEARN_MORE"/></translation>
-<translation id="5468853758063275923">A Brave az alapértelmezett böngésző</translation>
 <translation id="8522292744959221145">Ha ellenőrizni szeretné, hogy jelszavai biztonságban vannak-e az adatvédelmi incidensektől és más biztonsági problémáktól, <ph name="BEGIN_LINK"/>jelentkezzen be a Braveba<ph name="END_LINK"/>.</translation>
 <translation id="2627788872035182013">Kattintson a Brave-menüre</translation>
 <translation id="1157985233335035034">A legutóbbi nyelvek</translation>
@@ -28,7 +28,6 @@
 <translation id="8799570501820813406">Amíg ez a lap inaktív volt, a rendszer memóriát szabadított fel, hogy a Brave gyors maradjon. Dönthet úgy, hogy mindig kizárja ezt a webhelyet az inaktív állapotból.</translation>
 <translation id="8767381092474532098">A Brave letiltotta ezt a letöltést, mert a fájl veszélyes</translation>
 <translation id="3256289531845594061">Amikor <ph name="USER_EMAIL"/> fiókjával bejelentkezik a Brave-szolgáltatásokba (például a Gmailbe vagy a YouTube-ba), ugyanazzal a fiókkal automatikusan bejelentkezhet a Braveba is.</translation>
-<translation id="8508169558526580571">A Brave letöltése telefonra</translation>
 <translation id="1290883685122687410">Beállítási hiba: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/>.</translation>
 <translation id="9058840494101020071">Az eszköztáron található „Keresés a Brave-ban” gomb új ikont kapott. Kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Keresővel a Brave-ban.</translation>
 <translation id="4798342026247191171">Új Brave-profil beállítása</translation>
@@ -37,10 +36,8 @@
  Bluetooth-eszközök felfedezéséhez. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
 <translation id="7562683844189283122">Jelentkezzen be a Braveba a telefonján</translation>
 <translation id="1330562121671411446">Nyelvfelismerés</translation>
-<translation id="108284536240904209">Az adatok a Braveból is legyenek törölve (<ph name="URL"/>)</translation>
 <translation id="1345251407431278948">Sikeres kitűzés. A Képkereső funkcióhoz az eszköztár új gombjával is hozzáférhet</translation>
 <translation id="1383876407941801731">Keresés</translation>
-<translation id="3535301204632475895">A Brave app használatával útközben is böngészhet</translation>
 <translation id="141901961143729572">Ossza meg gondolatait</translation>
 <translation id="3880714039086599943">Az ablak megosztásához engedélyezze a Brave számára a képernyőrögzítést a Rendszerbeállításokban.</translation>
 <translation id="1586284627848250203">Segítség kérése a Brave for Testing verzióval kapcsolatban</translation>
@@ -54,7 +51,7 @@
 <translation id="1572572333538561328">A Kereső AI-módjának újbóli megnyitása</translation>
 <translation id="6570689355868013775">A Brave biztonsági eszközei</translation>
 <translation id="1902837727299679178">A Brave törölni szeretné a Jelszókezelőhöz tartozó adatait. Az engedélyezéshez adja meg Windows-jelszavát.</translation>
-<translation id="1655849915812740665">Hozza ki a legtöbbet a Brave-ból a telefonjára telepített Brave alkalmazással</translation>
+<translation id="3944634072638340134">Ha ki van kapcsolva, a Brave eltávolítja az eszközalapú AI-modelleket, és nem tölti le őket újra. Előfordulhat, hogy egyes webhelyek és Brave-funkciók nem fognak működni.</translation>
 <translation id="4449148723378534338">A legfontosabb adatvédelmi és biztonsági beállítások áttekintése a Braveban</translation>
 <translation id="1640672724030957280">Letöltés...</translation>
 <translation id="1648201623125974721">Új ikon, ugyanaz a gyorsparancs: Kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Kontextuális feladatok segítségével.</translation>
@@ -67,30 +64,31 @@
 <translation id="9048361966237194186">A Brave <ph name="REMAINING_TIME"/> múlva újraindul</translation>
 <translation id="5524150602137990006">Ha a HTTPS nem áll rendelkezésre, a Brave nem biztonságos kapcsolatot fog használni anélkül, hogy figyelmeztetné Önt</translation>
 <translation id="6797402139308059782">A Brave fusson a háttérben</translation>
+<translation id="7655175684420693846">Ezeket bármikor eltávolíthatja. A Brave automatikusan letöltheti őket újra, amikor egy webhelynek vagy funkciónak szüksége van rájuk.</translation>
 <translation id="5994491947936308173">Kattintson a Windows értesítésében található <ph name="BEGIN_BOLD"/>Igen<ph name="END_BOLD"/> gombra, hogy kitűzhesse a Braveot a tálcára a gyors hozzáférés érdekében.</translation>
 <translation id="5875673934455379806">A Brave újratelepítése</translation>
+<translation id="4868325181210643656">A telefonjára telepített Brave alkalmazással útközben is használhatja a Brave legjobb biztonsági funkcióit</translation>
 <translation id="4529028207655448215">A Brave megpróbálja a következőt: <ph name="AUTHENTICATION_PURPOSE"/></translation>
 <translation id="6387107728249269341"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a(z) <ph name="DEVICE"/> eszközön lévő bővítményeihez is hozzáférhet.</translation>
 <translation id="7362761326208547489">Amikor legközelebb megnyitja a Braveot <ph name="DEVICE_TYPE"/> eszközén, megjelenik egy üzenet a Brave Jelszókezelő használatával kapcsolatban.</translation>
+<translation id="6308206351215107658">Olvassa be a QR-kódot telefonja kamerájával a Braveba való bejelentkezéshez, hogy bármikor visszatérhessen a könyvjelzővel megjelölt webhelyekre.</translation>
 <translation id="1838374766361614909">Keresett kifejezés törlése</translation>
 <translation id="3541642064306182066">Ha csak erről az eszközről szeretné törölni böngészési adatait, Brave-fiókjából azonban nem, <ph name="BEGIN_LINK"/>jelentkezzen ki a Braveból<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Töltse le a Braveot a telefonjára, hogy útközben is megnyithasson vagy létrehozhasson új lapcsoportokat.</translation>
 <translation id="1858576284142106424">A Kereső AI-módjának bezárása</translation>
-<translation id="4559627161887338743">Kezelheti a bejelentkezett Brave-fiókjait. Brave-fiókjait használhatja a Brave böngészőben, a Play Áruházban, a Gmailben és még sok más helyen. Ha más számára szeretne hozzáadni fiókot (például családtagjának), inkább új személyt adjon hozzá <ph name="DEVICE_TYPE"/> eszközéhez. <ph name="LINK_BEGIN"/>További információ<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Keresés a Képkeresővel</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a(z) <ph name="DEVICE"/> eszközön lévő könyvjelzőihez is hozzáférhet.</translation>
+<translation id="1871615898038944731"><ph name="DEVICE_TYPE"/>-eszköze naprakész</translation>
 <translation id="1880495786739455486">Újra megnyithatja a Keresőt az oldalsó panelen, hogy böngészés közben kérdéseket tehessen fel</translation>
 <translation id="1880677175115548835">Szöveg kijelölése</translation>
 <translation id="188102464690227119">Az eszköztáron található „Kereső az oldalsó panelen” gomb új ikont kapott. Kattintson rá, ha kérdéseket szeretne feltenni böngészés közben az oldalsó panelen lévő Keresővel.</translation>
-<translation id="4528406859989804913">Kezelt fiókkal jelentkezik be, és annak adminisztrátora számára hozzáférést biztosít Brave-profiljához. Brave-adatait – például alkalmazásait, könyvjelzőit, előzményeit, jelszavait és más beállításait – a rendszer véglegesen társítja a(z) <ph name="USER_NAME"/> fiókhoz. Ezen adatokat a Brave-fiók Irányítópultján törölheti, de más fiókhoz nem társíthatja őket. Létrehozhat egy új profilt is meglévő Brave-adatainak elkülönített tárolásához. <ph name="LEARN_MORE"/></translation>
+<translation id="1888946382735994145"><ph name="WINDOW_TITLE"/> – Ön megosztja ezt a lapot a Keresővel</translation>
 <translation id="2207454583030080759">A Brave kíméli az akkumulátort: korlátozza a háttértevékenységeket és a vizuális effekteket, például a finomgörgetést és a videók képkockasebességét. <ph name="BEGIN_LINK"/>További információ az Energiatakarékos módról<ph name="END_LINK"/>.</translation>
 <translation id="8643267611122541711">Brave-frissítési szolgáltatás</translation>
-<translation id="1649714546770135458">A beállítás kikapcsolásával anélkül jelentkezhet be a Brave-webhelyekre (pl. Gmail), hogy a Braveba is bejelentkezne</translation>
 <translation id="189297655255130768">A Brave nem válaszol. Újraindítja most?</translation>
 <translation id="8422047647688939115">Szervezete (<ph name="MANAGER"/>) megköveteli a Braveba történő bejelentkezést</translation>
 <translation id="4035053306113201399">A frissítés alkalmazásához újra kell indítani a Chrome OS-t.</translation>
 <translation id="9048754176089806686">A Brave letiltotta ezt a letöltést, mert ezt a fájltípust nem töltik le gyakran, és veszélyes lehet</translation>
-<translation id="1953553007165777902">Letöltés… <ph name="MINUTE"/> perc van hátra</translation>
 <translation id="1775322105159056176">A Brave problémába ütközött az alapértelmezett böngésző megállapításakor vagy beállításakor</translation>
 <translation id="197326043290947695">Intelligensebb böngészés a Képkeresővel</translation>
 <translation id="4372901050442507812">További információ arról, hogy miért tilt le bizonyos fájlokat a Brave (új lapon nyílik meg)</translation>
@@ -104,8 +102,8 @@
 <translation id="2472891440303445472">A Brave letiltotta ezt a letöltést, mert a fájl megtévesztő, és váratlan módosításokat végezhet az eszközön</translation>
 <translation id="2054358978145431867">A Brave iOS következő megnyitásakor megjelenik egy üzenet, amely a(z) <ph name="FEATURE_NAME"/> funkció kipróbálását javasolja.</translation>
 <translation id="2726948994393234543">A Brave-fiókjába mentett jelszavai és egyéb Brave-adatai el lesznek távolítva erről az eszközről. Ha újra használni szeretné őket a Braveban, jelentkezzen be újra.</translation>
+<translation id="2187277904412045095">Átválthat a saját Brave-fiókjához eredetileg társított, nem a(z) <ph name="DOMAIN"/> által kezelt Geminire. A váltáshoz újra kell indítani a Braveot.</translation>
 <translation id="4375530476448642348">{COUNT,plural, =1{Szervezete automatikusan törli a böngészési adatokat, ha a Brave 1 percig nincs használatban. A böngészési adatok közé tartozhatnak az előzmények, az automatikus kitöltés adatai és a letöltések. A lapok nyitva maradnak.}other{Szervezete automatikusan törli a böngészési adatokat, ha a Brave # percig nincs használatban. A böngészési adatok közé tartozhatnak az előzmények, az automatikus kitöltés adatai és a letöltések. A lapok nyitva maradnak.}}</translation>
-<translation id="2125838419757773031">Válassza ki a képernyő azon területét, amelyen keresni szeretne.</translation>
 <translation id="2126108037660393668">A letöltött fájl az ellenőrzés során hibásnak bizonyult.</translation>
 <translation id="2135919691573380097">Webhely bejelentése</translation>
 <translation id="2137162749895930932">Fordítási képernyő bezárása</translation>
@@ -116,34 +114,33 @@
 <translation id="2174917724755363426">A telepítés még nem fejeződött be. Biztosan megszakítja a műveletet?</translation>
 <translation id="8745514854244955877">Brave – Hálózati bejelentkezés – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Frissítés-ellenőrzési hiba: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
+<translation id="8694373009104623259">Ha az összes eszközén ugyanazt a fiókot használja a Braveban, több adathoz férhet hozzá, és ott folytathatja, ahol abbahagyta.</translation>
 <translation id="2058539073923004395">Fiók eltávolítása a Braveból</translation>
 <translation id="2176281696309337819">A Keresés a Brave-ban bezárása</translation>
-<translation id="4022045673362955204">A Brave app használatával útközben is használhatja a legjobb vásárlási eszközöket</translation>
 <translation id="2762169539198217373">A Brave elkülönítése más alkalmazásoktól</translation>
 <translation id="5550942974310218641">A Biztonságos Böngészés fokozott védelemmel funkcióval biztonságosabban böngészhet útközben is az iOS rendszeren működő Bravemal.</translation>
 <translation id="6677253423995557759">Veszélyes webhely. A Brave eltávolította az értesítéseket.</translation>
 <translation id="2236949375853147973">Saját tevékenységek</translation>
 <translation id="457168681575748148">Ha az összes eszközén szeretne hozzáférni címeihez és egyebekhez, jelentkezzen be a Braveba. Ezt a címet a rendszer az Ön Brave-fiókjába menti a bejelentkezés után.</translation>
-<translation id="5659384504794665581">Ha megoszt egy számítógépet, ismerősei és családtagjai külön fiókokban internetezve a saját kívánságaik szerint állíthatják be a Braveot.</translation>
 <translation id="2752319862668322390">Készségek a Braveban</translation>
 <translation id="2283803047247799269">Keresés ezen a lapon a képkereső használatával</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{A Brave a böngészőt lassító lap szüneteltetését javasolja}other{A Brave a böngészőt lassító lapok szüneteltetését javasolja}}</translation>
 <translation id="2307973900865360088">Megtartás a Dockban</translation>
 <translation id="7810992039564280750">Ellenőrzi az URL-eket a Braveban a nem biztonságos webhelyekről tárolt lista alapján. Ha valamelyik webhely megpróbálja ellopni az Ön jelszavát, illetve ha Ön kártékony fájlt tölt le, akkor a Brave elküldheti az URL-eket is (az oldal tartalmának részeivel együtt) a Biztonságos Böngészésnek.</translation>
-<translation id="2350411688004301551">Váltás a Gemini Enterprise szolgáltatásra</translation>
 <translation id="2356070529366658676">Kérés</translation>
 <translation id="2359808026110333948">Tovább</translation>
 <translation id="6485997157403727556">A(z) „<ph name="EXTENSION_NAME"/>” bővítmény arra kéri, hogy jelentkezzen be a Braveba</translation>
 <translation id="7017760840808989683">A Brave háttérben való futtatásának letiltása az alkalmazásoknál</translation>
 <translation id="8491912023989916905">Ha ezt a bővítményt a(z) <ph name="USER_EMAIL_ADDRESS"/> fiókban szeretné használni, jelentkezzen be a Braveba.</translation>
-<translation id="8418845734693287262">A ChromeOS nem tudta szinkronizálni az adatokat, mert a fiók bejelentkezési adatai elavultak.</translation>
 <translation id="5617265241715541684">{NUM_DEVICES,plural, =0{Valamelyik (akár több is) Brave-bővítmény hozzáfért 1 HID-eszközhöz}=1{Valamelyik (akár több is) Brave-bővítmény éppen hozzáfér 1 HID-eszközhöz}other{Valamelyik (akár több is) Brave-bővítmény éppen hozzáfér # HID-eszközhöz}}</translation>
 <translation id="1248225940185478633">A Bravenak kamera- és mikrofonhasználati engedélyre van szüksége ehhez a webhelyhez</translation>
 <translation id="2403703063067034158">Indítási hiba: jelenleg a beállítás egy másik példánya fut; próbálkozzon újra később.</translation>
+<translation id="2001474182910589370">A Brave alkalmazással útközben is élvezheti a Brave által nyújtott biztonságot <ph name="DEVICE_TYPE"/> eszközén</translation>
 <translation id="5298352791080868905">Bármelyik alkalmazásból megnyithatja a linkeket a Braveban, és a böngésző a tálcán is hozzáférhető marad</translation>
 <translation id="2600233721598267627">A Összegzés gombra kattintva megoszthatja ezt a dokumentumot a Geminivel a Braveban, hogy gyors áttekintést kapjon, és utánkövető kérdéseket tehessen fel</translation>
 <translation id="2118275934191847461">A <ph name="BEGIN_LINK"/>Brave eszközeivel<ph name="END_LINK"/> biztonságosan böngészhet, és kézben tarthatja az irányítást</translation>
 <translation id="7508460698788470991"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a jelszavaihoz is hozzáférhet bármely eszközén.</translation>
+<translation id="8206862720320446761">Ha több eszközön is szeretné használni mentett jelszavait, olvassa be a QR-kódot telefonja kamerájával, és jelentkezzen be a Braveba.</translation>
 <translation id="2451727308784734061">Parancsikon segítségével gyorsan megnyithatja a Jelszókezelőt. A parancsikont áthelyezheti a számítógép kezdőképernyőjére vagy az alkalmazásindítóba.</translation>
 <translation id="6381750314821942592">A Brave hamarosan bezáródik</translation>
 <translation id="6078442581074612226">A Braveban</translation>
@@ -152,7 +149,6 @@
 <translation id="251329670120169391">saját szervezet</translation>
 <translation id="2542968102051442371">Jelölje ki a szöveget a Képkeresővel</translation>
 <translation id="70183448213529602">A Brave lecserélni próbálja a meglévő jelszavakat. Az engedélyezéshez adja meg Windows-jelszavát.</translation>
-<translation id="7798069806040634998">A Bravenak tárhelyhozzáférésre van szüksége a fájlok letöltéséhez</translation>
 <translation id="8447483940522230788">Brave Helper</translation>
 <translation id="2575822587468774919">Válasszon ki bármit a Képkeresővel való kereséshez</translation>
 <translation id="3830890663494219270">Ha az összes eszközén szeretne hozzáférni jelszavaihoz és egyebekhez, jelentkezzen be a Braveba</translation>
@@ -165,11 +161,9 @@
 <translation id="2257221826278123061">Igazolja személyazonosságát, ha a Brave-adatokat szeretné használni és tárolni a fiókjában (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5655607968417451974">A Brave indítása</translation>
 <translation id="7387051847644272380">Az operációs rendszer hibát jelzett a telepítés során. Kérjük, töltse le újra a Braveot.</translation>
-<translation id="2648689842065142443">Ha megoszt egy eszközt, ismerősei és családtagjai külön fiókokban internetezve a saját kívánságaik szerint állíthatják be a Braveot.</translation>
 <translation id="1001521084148238686">Könnyen hozzáférhet a Gemini a Braveban szolgáltatáshoz az eszközén, még akkor is, ha a Brave kis méretre van állítva.</translation>
 <translation id="6791166902140255175">Brave lap</translation>
 <translation id="8372880274820509128">A nagyobb biztonság érdekében a Brave titkosítja az Ön adatait.</translation>
-<translation id="8752006915531191162">Ha szeretné eltávolítani Brave-fiókját a Braveból, jelentkezzen ki</translation>
 <translation id="5344406739101555055">Ha az összes eszközén szeretne hozzáférni jelszavaihoz, könyvjelzőihez és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="2738871930057338499">Nem lehet csatlakozni az internethez. HTTP 403 tiltás. Ellenőrizze a proxybeállításokat.</translation>
 <translation id="2753623023919742414">Kattintson a kereséshez</translation>
@@ -179,13 +173,10 @@
 <translation id="5962774139606909656">A Brave</translation>
 <translation id="2816462166102338036">A videó megkeresése a Képkereső használatával</translation>
 <translation id="372311051619420953">Figyelmeztetés: A Brave nem tudja megakadályozni, hogy a bővítmények rögzítsék a böngészési előzményeit. A bővítmény Izolált módban való használatának letiltásához törölje e lehetőség bejelölését.</translation>
-<translation id="1992849613617207128">A Brave iOS-alkalmazásával útközben is felfedezhet termékeket a kamerájával, nyomon követheti az árcsökkenéseket, stb.</translation>
 <translation id="2841525013647267359">Fordítás a következő nyelvről:</translation>
 <translation id="2846251086934905009">Telepítési hiba: A telepítő nem fejezte be a folyamatot. A telepítés megszakadt.</translation>
-<translation id="777113543093865885">Eltávolítás a Braveból…</translation>
 <translation id="5265419033369521352">Gondoskodik a biztonságáról a Braveban, és használható a biztonság növelésére más Brave-alkalmazásokban olyankor, amikor Ön be van jelentkezve.</translation>
 <translation id="2885378588091291677">Feladatkezelő</translation>
-<translation id="2898830646167954300">Visszaváltás a nem felügyelt Gemini asszisztensre</translation>
 <translation id="2176825726964012531">A &amp;Brave névjegye</translation>
 <translation id="2915996080311180594">Újraindítás később</translation>
 <translation id="2481553173340651149">Adatai az összetett jelszavával vannak titkosítva. Adja meg, ha Brave-fiókjában Brave-adatokat szeretne használni és menteni.</translation>
@@ -199,7 +190,6 @@
 <translation id="3003694935412297923">Az összes feladat</translation>
 <translation id="7611046016537686219">{count,plural, =1{A Bravenak ellenőriznie kell az Ön személyazonosságát, mielőtt bizonyos adatokat menthetne az Ön Brave-fiókjába, és minden eszközén használhatná őket. Ha most jelentkezik ki, akkor ezek az adatok (1 elem) törlődnek.}other{A Bravenak ellenőriznie kell az Ön személyazonosságát, mielőtt bizonyos adatokat menthetne az Ön Brave-fiókjába, és minden eszközén használhatná őket. Ha most jelentkezik ki, akkor ezek az adatok ({count} elem) törlődnek.}}</translation>
 <translation id="4202995875619419215">A(z) <ph name="URL"/> megnyitása új Brave-lapon.</translation>
-<translation id="1266825212217391702">Az olyan AI-innovációk, mint a készségek, a Brave-fiókjába kerülnek mentésre, és a Brave-szinkronizálástól elkülönítve kezelhetők</translation>
 <translation id="5459594001857520297">Ha az összes eszközén hozzá szeretne férni a bővítményeihez és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="8880183781256147665">Hozzáadás a Bravehoz...</translation>
 <translation id="3038232873781883849">Várakozás a telepítésre…</translation>
@@ -209,16 +199,13 @@
 <translation id="4503085212612536713">Egyéb Brave-profilok</translation>
 <translation id="2041039306630146369">A bővítmények olyan kiegészítők, amelyekkel személyre szabhatja a Braveot. A bővítmények sok mindenben segítenek a rendszerezéstől kezdve a mindennapi feladatok egyszerűsítéséig, így a Braveot a saját igényeihez igazíthatja.</translation>
 <translation id="7918740962659365265">Segítse a Brave fejlesztését azáltal, hogy elküldi a Brave-nak a következőket: hibajelentések és <ph name="UMA_LINK"/></translation>
-<translation id="6828757829023033545">A Brave app használatával útközben is élvezheti a Brave biztonságát</translation>
 <translation id="2332543193474246254">{NUM_DEVICES,plural, =0{Valamelyik (akár több is) Brave-bővítmény hozzáfért 1 USB-eszközhöz}=1{Valamelyik (akár több is) Brave-bővítmény éppen hozzáfér 1 USB-eszközhöz}other{Valamelyik (akár több is) Brave-bővítmény éppen hozzáfér # USB-eszközhöz}}</translation>
 <translation id="3924086216508892728">Ha hozzá szeretne férni a(z) <ph name="DEVICE"/> eszközön lévő olvasólistájához és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="3700405816184340252">Brave-előzmények</translation>
 <translation id="7365690458036015383">Nem sikerült a telepítőnek kibontani a tömörített állományt. Kérjük, töltse le újra a Brave böngészőt.</translation>
 <translation id="310459126943037700">A feladatok befejezése nem sikerült.</translation>
-<translation id="3104828284009500087">Bármire rákereshet az oldalon</translation>
 <translation id="6422885447166607802">Jelszavai, könyvjelzői és előzményei tökéletesen szinkronizálódnak az eszközök között. Ha a Braveot állítja be alapértelmezett böngészőként, könnyen hozzáférhet a már ismert és szeretett funkciókhoz.</translation>
 <translation id="8919461291440820124">A Brave használja a mikrofont.</translation>
-<translation id="3130333203120345554">Új keresés</translation>
 <translation id="3137969841538672700">Húzza a kereséshez</translation>
 <translation id="8372436892102763334">Ez a lap plusz erőforrásokat használ. A teljesítmény javítása érdekében engedélyezze, hogy a Brave inaktiválhassa.</translation>
 <translation id="5949068186379578553">A képernyő megosztásához engedélyezze a Brave számára a képernyőrögzítést a Rendszerbeállításokban.</translation>
@@ -227,19 +214,16 @@
 <translation id="3183555099201190073">Bármelyik lapról hozzáférhet a Keresőhöz</translation>
 <translation id="1742948938503172561">Szabja személyre az új Brave-profilját</translation>
 <translation id="2430807206104224491">Lapváltás nélkül cseveghet az AI-móddal. A kezdéshez jelentkezzen be a Braveba. Egyebek mellett a jelszavaihoz is hozzáférhet bármely eszközén.</translation>
-<translation id="4805865169608137960">Ha el szeretné távolítani Brave-fiókját a Braveból, jelentkezzen ki a Braveból a Beállítások oldalon</translation>
 <translation id="1651639704310627074">A Brave később rákérdezhet, hogy szeretné-e a mentett adatokat űrlapok automatikus kitöltéséhez használni</translation>
 <translation id="2585240446624043880">A Brave nem tudja olvasni és írni az adatkönyvtárát:
 
 <ph name="USER_DATA_DIRECTORY"/></translation>
-<translation id="8414435293910785169">Kedvenc Brave AI-eszközeit útközben is használhatja a Brave iOS-alkalmazásban.</translation>
 <translation id="7474458067542595245">Ha hozzá szeretne férni a(z) <ph name="DEVICE"/> eszközön lévő bővítményeihez és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="5580012425135841547">{COUNT,plural, =1{Új Brave-frissítés jelent meg, amely az újraindítás után azonnal érvénybe lép. Az izolált ablak nem fog újra megnyílni.}other{Új Brave-frissítés jelent meg, amely az újraindítás után azonnal érvénybe lép. A(z) # izolált ablak nem fog újra megnyílni.}}</translation>
 <translation id="3286538390144397061">Újraindítás most</translation>
 <translation id="2339258256897053758">Hiányoznak Brave API-kulcsok. A Brave egyes funkciói kikapcsolnak.</translation>
 <translation id="8926637909431618259">A háttéralkalmazások továbbfuttatása, ha a Braveot bezárják</translation>
 <translation id="518125528057094977">A Brave figyelmezteti Önt a nem biztonságos kapcsolatot használó webhelyek betöltése előtt</translation>
-<translation id="8652321858775514885">Az összes Brave-ablak bezárásakor a legtöbb webhelyről kijelentkezteti a rendszer, kivéve a Brave-fiókját, ha bejelentkezett a Braveba. Ha engedélyezni szeretné, hogy a webhelyek emlékezzenek Önre, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">keresési terület jobb felső sarka: jobb <ph name="RIGHT"/>%, fent <ph name="TOP"/>%</translation>
 <translation id="7261356974224431851">A fiókjában lévő Brave-adatok</translation>
 <translation id="6610330853796830621">Jelszavai használata a Bravemal a telefonján</translation>
@@ -256,12 +240,10 @@
 <translation id="599091950194451698">Az ablak megosztásához engedélyezze a Brave számára a képernyőrögzítést a Rendszerbeállításokban.</translation>
 <translation id="1447863765638888625"><ph name="EXISTING_USER"/> már bejelentkezett.  Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>.</translation>
 <translation id="7624624622436403494">QR-kód a Brave böngésző mobileszközökre való letöltéséhez</translation>
-<translation id="8478154085901340543">Emlékeztető: A Brave legjobb biztonsági funkciói a zsebében</translation>
 <translation id="8981774130895723211">A képernyő megosztásához engedélyezze a Brave számára a képernyőrögzítést a Rendszerbeállításokban.</translation>
 <translation id="3597003331831379823">Nem sikerült futtatni a beállítást emelt szintű jogosultságokkal. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Bejelentkezés a Braveba</translation>
 <translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Tagság.</translation>
-<translation id="3066805437003400520">A személy böngészési adatai törlődnek az eszközről. Az adatok visszaállításához jelentkezzen be a Braveba a következő felhasználóként: <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">A telepítés sikertelen volt, mert az alkalmazás ismeretlen a szerver számára.</translation>
 <translation id="1128485277465085828"><ph name="BEGIN_LINK"/>Saját összetett jelszó<ph name="END_LINK"/> használata a Brave-fiókjában tárolt Brave-adatok mindegyikének titkosításához. A Google Payből származó fizetési módok és címek nem lesznek titkosítva. A Brave böngészési előzményei nem lesznek szinkronizálva.</translation>
 <translation id="1807774211756215222">Link megnyi&amp;tása új Brave-lapon</translation>
@@ -270,40 +252,33 @@
 <translation id="3751920144677881410">Az eszköztáron található „Kereső oldalsó panelje” gombbal újra megnyithatja a Kereső oldalsó paneljét, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="3867175562099983425">Brave-profilok kezelése</translation>
 <translation id="308146532933302843">További információ arról, hogy miért tilt le bizonyos letöltéseket a Brave</translation>
+<translation id="534329090015008006">Az eszköz tárhelyét használja. A Brave 45 nap elteltével vagy kevés tárhely esetén eltávolítja a nem használt AI-modelleket.</translation>
 <translation id="2189149060536531804">A Brave értesíti Önt, ha bármit érdemes áttekintenie</translation>
 <translation id="6324134303015966238">A Brave előtölt olyan oldalakat, amelyeket Ön valószínűsíthetően fel fog keresni, így amikor valóban felkeresi őket, gyorsabban töltődnek be</translation>
 <translation id="3810973564298564668">Kezelés</translation>
 <translation id="4815742196440583661">Ha szeretné használni a mentett jelszavait, kövesse a QR-kódot, töltse le a Brave iOS-verzióját, és jelentkezzen be Brave-fiókjába</translation>
-<translation id="3846683726093018685">**Összefoglalás:** Egyetlen, 30 szónál rövidebb mondatban írd le a képernyőképen látható tartalom elsődleges tárgyát és célját.
-
-          **Kérdések javaslása:** Generálj egy pontokba szedett listát 3–5 olyan elgondolkodtató kérdéssel, amelyet a felhasználó feltehet a képernyőkép jobb megértése érdekében. E kérdések közül legalább egynek kifejezetten egy vizuális objektumra, illetve annak dizájnjára vagy elhelyezésére kell vonatkoznia.</translation>
 <translation id="5381622442243174305"><ph name="PAGE_TITLE"/> -- Brave</translation>
 <translation id="2715414892112164725">Ha az összes eszközén szeretne hozzáférni könyvjelzőihez és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="6824107100463167457">{COUNT,plural, =1{Rendszergazdája arra kéri, hogy indítsa újra a Braveot a frissítés alkalmazásához. Az izolált ablak nem fog újra megnyílni.}other{Rendszergazdája arra kéri, hogy indítsa újra a Braveot a frissítés alkalmazásához. A(z) # izolált ablak nem fog újra megnyílni.}}</translation>
 <translation id="3885770153807205175">Nyelvválasztó</translation>
 <translation id="6315734375101223238">Személyre szabhatja a Brave működését. Figyelmet kell fordítania valamire – a részletekért kattintson.</translation>
-<translation id="7130675370997202556">Kattintson a nevére a Brave megnyitásához és a böngészés megkezdéséhez.</translation>
 <translation id="3892148308691398805">Szöveg másolása</translation>
-<translation id="4920958997042285125"><ph name="EXISTING_USER"/> már be van jelentkezve ebbe a Brave-profilba. Ha szeretné elkülöníteni böngészési tevékenységeit, a Brave saját profilt hozhat létre Önnek.</translation>
 <translation id="3909954316701345612">Új ikon, ugyanaz a gyorsparancs: kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Kereső panelen.</translation>
 <translation id="3941890832296813527">Telepítési hiba: A telepítő fájlneve érvénytelen vagy nem támogatott.</translation>
 <translation id="8090497651549769448">A Brave megpróbálkozik a jelszavak másolásával. Ennek engedélyezéséhez írja be Windows-jelszavát.</translation>
 <translation id="794644331787250140">Ha az összes eszközén szeretne hozzáférni mentett adataihoz és egyebekhez, jelentkezzen be a Braveba</translation>
-<translation id="4256965182800026277">A Brave-fiókjába mentett jelszavai, fizetési módjai és címei el lesznek távolítva erről az eszközről. Ha újra használni szeretné őket a Braveban, jelentkezzen be újra.</translation>
+<translation id="7715192405326326493">Ez a felügyelt böngésző használhatja a(z) <ph name="DOMAIN"/> által munkához beállított Geminit. A Gemini információkat kereshet, és a szervezet fájljain és szolgáltatásain alapuló válaszokat adhat. A váltáshoz újra kell indítani a Braveot.</translation>
 <translation id="395904275706073188">A védett oldalakat nem lehet olvasni. Próbálkozzon másik oldallal.</translation>
 <translation id="4194619960643453552">További információ arról, hogy miként gondoskodik a Brave az Ön biztonságáról</translation>
 <translation id="3967822245660637423">A letöltés sikeres</translation>
 <translation id="1486377520191913768">Amikor beír valamit a címsávba vagy a keresőmezőbe, a Brave elküldi a beírt szöveget a szervezet keresési, AI- és ügynökeszközeinek javaslatok biztosítása érdekében.</translation>
 <translation id="1311808042904310985">A Brave for Testing névjegye</translation>
-<translation id="1152920704813762236">A ChromeOS névjegye</translation>
 <translation id="399788104667917863">Rögzítés az eszköztárra</translation>
 <translation id="4016217212818346953">A Jelszókezelő gondoskodik a biztonságáról</translation>
-<translation id="3703994572283698466">A ChromeOS létrejöttéhez egyéb <ph name="BEGIN_LINK_CROS_OSS"/>nyílt forráskódú szoftverek<ph name="END_LINK_CROS_OSS"/> is hozzájárultak, ahogyan a <ph name="BEGIN_LINK_LINUX_OSS"/>Linux fejlesztői környezet<ph name="END_LINK_LINUX_OSS"/> létrejöttéhez is.</translation>
 <translation id="4022972681110646219">Képernyőtartalom lefordítása</translation>
 <translation id="4023601594785368013">Eredeti nyelv: <ph name="LANGUAGE"/></translation>
 <translation id="5540160525564738506">A Braveban bármely alkalmazásból megnyithatja a linkeket. A Brave a tálcára is ki lesz tűzve, így könnyen hozzáférhet.</translation>
 <translation id="6056473803837713617">Segítsen a Brave fejlesztésében a <ph name="BEGIN_LINK"/>jelenlegi beállítások<ph name="END_LINK"/> elküldésével</translation>
-<translation id="4050175100176540509">A legújabb verzióban fontos biztonsági fejlesztések és új funkciók érhetők el.</translation>
 <translation id="4055805654398742145">J&amp;elszókezelő</translation>
 <translation id="4062925381179797083">Az eszköztáron található „Kereső panel” gomb új ikont kapott. Kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Kereső panelen.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Szervezete automatikusan bezárja a Braveot, ha 1 percig nincs használatban. A böngészési adatok ekkor törlődnek. A böngészési adatok közé tartozhatnak az előzmények, az automatikus kitöltés adatai és a letöltések.}other{Szervezete automatikusan bezárja a Braveot, ha # percig nincs használatban. A böngészési adatok ekkor törlődnek. A böngészési adatok közé tartozhatnak az előzmények, az automatikus kitöltés adatai és a letöltések.}}</translation>
@@ -319,8 +294,6 @@
 <translation id="6670140629169983459">Ha szeretnéd, hogy a szülőd által kiválasztott beállításokkal nagyobb biztonságban legyél az interneten, válts a Brave-profilodra, amelybe már be vagy jelentkezve a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/></translation>
 <translation id="4222932583846282852">Visszavonás…</translation>
 <translation id="4224210481850767180">A telepítés meg lett szakítva.</translation>
-<translation id="1853997773668795891">Társítja Brave-adatait ezzel a fiókkal?</translation>
-<translation id="4250620086255466556">Kereső panel</translation>
 <translation id="4732930052828648898">Figyelmezteti Önt a veszélyes webhelyekre (még azokra is, amelyekről a Brave korábban nem tudott), azáltal hogy több, webhelyekről származó adatot elemez, mint a normál védelem. Beállíthatja a Brave figyelmeztetéseinek kihagyását.</translation>
 <translation id="2201661640076600072">Kijelentkezés a Braveból</translation>
 <translation id="3262506503470845422">Segítség a Brave használatával kapcsolatban</translation>
@@ -357,10 +330,10 @@
 <translation id="3349475100979552835">Brave-alkalmazások</translation>
 <translation id="4598116752460667024">Keressen rá a listában található bármelyik folyamatra.</translation>
 <translation id="4602691126289526388">Egyszerűen tehet fel kérdéseket böngészés közben a Keresővel</translation>
-<translation id="4970880042055371251">A ChromeOS verziója</translation>
 <translation id="2182657378556811785">Már majdnem naprakész! Indítsa újra a Braveot a frissítés befejezéséhez.</translation>
 <translation id="6311668361877328515">A Brave V8 motorjával felgyorsítja a webhelyeket, de kissé kevésbé ellenállóvá teszi a Braveot a támadásokkal szemben.</translation>
 <translation id="7960968658810899127">A Keresés a Bravemal megnyitása</translation>
+<translation id="2287155902341793540">Megoszthatja a Braveon kívüli tartalmakról (például más alkalmazásokról vagy fájlokról) készült képernyőképeket.</translation>
 <translation id="4600669659668950128">Brave-profil</translation>
 <translation id="7402642357351265733">Ha a Brave használati jelentéseit is megosztja, ezek a jelentések tartalmazzák az Ön által felkeresett URL-eket.</translation>
 <translation id="4673710618874938871">Bejelentkezve mint <ph name="USER_NAME"/>, tagság. A fiók menüjének megnyitása</translation>
@@ -373,10 +346,10 @@
 <translation id="3834935463915107022">Biztosan kilép a Braveból?</translation>
 <translation id="8668413672647811944">A rendszer egy speciális biztonsági frissítést alkalmazott a Braveon. Indítsa újra a számítógépet, a lapokat majd mi visszaállítjuk.</translation>
 <translation id="4941816441131888792">Nem látogatta meg mostanában. A Brave eltávolította a következőket: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> és további <ph name="COUNT"/>.</translation>
+<translation id="717821138324011537">Hozzáférés több mentett Brave-adathoz</translation>
 <translation id="844451748565342664">Ha a Gemini a Braveban szolgáltatás meg van nyitva, az oldalsó panel megnyitva marad új lapok létrehozásakor</translation>
 <translation id="215320507915280336">A szolgáltatás ugyanazt a helyesírás-ellenőrzést használja, mint a Brave Kereső. A begépelt szöveget a böngésző elküldi a Brave-nak. A beállítások között ezt bármikor módosíthatja.</translation>
 <translation id="2899369907387169108">Brave használata fiók nélkül</translation>
-<translation id="4839733921943823254">Gyorsparancs kitűzése</translation>
 <translation id="1912973375560256099">Bejövő szabály a Bravehoz az mDNS forgalom engedélyezése céljából.</translation>
 <translation id="711601904575862069">Indítsa újra a Brave frissítéshez</translation>
 <translation id="4918086044614829423">Elfogadás</translation>
@@ -385,37 +358,28 @@
 <translation id="8797356639448065696">A Brave háttérmódban van.</translation>
 <translation id="1895567721497166950">Kattintson a Brave bejelentkezési párbeszédpaneljének bezárásához</translation>
 <translation id="2692971232706994729">A Brave-profilokkal különválaszthatja minden Brave-anyagát. Létrehozhat profilokat ismerőseinek és családtagjainak, vagy elkülönítheti egymástól a munkát és a szórakozást.</translation>
-<translation id="7406627712452599344">A vendégek úgy használhatják a Braveot, hogy nem hagynak hátra semmit.</translation>
 <translation id="844471735881341044">Az Ön fiókja a Braveban</translation>
-<translation id="5952898964075639679">Adja hozzá magát a Braveban</translation>
-<translation id="504699503110800016">A további elemeket tartalmazó menü megnyitása</translation>
-<translation id="4877750182157975795">A Bravemal hozzáférhet az összes kedvenc Brave-termékéhez <ph name="DEVICE_TYPE"/> eszközén</translation>
+<translation id="5088350632679445418">Új témaszál indítása a Keresővel</translation>
 <translation id="1204184037023366446">A Bravenak engedélyre van szüksége ahhoz, hogy követhesse az Ön kézmozgását</translation>
-<translation id="4701039087188216885">Átválthat a saját Brave-fiókjához eredetileg társított, nem a(z) <ph name="DOMAIN"/> által kezelt Gemini asszisztensre. A válaszok a továbbiakban nem a(z) <ph name="DOMAIN"/> által kezelt fájlokon vagy szolgáltatásokon fognak alapulni, és a csevegési előzmények nem kerülnek át. Előfordulhat, hogy az asszisztens nem alkalmas munkavégzésre. A váltáshoz újra kell indítani a Braveot.</translation>
 <translation id="5406591571925937375">Nem látogatta meg mostanában. A Brave eltávolította a következőket: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> és <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Bejelentkezés a Braveba</translation>
 <translation id="5174969993834422967">Ön általában letiltja az értesítéseket. Ha azt szeretné, hogy ez a webhely küldjön értesítéseket, kattintson a helysáv jobb sarkában lévő értesítési ikonra.</translation>
 <translation id="5174983315706567306">Nincs elég lemezterület.</translation>
+<translation id="5184662919967270437">Az eszköz frissítése folyamatban van</translation>
 <translation id="8157129267754368853">A Brave-fiókot újból hitelesíteni kell</translation>
-<translation id="758175943316138760">Ott folytathatja a Brave használatát iOS rendszeren, ahol abbahagyta.</translation>
 <translation id="6234515504547364178">Kijelentkezés a Braveból</translation>
 <translation id="5234764350956374838">Elvetés</translation>
 <translation id="6447244728789517423">Újra megnyithatja a Keresőt a Brave-ban, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="5251599664870628153">Az eszköztáron található „Kereső oldalsó panelje” gomb új ikont kapott. Kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Kereső oldalsó paneljével.</translation>
 <translation id="5254294706894496832">Kitűzheti a Kereső panelt, hogy kérdéseket tehessen fel böngészés közben</translation>
-<translation id="7690383309583926074">A Brave app letöltésével útközben is mentheti jelszavait</translation>
 <translation id="8586264863973514035">A módosítások alkalmazásához indítsa újra a Braveot</translation>
-<translation id="5286907366254680517">Észlelve</translation>
 <translation id="7264453786974905915">A Brave app letöltése</translation>
 <translation id="7230006500876504868">Keresés a Bravemal</translation>
 <translation id="6944930779012811739">Brave-frissítési belső szolgáltatás</translation>
 <translation id="6214255602211289863">Használhatja őket a Braveban a Gemini egyéb funkcióival együtt</translation>
 <translation id="5346389065299425353">Több lap, fájl és eszköz hozzáadásával elmélyítheti a keresést</translation>
-<translation id="4672413209491548018">Gyors áttekintést kaphat erről a dokumentumról, és kérdéseket tehet fel a Gemininek a Braveban</translation>
 <translation id="7573068992266397941">A Brave talált néhány áttekintésre érdemes biztonsági javaslatot</translation>
 <translation id="8174413867995118050">Egyéb Brave-profilok</translation>
-<translation id="1659922362001329844">A Chrome OS nem tudta menteni a Brave-adatokat az Ön Brave-fiókjába, mert a fiók bejelentkezési adatai elavultak.</translation>
-<translation id="7708394612738038097">Kezelt fiókkal jelentkezik be, és annak adminisztrátora számára hozzáférést biztosít Brave-profiljához. Brave-adatait – például alkalmazásait, könyvjelzőit, előzményeit, jelszavait és más beállításait – a rendszer véglegesen társítja a(z) <ph name="USER_NAME"/> fiókhoz. Ezen adatokat a Brave-fiók Irányítópultján törölheti, de más fiókhoz nem társíthatja őket. <ph name="LEARN_MORE"/></translation>
 <translation id="5368118228313795342">Extra kód: <ph name="EXTRA_CODE"/>.</translation>
 <translation id="2487133103111559902">A személyre szabáshoz vegye fel a Braveot az Internetes és alkalmazástevékenységek közé</translation>
 <translation id="3311284381627742014">A Keresés a Bravemal megnyitása</translation>
@@ -426,16 +390,15 @@
 <translation id="5267531627648004734">Eltávolítás a Braveból</translation>
 <translation id="4620757336635063467">Csökkenti a teljesítményt, de ellenállóbbá teszi a Braveot a támadásokkal szemben</translation>
 <translation id="239760341987199724">A Brave beállítása alapértelmezett böngészőként</translation>
+<translation id="9197370674419000404">A Keresés a Bravemal szolgáltatás megjelenítése a Windows tálcáján, valamint a billentyűparancs bekapcsolása</translation>
 <translation id="1403270718080126244"><ph name="PAGE_TITLE"/> – Brave Béta</translation>
 <translation id="604223321106006231">{NUM_TABS,plural, =1{A Brave a böngészőt lassító lap szüneteltetését javasolja}other{A Brave a böngészőt lassító lapok szüneteltetését javasolja}}</translation>
 <translation id="894936507076470937">Előfordulhat, hogy a Brave nem fog megfelelően működni, mert a továbbiakban már nem támogatja ezt a Linux-verziót.</translation>
 <translation id="2596557398669145729">A Brave letiltotta ezt a letöltést, mert a fájl károkat okozhat az Ön személyes és közösségi fiókjaiban</translation>
-<translation id="1744365871163268756">Kérjük, várjon, amíg a Brave telepíti a legutóbbi rendszerfrissítéseket.</translation>
 <translation id="3861679447659630159">A Brave szerkeszteni próbálja a jelszavakat. Az engedélyezéshez adja meg Windows-jelszavát.</translation>
-<translation id="8535558155562097643">A Bravemal útközben is zökkenőmentesen használhatja kedvenc alkalmazásait, például a Google Drive-ot és a YouTube-ot.</translation>
+<translation id="550687958592841318">{NUM_TABS,plural, =1{Lap Keresővel való megosztásának visszavonása}other{# lap Keresővel való megosztásának visszavonása}}</translation>
 <translation id="5524890928877629608">keresési terület bal felső sarka: bal <ph name="LEFT"/>%, fent <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">PDF-fájlok megnyitása a Braveban</translation>
-<translation id="5536164441519929134">Kérdés<ph name="LINE_BREAK"/>erről a lapról</translation>
 <translation id="1560453867484809413">A Keresés a Brave-ban funkció kitűzve az eszköztárra!</translation>
 <translation id="3940190010522469883">Biztonsági okokból a Brave kikapcsolja a JavaScript-optimalizálást, amikor Ön első alkalommal keres fel egy webhelyet.
 
@@ -444,31 +407,31 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a(z) <ph name="DEVICE"/> eszközön lévő mentett adataihoz is hozzáférhet.</translation>
 <translation id="5579324208890605088">Indítási hiba: normál felhasználóként futtassa a telepítőt, ne rendszergazdaként.</translation>
 <translation id="3588973534877826647">Használja a Braveot alapértelmezett böngészőként, és tűzze ki a tálcára</translation>
+<translation id="5595526984151073167">{NUM_TABS,plural, =1{Lap megosztása a Keresővel}other{# lap megosztása a Keresővel}}</translation>
 <translation id="3206111743734217439">{COUNT,plural, =1{A rendszergazda előírta, hogy újra kell indítania a Braveot a frissítés alkalmazásához. Az izolált ablak nem fog újra megnyílni.}other{A rendszergazda előírta, hogy újra kell indítania a Braveot a frissítés alkalmazásához. A(z) # izolált ablak nem fog újra megnyílni.}}</translation>
 <translation id="5596627076506792578">További lehetőségek</translation>
-<translation id="5605834417512968703">Válasszon ki bármit a Képkeresővel való kereséshez, vagy nyomja meg az Esc billentyűt a Képkeresőből való kilépéshez</translation>
+<translation id="785486627471237912">Lemarad az új funkciókról és biztonsági javításokról. A Brave frissítéséhez használja csomagkezelőjét.</translation>
+<translation id="5608863008645990586">Váltás a(z) <ph name="DOMAIN"/> által kezelt Gemini Enterprise szolgáltatásra</translation>
 <translation id="1358293207214046774">Egy <ph name="IMPORTANT_UPDATE"/> készen áll. Most is újraindíthatja a Braveot, vagy beállíthatja, hogy akkor frissüljön, amikor a képernyő legközelebb bekapcsolva marad, és Ön nem használja <ph name="IDLE_DURATION"/> időtartamon át.</translation>
-<translation id="5618818588972826921">Válasszon ki bármilyen szöveget vagy képet a Képkeresővel való kereséshez, vagy nyomja meg az Esc billentyűt a Képkeresőből való kilépéshez</translation>
 <translation id="1026406809507858026">{0,plural, =0{Rendelkezésre áll egy Brave-frissítés}=1{Rendelkezésre áll egy Brave-frissítés}other{# napja rendelkezésre áll egy Brave-frissítés}}</translation>
 <translation id="1023472437588692618">Mindig törölje a webhelyadatokat az eszközről a Brave bezárásakor</translation>
 <translation id="5646769069113654257">Indítsa újra a Braveot most</translation>
 <translation id="5136537496897792028">Ha a jövőben Brave-frissítéseket szeretne kapni, akkor a Windows 10 1809-es vagy újabb verziójára lesz szüksége. Ezen a számítógépen a Windows 10 régebbi verziója fut.</translation>
+<translation id="5669863904928111203">A ChromeOS elavult</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">A Brave megjelenítése ezen a nyelven</translation>
 <translation id="569897634095159764">Nem lehet csatlakozni az internethez. A proxyszerver hitelesítést igényel.</translation>
+<translation id="8843455358992180828">A webhelyek és a Brave használhatnak közvetlenül az eszközön futó AI-t az olyan funkciókhoz, mint az összefoglalók, a lektorálás, a feliratok és egyebek. Ez elkülönül a Gemini a Braveban funkciótól. <ph name="BEGIN_LINK"/>További információ az eszközalapú AI-ról<ph name="END_LINK"/></translation>
 <translation id="5762954990778294910">Az eszköztáron található „Kereső panel” gombbal újra megnyithatja a Kereső panelt, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="1834213228893578875">A Brave memóriát szabadít fel az inaktív lapokból. Így az aktív lapok és más alkalmazások több számítógépes erőforrást kapnak, és a Brave gyors marad. Az inaktív lapok automatikusan ismét aktívak lesznek, amikor visszalép rájuk. <ph name="BEGIN_LINK"/>További információ a Memóriatakarékos funkcióról<ph name="END_LINK"/>.</translation>
 <translation id="899523323751802352">Ha elfelejtette az összetett jelszavát, vagy módosítani szeretné ezt a beállítást, <ph name="SETTINGS_LINK"/> törölje a fiókjában lévő Brave-adatokat.</translation>
-<translation id="82926023981336111">Személyre szabhatja a Brave működését. Beállíthatja a Braveot alapértelmezettként.</translation>
 <translation id="5660546041996455312">Ha a Braveot állítja be alapértelmezett böngészőként, jelszavai, könyvjelzői és előzményei tökéletesen szinkronizálódnak az eszközök között.</translation>
 <translation id="5809516625706423866">Nem lehet csatlakozni az internethez. „HTTP 401 Unauthorized” hiba. Ellenőrizze a proxybeállításokat.</translation>
 <translation id="95980832839683236">A Brave V8 motorjával felgyorsítja a webhelyeket, de kissé kevésbé ellenállóvá teszi a Braveot a támadásokkal szemben. Ez a beállítás ki van kapcsolva.</translation>
 <translation id="1224606669200461217">Ha Brave-adatokat szeretne használni és tárolni Brave-fiókjában, frissítse a Braveot</translation>
 <translation id="5824893331272123205">Nem sikerült betölteni ezt a panelt. Próbálja újra.</translation>
-<translation id="696904231778323756">A Kereső megnyitása a Brave-ban</translation>
 <translation id="5840880340010374616">Kereső panel bezárása</translation>
 <translation id="7207456302801184289">Üdvözli a Brave!</translation>
-<translation id="5862977913729030139">Kereső AI-módja</translation>
 <translation id="5871205389137001634">Kattintson a Képkeresőből való kilépéshez</translation>
 <translation id="8054200348483755053">A Brave rosszindulatú programot talált a következő elemekben:</translation>
 <translation id="3955583201925082436">A Brave rendszeresen ellenőrzi, hogy a böngészője a legbiztonságosabb beállításokkal rendelkezik-e. Tudatni fogjuk, ha bármit felül kell vizsgálni.</translation>
@@ -476,19 +439,17 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="5095041423280144434">Gemini Enterprise a Braveban</translation>
 <translation id="240347841419137708">Az olyan funkciók működtetéséhez, mint a csalásészlelés, a Brave használhat közvetlenül az eszközön futó AI-modelleket. Ha az eszközalapú AI ki van kapcsolva, akkor előfordulhat, hogy ezek a funkciók nem működnek. <ph name="BEGIN_LINK"/>További információ az eszközalapú AI-ról<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Hálózati bejelentkezés</translation>
+<translation id="5906655207909574370">Már majdnem naprakész! Indítsa újra az eszközt a frissítés befejezéséhez.</translation>
 <translation id="5924017743176219022">Kapcsolódás az internethez…</translation>
 <translation id="5941711191222866238">Kis méret</translation>
-<translation id="5768962901674164501">Ha az összes eszközén szeretne hozzáférni ehhez a könyvjelzőhöz és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="5101892358689285100">Tegye személyessé a Braveot</translation>
+<translation id="2293557553765132416">Ebben a menüben bármikor kezelheti a Braveban használt fiókját.</translation>
 <translation id="5960071705175224773">A beállításokat egy ismeretlen alkalmazás módosította</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Szervezete automatikusan bezárja a Braveot, ha 1 percig nincs használatban.}other{Szervezete automatikusan bezárja a Braveot, ha # percig nincs használatban.}}</translation>
-<translation id="3598551856834560515">Frissítse a Braveot a szinkronizálás megkezdéséhez</translation>
 <translation id="5990360079535151574">Az eszköztár „Kontextuális feladatok” gombjával újra megnyithatja a Kontextuális feladatok panelt, hogy böngészés közben tehessen fel kérdéseket.</translation>
 <translation id="5996342273201332056">Kitűzheti a Kereső oldalsó paneljét, hogy kérdéseket tehessen fel böngészés közben</translation>
-<translation id="6003112304606738118">Letöltés… <ph name="HOURS"/> óra van hátra</translation>
 <translation id="6009821354356307391">Kiegészítő keresés kérése</translation>
 <translation id="6040143037577758943">Bezárás</translation>
-<translation id="9138151530563359301">A Brave app használatával többet hozhat ki az online vásárlásból <ph name="DEVICE_TYPE"/> eszközén</translation>
 <translation id="700488072601322385">Adatainak védelme érdekében engedélyezze, hogy a Brave eltávolítsa azoknak a webhelyeknek az engedélyeit, amelyeket Ön nem keresett fel mostanában. Ez nem állítja le az értesítéseket.</translation>
 <translation id="9071554113102421877">Megnyitás Braveban</translation>
 <translation id="6069027071882229820">Másolás képként</translation>
@@ -507,7 +468,6 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="6165508094623778733">További információ</translation>
 <translation id="5739368447874065758">Törölje a fiókjában lévő Brave-adatokat</translation>
 <translation id="6685697979743742605">Ez a fájl veszélyes lehet<ph name="LINE_BREAK"/>A Brave ellenőrizni tudja ezt a letöltést Ön helyett, ha megadja a jelszót. A rendszer elküldi a fájlról szóló információkat a Brave Biztonságos Böngészésnek, de a fájl tartalma és a jelszó továbbra is az eszközén marad.</translation>
-<translation id="644418935605751729">Keresés a Brave-ban</translation>
 <translation id="6182736845697986886">A telepítés a frissítési szerver belső hibája miatt nem sikerült.</translation>
 <translation id="4368341489795135329">Ellenőrizze, hogy bejelentkezett-e a Braveba <ph name="TARGET_DEVICE_NAME"/> eszközén, majd próbálja meg újraküldeni.</translation>
 <translation id="3044046743226566469">Bárhonnan kereshet és kérdezhet, még akkor is, ha a Brave kis méretre van állítva. Lehetővé teszi, hogy a Brave a háttérben fusson.</translation>
@@ -515,11 +475,10 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="8320964054148936490">A számítógépen már megtalálható a Brave újabb verziója. Ha a szoftver nem működik, kérjük, távolítsa el a Braveot, majd próbálkozzon újra.</translation>
 <translation id="3574823187131579180">{0,plural, =0{A Brave most újraindul}=1{A Brave 1 másodpercen belül újraindul}other{A Brave # másodpercen belül újraindul}}</translation>
 <translation id="3425252093212812635">A Brave akkor frissül, amikor a képernyő nincs használatban</translation>
-<translation id="5980269616827212166">A Bravenak tárhelyhozzáférési engedélyre van szüksége a fájlok letöltéséhez</translation>
 <translation id="7651600795135059130">Ellenőrzi az URL-eket a Braveban a nem biztonságos webhelyekről tárolt lista alapján.</translation>
 <translation id="5019879183386042809">Legyen a Brave az alapértelmezett böngészőm</translation>
 <translation id="6248988683584659830">Keresés a beállításokban</translation>
-<translation id="1481716298194191711">A Brave legjobb biztonsági funkciói útközben is rendelkezésre állnak a telefonjára telepített Brave alkalmazással</translation>
+<translation id="3611173270534859068">A Brave automatikusan letölti és frissíti ezeket az AI-modelleket</translation>
 <translation id="7445061995866044926">Kijelentkezik a Braveból?</translation>
 <translation id="4659866260728515512">Ezek a lapok plusz erőforrásokat használnak. A teljesítmény javítása érdekében engedélyezze, hogy a Brave inaktiválhassaa őket.</translation>
 <translation id="6806912298071949921">A Brave-profil személyre szabása</translation>
@@ -528,17 +487,14 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="3561569806301739367">A(z) <ph name="FILE_NAME"/> veszélyes lehet, ezért a Brave letiltotta.</translation>
 <translation id="3205074487970075628">A Brave használja a kamerát.</translation>
 <translation id="1819119299840995223">Egy másik Brave-művelet is folyamatban van. Próbálkozzon újra később.</translation>
-<translation id="8616874628011103667">Brave-fiókjával most még egyszerűbben használhatja a Braveot közösen használt számítógépeken.</translation>
 <translation id="5213389303624223677">A Brave alapértelmezett böngészőként való beállításával könnyen hozzáférhet a már ismert, szeretett és megbízható funkciókhoz.</translation>
 <translation id="4264606872840545968">Brave-parancsikon</translation>
 <translation id="6890616081898535725">A Brave letiltotta ezt a letöltést, mert ezt a fájlt nem töltik le gyakran, és veszélyes lehet</translation>
 <translation id="335632367599648646">Biztos, hogy el szeretné távolítani a Braveot?</translation>
 <translation id="6375219077595103062">Parancsikon hozzáadása a Jelszókezelőhöz</translation>
-<translation id="6388799252195623474">ehhez kérek segítséget</translation>
 <translation id="7920857181125123335">A folytatáshoz jelentkezzen be a Braveba a következő fiókkal: <ph name="EMAIL"/>. Ezzel biztosíthatja, hogy megfeleljen a szervezete házirendjeinek.</translation>
 <translation id="3256100650978957522">A Brave logója egy számítógép képernyőjén.</translation>
 <translation id="6373767849825830651">A Brave olyan böngésző, amely villámgyorsan futtatja a weboldalakat és az alkalmazásokat. Gyors, stabil és könnyen használható. A beépített, adathalászat és kártékony programok elleni védelemmel biztonságosabban böngészhet az interneten.</translation>
-<translation id="4091049150278654573">Annak érdekében, hogy mindig használhassa és menthesse a Brave-adatokat a Brave-fiókjában, igazolja személyazonosságát</translation>
 <translation id="2532326772258858491">A Brave gyorsabban fut, a JavaScriptet használó funkcióknak pedig a tervezett módon kell működniük</translation>
 <translation id="6434631832954028336">A Kereső panel újbóli megnyitása</translation>
 <translation id="6436260184216827876">A Képkereső nem áll rendelkezésre. Próbálja újra később.</translation>
@@ -550,45 +506,42 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="1684121725014454063">Üdvözöljük a Brave-profilokban!</translation>
 <translation id="8211983866539058675">Amikor legközelebb megnyitja a Braveot <ph name="DEVICE_TYPE"/> eszközén, megjelenik a lapcsoportok használatával kapcsolatos üzenet.</translation>
 <translation id="7906693299331092358">Fiók eltávolítása a Braveból</translation>
+<translation id="6475125381371849386">Új témaszál indítása a Keresővel</translation>
 <translation id="2675662665675552980">Továbbá azt is szabályozza, hogy melyik oldal jelenik meg a Brave indításakor.</translation>
-<translation id="648319183876919572">A Biztonságos Böngészés fokozott védelemmel funkció többet tesz a veszélyes webhelyekkel és letöltésekkel szembeni védekezésért</translation>
 <translation id="5590013613412457132">Brave eltávolítása</translation>
 <translation id="7185585387858242335">A parancsikonok a Braveban nyílnak meg</translation>
 <translation id="6534946732446042463">Újra megnyithatja a Kereső oldalsó paneljét, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="3617744907966785605">Szervezete bezárja a Braveot, ha nem használja a böngészőt ennyi ideig:<ph name="TIMEOUT_DURATION"/>. A böngészési adatok törlődtek. A böngészési adatok közé tartozhatnak az előzmények, az automatikus kitöltés adatai és a letöltött tartalom is.</translation>
-<translation id="8646609321956191980">Minden profil saját Brave-adatokat (például könyvjelzőket, előzményeket, jelszavakat és egyebeket) tárol.</translation>
 <translation id="6556755379298048869">Keresés billentyűparancs használatával.</translation>
 <translation id="6756656512757374876">További információ arról, <ph name="BEGIN_LINK"/>hogyan gondoskodik az Ön adatainak védelméről a Brave<ph name="END_LINK"/>.</translation>
 <translation id="3556601443414636547">A beállítás módosításai a Brave újraindítása után lépnek érvénybe.</translation>
 <translation id="3396870972301571614">Bővítményeit a Brave főmenüjének Bővítmények elemére kattintva kezelheti.</translation>
 <translation id="2535436634051789953">Átválthat másik Brave-profilra, ha meg szeretné nézni annak jelszavait</translation>
-<translation id="6376474391582629025">A Brave app használatával útközben is használhatja a legjobb AI-eszközöket</translation>
 <translation id="2312399718665761438">A nyelvtani hibák javítása érdekében a Brave elküldi a szövegmezőkbe gépelt szöveget a Brave-nak</translation>
 <translation id="3507835409099344374">A Brave értesítési beállításainak megnyitása</translation>
 <translation id="6600016381025017075">Bármire rákereshet ezen az oldalon</translation>
 <translation id="9156965752763025780">Módosításai a Brave újraindítása után lépnek érvénybe.</translation>
+<translation id="6614182654067789793">{NUM_TABS,plural, =1{Lap megosztása a Keresővel}other{# lap megosztása a Keresővel}}</translation>
+<translation id="5442992274637086567">Amikor legközelebb megnyitja a Braveot <ph name="DEVICE_TYPE"/> eszközén, megjelenik egy üzenet, amely a Brave legjobb biztonsági funkcióinak használatát javasolja.</translation>
 <translation id="3387992981600748596">A Brave mostantól elindul a Windows indításakor, így azonnal elkezdheti a böngészést. Ezt a funkciót a beállítások között lehet kikapcsolni.</translation>
-<translation id="3119017564683030312">Ott folytathatja, ahol abbahagyta: a Brave visszaállította a lapokat az előző munkamenetből. Ezt a következő helyen kapcsolhatja ki:</translation>
+<translation id="6644846457769259194">Eszköz frissítése (<ph name="PROGRESS_PERCENT"/>)</translation>
 <translation id="245693535809364497">A Bravenak kamerahasználati engedélyre van szüksége, hogy 3D-s térképet készíthessen az Ön környezetéről</translation>
 <translation id="9210457680074341078">Ha Brave-fiókjába is menti könyvjelzőit, a Braveban nyomon követheti a termékek árait, és értesítést kaphat, amikor az árak csökkennek.</translation>
 <translation id="6676384891291319759">Internetelérés</translation>
-<translation id="1363996462118479832">A ChromeOS egy bejelentkezési hiba miatt nem tudta szinkronizálni az adatokat.</translation>
 <translation id="4694512973195649124">Az alkalmazás adatainak eltávolítása a Braveból</translation>
 <translation id="1257247502847251159">A Bravenak mikrofonhasználati engedélyre van szüksége ehhez a webhelyhez</translation>
 <translation id="6712881677154121168">Letöltési hiba: <ph name="DOWNLOAD_ERROR"/>.</translation>
 <translation id="1489465648257900784">A profilja nem használható, mert az a Brave egy újabb verziójából származik. Előfordulhat, hogy egyes funkciók nem érhetők el. Kérjük, adjon meg egy másik profilmappát, vagy használja a Brave újabb verzióját.</translation>
 <translation id="1505112054322049777">A személyre szabás és az egyéb funkciók használatához vegye fel a Braveot az Internetes és alkalmazástevékenységek közé, valamint az összekapcsolt Brave-szolgáltatásokba</translation>
 <translation id="6666624454809779082">A Brave már telepítve van az összes felhasználó számára a számítógépen.</translation>
+<translation id="6737759643107005803">Visszaváltás a(z) <ph name="DOMAIN"/> által nem kezelt Geminire</translation>
 <translation id="5848830584656405219">Ha az összes eszközén szeretne hozzáférni könyvjelzőihez és egyebekhez, jelentkezzen be a Braveba. Ezt a könyvjelzőt a rendszer az Ön Brave-fiókjába menti a bejelentkezés után.</translation>
 <translation id="674891594898436429">Aktív keresés elvetése ezen a lapon</translation>
 <translation id="4020203987234748583">A Brave V8 motorjával felgyorsítja a webhelyeket, de kissé kevésbé ellenállóvá teszi a Braveot a támadásokkal szemben. Ez a beállítás be van kapcsolva.</translation>
 <translation id="3848421741245997269">{count,plural, =1{A Brave egyes adatait még nem mentette a rendszer a Brave-fiókjába. A kijelentkezés előtt várjon néhány percet. Ha most jelentkezik ki, akkor ezek az adatok (1 elem) törlődnek.}other{A Brave egyes adatait még nem mentette a rendszer a Brave-fiókjába. A kijelentkezés előtt várjon néhány percet. Ha most jelentkezik ki, akkor ezek az adatok ({count} elem) törlődnek.}}</translation>
-<translation id="3136039682492230890">A Brave a fájl ellenőrzését javasolja, mert veszélyes lehet.</translation>
-<translation id="1547295885616600893">A ChromeOS létrejöttéhez további <ph name="BEGIN_LINK_CROS_OSS"/>nyílt forráskódú szoftverek<ph name="END_LINK_CROS_OSS"/> is hozzájárultak.</translation>
 <translation id="6804256634866838775">Aktív keresés elvetése</translation>
 <translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Tagság.</translation>
 <translation id="6831043979455480757">Fordítás</translation>
-<translation id="8211837073776713955">A Brave tájékoztatja arról, ha jelszavai illetéktelen kezekbe kerülnek</translation>
 <translation id="684888714667046800">Nem lehet kapcsolódni az internethez. Ha tűzfalat használ, győződjön meg arról, hogy a(z) <ph name="PRODUCT_EXE_NAME"/> szerepel az engedélyezőlistán.</translation>
 <translation id="7830723774663008396">Brave – <ph name="PAGE_TITLE"/></translation>
 <translation id="6859580922007887573">Nyomja meg a Tab billentyűt a folytatáshoz</translation>
@@ -611,12 +564,10 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
             • visszaállítja a Brave-billentyűparancsokat.
             <ph name="LINE_BREAKS"/>
             Nem lesz hatással a könyvjelzőkre, az előzményekre és a mentett jelszavakra.</translation>
-<translation id="6930607614725241390">Keresés az oldalsó panelen</translation>
 <translation id="5529781826378237601">Elérte a Brave <ph name="BOOKMARK_LIMIT"/> könyvjelzős korlátját, ezért egyes könyvjelzőit még nem mentette a rendszer a Brave-fiókjába.
 
 Új könyvjelzőket nem lehet menteni a fiókjába, amíg nem töröl néhányat. Ha most jelentkezik ki, a nem mentett könyvjelzők törlődnek.</translation>
 <translation id="6965382102122355670">OK</translation>
-<translation id="3453763134178591239">A ChromeOS feltételei</translation>
 <translation id="6643520655691573653">Adja meg összetett jelszavát, ha a Brave-adatokat szeretné használni és tárolni a fiókjában (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="7011190694940573312">A telepítés sikertelen volt, mert az operációs rendszer aktuális verziója nem támogatott.</translation>
 <translation id="7024536598735240744">Kicsomagolási hiba: <ph name="UNPACK_ERROR"/>.</translation>
@@ -626,8 +577,6 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="7056949952597412593">Az eszköztáron található „Kereső az oldalsó panelen” gombbal újra megnyithatja a Keresőt az oldalsó panelen, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="1705567146636171298">A Brave frissítése</translation>
 <translation id="5499063270485366718">Ha valamelyik kép nem rendelkezik hasznos leírással, akkor a Brave igyekszik leírást adni róla. A Brave automatikusan megkapja a leírások létrehozásához szükséges képeket.</translation>
-<translation id="1196733835766994012">Használja ki az AI erejét, amikor a Brave appot használja <ph name="DEVICE_TYPE"/> eszközén</translation>
-<translation id="7166289504510860270">A telefonjára telepített Brave alkalmazással útközben is hozzáférhet jelszavaihoz, lapjaihoz és sok minden máshoz</translation>
 <translation id="5966368554860795750">A Brave for Testing személyre szabása</translation>
 <translation id="792838367208896130">Mostantól bármikor használhatja a Braveot, amikor üzenetekben, dokumentumokban és más alkalmazásokban található linkekre kattint</translation>
 <translation id="375314543563594498">A következő eltávolítása a Braveból: <ph name="EXTENSION_NAME"/></translation>
@@ -637,10 +586,8 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 <translation id="5020151688261063547">Bármit megkérdezhet, közvetlenül a Gemini a Braveban segítségével</translation>
 <translation id="3625983487600668413">Tartsa a Braveot a Dockban, hogy bármikor gyorsan hozzáférhessen</translation>
 <translation id="5755581833598928580">Mostantól bármikor használhatja a Braveot, amikor üzenetekben, dokumentumokban és más alkalmazásokban található linkekre kattint</translation>
-<translation id="2503604114553969437">Brave Kereső a Braveban</translation>
 <translation id="7216228761061470870">Amikor számítógépen használja a Képkeresőt, a rendszer elküldi az oldal címét, URL-jét és tartalmát (beleértve a PDF-eket is) a szervernek.</translation>
 <translation id="5516268345616100622">Feladatkezelő -- Brave</translation>
-<translation id="4366259698872849085">Kérdezhet a Braveon kívüli tartalmakról, például más alkalmazásokról vagy fájlokról</translation>
 <translation id="2416155625082200759"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a mentett adataihoz is hozzáférhet bármely eszközén.</translation>
 <translation id="1871621397473741084">Azonnal elkezdheti a böngészést: a Brave mostantól a Windows indításakor is elindulhat.</translation>
 <translation id="7274695763216404502">Sikeres kitűzés. Ha megint használni szeretné a Képkeresőt, megteheti az eszköztárból</translation>
@@ -653,7 +600,6 @@ Ha ez az oldal nem a várt módon működik, próbálkozzon az optimalizálás e
 
 A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="7324051657739063017">Újra megnyithatja a Kontextuális feladatok panelt, hogy böngészés közben tehessen fel kérdéseket.</translation>
-<translation id="3511996232906761537">Az Ön könyvjelzői, valamint az internetezéssel és a Bravemal kapcsolatos egyéb dolgai vannak itt.</translation>
 <translation id="1754899895078387289">Csak az összetett jelszava ismeretében tudja bárki is megtekinteni az Ön titkosított adatait. Az összetett jelszót nem kapja meg, és nem is tárolja a Brave. Ha elfelejti az összetett jelszavát, vagy módosítani szeretné ezt a beállítást, <ph name="BEGIN_LINK"/>törölnie kell a fiókjában lévő Brave-adatokat<ph name="END_LINK"/>.</translation>
 <translation id="5380963249588143069">Rendszergazdája úgy állította be a Braveot, hogy a(z) <ph name="ALTERNATIVE_BROWSER_NAME"/> böngészőt nyissa meg a(z) <ph name="TARGET_URL_HOSTNAME"/> eléréséhez.</translation>
 <translation id="7352651011704765696">Valami nem működik</translation>
@@ -673,7 +619,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="5296583608321648908">Ha a jövőben Brave-frissítéseket szeretne kapni, akkor a Windows 10 vagy újabb rendszerre lesz szüksége. Ezen a számítógépen a Windows 7 operációs rendszer fut.</translation>
 <translation id="3962395975456095331">Újraindítja a Braveot?</translation>
 <translation id="2619516027171717873">Nem lehet ugyanazt a Brave-verziót telepíteni, amely jelenleg is fut. Zárja be a Braveot, és próbálja újra.</translation>
-<translation id="6607863494375614497">Emlékeztető: A Brave legjava a zsebében</translation>
 <translation id="5337027666828618338">A webhelyek valószínűleg a várt módon fognak működni. Az összes Brave-ablak bezárásakor a legtöbb webhelyről kijelentkezteti a rendszer, kivéve a Brave-fiókját, ha bejelentkezett a Braveba.</translation>
 <translation id="7527373353833064142">Újra megnyithatja a Kereső panelt, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="3186363903915641692">{0,plural, =1{A Brave 1 percen belül újraindul}other{A Brave # percen belül újraindul}}</translation>
@@ -684,7 +629,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="7583487342282700781">Új ikon, ugyanaz a gyorsparancs: kattintson rá, ha kérdéseket szeretne feltenni böngészés közben a Kereső oldalsó paneljével.</translation>
 <translation id="7603292664535326725">Sikerült! Mostantól egyszerűen tehet fel kérdéseket böngészés közben az oldalsó panelen lévő Keresővel.</translation>
 <translation id="3293668930608086049">A Brave használja a kamerát és a mikrofont.</translation>
-<translation id="2827121003398607864">A Brave még jobb lett</translation>
 <translation id="3071313329776323836">Mostantól több funkció áll rendelkezésre a Braveban</translation>
 <translation id="7624307931717240213">Ezeket az információkat a szolgáltatás továbbfejlesztésére használjuk fel. Lásd: Adatvédelmi irányelvek és Általános Szerződési Feltételek.</translation>
 <translation id="7649070708921625228">Súgó</translation>
@@ -711,36 +655,29 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="7397737266068428588">A keresőmotor a Braveon kívülről lett módosítva. A Brave visszaállította az eredeti, alapértelmezett motort az Ön biztonsága érdekében. <ph name="LEARN_MORE_LINK"/></translation>
 <translation id="9148690296223500734">Tegye egyedivé a Braveot: adjon neki új megjelenést</translation>
 <translation id="7963515534397191222">Nem sikerült a Brave frissítése a legújabb verzióra, így Ön lemarad az új funkciókról és biztonsági javításokról.</translation>
-<translation id="7872446069773932638">Letöltés… <ph name="SECONDS"/> másodperc van hátra</translation>
 <translation id="5545136190679883344">Ha elfelejtette az összetett jelszavát, vagy módosítani szeretné ezt a beállítást, <ph name="BEGIN_LINK"/>törölje a fiókjában lévő Brave-adatokat<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Gyorsan megnyithatja a Gemini a Braveban szolgáltatást, amikor szüksége van rá</translation>
-<translation id="5687542525349822727">A Brave beállítása alapértelmezettként</translation>
-<translation id="789179266956577884">Kereső oldalsó panelje</translation>
 <translation id="6396151137840491551">A Brave automatikusan frissíti a nem biztonságos kapcsolatokat HTTPS-re, amikor lehetséges.</translation>
 <translation id="2925193881330501265"><ph name="USER_EMAIL_ADDRESS"/> néven volt bejelentkezve a Braveba. Kérjük, ugyanazzal a fiókkal jelentkezzen be újra.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> már bejelentkezett. Ha szeretné elkülöníteni böngészési tevékenységeit, jelentkezzen be a Braveban a saját profiljába a következő e-mail-címmel: <ph name="USER_EMAIL_ADDRESS"/>. Egyebek mellett a könyvjelzőihez is hozzáférhet bármely eszközén.</translation>
 <translation id="7947655529129620297">Kitűzheti a Keresőt az oldalsó panelen, hogy böngészés közben kérdéseket tehessen fel</translation>
 <translation id="6915252145142862992">Ez a Brave második telepítése, amelyet nem állíthat be az alapértelmezett böngészővé.</translation>
-<translation id="7766756101194440006">Hozza ki a legtöbbet a Brave-ból a Brave alkalmazással <ph name="DEVICE_TYPE"/> eszközén</translation>
 <translation id="8004582292198964060">Böngésző</translation>
 <translation id="8008233848513969696">A Kereső oldalsó paneljének bezárása</translation>
-<translation id="8010081455002666927">Automatikus felismerés</translation>
 <translation id="7685904775439037072">Miután hozzáférést biztosított a Bravenak, a webhelyek is hozzáférést kérhetnek.</translation>
 <translation id="8014387184082426885">Sikerült! Mostantól egyszerűen tehet fel kérdéseket böngészés közben a Kereső panelen.</translation>
 <translation id="3230755314472063687">Tűzze ki a Braveot a tálcára, hogy bármikor gyorsan hozzáférhessen</translation>
 <translation id="80471789339884597">Köszönjük, hogy elvégezte a telepítést. A(z) <ph name="BUNDLE_NAME"/> használata előtt minden böngészőt újra kell indítania.</translation>
 <translation id="8054112667659782652">A Képkereső parancsikonja mindig jelenjen meg</translation>
-<translation id="8069447462453318634">Válassza a „Kitűzés az eszköztárra” lehetőséget.</translation>
 <translation id="6175141682081019059">A Brave háttérben való futtatásának letiltása az alkalmazásoknál</translation>
 <translation id="80790299200510644">Képkereső</translation>
 <translation id="8086881907087796310">A telepítés sikertelen volt, mert a számítógép nem felel meg a minimális hardverkövetelményeknek.</translation>
+<translation id="8095439028686936591">A Chrome OS naprakész</translation>
 <translation id="8263061319795838019"><ph name="PAGE_TITLE"/> – Brave for Testing</translation>
 <translation id="2061155704815580583">A Bravenak helymeghatározási jogosultságra van szüksége ehhez a webhelyhez</translation>
 <translation id="3576319845915562805">Amikor legközelebb megnyitja a Braveot <ph name="DEVICE_TYPE"/> eszközén, megjelenik az árfigyelési értesítések engedélyezésével kapcsolatos üzenet.</translation>
-<translation id="3728025339793417202">Árcsökkenési értesítéseket kaphat az Önt érdeklő termékekről a telefonjára telepített Brave alkalmazással</translation>
 <translation id="8118331347066725040">Visszajelzés küldése a Lens segítségével való keresésről</translation>
 <translation id="4449306641116952869">Tegye személyessé a Braveot</translation>
-<translation id="5334309298019785904">A ChromeOS nem tudta szinkronizálni az adatait, mert a szinkronizálás nem áll rendelkezésre az Ön domainjénél.</translation>
 <translation id="813913629614996137">Indítás…</translation>
 <translation id="7261206269142629538">Kitűzheti a Keresőt a Brave-ban, hogy kérdéseket tehessen fel böngészés közben</translation>
 <translation id="5775051495647233404">A Gemini a Braveban szolgáltatás megnyitása billentyűparancs használatával.</translation>
@@ -762,13 +699,11 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="4470171586042711152">QR-kód a Braveba való bejelentkezéshez a következő fiókkal: <ph name="USER_NAME"/></translation>
 <translation id="8313851650939857356">Indítási hiba: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Szervezete bezárja a Braveot, ha nem használja a böngészőt ennyi ideig:<ph name="TIMEOUT_DURATION"/>.</translation>
-<translation id="8321888067342493336">Mentés képként</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> előzőleg Braveot használt</translation>
 <translation id="6771602601399828881">Készségek engedélyezése a Braveban</translation>
 <translation id="5592122595094519401">Frissítse a Braveot, hogy továbbra is használhassa a Brave-fiókjában (<ph name="ACCOUNT_EMAIL"/>) lévő Brave-adatokat</translation>
 <translation id="2569754604093464025">Ha a jövőben Brave-frissítéseket szeretne kapni, akkor a Windows 10 vagy újabb rendszerre lesz szüksége. Ezen a számítógépen a Windows 8 operációs rendszer fut.</translation>
 <translation id="8362914115861174987">Fordítás a következő nyelvre:</translation>
-<translation id="8367705492654390392">Kérdezzen bármit</translation>
 <translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Minden jog fenntartva.</translation>
 <translation id="7296197595428914424">Ha az összes eszközén szeretne hozzáférni jelszavaihoz és egyebekhez, jelentkezzen be a Braveba. Ezt a jelszót a rendszer az Ön Brave-fiókjába menti a bejelentkezés után.</translation>
 <translation id="9098234372282930719">Ezután újra kell indítania a Braveot.</translation>
@@ -779,19 +714,17 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="8438543370129609977">A Képkereső használatakor a rendszer elküldi az oldal címét, URL-jét és tartalmát (beleértve a PDF-eket is) a szervernek. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">További információ a képkeresőről a Braveban</translation>
 <translation id="6914496861676471566">A telepítő tömörített állománya megsérült vagy érvénytelen. Kérjük, töltse le újra a Brave böngészőt.</translation>
-<translation id="6431861494713261006">Nem kötelező: Hozzájárulhat a ChromeOS funkcióinak és teljesítményének javításához azzal, hogy automatikusan elküldi a diagnosztikai és használati adatokat a Brave-nak.</translation>
 <translation id="8691137711639873980">Ha Brave-adatokat szeretne használni és tárolni Brave-fiókjában, igazolja személyazonosságát.</translation>
-<translation id="623223661468907392">A váltáshoz indítsa újra a Braveot</translation>
 <translation id="3251012123600267109">Értesítéseket jelenít meg a Braveba való bejelentkezéshez</translation>
 <translation id="2097604701283463988">A Brave elavult</translation>
 <translation id="6080203201796279095">Köszönjük, hogy a Braveot választotta alapértelmezett böngészőként!</translation>
 <translation id="871233388178581868">A Brave képes a jelszavak ellenőrzésére, ha Ön menti őket</translation>
 <translation id="8525579356836940628">Telepítés leállítva</translation>
-<translation id="909104880763805392">A Brave alkalmazással útközben is hozzáférhet jelszavaihoz, lapjaihoz és egyebekhez <ph name="DEVICE_TYPE"/> eszközén</translation>
 <translation id="8555465886620020932">Szolgáltatáshiba: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Egyes Brave-funkciókhoz és -bővítményekhez gyorsparancsok tartoznak. Újra bekapcsolhatja őket.</translation>
 <translation id="8556420416730706394">Az egyszerű hozzáférés érdekében kitűzheti a Képkereső funkciót. Ehhez kattintson az oldalsó panel tetején található Rögzítés gombra.</translation>
 <translation id="856656450041460113">Keresés a nyelvek listájában</translation>
+<translation id="8570178520132427425">{NUM_TABS,plural, =1{Lap Keresővel való megosztásának visszavonása}other{# lap Keresővel való megosztásának visszavonása}}</translation>
 <translation id="839677568225616901">Több szervezet is kezeli a Braveot</translation>
 <translation id="3052349005266761501">Brave indítása…</translation>
 <translation id="8624541899164515475">Beállítások, új lapon nyílik meg.</translation>
@@ -800,7 +733,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="3053208669360972929">Keresés a Bravemal bárhonnan</translation>
 <translation id="2433912322225810055">Továbbá azt is szabályozza, hogy melyik oldal jelenik meg a Brave indításakor vagy a cím- és keresősávban indított kereséskor.</translation>
 <translation id="8789425457808164956">Ha szeretné elküldeni ezt a lapot egy másik eszközre, jelentkezzen be a Braveba az adott eszközön</translation>
-<translation id="4100716194836114130">Ez az Ön Braveja</translation>
 <translation id="8712637175834984815">Értem</translation>
 <translation id="1419543648228375718">Bejelentkezik a Braveba?</translation>
 <translation id="8747073452963259673">keresési terület bal alsó sarka: bal <ph name="LEFT"/>%, lent <ph name="BOTTOM"/>%</translation>
@@ -808,19 +740,16 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="8813277370772331957">Emlékeztessen később</translation>
 <translation id="1588296410638341457">Megoszthatja ezt a dokumentumot a Geminivel a Braveban, hogy gyors áttekintést kapjon, és utánkövető kérdéseket tehessen fel</translation>
 <translation id="64216977793816291">Bejelentkezik a Braveba?</translation>
-<translation id="7447364954121496869">A Brave beállítása alapértelmezett böngészőként és rögzítése a tálcán</translation>
 <translation id="8826492472752484139">Kattintson a „Jelszókezelő” elemre</translation>
-<translation id="6933858244219479645">ChromeOS rendszer</translation>
 <translation id="9084132286318231275">A Brave ezt a nyelvet használja a menük, beállítások, figyelmeztetések és egyéb szövegek megjelenítésére</translation>
 <translation id="8862326446509486874">Nincsenek meg a megfelelő jogai a rendszerszintű telepítéshez. Indítsa újra a telepítőt rendszergazdaként.</translation>
 <translation id="7289323009146924152">Brave-profil hozzáadása</translation>
-<translation id="2922281028449999368">A Chrome OS egy bejelentkezési hiba miatt nem tudta menteni a Brave-adatokat az Ön Brave-fiókjába.</translation>
 <translation id="1150745254876977823">Szervezete megköveteli a Braveba történő bejelentkezést</translation>
 <translation id="6845099034750798397">A Brave futtatásához a Windows 10 1809-es vagy újabb verziója szükséges.</translation>
 <translation id="8285294305439559616">A Brave megkísérli megjeleníteni a jelszavakat. Ennek engedélyezéséhez írja be Windows-jelszavát.</translation>
 <translation id="8910309838319708610">Sikerült! Mostantól egyszerűen tehet fel kérdéseket böngészés közben a Kereső AI-módjával.</translation>
-<translation id="3439207057732627225">Ez a felügyelt böngésző használhatja a(z) <ph name="DOMAIN"/> által munkához beállított Gemini asszisztenst. Az asszisztens információkat kereshet, és a szervezet fájljain és jóváhagyott szolgáltatásain alapuló válaszokat adhat. Személyes profillal való használata nem javasolt. A csevegési előzmények nem kerülnek átvitelre. A váltáshoz újra kell indítani a Braveot.</translation>
 <translation id="4684884244620579559">Már nem a Brave az alapértelmezett böngésző. Beállítja a Braveot alapértelmezett böngészőként?</translation>
+<translation id="661894938932977645">A Bravemal útközben is használhatja a Brave legjobb biztonsági funkcióit</translation>
 <translation id="6389268239133412586">Nem sikerült a Brave frissítése</translation>
 <translation id="8944232836376404813">Ez a művelet:
           <ph name="LINE_BREAKS"/>
@@ -833,17 +762,16 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
             Nem lesz hatással a könyvjelzőkre, az előzményekre és a mentett jelszavakra.</translation>
 <translation id="6034174407583692244">A webhelyeken használható Brave-billentyűparancsok megjelenítése</translation>
 <translation id="7731184591599776500">A Brave Enterprise logója</translation>
-<translation id="2001474182910589370">A Brave alkalmazással a Brave által nyújtott biztonságot is magával viheti <ph name="DEVICE_TYPE"/> eszközén</translation>
 <translation id="6500340165622970282">Nem indítható el a Brave, mert hiba történt a profilja megnyitása során. Próbálkozzon a Brave újraindításával.</translation>
 <translation id="8079450595783684960">a Bravemal való kereséshez, vagy a <ph name="BEGIN_LINK"/>Beállításokban<ph name="END_LINK"/> való személyre szabáshoz</translation>
 <translation id="3424657754843264466">Brave-profilok kezelése</translation>
 <translation id="1454821212628854849">A billentyűzet segítségével válthat a Gemini a Braveban és a megnyitott lap között.</translation>
+<translation id="8278383433975046528">A Brave eltávolítja az AI-modelleket erről az eszközről. Előfordulhat, hogy egyes webhelyek és Brave-funkciók nem fognak működni.</translation>
 <translation id="9018218886431812662">A telepítés befejeződött</translation>
 <translation id="82609232232243542">Bejelentkezés a Braveba</translation>
 <translation id="7428750281620987416">A Keresés a Bravemal szolgáltatás megjelenítése a Mac menüsorán, valamint a billentyűparancs bekapcsolása</translation>
 <translation id="7055223246119657449">A Brave letiltotta ezt a letöltést, mert az archívumfájl olyan egyéb fájlokat is tartalmaz, amelyek rosszindulatú programokat is rejthetnek</translation>
 <translation id="8341362078156319636">Jelszavai, könyvjelzői és előzményei tökéletesen szinkronizálódnak az eszközök között. Ha a Braveot állítja be alapértelmezett böngészőként, könnyen hozzáférhet a már ismert és szeretett funkciókhoz. A Brave a gyors hozzáférés érdekében ki lesz tűzve a tálcára.</translation>
-<translation id="8965179855019347124">A Brave legjobb AI-eszközeinek használata a telefonjára telepített Brave alkalmazással</translation>
 <translation id="7591043002129819267">Ha hozzá szeretne férni a(z) <ph name="DEVICE"/> eszközön tárolt jelszavaihoz és egyebekhez, jelentkezzen be a Braveba</translation>
 <translation id="9049928023195059068">Bejelentkezés a Braveba, amikor más Brave-szolgáltatásokba is bejelentkezik</translation>
 <translation id="4561046754724442504">A Brave automatikusan bezárult</translation>
@@ -854,7 +782,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="7863882214613921971">Link megnyi&amp;tása új Brave-lapon</translation>
 <translation id="911206726377975832">Törli a böngészési adatait is?</translation>
 <translation id="9118146721060781133">Az eszköztár „Kontextuális feladatok” gombja új ikont kapott. Kattintson rá, hogy kérdéseket tehessen fel böngészés közben a Kontextuális feladatok funkcióval.</translation>
-<translation id="9134482777260927479">Segítség a házi feladatban</translation>
 <translation id="9148058034647219655">Kilépés</translation>
 <translation id="2792073155252170448">Ott folytathatja, ahol abbahagyta: a Brave minden újraindításkor vissza tudja állítani a lapokat. A bekapcsoláshoz lépjen ide:</translation>
 <translation id="2444257125841652328">Rendszergazdája úgy állította be a Braveot, hogy másik böngészőt nyisson meg a(z) <ph name="TARGET_URL_HOSTNAME"/> eléréséhez.</translation>
@@ -863,7 +790,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="3350544518197210895">Brave (mDNS-In)</translation>
 <translation id="296137235951584143">Tegye sajátjává a Braveot</translation>
 <translation id="7977787072794666032">Előfordulhat, hogy a Brave nem működik majd megfelelően, mert a továbbiakban már nem támogatja a következő rendszereket: Windows XP és Windows Vista</translation>
-<translation id="8462937515915443472">A Bravemal útközben is használhatja a Brave legjobb biztonsági funkcióit.</translation>
 <translation id="945522503751344254">Visszajelzés küldése</translation>
 <translation id="4484434718272972655">Ki használja a Braveot?</translation>
 <translation id="7173394303099002355">Állítsa be a Brave legerősebb védelmét</translation>
@@ -879,8 +805,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="5840822070878669614">Webáruház megnyitása</translation>
 <translation id="6184592406110188164">A bővítmény sérti a Brave Internetes áruház irányelvét, és lehet, hogy nem biztonságos. Távolítsa el a Brave-ből, hogy ne láthassa vagy módosíthassa adatait (pl. a személyes adatait) a meglátogatott oldalakon.</translation>
 <translation id="1299765473362724475">Figyelmeztetés: a Brave nem tudja megakadályozni, hogy a bővítmények rögzítsék a böngészési előzményeket. A bővítmény privát módban való használatának letiltásához töröld a lehetőség bejelölését.</translation>
-<translation id="1448049584457347995">A Brave biztonságosabbá tétele érdekében kikapcsoltunk néhány bővítményt, amelyek nem a(z) <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> szolgáltatásból származnak, és előfordulhat, hogy az Ön tudta nélkül lettek telepítve.</translation>
-<translation id="8848045066928358658">A Brave biztonságosabbá tétele érdekében kikapcsoltuk a következő bővítményt, amely nem a(z) <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> szolgáltatásból származik, és előfordulhat, hogy az Ön tudta nélkül lett telepítve.</translation>
 <translation id="4624945300945265642">Link megnyitása Brave-inko&amp;gnitóablakban</translation>
 <translation id="1069969567644851798">A link megnyitása a Brave &amp;alkalmazásban, zárt ablakban</translation>
 <translation id="6554952862405000915">Link megnyitása Brave-inko&amp;gnitóablakban</translation>
@@ -904,7 +828,6 @@ A Brave nem tudja visszaállítani a beállításait.</translation>
 <translation id="497800257448479081">{COUNT, plural,
               =1 {A Fokozott védelem megköveteli, hogy újraindítsa a Brave-et a frissítés alkalmazásához. Egy privát vagy elkülönített ablak van megnyitva. Az újraindítás után nem nyílik meg újra.}
               other {A Fokozott védelem megköveteli, hogy újraindítsa a Brave-et a frissítés alkalmazásához. # privát és elkülönített ablak van megnyitva a profilokban. Az újraindítás után nem nyílnak meg újra.}}</translation>
-<translation id="5749154344207139683">Segítsen jobbá tenni a privát módot egy 1 perces kérdőív kitöltésével.</translation>
 <translation id="79269250264141507">Amikor szöveget ír a címsávba vagy keresőmezőbe, a Brave elküldi a beírt szöveget az alapértelmezett keresőmotornak a javaslatok fejlesztése érdekében. Ez Privát módban ki van kapcsolva.</translation>
 <translation id="2589970573128789862">Brave privát mód</translation>
 <translation id="5994282802285556682">Amikor Privát módban böngészik, a Brave figyelmeztetni fogja Önt, mielőtt betöltene egy nem biztonságos kapcsolatot használó oldalt</translation>

@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Més informació sobre Widevine</translation>
-<translation id="3318169548229684688">Baixar un model de reconeixement de veu (<ph name="DOWNLOAD_SIZE"/>) per processar la parla en aquest aparell</translation>
+<translation id="1492721339708236137">baixar un model de reconeixement de veu (d'uns 700 MB) per processar la veu en aquest aparell</translation>
+<translation id="3438207944895781728">substituir el model de reconeixement de veu en anglès per un model per a anglès i altres idiomes (d'uns 700 MB) per processar la veu en aquest aparell</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> et demana que</translation>
 <translation id="3218385319396786393">Reproducció automàtica bloquejada en aquesta pàgina</translation>
 <translation id="4988333904713528597">Permet sempre la reproducció automàtica a <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Cercador de Brave</translation>
 <translation id="8184318863960255706">Més informació</translation>
 <translation id="780301667611848630">No, gràcies</translation>
-<translation id="1162706247109707219">En clicar D'acord, reconeix que la teva instal·lació de Brave NO rebrà correccions de seguretat crítiques fins que actualitzis a Windows 10 o posterior. Aquest avís NO es tornarà a mostrar.</translation>
+<translation id="8676825130735205504">En clicar D'acord, reconeixes que la teva instal·lació de Brave NO rebrà correccions de seguretat crítiques fins que actualitzis a la versió 1809 o posterior de Windows 10. Aquest avís NO es tornarà a mostrar.</translation>
 <translation id="2971591422768125177">En clicar D'acord, reconeix que la teva instal·lació de Brave NO rebrà correccions de seguretat crítiques fins que actualitzis a macOS 13 o posterior. Aquest avís NO es tornarà a mostrar.</translation>
 <translation id="6020553119523541665">Aquesta pestanya està activa en una altra finestra</translation>
 <translation id="4987392683074136770">En fer clic en aquesta pestanya es portarà el seu contingut a aquesta finestra</translation>
 <translation id="8355523213948477234">Botó del menú Vista dividida</translation>
+<translation id="5676222075684431564">Previsualització Peek d'un enllaç</translation>
 <translation id="6040143037577758943">Tanca</translation>
 <translation id="6665472986740899785">Anunci de notificació de Brave</translation>
 <translation id="5253166205743627564">Gràcies per clicar sobre un anunci privat i donar suport al Cercador de Brave. A diferència de les Big Tech, mesurem el rendiment dels anuncis de manera anònima per preservar la teva privacitat.</translation>
@@ -179,9 +181,17 @@ O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Amaga la icona de la barra lateral</translation>
 <translation id="2613033293035359003">Amaga la barra lateral</translation>
 <translation id="4233010476457917696">Mostra la barra lateral</translation>
+<translation id="2366861772984716643">Mostra la versió per a mòbil</translation>
+<translation id="2605900499867742421">Mostra la versió d'escriptori</translation>
+<translation id="5096629228858841636">Obre en el tauler</translation>
+<translation id="6323406350879995440">Obre en una pestanya</translation>
 <translation id="7829322605042304637">Amaga la icona de la barra lateral</translation>
 <translation id="7349915168363514678">Amaga la barra lateral</translation>
 <translation id="5404213409401164238">Mostra la barra lateral</translation>
+<translation id="6132192266829502401">Mostra la versió per a mòbil</translation>
+<translation id="5216791116109025054">Mostra la versió d'escriptori</translation>
+<translation id="7795485631246221742">Obre en el tauler</translation>
+<translation id="7431031462514584914">Obre en una pestanya</translation>
 <translation id="9149866541089851383">Edita...</translation>
 <translation id="1181037720776840403">Suprimeix</translation>
 <translation id="7513769021866698486">Edita l'element</translation>
@@ -224,8 +234,14 @@ O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">No hi ha cap versió arxivada disponible</translation>
 <translation id="4515057635283480525">L'Internet Archive desa versions anteriors de moltes pàgines web. Voleu cercar aquesta pàgina a l'Archive?</translation>
 <translation id="8252977752585110703">Ho sentim, hem consultat l'Internet Archive i no té cap versió arxivada d'aquesta pàgina.</translation>
+<translation id="8760033542299950706">L'Internet Archive té una versió arxivada d'aquesta pàgina.</translation>
+<translation id="9058191570984399120">Ves a la versió arxivada</translation>
 <translation id="8748778103033196270">Cerca a l'Archive</translation>
 <translation id="7369915833843501413">S'està cercant a l'Archive</translation>
+<translation id="7624590129416334752">Aquesta pàgina no existeix, però hi ha disponible una versió arxivada</translation>
+<translation id="8866449065844831005">Us portem a la versió arxivada del <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Us portem a la versió arxivada.</translation>
+<translation id="5705005007579711853">Redirigint en <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Pots accedir a Brave a través de <ph name="BEGIN_LINK_MPL"/>la llicència pública de Mozilla 2.0<ph name="END_LINK_MPL"/> (MPL) i inclou <ph name="BEGIN_LINK_OSS"/>programari de codi obert<ph name="END_LINK_OSS"/> sota una varietat d'altres llicències.
 Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descarregar i crear per a tu mateix<ph name="END_LINK_BUILD_INSTRUCTIONS"/> l'específic <ph name="BEGIN_LINK_SOURCE_CODE"/>codi font usat per crear aquesta còpia<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Afegeix totes les pestanyes a les adreces d'interès...</translation>
@@ -300,6 +316,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="480565261566115689">Minimitza les pestanyes</translation>
 <translation id="7194343495483122559">Eixampla les pestanyes</translation>
 <translation id="1199054713803577378">Minimitza les pestanyes</translation>
+<translation id="620063008506210600">Amplia l'arbre de pestanyes</translation>
+<translation id="4208654390747064450">Replega l'arbre de pestanyes</translation>
 <translation id="1337946268962884806">Ordre personalitzat</translation>
 <translation id="8373664339577369248">ordre personalitzat</translation>
 <translation id="8120600068258956006">Afegeix a la llista de reproducció</translation>
@@ -379,6 +397,7 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="7103144720752576727">En obrir-se, això enviarà automàticament els títols i l'origin de totes les pestanyes que no siguin d'incògnit a Leo per classificar-les. Si també activeu l'enviament del contingut de la pàgina, també s'enviaran fragments breus del text de cada pestanya.</translation>
 <translation id="3435896845095436175">Activa</translation>
 <translation id="9031526219709160683">Brave pot ajudar-te a optimitzar la configuració de privacitat d'aquest lloc. Vols revisar els suggeriments de Brave?</translation>
+<translation id="8460673600067363558">Brave pot ajustar automàticament la configuració de privadesa en llocs compatibles per a una protecció màxima.</translation>
 <translation id="5739953050957336013">Suggeriments de cerca</translation>
 <translation id="515462386448976244">Eina de suggeriments de configuració de privadesa</translation>
 <translation id="6911328085206170823">No ho mostris per a aquest lloc</translation>
@@ -388,6 +407,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="6501807887341963552">Tema i colors</translation>
 <translation id="6724227215236550330">Les contrasenyes guardades apareixeran aquí. Per importar contrasenyes a <ph name="BRAND"/> aquest dispositiu, <ph name="BEGIN_LINK"/> selecciona un arxiu CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Per importar contrasenyes a <ph name="BRAND"/> aquest dispositiu, selecciona un arxiu CSV</translation>
+<translation id="6818157257618475668">Omple automàticament les contrasenyes amb Brave</translation>
+<translation id="7501197127389963009">Desactiveu aquesta opció perquè Brave deixi d'emplenar i desar contrasenyes (per exemple, quan utilitzeu un gestor de contrasenyes de tercers).</translation>
 <translation id="8570228839666486945">IA en dispositiu</translation>
 <translation id="7447041379556102185">Reconeixement de veu al dispositiu</translation>
 <translation id="3456536577668402695">Les vostres cerques i el contingut de les pàgines es processen en aquest aparell. No s'envia res a Brave ni ho veuen revisors humans.</translation>
@@ -397,6 +418,7 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="4250680216510889253">No</translation>
 <translation id="2356070529366658676">Pregunta-ho</translation>
 <translation id="4472575034687746823">Comença</translation>
+<translation id="142389341645668510">Personalitza Brave</translation>
 <translation id="8081858229109418493">Nom de perfil i imatge</translation>
 <translation id="6786747875388722282">Extensions</translation>
 <translation id="984275831282074731">Formes de pagament</translation>
@@ -409,6 +431,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="1336940801687497203">Mateix que Windows</translation>
 <translation id="8721331068159819483">Mateix que MacOS</translation>
 <translation id="4171684937791228083">Mostra sempre la barra d'eines en mode de pantalla completa</translation>
+<translation id="3623948252408240879">Mode nocturn</translation>
+<translation id="391604213407228713">Força el mode fosc per al contingut web quan utilitzeu el mode fosc al navegador</translation>
 <translation id="5840822070878669614">Obre la Botiga Web de Brave</translation>
 <translation id="1692470335103807198">Obtingues més temes</translation>
 <translation id="2906510232093002459">Imatges predeterminades de Brave</translation>
@@ -469,7 +493,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="4209092469652827314">Gran</translation>
 <translation id="2658845370685508484">Amplada completa</translation>
 <translation id="1215972473274650670">Utilitza la tira de pestanyes horitzontal desplaçable</translation>
-<translation id="5219886318310413094">Mostra les pestanyes fixades a totes les finestres</translation>
+<translation id="5405586650297060187">Pestanyes fixades compartides</translation>
+<translation id="3728057095856923016">Les pestanyes fixades es compartiran entre totes les finestres del mateix perfil</translation>
 <translation id="2396127686705429331">Mostra el botó d'adreces d'interès</translation>
 <translation id="443318149139185498">Utilitzar el logotip de contorn al botó del menú principal</translation>
 <translation id="2814998458708016836">Fes servir una barra d'adreces ampla</translation>
@@ -605,7 +630,7 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="863171915776379000">Permet l'inici de sessió i publicacions incrustades de Facebook</translation>
 <translation id="7791141927430186653">Permet tuits incrustats d'X (anteriorment Twitter)</translation>
 <translation id="958971637207126733">Permet publicacions incrustades de LinkedIn</translation>
-<translation id="1244912498725894944">Els Escuts de Brave controlen algunes de les configuracions de Cookies. Pots veure-les &lt;a href="/content/braveShields"&gt;aquí&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Alguns paràmetres de les galetes els controlen els Escuts de Brave. Podeu veure'ls &lt;a href="chrome://settings/content/braveShields"&gt;aquí&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Aquesta configuració està gestionada pels Escuts de Brave.</translation>
 <translation id="352287031024189516">Aquesta configuració està gestionada per l'Inici de sessió de Google.</translation>
 <translation id="8792121506918889955">Política de gestió d'IP WebRTC</translation>
@@ -617,7 +642,9 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="2224032129673914306">Cerca semàntica a l'historial</translation>
 <translation id="6045998903985162478">Indexa les pàgines que visites perquè les puguis trobar fàcilment a l'historial, a les pestanyes obertes i a Leo.</translation>
 <translation id="3962946446120925966">Reconeixement de veu a l'aparell</translation>
-<translation id="6408242130028978631">Baixeu un model de reconeixement de veu (<ph name="DOWNLOAD_SIZE"/>) perquè els llocs puguin processar la veu en aquest aparell. Desactiveu aquesta opció per eliminar el model.</translation>
+<translation id="1496673868427056940">Descarregueu un model de reconeixement de veu (uns 700 MB) perquè els llocs puguin processar la veu en aquest aparell. Trieu "Desactivat" per eliminar el model.</translation>
+<translation id="8666678546361132282">Anglès</translation>
+<translation id="8740605753151105820">Anglès i altres idiomes</translation>
 <translation id="5813105074916486721">Retenció de l'historial local</translation>
 <translation id="5671611745062206644">Durant quant de temps Brave emmagatzema el teu historial de navegació localment</translation>
 <translation id="7184510058087008090">1 dia</translation>
@@ -669,6 +696,7 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="814018970995616154">Comprova els enllaços amb una llista de llocs no segurs emmagatzemats a Brave.</translation>
 <translation id="1144810021918451336">No us protegeix contra llocs web, descàrregues i extensions perilloses.</translation>
 <translation id="4905744245455598930">Protegeix-te contra els llocs web, descàrregues i extensions perilloses.</translation>
+<translation id="2662389865993375281">També bloca les extensions marcades com a programari maliciós per Socket.</translation>
 <translation id="5570470519803062774">Configuració del Lloc i dels Escuts</translation>
 <translation id="410351446219883937">Reproducció automàtica</translation>
 <translation id="3512883292907992390">Permet que els llocs web reprodueixin automàticament els vídeos</translation>

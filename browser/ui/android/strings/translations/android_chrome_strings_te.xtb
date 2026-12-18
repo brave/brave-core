@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="te">
+<translation id="1003917207516838287">ఇటీవలి డౌన్‌లోడ్ హిస్టరీ</translation>
 <translation id="1010283278930414892">ఈ పరికరంలో సేవ్ చేయబడిన పాస్‌వర్డ్‌లు ఏవీ లేవు</translation>
 <translation id="1011749477052068769">ఇక్కడకు తరలించండి</translation>
 <translation id="1014083013111769343">రీడింగ్ మోడ్ ప్రాధాన్యతలు ఫుల్ స్క్రీన్‌లో తెరవబడ్డాయి</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">మీరు మీ Brave ఖాతాలోని పాస్‌వర్డ్‌లను ఎల్లప్పుడూ ఉపయోగించగలరని నిర్ధారించుకోవడానికి, ఇది మీరేనని వెరిఫై చేయండి</translation>
 <translation id="1187810343066461819">ఈ కారు నుండి బుక్‌మార్క్‌లు, హిస్టరీ, మరిన్నింటిని కూడా తొలగించండి</translation>
 <translation id="1191987227666124897">సమ్మతి నిలిపివేత రిక్వెస్ట్</translation>
+<translation id="119220636935771414">ఇన్‌యాక్టివ్ ట్యాబ్‌లు, ఇతర డివైజ్‌ల గ్రూప్‌లు</translation>
 <translation id="1193729455103054076">శక్తివంతమైన పాస్‌వర్డ్‌ను ఉపయోగించాలా?</translation>
 <translation id="11947597112837849">ఈమెయిల్ అడ్రస్</translation>
 <translation id="1197267115302279827">బుక్‌మార్క్‌లను తరలించు</translation>
 <translation id="1197761954713363183">పాస్-కీ నిర్ధారణ షీట్ మూసివేయబడింది</translation>
 <translation id="1197933394627598677">రీడింగ్ మోడ్‌ను చూడండి</translation>
 <translation id="1197935538609051549">డీయాక్టివేట్ చేయండి</translation>
-<translation id="119944043368869598">అన్నీ క్లియర్ చేయండి</translation>
 <translation id="1201402288615127009">తర్వాత</translation>
 <translation id="1202892408424955784">ట్రాక్ చేసిన ప్రోడక్ట్‌లు</translation>
 <translation id="1204037785786432551">లింక్‌ను డౌన్‌లోడ్ చేయి</translation>
@@ -112,6 +113,7 @@
 మీ Brave ఎక్స్‌పీరియన్స్‌ను మెరుగుపరచడానికి డేటాను ఉపయోగించే మరిన్ని సెట్టింగ్‌ల కోసం <ph name="BEGIN_LINK2"/>Brave సర్వీస్‌ల<ph name="END_LINK2"/>కు వెళ్లండి.</translation>
 <translation id="1407069428457324124">ముదురు రూపం</translation>
 <translation id="1407135791313364759">అన్నీ తెరువు</translation>
+<translation id="1408135466133328510">ఆటోమేటిక్ జూమ్ సెట్టింగ్, క్యాప్షన్‌లు</translation>
 <translation id="1409879593029778104">ఫైల్ ఇప్పటికే ఉన్నందున <ph name="FILE_NAME"/> డౌన్‌లోడ్ నిరోధించబడింది.</translation>
 <translation id="3219606989239049572">మీ Brave ఖాతాలో డేటాను సేవ్ చేయండి</translation>
 <translation id="1414919006379339073">ప్రస్తుత విండోను మూసివేయండి</translation>
@@ -146,7 +148,6 @@
 <translation id="1543035591122163372"><ph name="DEVICE_TYPE"/> నుండి మీ పాస్‌వర్డ్‌లు, అలాగే మరెన్నో వివరాలను పొందడానికి సైన్ ఇన్ చేయండి</translation>
 <translation id="3748360913454941567">పేమెంట్ ఆప్షన్‌లు, అడ్రస్‌లు ఎన్‌క్రిప్ట్ చేయబడవు. Braveకు చెందిన బ్రౌజింగ్ హిస్టరీ సింక్ అవ్వదు.
 మీ రహస్య పదబంధం ఉన్న కొంత మంది మాత్రమే ఎన్‌క్రిప్ట్ చేసిన మీ డేటాను చదవగలరు. రహస్య పదబంధం Braveకు పంపబడదు లేదా Braveలో స్టోర్ చేయబడదు. మీ రహస్య పదబంధాన్ని మీరు మర్చిపోయినా లేదా ఈ సెట్టింగ్‌ను మార్చాలనుకున్నా, <ph name="BEGIN_LINK"/>మీ ఖాతాలోని Brave డేటాను తీసివేయండి<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">మీ Brave ఖాతాను మేనేజ్ చేయడానికి, "ఖాతాను మేనేజ్ చేయండి" బటన్‌ను నొక్కండి</translation>
 <translation id="1549000191223877751">వేరే విండోకు తరలించు</translation>
 <translation id="1705567146636171298">Braveని అప్‌డేట్ చేయండి</translation>
 <translation id="1554352084785952638">"<ph name="SEARCH_TERMS"/>" కోసం <ph name="SEARCH_ENGINE"/></translation>
@@ -163,7 +164,6 @@
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, కంటెంట్ షేరింగ్ ట్యాబ్</translation>
 <translation id="1601378265092360672">బ్రౌజింగ్ డేటాలో మీ బ్రౌజింగ్ హిస్టరీ, కుక్కీలు, ఇతర సైట్ డేటా, కాష్ చేసిన ఇమేజ్‌లు, ఫైల్స్, తెరిచిన ట్యాబ్‌లు ఉంటాయి</translation>
 <translation id="1851107663393500801">ఆన్‌లో ఉన్నప్పుడు, మీ Brave ఖాతాలో డేటాను ఉపయోగించండి, దానిని సేవ్ చేయండి. ఆఫ్‌లో ఉన్నప్పుడు, డేటా ఈ పరికరంలో మాత్రమే సేవ్ చేయబడుతుంది.</translation>
-<translation id="7206159703314941733">ప్రపంచంలోనే అత్యంత సురక్షితమైన బ్రౌజర్ అయిన Braveకు స్వాగతం</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{ఎంచుకోబడిన 1 అంశాన్ని తీసివేస్తుంది}other{ఎంచుకోబడిన # అంశాలను తీసివేస్తుంది}}</translation>
 <translation id="1639239467298939599">లోడ్ చేస్తోంది</translation>
 <translation id="1641113438599504367">సురక్షిత బ్రౌజింగ్</translation>
@@ -175,6 +175,7 @@
 <translation id="1672586136351118594">మళ్లీ చూపవద్దు</translation>
 <translation id="1683774088349393383">\u0020,<ph name="MONTHS_ARCHIVED"/> నెలల తర్వాత మూసివేయబడతాయి</translation>
 <translation id="1689333818294560261">మారుపేరు</translation>
+<translation id="1692712537475336402">బ్రౌజింగ్ డేటా, సేఫ్టీ చెక్</translation>
 <translation id="1696555181932908973">మీరు <ph name="SITE_ETLD_PLUS_ONE"/>లో కొనసాగించడానికి ఇతర మార్గాలను ట్రై చేయవచ్చు.</translation>
 <translation id="1702543251015153180">మీ డార్క్ థీమ్‌ సెట్టింగ్‌లను మార్చాలనుకుంటున్నారా?</translation>
 <translation id="1702907158640575240">మేనేజ్ చేయబడుతున్న బ్రౌజర్</translation>
@@ -205,6 +206,7 @@
 <translation id="1820408774134375111">సైన్ ఇన్ చేయదగిన దిగువున ఉన్న షీట్</translation>
 <translation id="1824902652744048041">'బ్రౌజింగ్ డేటాను తొలగించండి' ఆప్షన్‌ను ట్యాప్ చేయండి</translation>
 <translation id="1829244130665387512">పేజీలో కనుగొనండి</translation>
+<translation id="1831587114257679402">మీరు నిశ్ఛింతగా బ్రౌజింగ్ చేసేందుకు, భద్రతకు ప్రాధాన్యమిస్తూ దీన్ని బిల్ట్ చేశాం</translation>
 <translation id="1832459821645506983">అవును, అంగీకరిస్తున్నాను</translation>
 <translation id="4544426875066706571">మీ డేటాను సురక్షితంగా ఉంచడానికి, మీరు ఇటీవల ఉపయోగించని సైట్‌ల నుండి అనుమతులను తీసివేయడానికి Braveను అనుమతించండి</translation>
 <translation id="1851551847729706116">ఈ ట్యాబ్‌కు <ph name="TAB_NAME"/>‌ను షేర్ చేయండి</translation>
@@ -273,6 +275,7 @@
 <translation id="2122601567107267586">యాప్‌ను తెరవడం సాధ్యపడలేదు</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, దాని కంటెంట్‌ను షేర్ చేసే మల్టీసెలెక్టెడ్ పిన్ చేసిన ట్యాబ్</translation>
 <translation id="213279576345780926"><ph name="TAB_TITLE"/> మూసివేయబడింది</translation>
+<translation id="2133857665503360653"><ph name="FILE_NAME"/> ఫైల్‌ను మళ్లీ ట్రై చేయండి</translation>
 <translation id="2138283760993967204">మేనేజ్ చిహ్నం</translation>
 <translation id="2138632817776076519">ఎంచుకున్న <ph name="TAB_TITLE"/> ట్యాబ్, మీడియాను రికార్డ్ చేస్తుంది</translation>
 <translation id="2141396931810938595">మీ వినియోగం ఆధారంగా</translation>
@@ -372,6 +375,7 @@
 <translation id="2496180316473517155">బ్రౌజింగ్ హిస్టరీ</translation>
 <translation id="7229462727772664332">మీరు Braveలో మీ <ph name="SITE_NAME"/> సైన్ ఇన్ స్టేటస్, బ్రౌజింగ్ డేటా ఇంకా సైట్ డేటాను చూస్తారు</translation>
 <translation id="2501278716633472235">వెనుకకు వెళ్ళు</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# డౌన్‌లోడ్ ప్రోగ్రెస్‌లో ఉంది}other{# డౌన్‌లోడ్‌లు ప్రోగ్రెస్‌లో ఉన్నాయి}}</translation>
 <translation id="2510106555128151389"><ph name="WEBAPK_NAME"/>‌ను ఇన్‌స్టాల్ చేస్తోంది...</translation>
 <translation id="2512234228327349533">కొనుగోలు ఆప్షన్‌లను సెర్చ్ చేయండి</translation>
 <translation id="7222718784508482526">గోప్యతకు, సెక్యూరిటీకి, డేటా కలెక్షన్‌కు సంబంధించిన మరిన్ని సెట్టింగ్‌ల కోసం, <ph name="BEGIN_LINK"/>సింక్‌ &amp; Brave సర్వీసుల<ph name="END_LINK"/>ను చూడండి</translation>
@@ -433,6 +437,7 @@
 <translation id="2762000892062317888">ఇప్పుడే</translation>
 <translation id="276378135349383280">కింద టూల్‌బార్‌లో Gemini చూడండి</translation>
 <translation id="276969039800130567"><ph name="USER_EMAIL_ADDRESS"/>గా సైన్ ఇన్ చేశారు.</translation>
+<translation id="2770082596325051055"><ph name="FILE_NAME"/>‌ను పాజ్ చేయండి</translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> సెకన్లు మిగిలి ఉంది</translation>
 <translation id="2779651927720337254">విఫలమైంది</translation>
 <translation id="2781151931089541271">1 సెకను మిగిలి ఉంది</translation>
@@ -509,6 +514,7 @@
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>సహాయం పొందండి<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">ధరను ట్రాక్ చేయడం</translation>
 <translation id="3251012123600267109">Braveకు సైన్ ఇన్ చేయడానికి ప్రాంప్ట్‌లను చూపిస్తుంది</translation>
+<translation id="3038505649933066250">తేదీ ఆధారంగా ఫిల్టర్ చేయండి</translation>
 <translation id="3044436568790455247">"డివైజ్‌ను ఎంచుకోండి" అనే షీట్ పూర్తి స్క్రీన్‌లో తెరుచుకుంది.</translation>
 <translation id="3057938290530993634">తర్వాతిసారి సులభంగా యాక్సెస్ చేయడానికి, మీరు ఎక్కువగా సందర్శించే వెబ్‌సైట్‌లను పిన్ చేయడానికి ట్యాప్ చేసి ఉంచండి</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> బుక్‌మార్క్}other{<ph name="BOOKMARKS_COUNT_MANY"/> బుక్‌మార్క్‌లు}}</translation>
@@ -553,6 +559,7 @@
 <translation id="3243650379537999343">డ్రా</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">మీరు Brave వినియోగ రిపోర్ట్‌లను కూడా షేర్ చేస్తున్నట్లయితే, ఆ రిపోర్ట్‌లలో మీరు సందర్శించే URLలు ఉంటాయి</translation>
+<translation id="3248185426436836442">పెండింగ్‌లో ఉంది</translation>
 <translation id="3250563604907490871">మీరు Wi-Fiకి కనెక్ట్ అయిన తర్వాత ఇమేజ్ వివరణలు కొనసాగించబడతాయి</translation>
 <translation id="3254409185687681395">ఈ పేజీని బుక్‌మార్క్ చేయండి</translation>
 <translation id="3265093782546847662"><ph name="DOMAIN"/>‌లోని అన్ని పేజీలు</translation>
@@ -669,6 +676,7 @@
 <translation id="3740290940447881599">మీరు ఈ సైట్‌ను విశ్వసిస్తున్నారని నిర్ధారించుకోండి</translation>
 <translation id="3740525748616366977">ఈ పరికరంలో వాయిస్ సెర్చ్ అందుబాటులో లేదు</translation>
 <translation id="3749289110408117711">ఫైల్ పేరు</translation>
+<translation id="3751708358601675711">ధర ట్రాకింగ్‌ను ఎడిట్ చేయండి</translation>
 <translation id="3756823472711156529">గ్రూప్‌ను రీస్టోర్ చేయండి</translation>
 <translation id="3759306015475526475">వినియోగం, క్రాష్ డేటా సెట్టింగ్‌లను మేనేజ్ చేయండి</translation>
 <translation id="3763110477555836428">మీ అసలు వివరాలను రక్షించడానికి మీరు ఈ కార్డ్‌తో చెక్ అవుట్ చేసినప్పుడు వర్చువల్ కార్డ్ నంబర్ ఫిల్ అవుతుంది. Google Walletలో మేనేజ్ చేయండి. <ph name="BEGIN_LINK1"/>వర్చువల్ కార్డ్‌ల గురించి మరింత తెలుసుకోండి<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@
 <translation id="4116038641877404294">పేజీలను ఆఫ్‌లైన్‌లో ఉపయోగించడం కోసం వాటిని డౌన్‌లోడ్ చేసుకోండి</translation>
 <translation id="37459938731864814">మీరు ఈ పాస్‌వర్డ్‌ను గుర్తుపెట్టుకోవాల్సిన అవసరం లేదు. ఇది <ph name="USERNAME"/> కోసం Brave Password Managerకు సేవ్ చేయబడుతుంది.</translation>
 <translation id="4132137475637520539">లింక్ ఉన్న ఎవరినైనా చేరడానికి వీలు కల్పించండి</translation>
+<translation id="4132969033912447558"><ph name="FILE_NAME"/>‌ను కొనసాగించండి</translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, మీడియాను రికార్డ్ చేసే మల్టీసెలెక్టెడ్ పిన్ చేసిన ట్యాబ్</translation>
 <translation id="4137746084635924146">ప్రస్తుత పరికర భాష</translation>
 <translation id="414128724510021958">డెస్క్‌టాప్ సైట్‌లు ఆటోమేటిక్‌గా రిక్వెస్ట్ చేయబడ్డాయి</translation>
@@ -826,7 +835,6 @@
 <translation id="4374192654218566997">\n\nమీరు ఈ డివైజ్ నుండి ఈ డేటాను కూడా తీసివేయవచ్చు:</translation>
 <translation id="4378154925671717803">ఫోన్</translation>
 <translation id="4380055775103003110">ఈ సమస్య అలాగే కొనసాగుతూ ఉంటే, మీరు <ph name="SITE_ETLD_PLUS_ONE"/>లో కొనసాగించడానికి ఇతర మార్గాలను ట్రై చేయవచ్చు.</translation>
-<translation id="4381351546374507910">మీ డివైజ్‌లన్నింటిలో మీ బుక్‌మార్క్‌లు, పాస్‌వర్డ్‌లు, ఆటోఫిల్ సమాచారాన్ని పొందడానికి సైన్ ఇన్ చేయండి.</translation>
 <translation id="4384468725000734951">శోధన కోసం Sogouను ఉపయోగిస్తుంది</translation>
 <translation id="4387647248986092471">కారు ప్రొఫైల్ లాక్‌ను క్రియేట్ చేయండి</translation>
 <translation id="4387817230000841154">డౌన్‌లోడ్‌లను తెరవండి</translation>
@@ -879,6 +887,7 @@
 <translation id="4585793705637313973">పేజీని ఎడిట్ చేయండి</translation>
 <translation id="4587589328781138893">సైట్‌లు</translation>
 <translation id="248909535888660225">మీ సౌలభ్యం కోసం, Braveలో సరికొత్త దిగువున టూల్‌బార్ అందుబాటులోకి వచ్చింది. మీరు <ph name="BEGIN_LINK"/>సెట్టింగ్‌ల<ph name="END_LINK"/>లో ఎప్పుడైనా తిరిగి మార్చుకోవచ్చు.</translation>
+<translation id="1653778465074725875">ఈ ఇమేజ్ గురించి వివరాలు తెలుసుకోవడానికి Braveను అడగండి</translation>
 <translation id="4594952190837476234">ఈ ఆఫ్‌లైన్ పేజీ <ph name="CREATION_TIME"/>కి చెందినది మరియు ఆన్‌లైన్ వెర్షన్ వేరుగా ఉండవచ్చు.</translation>
 <translation id="4595237294768457124">కొత్త ట్యాబ్ పేజీని తెరవండి</translation>
 <translation id="4595276580892809760">గ్యాలరీ నుండి ఇమేజ్‌లను అటాచ్ చేయండి</translation>
@@ -936,7 +945,6 @@
 <translation id="4777866634702576038">ట్యాబ్ గ్రూప్‌ను తొలగించాలా?</translation>
 <translation id="4778653490315793244">ఇప్పటికైతే చూపడానికి ఏమీ లేవు</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> మీ ఆటోమేటిక్ సెర్చ్ ఇంజిన్</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> మీ డిజిటల్ వాలెట్ నుండి వ్యక్తిగత సమాచారాన్ని ఉపయోగించాలనుకుంటోంది.</translation>
 <translation id="4787736314074622408">మీరు <ph name="ITEM_TITLE"/>‌ను తొలగించాలనుకుంటున్నారా?</translation>
 <translation id="4194619960643453552">Brave మిమ్మల్ని ఎలా సురక్షితంగా ఉంచుతుందో తెలుసుకోండి</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@
 <translation id="4925120120285606924">స్క్రీన్‌షాట్ <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">మీరు ఇమేజ్‌లు, ఫైల్స్‌ను సేవ్ చేసి ఆఫ్‌లైన్‌లో చూడవచ్చు లేదా ఇతర యాప్‌లలో వాటిని షేర్ చేయవచ్చు</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 బుక్‌మార్క్, ఇతర ఐటెమ్‌లు ఈ డివైజ్‌లో మాత్రమే సేవ్ అయ్యాయి. వాటిని మీ ఇతర డివైజ్‌లలో ఉపయోగించడానికి, మీ Brave ఖాతాలో సేవ్ చేయండి.}other{# బుక్‌మార్క్‌లు, ఇతర ఐటెమ్‌లు ఈ డివైజ్‌లో మాత్రమే సేవ్ అయ్యాయి. వాటిని మీ ఇతర డివైజ్‌లలో ఉపయోగించడానికి, మీ Brave ఖాతాలో సేవ్ చేయండి.}}</translation>
+<translation id="4932733599132424254">తేదీ</translation>
 <translation id="4943703118917034429">వర్చువల్ రియాలిటీ</translation>
 <translation id="4943872375798546930">ఫలితాలు ఏవీ లేవు</translation>
 <translation id="4957722034734105353">మరింత తెలుసుకోండి...</translation>
@@ -1025,6 +1034,7 @@
 <translation id="5142281402488957685">కొత్త కథనాల కోసం, రిఫ్రెష్ చేయడానికి కిందికి లాగండి</translation>
 <translation id="8164849572238219995">మీరు సందర్శించే కొన్ని పేజీలు ప్రీ - లోడ్ చేయబడ్డాయి. Brave సైట్ లేదా యాప్ నుండి లింక్ చేసినప్పుడు పేజీలు Brave సర్వర్‌ల ద్వారా ప్రీ - లోడ్ చేయబడవచ్చు.</translation>
 <translation id="5152843274749979095">సపోర్ట్ ఉన్న యాప్‌లను వేటినీ ఇన్‌స్టాల్ చేయలేదు</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">శీర్షిక అవసరం</translation>
 <translation id="5161262286013276579">పాస్-కీ నిర్ధారణ షీట్ తెరవబడింది</translation>
 <translation id="5163361352003913350"><ph name="NAME"/> ప్రస్తుతం ఎంచుకోబడ్డారు. ఒక ఖాతాను ఎంచుకోండి.</translation>
@@ -1053,6 +1063,7 @@
 <translation id="5257142004843671642">సైడ్ ప్యానెల్ సైజ్‌ను మార్చండి</translation>
 <translation id="5264813352784073502">గత 24 గంటలు</translation>
 <translation id="5267572070504076962">హానికరమైన సైట్‌ల నుండి రక్షణ పొందడానికి సురక్షిత బ్రౌజింగ్‌ను ఆన్ చేయండి</translation>
+<translation id="526760395289305534">వర్టికల్ ట్యాబ్‌లను విస్తరించండి లేదా కుదించండి</translation>
 <translation id="5273031377282080577">మీ అడ్మినిస్ట్రేటర్ ఈ సెట్టింగ్‌ను మేనేజ్ చేస్తారు.</translation>
 <translation id="5284295735376057059">డాక్యుమెంట్ ప్రాపర్టీలు</translation>
 <translation id="5286907366254680517">గుర్తించబడింది</translation>
@@ -1074,7 +1085,6 @@
 <translation id="5355191726083956201">మెరుగైన రక్షణ ఆన్‌లో ఉంది</translation>
 <translation id="5375374982898812658">మీరు వెంటనే "<ph name="GROUP_NAME"/>" ట్యాబ్ గ్రూప్‌నకు యాక్సెస్‌ను కోల్పోతారు, అది మీ అన్ని పరికరాల నుండి తొలగించబడుతుంది</translation>
 <translation id="537865165090710757">సేవ్ చేసి, షేర్ చేయండి</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> మీ డిజిటల్ వాలెట్ నుండి వ్యక్తిగత సమాచారాన్ని ఉపయోగించాలనుకుంటోంది. మీరు ఈ సైట్‌ను విశ్వసిస్తేనే మాత్రమే కొనసాగించండి. ప్రమాదకరమైన సైట్‌లు మీ చట్టపరమైన పేరు లేదా ID నంబర్ వంటి విషయాలను బహిర్గతం చేసేలా మిమ్మల్ని మోసం చేయవచ్చు.</translation>
 <translation id="4799771635362945886">మీరు మీ Brave ఖాతాలోని Brave డేటాను ఎల్లప్పుడూ ఉపయోగించగలరని నిర్ధారించుకోండి</translation>
 <translation id="5397794290049113714">మీరు</translation>
 <translation id="539881862970320163">శక్తివంతమైన పాస్‌వర్డ్‌ను సూచించడం జరిగింది. కీబోర్డ్ దాచబడింది.</translation>
@@ -1086,6 +1096,7 @@
 <translation id="5415871492522952905">మీరు మీ అన్ని పరికరాలలో మీ హిస్టరీ, ట్యాబ్‌లను కలిగి ఉంటారు కాబట్టి మీరు చేస్తున్న పనిని కొనసాగించవచ్చు</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) వెంటనే "<ph name="GROUP_NAME"/>" ట్యాబ్ గ్రూప్‌నకు యాక్సెస్‌ను కోల్పోతారు</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB అందుబాటులో ఉంది</translation>
+<translation id="5430861625274552852">పేజీ కంటెంట్ గురించి అడగండి లేదా ట్యాబ్‌లలో కంపేర్ చేయండి</translation>
 <translation id="5436928407363358055">మీరు ఆపివేసిన చోటు నుండి మిమ్మల్ని సులభంగా పికప్ చేయడానికి, మీ హిస్టరీని, ట్యాబ్‌లను సింక్ చేయండి</translation>
 <translation id="5438292632479953702">మళ్లీ డౌన్‌లోడ్ చేయండి</translation>
 <translation id="2766925507720001104">స్టాండర్డ్ రక్షణ కంటే ఎక్కువగా సైట్‌లలోని డేటాను విశ్లేషించి, Braveకు మనుపెన్నడూ తెలియని ప్రమాదకరమైన సైట్‌ల గురించి కూడా ఇది హెచ్చరిస్తుంది. Brave హెచ్చరికలను స్కిప్ చేయడానికి మీరు ఎంచుకోవచ్చు.</translation>
@@ -1104,6 +1115,7 @@
 <translation id="5494920125229734069">అన్నీ ఎంచుకోండి</translation>
 <translation id="549660026907543296"><ph name="MEMBER_FULL_NAME"/>‌గా చేరండి</translation>
 <translation id="5517326820028369152">ఇటీవలి యాక్టివిటీ దిగువున ఉన్న షీట్</translation>
+<translation id="5519516356611866228">మీరు చేసిన మార్పులతో డౌన్‌లోడ్ చేసుకోండి</translation>
 <translation id="5526281268548144413">పలు విండోలలో మూసివేయడం సాధ్యపడదు</translation>
 <translation id="5532536403031755365">ఆన్‌లైన్ అపాయాల నుండి సురక్షితంగా ఉండేలా మెరుగైన రక్షణతో అదనపు భద్రతను జోడించండి</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{బుక్‌మార్క్‌ను తెరవండి}other{అన్నింటినీ (#) తెరవండి}}</translation>
@@ -1120,6 +1132,7 @@
 <translation id="557018954714092179">కొత్త ఫోల్డర్ సృష్టించు</translation>
 <translation id="5578795271662203820">ఈ చిత్రం కోసం <ph name="SEARCH_ENGINE"/>లో వెతకండి</translation>
 <translation id="558563010977877295">ఒక నిర్దిష్ట పేజీని లేదా పేజీల సెట్‌ను తెరవండి</translation>
+<translation id="5594132774273121146">యూజర్ &amp; ఖాతా</translation>
 <translation id="5596627076506792578">మరిన్ని ఆప్షన్‌లు</translation>
 <translation id="6894318537270274409">మీ Brave ఎక్స్‌పీరియన్స్‌ను మెరుగుపరచడానికి డేటాను ఉపయోగించే మరిన్ని సెట్టింగ్‌ల కోసం <ph name="BEGIN_LINK"/>Brave సర్వీస్‌ల<ph name="END_LINK"/>కు వెళ్లండి.</translation>
 <translation id="5601924940067278327">మీ డివైజ్‌లన్నింటిలో మీ ట్యాబ్‌లను, మరిన్నింటిని పొందండి</translation>
@@ -1174,6 +1187,7 @@
 <translation id="583281660410589416">తెలియని</translation>
 <translation id="5833984609253377421">లింక్‌ను షేర్ చేయండి</translation>
 <translation id="2225291765389142805">Brave డినో</translation>
+<translation id="5839059463554891940">భద్రత &amp; రక్షణ</translation>
 <translation id="5841444063256914865">అయినా సరే మీరు "<ph name="FILE_NAME"/>"ను డౌన్‌లోడ్ చేసుకోవాలనుకుంటున్నారా?</translation>
 <translation id="4783542788057285695">దుర్వినియోగ సైట్‌లు, ఉపయోగించని సైట్‌లు నోటిఫికేషన్‌లను పంపకుండా Brave అడ్డుకుంది</translation>
 <translation id="5848257610304005265"><ph name="APP_NAME"/>‌తో PDFను తెరవాలా?</translation>
@@ -1284,7 +1298,6 @@
 <translation id="6259107733340311168">ఎంటర్‌ప్రైజ్ సిగ్నల్స్ నిరాకరణకు సంబంధించిన దిగువున ఉన్న షీట్ పూర్తి స్క్రీన్‌లో తెరుచుకుంది</translation>
 <translation id="6260260490042862943">సైట్ కంట్రోల్స్</translation>
 <translation id="6264376385120300461">ఏదేమైనా డౌన్‌లోడ్ చేయండి</translation>
-<translation id="6264485186158353794">భద్రతకు తిరిగి వెళ్ళు</translation>
 <translation id="1239706734048905478">నోటిఫికేషన్‌లు <ph name="SEPARATOR"/> స్పామ్ లేదా మోసపూరిత కంటెంట్‌ల కారణంగా Brave ఈ అనుమతులను తీసివేసింది</translation>
 <translation id="6276708887952587684">పేజీ సోర్స్ కోడ్‌ను చూడండి</translation>
 <translation id="62768169905160414">వీడియో ఫ్రేమ్‌ను కాపీ చేయండి</translation>
@@ -1355,6 +1368,7 @@
 <translation id="6482749332252372425">స్టోరేజ్‌ స్థలం లేనందున <ph name="FILE_NAME"/> డౌన్‌లోడ్ విఫలమైంది.</translation>
 <translation id="6486420406192123355">ఈ PDF ఫైల్ సురక్షితం కాని కనెక్షన్‌ను ఉపయోగించే సైట్ నుండి అందించబడింది</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{ఫైల్ డౌన్‌లోడ్ చేయబడింది}other{# డౌన్‌లోడ్‌లు పూర్తయ్యాయి}}</translation>
+<translation id="6502991525169604759">మీరు చేసిన మార్పులు లేకుండా డౌన్‌లోడ్ చేసుకోండి</translation>
 <translation id="3960299545138990065">Braveను పునఃప్రారంభించండి</translation>
 <translation id="6513924416597632811">ఈ సెర్చ్ క్వెరీ కోసం సెర్చ్ ఫలితాల పేజీకి లింక్‌ను కాపీ చేయండి: <ph name="SEARCH_QUERY"/>. సోర్స్: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">ధృవీకరించు</translation>
@@ -1377,8 +1391,8 @@
 <translation id="6573096386450695060">ఎల్లప్పుడూ అనుమతించండి</translation>
 <translation id="1571495184426713852">Brave కొత్త వెర్షన్ అందుబాటులో ఉంది</translation>
 <translation id="658099107946526506">అవాంఛిత యాక్సెస్‌ను నిరోధించడానికి PIN ద్వారా మీ ప్రైవేట్ బ్రౌజింగ్‌ను సురక్షితం చేసుకోండి</translation>
-<translation id="65829135876155327">సమయ వ్యవధి</translation>
 <translation id="6583199322650523874">ప్రస్తుత పేజీని బుక్‌మార్క్ చేయండి</translation>
+<translation id="6583902294974160967">సపోర్ట్</translation>
 <translation id="6588043302623806746">సెక్యూర్ DNSను ఉపయోగించండి</translation>
 <translation id="6590471736817333463">60% వరకు డేటాను ఆదా చేయండి</translation>
 <translation id="6593061639179217415">డెస్క్‌టాప్ సైట్</translation>
@@ -1397,7 +1411,6 @@
 <translation id="6659594942844771486">Tab</translation>
 <translation id="666731172850799929"><ph name="APP_NAME"/>లో తెరువు</translation>
 <translation id="6669390930482049506">నాకు తెలియజేయి</translation>
-<translation id="6670742294143102726">మీ సెర్చ్‌కు జోడించడానికి ఒకటి లేదా అంతకంటే ఎక్కువ ట్యాబ్‌లను ఎంచుకోండి</translation>
 <translation id="6671495933530132209">ఇమేజ్‌ను కాపీ చేయండి</translation>
 <translation id="6672697278890207089">మీ పాస్‌ఫ్రేజ్‌ని ఎంటర్ చేయండి</translation>
 <translation id="6675622031235530028">నిష్క్రమించడానికి Ctrl+Qను నొక్కి పట్టుకోండి</translation>
@@ -1629,7 +1642,6 @@
 <translation id="7493994139787901920"><ph name="VERSION"/> (నవీకరించినది <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">దయచేసి వేచి ఉండండి...</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, మ్యూట్ అయిన పిన్ చేసిన ట్యాబ్</translation>
-<translation id="7500851014030446046">PDF డౌన్‌లోడ్ అవుతోంది</translation>
 <translation id="7501135638693251872">అన్ని బుక్‌మార్క్‌లు</translation>
 <translation id="7504076214066136798">ఎడిట్‌లను సేవ్ చేయడం సాధ్యపడదు</translation>
 <translation id="7507207699631365376">ఈ ప్రొవైడర్ <ph name="BEGIN_LINK"/>గోప్యతా పాలసీ<ph name="END_LINK"/>ని చూడండి</translation>
@@ -1654,6 +1666,7 @@
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> స్టాండర్డ్ ట్యాబ్}other{<ph name="TABS_COUNT_MANY"/> స్టాండర్డ్ ట్యాబ్‌లు}}</translation>
 <translation id="7603168929588204083">చెల్లని తేదీ</translation>
 <translation id="7605594153474022051">సింక్‌ పని చేయడం లేదు</translation>
+<translation id="7607002721634913082">పాజ్ చేయబడింది</translation>
 <translation id="3521275212779698128">Brave ఫైండ్స్ సమ్మతి ఫుల్ స్క్రీన్‌లో తెరుచుకుంది</translation>
 <translation id="649070405679044769">Braveకు ఇలా సైన్ ఇన్ చేశారు</translation>
 <translation id="7612989789287281429">మిమ్మల్ని సైన్ ఇన్ చేస్తోంది…</translation>
@@ -1670,6 +1683,7 @@
 <translation id="7656721520530864426">సైట్‌లేవీ లేవు</translation>
 <translation id="7658239707568436148">రద్దు చేయండి</translation>
 <translation id="7663320421139257046">కొనసాగించడానికి, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ఈ సైట్‌తో మీ <ph name="FIELDS_STRING"/>‌ను షేర్ చేస్తుంది. ఈ సైట్ <ph name="BEGIN_LINK1"/>గోప్యతా పాలసీని<ph name="END_LINK1"/> చూడండి.</translation>
+<translation id="7665445336029073980">పూర్తి డౌన్‌లోడ్ హిస్టరీ</translation>
 <translation id="766587987807204883">కథనాలు ఇక్కడ కనిపిస్తాయి, మీరు ఆఫ్‌లైన్‌లో ఉన్నప్పటికీ కూడా వీటిని చదవవచ్చు</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> మూసివేయబడ్డాయి</translation>
 <translation id="4561249691379785743">మీ డివైజ్‌లన్నింటిలో మీ పాస్‌వర్డ్‌లతో పాటు, ఇంకా మరెన్నో వివరాలను పొందడానికి ఈ సైట్‌కు, Braveకు సైన్ ఇన్ చేయండి</translation>
@@ -1759,14 +1773,15 @@
 <translation id="800155843932969169">మీ పాస్‌వర్డ్‌లను సురక్షితంగా క్రియేట్ చేయండి, స్టోర్ చేయండి, వేగంగా సైన్ ఇన్ చేయండి, మిమ్మల్ని సురక్షితంగా ఉంచడానికి పాస్‌వర్డ్ సెక్యూరిటీ సమస్యలను గుర్తించండి</translation>
 <translation id="8004582292198964060">బ్రౌజర్</translation>
 <translation id="8006630792898017994">Space లేదా Tab</translation>
+<translation id="802154636333426148">డౌన్‌లోడ్ విఫలమైంది</translation>
 <translation id="8025972204417227828">కొత్తది యాడ్ చేయండి</translation>
 <translation id="8027863900915310177">ఎక్కడ డౌన్‌లోడ్ చేయాలో ఎంచుకోండి</translation>
 <translation id="8030852056903932865">ఆమోదించు</translation>
 <translation id="8032569120109842252">ఫాలో చేస్తున్నారు</translation>
 <translation id="637056629897848211">కొన్ని ఎక్స్‌టెన్షన్‌లు, సెర్చ్ ఇంజిన్‌లను Braveకు జోడించగలవు.</translation>
+<translation id="803703704549420287">ఫిల్టర్‌లను క్లియర్ చేయండి</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> రోజులు మిగిలి ఉంది</translation>
 <translation id="8037801708772278989">ఇప్పుడే చెక్ చేసింది</translation>
-<translation id="8038975372993801438">సమయ వ్యవధి ఆధారంగా ఫిల్టర్ చేయండి</translation>
 <translation id="804335162455518893">SD కార్డ్ కనుగొనబడలేదు</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB అందుబాటులో ఉంది</translation>
 <translation id="2317945146070194624">కొత్త Brave ట్యాబ్‌లో తెరువు</translation>
@@ -1804,6 +1819,7 @@
 <translation id="8152331954420209374">Lensకు వెళ్లండి</translation>
 <translation id="8153206878708357851">కేరెట్ బ్రౌజింగ్‌ను టోగుల్ చేయండి</translation>
 <translation id="8154784523622173959">ఈ పేజీ బ్యాక్‌గ్రౌండ్‌ను వ్యక్తిగతీకరించండి</translation>
+<translation id="8161480780962562636">మీ పాస్‌వర్డ్‌లు సురక్షితంగా ఉన్నాయని నిర్ధారించుకోండి, అవి ఎక్కడైనా లీక్ అయ్యాయేమో తెలుసుకోండి, ఆన్‌లైన్‌లో మిమ్మల్ని మీరు రక్షించుకోవడానికి తగిన సలహాలను పొందండి.</translation>
 <translation id="6779735068647643024">మీ Brave ఖాతాలో పాస్‌వర్డ్‌లను ఉపయోగించడానికి, దానిలో డేటాను సేవ్ చేయడానికి, ఇది మీరేనని వెరిఫై చేయండి</translation>
 <translation id="8174047975335711832">డివైజ్ సమాచారం</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) ఇన్‌యాక్టివ్ ఐటెమ్}other{(#) ఇన్‌యాక్టివ్ ఐటెమ్‌లు}}</translation>
@@ -1818,7 +1834,6 @@
 <translation id="8210770465353466621">మీ ట్యాబ్‌లను ఇక్కడ చూడవచ్చు</translation>
 <translation id="8212799748012101103">ట్యాబ్ సెర్చ్‌ను తెరవండి</translation>
 <translation id="8215740705341534369">సైడ్ షీట్</translation>
-<translation id="8218622182176210845">మీ ఖాతాను నిర్వహించండి</translation>
 <translation id="8221985041778490865">బ్రౌజింగ్ డేటాను తొలగిస్తోంది</translation>
 <translation id="8223642481677794647">ఫీడ్ కార్డ్ మెనూ</translation>
 <translation id="82296173028782770">సెర్చ్ క్వెరీని ఎడిట్ చేయండి: <ph name="SEARCH_QUERY"/></translation>
@@ -1944,6 +1959,7 @@
 <translation id="8676789164135894283">సైన్ ఇన్ వెరిఫికేషన్‌లు</translation>
 <translation id="867914734596684889">బుక్‌మార్క్‌ల బార్‌ను చూడండి లేదా దాచండి</translation>
 <translation id="8683039184091909753">ఇమేజ్</translation>
+<translation id="8687103160920393343"><ph name="FILE_NAME"/>‌ను రద్దు చేయండి</translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, ఎంచుకున్న ట్యాబ్</translation>
 <translation id="8694622119922491927">ఈ సైట్‌కు సంబంధించిన హ్యూమన్ ఇంటర్‌ఫేస్ డివైజ్‌లను (HIDలను) యాక్సెస్ చేయడానికి <ph name="APP_NAME"/>‌కు అనుమతి అవసరం. తర్వాత ఎప్పుడైనా ఈ సెట్టింగ్‌ను, సెట్టింగ్‌లు &gt; యాప్‌లు &gt; ప్రత్యేక యాప్ యాక్సెస్‌లో మార్చుకోవచ్చు.</translation>
 <translation id="8696297579102085705">మీ పరికరానికి పంపండి</translation>
@@ -1955,6 +1971,7 @@
 <translation id="8725066075913043281">మళ్ళీ ప్రయత్నించండి</translation>
 <translation id="6614332522102257453">Brave నుండి అత్యధిక ప్రయోజనాలను పొందండి</translation>
 <translation id="8728810647305130936">కొత్త ట్యాబ్‌లను తెరవండి</translation>
+<translation id="8730621377337864115">పూర్తయింది</translation>
 <translation id="8731268612289859741">సెక్యూరిటీ కోడ్</translation>
 <translation id="8738163682604285902">రీడింగ్ మోడ్‌ను చూడాలనుకుంటున్నారా?</translation>
 <translation id="8746155870861185046">హైలైట్‌ను షేర్ చేయండి</translation>
@@ -1988,8 +2005,10 @@
 <translation id="8863714995118816041"><ph name="SITE_NAME"/>‌కు అనుమతులు మళ్లీ మంజూరు చేయబడ్డాయి</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/>ను <ph name="APP_NAME"/>కు షేర్ చేస్తోంది</translation>
 <translation id="7261356974224431851">మీ ఖాతాలోని Brave డేటా</translation>
+<translation id="8866771569205959287">ప్రాధాన్య భాషలు, అనువాదాలు</translation>
 <translation id="886968456388055613">బ్రౌజ్ చేసిన వారి ఆధారంగా ఫిల్టర్ చేయండి</translation>
 <translation id="8872506776304248286">యాప్‌లో తెరువు</translation>
+<translation id="8876112961028111440">మీ డివైజ్‌లన్నింటిలో మీ బుక్‌మార్క్‌లు, పాస్‌వర్డ్‌లు, ఆటోఫిల్ సమాచారం, ఇంకా మరిన్నింటిని పొందడానికి సైన్-ఇన్ చేయండి.</translation>
 <translation id="8880275451109933094">రెండు పేజీల వీక్షణ</translation>
 <translation id="8892234476517513962">మీరు ఇప్పటికే సైన్ ఇన్ చేశారు</translation>
 <translation id="1984646864943401749">కొత్త థ్రెట్స్‌ను గుర్తించడంలో, వెబ్‌లోని అందరు యూజర్‌లను రక్షించడంలో సహాయపడేందుకు మీరు సందర్శించే కొన్ని పేజీల URLలను, కొంత సిస్టమ్ సమాచారాన్ని, కొంత పేజీ కంటెంట్‌ను Braveకు పంపుతుంది.</translation>
@@ -2055,6 +2074,7 @@
 <translation id="9106148373857059373">బుక్‌మార్క్‌ను సేవ్ చేయడానికి సంబంధించిన దశల ఫోల్డర్‌ల ఫుల్-స్క్రీన్‌ మూసివేయబడింది</translation>
 <translation id="9108808586816295166">సురక్షితమైన DNS ఎల్లవేళలా అందుబాటులో ఉండకపోవచ్చు</translation>
 <translation id="9112483451228487295">బ్రౌజింగ్ డేటాను త్వరగా తొలగించు</translation>
+<translation id="9114157328827328761">థీమ్, హోమ్‌పేజీ, టూల్‌బార్ షార్ట్‌కట్</translation>
 <translation id="9124978074365039456">మీ కెమెరా, ఫోటో గ్యాలరీని ఉపయోగించి షాపింగ్ చేయండి, అనువదించండి, మీకు కనిపించిన వాటిని గుర్తించండి</translation>
 <translation id="9130135798965366513">కొనసాగించడానికి, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ఈ సైట్‌తో మీ <ph name="FIELDS_STRING"/>‌ను షేర్ చేస్తుంది. ఈ సైట్ <ph name="BEGIN_LINK1"/>గోప్యతా పాలసీ<ph name="END_LINK1"/>, <ph name="BEGIN_LINK2"/>సర్వీస్ నియమాలను<ph name="END_LINK2"/> చూడండి.</translation>
 <translation id="9133397713400217035">ఆఫ్‌లైన్‌లో అన్వేషించండి</translation>
@@ -2064,7 +2084,6 @@
 <translation id="9153056436992761257">మీ ప్రాధాన్య పొజిషన్‌ను ఎంచుకోండి</translation>
 <translation id="9157212632995922070"><ph name="SITE_ETLD_PLUS_ONE"/>‌లో కొనసాగడానికి ఖాతాను ఎంచుకోండి</translation>
 <translation id="9158770349521403363">కంటెంట్‌ను మాత్రమే షేర్ చేయండి</translation>
-<translation id="9161172953291434881">మీ డేటా విషయంలో మీరు ఈ సైట్‌ను విశ్వసిస్తారా?</translation>
 <translation id="916607977885256133">చిత్రంలో చిత్రం</translation>
 <translation id="9168847423516963845">అడ్రస్ బార్‌ను కిందికి తరలించండి</translation>
 <translation id="9169507124922466868">నావిగేషన్ హిస్టరీ సగం తెరిచి ఉంది</translation>

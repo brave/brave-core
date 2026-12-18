@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="af">
+<translation id="1003917207516838287">Onlangse aflaaigeskiedenis</translation>
 <translation id="1010283278930414892">Geen gestoorde wagwoorde op hierdie toestel nie</translation>
 <translation id="1011749477052068769">Skuif hierheen</translation>
 <translation id="1014083013111769343">Leesmodusvoorkeure is teen volle hoogte oopgemaak</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Verifieer dis jy om seker te maak dat jy altyd die wagwoorde in jou Brave-rekening kan gebruik</translation>
 <translation id="1187810343066461819">Vee ook boekmerke, geskiedenis en meer van hierdie motor uit</translation>
 <translation id="1191987227666124897">Onttrekkingversoek</translation>
+<translation id="119220636935771414">Onaktiewe oortjies, groepe van ander toestelle af</translation>
 <translation id="1193729455103054076">Gebruik sterk wagwoord?</translation>
 <translation id="11947597112837849">e-posadres</translation>
 <translation id="1197267115302279827">Skuif boekmerke</translation>
 <translation id="1197761954713363183">Toegangsleutelbevestigingsblad is toegemaak</translation>
 <translation id="1197933394627598677">Wys Leesmodus</translation>
 <translation id="1197935538609051549">Deaktiveer</translation>
-<translation id="119944043368869598">Vee alles uit</translation>
 <translation id="1201402288615127009">Volgende</translation>
 <translation id="1202892408424955784">Nagespoorde produkte</translation>
 <translation id="1204037785786432551">Laai skakel af</translation>
@@ -112,6 +113,7 @@
 Gaan na <ph name="BEGIN_LINK2"/>Brave-dienste<ph name="END_LINK2"/> vir meer instellings wat data gebruik om jou Brave-ervaring te verbeter.</translation>
 <translation id="1407069428457324124">Donkertema</translation>
 <translation id="1407135791313364759">Maak alles oop</translation>
+<translation id="1408135466133328510">Verstekzoem, onderskrifte</translation>
 <translation id="1409879593029778104">Aflaai van <ph name="FILE_NAME"/> is verhinder omdat die lêer reeds bestaan.</translation>
 <translation id="3219606989239049572">Stoor data in jou Brave-rekening</translation>
 <translation id="1414919006379339073">Maak huidige venster toe</translation>
@@ -146,7 +148,6 @@ Gaan na <ph name="BEGIN_LINK2"/>Brave-dienste<ph name="END_LINK2"/> vir meer ins
 <translation id="1543035591122163372">Meld aan om jou wagwoorde en meer van <ph name="DEVICE_TYPE"/> af te kry</translation>
 <translation id="3748360913454941567">Betaalmetodes en adresse sal nie geënkripteer word nie. Blaaigeskiedenis van Brave af sal nie sinkroniseer nie.
 Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word nie na Brave toe gestuur of deur Brave geberg nie. <ph name="BEGIN_LINK"/>Vee die Brave-data in jou rekening uit<ph name="END_LINK"/> indien jy jou wagfrase vergeet of hierdie instelling wil verander.</translation>
-<translation id="8090895580117672212">Tik op die "Bestuur rekening"-knoppie om jou Brave-rekening te bestuur</translation>
 <translation id="1549000191223877751">Beweeg na 'n ander venster</translation>
 <translation id="1705567146636171298">Dateer Brave op</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> vir “<ph name="SEARCH_TERMS"/>”</translation>
@@ -163,7 +164,6 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, oortjie wat gedeel word</translation>
 <translation id="1601378265092360672">Blaaierdata sluit jou blaaigeskiedenis, webkoekies en ander werfdata, gekaste prente en lêers, en oop oortjies in</translation>
 <translation id="1851107663393500801">Gebruik en stoor data in jou Brave-rekening wanneer dit aan is. Data word slegs op hierdie toestel gestoor wanneer dit af is.</translation>
-<translation id="7206159703314941733">Welkom by Brave, die wêreld se veiligste blaaier</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Verwyder 1 gekose item}other{Verwyder # gekose items}}</translation>
 <translation id="1639239467298939599">Laai tans</translation>
 <translation id="1641113438599504367">Veiligblaai</translation>
@@ -175,6 +175,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="1672586136351118594">Moenie weer wys nie</translation>
 <translation id="1683774088349393383">\u0020en toegemaak ná <ph name="MONTHS_ARCHIVED"/> maande</translation>
 <translation id="1689333818294560261">Bynaam</translation>
+<translation id="1692712537475336402">Blaaierdata, veiligheidskontrole</translation>
 <translation id="1696555181932908973">Jy kan ander maniere probeer om voort te gaan op <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Verander jou donkertema-instellings?</translation>
 <translation id="1702907158640575240">Bestuurde blaaier</translation>
@@ -205,6 +206,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="1820408774134375111">Aanmelding se onderste blad</translation>
 <translation id="1824902652744048041">Tik op Vee blaaierdata uit</translation>
 <translation id="1829244130665387512">Vind op bladsy</translation>
+<translation id="1831587114257679402">Gebou vir veiligheid sodat jy met selfvertroue kan blaai</translation>
 <translation id="1832459821645506983">Ja, ek is in</translation>
 <translation id="4544426875066706571">Brave het toestemmings verwyder, van werwe wat jy nie onlangs besoek het nie, om jou data te beskerm</translation>
 <translation id="1851551847729706116">Deel tans <ph name="TAB_NAME"/> na hierdie oortjie</translation>
@@ -273,6 +275,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="2122601567107267586">Kon nie app oopmaak nie</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, multigekose vasgespelde oortjie wat gedeel word</translation>
 <translation id="213279576345780926">Het <ph name="TAB_TITLE"/> toegemaak</translation>
+<translation id="2133857665503360653">Herprobeer <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Bestuur ikoon</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, gekose oortjie wat gedeel word</translation>
 <translation id="2141396931810938595">Gegrond op jou gebruik</translation>
@@ -372,6 +375,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="2496180316473517155">Blaaigeskiedenis</translation>
 <translation id="7229462727772664332">Jy sal jou <ph name="SITE_NAME"/>-aanmeldingstatus, -blaaierdata en -werfdata in Brave sien</translation>
 <translation id="2501278716633472235">Gaan terug</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# aflaai is aan die gang}other{# aflaaie is aan die gang}}</translation>
 <translation id="2510106555128151389">Installeer tans <ph name="WEBAPK_NAME"/> …</translation>
 <translation id="2512234228327349533">Soek koopopsies</translation>
 <translation id="7222718784508482526">Sien <ph name="BEGIN_LINK"/>Sinkornisering en Brave-dienste<ph name="END_LINK"/> vir meer instellings wat verband hou met privaatheid, sekuriteit en data-insameling</translation>
@@ -433,6 +437,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="2762000892062317888">sopas</translation>
 <translation id="276378135349383280">Wys Gemini in die onderste nutsbalk</translation>
 <translation id="276969039800130567">Aangemeld as <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Onderbreek <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> sekondes oor</translation>
 <translation id="2779651927720337254">misluk</translation>
 <translation id="2781151931089541271">1 sekonde oor</translation>
@@ -509,6 +514,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Kry hulp<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Spoor tans prys na</translation>
 <translation id="3251012123600267109">Wys porboodskappe om by Brave aan te meld.</translation>
+<translation id="3038505649933066250">Filtreer volgens datum</translation>
 <translation id="3044436568790455247">“Kies ’n toestel” is teen volle hoogte oopgemaak.</translation>
 <translation id="3057938290530993634">Tik en hou om jou mees besoekte webwerwe vas te speld vir maklike toegang volgende keer</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> boekmerk}other{<ph name="BOOKMARKS_COUNT_MANY"/> boekmerke}}</translation>
@@ -553,6 +559,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="3243650379537999343">Teken</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">As jy ook Brave-gebruiksverslae deel, sluit daardie verslae die URL'e in wat jy besoek</translation>
+<translation id="3248185426436836442">Hangend</translation>
 <translation id="3250563604907490871">Prentbeskrywings sal hervat wanneer jy aan wi-fi koppel</translation>
 <translation id="3254409185687681395">Boekmerk hierdie bladsy</translation>
 <translation id="3265093782546847662">Alle bladsye van <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="3740290940447881599">Maak seker jy vertrou hierdie werf</translation>
 <translation id="3740525748616366977">Stemsoektog is nie op hierdie toestel beskikbaar nie</translation>
 <translation id="3749289110408117711">Lêernaam</translation>
+<translation id="3751708358601675711">Wysig prysnasporing</translation>
 <translation id="3756823472711156529">Stel groep terug</translation>
 <translation id="3759306015475526475">Bestuur gebruik- en omvaldatainstellings</translation>
 <translation id="3763110477555836428">’n Virtuelekaartnommer sal ingevul word wanneer jy met hierdie kaart betaal om jou werklike besonderhede te beskerm. Bestuur in Google Wallet. <ph name="BEGIN_LINK1"/>Meer inligting oor virtuele kaarte<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="4116038641877404294">Laai bladsye af om hulle vanlyn te gebruik</translation>
 <translation id="37459938731864814">Jy hoef nie hierdie wagwoord te onthou nie. Dit sal vir <ph name="USERNAME"/> in Brave Wagwoordbestuurder gestoor word.</translation>
 <translation id="4132137475637520539">Laat enigiemand met die skakel aansluit</translation>
+<translation id="4132969033912447558">Hervat <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, multigekose vasgespelde oortjie wat opgeneem word</translation>
 <translation id="4137746084635924146">Huidige toesteltaal</translation>
 <translation id="414128724510021958">Rekenaarwerwe wat by verstek versoek is</translation>
@@ -826,7 +835,6 @@ Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word
 <translation id="4374192654218566997">\n\nJy kan ook hierdie data van hierdie toestel verwyder:</translation>
 <translation id="4378154925671717803">Foon</translation>
 <translation id="4380055775103003110">Jy ander maniere probeer om voort te gaan op <ph name="SITE_ETLD_PLUS_ONE"/> as hierdie kwessie aanhou voorkom.</translation>
-<translation id="4381351546374507910">Meld aan om jou boekmerke, wagwoorde en outovulinligting op al jou toestelle te kry.</translation>
 <translation id="4384468725000734951">Gebruik Sogou om te soek</translation>
 <translation id="4387647248986092471">Skep ’n motorprofielslot</translation>
 <translation id="4387817230000841154">Maak aflaaie oop</translation>
@@ -879,6 +887,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="4585793705637313973">Wysig bladsy</translation>
 <translation id="4587589328781138893">Werwe</translation>
 <translation id="248909535888660225">Brave het ’n nuwe onderste nutsbalk wat vir gerief gebou is. Jy kan enige tyd in <ph name="BEGIN_LINK"/>instellings<ph name="END_LINK"/> terugskakel.</translation>
+<translation id="1653778465074725875">Vra Brave oor hierdie prent</translation>
 <translation id="4594952190837476234">Hierdie vanlyn bladsy is van <ph name="CREATION_TIME"/> af en kan van die aanlyn weergawe verskil.</translation>
 <translation id="4595237294768457124">Maak ’n Nuwe oortjie-bladsy oop</translation>
 <translation id="4595276580892809760">Heg prente uit galery aan</translation>
@@ -936,7 +945,6 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="4777866634702576038">Vee oortjiegroep uit?</translation>
 <translation id="4778653490315793244">Nog niks om te wys nie</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> is jou versteksoekenjin</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> wil persoonlike inligting gebruik wat in jou digitale beursie is.</translation>
 <translation id="4787736314074622408">Wil jy <ph name="ITEM_TITLE"/> uitvee?</translation>
 <translation id="4194619960643453552">Vinnd uit hoe Brave jou veilig hou</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="4925120120285606924">Skermkiekie <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Jy kan prente en lêers stoor om vanlyn te bekyk of in ander apps te deel</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 boekmerk en ander items word net op hierdie toestel gestoor. Stoor hulle in jou Brave-rekening om hulle op jou ander toestelle te gebruik.}other{# boekmerke en ander items word net op hierdie toestel gestoor. Stoor hulle in jou Brave-rekening om hulle op jou ander toestelle te gebruik.}}</translation>
+<translation id="4932733599132424254">Datum</translation>
 <translation id="4943703118917034429">Virtuele realiteit</translation>
 <translation id="4943872375798546930">Geen resultate nie</translation>
 <translation id="4957722034734105353">Kom meer te wete …</translation>
@@ -1025,6 +1034,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="5142281402488957685">Trek af om te herlaai vir nuwe berigte</translation>
 <translation id="8164849572238219995">Sommige van die bladsye wat jy besoek, word vooraf gelaai. Bladsye kan vooraf deur Brave-bedieners gelaai word wanneer hulle vanaf ’n Brave-werf of -app gekoppel is.</translation>
 <translation id="5152843274749979095">Geen gesteunde programme is geïnstalleer nie</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Titel word vereis</translation>
 <translation id="5161262286013276579">Toegangsleutelbevestigingsblad is oopgemaak</translation>
 <translation id="5163361352003913350"><ph name="NAME"/> is tans gekies. Kies ’n rekening.</translation>
@@ -1053,6 +1063,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="5257142004843671642">Verander grootte van kantpaneel</translation>
 <translation id="5264813352784073502">afgelope 24 uur</translation>
 <translation id="5267572070504076962">Skakel Veiligblaai aan om beskerming teen gevaarlike werwe te kry</translation>
+<translation id="526760395289305534">Vou vertikale oortjies uit of in</translation>
 <translation id="5273031377282080577">Jou admin bestuur hierdie instelling.</translation>
 <translation id="5284295735376057059">Dokumenteienskappe</translation>
 <translation id="5286907366254680517">Bespeur</translation>
@@ -1074,7 +1085,6 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="5355191726083956201">Verbeterde Beskerming is aan</translation>
 <translation id="5375374982898812658">Jy sal onmiddellik toegang tot die “<ph name="GROUP_NAME"/>”-oortjiegroep verloor, en dit sal van al jou toestelle af uitgevee word</translation>
 <translation id="537865165090710757">Stoor en deel</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> wil persoonlike inligting gebruik wat in jou digitale beursie is. Gaan net voort as jy hierdie werf vertrou. Gevaarlike werwe kan jou dalk mislei om dinge soos jou wetlike naam of ID-nommer bekend te maak.</translation>
 <translation id="4799771635362945886">Maak seker dat jy altyd die Brave-data in jou Brave-rekening kan gebruik</translation>
 <translation id="5397794290049113714">Jy</translation>
 <translation id="539881862970320163">Sterk wagwoord word voorgestel. Sleutelbord is versteek.</translation>
@@ -1086,6 +1096,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="5415871492522952905">Jy sal jou geskiedenis en oortjies op al jou toestelle hê sodat jy kan voortgaan waarmee jy besig was</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) sal onmiddellik toegang tot die “<ph name="GROUP_NAME"/>”-oortjiegroep verloor</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB is beskikbaar</translation>
+<translation id="5430861625274552852">Vra oor ’n bladsy se inhoud of vergelyk oor oortjies heen</translation>
 <translation id="5436928407363358055">Sinkroniseer jou geskiedenis en oortjies om maklik aan te gaan waar jy opgehou het</translation>
 <translation id="5438292632479953702">Laai weer af</translation>
 <translation id="2766925507720001104">Waarsku jou oor gevaarlike werwe – selfs werwe waarvan Brave nie voorheen geweet het nie – deur meer data van werwe te ontleed as standaardbeskerming. Jy kan kies om Brave-waarskuwings oor te slaan.</translation>
@@ -1104,6 +1115,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="5494920125229734069">Kies almal</translation>
 <translation id="549660026907543296">Sluit aan as <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Onderste blad van onlangse aktiwiteit</translation>
+<translation id="5519516356611866228">Met jou veranderinge</translation>
 <translation id="5526281268548144413">Kan nie op verskeie vensters toegemaak word nie</translation>
 <translation id="5532536403031755365">Voeg ’n ekstra laag beskerming teen aanlyn bedreigings by met verbeterde beskerming</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Maak boekmerk oop}other{Maak almal oop (#)}}</translation>
@@ -1120,6 +1132,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="557018954714092179">Skep nuwe vouer</translation>
 <translation id="5578795271662203820">Deursoek <ph name="SEARCH_ENGINE"/> vir hierdie prent</translation>
 <translation id="558563010977877295">Maak 'n spesifieke bladsy of 'n stel bladsye oop</translation>
+<translation id="5594132774273121146">Gebruiker en rekening</translation>
 <translation id="5596627076506792578">Meer opsies</translation>
 <translation id="6894318537270274409">Gaan na <ph name="BEGIN_LINK"/>Brave-dienste<ph name="END_LINK"/> vir meer instellings wat data gebruik om jou Brave-ervaring te verbeter.</translation>
 <translation id="5601924940067278327">Kry jou wagwoorde en meer op al jou toestelle</translation>
@@ -1174,6 +1187,7 @@ Jou Brave-rekening het dalk ander vorme van blaaigeskiedenis, soos soektogte en 
 <translation id="583281660410589416">Onbekend</translation>
 <translation id="5833984609253377421">Deel skakel</translation>
 <translation id="2225291765389142805">Brave-dinosourusspeletjie</translation>
+<translation id="5839059463554891940">Veiligheid en beskerming</translation>
 <translation id="5841444063256914865">Wil jy in elk geval “<ph name="FILE_NAME"/>” aflaai?</translation>
 <translation id="4783542788057285695">Brave het misbruikende en ongebruikte werwe gekeer om kennisgewings te stuur</translation>
 <translation id="5848257610304005265">Maak PDF oop met <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="6259107733340311168">Enterprise-seinevrywaring se onderste blad is teen volle hoogte oopgemaak</translation>
 <translation id="6260260490042862943">Werfkontroles</translation>
 <translation id="6264376385120300461">Laai in elk geval af</translation>
-<translation id="6264485186158353794">Terug na veiligheid</translation>
 <translation id="1239706734048905478">Kennisgewings <ph name="SEPARATOR"/> Brave het hierdie toestemmings verwyder weens strooipos of misleidende inhoud</translation>
 <translation id="6276708887952587684">Bekyk bladsybron</translation>
 <translation id="62768169905160414">Kopieer videoraam</translation>
@@ -1357,6 +1370,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="6482749332252372425">Kon <ph name="FILE_NAME"/> weens 'n gebrek aan bergingspasie nie aflaai nie.</translation>
 <translation id="6486420406192123355">Hierdie PDF-lêer is van ’n werf af wat ’n onveilige verbinding gebruik</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Lêer is afgelaai}other{# aflaaie is voltooi}}</translation>
+<translation id="6502991525169604759">Sonder jou veranderinge</translation>
 <translation id="3960299545138990065">Herbegin Brave</translation>
 <translation id="6513924416597632811">Kopieer skakel na soekresultaatbladsy vir: <ph name="SEARCH_QUERY"/>. Bron: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Verifieer</translation>
@@ -1379,8 +1393,8 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="6573096386450695060">Laat altyd toe</translation>
 <translation id="1571495184426713852">’n Nuwe weergawe van Brave is beskikbaar</translation>
 <translation id="658099107946526506">Beskerm jou privaat blaai met ’n PIN om ongewenste toegang te verhoed</translation>
-<translation id="65829135876155327">Tydperk</translation>
 <translation id="6583199322650523874">Boekmerk die huidige bladsy</translation>
+<translation id="6583902294974160967">Steundiens</translation>
 <translation id="6588043302623806746">Gebruik beveiligde DNS</translation>
 <translation id="6590471736817333463">Bespaar tot 60% data</translation>
 <translation id="6593061639179217415">Werkskermwerf</translation>
@@ -1399,7 +1413,6 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="6659594942844771486">Oortjie</translation>
 <translation id="666731172850799929">Maak oop in <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Stel my in kennis</translation>
-<translation id="6670742294143102726">Kies een of meer oortjies om by jou soektog te voeg</translation>
 <translation id="6671495933530132209">Kopieer prent</translation>
 <translation id="6672697278890207089">Voer jou wagfrase in</translation>
 <translation id="6675622031235530028">Hou Ctrl+Q om te verlaat</translation>
@@ -1631,7 +1644,6 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="7493994139787901920"><ph name="VERSION"/> (opgedateer <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Wag asseblief …</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, vasgespelde gedempte oortjie</translation>
-<translation id="7500851014030446046">Laai tans PDF af</translation>
 <translation id="7501135638693251872">Alle boekmerke</translation>
 <translation id="7504076214066136798">Kan nie wysigings stoor nie</translation>
 <translation id="7507207699631365376">Lees hierdie verskaffer se <ph name="BEGIN_LINK"/>privaatheidsbeleid<ph name="END_LINK"/></translation>
@@ -1656,6 +1668,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> standaardoortjie}other{<ph name="TABS_COUNT_MANY"/> standaardoortjies}}</translation>
 <translation id="7603168929588204083">Ongeldige datum</translation>
 <translation id="7605594153474022051">Sinkronisering werk nie</translation>
+<translation id="7607002721634913082">Laat wag</translation>
 <translation id="3521275212779698128">Brave Finds-intekening is teen volle hoogte oopgemaak</translation>
 <translation id="649070405679044769">By Brave aangemeld as</translation>
 <translation id="7612989789287281429">Meld jou tans aan …</translation>
@@ -1672,6 +1685,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="7656721520530864426">Geen werwe nie</translation>
 <translation id="7658239707568436148">Kanselleer</translation>
 <translation id="7663320421139257046">Om voort te gaan, sal <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> jou <ph name="FIELDS_STRING"/> met hierdie werf deel. Sien hierdie werf se <ph name="BEGIN_LINK1"/>privaatheidsbeleid<ph name="END_LINK1"/>.</translation>
+<translation id="7665445336029073980">Volledige aflaaigeskiedenis</translation>
 <translation id="766587987807204883">Artikels verskyn hier, wat jy kan lees selfs wanneer jy vanlyn is</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> is toegemaak</translation>
 <translation id="4561249691379785743">Meld by hierdie werf en Brave aan om jou wagwoorde en meer op al jou toestelle te kry</translation>
@@ -1761,14 +1775,15 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="800155843932969169">Skep en stoor jou wagwoorde veilig, meld vinniger aan en identifiseer wagwoordsekuriteitkwessies om jou veilig te hou</translation>
 <translation id="8004582292198964060">Blaaier</translation>
 <translation id="8006630792898017994">Spasie of Tab-spasie</translation>
+<translation id="802154636333426148">Kon nie aflaai nie</translation>
 <translation id="8025972204417227828">Voeg nuwe een by</translation>
 <translation id="8027863900915310177">Kies waarheen om af te laai</translation>
 <translation id="8030852056903932865">Keur goed</translation>
 <translation id="8032569120109842252">Volg tans</translation>
 <translation id="637056629897848211">Sommige uitbreidings kan soekenjins by Brave voeg.</translation>
+<translation id="803703704549420287">Maak filters skoon</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> dae oor</translation>
 <translation id="8037801708772278989">Sopas nagegaan</translation>
-<translation id="8038975372993801438">Filtreer volgens tydperk</translation>
 <translation id="804335162455518893">Kon nie SD-kaart kry nie</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB beskikbaar</translation>
 <translation id="2317945146070194624">Open in nuwe Brave-oortjie</translation>
@@ -1806,6 +1821,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="8152331954420209374">Gaan na Lens</translation>
 <translation id="8153206878708357851">Skakel Karetblaai aan of af</translation>
 <translation id="8154784523622173959">Personaliseer die agtergrond van hierdie bladsy</translation>
+<translation id="8161480780962562636">Maak seker dat jou wagwoorde veilig is, vind uit of hulle gekompromitteer is, en kry advies om te help om jouself aanlyn te beskerm</translation>
 <translation id="6779735068647643024">Verifieer dis jy om wagwoorde in jou Brave-rekening te gebruik en te stoor</translation>
 <translation id="8174047975335711832">Toestelinligting</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) onaktiewe item}other{(#) onaktiewe items}}</translation>
@@ -1820,7 +1836,6 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="8210770465353466621">Jy sal jou oortjies hier kry</translation>
 <translation id="8212799748012101103">Maak oortjiesoektog oop</translation>
 <translation id="8215740705341534369">Kantblad</translation>
-<translation id="8218622182176210845">Bestuur jou rekening</translation>
 <translation id="8221985041778490865">Vee tans blaaierdata uit</translation>
 <translation id="8223642481677794647">Stroomkaartkieslys</translation>
 <translation id="82296173028782770">Wysig soeknavraag: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="8676789164135894283">Aanmeldingverifikasies</translation>
 <translation id="867914734596684889">Wys of versteek Boekmerkbalk</translation>
 <translation id="8683039184091909753">prent</translation>
+<translation id="8687103160920393343">Kanselleer <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, gekose oortjie</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> het toestemming nodig om toegang tot menskoppelvlaktoestelle (MKT’s) vir hierdie werf te kry. Jy kan hierdie instelling later verander in Instellings &gt; Apps &gt; Spesiale apptoegang.</translation>
 <translation id="8696297579102085705">Stuur na jou toestel toe</translation>
@@ -1957,6 +1973,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="8725066075913043281">Probeer weer</translation>
 <translation id="6614332522102257453">Benut Brave ten beste</translation>
 <translation id="8728810647305130936">Maak nuwe oortjies oop</translation>
+<translation id="8730621377337864115">Gedoen</translation>
 <translation id="8731268612289859741">Sekuriteitkode</translation>
 <translation id="8738163682604285902">Bekyk Leesmodus?</translation>
 <translation id="8746155870861185046">Deel hoogtepunt</translation>
@@ -1990,8 +2007,10 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="8863714995118816041">Toestemmings word weer toegelaat vir <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Deel <ph name="TAB_NAME"/> tans na <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Brave-data in jou rekening</translation>
+<translation id="8866771569205959287">Voorkeurtale, vertalings</translation>
 <translation id="886968456388055613">Filtreer volgens wie geblaai het</translation>
 <translation id="8872506776304248286">Maak in app oop</translation>
+<translation id="8876112961028111440">Meld aan om jou boekmerke, wagwoorde, Outovul-inligting en meer op al jou toestelle te kry.</translation>
 <translation id="8880275451109933094">Tweebladsyaansig</translation>
 <translation id="8892234476517513962">Jy is reeds aangemeld</translation>
 <translation id="1984646864943401749">Stuur URL'e van sommige bladsye wat jy besoek, beperkte stelselinligting en sekere bladsyinhoud na Brave toe om te help om nuwe bedreigings te ontdek en almal op die web te beskerm.</translation>
@@ -2057,6 +2076,7 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="9106148373857059373">Boekmerkstoorvloei is toegemaak</translation>
 <translation id="9108808586816295166">Veilige DNS is dalk nie die hele tyd beskikbaar nie</translation>
 <translation id="9112483451228487295">Vee blaaierdata vinnig uit</translation>
+<translation id="9114157328827328761">Tema, tuisblad, nutsbalkkortpad</translation>
 <translation id="9124978074365039456">Koop, vertaal en identifiseer wat jy sien deur jou kamera en fotogalery te gebruik</translation>
 <translation id="9130135798965366513">Om voort te gaan, sal <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> jou <ph name="FIELDS_STRING"/> met hierdie werf deel. Sien hierdie werf se <ph name="BEGIN_LINK1"/>privaatheidsbeleid<ph name="END_LINK1"/> en <ph name="BEGIN_LINK2"/>diensbepalings<ph name="END_LINK2"/>.</translation>
 <translation id="9133397713400217035">Verken vanlyn</translation>
@@ -2066,7 +2086,6 @@ Byvoorbeeld, sommige webwerwe kan op hierdie versoek reageer deur vir jou advert
 <translation id="9153056436992761257">Kies jou voorkeurposisie</translation>
 <translation id="9157212632995922070">Kies ’n rekening om op <ph name="SITE_ETLD_PLUS_ONE"/> voort te gaan</translation>
 <translation id="9158770349521403363">Deel net inhoud</translation>
-<translation id="9161172953291434881">Vertrou jy hierdie werf met jou data?</translation>
 <translation id="916607977885256133">Beeld-in-beeld</translation>
 <translation id="9168847423516963845">Skuif adresbalk na onder</translation>
 <translation id="9169507124922466868">Navigasiegeskiedenis is half oopgemaak</translation>

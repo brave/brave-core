@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="vi">
+<translation id="1003917207516838287">Nhật ký tải xuống gần đây</translation>
 <translation id="1010283278930414892">Không có mật khẩu nào được lưu trên thiết bị này</translation>
 <translation id="1011749477052068769">Chuyển đến đây</translation>
 <translation id="1014083013111769343">Đã mở các lựa chọn ưu tiên của Chế độ đọc trên toàn màn hình</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Xác minh danh tính của bạn để đảm bảo bạn luôn dùng được mật khẩu trong Tài khoản Brave</translation>
 <translation id="1187810343066461819">Xoá cả dấu trang, nhật ký và các dữ liệu khác khỏi ô tô này</translation>
 <translation id="1191987227666124897">Yêu cầu không sử dụng</translation>
+<translation id="119220636935771414">Thẻ, nhóm thẻ không hoạt động trên thiết bị khác</translation>
 <translation id="1193729455103054076">Dùng mật khẩu mạnh?</translation>
 <translation id="11947597112837849">địa chỉ email</translation>
 <translation id="1197267115302279827">Di chuyển dấu trang</translation>
 <translation id="1197761954713363183">Đã đóng trang xác nhận khoá truy cập</translation>
 <translation id="1197933394627598677">Hiện Chế độ đọc</translation>
 <translation id="1197935538609051549">Tắt</translation>
-<translation id="119944043368869598">Xoá tất cả</translation>
 <translation id="1201402288615127009">Tiếp theo</translation>
 <translation id="1202892408424955784">Các sản phẩm bạn theo dõi</translation>
 <translation id="1204037785786432551">Tải đường liên kết xuống</translation>
@@ -112,6 +113,7 @@
 Để xem thêm các chế độ cài đặt khác có sử dụng dữ liệu để cải thiện trải nghiệm của bạn trên Brave, hãy truy cập vào <ph name="BEGIN_LINK2"/>Các dịch vụ của Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Giao diện tối</translation>
 <translation id="1407135791313364759">Mở tất cả</translation>
+<translation id="1408135466133328510">Thu phóng mặc định, phụ đề</translation>
 <translation id="1409879593029778104">Đã ngăn tải xuống <ph name="FILE_NAME"/> do tệp này đã tồn tại.</translation>
 <translation id="3219606989239049572">Lưu dữ liệu vào Tài khoản Brave của bạn</translation>
 <translation id="1414919006379339073">Đóng cửa sổ hiện tại</translation>
@@ -146,7 +148,6 @@
 <translation id="1543035591122163372">Đăng nhập để sử dụng mật khẩu và các nội dung khác trên <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Địa chỉ và phương thức thanh toán sẽ không được mã hoá. Nhật ký duyệt web trên Brave sẽ không đồng bộ hoá.
 Chỉ những người có cụm mật khẩu mới đọc được dữ liệu đã mã hoá của bạn. Cụm mật khẩu không được gửi tới Brave hay được Brave lưu trữ. Nếu bạn quên cụm mật khẩu hoặc muốn thay đổi chế độ cài đặt này, hãy <ph name="BEGIN_LINK"/>xoá dữ liệu trên Brave khỏi tài khoản của bạn<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Để quản lý Tài khoản Brave của bạn, hãy nhấn vào nút "Quản lý tài khoản"</translation>
 <translation id="1549000191223877751">Di chuyển đến cửa sổ khác</translation>
 <translation id="1705567146636171298">Cập nhật Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> cho "<ph name="SEARCH_TERMS"/>"</translation>
@@ -163,7 +164,6 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, Thẻ đang chia sẻ</translation>
 <translation id="1601378265092360672">Dữ liệu duyệt web bao gồm nhật ký duyệt web, cookie và dữ liệu khác của trang web, tệp và hình ảnh được lưu vào bộ nhớ đệm, cũng như các thẻ đang mở</translation>
 <translation id="1851107663393500801">Khi bật, bạn có thể sử dụng và lưu dữ liệu trên Brave vào Tài khoản Brave của mình. Khi tắt, dữ liệu trên Brave sẽ chỉ được lưu trên thiết bị này.</translation>
-<translation id="7206159703314941733">Chào mừng bạn đến với Brave, trình duyệt web an toàn nhất thế giới</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Xóa 1 mục đã chọn}other{Xóa # mục đã chọn}}</translation>
 <translation id="1639239467298939599">Đang tải</translation>
 <translation id="1641113438599504367">Duyệt web an toàn</translation>
@@ -175,6 +175,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="1672586136351118594">Không hiện lại</translation>
 <translation id="1683774088349393383">\u0020và sẽ đóng sau <ph name="MONTHS_ARCHIVED"/> tháng</translation>
 <translation id="1689333818294560261">Biệt hiệu</translation>
+<translation id="1692712537475336402">Dữ liệu duyệt web, kiểm tra an toàn</translation>
 <translation id="1696555181932908973">Bạn có thể thử những cách khác để tiếp tục trên <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Bạn muốn thay đổi các chế độ cài đặt cho giao diện tối?</translation>
 <translation id="1702907158640575240">Trình duyệt được quản lý</translation>
@@ -205,6 +206,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="1820408774134375111">Bảng đăng nhập ở dưới cùng</translation>
 <translation id="1824902652744048041">Nhấn vào Xoá dữ liệu duyệt web</translation>
 <translation id="1829244130665387512">Tìm trong trang</translation>
+<translation id="1831587114257679402">Đảm bảo an toàn để bạn an tâm duyệt web</translation>
 <translation id="1832459821645506983">Có, tôi đồng ý</translation>
 <translation id="4544426875066706571">Để bảo vệ dữ liệu của bạn, hãy cho phép Brave loại bỏ quyền của các trang web mà gần đây bạn không truy cập</translation>
 <translation id="1851551847729706116">Đang chia sẻ <ph name="TAB_NAME"/> với thẻ này</translation>
@@ -273,6 +275,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="2122601567107267586">Không thể mở ứng dụng</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, Thẻ đang chia sẻ được ghim và được chọn cùng với nhiều thẻ khác</translation>
 <translation id="213279576345780926">Đã đóng <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Thử tải <ph name="FILE_NAME"/> xuống lần nữa</translation>
 <translation id="2138283760993967204">Quản lý biểu tượng</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, Thẻ đang ghi được chọn</translation>
 <translation id="2141396931810938595">Dựa trên tùy chọn sử dụng của bạn</translation>
@@ -372,6 +375,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="2496180316473517155">Nhật ký duyệt web</translation>
 <translation id="7229462727772664332">Trong Brave, bạn sẽ thấy trạng thái đăng nhập, dữ liệu duyệt web và dữ liệu trang web trên <ph name="SITE_NAME"/></translation>
 <translation id="2501278716633472235">Quay lại</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{Đang tải # tệp xuống}other{Đang tải # tệp xuống}}</translation>
 <translation id="2510106555128151389">Đang cài đặt <ph name="WEBAPK_NAME"/>...</translation>
 <translation id="2512234228327349533">Tìm các lựa chọn mua sản phẩm</translation>
 <translation id="7222718784508482526">Bạn có thể xem thêm tùy chọn cài đặt liên quan đến quyền riêng tư, bảo mật và hoạt động thu thập dữ liệu trong phần <ph name="BEGIN_LINK"/>Đồng bộ hóa và dịch vụ của Brave<ph name="END_LINK"/></translation>
@@ -433,6 +437,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="2762000892062317888">vừa xong</translation>
 <translation id="276378135349383280">Hiện Gemini trong thanh công cụ dưới cùng</translation>
 <translation id="276969039800130567">Đăng nhập bằng địa chỉ <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Tạm dừng <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389">Còn <ph name="SECONDS"/> giây</translation>
 <translation id="2779651927720337254">không tải xuống được</translation>
 <translation id="2781151931089541271">Còn 1 giây</translation>
@@ -509,6 +514,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Nhận trợ giúp<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Đang theo dõi giá</translation>
 <translation id="3251012123600267109">Hiện lời nhắc đăng nhập vào Brave</translation>
+<translation id="3038505649933066250">Lọc theo ngày</translation>
 <translation id="3044436568790455247">Đã mở bảng "Chọn một thiết bị" trên toàn màn hình.</translation>
 <translation id="3057938290530993634">Nhấn và giữ để ghim những trang web bạn truy cập nhiều nhất, giúp dễ dàng truy cập vào lần tới</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> dấu trang}other{<ph name="BOOKMARKS_COUNT_MANY"/> dấu trang}}</translation>
@@ -553,6 +559,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="3243650379537999343">Vẽ</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Nếu bạn cũng chia sẻ báo cáo sử dụng của Brave, các báo cáo đó sẽ bao gồm cả những URL bạn truy cập</translation>
+<translation id="3248185426436836442">Đang chờ xử lý</translation>
 <translation id="3250563604907490871">Nội dung mô tả hình ảnh sẽ tiếp tục hiển thị khi bạn kết nối Wi-Fi</translation>
 <translation id="3254409185687681395">Đánh dấu trang này</translation>
 <translation id="3265093782546847662">Tất cả trang của <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="3740290940447881599">Hãy chắc chắn rằng bạn tin tưởng trang web này</translation>
 <translation id="3740525748616366977">Không dùng được tính năng Tìm kiếm bằng giọng nói trên thiết bị này</translation>
 <translation id="3749289110408117711">Tên tệp</translation>
+<translation id="3751708358601675711">Chỉnh sửa tính năng theo dõi giá</translation>
 <translation id="3756823472711156529">Khôi phục nhóm</translation>
 <translation id="3759306015475526475">Quản lý chế độ cài đặt dữ liệu về mức sử dụng và sự cố</translation>
 <translation id="3763110477555836428">Khi bạn thanh toán bằng thẻ này, số thẻ ảo sẽ được điền để bảo vệ thông tin thật của bạn. Quản lý trong Google Wallet. <ph name="BEGIN_LINK1"/>Tìm hiểu thêm về thẻ ảo<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="4116038641877404294">Tải trang xuống để sử dụng ngoại tuyến</translation>
 <translation id="37459938731864814">Bạn không cần ghi nhớ mật khẩu này. Mật khẩu này sẽ được lưu vào Trình quản lý mật khẩu của Brave cho <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Cho phép bất kỳ ai có đường liên kết tham gia</translation>
+<translation id="4132969033912447558">Tiếp tục tải <ph name="FILE_NAME"/> xuống</translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, Thẻ đang ghi, được ghim và được chọn cùng với nhiều thẻ khác</translation>
 <translation id="4137746084635924146">Ngôn ngữ hiện tại của thiết bị</translation>
 <translation id="414128724510021958">Yêu cầu trang web dành cho máy tính (theo mặc định)</translation>
@@ -826,7 +835,6 @@ Chỉ những người có cụm mật khẩu mới đọc được dữ liệu 
 <translation id="4374192654218566997">\n\nBạn cũng có thể xoá dữ liệu này khỏi thiết bị này:</translation>
 <translation id="4378154925671717803">Điện thoại</translation>
 <translation id="4380055775103003110">Nếu sự cố này vẫn tiếp diễn, bạn có thể thử các cách khác để tiếp tục trên <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Đăng nhập để sử dụng dấu trang, mật khẩu và thông tin Tự động điền trên mọi thiết bị của bạn.</translation>
 <translation id="4384468725000734951">Sử dụng Sogou để tìm kiếm</translation>
 <translation id="4387647248986092471">Tạo phương thức khoá hồ sơ cho ô tô</translation>
 <translation id="4387817230000841154">Mở Tệp đã tải xuống</translation>
@@ -879,6 +887,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="4585793705637313973">Chỉnh sửa trang</translation>
 <translation id="4587589328781138893">Trang web</translation>
 <translation id="248909535888660225">Brave vừa có thanh công cụ mới ở dưới cùng, được thiết kế để bạn dùng thuận tiện hơn. Bạn có thể chuyển về giao diện cũ bất cứ lúc nào trong phần <ph name="BEGIN_LINK"/>cài đặt<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Hỏi Brave về hình ảnh này</translation>
 <translation id="4594952190837476234">Trang ngoại tuyến này được tạo từ lúc <ph name="CREATION_TIME"/> và có thể khác với phiên bản trực tuyến.</translation>
 <translation id="4595237294768457124">Mở trang Thẻ mới</translation>
 <translation id="4595276580892809760">Đính kèm hình ảnh từ thư viện</translation>
@@ -936,7 +945,6 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="4777866634702576038">Bạn muốn xoá nhóm thẻ?</translation>
 <translation id="4778653490315793244">Chưa có nội dung nào để hiển thị</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> là công cụ tìm kiếm mặc định</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> muốn sử dụng thông tin cá nhân trong ví điện tử của bạn.</translation>
 <translation id="4787736314074622408">Bạn có muốn xoá <ph name="ITEM_TITLE"/> không?</translation>
 <translation id="4194619960643453552">Tìm hiểu cách Brave bảo vệ bạn</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="4925120120285606924">Ảnh chụp màn hình <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Bạn có thể lưu hình ảnh và tệp để xem khi không có mạng hoặc chia sẻ trong các ứng dụng khác</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{Có 1 dấu trang và một số mục khác chỉ được lưu trên thiết bị này. Để sử dụng những dữ liệu này trên các thiết bị khác, hãy lưu dữ liệu vào Tài khoản Brave của bạn.}other{Có # dấu trang và một số mục khác chỉ được lưu trên thiết bị này. Để sử dụng những dữ liệu này trên các thiết bị khác, hãy lưu dữ liệu vào Tài khoản Brave của bạn.}}</translation>
+<translation id="4932733599132424254">Ngày Tháng</translation>
 <translation id="4943703118917034429">Thực tế ảo</translation>
 <translation id="4943872375798546930">Không tìm thấy kết quả nào</translation>
 <translation id="4957722034734105353">Tìm hiểu thêm...</translation>
@@ -1025,6 +1034,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="5142281402488957685">Để xem thêm những câu chuyện mới, hãy kéo xuống để làm mới trang</translation>
 <translation id="8164849572238219995">Một số trang bạn truy cập đã được tải trước. Những trang này có thể được tải trước thông qua các máy chủ của Brave khi được liên kết từ ứng dụng Brave hoặc trang web tạo bằng Brave Sites.</translation>
 <translation id="5152843274749979095">Chưa cài đặt ứng dụng được hỗ trợ nào</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Cần có tiêu đề</translation>
 <translation id="5161262286013276579">Đã mở trang xác nhận khoá truy cập</translation>
 <translation id="5163361352003913350">Bạn hiện đang chọn <ph name="NAME"/>. Chọn một tài khoản.</translation>
@@ -1053,6 +1063,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="5257142004843671642">Đổi kích thước bảng điều khiển bên</translation>
 <translation id="5264813352784073502">24 giờ qua</translation>
 <translation id="5267572070504076962">Bật tính năng Duyệt web an toàn để được bảo vệ khỏi các trang web nguy hiểm</translation>
+<translation id="526760395289305534">Mở rộng hoặc thu gọn các thẻ dọc</translation>
 <translation id="5273031377282080577">Quản trị viên của bạn quản lý chế độ cài đặt này.</translation>
 <translation id="5284295735376057059">Thuộc tính tài liệu</translation>
 <translation id="5286907366254680517">Đã phát hiện</translation>
@@ -1074,7 +1085,6 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="5355191726083956201">Tính năng Bảo vệ tăng cường đang bật</translation>
 <translation id="5375374982898812658">Bạn sẽ mất ngay quyền truy cập vào nhóm thẻ "<ph name="GROUP_NAME"/>" và nhóm thẻ này sẽ bị xoá khỏi mọi thiết bị của bạn</translation>
 <translation id="537865165090710757">Lưu và chia sẻ</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> muốn sử dụng thông tin cá nhân trong ví điện tử của bạn. Bạn chỉ nên tiếp tục nếu tin tưởng trang web này. Các trang web nguy hiểm có thể lừa bạn tiết lộ những thông tin như tên pháp lý hoặc mã số giấy tờ tuỳ thân.</translation>
 <translation id="4799771635362945886">Đảm bảo bạn luôn có thể sử dụng dữ liệu Brave trong Tài khoản Brave của mình</translation>
 <translation id="5397794290049113714">Bạn</translation>
 <translation id="539881862970320163">Đề xuất sử dụng mật khẩu mạnh. Bàn phím đang ẩn.</translation>
@@ -1086,6 +1096,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="5415871492522952905">Bạn sẽ thấy nhật ký và thẻ trên tất cả thiết bị để có thể tiếp tục làm những việc còn dang dở</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) sẽ mất quyền truy cập vào nhóm thẻ "<ph name="GROUP_NAME"/>" ngay lập tức</translation>
 <translation id="5424588387303617268">Còn trống <ph name="GIGABYTES"/> GB</translation>
+<translation id="5430861625274552852">Hỏi về nội dung của một trang hoặc so sánh giữa các thẻ</translation>
 <translation id="5436928407363358055">Hãy đồng bộ hoá nhật ký và thẻ để dễ dàng xem tiếp nội dung đang xem dở</translation>
 <translation id="5438292632479953702">Tải xuống lần nữa</translation>
 <translation id="2766925507720001104">Cảnh báo cho bạn về các trang web nguy hiểm, kể cả trang web mà Brave chưa từng biết, bằng cách phân tích nhiều dữ liệu trên các trang web hơn so với chế độ bảo vệ tiêu chuẩn. Bạn có thể chọn bỏ qua cảnh báo của Brave.</translation>
@@ -1104,6 +1115,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="5494920125229734069">Chọn tất cả</translation>
 <translation id="549660026907543296">Tham gia dưới tên <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Bảng hoạt động gần đây ở dưới cùng</translation>
+<translation id="5519516356611866228">Bao gồm các thay đổi của bạn</translation>
 <translation id="5526281268548144413">Không đóng được trên nhiều cửa sổ</translation>
 <translation id="5532536403031755365">Bổ sung một lớp bảo vệ trước các mối đe doạ trên mạng bằng chế độ bảo vệ nâng cao</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Mở dấu trang}other{Mở tất cả (#)}}</translation>
@@ -1120,6 +1132,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="557018954714092179">Tạo thư mục mới</translation>
 <translation id="5578795271662203820">Tìm ảnh này trên <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Mở một trang hoặc một tập hợp các trang cụ thể</translation>
+<translation id="5594132774273121146">Người dùng và tài khoản</translation>
 <translation id="5596627076506792578">Tuỳ chọn khác</translation>
 <translation id="6894318537270274409">Để xem thêm các chế độ cài đặt khác có sử dụng dữ liệu để cải thiện trải nghiệm Brave của bạn, hãy truy cập vào <ph name="BEGIN_LINK"/>Các dịch vụ của Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Truy cập thẻ và các dữ liệu khác trên mọi thiết bị của bạn</translation>
@@ -1174,6 +1187,7 @@ Tài khoản Brave của bạn có thể có các dạng nhật ký duyệt web 
 <translation id="583281660410589416">Không xác định</translation>
 <translation id="5833984609253377421">Chia sẻ đường liên kết</translation>
 <translation id="2225291765389142805">Trò chơi khủng long trên Brave</translation>
+<translation id="5839059463554891940">An toàn và bảo vệ</translation>
 <translation id="5841444063256914865">Bạn vẫn muốn tải "<ph name="FILE_NAME"/>" xuống?</translation>
 <translation id="4783542788057285695">Brave đã ngăn các trang web gửi thông báo do đó là trang web lạm dụng và không còn sử dụng</translation>
 <translation id="5848257610304005265">Mở tệp PDF bằng <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="6259107733340311168">Bảng dưới cùng chứa tuyên bố từ chối trách nhiệm về tín hiệu doanh nghiệp đã mở trên toàn màn hình</translation>
 <translation id="6260260490042862943">Kiểm soát trang web</translation>
 <translation id="6264376385120300461">Vẫn tải xuống</translation>
-<translation id="6264485186158353794">Quay lại trang an toàn</translation>
 <translation id="1239706734048905478">Thông báo <ph name="SEPARATOR"/> Brave đã loại bỏ các quyền này do nội dung rác hoặc nội dung lừa đảo</translation>
 <translation id="6276708887952587684">Xem nguồn trang</translation>
 <translation id="62768169905160414">Sao chép khung video</translation>
@@ -1357,6 +1370,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="6482749332252372425">Tải xuống <ph name="FILE_NAME"/> không thành công do thiếu dung lượng bộ nhớ.</translation>
 <translation id="6486420406192123355">Tệp PDF này xuất phát từ một trang web sử dụng kết nối không an toàn</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Đã tải tệp xuống}other{Đã tải # tệp xuống}}</translation>
+<translation id="6502991525169604759">Không bao gồm các thay đổi của bạn</translation>
 <translation id="3960299545138990065">Khởi động lại Brave</translation>
 <translation id="6513924416597632811">Sao chép đường liên kết đến trang kết quả tìm kiếm cho: <ph name="SEARCH_QUERY"/>. Nguồn: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Xác minh</translation>
@@ -1379,8 +1393,8 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="6573096386450695060">Luôn cho phép</translation>
 <translation id="1571495184426713852">Đã có phiên bản Brave mới</translation>
 <translation id="658099107946526506">Bảo vệ hoạt động duyệt web ở chế độ riêng tư bằng mã PIN để ngăn chặn hành vi truy cập không mong muốn</translation>
-<translation id="65829135876155327">Khoảng thời gian</translation>
 <translation id="6583199322650523874">Đánh dấu trang hiện tại</translation>
+<translation id="6583902294974160967">Hỗ trợ</translation>
 <translation id="6588043302623806746">Sử dụng DNS bảo mật</translation>
 <translation id="6590471736817333463">Tiết kiệm tới 60% dữ liệu</translation>
 <translation id="6593061639179217415">Trang cho máy tính</translation>
@@ -1399,7 +1413,6 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="6659594942844771486">Thẻ</translation>
 <translation id="666731172850799929">Mở trong <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Thông báo cho tôi</translation>
-<translation id="6670742294143102726">Chọn một hoặc nhiều thẻ để thêm vào nội dung tìm kiếm</translation>
 <translation id="6671495933530132209">Sao chép ảnh</translation>
 <translation id="6672697278890207089">Nhập cụm mật khẩu của bạn</translation>
 <translation id="6675622031235530028">Giữ Ctrl+Q để thoát</translation>
@@ -1631,7 +1644,6 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="7493994139787901920"><ph name="VERSION"/> (Đã cập nhật <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Vui lòng đợi…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Thẻ đã tắt tiếng và được ghim</translation>
-<translation id="7500851014030446046">Đang tải tệp PDF xuống</translation>
 <translation id="7501135638693251872">Tất cả dấu trang</translation>
 <translation id="7504076214066136798">Không lưu được nội dung chỉnh sửa</translation>
 <translation id="7507207699631365376">Xem <ph name="BEGIN_LINK"/>chính sách quyền riêng tư<ph name="END_LINK"/> của nhà cung cấp này</translation>
@@ -1656,6 +1668,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> thẻ chuẩn}other{<ph name="TABS_COUNT_MANY"/> thẻ chuẩn}}</translation>
 <translation id="7603168929588204083">Ngày không hợp lệ</translation>
 <translation id="7605594153474022051">Đồng bộ hóa không hoạt động</translation>
+<translation id="7607002721634913082">Đã tạm dừng</translation>
 <translation id="3521275212779698128">Đã mở bảng chọn tham gia Brave Finds trên toàn màn hình</translation>
 <translation id="649070405679044769">Đã đăng nhập vào Brave bằng</translation>
 <translation id="7612989789287281429">Đang đăng nhập…</translation>
@@ -1672,6 +1685,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="7656721520530864426">Không có trang web nào</translation>
 <translation id="7658239707568436148">Huỷ</translation>
 <translation id="7663320421139257046">Để tiếp tục, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> sẽ chia sẻ <ph name="FIELDS_STRING"/> của bạn với trang web này. Xem <ph name="BEGIN_LINK1"/>chính sách quyền riêng tư<ph name="END_LINK1"/> của trang web này.</translation>
+<translation id="7665445336029073980">Toàn bộ nhật ký tải xuống</translation>
 <translation id="766587987807204883">Các bài viết xuất hiện ở đây và bạn có thể đọc ngay cả khi không có kết nối mạng</translation>
 <translation id="7666185984446444960">Đã đóng <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Đăng nhập vào trang web này và Brave để sử dụng mật khẩu và các nội dung khác trên tất cả thiết bị của bạn</translation>
@@ -1761,14 +1775,15 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="800155843932969169">Tạo và lưu trữ mật khẩu một cách an toàn, đăng nhập nhanh hơn và phát hiện các vấn đề về bảo mật mật khẩu để bảo vệ bạn</translation>
 <translation id="8004582292198964060">Trình duyệt</translation>
 <translation id="8006630792898017994">Phím cách hoặc phím Tab</translation>
+<translation id="802154636333426148">Tải xuống không thành công</translation>
 <translation id="8025972204417227828">Thêm mới</translation>
 <translation id="8027863900915310177">Chọn vị trí lưu tệp tải xuống</translation>
 <translation id="8030852056903932865">Phê duyệt</translation>
 <translation id="8032569120109842252">Đang theo dõi</translation>
 <translation id="637056629897848211">Một số tiện ích có thể thêm công cụ tìm kiếm vào Brave.</translation>
+<translation id="803703704549420287">Xoá bộ lọc</translation>
 <translation id="8037750541064988519">Còn <ph name="DAYS"/> ngày</translation>
 <translation id="8037801708772278989">Vừa kiểm tra xong</translation>
-<translation id="8038975372993801438">Lọc theo khoảng thời gian</translation>
 <translation id="804335162455518893">Không tìm thấy thẻ SD</translation>
 <translation id="8051695050440594747">Còn <ph name="MEGABYTES"/> MB</translation>
 <translation id="2317945146070194624">Mở trong thẻ Brave mới</translation>
@@ -1806,6 +1821,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="8152331954420209374">Chuyển đến Ống kính</translation>
 <translation id="8153206878708357851">Bật/tắt tính năng duyệt web bằng con nháy</translation>
 <translation id="8154784523622173959">Cá nhân hoá nền của trang này</translation>
+<translation id="8161480780962562636">Đảm bảo mật khẩu của bạn an toàn, tìm hiểu xem mật khẩu có bị lộ không và nhận lời khuyên giúp bạn tự bảo vệ bản thân khi trực tuyến</translation>
 <translation id="6779735068647643024">Xác minh danh tính của bạn để lưu mật khẩu vào Tài khoản Brave và sử dụng các mật khẩu đó</translation>
 <translation id="8174047975335711832">Thông tin thiết bị</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) mục không hoạt động}other{(#) mục không hoạt động}}</translation>
@@ -1820,7 +1836,6 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="8210770465353466621">Các thẻ của bạn sẽ xuất hiện ở đây</translation>
 <translation id="8212799748012101103">Mở tính năng Tìm thẻ</translation>
 <translation id="8215740705341534369">Bảng bên</translation>
-<translation id="8218622182176210845">Quản lý tài khoản của bạn</translation>
 <translation id="8221985041778490865">Đang xoá dữ liệu duyệt web</translation>
 <translation id="8223642481677794647">Trình đơn thẻ nguồn cấp dữ liệu</translation>
 <translation id="82296173028782770">Chỉnh sửa cụm từ tìm kiếm: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="8676789164135894283">Xác minh việc đăng nhập</translation>
 <translation id="867914734596684889">Hiển thị hoặc ẩn thanh Dấu trang</translation>
 <translation id="8683039184091909753">hình ảnh</translation>
+<translation id="8687103160920393343">Huỷ <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, thẻ được chọn</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> cần có quyền truy cập vào các thiết bị giao diện người dùng (HID) cho trang web này. Bạn có thể thay đổi chế độ cài đặt này sau trong phần Cài đặt &gt; Ứng dụng &gt; Quyền truy cập đặc biệt.</translation>
 <translation id="8696297579102085705">Gửi tới thiết bị của bạn</translation>
@@ -1957,6 +1973,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="8725066075913043281">Thử lại</translation>
 <translation id="6614332522102257453">Khai thác tối đa Brave</translation>
 <translation id="8728810647305130936">Mở thẻ mới</translation>
+<translation id="8730621377337864115">Xong</translation>
 <translation id="8731268612289859741">Mã bảo mật</translation>
 <translation id="8738163682604285902">Xem Chế độ đọc?</translation>
 <translation id="8746155870861185046">Chia sẻ nội dung được làm nổi bật</translation>
@@ -1990,8 +2007,10 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="8863714995118816041">Đã cấp lại quyền cho <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Đang chia sẻ <ph name="TAB_NAME"/> với <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Dữ liệu trên Brave trong tài khoản của bạn</translation>
+<translation id="8866771569205959287">Ngôn ngữ ưu tiên, bản dịch</translation>
 <translation id="886968456388055613">Lọc theo người đã duyệt xem</translation>
 <translation id="8872506776304248286">Mở trong ứng dụng</translation>
+<translation id="8876112961028111440">Hãy đăng nhập để sử dụng dấu trang, mật khẩu, thông tin Tự động điền và nhiều nội dung khác trên mọi thiết bị của bạn.</translation>
 <translation id="8880275451109933094">Chế độ xem hai trang</translation>
 <translation id="8892234476517513962">Bạn đã đăng nhập</translation>
 <translation id="1984646864943401749">Gửi URL của một số trang bạn truy cập, thông tin về hệ thống (có giới hạn) và một số nội dung trang cho Brave, nhằm phát hiện các mối đe dọa mới và bảo vệ mọi người khi dùng web.</translation>
@@ -2057,6 +2076,7 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="9106148373857059373">Đã đóng luồng lưu dấu trang</translation>
 <translation id="9108808586816295166">DNS bảo mật có thể không phải lúc nào cũng hoạt động</translation>
 <translation id="9112483451228487295">Xoá nhanh dữ liệu duyệt web</translation>
+<translation id="9114157328827328761">Giao diện, trang chủ, lối tắt trên thanh công cụ</translation>
 <translation id="9124978074365039456">Mua sản phẩm, dịch văn bản và nhận dạng đối tượng mà bạn nhìn thấy bằng camera và thư viện ảnh của bạn</translation>
 <translation id="9130135798965366513">Để tiếp tục, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> sẽ chia sẻ <ph name="FIELDS_STRING"/> của bạn với trang web này. Xem <ph name="BEGIN_LINK1"/>chính sách quyền riêng tư<ph name="END_LINK1"/> và <ph name="BEGIN_LINK2"/>điều khoản dịch vụ<ph name="END_LINK2"/> của trang web này.</translation>
 <translation id="9133397713400217035">Khám phá khi không kết nối Internet</translation>
@@ -2066,7 +2086,6 @@ Ví dụ: một số trang web có thể phản hồi yêu cầu này bằng cá
 <translation id="9153056436992761257">Chọn vị trí bạn muốn</translation>
 <translation id="9157212632995922070">Chọn một tài khoản để tiếp tục trên <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Chỉ chia sẻ nội dung</translation>
-<translation id="9161172953291434881">Bạn có tin tưởng để trang web này sử dụng dữ liệu của mình không?</translation>
 <translation id="916607977885256133">Ảnh trong ảnh</translation>
 <translation id="9168847423516963845">Chuyển thanh địa chỉ xuống dưới cùng</translation>
 <translation id="9169507124922466868">Lịch sử di chuyển đang mở ở nửa dưới màn hình</translation>
