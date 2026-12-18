@@ -173,7 +173,11 @@ void CaptchaRateMetrics::RecordUserActivatedCaptcha(Profile* profile,
 std::optional<CaptchaInteractiveRateConfig>
 CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile,
                                              const GURL& url) const {
-  if (!profile || !url.SchemeIsHTTPOrHTTPS() || !shields_settings_factory_) {
+  if (!profile || !url.SchemeIsHTTPOrHTTPS()) {
+    return std::nullopt;
+  }
+  if (!shields_settings_factory_) {
+    CHECK_IS_TEST();
     return std::nullopt;
   }
 
