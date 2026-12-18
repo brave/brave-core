@@ -22,6 +22,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "crypto/hash.h"
 #include "crypto/random.h"
 #include "net/base/host_port_pair.h"
 #include "net/base/network_anonymization_key.h"
@@ -34,6 +35,9 @@
 #include "net/proxy_resolution/proxy_config_with_annotation.h"
 #include "net/proxy_resolution/proxy_info.h"
 #include "net/proxy_resolution/proxy_resolution_service.h"
+#include "url/gurl.h"
+#include "url/origin.h"
+#include "url/scheme_host_port.h"
 
 namespace net {
 
@@ -113,11 +117,56 @@ bool IsTorProxyConfig(const ProxyConfigWithAnnotation& config) {
          kTorProxyTrafficAnnotation.unique_id_hash_code;
 }
 
+std::string SiteHost(const SchemefulSite& site) {
+  return site.GetURL().GetHost();
+}
+
+}  // namespace
+
+// Non-anonymous helper to friend with SchemefulSite.
+class TorCircuitSiteHelper {
+ public:
+  // Returns the SOCKS username that picks the Tor circuit for `site`.
+  static std::string GetCircuitKey(const SchemefulSite& site) {
+    std::string key = SiteHost(site);
+    if (!key.empty()) {
+      return key;
+    }
+
+    // A page sandboxed via `Content-Security-Policy: sandbox` has an opaque
+    // origin, which serializes to "null". Use the site it came from, so it
+    // shares that site's circuit.
+    if (site.opaque()) {
+      const url::SchemeHostPort& precursor =
+          site.site_as_origin_.GetTupleOrPrecursorTupleIfOpaque();
+      if (precursor.IsValid()) {
+        key = SiteHost(SchemefulSite(precursor.GetURL()));
+        if (!key.empty()) {
+          return key;
+        }
+      }
+    }
+
+    // Otherwise key by the site itself (including the nonce of an opaque
+    // site), so it never shares a circuit with unrelated sites. Copying the
+    // site initializes the nonce, so the key is stable for this site.
+    SchemefulSite site_copy(site);
+    const std::optional<std::string> serialized =
+        site_copy.SerializeWithNonce();
+    if (!serialized) {
+      return std::string();
+    }
+    return base::HexEncode(crypto::hash::Sha256(*serialized));
+  }
+};
+
+namespace {
+
 std::string AnonymizationKeyToString(const NetworkAnonymizationKey& key) {
   const std::optional<net::SchemefulSite>& schemeful_site =
       key.GetTopFrameSite();
   CHECK(schemeful_site.has_value());
-  return std::string(GURL(schemeful_site->Serialize()).host());
+  return TorCircuitSiteHelper::GetCircuitKey(*schemeful_site);
 }
 
 }  // namespace
@@ -199,7 +248,7 @@ void ProxyConfigServiceTor::SetProxyAuthorization(
 
   // Adding username & password to global sock://127.0.0.1:[port] config
   // without actually modifying it when resolving proxy for each url.
-  const std::string username = AnonymizationKeyToString(key);
+  std::string username = AnonymizationKeyToString(key);
   const auto& proxy_rules = config.value().proxy_rules();
   if (proxy_rules.empty() || proxy_rules.single_proxies.IsEmpty()) {
     return;
@@ -209,30 +258,36 @@ void ProxyConfigServiceTor::SetProxyAuthorization(
   const net::ProxyServer& server = chain.GetProxyServer(/*chain_index=*/0);
   HostPortPair host_port_pair = server.host_port_pair();
 
-  if (!username.empty()) {
-    auto* map = GetTorProxyMap(service);
-    if (host_port_pair.username() == username) {
-      // password is a int64_t -> base::NumberToString in milliseconds
-      int64_t time = 0;
-      base::StringToInt64(host_port_pair.password(), &time);
-      map->MaybeExpire(
-          host_port_pair.username(),
-          base::Time::FromDeltaSinceWindowsEpoch(base::Microseconds(time)));
-    }
-    host_port_pair.set_username(username);
-    host_port_pair.set_password(map->Get(username));
-
-    // Build the chain directly from the configured Tor SOCKS endpoint. Do not
-    // serialize it to a proxy-rules string and parse it back: |username| is a
-    // site host, and it can contain characters (',', ';', '=') that the
-    // proxy-rules grammar treats as separators. Only the credentials differ
-    // from the configured server, so the result is always exactly one SOCKS5
-    // chain to the Tor endpoint and never DIRECT.
-    result->UseProxyChain(
-        ProxyChain(ProxyServer(ProxyServer::SCHEME_SOCKS5, host_port_pair)));
-    result->set_traffic_annotation(
-        MutableNetworkTrafficAnnotationTag(kTorProxyTrafficAnnotation));
+  // Always set per-site credentials. Without them the request would use the
+  // configured server's credentials and share one circuit with every other
+  // such request. If no key could be derived, use a one-off username so the
+  // request gets a circuit of its own.
+  if (username.empty()) {
+    username = base::HexEncode(crypto::RandBytesAsVector(kTorPasswordLength));
   }
+
+  auto* map = GetTorProxyMap(service);
+  if (host_port_pair.username() == username) {
+    // password is a int64_t -> base::NumberToString in milliseconds
+    int64_t time = 0;
+    base::StringToInt64(host_port_pair.password(), &time);
+    map->MaybeExpire(
+        host_port_pair.username(),
+        base::Time::FromDeltaSinceWindowsEpoch(base::Microseconds(time)));
+  }
+  host_port_pair.set_username(username);
+  host_port_pair.set_password(map->Get(username));
+
+  // Build the chain directly from the configured Tor SOCKS endpoint. Do not
+  // serialize it to a proxy-rules string and parse it back: |username| is
+  // usually a site host, and it can contain characters (',', ';', '=') that
+  // the proxy-rules grammar treats as separators. Only the credentials differ
+  // from the configured server, so the result is always exactly one SOCKS5
+  // chain to the Tor endpoint and never DIRECT.
+  result->UseProxyChain(
+      ProxyChain(ProxyServer(ProxyServer::SCHEME_SOCKS5, host_port_pair)));
+  result->set_traffic_annotation(
+      MutableNetworkTrafficAnnotationTag(kTorProxyTrafficAnnotation));
 }
 
 // static
