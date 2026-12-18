@@ -279,6 +279,8 @@ void SpeedreaderTabHelper::ClearPersistedData() {
 }
 
 void SpeedreaderTabHelper::ReloadContents() {
+  single_show_content_reload_pending_ = !single_show_content_.empty();
+  single_show_content_navigation_id_.reset();
   web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
 }
 
@@ -380,18 +382,31 @@ void SpeedreaderTabHelper::ReadyToCommitNavigation(
   }
 }
 
+void SpeedreaderTabHelper::DropSingleShowContent() {
+  single_show_content_.clear();
+  single_show_content_reload_pending_ = false;
+  single_show_content_navigation_id_.reset();
+}
+
 void SpeedreaderTabHelper::DidStartNavigation(
     content::NavigationHandle* navigation_handle) {
-  // The stored content belongs only to the reload of the page it was distilled
-  // from. Any other navigation which replaces the reload must not receive it.
-  if (!single_show_content_.empty() && navigation_handle->IsInMainFrame() &&
-      !navigation_handle->IsSameDocument() &&
-      (navigation_handle->GetReloadType() == content::ReloadType::NONE ||
-       navigation_handle->GetURL().GetWithoutRef() !=
-           single_show_content_url_.GetWithoutRef())) {
-    single_show_content_.clear();
-    if (IsDistilling(distill_state_)) {
-      TransitStateTo(ViewOriginal(), true);
+  // The stored content belongs only to Speedreader's own reload of the page it
+  // was distilled from, i.e. the first reload started after it was requested.
+  // Any other navigation, including one started before, must not receive it.
+  if (!single_show_content_.empty() &&
+      navigation_handle->IsInPrimaryMainFrame() &&
+      !navigation_handle->IsSameDocument()) {
+    if (single_show_content_reload_pending_ &&
+        navigation_handle->GetReloadType() != content::ReloadType::NONE &&
+        navigation_handle->GetURL().GetWithoutRef() ==
+            single_show_content_url_.GetWithoutRef()) {
+      single_show_content_reload_pending_ = false;
+      single_show_content_navigation_id_ = navigation_handle->GetNavigationId();
+    } else {
+      DropSingleShowContent();
+      if (IsDistilling(distill_state_)) {
+        TransitStateTo(ViewOriginal(), true);
+      }
     }
   }
   ProcessNavigation(navigation_handle);
@@ -399,6 +414,14 @@ void SpeedreaderTabHelper::DidStartNavigation(
 
 void SpeedreaderTabHelper::DidRedirectNavigation(
     content::NavigationHandle* navigation_handle) {
+  // A redirected reload (e.g. by a service worker) leads to another document.
+  if (single_show_content_navigation_id_ ==
+      navigation_handle->GetNavigationId()) {
+    DropSingleShowContent();
+    if (IsDistilling(distill_state_)) {
+      TransitStateTo(ViewOriginal(), true);
+    }
+  }
   ProcessNavigation(navigation_handle);
 }
 
@@ -466,7 +489,7 @@ void SpeedreaderTabHelper::OnDiscardContents(
   HideSpeedreaderBubble();
   web_distiller::RemoveObserver(old_contents, this);
   receiver_.reset();
-  single_show_content_.clear();
+  DropSingleShowContent();
   distill_state_ = ViewOriginal();
   tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
                                                        new_contents);
@@ -480,8 +503,11 @@ bool SpeedreaderTabHelper::IsPageDistillationAllowed() {
   return IsDistilling(distill_state_) || IsDistilled(distill_state_);
 }
 
-bool SpeedreaderTabHelper::IsPageContentPresent() {
-  return !single_show_content_.empty();
+bool SpeedreaderTabHelper::IsPageContentFor(int64_t navigation_id,
+                                            const GURL& url) {
+  return !single_show_content_.empty() &&
+         single_show_content_navigation_id_ == navigation_id &&
+         url.GetWithoutRef() == single_show_content_url_.GetWithoutRef();
 }
 
 std::string SpeedreaderTabHelper::TakePageContent() {
@@ -629,6 +655,10 @@ void SpeedreaderTabHelper::OnGetDocumentSource(bool success, std::string html) {
   if (!success || html.empty()) {
     TransitStateTo(DistillReverting(DistillReverting::Reason::kError, false));
     TransitStateTo(ViewOriginal());
+    return;
+  }
+
+  if (!IsViewOriginal(distill_state_)) {
     return;
   }
 
