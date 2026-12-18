@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_wallet/renderer/js_polkadot_injected.h"
 
+#include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -35,6 +36,10 @@ constexpr char kNotImplementedError[] =
     "Signing is not implemented by this extension yet";
 constexpr char kRequestFailedError[] = "Request failed.";
 constexpr char kInvalidPayloadError[] = "Invalid payload.";
+
+// What `v8::JSON::Stringify()` yields when `JSON.stringify()` returns
+// `undefined`. No JSON value can serialize to this text.
+constexpr std::string_view kUndefinedJson = "undefined";
 
 v8::Local<v8::Value> ToV8Error(v8::Isolate* isolate, std::string_view message) {
   return v8::Exception::Error(gin::StringToV8(isolate, message));
@@ -336,6 +341,15 @@ v8::Local<v8::Promise> JSPolkadotInjected::SignPayload(
     return RejectedPromise(isolate, kInvalidPayloadError);
   }
 
+  // `JSON.stringify()` returns `undefined` for a function or a `toJSON()` that
+  // yields one, and `v8::JSON::Stringify()` hands that back as the literal text
+  // "undefined", so the resulting string is all we have to go on. Reject it
+  // rather than asking the browser to sign a payload it can't parse.
+  std::string payload_str = gin::V8ToString(isolate, payload_json);
+  if (payload_str.empty() || payload_str == kUndefinedJson) {
+    return RejectedPromise(isolate, kInvalidPayloadError);
+  }
+
   // A nested message loop (alert(), sync XHR) can process a pipe disconnect.
   if (!polkadot_api_.is_bound() || !polkadot_api_.is_connected()) {
     return RejectedPromise(isolate, kRequestFailedError);
@@ -352,7 +366,7 @@ v8::Local<v8::Promise> JSPolkadotInjected::SignPayload(
       v8::Global<v8::Promise::Resolver>(isolate, resolver_local));
 
   polkadot_api_->SignPayload(
-      gin::V8ToString(isolate, payload_json),
+      payload_str,
       mojo::WrapCallbackWithDefaultInvokeIfNotRun(
           base::BindOnce(&JSPolkadotInjected::OnSignPayloadResponse,
                          weak_ptr_factory_.GetWeakPtr(),
