@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/page_action/page_action_view.cc b/chrome/browser/ui/views/page_action/page_action_view.cc
-index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84bae370a5e 100644
+index ecc7323925ef10f26910eba784099e2825ea831c..17c4247bc8d78d6ecd3a2a6bcfe737c45f86f981 100644
 --- a/chrome/browser/ui/views/page_action/page_action_view.cc
 +++ b/chrome/browser/ui/views/page_action/page_action_view.cc
 @@ -94,7 +94,7 @@ PageActionView::PageActionView(actions::ActionItem* action_item,
@@ -66,17 +66,21 @@ index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84b
    SetBorder(views::CreateEmptyBorder(border_insets));
  }
  
-@@ -534,6 +548,9 @@ void PageActionView::NotifyClick(const ui::Event& event) {
-     builder = std::move(builder).SetProperty(kSidePanelOpenTriggerKey,
-                                              *side_panel_trigger);
+@@ -531,8 +545,11 @@ void PageActionView::NotifyClick(const ui::Event& event) {
+     action_item = &safe_this->action_item_.get();
+     action_id = safe_this->GetActionId();
    }
-+  builder = std::move(builder).SetProperty(
-+      kBravePageActionEventFlagKey,
-+      event.IsMouseEvent() ? event.flags() : ui::EF_NONE);
-   action_item_->InvokeAction(std::move(builder).Build());
+-  action_item->InvokeAction(BuildPageActionInvocationContext(
+-      action_id, trigger_source, PageActionEntryPoint::kSuggestionChip));
++  actions::ActionInvocationContext context = BuildPageActionInvocationContext(
++      action_id, trigger_source, PageActionEntryPoint::kSuggestionChip);
++  context.SetProperty(kBravePageActionEventFlagKey,
++                      event.IsMouseEvent() ? event.flags() : ui::EF_NONE);
++  action_item->InvokeAction(std::move(context));
  }
  
-@@ -711,6 +728,7 @@ views::ProposedLayout PageActionView::CalculateProposedLayout(
+ void PageActionView::AnimationProgressed(const gfx::Animation* animation) {
+@@ -709,6 +726,7 @@ views::ProposedLayout PageActionView::CalculateProposedLayout(
  
  gfx::Size PageActionView::CalculatePreferredSize(
      const views::SizeBounds& available_size) const {
@@ -84,7 +88,7 @@ index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84b
    gfx::Size preferred_size =
        IconLabelBubbleView::CalculatePreferredSize(available_size);
    if (animation_style() == AnimationStyle::kSlideAndCrossfade) {
-@@ -718,9 +736,15 @@ gfx::Size PageActionView::CalculatePreferredSize(
+@@ -716,9 +734,15 @@ gfx::Size PageActionView::CalculatePreferredSize(
          ScaleWidthForVisibilityAnimation(preferred_size.width()));
    }
    return preferred_size;
@@ -100,7 +104,7 @@ index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84b
    gfx::Size icon_preferred_size = image_container_view()->GetPreferredSize();
    if (observation_.IsObserving() &&
        !observation_.GetSource()->GetImage().IsVectorIcon()) {
-@@ -733,6 +757,15 @@ gfx::Size PageActionView::GetMinimumSize() const {
+@@ -731,6 +755,15 @@ gfx::Size PageActionView::GetMinimumSize() const {
    icon_preferred_size.set_width(
        ScaleWidthForVisibilityAnimation(icon_preferred_size.width()));
    return icon_preferred_size;
@@ -116,7 +120,7 @@ index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84b
  }
  
  bool PageActionView::IsBubbleShowing() const {
-@@ -960,6 +993,9 @@ void PageActionView::MaybeRecordCollapsedMetrics(int label_width) {
+@@ -959,6 +992,9 @@ void PageActionView::MaybeRecordCollapsedMetrics(int label_width) {
  }
  
  SkColor PageActionView::GetBackgroundColor() const {
@@ -126,7 +130,7 @@ index 2cbbf144799ea3e86f9fbdaa8bf7bbb85dfca09f..1d77835a17bf5141ae49b7eb14b3a84b
    if (observation_.IsObserving() &&
        observation_.GetSource()->GetOverrideBackgroundColorId().has_value() &&
        GetColorProvider()) {
-@@ -970,6 +1006,9 @@ SkColor PageActionView::GetBackgroundColor() const {
+@@ -969,6 +1005,9 @@ SkColor PageActionView::GetBackgroundColor() const {
  }
  
  SkColor PageActionView::GetForegroundColor() const {
