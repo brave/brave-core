@@ -27,11 +27,11 @@ class BraveSidePanelCoordinator : public SidePanelCoordinator {
   // SidePanelUIBase overrides:
   void Show(UniqueKey entry,
             std::optional<SidePanelOpenTrigger> open_trigger,
-            bool suppress_animations) override;
+            const DisplayOptions& options) override;
   void Close(SidePanelEntryHideReason hide_reason,
              bool suppress_animations) override;
   void PopulateSidePanel(
-      bool supress_animations,
+      const DisplayOptions& options,
       const UniqueKey& unique_key,
       std::optional<SidePanelOpenTrigger> open_trigger,
       SidePanelEntry* entry,
