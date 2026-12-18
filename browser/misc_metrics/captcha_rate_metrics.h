@@ -13,6 +13,7 @@
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 
 class BraveShieldsSettingsServiceFactory;
+class GURL;
 class PrefRegistrySimple;
 class PrefService;
 class Profile;
@@ -26,8 +27,8 @@ class BraveVpnServiceFactory;
 namespace misc_metrics {
 
 // Captcha rate related metrics against page loads for a configuration.
-// Baseline configuration: profile "regular", vpn "off", fingerprinting
-// "default", and ads & trackers "default".
+// Baseline configuration: profile "regular", vpn "off", Shields up,
+// fingerprinting standard, and ads & trackers standard for the loaded page.
 // TODO(https://github.com/brave/brave-browser/issues/62891): Add new configs.
 enum class CaptchaInteractiveRateConfig {
   kBaseline,
@@ -62,28 +63,32 @@ class CaptchaRateMetrics {
   static void RegisterPrefs(PrefRegistrySimple* registry);
 
   // Records a page load toward the interactive-rate counts for the
-  // configuration |profile| currently matches. Does nothing if |profile|
-  // matches no configuration.
-  void RecordPageLoad(Profile* profile);
+  // configuration |profile| currently matches on |url|. Does nothing if
+  // |profile| matches no configuration.
+  void RecordPageLoad(Profile* profile, const GURL& url);
 
   // Records a user-activated captcha toward the interactive-rate counts for
-  // the configuration |profile| currently matches. Does nothing if |profile|
-  // matches no configuration.
-  void RecordUserActivatedCaptcha(Profile* profile);
+  // the configuration |profile| currently matches on |url|. Does nothing if
+  // |profile| matches no configuration.
+  void RecordUserActivatedCaptcha(Profile* profile, const GURL& url);
 
  private:
   friend class CaptchaInteractiveRateMetricsTest;
 
-  // Returns the interactive-rate configuration |profile| currently matches, or
-  // nullopt if none match. Reads profile, Shields, and VPN state once, then
-  // checks that snapshot against the supported configs.
+  // Returns the interactive-rate configuration |profile| currently matches on
+  // |url|, or nullopt if none match. Reads profile, per-site Shields enabled
+  // state and modes, and VPN state once, then checks that snapshot against
+  // the supported configs.
   std::optional<CaptchaInteractiveRateConfig> GetInteractiveRateConfig(
-      Profile* profile) const;
+      Profile* profile,
+      const GURL& url) const;
 
   // Increments |count_key| in the interactive-rate dict for the configuration
-  // |profile| currently matches. Does nothing if |profile| matches no
-  // configuration.
-  void MaybeIncrementCount(Profile* profile, const char* count_key);
+  // |profile| currently matches on |url|. Does nothing if |profile| matches
+  // no configuration.
+  void MaybeIncrementCount(Profile* profile,
+                           const GURL& url,
+                           const char* count_key);
 
   // Reports interactive-rate histograms for the last 7-day window and
   // schedules the next report. Does not emit on a first-ever registration.

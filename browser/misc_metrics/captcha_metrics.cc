@@ -149,7 +149,8 @@ class BraveCaptchaPageLoadMetricsObserver
         navigation_handle->GetURL().SchemeIsHTTPOrHTTPS()) {
       if (content::WebContents* web_contents = GetDelegate().GetWebContents()) {
         captcha_metrics_->rate_metrics_->RecordPageLoad(
-            Profile::FromBrowserContext(web_contents->GetBrowserContext()));
+            Profile::FromBrowserContext(web_contents->GetBrowserContext()),
+            navigation_handle->GetURL());
       }
     }
 
@@ -200,7 +201,8 @@ class BraveCaptchaPageLoadMetricsObserver
       if (content::WebContents* web_contents =
               content::WebContents::FromRenderFrameHost(render_frame_host)) {
         captcha_metrics_->rate_metrics_->RecordUserActivatedCaptcha(
-            Profile::FromBrowserContext(web_contents->GetBrowserContext()));
+            Profile::FromBrowserContext(web_contents->GetBrowserContext()),
+            web_contents->GetLastCommittedURL());
       }
     }
   }

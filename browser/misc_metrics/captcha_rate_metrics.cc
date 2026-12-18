@@ -29,6 +29,7 @@
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "content/public/browser/browser_thread.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
@@ -64,6 +65,7 @@ constexpr int kCaptchaRateBuckets[] = {0, 1, 2, 5, 10, 25, 50};
 struct ProfileStateForCaptchaRate {
   bool is_regular_profile = false;
   bool is_vpn_connected = false;
+  bool is_shields_enabled = false;
   brave_shields::mojom::FingerprintMode fingerprint_mode =
       brave_shields::mojom::FingerprintMode::STANDARD_MODE;
   brave_shields::mojom::AdBlockMode ad_block_mode =
@@ -85,6 +87,7 @@ constexpr auto kCaptchaConfigsToReport =
             {
                 /*is_regular_profile=*/true,
                 /*is_vpn_connected=*/false,
+                /*is_shields_enabled=*/true,
                 brave_shields::mojom::FingerprintMode::STANDARD_MODE,
                 brave_shields::mojom::AdBlockMode::STANDARD,
             },
@@ -142,18 +145,21 @@ void CaptchaRateMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(kMiscMetricsCaptchaRatesLastRecordTime, {});
 }
 
-void CaptchaRateMetrics::RecordPageLoad(Profile* profile) {
-  MaybeIncrementCount(profile, kCaptchaInteractiveRateDictValuePageLoadKey);
+void CaptchaRateMetrics::RecordPageLoad(Profile* profile, const GURL& url) {
+  MaybeIncrementCount(profile, url,
+                      kCaptchaInteractiveRateDictValuePageLoadKey);
 }
 
-void CaptchaRateMetrics::RecordUserActivatedCaptcha(Profile* profile) {
-  MaybeIncrementCount(profile,
+void CaptchaRateMetrics::RecordUserActivatedCaptcha(Profile* profile,
+                                                    const GURL& url) {
+  MaybeIncrementCount(profile, url,
                       kCaptchaInteractiveRateDictValueUserActivatedKey);
 }
 
 std::optional<CaptchaInteractiveRateConfig>
-CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile) const {
-  if (!profile || !shields_settings_factory_) {
+CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile,
+                                             const GURL& url) const {
+  if (!profile || !url.SchemeIsHTTPOrHTTPS() || !shields_settings_factory_) {
     return std::nullopt;
   }
 
@@ -165,8 +171,9 @@ CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile) const {
 
   ProfileStateForCaptchaRate state;
   state.is_regular_profile = profile->IsRegularProfile();
-  state.fingerprint_mode = shields_settings->GetDefaultFingerprintMode();
-  state.ad_block_mode = shields_settings->GetDefaultAdBlockMode();
+  state.is_shields_enabled = shields_settings->IsBraveShieldsEnabled(url);
+  state.fingerprint_mode = shields_settings->GetFingerprintMode(url);
+  state.ad_block_mode = shields_settings->GetAdBlockMode(url);
 
   // Android does not expose connection state on BraveVpnService.
 #if BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
@@ -186,9 +193,10 @@ CaptchaRateMetrics::GetInteractiveRateConfig(Profile* profile) const {
 }
 
 void CaptchaRateMetrics::MaybeIncrementCount(Profile* profile,
+                                             const GURL& url,
                                              const char* count_key) {
   std::optional<CaptchaInteractiveRateConfig> config =
-      GetInteractiveRateConfig(profile);
+      GetInteractiveRateConfig(profile, url);
   if (!config) {
     return;
   }

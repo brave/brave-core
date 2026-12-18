@@ -26,6 +26,7 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/test/browser_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
@@ -74,16 +75,20 @@ class CaptchaInteractiveRateMetricsTest
 
   void RecordPageLoad(Profile* profile = nullptr) {
     Profile* target = profile ? profile : active_profile_.get();
-    metrics_->RecordPageLoad(target);
+    metrics_->RecordPageLoad(target, kCaptchaRateTestUrl);
   }
 
   void RecordUserActivatedCaptcha(Profile* profile = nullptr) {
     Profile* target = profile ? profile : active_profile_.get();
-    metrics_->RecordUserActivatedCaptcha(target);
+    metrics_->RecordUserActivatedCaptcha(target, kCaptchaRateTestUrl);
   }
 
   bool MatchesConfiguration(Profile* profile) {
-    return metrics_->GetInteractiveRateConfig(profile) == GetParam();
+    return MatchesConfiguration(profile, kCaptchaRateTestUrl);
+  }
+
+  bool MatchesConfiguration(Profile* profile, const GURL& url) {
+    return metrics_->GetInteractiveRateConfig(profile, url) == GetParam();
   }
 
   const char* HistogramName() {
@@ -127,6 +132,9 @@ class CaptchaInteractiveRateMetricsTest
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
 
+  const GURL kCaptchaRateTestUrl{"https://example.com"};
+  const GURL kCaptchaRateOtherUrl{"https://other.example"};
+
   content::BrowserTaskEnvironment task_environment_;
   TestingPrefServiceSimple pref_service_;
   std::unique_ptr<TestingProfile> profile_;
@@ -138,6 +146,36 @@ class CaptchaInteractiveRateMetricsTest
 TEST_P(CaptchaInteractiveRateMetricsTest,
        NullProfileDoesNotMatchConfiguration) {
   EXPECT_FALSE(MatchesConfiguration(nullptr));
+}
+
+TEST_P(CaptchaInteractiveRateMetricsTest,
+       PerSiteShieldsOverrideDoesNotMatchConfiguration) {
+  LoadConfiguration();
+  EXPECT_TRUE(MatchesConfiguration(profile_.get()));
+
+  shields_settings()->SetFingerprintMode(
+      brave_shields::mojom::FingerprintMode::ALLOW_MODE, kCaptchaRateTestUrl);
+  EXPECT_FALSE(MatchesConfiguration(profile_.get()));
+  EXPECT_TRUE(MatchesConfiguration(profile_.get(), kCaptchaRateOtherUrl));
+
+  LoadConfiguration();
+  shields_settings()->SetFingerprintMode(
+      brave_shields::mojom::FingerprintMode::STANDARD_MODE,
+      kCaptchaRateTestUrl);
+  shields_settings()->SetAdBlockMode(brave_shields::mojom::AdBlockMode::ALLOW,
+                                     kCaptchaRateTestUrl);
+  EXPECT_FALSE(MatchesConfiguration(profile_.get()));
+  EXPECT_TRUE(MatchesConfiguration(profile_.get(), kCaptchaRateOtherUrl));
+
+  LoadConfiguration();
+  shields_settings()->SetFingerprintMode(
+      brave_shields::mojom::FingerprintMode::STANDARD_MODE,
+      kCaptchaRateTestUrl);
+  shields_settings()->SetAdBlockMode(
+      brave_shields::mojom::AdBlockMode::STANDARD, kCaptchaRateTestUrl);
+  shields_settings()->SetBraveShieldsEnabled(false, kCaptchaRateTestUrl);
+  EXPECT_FALSE(MatchesConfiguration(profile_.get()));
+  EXPECT_TRUE(MatchesConfiguration(profile_.get(), kCaptchaRateOtherUrl));
 }
 
 TEST_P(CaptchaInteractiveRateMetricsTest, ConfigurationBits) {
@@ -180,6 +218,11 @@ TEST_P(CaptchaInteractiveRateMetricsTest,
   RecordUserActivatedCaptcha();
 
   LoadConfiguration(kCaptchaConfigFingerprintBit);
+  RecordPageLoad();
+  RecordUserActivatedCaptcha();
+
+  LoadConfiguration();
+  shields_settings()->SetBraveShieldsEnabled(false, kCaptchaRateTestUrl);
   RecordPageLoad();
   RecordUserActivatedCaptcha();
 
