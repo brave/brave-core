@@ -14,53 +14,18 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/check_deref.h"
 #include "base/check_is_test.h"
-#include "base/check_op.h"
-#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
-#include "base/notreached.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/types/to_address.h"
 #include "base/values.h"
-#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
-#include "brave/components/brave_news/common/buildflags/buildflags.h"
-#include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/constants/webui_url_constants.h"
-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
-#include "components/grit/brave_components_strings.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
-#include "ui/base/l10n/l10n_util.h"
-
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-#include "brave/components/brave_talk/pref_names.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
-#include "brave/components/brave_wallet/browser/pref_names.h"
-#include "brave/components/brave_wallet/common/features.h"
-#include "brave/components/brave_wallet/common/web_ui_constants.h"
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
-
-#if BUILDFLAG(ENABLE_AI_CHAT)
-#include "brave/components/ai_chat/core/browser/utils.h"
-#include "brave/components/ai_chat/core/common/pref_names.h"
-#endif  // BUILDFLAG(ENABLE_AI_CHAT)
-
-#if BUILDFLAG(ENABLE_PLAYLIST)
-#include "brave/components/playlist/core/browser/utils.h"
-#include "brave/components/playlist/core/common/pref_names.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-#include "brave/components/brave_news/common/features.h"
-#include "brave/components/brave_news/common/pref_names.h"
-#endif
 
 namespace sidebar {
 
@@ -87,7 +52,7 @@ auto FindBuiltInItem(Range& items, SidebarItem::BuiltInItemType type) {
 
 // Serializes `item` for the kSidebarItems pref. Built-in items are stored only
 // to preserve their order, so they need nothing but their type - the rest of
-// their properties come from MakeBuiltInItem() on load.
+// their properties come from the BuiltInItemProvider on load.
 base::DictValue SerializeItem(const SidebarItem& item) {
   base::DictValue dict;
   dict.Set(kSidebarItemTypeKey, static_cast<int>(item.type));
@@ -151,11 +116,11 @@ void SidebarService::RegisterProfilePrefs(
 
 SidebarService::SidebarService(
     PrefService* prefs,
-    const std::vector<SidebarItem::BuiltInItemType>& default_builtin_items)
-    : prefs_(prefs),
+    std::unique_ptr<BuiltInItemProvider> built_in_item_provider)
+    : prefs_(CHECK_DEREF(prefs)),
       sidebar_p3a_(prefs),
-      default_builtin_items_(default_builtin_items) {
-  DCHECK(prefs_);
+      built_in_item_provider_(std::move(built_in_item_provider)) {
+  CHECK(built_in_item_provider_);
   // Some non-sidebar unittest could not register the prefs.
   if (!prefs_->FindPreference(kSidebarShowOption)) {
     CHECK_IS_TEST();
@@ -164,36 +129,17 @@ SidebarService::SidebarService(
 
   LoadSidebarItems();
 
-  pref_change_registrar_.Init(prefs_);
+  pref_change_registrar_.Init(base::to_address(prefs_));
   pref_change_registrar_.Add(
       kSidebarShowOption,
       base::BindRepeating(&SidebarService::OnShowSidebarOptionChanged,
                           base::Unretained(this)));
 
-  // Watch for pref changes that affect built-in item visibility.
-#if BUILDFLAG(ENABLE_AI_CHAT) || BUILDFLAG(ENABLE_BRAVE_TALK) ||    \
-    BUILDFLAG(ENABLE_BRAVE_WALLET) || BUILDFLAG(ENABLE_PLAYLIST) || \
-    BUILDFLAG(ENABLE_BRAVE_NEWS)
-  auto cb =
+  // Unretained is safe: the provider is owned by this service, so it cannot
+  // outlive the callback's target.
+  built_in_item_provider_->SetItemsChangedCallback(
       base::BindRepeating(&SidebarService::OnBuiltInItemAvailabilityChanged,
-                          base::Unretained(this));
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  pref_change_registrar_.Add(ai_chat::prefs::kEnabledByPolicy, cb);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-  pref_change_registrar_.Add(brave_talk::prefs::kDisabledByPolicy, cb);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  pref_change_registrar_.Add(brave_wallet::kBraveWalletDisabledByPolicy, cb);
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-  pref_change_registrar_.Add(playlist::kPlaylistEnabledPref, cb);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-  // Show/hide the Brave News item as the user opts in or out.
-  pref_change_registrar_.Add(brave_news::prefs::kBraveNewsOptedIn, cb);
-#endif
+                          base::Unretained(this)));
 }
 
 SidebarService::~SidebarService() = default;
@@ -210,11 +156,14 @@ void SidebarService::AddItem(const SidebarItem& item) {
 }
 
 void SidebarService::RefreshBuiltInItems() {
+  const auto available = built_in_item_provider_->GetAvailableItems();
+
   // Iterate in reverse so removing doesn't invalidate indices.
   for (int i = static_cast<int>(items_.size()) - 1; i >= 0; --i) {
     const auto& item = items_[i];
     if (item.is_built_in_type() &&
-        !IsBuiltInItemAvailable(item.built_in_item_type)) {
+        !std::ranges::contains(available, item.built_in_item_type,
+                               &SidebarItem::built_in_item_type)) {
       RemoveItemAt(i);
     }
   }
@@ -324,7 +273,7 @@ void SidebarService::RemoveObserver(Observer* observer) {
 
 std::vector<SidebarItem> SidebarService::GetHiddenDefaultSidebarItems() const {
   const auto added_default_items = GetCurrentlyPresentBuiltInTypes();
-  auto default_items = GetDefaultSidebarItems();
+  auto default_items = built_in_item_provider_->GetAvailableItems();
 
   auto to_remove =
       std::ranges::remove_if(default_items, [&added_default_items](auto& item) {
@@ -359,41 +308,9 @@ SidebarService::ShowSidebarOption SidebarService::GetSidebarShowOption() const {
       prefs_->GetDefaultPrefValue(kSidebarShowOption)->GetInt());
 }
 
-std::optional<SidebarItem> SidebarService::GetDefaultPanelItem() const {
-  // A list of preferred item types
-  // Use this order for picking active panel when panel is opened as
-  // we don't cache previous active panel.
-  constexpr SidebarItem::BuiltInItemType kPreferredPanelOrder[] = {
-#if BUILDFLAG(ENABLE_AI_CHAT)
-      SidebarItem::BuiltInItemType::kChatUI,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-      SidebarItem::BuiltInItemType::kBraveNews,
-#endif
-      SidebarItem::BuiltInItemType::kReadingList,
-      SidebarItem::BuiltInItemType::kBookmarks,
-#if BUILDFLAG(ENABLE_PLAYLIST)
-      SidebarItem::BuiltInItemType::kPlaylist,
-#endif
-  };
-
-  for (const auto& type : kPreferredPanelOrder) {
-    auto found_item_iter = FindBuiltInItem(items_, type);
-    if (found_item_iter != items_.end()) {
-      DCHECK(found_item_iter->is_side_panel_type());
-      return *found_item_iter;
-    }
-  }
-  return std::nullopt;
-}
-
 bool SidebarService::IsEditableItemAt(size_t index) const {
   DCHECK(index < items_.size());
   return items_[index].is_web_type();
-}
-
-size_t SidebarService::GetDefaultSidebarItemsCountForTesting() const {
-  return GetDefaultSidebarItems().size();
 }
 
 void SidebarService::SetSidebarShowOption(ShowSidebarOption show_options) {
@@ -402,17 +319,33 @@ void SidebarService::SetSidebarShowOption(ShowSidebarOption show_options) {
 }
 
 void SidebarService::LoadSidebarItems() {
-  // Built-in items this profile might still be owed. Each step consumes the
-  // ones it accounts for; whatever survives has never been shown or hidden.
-  auto pending_defaults = GetDefaultSidebarItems();
+  // Built-in items this profile might still be owed, each tagged with where it
+  // belongs in the default order. Each step consumes the ones it accounts for;
+  // whatever survives has never been shown or hidden.
+  auto defaults = built_in_item_provider_->GetAvailableItems();
+  std::vector<PendingDefault> pending_defaults;
+  pending_defaults.reserve(defaults.size());
+  for (size_t i = 0; i < defaults.size(); ++i) {
+    pending_defaults.emplace_back(std::move(defaults[i]), i);
+  }
 
   LoadStoredItems(pending_defaults);
   RemoveUserHiddenDefaults(pending_defaults);
   InsertUnseenDefaults(pending_defaults);
 }
 
+// static
+std::vector<SidebarService::PendingDefault>::iterator
+SidebarService::FindPendingDefault(
+    std::vector<PendingDefault>& pending_defaults,
+    SidebarItem::BuiltInItemType type) {
+  return std::ranges::find_if(pending_defaults, [type](const auto& pending) {
+    return pending.item.built_in_item_type == type;
+  });
+}
+
 void SidebarService::LoadStoredItems(
-    std::vector<SidebarItem>& pending_defaults) {
+    std::vector<PendingDefault>& pending_defaults) {
   // Holds custom items, plus a placeholder per built-in item for the ordering.
   const auto* preference = prefs_->FindPreference(kSidebarItems);
   if (preference->IsDefaultValue()) {
@@ -449,7 +382,7 @@ void SidebarService::LoadStoredItems(
       VLOG(1) << "built-in item did not have a type: " << stored->DebugString();
       continue;
     }
-    auto iter = FindBuiltInItem(
+    auto iter = FindPendingDefault(
         pending_defaults,
         static_cast<SidebarItem::BuiltInItemType>(*built_in_type_value));
     // It might be an item which is no longer offered as built-in.
@@ -457,13 +390,13 @@ void SidebarService::LoadStoredItems(
       VLOG(1) << "item not found: " << stored->DebugString();
       continue;
     }
-    items_.push_back(std::move(*iter));
+    items_.push_back(std::move(iter->item));
     pending_defaults.erase(iter);
   }
 }
 
 void SidebarService::RemoveUserHiddenDefaults(
-    std::vector<SidebarItem>& pending_defaults) {
+    std::vector<PendingDefault>& pending_defaults) {
   const auto* preference = prefs_->FindPreference(kSidebarHiddenBuiltInItems);
   if (preference->IsDefaultValue()) {
     return;
@@ -471,7 +404,7 @@ void SidebarService::RemoveUserHiddenDefaults(
 
   for (const auto& entry : preference->GetValue()->GetList()) {
     DVLOG(2) << "hide built-in item with id: " << entry.GetInt();
-    auto iter = FindBuiltInItem(
+    auto iter = FindPendingDefault(
         pending_defaults,
         static_cast<SidebarItem::BuiltInItemType>(entry.GetInt()));
     if (iter == pending_defaults.end()) {
@@ -486,135 +419,20 @@ void SidebarService::RemoveUserHiddenDefaults(
 }
 
 void SidebarService::InsertUnseenDefaults(
-    std::vector<SidebarItem>& pending_defaults) {
-  for (auto& item : pending_defaults) {
-    const auto default_index = std::distance(
-        std::begin(default_builtin_items_),
-        std::ranges::find(default_builtin_items_, item.built_in_item_type));
+    std::vector<PendingDefault>& pending_defaults) {
+  for (auto& pending : pending_defaults) {
     // Add at the default index for the first time. For users which haven't
     // changed any order, or removed items, this will be at the intentional
     // index. For users who have re-ordered, this will be different but still
     // acceptable. It will be a minority of cases where it gets inserted in to
     // the middle of custom items, but that will still work.
-    const auto index =
-        std::min(static_cast<size_t>(default_index), items_.size());
+    const auto index = std::min(pending.default_index, items_.size());
     VLOG(2) << "Inserting built-in item ("
-            << static_cast<int>(item.built_in_item_type)
-            << " with default index: " << default_index
+            << static_cast<int>(pending.item.built_in_item_type)
+            << " with default index: " << pending.default_index
             << " at actual index: " << index;
-    items_.insert(items_.begin() + index, std::move(item));
+    items_.insert(items_.begin() + index, std::move(pending.item));
   }
-}
-
-std::vector<SidebarItem> SidebarService::GetDefaultSidebarItems() const {
-  std::vector<SidebarItem> items;
-  for (const auto& item_type : default_builtin_items_) {
-    if (auto item = GetBuiltInItemForType(item_type)) {
-      items.push_back(*std::move(item));
-    }
-  }
-  return items;
-}
-
-std::optional<SidebarItem> SidebarService::GetBuiltInItemForType(
-    SidebarItem::BuiltInItemType type) const {
-  if (!IsBuiltInItemAvailable(type)) {
-    return std::nullopt;
-  }
-  return MakeBuiltInItem(type);
-}
-
-bool SidebarService::IsBuiltInItemAvailable(
-    SidebarItem::BuiltInItemType type) const {
-  switch (type) {
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-    case SidebarItem::BuiltInItemType::kBraveTalk:
-      return !prefs_->GetBoolean(brave_talk::prefs::kDisabledByPolicy);
-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    case SidebarItem::BuiltInItemType::kWallet:
-      return brave_wallet::IsAllowed(prefs_);
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    case SidebarItem::BuiltInItemType::kPlaylist:
-      return playlist::IsPlaylistAllowed(prefs_);
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case SidebarItem::BuiltInItemType::kChatUI:
-      return ai_chat::IsAIChatEnabled(prefs_);
-#endif  // BUILDFLAG(ENABLE_AI_CHAT)
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBraveNews:
-      // Only offer the Brave News item once the user has opted in, mirroring
-      // the toolbar Brave News button which is also gated on this pref.
-      return base::FeatureList::IsEnabled(
-                 brave_news::features::kBraveNewsSidebar) &&
-             prefs_->GetBoolean(brave_news::prefs::kBraveNewsOptedIn);
-#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBookmarks:
-    case SidebarItem::BuiltInItemType::kReadingList:
-      return true;
-    case SidebarItem::BuiltInItemType::kNone:
-      return false;
-  }
-  NOTREACHED();
-}
-
-SidebarItem SidebarService::MakeBuiltInItem(
-    SidebarItem::BuiltInItemType type) const {
-  switch (type) {
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-    case SidebarItem::BuiltInItemType::kBraveTalk:
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_SIDEBAR_BRAVE_TALK_ITEM_TITLE),
-          SidebarItem::PanelType::kWebPanel, GURL(kBraveTalkURL));
-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    case SidebarItem::BuiltInItemType::kWallet:
-      // Keep the wallet page URL so IsURLAlreadyAddedToSidebar() /
-      // HiddenDefaultSidebarItemsContains() match brave://wallet and the
-      // + bubble does not offer a duplicate web-type shortcut.
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_SIDEBAR_WALLET_ITEM_TITLE),
-          base::FeatureList::IsEnabled(
-              brave_wallet::features::kBraveWalletSidePanel)
-              ? SidebarItem::PanelType::kSidePanel
-              : SidebarItem::PanelType::kNone,
-          GURL(kBraveUIWalletPageURL));
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    case SidebarItem::BuiltInItemType::kPlaylist:
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_SIDEBAR_PLAYLIST_ITEM_TITLE),
-          SidebarItem::PanelType::kSidePanel, GURL(kPlaylistURL));
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case SidebarItem::BuiltInItemType::kChatUI:
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_CHAT_UI_TITLE),
-          SidebarItem::PanelType::kSidePanel);
-#endif  // BUILDFLAG(ENABLE_AI_CHAT)
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBraveNews:
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_BRAVE_NEWS_TITLE),
-          SidebarItem::PanelType::kSidePanel, GURL(kBraveNewsURL));
-#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBookmarks:
-      return SidebarItem::CreateBuiltInItem(
-          type, l10n_util::GetStringUTF16(IDS_SIDEBAR_BOOKMARKS_ITEM_TITLE),
-          SidebarItem::PanelType::kSidePanel);
-    case SidebarItem::BuiltInItemType::kReadingList:
-      return SidebarItem::CreateBuiltInItem(
-          type,
-          // TODO(petemill): Have these items created under brave/browser
-          // so that we can access common strings, like IDS_READ_LATER_TITLE.
-          l10n_util::GetStringUTF16(IDS_SIDEBAR_READING_LIST_ITEM_TITLE),
-          SidebarItem::PanelType::kSidePanel);
-    case SidebarItem::BuiltInItemType::kNone:
-      break;
-  }
-  NOTREACHED();
 }
 
 void SidebarService::OnBuiltInItemAvailabilityChanged() {
@@ -642,13 +460,15 @@ size_t SidebarService::GetBuiltInItemIndexToInsert(
     const SidebarItem& item) const {
   // Built-in items keep their default relative order, so insert just after the
   // nearest preceding default that is currently present.
-  auto iter =
-      std::ranges::find(default_builtin_items_, item.built_in_item_type);
-  CHECK(iter != default_builtin_items_.end());
+  const auto defaults = built_in_item_provider_->GetAvailableItems();
+  auto iter = FindBuiltInItem(defaults, item.built_in_item_type);
+  // Every built-in item reaching AddItem() came from
+  // GetHiddenDefaultSidebarItems(), which is derived from this same list.
+  CHECK(iter != defaults.end());
 
-  while (iter != std::begin(default_builtin_items_)) {
+  while (iter != std::begin(defaults)) {
     --iter;
-    auto pos = FindBuiltInItem(items, *iter);
+    auto pos = FindBuiltInItem(items, iter->built_in_item_type);
     if (pos != items.end()) {
       return std::distance(items.begin(), pos) + 1;
     }

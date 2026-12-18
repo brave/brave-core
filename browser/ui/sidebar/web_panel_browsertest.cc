@@ -39,7 +39,6 @@
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
@@ -102,6 +101,10 @@
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
+#endif
 
 using ContextMenuIDs = SidebarItemsContentsView::ContextMenuIDs;
 
@@ -225,7 +228,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
       model()->GetIndexOf(SidebarItem::BuiltInItemType::kBraveTalk);
   ASSERT_TRUE(talk_index);
   const auto talk_item = model()->GetAllSidebarItems()[*talk_index];
-  EXPECT_EQ(GURL(kBraveTalkURL), talk_item.url);
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), talk_item.url);
   EXPECT_EQ(SidebarItem::PanelType::kWebPanel, talk_item.panel_type);
   EXPECT_TRUE(talk_item.is_web_panel_type());
   EXPECT_TRUE(talk_item.opens_in_panel());
@@ -245,7 +248,7 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, BraveTalkOpensWebPanel) {
   auto* panel_contents = tab_strip_model->GetTabAtIndex(0)->GetContents();
   EXPECT_TRUE(tab_strip_model->GetTabAtIndex(0)->IsPinned());
   EXPECT_EQ(panel_contents, web_panel_controller()->panel_contents());
-  EXPECT_EQ(GURL(kBraveTalkURL), panel_contents->GetVisibleURL());
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL), panel_contents->GetVisibleURL());
   EXPECT_EQ(initial_url,
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(talk_index, model()->active_index());
@@ -276,11 +279,11 @@ IN_PROC_BROWSER_TEST_F(WebPanelDisabledBrowserTest, BraveTalkOpensInTab) {
 
   auto* tab_strip_model = browser()->tab_strip_model();
   ASSERT_EQ(1, tab_strip_model->count());
-  ASSERT_NE(GURL(kBraveTalkURL),
+  ASSERT_NE(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
 
   controller()->OnItemPressed(*talk_index);
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             tab_strip_model->GetActiveWebContents()->GetVisibleURL());
   EXPECT_EQ(1, tab_strip_model->count());
   EXPECT_FALSE(model()->active_index());

@@ -5,7 +5,9 @@
 
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 
+#include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "base/check.h"
 #include "base/check_is_test.h"
@@ -24,7 +26,6 @@
 #include "brave/components/constants/brave_switches.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/common/features.h"
 #include "chrome/browser/browser_process.h"
@@ -43,6 +44,10 @@
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/common/features.h"
@@ -116,8 +121,8 @@ GURL ConvertURLToBuiltInItemURL(const GURL& url) {
   }
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
-  if (url.host() == kBraveTalkHost) {
-    return GURL(kBraveTalkURL);
+  if (url.host() == brave_talk::kBraveTalkHost) {
+    return GURL(brave_talk::kBraveTalkURL);
   }
 #endif
 
@@ -180,31 +185,41 @@ bool IsWebPanelRelatedFocusChange(
 }
 
 SidePanelEntryId SidePanelIdFromSideBarItemType(BuiltInItemType type) {
+  // BuiltInItemType lists every id unconditionally, so the buildflag sits
+  // inside the case - a SidePanelEntryId only exists while its feature is
+  // compiled in, but the switch still has to name every id so that adding one
+  // is a compile error here.
   switch (type) {
     case BuiltInItemType::kReadingList:
       return SidePanelEntryId::kReadingList;
     case BuiltInItemType::kBookmarks:
       return SidePanelEntryId::kBookmarks;
-#if BUILDFLAG(ENABLE_PLAYLIST)
     case BuiltInItemType::kPlaylist:
+#if BUILDFLAG(ENABLE_PLAYLIST)
       return SidePanelEntryId::kPlaylist;
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case BuiltInItemType::kChatUI:
-      return SidePanelEntryId::kChatUI;
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case BuiltInItemType::kBraveNews:
-      return SidePanelEntryId::kBraveNews;
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    case BuiltInItemType::kWallet:
-      return SidePanelEntryId::kWallet;
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-    case BuiltInItemType::kBraveTalk:
+#else
       break;
 #endif
+    case BuiltInItemType::kChatUI:
+#if BUILDFLAG(ENABLE_AI_CHAT)
+      return SidePanelEntryId::kChatUI;
+#else
+      break;
+#endif
+    case BuiltInItemType::kBraveNews:
+#if BUILDFLAG(ENABLE_BRAVE_NEWS)
+      return SidePanelEntryId::kBraveNews;
+#else
+      break;
+#endif
+    case BuiltInItemType::kWallet:
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+      return SidePanelEntryId::kWallet;
+#else
+      break;
+#endif
+    // Brave Talk opens a web panel, not a registered side panel entry.
+    case BuiltInItemType::kBraveTalk:
     case BuiltInItemType::kNone:
       break;
   }
@@ -328,47 +343,28 @@ std::optional<SidePanelEntryId> GetLastUsedSidePanel(
   return SidePanelIdFromSideBarItemType(type);
 }
 
-bool IsDisabledItemForPrivate(SidebarItem::BuiltInItemType type) {
-  switch (type) {
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case SidebarItem::BuiltInItemType::kChatUI:
-      return true;
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    case SidebarItem::BuiltInItemType::kPlaylist:
-      return true;
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBraveNews:
-      return true;
-#endif
-    default:
-      break;
-  }
-  return false;
-}
+std::optional<SidebarItem> GetDefaultPanelItem(
+    base::span<const SidebarItem> items) {
+  // Which panel opens when the sidebar is opened without a specific target.
+  // Deliberately not the default display order - this ranks panels by how
+  // likely the user wants them, and we don't cache the previously active one.
+  constexpr SidebarItem::BuiltInItemType kPreferredPanelOrder[] = {
+      SidebarItem::BuiltInItemType::kChatUI,
+      SidebarItem::BuiltInItemType::kBraveNews,
+      SidebarItem::BuiltInItemType::kReadingList,
+      SidebarItem::BuiltInItemType::kBookmarks,
+      SidebarItem::BuiltInItemType::kPlaylist,
+  };
 
-bool IsDisabledItemForGuest(SidebarItem::BuiltInItemType type) {
-  switch (type) {
-    case SidebarItem::BuiltInItemType::kBookmarks:
-    case SidebarItem::BuiltInItemType::kReadingList:
-      return true;
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case SidebarItem::BuiltInItemType::kChatUI:
-      return true;
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    case SidebarItem::BuiltInItemType::kPlaylist:
-      return true;
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case SidebarItem::BuiltInItemType::kBraveNews:
-      return true;
-#endif
-    default:
-      break;
+  for (const auto& type : kPreferredPanelOrder) {
+    auto iter =
+        std::ranges::find(items, type, &SidebarItem::built_in_item_type);
+    if (iter != items.end()) {
+      DCHECK(iter->is_side_panel_type());
+      return *iter;
+    }
   }
-  return false;
+  return std::nullopt;
 }
 
 SidebarService::ShowSidebarOption GetDefaultShowSidebarOption(

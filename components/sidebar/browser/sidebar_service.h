@@ -6,14 +6,15 @@
 #ifndef BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_SERVICE_H_
 #define BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_SERVICE_H_
 
+#include <memory>
 #include <optional>
-#include <string>
 #include <vector>
 
 #include "base/gtest_prod_util.h"
-#include "base/memory/raw_ptr.h"
+#include "base/memory/raw_ref.h"
 #include "base/observer_list.h"
 #include "base/observer_list_types.h"
+#include "brave/components/sidebar/browser/built_in_item_provider.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_p3a.h"
 #include "components/keyed_service/core/keyed_service.h"
@@ -34,7 +35,21 @@ struct SidebarItemUpdate {
   bool operator==(const SidebarItemUpdate& update) const;
 };
 
-// This manages per-context persisted sidebar items list.
+// Manages a profile's persisted, ordered sidebar items list: loading it from
+// and writing it back to prefs, add/remove/move/update, and notifying
+// observers. It knows nothing about the features its built-in items point at -
+// which of them exist, how they are presented and whether each is permitted
+// right now all come from BuiltInItemProvider, implemented in the browser
+// layer.
+//
+// Adding a built-in item therefore needs no change here. Give it an id in
+// SidebarItem::BuiltInItemType, then add a row to kBuiltInItems in
+// //brave/browser/ui/sidebar/profile_built_in_item_provider.cc - that row
+// carries its title, url, panel type and availability, and the kBuiltInItems
+// comments lists the rest. Everything this class does - ordering, persistence,
+// hiding, insertion at its default position on upgrade, removal once it stops
+// being available - then applies to the new item as it does to every other
+// built-in one.
 class SidebarService : public KeyedService {
  public:
   // Persisted as an int in the kSidebarShowOption pref. A new option can be
@@ -64,9 +79,8 @@ class SidebarService : public KeyedService {
   static void RegisterProfilePrefs(PrefRegistrySimple* registry,
                                    ShowSidebarOption default_show_option);
 
-  SidebarService(
-      PrefService* prefs,
-      const std::vector<SidebarItem::BuiltInItemType>& default_builtin_items);
+  SidebarService(PrefService* prefs,
+                 std::unique_ptr<BuiltInItemProvider> built_in_item_provider);
   ~SidebarService() override;
 
   const std::vector<SidebarItem>& items() const { return items_; }
@@ -93,10 +107,7 @@ class SidebarService : public KeyedService {
   ShowSidebarOption GetSidebarShowOption() const;
   void SetSidebarShowOption(ShowSidebarOption show_options);
 
-  std::optional<SidebarItem> GetDefaultPanelItem() const;
   bool IsEditableItemAt(size_t index) const;
-
-  size_t GetDefaultSidebarItemsCountForTesting() const;
 
   SidebarService(const SidebarService&) = delete;
   SidebarService& operator=(const SidebarService&) = delete;
@@ -105,55 +116,52 @@ class SidebarService : public KeyedService {
   FRIEND_TEST_ALL_PREFIXES(SidebarServiceTest, AddRemoveItems);
   FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTest, ItemAddedBubbleAnchorViewTest);
   FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTest, ItemAddedScrollTest);
-  FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTest,
-                           DisabledItemsTestWithGuestWindow);
-  // Parameterized test fixture friends (V1/V2 testing)
-  FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTestV1AndV2,
-                           ItemAddedBubbleAnchorViewTest);
-  FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTestV1AndV2, ItemAddedScrollTest);
+
+  // A built-in item this profile offers that no load step has accounted for
+  // yet, carrying the position it should take if it has to be inserted.
+  struct PendingDefault {
+    SidebarItem item;
+    size_t default_index = 0;
+  };
+
+  // Locates the pending default of `type`. Returns an end iterator if absent.
+  static std::vector<PendingDefault>::iterator FindPendingDefault(
+      std::vector<PendingDefault>& pending_defaults,
+      SidebarItem::BuiltInItemType type);
 
   // Builds items_ once, at construction.
   void LoadSidebarItems();
 
   // The three steps of LoadSidebarItems(), which must run in this order.
   //
-  // They share `pending_defaults`, seeded with every built-in item this
-  // version offers (see GetDefaultSidebarItems()). Each step removes the ones
-  // it has accounted for, so what survives to the last step is exactly the set
-  // this profile has neither been shown nor chosen to hide - that is, items
-  // added by a Brave upgrade - and those get added for the first time.
+  // They share `pending_defaults`, seeded with every built-in item this profile
+  // offers (see BuiltInItemProvider::GetAvailableItems()). Each step removes
+  // the ones it has accounted for, so what survives to the last step is exactly
+  // the set this profile has neither been shown nor chosen to hide - that is,
+  // items added by a Brave upgrade - and those get added for the first time.
 
   // Appends what the kSidebarItems pref holds: custom items in full, and
   // built-in items by type only, since the pref stores them purely to preserve
   // the user's ordering. A built-in item is taken from `pending_defaults`
   // rather than from the pref, so it always picks up its current title, url
   // and panel type. Entries that are malformed, or whose built-in type this
-  // version no longer offers, are dropped - prefs outlive the enum.
-  void LoadStoredItems(std::vector<SidebarItem>& pending_defaults);
+  // profile isn't offered, are dropped - prefs outlive both the enum and the
+  // set of items available on a given device.
+  void LoadStoredItems(std::vector<PendingDefault>& pending_defaults);
 
   // Drops the built-in items listed in the kSidebarHiddenBuiltInItems pref, so
   // a default the user removed isn't handed back to them on the next launch.
   // Only items still in `pending_defaults` can be hidden; anything the pref
   // names that LoadStoredItems() already placed means the two prefs disagree.
-  void RemoveUserHiddenDefaults(std::vector<SidebarItem>& pending_defaults);
+  void RemoveUserHiddenDefaults(std::vector<PendingDefault>& pending_defaults);
 
-  // Inserts whatever is left, each at its index in `default_builtin_items_` so
-  // a newly shipped item lands where it was meant to sit rather than at the
-  // end. A profile that reordered or removed items may not have that index
-  // free, in which case the item goes as close to it as items_ allows.
-  void InsertUnseenDefaults(std::vector<SidebarItem>& pending_defaults);
+  // Inserts whatever is left, each at its default index, so a newly shipped
+  // item lands where it was meant to sit rather than at the end. A profile that
+  // reordered or removed items may not have that index free, in which case the
+  // item goes as close to it as items_ allows.
+  void InsertUnseenDefaults(std::vector<PendingDefault>& pending_defaults);
 
   void UpdateSidebarItemsToPrefStore();
-  std::vector<SidebarItem> GetDefaultSidebarItems() const;
-
-  // Whether `type` may be offered right now, per policy, feature flag and
-  // opt-in state.
-  bool IsBuiltInItemAvailable(SidebarItem::BuiltInItemType type) const;
-  // The presentation properties of `type`. Only valid for an available type.
-  SidebarItem MakeBuiltInItem(SidebarItem::BuiltInItemType type) const;
-  // std::nullopt when `type` isn't available.
-  std::optional<SidebarItem> GetBuiltInItemForType(
-      SidebarItem::BuiltInItemType type) const;
 
   std::vector<SidebarItem::BuiltInItemType> GetCurrentlyPresentBuiltInTypes()
       const;
@@ -165,13 +173,13 @@ class SidebarService : public KeyedService {
 
   void AddItemAtForTesting(const SidebarItem& item, size_t index);
 
-  raw_ptr<PrefService> prefs_ = nullptr;
+  const raw_ref<PrefService> prefs_;
 
   std::vector<SidebarItem> items_;
 
   p3a::SidebarP3A sidebar_p3a_;
 
-  const std::vector<SidebarItem::BuiltInItemType> default_builtin_items_;
+  const std::unique_ptr<BuiltInItemProvider> built_in_item_provider_;
   base::ObserverList<Observer> observers_;
   PrefChangeRegistrar pref_change_registrar_;
 };

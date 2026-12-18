@@ -18,6 +18,7 @@
 #include "base/test/run_until.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "brave/browser/ui/sidebar/profile_built_in_item_provider.h"
 #include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
@@ -236,8 +237,9 @@ void SidebarBrowserTest::VerifyTargetDragIndicatorIndexCalc(
 }
 
 size_t SidebarBrowserTest::GetDefaultItemCount() const {
-  return SidebarServiceFactory::GetForProfile(browser()->GetProfile())
-      ->GetDefaultSidebarItemsCountForTesting();
+  return ProfileBuiltInItemProvider(browser()->GetProfile())
+      .GetAvailableItems()
+      .size();
 }
 
 int SidebarBrowserTest::GetFirstPanelItemIndex() {

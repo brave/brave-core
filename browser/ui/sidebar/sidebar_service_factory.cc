@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "base/no_destructor.h"
+#include "brave/browser/ui/sidebar/profile_built_in_item_provider.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
@@ -67,38 +68,13 @@ SidebarServiceFactory::SidebarServiceFactory()
 
 SidebarServiceFactory::~SidebarServiceFactory() = default;
 
-std::vector<SidebarItem::BuiltInItemType>
-SidebarServiceFactory::GetBuiltInItemTypesForProfile(Profile* profile) const {
-  std::vector<SidebarItem::BuiltInItemType> types;
-  for (const auto& type : kDefaultBuiltInItemTypes) {
-    if (profile->IsGuestSession()) {
-      if (!IsDisabledItemForGuest(type)) {
-        types.push_back(type);
-      }
-      continue;
-    }
-
-    // Private(or tor, or enterprise isolated) profile.
-    if (profile->IsIncognitoProfile() ||
-        profile->IsEnterpriseIsolatedModeProfile()) {
-      if (!IsDisabledItemForPrivate(type)) {
-        types.push_back(type);
-      }
-      continue;
-    }
-
-    types.push_back(type);
-  }
-
-  return types;
-}
-
 std::unique_ptr<KeyedService>
 SidebarServiceFactory::BuildServiceInstanceForBrowserContext(
     content::BrowserContext* context) const {
   auto* profile = Profile::FromBrowserContext(context);
   return std::make_unique<SidebarService>(
-      profile->GetPrefs(), GetBuiltInItemTypesForProfile(profile));
+      profile->GetPrefs(),
+      std::make_unique<ProfileBuiltInItemProvider>(profile));
 }
 
 content::BrowserContext* SidebarServiceFactory::GetBrowserContextToUse(
