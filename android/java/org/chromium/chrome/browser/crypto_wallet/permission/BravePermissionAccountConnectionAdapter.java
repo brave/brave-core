@@ -5,6 +5,8 @@
 
 package org.chromium.chrome.browser.crypto_wallet.permission;
 
+import static org.chromium.build.NullUtil.assertNonNull;
+
 import android.annotation.SuppressLint;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,11 +16,11 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.chromium.brave_wallet.mojom.AccountInfo;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 
@@ -32,31 +34,30 @@ import java.util.concurrent.Executors;
  *
  * @see org.chromium.chrome.browser.crypto_wallet.fragments.dapps.ConnectAccountFragment
  */
+@NullMarked
 public class BravePermissionAccountConnectionAdapter
         extends RecyclerView.Adapter<BravePermissionAccountConnectionAdapter.ViewHolder> {
     private final ExecutorService mExecutor;
     private final Handler mHandler;
-    @NonNull private final PermissionListener mDelegate;
-    @NonNull private AccountInfo[] mAccountInfoArray;
-    private HashSet<AccountInfo> mAccountsWithPermissions;
-    private AccountInfo mSelectedAccount;
+    private final PermissionListener mDelegate;
+    private AccountInfo[] mAccountInfoArray;
+    private @Nullable HashSet<AccountInfo> mAccountsWithPermissions;
+    private @Nullable AccountInfo mSelectedAccount;
 
     public interface PermissionListener {
-        @Nullable
-        HashSet<AccountInfo> getAccountsWithPermissions();
+        @Nullable HashSet<AccountInfo> getAccountsWithPermissions();
 
-        @Nullable
-        AccountInfo getSelectedAccount();
+        @Nullable AccountInfo getSelectedAccount();
 
-        void connectAccount(@NonNull final AccountInfo account);
+        void connectAccount(final AccountInfo account);
 
-        void disconnectAccount(@NonNull final AccountInfo account);
+        void disconnectAccount(final AccountInfo account);
 
-        void switchAccount(@NonNull final AccountInfo account);
+        void switchAccount(final AccountInfo account);
     }
 
     public BravePermissionAccountConnectionAdapter(
-            @NonNull final AccountInfo[] accountInfo, @NonNull final PermissionListener delegate) {
+            final AccountInfo[] accountInfo, final PermissionListener delegate) {
         mAccountInfoArray = accountInfo;
         mDelegate = delegate;
         mExecutor = Executors.newSingleThreadExecutor();
@@ -69,7 +70,7 @@ public class BravePermissionAccountConnectionAdapter
      * @param accountInfo accounts to show.
      */
     @SuppressLint("NotifyDataSetChanged")
-    public void setAccounts(@NonNull final AccountInfo[] accountInfo) {
+    public void setAccounts(final AccountInfo[] accountInfo) {
         mAccountInfoArray = accountInfo;
         notifyDataSetChanged();
     }
@@ -78,13 +79,12 @@ public class BravePermissionAccountConnectionAdapter
         mAccountsWithPermissions = accountsWithPermissions;
     }
 
-    public void setSelectedAccount(AccountInfo selectedAccount) {
+    public void setSelectedAccount(@Nullable AccountInfo selectedAccount) {
         mSelectedAccount = selectedAccount;
     }
 
     @Override
-    @NonNull
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         View view = inflater.inflate(R.layout.brave_wallet_accounts_list_item, parent, false);
         mAccountsWithPermissions = mDelegate.getAccountsWithPermissions();
@@ -93,7 +93,7 @@ public class BravePermissionAccountConnectionAdapter
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, final int position) {
+    public void onBindViewHolder(ViewHolder holder, final int position) {
         final AccountInfo accountInfo = mAccountInfoArray[position];
         holder.titleText.setText(accountInfo.name);
         holder.subTitleText.setText(Utils.getTruncatedAddress(accountInfo.address));
@@ -142,9 +142,9 @@ public class BravePermissionAccountConnectionAdapter
     }
 
     private boolean hasPermission(String address) {
-        assert mAccountsWithPermissions != null;
-        for (AccountInfo mAccountsWithPermission : mAccountsWithPermissions) {
-            if (mAccountsWithPermission.address.equals(address)) {
+        assertNonNull(mAccountsWithPermissions);
+        for (AccountInfo accountWithPermission : mAccountsWithPermissions) {
+            if (accountWithPermission.address.equals(address)) {
                 return true;
             }
         }
