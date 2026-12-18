@@ -7,6 +7,7 @@
 
 #include <cstddef>
 
+#include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -231,6 +232,28 @@ TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
             "policy_script": "policy.js"
         }
     ])";
+  constexpr char kWindowsTraversalInUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "..\\..\\..\\..\\..\\..\\Windows\\System32\\drivers\\etc\\hosts",
+            "policy_script": "policy.js"
+        }
+    ])";
+  constexpr char kWindowsTraversalInPolicyScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "..\\..\\..\\..\\..\\..\\Windows\\System32\\drivers\\etc\\hosts"
+        }
+    ])";
 
   // Rules with unsafe script paths fail to parse and are dropped.
   auto rules = PsstRule::ParseRules(kTraversalInUserScript);
@@ -244,6 +267,24 @@ TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
   rules = PsstRule::ParseRules(kAbsoluteUserScript);
   ASSERT_TRUE(rules.has_value());
   EXPECT_TRUE(rules->empty());
+
+  // Windows-style traversal is only meaningful on Windows, on other platforms
+  // '\\' is just a regular filename character
+  rules = PsstRule::ParseRules(kWindowsTraversalInUserScript);
+  ASSERT_TRUE(rules.has_value());
+#if BUILDFLAG(IS_WIN)
+  EXPECT_TRUE(rules->empty());
+#else
+  EXPECT_EQ(rules->size(), 1u);
+#endif
+
+  rules = PsstRule::ParseRules(kWindowsTraversalInPolicyScript);
+  ASSERT_TRUE(rules.has_value());
+#if BUILDFLAG(IS_WIN)
+  EXPECT_TRUE(rules->empty());
+#else
+  EXPECT_EQ(rules->size(), 1u);
+#endif
 }
 
 TEST_F(PsstRuleUnitTest, RejectsPathTraversalInName) {
