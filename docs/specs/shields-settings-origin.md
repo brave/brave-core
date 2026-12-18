@@ -1,385 +1,1600 @@
-# Which site's Shields settings apply to a request?
+# Shields settings origin: summary
 
-The **Shields settings origin** is the key Brave passes to `IsBraveShieldsEnabled`,
-`GetAdControlType`, and `GetCosmeticFilteringControlType`. It is an origin URL
-(scheme, host, and effective port), or `GURL()` for profile defaults. It answers
-whose preferences to read. It does not decide whether an adblock rule considers
-a request first-party, nor which origin, hostname, or domain adblock rules
-match against. In the examples below, A, B, and C are distinct HTTPS origins.
+Every request uses the Shields settings of one origin, called its **settings
+origin**. If no settings origin can be found, the default Shields settings
+apply.
 
-In this document, a URL has an **opaque origin** when
-`url::Origin::Create(url).opaque()` is true, as for `about:blank`,
-`about:srcdoc`, and `data:` URLs. This is never the document's security origin:
-sandboxing does not make a URL's origin opaque, and `about:blank` has an opaque
-origin even when its document inherits a non-opaque security origin.
+**Requests inside a tab.** All requests in a tab use the settings origin of the
+tab's top-level document. That includes requests from iframes at any depth,
+workers and WebSockets, and every redirect hop. A subframe's own origin never
+matters.
 
-## Main-frame navigations
+**A top-level document's settings origin**
 
-For a primary-main-frame HTTP navigation from `https://a.test/old` to
-`https://b.test/new`, use `https://b.test` for the **Shields settings origin**,
-both for the navigation itself and for the Shields settings applied when
-loading and rendering the `/new` content. For a main-frame network request with
-no usable settings origin, use **profile defaults**. Never substitute the origin
-of the document being navigated away from.
+1. **Its own origin**, if the document's URL has an origin that:
 
-For a cross-document navigation without redirects, the boundaries are:
+   - is not opaque (`url::Origin::Create(url)` is not opaque); and
 
-- **Start:** In `WebContentsObserver::DidStartNavigation(handle)` for B,
-  `handle->IsInPrimaryMainFrame()` is true, `handle->IsSameDocument()` and
-  `handle->HasCommitted()` are false, and `handle->GetURL()` identifies B.
-  `web_contents->GetPrimaryMainFrame()->GetLastCommittedURL()` still identifies
-  A. Starting B's navigation must not change the settings stored for A's document.
-- **Request:** Before `ReadyToCommitNavigation(handle)` for B, Brave evaluates
-  the network request for `/new`. At the first Shields lookup in `MakeCTX`,
-  `ctx->tab_origin()` for **that request** must equal `GURL("https://b.test/")`,
-  even if the request's frame token still resolves to A's `RenderFrameHost`.
-- **Finish:** If `DidFinishNavigation(handle)` reports `HasCommitted()` and
-  `!IsErrorPage()` for B, fetches by the B document use B. If the navigation is
-  canceled without committing, fetches by the A document continue to use A.
+   - uses a scheme that an ordinary, non-privileged web page is allowed to
+     navigate to (for example `http:`, `https:`, `blob:` of those,
+     `chrome-extension:`, but not `chrome:`).
 
-### Redirects
+2. A sandboxed [`https://a.com`](https://a.com/) page still uses a.com, and a
+   `blob:https://b.com/…` page uses b.com.
 
-When a main-frame navigation goes from A to B and B redirects to C, the
-request to B uses B and the request to C uses C. Re-evaluate the destination
-at each redirect, including a redirect back to B; a same-origin hop keeps the
-same key. For a fetch or an embedded-frame navigation owned by A, all hops
-use A. A worker request that starts with the profile-default key keeps it.
-If Back results in a server redirect, the newly committed destination uses
-its own key rather than the one saved on the old entry.
+3. **Otherwise, the settings origin inherited from its opener.** This applies to
+   documents such as `about:blank`, `data:` or privileged pages. It is the
+   settings origin of the opening tab's top-level document, and that origin was
+   found by the same rules, so it can come from further up the opener chain. If
+   there is no opener, the default settings apply.
 
-## Requests made by documents
+**When the opener connection is set or lost.** The inherited origin is recorded
+by each navigation and fixed for the lifetime of the document it creates.
 
-A document's fetches and WebSockets use the settings of its **outermost
-main-frame document** (`RenderFrameHost::GetOutermostMainFrame()`). If A embeds
-B, and B embeds C, a fetch from C uses A regardless of the fetch URL. The same
-rule applies to a fetch issued by A after a navigation to B starts but before B
-commits: that fetch uses A, not B. A subframe navigation does not give the tab
-the subframe's settings.
+- **New window:** a window opened by a page inherits that page's settings origin
+  when it opens, with or without `noopener`. Its initial empty document uses it
+  straight away.
 
-For a committed top-level document with URL `url`, the key is
-`url::Origin::Create(url)` when `url::Origin::Create(url).opaque()` is false.
-When it is true, the key is the key of the outermost main-frame document of the
-frame that started the document's navigation, or profile defaults when no frame
-started it. A newly opened tab's initial empty document never commits, so it
-gets the key of the opener frame's outermost main-frame document when the window
-is created. For example:
+- **Navigation started by a page:** a page navigating its own tab, or a tab it
+  is related to, keeps the tab's current inherited origin. It doesn't matter
+  which frame or tab started the navigation.
 
-| Creation or navigation | Settings for requests from the resulting document |
-| --- | --- |
-| An HTTP response from A commits with a sandbox policy. | A |
-| A B iframe inside the A topmost frame opens tab 2. Script in tab 2's **initial empty main-frame document** issues a request. | A, from the opener frame's outermost document. |
-| A B iframe inside the A topmost frame opens tab 2 at `about:blank`. | A, from the opener frame's outermost document. The same applies when B is sandboxed, and with `noopener`. |
-| Tab 2 at `about:blank` with key A opens tab 3 at `about:blank`. | A, copied from tab 2's key. |
-| A sandboxed A document navigates itself to `about:blank`, or a sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A, from the navigating frame's outermost document. Open Link in New Tab on `about:blank` from that frame likewise gives A. |
-| A B iframe inside the A topmost frame navigates the topmost frame to C. | C |
-| A browser-initiated `data:` or `about:blank` navigation, such as one typed in the address bar, has no frame that started it. | Profile defaults. A previous document in the tab does not supply a value. |
-| A B iframe inside the A topmost frame opens tab 2 directly at C, or tab 2 at `about:blank` later navigates to C. | C for the HTTP navigation request and C for the committed C document. |
-| Tab 2, opened by a B iframe inside the A topmost frame, navigates to C, and the C document then navigates tab 2 to `about:blank`. | C, from the C document that started the navigation. |
-| B in tab 1 opens C in tab 2, then navigates tab 2 to `about:blank`. | B, from the opener page that started the navigation. |
+- **Navigation started by the browser:** an address-bar navigation or a
+  context-menu "Open link in new tab" has no opener. The resulting document, and
+  later documents in that tab, no longer inherit from the opener.
 
-### Opened tabs: creation, navigation, and destruction
+- **Later changes:** once set, a document's settings origin doesn't change, even
+  if the opener later navigates, changes its fragment, removes the opening
+  frame, or closes.
 
-**Tab 1** contains the **opener frame**, the frame that opens **tab 2**, for
-example with `window.open()` or a link with `target="_blank"`. Tab 2 can be a
-tab or a window. **Tab 3** is a tab or window that tab 2 opens.
+**History, reload and session restore.** Going back or forward, reloading, or
+restoring a session returns to the settings origin and inherited origin saved
+with that history entry. Exception: if a server redirect makes the entry load a
+different URL, the settings origin is worked out again for the new URL. Only the
+origin is saved, so the current settings for that origin apply.
 
-Copy the **lookup key**, not the opener's `ALLOW`/`BLOCK` decision. Suppose
-`https://a.test/page` embeds `https://b.test/frame`, and B opens tab 2 at
-`about:blank`. Tab 2's key is `https://a.test/`. Every subsequent request from
-tab 2 looks up the permissions then configured for A. Changing A's Shields
-preference therefore changes filtering in tab 2; navigating tab 1 does not.
+**Pending navigations.** A navigation that hasn't committed yet, or that is
+canceled, doesn't change the current document's settings origin.
 
-Establish the key for tab 2's initial empty document at creation, before its
-first request is filtered.
-`DidOpenRequestedURL(new_contents, source_render_frame_host, ...)` identifies
-the opener frame; use its **outermost document's stored key**. Do not consult
-`window.opener`, save an opener RFH for later lookup, or assume
-`DidOpenRequestedURL` precedes every initial-document request. If a first
-request can precede that notification, its creation context must carry the same
-key. A late creation notification must never overwrite a different document that
-has already committed in tab 2. Copy an empty key as defaults too.
+# Shields settings origin: scenarios and steps to reproduce
 
-After tab 2's `about:blank` document with key A has loaded, apply these
-transitions:
+This document covers Brave Shields settings which are the content settings that
+get applied for a given request. Shields interventions do not necessarily use
+the same rules and are out of the scope of this document.
 
-| Event | Key for the next request made by tab 2's document |
-| --- | --- |
-| Tab 1's main frame changes its fragment, calls `history.pushState`, or navigates to another page on A. | A. None of these events writes tab 2's document state. |
-| Tab 1's main frame navigates from A to `https://d.test/new`. Tab 2 is not navigated. | A. D is not a source for tab 2. |
-| The opener frame B navigates elsewhere or is removed. | A. The frame now occupying B's position is not a source for tab 2. |
-| Tab 1 closes and its `WebContents` is destroyed. | A, even for the first request tab 2 makes **after destruction**. No opener lookup is needed. |
-| Tab 2 changes its own URL with a same-document navigation (`handle->IsSameDocument()`). | A. Keep the document value. |
-| Tab 2 starts a cross-document HTTP navigation to C. | The HTTP request for C uses C. Requests from the still-committed `about:blank` document use A. Cancellation with `!handle->HasCommitted()` leaves A in place. After a successful commit, requests from the C document use C. |
-| Tab 2 opens tab 3 at `about:blank`, then tab 2 closes or navigates to C. | Tab 3 keeps A. Each tab copies its key when it is opened; tab 3 does not depend on tab 2 or tab 1. |
+Each scenario says which site's Shields settings apply to a request. Tab 1
+contains the opener frame, tab 2 is the tab or window it opens, and tab 3 is a
+tab or window that tab 2 opens. The number in each heading is the scenario's
+number in the table. Scenario 56 is new.
 
-Store a committed top-level document's key on that document and on its committed
-`NavigationEntry`. Going Back from C to tab 2's `about:blank` entry restores A
-whether the opener is on D or has closed. On BFCache activation keep the
-retained document's value; on document recreation restore the entry's saved
-value (including a saved default). Do not infer it from the `about:blank` URL,
-the document at C, the current opener, or a reused `RenderFrameHost`.
+## Conventions
 
-For a cross-document navigation, capture the key of the starting frame's
-outermost document on the `NavigationHandle` at `DidStartNavigation`, while that
-frame is identifiable. The committed document uses it only when
-`url::Origin::Create(url).opaque()` is true for its URL. If there is no
-identifiable starting frame or saved value, use defaults. Only install a new
-document value on a pending commit host belonging to that navigation or at
-commit; never install it on a host that still serves the previous document.
-Discard uncommitted navigation state on cancellation.
+a.com, b.com, c.com, d.com and e.com stand for five different sites.
+`https://a.com/page.html` stands for an ordinary page on a.com that sends no
+special headers. A step that needs a page with special headers, or a URL that
+redirects, says what the server sends.
 
-## History and session restore
+"Tab 1, a.com page: run" means: open DevTools in tab 1, select the a.com page in
+the console's context menu, and run the code. "Tab 1, b.com iframe: run" means
+the same with the b.com iframe selected. Code run from the DevTools console
+counts as a user gesture, so `window.open()` and top-level navigations from an
+iframe are allowed.
 
-A navigation to an entry that has a saved key uses that key, whether it is
-Back/Forward, a reload, or session restore after browser shutdown, unless a
-server redirect changed the URL. When the key is a site origin, persist that
-origin in the navigation entry's session data. When the document used profile
-defaults, store no site origin and continue to use defaults on restore. The
-key must be available by the first Shields lookup for the restored document;
-look up the current preferences rather than restoring an old filtering decision.
+"Default shield settings" means the default content setting values in
+brave://settings with no site specific overrides applied. As mentioned above
+this is for setting values only and is not necessarily the same value that gets
+used to determine which (if any) interventions to apply for any given shield
+setting.
 
-## Worker requests
+Where a step specifies "fetch" it uses:
 
-Dedicated, shared, and service worker requests must retain the top-level
-settings context available to their loader factory. For a worker used by a B
-iframe inside the A topmost frame, use A for fetches and WebSockets when A is
-the factory's top-frame origin. When no frame token or request-level trusted
-isolation info is available, use the factory's top-frame isolation origin if
-usable; if opaque or absent, use defaults. Do not use the worker script's origin
-as a substitute.
+```js
+fetch('https://e.com/ad.js', { mode: 'no-cors' })
+```
 
-## Implementation constraints
+## 1. Top-level navigations
 
-- `ShieldsSettingsOrigin` owns the selection rules and the result. Callers must
-  not assemble candidate origins or write navigation, document, or history
-  storage. Lifecycle writes belong on `BraveShieldsWebContentsObserver`.
-- `BraveRequestInfo::shields_settings_origin_` is a snapshot for **one request stage**.
-  At the first settings lookup its `GetURL()` must already be the key specified
-  above. `GetShieldsSettingsOrigin` and `tab_origin()` may read it; neither may
-  calculate it. An empty value means use defaults, not try another source.
-- Do not change the adblock engine, `request_initiator_for_adblock_rules()`, or
-  `first_party_origin_for_adblock_rules()`. Do not add a universal observer,
-  renderer plumbing, or keepalive throttles.
+### 1
 
-### Handoff before the first network settings lookup
+**Scenario:** Tab 1 is on an a.com page. The a.com page navigates tab 1 to a
+b.com page.
 
-Use the browser-side request creation boundary, before `MakeCTX` reads content
-settings. `BraveProxyingURLLoaderFactory::InProgressRequest` and
-`BraveProxyingWebSocket` each have a `CreateBraveRequestInfo()` path. The
-request owner supplies a typed `ShieldsSettingsOrigin` snapshot to `MakeCTX`
-on both ownership variants. `MakeCTX` assigns that value directly to
-`shields_settings_origin_`. Recreating a context for the same request stage
-must not re-read a now-navigated frame or opener. On a redirect, pass the
-updated request to `ShieldsSettingsOrigin::ForRedirect` before constructing
-the next stage’s context.
+**Expected:** b.com, for the navigation request and tab 1's b.com page.
 
-The following rules specify the snapshot's source. Implement them inside
-`ShieldsSettingsOrigin`, using the existing request/factory context; the proxy
-must not assemble a list of candidate origins:
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
-1. Use the request's trusted `IsolationInfo` when present. Only if absent may
-   `kWorkerMainResource`, `kWorkerSubResource`, `kServiceWorkerScript`, or
-   `kServiceWorkerSubResource` use factory isolation info. Determine whether
-   this is a main-frame navigation only from the isolation request type. The
-   resource type is not a source: a navigation request that a service worker
-   fetches keeps `kMainFrame`, and a WebSocket handshake leaves it unset,
-   which is numerically `kMainFrame`. A nonce on main-frame isolation info,
-   such as the one for a site whose storage is forgotten on close, does not
-   change whether it is a main-frame navigation.
-2. For the initial main-frame network request, Chromium supplies the navigation
-   isolation context on the request. For `kMainFrame`, snapshot its non-opaque
-   `top_frame_origin()` as the settings key; missing or opaque means defaults.
-   Do not read a frame or infer the key from the URL to override opacity. This
-   source exists before the response and is independent of the document that
-   will later commit. The server-observed navigation test below must verify
-   this handoff on a real request; the unit fixture alone cannot establish it.
-3. For a framed subresource or subframe navigation, snapshot the owning
-   outermost document's key. Without stored document data, where `url` is that
-   document's committed URL, use `url::Origin::Create(url)` if
-   `url::Origin::Create(url).opaque()` is false; otherwise use defaults. Never
-   override a **stored** default. For a frameless request use the eligible
-   isolation context's non-opaque top-frame origin, otherwise defaults. The
-   request initiator, opener's current URL, and opaque precursor are not
-   substitutes.
+**Step 2.** Tab 1, a.com page: run
 
-## Acceptance tests
+```js
+// The a.com page navigates its own tab (tab 1) to a b.com page.
+location = 'https://b.com/page.html'
+```
 
-Use separate browser tests for distinct lifecycle scenarios. Give the expected
-site and the competing site opposite settings, reverse them, and include a
-successful unfiltered control so a failed request alone cannot pass the test.
+### 2
 
-- **Navigation:** Have B's server report the path and query it actually received
-  for `/new`. With a rule that strips a query parameter, the parameter must be
-  stripped when filtering is enabled on B only and retained when enabled on A
-  only. A successful fetch from B after commit does not test this lookup.
-- **Redirects:** For a main-frame navigation, a document fetch, and an embedded
-  frame navigation, observe what each server actually receives. Reverse the
-  preferences and verify every hop, including the return to the first host.
-  Separately verify the default-key worker request and the document committed
-  after a history redirect.
-- **Initial empty document:** Issue the measured request from tab 2's initial
-  empty main-frame document before a later document commits. A fetch from a
-  child added to tab 2 or from a committed `about:blank` document tests a
-  different case.
-- **Tab 1 navigation after load:** Wait for tab 2's `about:blank` document to
-  load, navigate tab 1's main frame to D, then fetch in tab 2. Allow only A and
-  expect success; allow only D and expect blocking. Keep tab 2 on the same
-  document throughout.
-- **Tab 1 closure after load:** In a separate test, wait for tab 2 to load,
-  close tab 1, and wait for destruction of its `WebContents`. From tab 2, fetch
-  an unfiltered control, then issue the filtered request with A allowed and with
-  A blocked. It must follow A in both cases, with defaults set oppositely.
-- **History:** Verify destruction of the original document, navigate tab 1's
-  main frame elsewhere, and observe filtering after Back restores the same
-  entry.
-- **Session restore:** With tab 2 at `about:blank`, close tab 1, shut down the
-  browser, and restore the session. Verify that a request from restored tab 2
-  follows the original site's current settings. Repeat when tab 2's key is
-  profile defaults.
-- **Unit tests:** Keep input/output tests for selection and precedence,
-  including missing or opaque isolation origins. Use browser tests when the
-  claim is that Chromium generates a particular request or delivers a callback
-  at a particular time; do not supply that input or invoke that callback from
-  the test.
+**Scenario:** Tab 1 is on an a.com page and navigates to a b.com page. b.com's
+cookie setting is "clear on exit", so the navigation's isolation info carries a
+nonce.
 
-## Required browser tests
+**Expected:** b.com, for the navigation request.
 
-Each row below is a separate test. Apply the rules in
-[Acceptance tests](#acceptance-tests) to every row: set the expected key and
-each competing key to opposite settings, reverse them, and include a successful
-control. "Defaults" means the profile default settings. A, B, C, D, and E are
-distinct sites. Tab 1 contains the opener frame, tab 2 is the tab or window it
-opens, and tab 3 is a tab or window that tab 2 opens.
+**Step 1.** In brave://settings/content/cookies, add b.com to the sites that
+always clear cookies when windows are closed.
 
-### Navigations and redirects
+**Step 2.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
-| Setup | Measured request | Expected key |
-| --- | --- | --- |
-| Main frame on A navigates to B. | B's server records the request for `/new`. | B |
-| Main frame on A navigates to B, whose cookies are cleared when the site closes, so its isolation info carries a nonce. | B's server records the request for `/new`. | B, not A |
-| Main frame on B redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
-| A document on A fetches a URL that redirects B → C → B. | Each server records the request for its hop. | A for every hop |
-| A on A loads a child frame through B → C → B. | Each server records the request for its hop. | A for every hop |
-| A on A loads a script whose URL redirects from B to C. A block rule matches C's URL. | The script request to C | A, not B or C |
-| Main frame on A navigates to B, which redirects to C. A `$csp` rule matches C. | The CSP added to C's response | C, not A or B |
-| A on A loads a child frame that redirects from B to C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
-| A `data:` top frame embeds B. B's shared worker fetches a URL that redirects from B to C. | The final request to C | Defaults |
-| A tab visits B, then another site. Going Back to B redirects to C; BFCache is disabled. | A fetch from the committed C document | C, not B or the other site |
-| Main frame on A starts a cross-site navigation that has not committed. | A fetch from the outgoing A document | A |
+**Step 3.** Tab 1, a.com page: run
 
-### Frames and sandboxed documents
+```js
+location = 'https://b.com/page.html'
+```
 
-| Setup | Measured request | Expected key |
-| --- | --- | --- |
-| A embeds B. | A fetch from B | A |
-| A embeds B, which embeds C. | A fetch from C | A |
-| An HTTP response from A commits a sandboxed main document. | A fetch from that document | A |
-| A sandboxed A document navigates itself to `about:blank`. | A fetch from the `about:blank` document | A |
-| A sandboxed B iframe inside the A topmost frame navigates the topmost frame to `about:blank`. | A fetch from the top-level `about:blank` document | A, not B or defaults |
-| A B iframe inside the A topmost frame navigates the topmost frame to C. | A fetch from the C document | C, not A or B |
-| From a sandboxed iframe inside the A topmost frame, use Open Link in New Tab on `about:blank` (desktop only). | A fetch from the new tab | A |
-| The browser navigates a tab from A to `data:`, which then embeds B. | A fetch from B | Defaults, not A or B |
+### 9
 
-### Opening tab 2
+**Scenario:** Tab 1 is on an a.com page and starts navigating to a b.com page
+that hasn't responded yet.
 
-| Setup | Measured request | Expected key |
-| --- | --- | --- |
-| A B iframe inside the A topmost frame calls `window.open()`. | A fetch from tab 2's initial empty document, before another document commits | A |
-| A B iframe inside the A topmost frame opens tab 2 at `about:blank`. | A fetch from tab 2 | A |
-| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which embeds C. | A fetch from C | A, not B or C |
-| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which embeds C. A `$csp` rule matches C. | The CSP added to C's response | A, not B or C |
-| A B iframe inside the A topmost frame opens tab 2 at `about:blank`, which loads a child frame at C. A `$subdocument` rule matches C. | The navigation request for C | A |
-| A B iframe inside the A topmost frame opens tab 2 directly at C. | The navigation request for C | C |
-| A B iframe inside the A topmost frame opens tab 2 directly at C. | A fetch from C after commit | C |
-| A opens tab 2 at B, which redirects to C, and C redirects back to B. | Each server records the request for its hop. | The destination of each hop: B, then C, then B |
-| A opens tab 2 at B, which redirects to C. C responds with `Content-Security-Policy: sandbox`. | A fetch from the sandboxed C document | C, not A or B |
-| A B iframe inside the A topmost frame opens tab 2 at a URL that redirects to `javascript:`. Nothing commits. | A fetch from a child frame of tab 2's initial empty document | A |
-| Tab 2 at `about:blank` with key A navigates to C. | A fetch from C after commit | C, not A or B |
-| Tab 2 at `about:blank` with key A is navigated to C from the address bar. | A fetch from C after commit | C |
-| Tab 2 at `about:blank` with key A is navigated to `about:blank` from the address bar. | A fetch from the new document | Defaults, not A |
-| A link clicked in tab 2 at `about:blank` with key A navigates it to C. | A fetch from C after commit | C |
-| A link clicked in tab 2 at `about:blank` with key A navigates it to `about:blank`. | A fetch from the new document | A |
-| Tab 2, opened by a B iframe inside the A topmost frame, navigates to C, and the C document then navigates tab 2 to `about:blank`. | A fetch from the `about:blank` document | C, not A |
-| B in tab 1 opens C in tab 2, then navigates tab 2 to `about:blank`. | A fetch from the `about:blank` document | B, not C |
-| A sandboxed iframe inside the A topmost frame opens tab 2 at `about:blank`. | A fetch from a child frame of tab 2 | A |
-| Repeat the previous case with `noopener`. | A fetch from a child frame of tab 2 | A |
-| Tab 2, opened by a sandboxed iframe inside the A topmost frame, opens tab 3 at `about:blank`. | A fetch from tab 3 | A |
-| Tab 2 is opened from a page whose key is defaults. | A fetch from tab 2 | Defaults |
-| The browser navigates tab 2 from a site page to `data:`. | A fetch from tab 2 | Defaults, not tab 1's key |
-| Tab 2 at `about:blank` opened by a B iframe inside the A topmost frame navigates itself to `about:blank`. | A fetch from the new document | A |
+**Expected:** a.com, for a fetch from the a.com page.
 
-### Tab 2 lifetime
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
-In each case, tab 2 is at `about:blank` with key A and has finished loading
-before the change.
+**Step 2.** Tab 1, a.com page: run the following. The b.com server holds
+`https://b.com/slow` without responding.
 
-| Change before the request | Measured request | Expected key |
-| --- | --- | --- |
-| Tab 2 was opened by a sandboxed iframe inside the A topmost frame. Tab 1's main frame navigates from A to D. | A fetch from a child frame of tab 2 | A, not D |
-| Tab 1's main frame navigates to another site. | A fetch from tab 2 | A |
-| Tab 1's main frame navigates to another page on A. | A fetch from tab 2 | A |
-| Tab 1's main frame changes its fragment. | A fetch from tab 2 | A |
-| Tab 1's main frame calls `history.pushState`. | A fetch from tab 2 | A |
-| Tab 1 closes, and its `WebContents` is destroyed. | Tab 2's first fetch after destruction | A |
-| The opener frame B navigates to another site. | A fetch from tab 2 | A |
-| The opener frame B is removed. | A fetch from tab 2 | A |
-| Tab 2 opens tab 3, then tab 2 closes. | A fetch from tab 3 | A |
-| Tab 2 opens tab 3, then tab 2 navigates away. | A fetch from tab 3 | A |
-| Tab 2 changes its own fragment. | A fetch from tab 2 | A |
-| Tab 2 starts a navigation that is canceled before commit. | A fetch from tab 2's still-committed document | A |
-| Tab 2 navigates to C. | The navigation request for C | C |
+```js
+location = 'https://b.com/slow'
+```
 
-### History and session restore
+**Step 3.** While tab 1 still shows the a.com page, tab 1, a.com page: run the
+fetch.
 
-| Setup | Measured request | Expected key |
-| --- | --- | --- |
-| A sandboxed HTTP document on A navigates away. Back activates the same document from BFCache. | A fetch from the restored document | A |
-| Tab 2's `about:blank?history` document with key A is destroyed. Tab 1's main frame navigates to D, and tab 2 goes Back to that entry. | A fetch from the recreated document | A |
-| The same as the previous case, but tab 1 is destroyed before Back. Keep BFCache enabled. | A fetch from the recreated document | A |
-| The same history case, but tab 2's key is defaults. | A fetch from the recreated document | Defaults |
-| Tab 2's `about:blank?reload` document with key A reloads. | A fetch from the reloaded document | A |
-| Tab 2 with key A commits `about:blank?restore`. Close tab 1, shut down the browser, and restore the last session. | A fetch from restored tab 2 | A's current settings |
-| After the session restore case, restored tab 2 navigates itself to `about:blank`. | A fetch from the new document | A |
-| Repeat the session restore case when tab 2's key is defaults. | A fetch from restored tab 2 | Current defaults |
+## 2. Server redirects
 
-### Workers and WebSockets
+### 3
 
-In each case, B is embedded in a top frame.
+**Scenario:** Tab 1 is on an a.com page. The a.com page navigates tab 1 to a
+b.com URL. The b.com server responds with a redirect to c.com, and the c.com
+server responds with a redirect back to b.com.
 
-| Request source | Measured request | Expected key |
-| --- | --- | --- |
-| A B iframe inside the A topmost frame | A WebSocket handshake | A |
-| A dedicated worker of a B iframe inside the A topmost frame | A fetch | A |
-| A dedicated worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
-| A shared worker of a B iframe inside the A topmost frame | A fetch | A |
-| A shared worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
-| A service worker of a B iframe inside the A topmost frame | A fetch | A |
-| A service worker of a B iframe inside the A topmost frame | A WebSocket handshake | A |
-| A shared worker of a B iframe inside a `data:` topmost frame | A fetch | Defaults, not B |
-| A shared worker of a B iframe inside a `data:` topmost frame | A WebSocket handshake | Defaults, not B |
+**Expected:** Each hop's destination: b.com, then c.com, then b.com.
 
-## Required unit tests
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
-Each row supplies inputs that a browser test cannot reliably create. Unit tests
-must also keep the settings key separate from the origins used by adblock
-rules.
+**Step 2.** Tab 1, a.com page: run the following. The b.com server answers
+`https://b.com/start` with `302 Found` and `Location: https://c.com/middle`. The
+c.com server answers that with `302 Found` and `Location: https://b.com/end`.
 
-| Inputs | Expected result |
-| --- | --- |
-| A frame has no stored key and no Brave observer. | The origin of its committed URL |
-| A child request has no isolation info. | Rules use the outermost top-frame origin. Settings use the page's stored key if there is one. |
-| A `kSubFrame` or `kOther` request has isolation info that conflicts with the frame's stored key. | The stored key, including stored defaults |
-| A `kMainFrame` request has a non-opaque top-frame isolation origin and an outgoing frame token. | The isolation origin |
-| A `kMainFrame` request has an opaque top-frame isolation origin. The outgoing document has a stored site key or no key. | Defaults |
-| A request with `kMainFrame` resource type has no isolation info. | The requesting document's key, or defaults without a frame |
-| A worker request omits request context. | The worker factory's context |
-| A worker request supplies request context. | The request context, not the factory's |
-| A document-subresource request omits request context. | No factory fallback |
-| A frameless WebSocket has an initiator but no usable isolation origin, or an opaque top-frame isolation origin. | Defaults |
-| A worker request omits its initiator. | The factory's initiator, for rules only |
-| A request has an original initiator and a different request initiator. | The original initiator, for rules only |
-| The top-frame origin is opaque, with or without a precursor. | The raw opaque origin, unchanged |
-| Rule initiators are missing, non-opaque, or opaque, for main-frame, subframe, and subresource requests. | The existing rule origins, unchanged |
-| A request context is rebuilt from a supplied snapshot. | The supplied snapshot |
-| A trusted main-frame redirect changes the key, keeps it, changes defaults to a site, or changes a site to defaults. | The redirect destination's key |
-| A subframe or subresource redirect starts with a site key or defaults. | The captured key |
+```js
+// The a.com page navigates its own tab (tab 1) to a b.com URL.
+// The servers then redirect: b.com -> c.com -> b.com.
+location = 'https://b.com/start'
+```
+
+### 4
+
+**Scenario:** Tab 1 is on an a.com page, which fetches a URL that redirects
+b.com → c.com → b.com.
+
+**Expected:** a.com, for every hop.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
+scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+`https://b.com/end`.
+
+```js
+fetch('https://b.com/start')
+```
+
+### 5
+
+**Scenario:** Tab 1 is on an a.com page, which adds an iframe whose URL
+redirects b.com → c.com → b.com.
+
+**Expected:** a.com, for every hop.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
+scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+`https://b.com/end`.
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/start'
+document.body.appendChild(frame)
+```
+
+### 6
+
+**Scenario:** Tab 1 is on an a.com page, which loads a script whose URL
+redirects from b.com to c.com.
+
+**Expected:** a.com applies to all subresource loads.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The b.com server answers
+`https://b.com/to-c-script` with `302 Found` and
+`Location: https://c.com/ad.js`.
+
+```js
+const script = document.createElement('script')
+script.src = 'https://b.com/to-c-script'
+document.body.appendChild(script)
+```
+
+### 8
+
+**Scenario:** Tab 1 is on an a.com page, which adds an iframe whose URL
+redirects from b.com to c.com.
+
+**Expected:** a.com applies to all subresource loads include loads inside
+iframes that are not a.com
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The b.com server answers
+`https://b.com/to-c-page` with `302 Found` and
+`Location: https://c.com/page.html`.
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/to-c-page'
+document.body.appendChild(frame)
+```
+
+### 10
+
+**Scenario:** Tab 1 navigates to a b.com page, then to an a.com page, and goes
+Back. b.com now redirects to c.com. BFCache is disabled.
+
+**Expected:** c.com, for tab 1's c.com page.
+
+**Step 1.** Start the browser with `--disable-features=BackForwardCache`.
+
+**Step 2.** Tab 1: enter `https://b.com/history` in the address bar. On this
+first visit the b.com server answers with an HTML page. Once the `redirect`
+cookie is set, it answers with `302 Found` and
+`Location: https://c.com/page.html`.
+
+**Step 3.** Tab 1, b.com page: run
+
+```js
+document.cookie = 'redirect=1'
+```
+
+**Step 4.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 5.** Tab 1: click Back. Tab 1 ends on `https://c.com/page.html`.
+
+### 22
+
+**Scenario:** Tab 1 is on an a.com page, which opens tab 2 at a b.com URL that
+redirects to c.com, and c.com redirects back to b.com.
+
+**Expected:** Each hop's destination: b.com, then c.com, then b.com.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
+scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+`https://b.com/end`.
+
+```js
+window.open('https://b.com/start') // opens tab 2
+```
+
+### 23
+
+**Scenario:** Tab 1 is on an a.com page, which opens tab 2 at a b.com URL that
+redirects to a c.com page served with `Content-Security-Policy: sandbox`.
+
+**Expected:** a.com, for requests from tab 1's a.com page. c.com, for a fetch
+from tab 2's c.com page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run the following. The b.com server answers
+`https://b.com/to-c-sandboxed` with `302 Found` and
+`Location: https://c.com/sandboxed.html`. The c.com server sends that page with
+`Content-Security-Policy: sandbox allow-scripts`.
+
+```js
+window.open('https://b.com/to-c-sandboxed') // opens tab 2
+```
+
+## 3. Frames and subresources
+
+### 11
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe.
+
+**Expected:** a.com, for a fetch from the b.com iframe.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 12
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which has a c.com
+iframe.
+
+**Expected:** a.com, for a fetch from the c.com iframe.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+const inner = document.createElement('iframe')
+inner.src = 'https://c.com/page.html'
+document.body.appendChild(inner)
+```
+
+### 18
+
+**Scenario:** Tab 1 is on an a.com page. The address bar then navigates tab 1 to
+a `data:` URL, which adds a b.com iframe.
+
+**Expected:** Default shield settings, for a fetch from the b.com iframe.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1: enter `data:text/html,<body></body>` in the address bar.
+
+**Step 3.** Tab 1, `data:` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 53
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which creates a
+child frame at a blob: URL whose inner origin is b.com.
+
+**Expected:** a.com, for a fetch from the blob: frame — not b.com.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+const url = URL.createObjectURL(
+  new Blob(['<p>child</p>'], { type: 'text/html' }),
+) // blob:https://b.com/<uuid>
+const child = document.createElement('iframe')
+child.src = url
+document.body.appendChild(child)
+```
+
+## 4. Documents with an opaque origin in tab 1
+
+### 13
+
+**Scenario:** Tab 1 navigates to an a.com page served with
+`Content-Security-Policy: sandbox allow-scripts`.
+
+**Expected:** a.com, for a fetch from that page.
+
+**Step 1.** Tab 1: enter `https://a.com/sandboxed.html` in the address bar. The
+a.com server sends this page with
+`Content-Security-Policy: sandbox allow-scripts`.
+
+### 14
+
+**Scenario:** Tab 1 navigates to an a.com page served with
+`Content-Security-Policy: sandbox allow-scripts`, and that page navigates tab 1
+to `about:blank`.
+
+**Expected:** Shield defaults, for a fetch from tab 1's `about:blank` page.
+
+**Step 1.** Tab 1: enter `https://a.com/sandboxed.html` in the address bar. The
+a.com server sends this page with
+`Content-Security-Policy: sandbox allow-scripts`.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+location = 'about:blank'
+```
+
+### 15
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-top-navigation"`. The iframe sets `top.location`
+to `about:blank`.
+
+**Expected:** Shield defaults, for a fetch from tab 1's `about:blank` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-top-navigation'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+top.location = 'about:blank'
+```
+
+### 16
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which sets
+`top.location` to a c.com page.
+
+**Expected:** c.com, for a fetch from tab 1's c.com page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+top.location = 'https://c.com/page.html'
+```
+
+## 5. Opening tab 2
+
+### 7
+
+**Scenario:** Tab 1 is on an a.com page served with
+`Cross-Origin-Opener-Policy: same-origin`. The a.com page opens tab 2 at
+`about:blank`.
+
+**Expected:** a.com's, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/coop.html` in the address bar. The a.com
+server sends this page with `Cross-Origin-Opener-Policy: same-origin`.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+### 17
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. Open Link in New Tab on an `about:blank`
+link in the iframe opens tab 2.
+
+**Expected:** Shields defaults, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run 31
+
+```js
+document.body.innerHTML = '<a href="about:blank">blank</a>'
+```
+
+**Step 4.** Tab 1: right-click the "blank" link in the iframe and choose Open
+Link in New Tab. This opens tab 2.
+
+### 19
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which calls
+`window.open()` with a c.com URL that hasn't responded yet. Tab 2's initial
+empty document fetches a URL.
+
+**Expected:** a.com, for that fetch.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run the following. The c.com server never
+responds to `https://c.com/slow`, so tab 2 stays on its initial empty document.
+
+```js
+const w = window.open('https://c.com/slow') // opens tab 2
+w.fetch('https://e.com/ad.js', { mode: 'no-cors' }).then(
+  () => 'loaded',
+  () => 'blocked',
+) // runs in tab 2's document
+```
+
+### 20
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`.
+
+**Expected:** a.com, for requests from tab 2 and from a c.com iframe added to
+tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://c.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 21
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at a c.com page.
+
+**Expected:** c.com, for the navigation request and a fetch from tab 2's c.com
+page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('https://c.com/page.html') // opens tab 2
+```
+
+### 56
+
+**Scenario:** Tab 1 is on an a.com page. The a.com page adds an iframe that
+loads a b.com page. A script in the b.com iframe creates an HTML document in
+memory and calls `URL.createObjectURL()` for it, which returns a URL of the form
+`blob:https://b.com/<uuid>`. The script then calls `window.open()` with that
+URL, which opens tab 2 at the in-memory document.
+
+**Expected:** b.com, for requests from tab 2's page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+const url = URL.createObjectURL(
+  new Blob(['<p>tab 2</p>'], { type: 'text/html' }),
+) // blob:https://b.com/<uuid>
+window.open(url) // opens tab 2 at the blob: URL
+```
+
+### 24
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at a d.com URL that redirects to `javascript:`, so nothing commits in tab 2.
+
+**Expected:** a.com, for a fetch from a c.com iframe added to tab 2's initial
+empty document.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run the following. The d.com server answers
+`https://d.com/to-javascript` with `302 Found` and
+`Location: javascript:void(0)`. Chromium refuses that redirect, so tab 2 stays
+on its initial empty document.
+
+```js
+window.open('https://d.com/to-javascript') // opens tab 2
+```
+
+**Step 4.** Tab 2, initial empty document: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://c.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 33
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
+with or without `noopener`.
+
+**Expected:** a.com, for a fetch from a c.com iframe in tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run one of these.
+
+```js
+window.open('about:blank') // opens tab 2
+window.open('about:blank', '_blank', 'noopener') // opens tab 2 without an opener
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://c.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 34
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
+and tab 2 opens tab 3 at `about:blank`.
+
+**Expected:** a.com, for a fetch from a c.com iframe in tab 3.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+window.open('about:blank') // opens tab 3
+```
+
+**Step 5.** Tab 3, `about:blank` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://c.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 35
+
+**Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
+b.com iframe. The iframe opens tab 2 at `about:blank`.
+
+**Expected:** Default shield settings, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `data:text/html,<body></body>` in the address bar.
+
+**Step 2.** Tab 1, `data:` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+## 6. Navigations in tab 2
+
+### 25
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 then navigates itself to a c.com page.
+
+**Expected:** c.com, for the navigation request and a fetch from tab 2's c.com
+page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'https://c.com/page.html'
+```
+
+### 26
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2's address bar then navigates it to a c.com page.
+
+**Expected:** c.com, for a fetch from tab 2's c.com page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `https://c.com/page.html` in the address bar.
+
+### 27
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe. The
+[b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2's address bar
+then navigates it to `about:blank`.
+
+**Expected:** Default shield settings, for a fetch from tab 2's new
+`about:blank` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `about:blank` in the address bar.
+
+### 28
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Clicking a link in tab 2 navigates it to a c.com page.
+
+**Expected:** c.com, for a fetch from tab 2's c.com page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+document.body.innerHTML = '<a href="https://c.com/page.html">c.com</a>'
+```
+
+**Step 5.** Tab 2: click the "c.com" link.
+
+### 29
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Clicking a link in tab 2 navigates it to `about:blank?link`.
+
+**Expected:** a.com, for a fetch from tab 2's new `about:blank?link` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+document.body.innerHTML = '<a href="about:blank?link">blank</a>'
+```
+
+**Step 5.** Tab 2: click the "blank" link.
+
+### 30
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 then navigates itself to `about:blank?new`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?new` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?new'
+```
+
+### 31
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe. The
+[b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2 navigates
+itself to a c.com page, and that page navigates tab 2 to `about:blank?self`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?self` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe48')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'https://c.com/page.html'
+```
+
+**Step 5.** Tab 2, c.com page: run
+
+```js
+location = 'about:blank?self'
+```
+
+### 32
+
+**Scenario:** Tab 1 is on a b.com page, which opens tab 2 at a c.com page and
+then tab 1 sets tab 2's `location` to `about:blank`.
+
+**Expected:** b.com, for a fetch from tab 2's `about:blank` page.
+
+**Step 1.** Tab 1: enter `https://b.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, b.com page: run the following. `https://c.com/page.html`
+sends no `Cross-Origin-Opener-Policy` header, so the two tabs stay linked.
+
+```js
+window.w = window.open('https://c.com/page.html') // opens tab 2
+```
+
+**Step 3.** After tab 2 has loaded the c.com page, tab 1, b.com page: run
+
+```js
+w.location = 'about:blank'
+```
+
+### 36
+
+**Scenario:** Tab 1 is on an a.com page, which opens tab 2 at another a.com
+page. The browser then navigates tab 2 to a `data:` URL.
+
+**Expected:** Default shield settings, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+window.open('https://a.com/other.html') // opens tab 2
+```
+
+**Step 3.** Tab 2: enter `data:text/html,<body></body>` in the address bar.
+
+### 41
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
+and tab 2 then navigates to `about:blank#section`.
+
+**Expected:** a.com, for a fetch from a b.com iframe in tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank#section'
+```
+
+**Step 5.** Tab 2, `about:blank#section` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+### 42
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 then starts navigating to a c.com page, which is
+canceled before it commits.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank` page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run the following. The c.com server holds
+`https://c.com/slow` without responding.
+
+```js
+location = 'https://c.com/slow'
+```
+
+**Step 5.** While the navigation is pending, tab 2, `about:blank` page: run the
+fetch.
+
+**Step 6.** Tab 2: click Stop (or press Esc). The navigation is canceled and tab
+2 keeps its `about:blank` page.
+
+**Step 7.** Tab 2, `about:blank` page: run the fetch.
+
+## 7. The opener changes or goes away
+
+### 37
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 1's topmost frame then navigates to another a.com page or
+to a c.com page, changes its fragment, or calls `history.pushState`.
+
+**Expected:** a.com, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Do one of these in tab 1:
+
+- enter `https://a.com/other.html` in the address bar;
+- enter `https://c.com/page.html` in the address bar;
+- in the a.com page, run `location.hash = 'new';`
+- in the a.com page, run `history.pushState(null, '', '/new-path');`
+
+### 38
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 1 then closes.
+
+**Expected:** a.com, for tab 2's first fetch after tab 1 closes.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Close tab 1.
+
+**Step 5.** Tab 2, `about:blank` page: run the fetch.
+
+### 39
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. The b.com iframe then navigates to a c.com page, or is
+removed.
+
+**Expected:** a.com, for a fetch from tab 2.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Do one of these in tab 1. Tab 2 doesn't navigate.
+
+- in the b.com iframe, run `location = 'https://c.com/page.html';` (the iframe
+  navigates itself);
+- in the a.com page, run `document.querySelector('iframe').remove();`
+
+### 40
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
+and tab 2 opens tab 3 at `about:blank`. Tab 2 then closes or navigates to a
+c.com page.
+
+**Expected:** a.com, for a fetch from tab 3.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+window.open('about:blank') // opens tab 3
+```
+
+**Step 5.** Close tab 2, or enter `https://c.com/page.html` in tab 2's address
+bar.
+
+## 8. History, reload and session restore
+
+### 43
+
+**Scenario:** Tab 1 navigates to an a.com page served with
+`Content-Security-Policy: sandbox allow-scripts`, then to a c.com page, then
+goes Back, which restores the a.com page from the back-forward cache.
+
+**Expected:** a.com, for a fetch from the restored a.com page.
+
+**Step 1.** Tab 1: enter `https://a.com/sandboxed.html` in the address bar. The
+a.com server sends this page with
+`Content-Security-Policy: sandbox allow-scripts`.
+
+**Step 2.** Tab 1: enter `https://c.com/page.html` in the address bar.
+
+**Step 3.** Tab 1: click Back. The back-forward cache restores the a.com page;
+it is not reloaded.
+
+### 44
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
+`sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
+and tab 2 navigates itself to `about:blank?history`, then to a c.com page, so
+the `about:blank?history` page is destroyed. Tab 1's topmost frame navigates to
+a d.com page, or tab 1 closes. Tab 2 then goes Back.
+
+**Expected:** a.com, for a fetch from tab 2's recreated `about:blank?history`
+page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?history'
+```
+
+**Step 5.** Tab 2: enter `https://c.com/page.html` in the address bar. The
+back-forward cache never keeps `about:blank` pages, so the `about:blank?history`
+page is destroyed.
+
+**Step 6.** Enter `https://d.com/page.html` in tab 1's address bar, or close
+tab 1.
+
+**Step 7.** Tab 2: click Back. The `about:blank?history` page is loaded again.
+
+### 45
+
+**Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
+b.com iframe with `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2
+at `about:blank`, and tab 2 navigates itself to `about:blank?history`, then to a
+c.com page, so the `about:blank?history` page is destroyed. Tab 1 navigates to a
+b.com page. Tab 2 then goes Back.
+
+**Expected:** Default shield settings, for a fetch from tab 2's recreated
+`about:blank?history` page.
+
+**Step 1.** Tab 1: enter `data:text/html,<body></body>` in the address bar.
+
+**Step 2.** Tab 1, `data:` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.sandbox = 'allow-scripts allow-popups'
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?history'
+```
+
+**Step 5.** Tab 2: enter `https://c.com/page.html` in the address bar. The
+`about:blank?history` page is destroyed.
+
+**Step 6.** Tab 1: enter `https://b.com/page.html` in the address bar.
+
+**Step 7.** Tab 2: click Back. The `about:blank?history` page is loaded again.
+
+### 46
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 navigates itself to `about:blank?reload`, then reloads.
+
+**Expected:** a.com, for a fetch from tab 2's reloaded page.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?reload'
+```
+
+**Step 5.** Tab 2: click Reload.
+
+### 47
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 navigates itself to `about:blank?restore`. Tab 1 closes,
+the browser restarts, and the last session is restored.
+
+**Expected:** a.com's current settings, for a fetch from restored tab 2.
+
+**Step 1.** In brave://settings/getStarted, set "On startup" to "Continue where
+you left off".
+
+**Step 2.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 3.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 4.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 5.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?restore'
+```
+
+**Step 6.** Close tab 1.
+
+**Step 7.** Quit the browser and start it again. Tab 2 is restored at
+`about:blank?restore`.
+
+### 48
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
+at `about:blank`. Tab 2 navigates itself to `about:blank?restore`. Tab 1 closes,
+the browser restarts, the last session is restored, and tab 2 then navigates
+itself to `about:blank?after`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?after` page.
+
+**Step 1.** In brave://settings/getStarted, set "On startup" to "Continue where
+you left off".
+
+**Step 2.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 3.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 4.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 5.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?restore'
+```
+
+**Step 6.** Close tab 1.
+
+**Step 7.** Quit the browser and start it again. Tab 2 is restored at
+`about:blank?restore`.
+
+**Step 8.** Tab 2, `about:blank?restore` page: run
+
+```js
+location = 'about:blank?after'
+```
+
+### 49
+
+**Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
+b.com iframe. The iframe opens tab 2 at `about:blank`, and tab 2 navigates
+itself to `about:blank?restore`. Tab 1 closes, the browser restarts, and the
+last session is restored.
+
+**Expected:** Default shield settings, for a fetch from restored tab 2.
+
+**Step 1.** In brave://settings/getStarted, set "On startup" to "Continue where
+you left off".
+
+**Step 2.** Tab 1: enter `data:text/html,<body></body>` in the address bar.
+
+**Step 3.** Tab 1, `data:` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 4.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 5.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?restore'
+```
+
+**Step 6.** Close tab 1.
+
+**Step 7.** Quit the browser and start it again. Tab 2 is restored at
+`about:blank?restore`.
+
+## 9. Workers and WebSockets
+
+These scenarios use three worker scripts on b.com. Each one makes the request
+named in the message it receives.
+
+`https://b.com/fetch-worker.js`, for dedicated workers:
+
+```js
+onmessage = ({ data }) => {
+  if (data.startsWith('wss:')) {
+    const ws = new WebSocket(data)
+    ws.onopen = () => postMessage('connected')
+    ws.onerror = () => postMessage('blocked')
+  } else {
+    fetch(data, { mode: 'no-cors' }).then(
+      () => postMessage('loaded'),
+      () => postMessage('blocked'),
+    )
+  }
+}
+```
+
+`https://b.com/fetch-shared-worker.js`, for shared workers: the same code,
+inside `onconnect = ({ports: [port]}) => { port.onmessage = …; }`, replying with
+`port.postMessage`.
+
+`https://b.com/fetch-service-worker.js`, for service workers: the same code,
+inside `self.onmessage`, replying with `event.source.postMessage`.
+
+For WebSockets, `wss://e.com/echo` is a WebSocket server.
+
+### 50
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens a
+WebSocket.
+
+**Expected:** a.com, for the WebSocket handshake.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+const ws = new WebSocket('wss://e.com/echo')
+ws.onopen = () => console.log('connected')
+ws.onerror = () => console.log('blocked')
+```
+
+### 51
+
+**Scenario:** Tab 1 is on an a.com page with a b.com iframe, whose dedicated,
+shared, or service worker makes a fetch or opens a WebSocket.
+
+**Expected:** a.com, for the fetch or the WebSocket handshake.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run one of these. Replace the URL with
+`'wss://e.com/echo'` to open a WebSocket instead.
+
+```js
+// Dedicated worker:
+const worker = new Worker('https://b.com/fetch-worker.js')
+worker.onmessage = ({ data }) => console.log(data)
+worker.postMessage('https://e.com/ad.js')
+
+// Shared worker:
+const shared = new SharedWorker('https://b.com/fetch-shared-worker.js')
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+
+// Service worker:
+const reg = await navigator.serviceWorker.register('/fetch-service-worker.js')
+await navigator.serviceWorker.ready
+navigator.serviceWorker.onmessage = ({ data }) => console.log(data)
+reg.active.postMessage('https://e.com/ad.js')
+```
+
+### 52
+
+**Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
+b.com iframe. The iframe's shared worker makes a fetch, follows a redirect from
+b.com to c.com, or opens a WebSocket.
+
+**Expected:** Default shield settings, for the fetch, the redirected request, or
+the WebSocket handshake.
+
+**Step 1.** Tab 1: enter `data:text/html,<body></body>` in the address bar.
+
+**Step 2.** Tab 1, `data:` page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run the following, with one of these URLs:
+`'https://e.com/ad.js'` for a fetch; `'https://b.com/to-c'` for a redirect,
+which the b.com server answers with `302 Found` and
+`Location: https://c.com/page.html`; or `'wss://e.com/echo'` for a WebSocket.
+
+```js
+const shared = new SharedWorker('https://b.com/fetch-shared-worker.js')
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+```
