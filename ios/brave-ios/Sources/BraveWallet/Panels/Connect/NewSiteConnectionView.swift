@@ -100,19 +100,8 @@ public struct NewSiteConnectionView: View {
         Section {
           ForEach(accountInfos) { account in
             Button {
-              switch coin {
-              case .eth:
-                if selectedAccounts.contains(account.id) {
-                  selectedAccounts.remove(account.id)
-                } else {
-                  selectedAccounts.insert(account.id)
-                }
-              case .sol, .ada:
-                // only allow selecting one Solana/Cardano account at a time
-                selectedAccounts = .init(arrayLiteral: account.id)
-              default:
-                break  // not supported
-              }
+              // only allow selecting one account at a time
+              selectedAccounts = .init(arrayLiteral: account.id)
             } label: {
               HStack {
                 AddressView(address: account.address) {

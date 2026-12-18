@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "base/android/jni_android.h"
-#include "base/android/jni_array.h"
 #include "base/android/jni_string.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -64,12 +63,8 @@ void BraveDappPermissionPromptDialogController::ShowDialog() {
 
 void BraveDappPermissionPromptDialogController::OnPrimaryButtonClicked(
     JNIEnv* env,
-    const base::android::JavaRef<jobjectArray>& account_unique_keys,
+    const base::android::JavaRef<jstring>& account_unique_key,
     int permission_lifetime_option) {
-  std::vector<std::string> unique_keys;
-  base::android::AppendJavaStringArrayToStringVector(env, account_unique_keys,
-                                                     &unique_keys);
-
   auto* wallet_service =
       brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
           web_contents_->GetBrowserContext());
@@ -77,18 +72,14 @@ void BraveDappPermissionPromptDialogController::OnPrimaryButtonClicked(
     return;
   }
 
-  // Resolve against the wallet's own accounts, so only accounts that exist can
-  // be granted.
-  std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts;
-  for (const auto& unique_key : unique_keys) {
-    auto account_info =
-        wallet_service->keyring_service()->FindAccountByUniqueKey(unique_key);
-    if (!account_info) {
-      return;
-    }
-    allowed_accounts.push_back(std::move(account_info->account_id));
+  // Resolve against the wallet's own accounts, so only an account that exists
+  // can be granted.
+  auto account_info = wallet_service->keyring_service()->FindAccountByUniqueKey(
+      base::android::ConvertJavaStringToUTF8(env, account_unique_key));
+  if (!account_info) {
+    return;
   }
-  delegate_->ConnectToSite(std::move(allowed_accounts),
+  delegate_->ConnectToSite(std::move(account_info->account_id),
                            permission_lifetime_option);
 }
 

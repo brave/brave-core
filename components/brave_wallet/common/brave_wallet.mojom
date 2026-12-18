@@ -500,7 +500,7 @@ interface PanelHandler {
   // Close the Wallet Chromium side panel (not the popup bubble panel).
   CloseSidePanel();
 
-  ConnectToSite(array<AccountId> accounts, PermissionLifetimeOption option);
+  ConnectToSite(AccountId account_id, PermissionLifetimeOption option);
 
   CancelConnectToSite();
 

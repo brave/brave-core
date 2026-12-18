@@ -38,16 +38,9 @@ namespace permissions {
 
 namespace {
 
-bool IsAccepted(PermissionRequest* request,
-                const std::vector<std::string>& accounts) {
-  for (const auto& account : accounts) {
-    if (base::EndsWith(request->requesting_origin().host(), account,
-                       base::CompareCase::INSENSITIVE_ASCII)) {
-      return true;
-    }
-  }
-
-  return false;
+bool IsAccepted(PermissionRequest* request, const std::string& account) {
+  return base::EndsWith(request->requesting_origin().host(), account,
+                        base::CompareCase::INSENSITIVE_ASCII);
 }
 
 // Returns `account` when granted, a null `AccountIdPtr` otherwise.
@@ -126,7 +119,7 @@ bool BraveWalletPermissionContext::IsRestrictedToSecureOrigins() const {
 
 // static
 void BraveWalletPermissionContext::AcceptOrCancel(
-    const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts,
+    const brave_wallet::mojom::AccountIdPtr& account,
     brave_wallet::mojom::PermissionLifetimeOption option,
     content::WebContents* web_contents) {
   PermissionRequestManager* manager =
@@ -135,13 +128,13 @@ void BraveWalletPermissionContext::AcceptOrCancel(
     return;
   }
 
-  const auto accepted_identifiers =
-      brave_wallet::GetAccountPermissionIdentifiers(accounts);
+  const std::string accepted_identifier =
+      brave_wallet::GetAccountPermissionIdentifier(account);
 
   std::vector<PermissionRequest*> allowed_requests;
   std::vector<PermissionRequest*> cancelled_requests;
   for (const auto& request : manager->Requests()) {
-    if (IsAccepted(request.get(), accepted_identifiers)) {
+    if (IsAccepted(request.get(), accepted_identifier)) {
       const auto options = CreatePermissionLifetimeOptions();
       SetRequestLifetime(options, static_cast<size_t>(option), request.get());
       allowed_requests.push_back(request.get());
@@ -152,16 +145,6 @@ void BraveWalletPermissionContext::AcceptOrCancel(
 
   manager->AcceptDenyCancel(allowed_requests, std::vector<PermissionRequest*>(),
                             cancelled_requests);
-}
-
-// static
-void BraveWalletPermissionContext::AcceptOrCancel(
-    const brave_wallet::mojom::AccountIdPtr& account,
-    brave_wallet::mojom::PermissionLifetimeOption option,
-    content::WebContents* web_contents) {
-  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
-  accounts.push_back(account.Clone());
-  AcceptOrCancel(accounts, option, web_contents);
 }
 
 // static

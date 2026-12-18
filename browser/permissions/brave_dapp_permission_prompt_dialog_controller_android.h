@@ -8,8 +8,6 @@
 
 #include <jni.h>
 
-#include <vector>
-
 #include "base/android/scoped_java_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -24,9 +22,8 @@ class BraveDappPermissionPromptDialogController {
   class Delegate {
    public:
     virtual void OnDialogDismissed() = 0;
-    virtual void ConnectToSite(
-        std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
-        int permission_lifetime_option) = 0;
+    virtual void ConnectToSite(brave_wallet::mojom::AccountIdPtr account,
+                               int permission_lifetime_option) = 0;
     virtual void CancelConnectToSite() = 0;
   };
 
@@ -41,11 +38,11 @@ class BraveDappPermissionPromptDialogController {
   void ShowDialog();
   void DismissDialog();
 
-  // `account_unique_keys` is an array of `brave_wallet::mojom::AccountId`
-  // `unique_key` strings.
+  // `account_unique_key` is the `unique_key` of the single
+  // `brave_wallet::mojom::AccountId` to connect.
   void OnPrimaryButtonClicked(
       JNIEnv* env,
-      const base::android::JavaRef<jobjectArray>& account_unique_keys,
+      const base::android::JavaRef<jstring>& account_unique_key,
       int permission_lifetime_option);
   void OnNegativeButtonClicked(JNIEnv* env);
   void OnDialogDismissed(JNIEnv* env);
