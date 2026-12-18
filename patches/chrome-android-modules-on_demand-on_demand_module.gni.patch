@@ -1,0 +1,18 @@
+diff --git a/chrome/android/modules/on_demand/on_demand_module.gni b/chrome/android/modules/on_demand/on_demand_module.gni
+index 62dbd7bf88f2646c46e20a21b3a271244cae37eb..a96362bf169f5e8871532633330136289d5a7c26 100644
+--- a/chrome/android/modules/on_demand/on_demand_module.gni
++++ b/chrome/android/modules/on_demand/on_demand_module.gni
+@@ -4,6 +4,8 @@
+ 
+ # For features that are large and not frequently used. This module should not
+ # be loaded during start-up, and ideally only due to user actions.
++import("//brave/build/android/config.gni")
++
+ on_demand_module_desc = {
+   name = "on_demand"
+   uses_split = "chrome"
+@@ -15,3 +17,4 @@ on_demand_module_desc = {
+     "//chrome/browser/ui/android/pdf/internal:java",
+   ]
+ }
++on_demand_module_desc.java_deps += brave_on_demand_module_java_deps

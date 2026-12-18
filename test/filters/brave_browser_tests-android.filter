@@ -1,0 +1,13 @@
+##
+## Tests to disable on Android
+##
+## When adding a new filter to this list, please include a short description of
+## why the filter is required and create an associated tracking issue.
+##
+
+# #pdf-text-api-35
+# These need API 35, or S extension 13, which the API 33 CI emulator lacks;
+# Android CI reports the skips as failures.
+# TODO(https://github.com/brave/brave-browser/issues/62918): Re-enable once CI
+# is on API 35+.
+-PdfTextExtractorBrowserTest.*

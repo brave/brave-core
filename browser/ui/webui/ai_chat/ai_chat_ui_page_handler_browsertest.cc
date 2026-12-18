@@ -32,7 +32,9 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/platform_browser_test.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
+#else
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/ui_test_utils.h"
 #endif
@@ -56,9 +58,9 @@ namespace ai_chat {
 constexpr char kExpectedTextContent[] =
     "Hello from a text file.\nThis is line two.";
 
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 constexpr char kExpectedPdfText[] = "This is the way\nI have spoken";
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 
 class AIChatUIPageHandlerBrowserTest : public PlatformBrowserTest,
                                        public mojom::TabDataObserver {
@@ -259,7 +261,7 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
   ai_chat_contents->Close();
 }
 
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
   auto* page_handler = GetPageHandler(web_contents());
   ASSERT_TRUE(page_handler);
@@ -273,12 +275,18 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
   ASSERT_TRUE(result);
   EXPECT_EQ(result->filename, "dummy.pdf");
   EXPECT_EQ(result->type, ai_chat::mojom::UploadedFileType::kPdf);
-  EXPECT_GT(result->data.size(), 0u);
+  EXPECT_EQ(result->data, pdf_bytes);
+#if BUILDFLAG(IS_ANDROID)
+  if (!PdfTextExtractorAndroid::IsSupported()) {
+    EXPECT_FALSE(result->extracted_text.has_value());
+    return;
+  }
+#endif  // BUILDFLAG(IS_ANDROID)
   ASSERT_TRUE(result->extracted_text.has_value());
   EXPECT_EQ(*result->extracted_text, kExpectedPdfText);
 }
 
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessTextFile) {
   auto* page_handler = GetPageHandler(web_contents());
