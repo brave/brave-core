@@ -164,6 +164,9 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 new Runnable() {
                     @Override
                     public void run() {
+                        if (mDismissed) {
+                            return;
+                        }
                         if (mRootView.isShown()) {
                             mPopupWindow.showAtLocation(
                                     mRootView,
