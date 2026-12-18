@@ -28,6 +28,8 @@
 #include "content/public/browser/page.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
+#include "url/gurl.h"
+#include "url/url_constants.h"
 
 namespace psst {
 
@@ -105,6 +107,10 @@ void PrepareParametersForPolicyExecution(
   }
 
   user_script_result.Set(kUserScriptResultInitialExecutionPropName, is_initial);
+}
+
+bool IsPsstAllowedScheme(const GURL& url) {
+  return url.SchemeIs(url::kHttpsScheme) || url.SchemeIs(url::kHttpScheme);
 }
 
 }  // namespace
@@ -393,15 +399,17 @@ void PsstTabWebContentsObserver::OnUserAcceptedPsstSettings(
           {"Injecting policy script for ",
            base::NumberToString(perform_for_uids.size()),
            " task(s), initial execution: ", is_initial ? "yes" : "no"}));
-  RunWithTimeout(
+  const std::string policy_script_with_params =
       MaybeAddParamsToScript(*rule, ScriptSourceType::kPolicyScript,
-                             std::move(user_script_result_dict)),
-      true,
+                             std::move(user_script_result_dict));
+  RunWithTimeout(
+      policy_script_with_params, true,
       base::BindOnce(&PsstTabWebContentsObserver::OnPolicyScriptResult,
-                     page_weak_factory_.GetWeakPtr()));
+                     page_weak_factory_.GetWeakPtr(), std::move(rule)));
 }
 
 void PsstTabWebContentsObserver::OnPolicyScriptResult(
+    std::unique_ptr<MatchedRule> rule,
     base::Value script_result) {
   timeout_timer_.Stop();
   const auto script_result_parsed =
@@ -432,14 +440,22 @@ void PsstTabWebContentsObserver::OnPolicyScriptResult(
           ? std::optional<GURL>(GURL(*script_result_parsed->next_url))
           : std::nullopt;
 
-  // Follow to the next URL only if it is valid URL
-  if (next_url.has_value() && next_url->is_valid()) {
+  // Follow to the next URL only if it is a valid https URL still covered by
+  // the matched rule
+  if (next_url.has_value() && next_url->is_valid() &&
+      IsPsstAllowedScheme(next_url.value()) &&
+      rule->ShouldInsertScript(next_url.value())) {
     Log(mojom::PsstLogLevel::kInfo,
         base::StrCat({"Following the policy script to the next step: ",
                       next_url->path()}));
     web_contents()->GetController().LoadURL(
         next_url.value(), content::Referrer(), ui::PAGE_TRANSITION_LINK,
         std::string());
+  } else if (next_url.has_value()) {
+    Log(mojom::PsstLogLevel::kWarn,
+        base::StrCat({"Ignoring policy script next_url, it is not a valid "
+                      "https URL covered by the matched rule: ",
+                      next_url->possibly_invalid_spec()}));
   }
 }
 
