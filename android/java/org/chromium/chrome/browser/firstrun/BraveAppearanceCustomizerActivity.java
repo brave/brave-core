@@ -8,8 +8,10 @@ import static org.chromium.build.NullUtil.assumeNonNull;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.SparseBooleanArray;
 import android.widget.Button;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -17,6 +19,8 @@ import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.DeviceInfo;
 import org.chromium.base.supplier.OneshotSupplier;
+import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
@@ -28,6 +32,7 @@ import org.chromium.chrome.browser.omnibox.voice.VoiceRecognitionUtil;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
+import org.chromium.chrome.browser.tabbed_mode.BraveCustomizeMenuItems;
 import org.chromium.chrome.browser.toolbar.ToolbarPositionController;
 import org.chromium.chrome.browser.toolbar.ToolbarPositionController.ToolbarPositionAndSource;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
@@ -37,6 +42,7 @@ import org.chromium.chrome.browser.toolbar.adaptive.BraveAdaptiveToolbarPrefs;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
 import org.chromium.ui.base.DeviceFormFactor;
+import org.chromium.ui.modelutil.MVCListAdapter;
 import org.chromium.ui.permissions.ActivityAndroidPermissionDelegate;
 
 import java.lang.ref.WeakReference;
@@ -63,6 +69,9 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             "BraveAppearanceCustomizerActivity.ToolbarShortcutEnabled";
     private static final String KEY_TOOLBAR_SHORTCUT =
             "BraveAppearanceCustomizerActivity.ToolbarShortcut";
+    private static final String KEY_MENU_ITEM_IDS = "BraveAppearanceCustomizerActivity.MenuItemIds";
+    private static final String KEY_MENU_ITEM_VISIBILITY =
+            "BraveAppearanceCustomizerActivity.MenuItemVisibility";
 
     private ViewPager2 mPager;
 
@@ -77,6 +86,9 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     private boolean mBottomToolbarEnabled;
     private boolean mToolbarShortcutEnabled;
     private @AdaptiveToolbarButtonVariant int mToolbarShortcut;
+
+    /** The menu item IDs the user switched on or off. */
+    private final SparseBooleanArray mMenuItemVisibility = new SparseBooleanArray();
 
     @Override
     protected void triggerLayoutInflation() {
@@ -112,6 +124,14 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             mToolbarShortcutEnabled =
                     savedState.getBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
             mToolbarShortcut = savedState.getInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
+            final int[] menuItemIds = savedState.getIntArray(KEY_MENU_ITEM_IDS);
+            final boolean[] menuItemVisibility =
+                    savedState.getBooleanArray(KEY_MENU_ITEM_VISIBILITY);
+            if (menuItemIds != null && menuItemVisibility != null) {
+                for (int i = 0; i < menuItemIds.length; i++) {
+                    mMenuItemVisibility.put(menuItemIds[i], menuItemVisibility[i]);
+                }
+            }
             // Saved as a layout rather than an index, as the steps can change after a recreation.
             mRestoredPageIndex = Math.max(0, mSteps.indexOf(savedState.getInt(KEY_STEP)));
         }
@@ -169,6 +189,9 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             unavailable.add(AdaptiveToolbarButtonVariant.TRANSLATE);
         }
 
+        // The same items as the Customize menu settings, as for a regular tab.
+        final BraveCustomizeMenuItems menuItems = new BraveCustomizeMenuItems(this, profile, false);
+
         mPager.setAdapter(
                 new AppearanceCustomizerAdapter(
                         mSteps,
@@ -178,10 +201,26 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
                         mBottomToolbarEnabled,
                         mToolbarShortcutEnabled,
                         mToolbarShortcut,
+                        getMenuItemData(menuItems.buildMainMenuModelListWithPolicy()),
+                        getMenuItemData(menuItems.buildPageActionsModelList()),
                         this));
         mPager.setCurrentItem(mRestoredPageIndex, false);
 
         super.finishNativeInitialization();
+    }
+
+    /** Returns the data of the given menu items, with the user choices over the saved ones. */
+    private List<MenuItemData> getMenuItemData(final MVCListAdapter.ModelList menuItems) {
+        final List<MenuItemData> menuItemData = new ArrayList<>();
+        CustomizeBraveMenu.populateMenuItemData(getResources(), menuItemData, menuItems);
+        for (int i = 0; i < menuItemData.size(); i++) {
+            final MenuItemData item = menuItemData.get(i);
+            final boolean visible = mMenuItemVisibility.get(item.id, item.checked);
+            if (visible != item.checked) {
+                menuItemData.set(i, new MenuItemData(item.id, item.title, visible));
+            }
+        }
+        return menuItemData;
     }
 
     /** Returns the text ID of the next button while the step at the given position is shown. */
@@ -235,6 +274,15 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         if (mToolbarShortcut != BraveAdaptiveToolbarPrefs.getCustomizationSetting()) {
             AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(mToolbarShortcut);
         }
+
+        // Saved only on change too, so the untouched items keep following their default.
+        for (int i = 0; i < mMenuItemVisibility.size(); i++) {
+            final int menuItemId = mMenuItemVisibility.keyAt(i);
+            final boolean visible = mMenuItemVisibility.valueAt(i);
+            if (visible != CustomizeBraveMenu.isVisible(getResources(), menuItemId)) {
+                CustomizeBraveMenu.setVisible(getResources(), menuItemId, visible);
+            }
+        }
     }
 
     @Override
@@ -249,6 +297,14 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
         outState.putBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
         outState.putInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
+        final int[] menuItemIds = new int[mMenuItemVisibility.size()];
+        final boolean[] menuItemVisibility = new boolean[mMenuItemVisibility.size()];
+        for (int i = 0; i < mMenuItemVisibility.size(); i++) {
+            menuItemIds[i] = mMenuItemVisibility.keyAt(i);
+            menuItemVisibility[i] = mMenuItemVisibility.valueAt(i);
+        }
+        outState.putIntArray(KEY_MENU_ITEM_IDS, menuItemIds);
+        outState.putBooleanArray(KEY_MENU_ITEM_VISIBILITY, menuItemVisibility);
     }
 
     @Override
@@ -263,6 +319,11 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             final boolean enabled, final @AdaptiveToolbarButtonVariant int shortcut) {
         mToolbarShortcutEnabled = enabled;
         mToolbarShortcut = shortcut;
+    }
+
+    @Override
+    public void onMenuItemVisibilityChanged(final @IdRes int menuItemId, final boolean visible) {
+        mMenuItemVisibility.put(menuItemId, visible);
     }
 
     @Override
