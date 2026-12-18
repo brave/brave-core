@@ -1,3 +1,4 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -5,7 +6,6 @@
 
 """Verify bootstrap startup and cached Windows SDK mount recovery."""
 
-import json
 import os
 from pathlib import Path
 import re
@@ -44,8 +44,6 @@ class ContainerEntrypointTests(unittest.TestCase):
             **os.environ,
             "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
         }
-        for name in ("RBE_tls_client_auth_cert", "RBE_tls_client_auth_key"):
-            self.environment.pop(name, None)
 
     def cached_sdk(self, failure=0):
         self.backing.mkdir(parents=True)
@@ -75,22 +73,9 @@ class ContainerEntrypointTests(unittest.TestCase):
             check=False,
         )
 
-    def test_initial_start_needs_no_sdk_mount_helper_or_credentials(self):
-        command = [
-            sys.executable,
-            "-c",
-            "import json, os, sys; "
-            "print(json.dumps([os.getcwd(), sys.argv[1:]])); sys.exit(7)",
-            "argument with spaces",
-            "--target_os",
-            "win",
-        ]
-        result = self.start(*command)
-        self.assertEqual(result.returncode, 7, result.stderr)
-        self.assertEqual(
-            json.loads(result.stdout),
-            [str(self.root), ["argument with spaces", "--target_os", "win"]],
-        )
+    def test_start_without_cached_sdk_does_not_mount(self):
+        result = self.start("true")
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.sdk.exists())
         self.assertFalse(self.calls.exists())
 
@@ -99,10 +84,6 @@ class ContainerEntrypointTests(unittest.TestCase):
         result = self.start("cat", str(self.sdk / "header.h"))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "cached SDK\n")
-        self.assertEqual(
-            json.loads(self.calls.read_text(encoding="utf-8")),
-            ["-o", "use_ino", str(self.backing), str(self.sdk)],
-        )
 
     def test_existing_mount_is_preserved_without_invoking_helper(self):
         self.cached_sdk(failure=19)

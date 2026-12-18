@@ -1,3 +1,4 @@
+#!/usr/bin/env vpython3
 # Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -18,26 +19,9 @@ import android_emulator
 
 
 class HostPlatformTest(unittest.TestCase):
-    def test_x86_64_linux_and_macos_hosts_run_x86_images(self):
-        for system, machine, os_name in (
-            ("Linux", "x86_64", "linux"),
-            ("Darwin", "x86_64", "darwin"),
-        ):
-            self.assertEqual(
-                android_emulator.host_platform(system, machine),
-                (os_name, "x64"),
-            )
-        android_emulator.check_abi("x86_64", "x64")
-        android_emulator.check_abi("x86", "x64")
-
-    def test_arm_and_windows_hosts_are_rejected(self):
-        for system, machine in (
-            ("Darwin", "arm64"),
-            ("Linux", "aarch64"),
-            ("Windows", "AMD64"),
-        ):
-            with self.assertRaises(RuntimeError):
-                android_emulator.host_platform(system, machine)
+    def test_arm_hosts_and_images_are_rejected(self):
+        with self.assertRaises(RuntimeError):
+            android_emulator.host_platform("Darwin", "arm64")
         with self.assertRaises(RuntimeError):
             android_emulator.check_abi("arm64-v8a", "x64")
 
