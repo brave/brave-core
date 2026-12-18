@@ -5305,14 +5305,14 @@ std::vector<uint8_t> ResolveEnsTestRecord(
 class EnsUniversalResolverHandler : public EthCallHandler {
  public:
   EnsUniversalResolverHandler(
+      const EthAddress& universal_resolver_address,
       const GURL& gateway_url,
       const EthAddress& resolver_address,
       const std::map<std::string, EnsTestRecord>& onchain_records,
       const std::vector<std::string>& offchain_hosts)
-      : EthCallHandler(
-            EthAddress::From0xHex(kEnsUniversalResolverAddress).value(),
-            {GetFunctionHashBytes4("resolve(bytes,bytes)"),
-             CallbackSelector()}),
+      : EthCallHandler(universal_resolver_address,
+                       {GetFunctionHashBytes4("resolve(bytes,bytes)"),
+                        CallbackSelector()}),
         gateway_url_(gateway_url),
         resolver_address_(resolver_address),
         onchain_records_(onchain_records),
@@ -5480,12 +5480,27 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
         GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH));
 
     universal_resolver_handler_ = std::make_unique<EnsUniversalResolverHandler>(
+        EthAddress::From0xHex(kEnsUniversalResolverAddress).value(),
         gateway_url(), resolver_address(),
         std::map<std::string, EnsTestRecord>{
-            {onchain_host(), {onchain_eth_addr(), onchain_contenthash()}}},
+            {onchain_host(), {onchain_eth_addr(), onchain_contenthash()}},
+            // Registered on ENS only: must not resolve, because `.asi` names
+            // are looked up through the ASI Universal Resolver.
+            {ens_only_asi_host(), {onchain_eth_addr(), onchain_contenthash()}}},
         std::vector<std::string>{ens_host(), ens_subdomain_host()});
     json_rpc_endpoint_handler_->AddEthCallHandler(
         universal_resolver_handler_.get());
+
+    asi_universal_resolver_handler_ =
+        std::make_unique<EnsUniversalResolverHandler>(
+            EthAddress::From0xHex(kAsiUniversalResolverAddress).value(),
+            gateway_url(), resolver_address(),
+            std::map<std::string, EnsTestRecord>{
+                {asi_host(), {asi_eth_addr(), asi_contenthash()}},
+                {asi_subdomain_host(), {asi_subdomain_eth_addr(), {}}}},
+            std::vector<std::string>{});
+    json_rpc_endpoint_handler_->AddEthCallHandler(
+        asi_universal_resolver_handler_.get());
 
     offchain_gateway_handler_ = std::make_unique<OffchainGatewayHandler>(
         gateway_url(),
@@ -5502,6 +5517,9 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
   std::string ens_host() { return "offchainexample.eth"; }
   std::string ens_subdomain_host() { return "test.offchainexample.eth"; }
   std::string onchain_host() { return "onchainexample.eth"; }
+  std::string asi_host() { return "onchainexample.asi"; }
+  std::string asi_subdomain_host() { return "agent.onchainexample.asi"; }
+  std::string ens_only_asi_host() { return "ensonly.asi"; }
   GURL gateway_url() { return GURL("https://gateway.brave.com/"); }
   EthAddress resolver_address() {
     return EthAddress::From0xHex("0xc1735677a60884abbcf72295e88d47764beda282")
@@ -5518,6 +5536,14 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
 
   EthAddress onchain_eth_addr() {
     return EthAddress::From0xHex("0x1234567890123456789012345678901234567890")
+        .value();
+  }
+  EthAddress asi_eth_addr() {
+    return EthAddress::From0xHex("0xa51a51a51a51a51a51a51a51a51a51a51a51a51a")
+        .value();
+  }
+  EthAddress asi_subdomain_eth_addr() {
+    return EthAddress::From0xHex("0xa52a52a52a52a52a52a52a52a52a52a52a52a52a")
         .value();
   }
 
@@ -5547,6 +5573,15 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
     return bytes;
   }
 
+  std::vector<uint8_t> asi_contenthash() {
+    std::string contenthash =
+        "e30101701220a51a51a51a51a51a51a51a51a"
+        "51a51a51a51a51a51a51a51a51a51a51a51a51a";
+    std::vector<uint8_t> bytes;
+    base::HexStringToBytes(contenthash, &bytes);
+    return bytes;
+  }
+
  protected:
   void HandleRequest(const network::ResourceRequest& request) {
     url_loader_factory_.ClearResponses();
@@ -5567,6 +5602,7 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
   }
 
   std::unique_ptr<EnsUniversalResolverHandler> universal_resolver_handler_;
+  std::unique_ptr<EnsUniversalResolverHandler> asi_universal_resolver_handler_;
   std::unique_ptr<JsonRpcEndpointHandler> json_rpc_endpoint_handler_;
   std::unique_ptr<OffchainGatewayHandler> offchain_gateway_handler_;
 };
@@ -5619,6 +5655,51 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_NoResolver) {
                   l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
       .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr("unknown-host.eth", callback.Get());
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Asi) {
+  // `.asi` names are onchain: no consent required.
+  EXPECT_EQ(
+      decentralized_dns::EnsOffchainResolveMethod::kAsk,
+      decentralized_dns::GetEnsOffchainResolveMethod(local_state_prefs()));
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(asi_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(asi_host(), callback.Get());
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_AsiSubdomain) {
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(asi_subdomain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(asi_subdomain_host(), callback.Get());
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_AsiNeverUsesEnsResolver) {
+  // `ensonly.asi` has a record on the ENS Universal Resolver only. `.asi`
+  // lookups go to the ASI Universal Resolver, where it does not exist.
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_only_asi_host(), callback.Get());
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_AsiNoResolver) {
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr("unknown-host.asi", callback.Get());
   WaitAndVerify(&callback);
 }
 
@@ -5760,6 +5841,15 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Onchain) {
                             mojom::ProviderError::kSuccess, ""))
       .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetContentHash(onchain_host(), callback.Get());
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Asi) {
+  base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
+  EXPECT_CALL(callback,
+              Run(asi_contenthash(), false, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetContentHash(asi_host(), callback.Get());
   WaitAndVerify(&callback);
 }
 

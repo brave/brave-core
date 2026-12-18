@@ -133,7 +133,7 @@ public struct WalletConstants {
   }
 
   /// The supported Ethereum Name Service (ENS) extensions
-  static let supportedENSExtensions = [".eth"]
+  static let supportedENSExtensions = [".eth", ".asi"]
   /// The supported Solana Name Service (SNS) extensions
   static let supportedSNSExtensions = [".sol"]
   /// The supported Unstoppable Domain (UD) extensions
