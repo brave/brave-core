@@ -726,6 +726,9 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_BRAVE_OPEN_NORMAL_TABS" desc="Button label on the private tabs lock screen to navigate to regular tabs instead.">
         Open normal tabs
       </message>
+      <message name="IDS_BRAVE_BROWSER_LOCK_REQUIRES_SCREEN_LOCK" desc="Toast shown over the Android security settings when the user taps Browser lock but the device has no screen lock. 'Browser lock' is the feature name and must match IDS_BRAVE_BROWSER_LOCK_TITLE.">
+        Set a screen lock to use Browser lock
+      </message>
       <message name="IDS_SEND_P3A_ANALYTICS_TITLE" desc="Title for checkbox of send p3a analytics.">
         Allow privacy-preserving product analytics (P3A)
       </message>

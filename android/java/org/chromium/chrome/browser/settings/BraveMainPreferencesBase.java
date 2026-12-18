@@ -127,6 +127,10 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     private static final String PREF_SAFETY_CHECK = "safety_check";
     private static final String PREF_TOOLBAR_SHORTCUT = "toolbar_shortcut";
 
+    // Delay before opening OS security settings from Browser lock, so the toast shown just before
+    // it isn't dropped by the foreground app switching.
+    private static final long SECURITY_SETTINGS_REDIRECT_DELAY_MS = 50;
+
     private final HashMap<String, Preference> mRemovedPreferences = new HashMap<>();
     private @Nullable BraveAccountSectionController mAccountController;
     private @Nullable BraveEmailAliasesSectionController mEmailAliasesController;
@@ -597,26 +601,43 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                     IncognitoReauthSettingUtils.isDeviceScreenLockEnabled();
             invalidateSearchIndexIfBrowserLockGatingChanged(deviceScreenLockEnabled);
             if (!deviceScreenLockEnabled) {
-                // No screen lock: show the upstream "Turn on screen lock in Android settings"
-                // link text as the summary and redirect the tap directly to OS security settings
-                // so the user isn't sent into a useless sub-screen.
-                browserLockPref.setSummary(
-                        IncognitoReauthSettingUtils.getSummaryString(requireActivity()));
+                // No screen lock: redirect the tap straight to OS security settings so the user
+                // isn't sent into a useless sub-screen. The toast explains the redirect and
+                // should appear over the system settings. Some Android releases drop a toast
+                // shown after a request to open another app, so show it first and delay the
+                // intent briefly.
                 browserLockPref.setOnPreferenceClickListener(
                         pref -> {
-                            // This redirect hands control straight back to OS security settings
-                            // and returns shortly after — not a genuine backgrounding, so don't
-                            // let it needlessly re-show the lock on return.
-                            BraveBrowserLockManager.suppressNextRearm();
-                            requireContext()
-                                    .startActivity(
-                                            IncognitoReauthSettingUtils
-                                                    .getSystemSecuritySettingsIntent());
+                            Context context = requireContext();
+                            // Not org.chromium.ui.widget.Toast: that is a custom-view toast, which
+                            // Android hides once Brave goes to the background. This plain text
+                            // toast stays visible over the system settings.
+                            android.widget.Toast.makeText(
+                                            context,
+                                            R.string.brave_browser_lock_requires_screen_lock,
+                                            android.widget.Toast.LENGTH_LONG)
+                                    .show();
+                            PostTask.postDelayedTask(
+                                    TaskTraits.UI_DEFAULT,
+                                    () -> {
+                                        if (!isAdded()
+                                                || getActivity() == null
+                                                || getActivity().isFinishing()) {
+                                            return;
+                                        }
+                                        // This redirect hands control straight back to OS
+                                        // security settings and returns shortly after, not a
+                                        // genuine backgrounding, so don't let it needlessly
+                                        // re-show the lock on return.
+                                        BraveBrowserLockManager.suppressNextRearm();
+                                        context.startActivity(
+                                                IncognitoReauthSettingUtils
+                                                        .getSystemSecuritySettingsIntent());
+                                    },
+                                    SECURITY_SETTINGS_REDIRECT_DELAY_MS);
                             return true;
                         });
             } else {
-                // The description is shown inside the Browser lock screen itself.
-                browserLockPref.setSummary(null);
                 browserLockPref.setOnPreferenceClickListener(null);
             }
         }
