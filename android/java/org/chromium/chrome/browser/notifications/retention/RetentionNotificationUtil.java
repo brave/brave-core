@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Pair;
 
+import androidx.annotation.StringRes;
 import androidx.core.app.NotificationCompat;
 
 import org.chromium.base.ContextUtils;
@@ -95,37 +96,27 @@ public class RetentionNotificationUtil {
                                     BRAVE_BROWSER)),
                     Map.entry(
                             DORMANT_USERS_DAY_14,
-                            new RetentionNotification(
-                                    20,
-                                    14 * 24 * 60,
-                                    BraveChannelDefinitions.ChannelId.BRAVE_BROWSER,
-                                    ContextUtils.getApplicationContext()
-                                            .getResources()
-                                            .getString(
-                                                    R.string
-                                                            .dormant_users_engagement_notification_text_1))),
+                            dormantUsersNotification(
+                                    20, 14, R.string.dormant_users_engagement_notification_text_1)),
                     Map.entry(
                             DORMANT_USERS_DAY_25,
-                            new RetentionNotification(
-                                    21,
-                                    25 * 24 * 60,
-                                    BraveChannelDefinitions.ChannelId.BRAVE_BROWSER,
-                                    ContextUtils.getApplicationContext()
-                                            .getResources()
-                                            .getString(
-                                                    R.string
-                                                            .dormant_users_engagement_notification_text_2))),
+                            dormantUsersNotification(
+                                    21, 25, R.string.dormant_users_engagement_notification_text_2)),
                     Map.entry(
                             DORMANT_USERS_DAY_40,
-                            new RetentionNotification(
+                            dormantUsersNotification(
                                     22,
-                                    40 * 24 * 60,
-                                    BraveChannelDefinitions.ChannelId.BRAVE_BROWSER,
-                                    ContextUtils.getApplicationContext()
-                                            .getResources()
-                                            .getString(
-                                                    R.string
-                                                            .dormant_users_engagement_notification_text_3))));
+                                    40,
+                                    R.string.dormant_users_engagement_notification_text_3)));
+
+    private static RetentionNotification dormantUsersNotification(
+            int id, int days, @StringRes int textId) {
+        return new RetentionNotification(
+                id,
+                days * 24 * 60,
+                BraveChannelDefinitions.ChannelId.BRAVE_BROWSER,
+                ContextUtils.getApplicationContext().getResources().getString(textId));
+    }
 
     public static RetentionNotification getNotificationObject(String notificationType) {
         return sNotificationMap.get(notificationType);
@@ -255,7 +246,8 @@ public class RetentionNotificationUtil {
         alarmManager.set(AlarmManager.RTC_WAKEUP, timeInMilliseconds, pendingIntent);
     }
 
-    public static void scheduleNotificationForEverySunday(Context context, String notificationType) {
+    public static void scheduleNotificationForEverySunday(
+            Context context, String notificationType) {
         RetentionNotification retentionNotification = getNotificationObject(notificationType);
         Calendar currentDate = Calendar.getInstance();
         while (currentDate.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY) {
@@ -276,7 +268,11 @@ public class RetentionNotificationUtil {
                         0 | IntentUtils.getPendingIntentMutabilityFlag(false));
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         assert am != null;
-        am.setRepeating(AlarmManager.RTC_WAKEUP, currentDate.getTimeInMillis(), AlarmManager.INTERVAL_DAY * 7, pendingIntent);
+        am.setRepeating(
+                AlarmManager.RTC_WAKEUP,
+                currentDate.getTimeInMillis(),
+                AlarmManager.INTERVAL_DAY * 7,
+                pendingIntent);
     }
 
     public static void scheduleDormantUsersNotifications(Context context) {
