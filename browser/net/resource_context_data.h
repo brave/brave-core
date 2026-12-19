@@ -16,6 +16,7 @@
 #include "base/memory/ref_counted.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/supports_user_data.h"
+#include "base/types/optional_ref.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/content_browser_client.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
@@ -93,7 +94,8 @@ class ResourceContextData : public base::SupportsUserData::Data {
       content::GlobalRenderFrameHostToken render_frame_token,
       const url::Origin& origin,
       const net::IsolationInfo& isolation_info,
-      const brave_shields::ShieldsSettingsOrigin& worker_origin);
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          worker_origin);
 
   void RemoveProxy(BraveProxyingURLLoaderFactory<T>* proxy);
   void RemoveProxyWebSocket(BraveProxyingWebSocket<T>* proxy);
