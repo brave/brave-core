@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_UI_WEBUI_BRAVE_WALLET_WALLET_PANEL_WALLET_PANEL_HANDLER_H_
 
 #include <string>
-#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -48,7 +47,7 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
   void CloseUI() override;
   void CloseSidePanel() override;
   void ConnectToSite(
-      std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
+      brave_wallet::mojom::AccountIdPtr account_id,
       brave_wallet::mojom::PermissionLifetimeOption option) override;
   void CancelConnectToSite() override;
   void GetPendingPermissionRequest(

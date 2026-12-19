@@ -186,13 +186,13 @@ void WalletPanelHandler::CloseSidePanel() {
 }
 
 void WalletPanelHandler::ConnectToSite(
-    std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
+    brave_wallet::mojom::AccountIdPtr account_id,
     brave_wallet::mojom::PermissionLifetimeOption option) {
   if (!web_contents()) {
     return;
   }
 
-  permissions::BraveWalletPermissionContext::AcceptOrCancel(accounts, option,
+  permissions::BraveWalletPermissionContext::AcceptOrCancel(account_id, option,
                                                             web_contents());
 }
 

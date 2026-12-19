@@ -434,7 +434,7 @@ class PermissionManagerIncognitoBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(
         base::test::RunUntil([&] { return observer->IsShowingBubble(); }));
     permissions::BraveWalletPermissionContext::AcceptOrCancel(
-        accounts, brave_wallet::mojom::PermissionLifetimeOption::kForever,
+        accounts[0], brave_wallet::mojom::PermissionLifetimeOption::kForever,
         web_contents);
 
     EXPECT_EQ(request_permissions_future.Take(), accounts);
