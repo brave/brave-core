@@ -44,12 +44,11 @@ struct SidebarItemUpdate {
 //
 // Adding a built-in item therefore needs no change here. Give it an id in
 // SidebarItem::BuiltInItemType, then add a row to kBuiltInItems in
-// //brave/browser/ui/sidebar/profile_built_in_item_provider.cc - that row
-// carries its title, url, panel type and availability, and the kBuiltInItems
-// comments lists the rest. Everything this class does - ordering, persistence,
-// hiding, insertion at its default position on upgrade, removal once it stops
-// being available - then applies to the new item as it does to every other
-// built-in one.
+// //brave/browser/ui/sidebar/built_in_item_catalog.cc - that one row carries
+// its title, icon, url, panel behaviour and availability. Everything this class
+// does - ordering, persistence, hiding, insertion at its default position on
+// upgrade, removal once it stops being available - then applies to the new item
+// as it does to every other built-in one.
 class SidebarService : public KeyedService {
  public:
   // Persisted as an int in the kSidebarShowOption pref. A new option can be

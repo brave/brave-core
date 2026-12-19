@@ -23,6 +23,10 @@ class SidebarWebPanelController;
 class TabStripModel;
 enum class SidePanelEntryId;
 
+namespace gfx {
+struct VectorIcon;
+}  // namespace gfx
+
 namespace content {
 class WebContents;
 }  // namespace content
@@ -49,6 +53,11 @@ bool IsWebPanelRelatedFocusChange(
 bool HiddenDefaultSidebarItemsContains(SidebarService* service,
                                        const GURL& url);
 GURL ConvertURLToBuiltInItemURL(const GURL& url);
+
+// The sidebar strip icon for `type`. CHECKs for a type this build ships no
+// catalog row for; callers only ask about items the provider offered them.
+const gfx::VectorIcon& GetBuiltInItemIcon(SidebarItem::BuiltInItemType type);
+
 SidePanelEntryId SidePanelIdFromSideBarItemType(
     SidebarItem::BuiltInItemType type);
 SidePanelEntryId SidePanelIdFromSideBarItem(const SidebarItem& item);
