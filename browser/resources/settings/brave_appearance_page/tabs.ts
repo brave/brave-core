@@ -225,6 +225,10 @@ export class SettingsBraveAppearanceTabsElement extends SettingsBraveAppearanceT
   private isScrollableHorizontalTabStripFlagEnabled() {
     return loadTimeData.getBoolean('isScrollableHorizontalTabStripEnabled');
   }
+
+  private isDuplicateTabShimmerFlagEnabled_() {
+    return loadTimeData.getBoolean('isDuplicateTabShimmerFlagEnabled')
+  }
 }
 
 customElements.define(SettingsBraveAppearanceTabsElement.is, SettingsBraveAppearanceTabsElement)

@@ -425,6 +425,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[brave_tabs::kAlwaysUseMiniAccentIcon] =
       settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[brave_tabs::kDuplicateTabShimmerEnabled] =
+      settings_api::PrefType::kBoolean;
 #endif
 
 #if BUILDFLAG(IS_WIN)

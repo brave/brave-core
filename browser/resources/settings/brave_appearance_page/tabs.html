@@ -125,6 +125,16 @@
   label="$i18n{SETTINGS_APPEARANCE_SETTINGS_TABS_MIDDLE_CLICK_CLOSE_TAB}">
 </settings-toggle-button>
 
+<!-- Duplicate tab highlighting -->
+<template is="dom-if" if="[[isDuplicateTabShimmerFlagEnabled_()]]">
+  <settings-toggle-button
+    pref-key="brave.tabs.duplicate_tab_shimmer_enabled"
+    class="cr-row"
+    label="$i18n{SETTINGS_APPEARANCE_SETTINGS_TABS_HIGHLIGHT_DUPLICATE_TABS}"
+    sub-label="$i18n{SETTINGS_APPEARANCE_SETTINGS_TABS_HIGHLIGHT_DUPLICATE_TABS_DESC}">
+  </settings-toggle-button>
+</template>
+
 <template is="dom-if" if="[[isScrollableHorizontalTabStripFlagEnabled()]]">
   <settings-toggle-button
     pref-key="brave.tabs.scrollable_horizontal_tab_strip"
