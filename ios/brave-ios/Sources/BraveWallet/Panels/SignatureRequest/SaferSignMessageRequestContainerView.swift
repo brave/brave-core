@@ -29,6 +29,16 @@ struct SaferSignMessageRequestContainerView: View {
 
   @State private var isShowingDetails: Bool = false
 
+  /// The request whose sign button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != request.id
+  }
+
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.pixelLength) private var pixelLength
   @ScaledMetric private var faviconSize = 48
@@ -99,6 +109,11 @@ struct SaferSignMessageRequestContainerView: View {
     }
     .navigationTitle(Strings.Wallet.swapConfirmationTitle)
     .navigationBarTitleDisplayMode(.inline)
+    .task(id: request.id) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = request.id
+    }
   }
 
   /// Header containing the current requests network chain name, and a `1 of N` & `Next` button when there are multiple requests.
@@ -222,6 +237,7 @@ struct SaferSignMessageRequestContainerView: View {
     .controlSize(.large)
     .disabled(requestIndex != 0)
     Button {  // approve
+      guard !isSignDelayed else { return }
       action(true)
     } label: {
       Label(Strings.Wallet.sign, braveSystemImage: "leo.key")
@@ -229,6 +245,6 @@ struct SaferSignMessageRequestContainerView: View {
     }
     .buttonStyle(.filled)
     .controlSize(.large)
-    .disabled(requestIndex != 0)
+    .disabled(requestIndex != 0 || isSignDelayed)
   }
 }

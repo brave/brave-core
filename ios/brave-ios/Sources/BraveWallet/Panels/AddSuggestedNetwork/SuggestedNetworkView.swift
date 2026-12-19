@@ -32,6 +32,23 @@ struct SuggestedNetworkView: View {
   @State private var customNetworkError: CustomNetworkError?
   @State private var isLoading: Bool = false
 
+  /// The request whose approve button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a prompt that was just
+  /// drawn.
+  @State private var approveEnabledRequestId: String?
+
+  private var requestId: String {
+    switch mode {
+    case .addNetwork(let request): return request.networkInfo.chainId
+    case .switchNetworks(let request): return request.requestId
+    }
+  }
+
+  private var isApproveDelayed: Bool {
+    approveEnabledRequestId != requestId
+  }
+
   @ScaledMetric private var blockieSize = 24
   private let maxBlockieSize: CGFloat = 72
   @ScaledMetric private var faviconSize = 48
@@ -252,6 +269,12 @@ struct SuggestedNetworkView: View {
           handleAddNetworkCompletion
       }
     }
+    .task(id: requestId) {
+      let requestId = requestId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      approveEnabledRequestId = requestId
+    }
   }
 
   private var actionButtonTitle: String {
@@ -289,6 +312,7 @@ struct SuggestedNetworkView: View {
     WalletLoadingButton(
       isLoading: isLoading,
       action: {  // approve
+        guard !isApproveDelayed else { return }
         handleAction(approved: true)
       },
       label: {
@@ -301,7 +325,7 @@ struct SuggestedNetworkView: View {
     )
     .buttonStyle(.filled)
     .controlSize(.large)
-    .disabled(isLoading)
+    .disabled(isLoading || isApproveDelayed)
   }
 
   private func handleAction(approved: Bool) {

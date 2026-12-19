@@ -1133,6 +1133,7 @@ public class TransactionConfirmationStore: ObservableObject, WalletObserverStore
     .sorted(by: { $0.createdTime > $1.createdTime })
   }
 
+  @discardableResult
   @MainActor func confirm(
     transaction: BraveWallet.TransactionInfo
   ) async -> String? {
