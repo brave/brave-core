@@ -19,10 +19,10 @@ matters.
      navigate to (for example `http:`, `https:`, `blob:` of those,
      `chrome-extension:`, but not `chrome:`).
 
-2. A sandboxed [`https://a.com`](https://a.com/) page still uses a.com, and a
+   A sandboxed [`https://a.com`](https://a.com/) page still uses a.com, and a
    `blob:https://b.com/…` page uses b.com.
 
-3. **Otherwise, the settings origin inherited from its opener.** This applies to
+2. **Otherwise, the settings origin inherited from its opener.** This applies to
    documents such as `about:blank`, `data:` or privileged pages. It is the
    settings origin of the opening tab's top-level document, and that origin was
    found by the same rules, so it can come from further up the opener chain. If
@@ -64,8 +64,7 @@ the same rules and are out of the scope of this document.
 
 Each scenario says which site's Shields settings apply to a request. Tab 1
 contains the opener frame, tab 2 is the tab or window it opens, and tab 3 is a
-tab or window that tab 2 opens. The number in each heading is the scenario's
-number in the table. Scenario 56 is new.
+tab or window that tab 2 opens.
 
 ## Conventions
 
@@ -129,7 +128,7 @@ always clear cookies when windows are closed.
 location = 'https://b.com/page.html'
 ```
 
-### 9
+### 3
 
 **Scenario:** Tab 1 is on an a.com page and starts navigating to a b.com page
 that hasn't responded yet.
@@ -150,7 +149,7 @@ fetch.
 
 ## 2. Server redirects
 
-### 3
+### 4
 
 **Scenario:** Tab 1 is on an a.com page. The a.com page navigates tab 1 to a
 b.com URL. The b.com server responds with a redirect to c.com, and the c.com
@@ -170,7 +169,7 @@ c.com server answers that with `302 Found` and `Location: https://b.com/end`.
 location = 'https://b.com/start'
 ```
 
-### 4
+### 5
 
 **Scenario:** Tab 1 is on an a.com page, which fetches a URL that redirects
 b.com → c.com → b.com.
@@ -180,14 +179,14 @@ b.com → c.com → b.com.
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
 **Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
-scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+scenario 4: `https://b.com/start` to `https://c.com/middle`, then to
 `https://b.com/end`.
 
 ```js
 fetch('https://b.com/start')
 ```
 
-### 5
+### 6
 
 **Scenario:** Tab 1 is on an a.com page, which adds an iframe whose URL
 redirects b.com → c.com → b.com.
@@ -197,7 +196,7 @@ redirects b.com → c.com → b.com.
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
 **Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
-scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+scenario 4: `https://b.com/start` to `https://c.com/middle`, then to
 `https://b.com/end`.
 
 ```js
@@ -206,7 +205,7 @@ frame.src = 'https://b.com/start'
 document.body.appendChild(frame)
 ```
 
-### 6
+### 7
 
 **Scenario:** Tab 1 is on an a.com page, which loads a script whose URL
 redirects from b.com to c.com.
@@ -245,7 +244,7 @@ frame.src = 'https://b.com/to-c-page'
 document.body.appendChild(frame)
 ```
 
-### 10
+### 9
 
 **Scenario:** Tab 1 navigates to a b.com page, then to an a.com page, and goes
 Back. b.com now redirects to c.com. BFCache is disabled.
@@ -269,7 +268,7 @@ document.cookie = 'redirect=1'
 
 **Step 5.** Tab 1: click Back. Tab 1 ends on `https://c.com/page.html`.
 
-### 22
+### 10
 
 **Scenario:** Tab 1 is on an a.com page, which opens tab 2 at a b.com URL that
 redirects to c.com, and c.com redirects back to b.com.
@@ -279,14 +278,14 @@ redirects to c.com, and c.com redirects back to b.com.
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
 **Step 2.** Tab 1, a.com page: run the following. The servers redirect as in
-scenario 3: `https://b.com/start` to `https://c.com/middle`, then to
+scenario 4: `https://b.com/start` to `https://c.com/middle`, then to
 `https://b.com/end`.
 
 ```js
 window.open('https://b.com/start') // opens tab 2
 ```
 
-### 23
+### 11
 
 **Scenario:** Tab 1 is on an a.com page, which opens tab 2 at a b.com URL that
 redirects to a c.com page served with `Content-Security-Policy: sandbox`.
@@ -307,7 +306,7 @@ window.open('https://b.com/to-c-sandboxed') // opens tab 2
 
 ## 3. Frames and subresources
 
-### 11
+### 12
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe.
 
@@ -323,7 +322,7 @@ frame.src = 'https://b.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 12
+### 13
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which has a c.com
 iframe.
@@ -348,7 +347,7 @@ inner.src = 'https://c.com/page.html'
 document.body.appendChild(inner)
 ```
 
-### 18
+### 14
 
 **Scenario:** Tab 1 is on an a.com page. The address bar then navigates tab 1 to
 a `data:` URL, which adds a b.com iframe.
@@ -367,7 +366,7 @@ frame.src = 'https://b.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 53
+### 15
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which creates a
 child frame at a blob: URL whose inner origin is b.com.
@@ -397,7 +396,7 @@ document.body.appendChild(child)
 
 ## 4. Documents with an opaque origin in tab 1
 
-### 13
+### 16
 
 **Scenario:** Tab 1 navigates to an a.com page served with
 `Content-Security-Policy: sandbox allow-scripts`.
@@ -408,7 +407,7 @@ document.body.appendChild(child)
 a.com server sends this page with
 `Content-Security-Policy: sandbox allow-scripts`.
 
-### 14
+### 17
 
 **Scenario:** Tab 1 navigates to an a.com page served with
 `Content-Security-Policy: sandbox allow-scripts`, and that page navigates tab 1
@@ -426,7 +425,7 @@ a.com server sends this page with
 location = 'about:blank'
 ```
 
-### 15
+### 18
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-top-navigation"`. The iframe sets `top.location`
@@ -451,7 +450,7 @@ document.body.appendChild(frame)
 top.location = 'about:blank'
 ```
 
-### 16
+### 19
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which sets
 `top.location` to a c.com page.
@@ -476,7 +475,7 @@ top.location = 'https://c.com/page.html'
 
 ## 5. Opening tab 2
 
-### 7
+### 20
 
 **Scenario:** Tab 1 is on an a.com page served with
 `Cross-Origin-Opener-Policy: same-origin`. The a.com page opens tab 2 at
@@ -493,7 +492,7 @@ server sends this page with `Cross-Origin-Opener-Policy: same-origin`.
 window.open('about:blank') // opens tab 2
 ```
 
-### 17
+### 21
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. Open Link in New Tab on an `about:blank`
@@ -521,7 +520,7 @@ document.body.innerHTML = '<a href="about:blank">blank</a>'
 **Step 4.** Tab 1: right-click the "blank" link in the iframe and choose Open
 Link in New Tab. This opens tab 2.
 
-### 19
+### 22
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which calls
 `window.open()` with a c.com URL that hasn't responded yet. Tab 2's initial
@@ -550,7 +549,7 @@ w.fetch('https://e.com/ad.js', { mode: 'no-cors' }).then(
 ) // runs in tab 2's document
 ```
 
-### 20
+### 23
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`.
@@ -582,7 +581,7 @@ frame.src = 'https://c.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 21
+### 24
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at a c.com page.
@@ -606,7 +605,7 @@ document.body.appendChild(frame)
 window.open('https://c.com/page.html') // opens tab 2
 ```
 
-### 56
+### 25
 
 **Scenario:** Tab 1 is on an a.com page. The a.com page adds an iframe that
 loads a b.com page. A script in the b.com iframe creates an HTML document in
@@ -635,7 +634,7 @@ const url = URL.createObjectURL(
 window.open(url) // opens tab 2 at the blob: URL
 ```
 
-### 24
+### 26
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at a d.com URL that redirects to `javascript:`, so nothing commits in tab 2.
@@ -670,7 +669,7 @@ frame.src = 'https://c.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 33
+### 27
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
@@ -704,7 +703,7 @@ frame.src = 'https://c.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 34
+### 28
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
@@ -743,7 +742,7 @@ frame.src = 'https://c.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 35
+### 29
 
 **Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
 b.com iframe. The iframe opens tab 2 at `about:blank`.
@@ -768,7 +767,7 @@ window.open('about:blank') // opens tab 2
 
 ## 6. Navigations in tab 2
 
-### 25
+### 30
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 then navigates itself to a c.com page.
@@ -798,7 +797,7 @@ window.open('about:blank') // opens tab 2
 location = 'https://c.com/page.html'
 ```
 
-### 26
+### 31
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2's address bar then navigates it to a c.com page.
@@ -823,7 +822,7 @@ window.open('about:blank') // opens tab 2
 
 **Step 4.** Tab 2: enter `https://c.com/page.html` in the address bar.
 
-### 27
+### 32
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe. The
 [b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2's address bar
@@ -850,7 +849,7 @@ window.open('about:blank') // opens tab 2
 
 **Step 4.** Tab 2: enter `about:blank` in the address bar.
 
-### 28
+### 33
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Clicking a link in tab 2 navigates it to a c.com page.
@@ -881,7 +880,7 @@ document.body.innerHTML = '<a href="https://c.com/page.html">c.com</a>'
 
 **Step 5.** Tab 2: click the "c.com" link.
 
-### 29
+### 34
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Clicking a link in tab 2 navigates it to `about:blank?link`.
@@ -912,7 +911,7 @@ document.body.innerHTML = '<a href="about:blank?link">blank</a>'
 
 **Step 5.** Tab 2: click the "blank" link.
 
-### 30
+### 35
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 then navigates itself to `about:blank?new`.
@@ -941,7 +940,7 @@ window.open('about:blank') // opens tab 2
 location = 'about:blank?new'
 ```
 
-### 31
+### 36
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe. The
 [b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2 navigates
@@ -977,7 +976,7 @@ location = 'https://c.com/page.html'
 location = 'about:blank?self'
 ```
 
-### 32
+### 37
 
 **Scenario:** Tab 1 is on a b.com page, which opens tab 2 at a c.com page and
 then tab 1 sets tab 2's `location` to `about:blank`.
@@ -999,7 +998,7 @@ window.w = window.open('https://c.com/page.html') // opens tab 2
 w.location = 'about:blank'
 ```
 
-### 36
+### 38
 
 **Scenario:** Tab 1 is on an a.com page, which opens tab 2 at another a.com
 page. The browser then navigates tab 2 to a `data:` URL.
@@ -1016,7 +1015,7 @@ window.open('https://a.com/other.html') // opens tab 2
 
 **Step 3.** Tab 2: enter `data:text/html,<body></body>` in the address bar.
 
-### 41
+### 39
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
@@ -1055,7 +1054,7 @@ frame.src = 'https://b.com/page.html'
 document.body.appendChild(frame)
 ```
 
-### 42
+### 40
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 then starts navigating to a c.com page, which is
@@ -1096,7 +1095,7 @@ fetch.
 
 ## 7. The opener changes or goes away
 
-### 37
+### 41
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 1's topmost frame then navigates to another a.com page or
@@ -1127,7 +1126,7 @@ window.open('about:blank') // opens tab 2
 - in the a.com page, run `location.hash = 'new';`
 - in the a.com page, run `history.pushState(null, '', '/new-path');`
 
-### 38
+### 42
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 1 then closes.
@@ -1154,7 +1153,7 @@ window.open('about:blank') // opens tab 2
 
 **Step 5.** Tab 2, `about:blank` page: run the fetch.
 
-### 39
+### 43
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. The b.com iframe then navigates to a c.com page, or is
@@ -1184,7 +1183,7 @@ window.open('about:blank') // opens tab 2
   navigates itself);
 - in the a.com page, run `document.querySelector('iframe').remove();`
 
-### 40
+### 44
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
@@ -1221,7 +1220,7 @@ bar.
 
 ## 8. History, reload and session restore
 
-### 43
+### 45
 
 **Scenario:** Tab 1 navigates to an a.com page served with
 `Content-Security-Policy: sandbox allow-scripts`, then to a c.com page, then
@@ -1238,7 +1237,7 @@ a.com server sends this page with
 **Step 3.** Tab 1: click Back. The back-forward cache restores the a.com page;
 it is not reloaded.
 
-### 44
+### 46
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe that has
 `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2 at `about:blank`,
@@ -1281,7 +1280,7 @@ tab 1.
 
 **Step 7.** Tab 2: click Back. The `about:blank?history` page is loaded again.
 
-### 45
+### 47
 
 **Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
 b.com iframe with `sandbox="allow-scripts allow-popups"`. The iframe opens tab 2
@@ -1322,7 +1321,7 @@ location = 'about:blank?history'
 
 **Step 7.** Tab 2: click Back. The `about:blank?history` page is loaded again.
 
-### 46
+### 48
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 navigates itself to `about:blank?reload`, then reloads.
@@ -1353,7 +1352,7 @@ location = 'about:blank?reload'
 
 **Step 5.** Tab 2: click Reload.
 
-### 47
+### 49
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 navigates itself to `about:blank?restore`. Tab 1 closes,
@@ -1391,7 +1390,7 @@ location = 'about:blank?restore'
 **Step 7.** Quit the browser and start it again. Tab 2 is restored at
 `about:blank?restore`.
 
-### 48
+### 50
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens tab 2
 at `about:blank`. Tab 2 navigates itself to `about:blank?restore`. Tab 1 closes,
@@ -1436,7 +1435,7 @@ location = 'about:blank?restore'
 location = 'about:blank?after'
 ```
 
-### 49
+### 51
 
 **Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
 b.com iframe. The iframe opens tab 2 at `about:blank`, and tab 2 navigates
@@ -1506,7 +1505,7 @@ inside `self.onmessage`, replying with `event.source.postMessage`.
 
 For WebSockets, `wss://e.com/echo` is a WebSocket server.
 
-### 50
+### 52
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, which opens a
 WebSocket.
@@ -1531,7 +1530,7 @@ ws.onopen = () => console.log('connected')
 ws.onerror = () => console.log('blocked')
 ```
 
-### 51
+### 53
 
 **Scenario:** Tab 1 is on an a.com page with a b.com iframe, whose dedicated,
 shared, or service worker makes a fetch or opens a WebSocket.
@@ -1569,7 +1568,7 @@ navigator.serviceWorker.onmessage = ({ data }) => console.log(data)
 reg.active.postMessage('https://e.com/ad.js')
 ```
 
-### 52
+### 54
 
 **Scenario:** The address bar navigates tab 1 to a `data:` URL, which adds a
 b.com iframe. The iframe's shared worker makes a fetch, follows a redirect from
