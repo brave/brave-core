@@ -519,7 +519,7 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
   }
   ctx->set_first_party_origin_for_adblock_rules(
       url::Origin::Create(brave_shields::ShieldsSettingsOrigin::ForRequest(
-                              request, render_frame_token, request_initiator)
+                              request, render_frame_token, isolation_info)
                               .GetURL()));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.

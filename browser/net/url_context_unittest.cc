@@ -92,6 +92,8 @@ TEST_F(BraveRequestInfoTest,
   ASSERT_TRUE(ctx->request_initiator());
   EXPECT_EQ(factory_initiator, *ctx->request_initiator());
   EXPECT_EQ(factory_top_frame_origin.GetURL(), ctx->tab_origin());
+  EXPECT_EQ(factory_top_frame_origin,
+            ctx->first_party_origin_for_adblock_rules());
   EXPECT_EQ(ctx->network_anonymization_key(),
             factory_isolation_info.network_anonymization_key());
 }
@@ -163,6 +165,8 @@ TEST_F(BraveRequestInfoTest, RequestContextOverridesFactoryContext) {
   ASSERT_TRUE(ctx->request_initiator());
   EXPECT_EQ(request_initiator, *ctx->request_initiator());
   EXPECT_EQ(request_top_frame_origin.GetURL(), ctx->tab_origin());
+  EXPECT_EQ(request_top_frame_origin,
+            ctx->first_party_origin_for_adblock_rules());
   EXPECT_EQ(ctx->network_anonymization_key(),
             request.trusted_params->isolation_info.network_anonymization_key());
 }
@@ -188,6 +192,7 @@ TEST_F(BraveRequestInfoTest,
 
   EXPECT_FALSE(ctx->request_initiator());
   EXPECT_TRUE(ctx->tab_origin().is_empty());
+  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
   EXPECT_TRUE(ctx->network_anonymization_key().IsEmpty());
 }
 
@@ -232,39 +237,41 @@ TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesMainFrame) {
                 ->first_party_origin_for_adblock_rules());
 }
 
-// A main frame navigation to a URL that can't be a Shields settings key uses
-// the profile defaults, so its first party is opaque. Neither the initiator
-// nor the precursor of a sandboxed initiator is used.
+// Without access to navigation-owned inheritance, a destination that cannot
+// supply a key uses the available isolation context, not the initiator.
 TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesOpaqueMainFrameUsesDefaults) {
+       FirstPartyOriginForAdblockRulesOpaqueMainFrameUsesIsolationFallback) {
   const GURL url("data:text/html,hello");
   constexpr auto kMainFrame = blink::mojom::ResourceType::kMainFrame;
   const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
+  const url::Origin b_com = url::Origin::Create(GURL("https://b.com"));
 
-  EXPECT_TRUE(MakeCTX(url, kMainFrame)
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
-  EXPECT_TRUE(MakeCTX(url, kMainFrame, a_com)
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
-  EXPECT_TRUE(MakeCTX(url, kMainFrame, a_com.DeriveNewOpaqueOrigin())
+  EXPECT_EQ(a_com, MakeCTX(url, kMainFrame, b_com, a_com)
+                       ->first_party_origin_for_adblock_rules());
+  EXPECT_EQ(a_com,
+            MakeCTX(url, kMainFrame, b_com, a_com.DeriveNewOpaqueOrigin())
+                ->first_party_origin_for_adblock_rules());
+  EXPECT_TRUE(MakeCTX(url, kMainFrame, b_com)
                   ->first_party_origin_for_adblock_rules()
                   .opaque());
 }
 
-// Requests without a frame, such as a worker's, use the compatibility
-// fallback of `ShieldsSettingsOrigin::ForRequest()`.
 TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesWithoutFrame) {
   const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
   const url::Origin b_com = url::Origin::Create(GURL("https://b.com"));
+  const GURL url("https://c.com/script.js");
+  constexpr auto kScript = blink::mojom::ResourceType::kScript;
 
-  EXPECT_EQ(b_com, MakeCTX(GURL("https://c.com/script.js"),
-                           blink::mojom::ResourceType::kScript, b_com, a_com)
+  EXPECT_EQ(a_com, MakeCTX(url, kScript, b_com, a_com)
                        ->first_party_origin_for_adblock_rules());
-  EXPECT_EQ(url::Origin::Create(GURL("https://c.com")),
-            MakeCTX(GURL("https://c.com/script.js"),
-                    blink::mojom::ResourceType::kScript)
-                ->first_party_origin_for_adblock_rules());
+  EXPECT_EQ(a_com, MakeCTX(url, kScript, b_com.DeriveNewOpaqueOrigin(), a_com)
+                       ->first_party_origin_for_adblock_rules());
+  EXPECT_TRUE(MakeCTX(url, kScript, b_com, url::Origin())
+                  ->first_party_origin_for_adblock_rules()
+                  .opaque());
+  EXPECT_TRUE(MakeCTX(url, kScript, b_com)
+                  ->first_party_origin_for_adblock_rules()
+                  .opaque());
 }
 
 }  // namespace
