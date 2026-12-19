@@ -23,6 +23,7 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.base.test.util.DoNotBatch;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
@@ -32,8 +33,10 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.appearance.settings.AppearanceSettingsFragment;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.preferences.ProfilePreferenceKeys;
+import org.chromium.chrome.browser.profiles.ProfileSharedPreferences;
+import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.ui.base.DeviceFormFactor;
@@ -214,14 +217,17 @@ public class BraveAppearancePreferencesTest {
     @Restriction(DeviceFormFactor.PHONE)
     @EnableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
     public void testEnableBottomBarInitializationDoesNotPersistDefault() {
-        String key = ChromePreferenceKeys.BOTTOM_BAR_ENABLED;
-        ChromeSharedPreferences.getInstance().removeKey(key);
+        String key = ProfilePreferenceKeys.BOTTOM_BAR_ENABLED;
+        SharedPreferencesManager profilePrefs =
+                ProfileSharedPreferences.getForProfileToken(
+                        ProfileTokenProvider.DEFAULT_PROFILE_TOKEN);
+        profilePrefs.removeKey(key);
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, false);
 
         startSettings();
 
-        Assert.assertFalse(ChromeSharedPreferences.getInstance().contains(key));
+        Assert.assertFalse(profilePrefs.contains(key));
         ChromeSwitchPreference enableBottomBar =
                 mAppearancePreferences.findPreference(
                         AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH);
