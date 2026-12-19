@@ -102,6 +102,17 @@ extension SessionTabGroup {
     }
   }
 
+  /// Takes the given tabs out of their group, keeping the tabs. A group left empty is deleted.
+  public static func remove(tabIds: [UUID]) {
+    DataController.perform { context in
+      let tabs = tabIds.compactMap { SessionTab.from(tabId: $0, in: context) }
+      let groups = Set(tabs.compactMap(\.sessionTabGroup))
+      tabs.forEach { $0.sessionTabGroup = nil }
+      context.processPendingChanges()
+      groups.forEach { deleteIfEmpty($0, in: context) }
+    }
+  }
+
   /// Removes the group while keeping its tabs
   public static func delete(groupId: UUID) {
     DataController.perform { context in

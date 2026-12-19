@@ -1036,6 +1036,104 @@ extension Strings {
       value: "Close Tabs",
       comment: "Label for a close button that when tapped closes the associated tabs"
     )
+    public static let addTabToGroupMenuTitle = NSLocalizedString(
+      "tabGrid.addTabToGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Add Tab to Group",
+      comment: "A menu item title that opens a submenu of tab groups the selected tab can be added to"
+    )
+    public static let addToGroupButtonTitle = NSLocalizedString(
+      "tabGrid.addToGroupButtonTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Add to Group",
+      comment:
+        "A button title, also the title of the menu it opens, that adds the selected tabs to a tab group"
+    )
+    public static let newGroupMenuTitle = NSLocalizedString(
+      "tabGrid.newGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "New Group",
+      comment:
+        "A menu item inside the Add Tab to Group menu. Read with the menu title, it is the choice to add the tab to a new group"
+    )
+    public static let addTabToNewGroupMenuTitle = NSLocalizedString(
+      "tabGrid.addTabToNewGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Add Tab to New Group",
+      comment:
+        "A menu item shown when there are no tab groups yet. Tapping it creates a group containing the selected tab"
+    )
+    public static let shredNamedTabMenuTitle = NSLocalizedString(
+      "tabGrid.shredNamedTabMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Shred “%@”",
+      comment:
+        "A menu item that shreds one tab, named in the placeholder. Shown when that tab is inside a group, so the highlighted group tile is not the thing being shredded"
+    )
+    public static let groupNamePlaceholder = NSLocalizedString(
+      "tabGrid.groupNamePlaceholder",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Enter group name",
+      comment: "The placeholder of the text field used to name a new tab group"
+    )
+    public static let moveToGroupMenuTitle = NSLocalizedString(
+      "tabGrid.moveToGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Move to Group",
+      comment:
+        "A menu item that opens a list of the other tab groups a tab can be moved into"
+    )
+    public static let removeFromGroupMenuTitle = NSLocalizedString(
+      "tabGrid.removeFromGroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Remove from Group",
+      comment:
+        "A menu item that takes the selected tab out of its tab group and leaves the tab open"
+    )
+    public static let ungroupMenuTitle = NSLocalizedString(
+      "tabGrid.ungroupMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Ungroup",
+      comment: "A menu item title that when tapped dissolves a tab group, keeping its tabs open"
+    )
+    public static let closeGroupTabsMenuTitle = NSLocalizedString(
+      "tabGrid.closeGroupTabsMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Close All Tabs",
+      comment: "A menu item title that when tapped closes every tab in a tab group"
+    )
+    public static let editGroupNameMenuTitle = NSLocalizedString(
+      "tabGrid.editGroupNameMenuTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Edit Group Name",
+      comment:
+        "A menu item title that when tapped lets the user edit the name of a tab group"
+    )
+    public static let groupOptionsAccessibilityLabel = NSLocalizedString(
+      "tabGrid.groupOptionsAccessibilityLabel",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Group Options",
+      comment: "Accessibility label for a button that opens a menu of actions for a tab group"
+    )
+    public static let backToTabsAccessibilityLabel = NSLocalizedString(
+      "tabGrid.backToTabsAccessibilityLabel",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Back to Tabs",
+      comment: "Accessibility label for a button in a tab group that returns to the full list of tabs"
+    )
     public static let shredTabsAccessibilityLabel = NSLocalizedString(
       "tabGrid.shredTabsAccessibilityLabel",
       tableName: "BraveShared",
