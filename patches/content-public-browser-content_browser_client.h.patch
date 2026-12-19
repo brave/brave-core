@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
-index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..a57ef81198ffe5604cace1f6d50a240f3b3ae7da 100644
+index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..2341022698e80ba73ebfe15af3c151f9e9787c9d 100644
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -3507,6 +3507,48 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -3507,6 +3507,52 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Returns true if `web_contents` is used for NoStatePrefetch and will not be
    // rendered.
    virtual bool IsNoStatePrefetch(WebContents* web_contents);
@@ -48,6 +48,10 @@ index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..a57ef81198ffe5604cace1f6d50a240f
 +      const base::SupportsUserData::Data* worker_context);
 +  virtual std::unique_ptr<base::SupportsUserData::Data>
 +  CaptureWorkerContext(RenderFrameHost* creator);
++  virtual std::optional<std::string> SerializeWorkerContext(
++      const base::SupportsUserData::Data* context);
++  virtual std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
++      const std::optional<std::string>& serialized);
  };
  
  }  // namespace content

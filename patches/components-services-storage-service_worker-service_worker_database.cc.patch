@@ -1,0 +1,26 @@
+diff --git a/components/services/storage/service_worker/service_worker_database.cc b/components/services/storage/service_worker/service_worker_database.cc
+index 8de524a343fa6cc86e322bed2f05a50e97175a84..fcbb7dfb675ec015a44feb8a2b7ab50584d57234 100644
+--- a/components/services/storage/service_worker/service_worker_database.cc
++++ b/components/services/storage/service_worker/service_worker_database.cc
+@@ -3213,6 +3213,10 @@ ServiceWorkerDatabase::Status ServiceWorkerDatabase::ParseRegistrationData(
+     (*out)->has_usb_event_handlers = data.has_usb_event_handlers();
+   }
+ 
++  if (data.has_brave_shields_settings_origin()) {
++    (*out)->brave_shields_settings_origin = data.brave_shields_settings_origin();
++  }
++
+   return Status::kOk;
+ }
+ 
+@@ -3431,6 +3435,10 @@ void ServiceWorkerDatabase::WriteRegistrationDataInBatch(
+ 
+   data.set_has_hid_event_handlers(registration.has_hid_event_handlers);
+   data.set_has_usb_event_handlers(registration.has_usb_event_handlers);
++  if (registration.brave_shields_settings_origin) {
++    data.set_brave_shields_settings_origin(
++        *registration.brave_shields_settings_origin);
++  }
+ 
+   std::string value;
+   bool success = data.SerializeToString(&value);

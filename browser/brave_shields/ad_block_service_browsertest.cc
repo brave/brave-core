@@ -5,6 +5,7 @@
 
 #include "brave/browser/brave_shields/ad_block_service_browsertest.h"
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <optional>
@@ -23,6 +24,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/metrics/histogram_samples.h"
 #include "base/path_service.h"
+#include "base/pickle.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -66,6 +68,9 @@
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "content/common/features.h"
+#include "content/public/browser/service_worker_context.h"
+#include "content/public/browser/service_worker_running_info.h"
+#include "content/public/browser/storage_partition.h"
 #include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/content_client.h"
@@ -84,6 +89,8 @@
 #include "net/test/test_data_directory.h"
 #include "services/network/host_resolver.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/common/storage_key/storage_key.h"
+#include "third_party/blink/public/mojom/service_worker/service_worker_registration_options.mojom.h"
 
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
@@ -4489,6 +4496,17 @@ namespace {
 // WebSockets obtain their captured key. No content internals are used.
 class WorkerOriginBrowserClient : public BraveContentBrowserClient {
  public:
+  // Emulate a registration written by a browser without the storage field.
+  bool omit_worker_context = false;
+
+  std::optional<std::string> SerializeWorkerContext(
+      const base::SupportsUserData::Data* context) override {
+    if (omit_worker_context) {
+      return std::nullopt;
+    }
+    return BraveContentBrowserClient::SerializeWorkerContext(context);
+  }
+
   std::vector<GURL> factory_keys;
   std::vector<GURL> socket_keys;
 
@@ -4790,3 +4808,188 @@ IN_PROC_BROWSER_TEST_P(AdBlockSharedWorkerOriginTest,
 INSTANTIATE_TEST_SUITE_P(All,
                          AdBlockSharedWorkerOriginTest,
                          testing::Values(OriginWorkerType::kShared));
+
+class AdBlockServiceWorkerPersistenceTest : public AdBlockWorkerOriginTest {
+ protected:
+  enum class StoredKey { kSite, kDefaults, kMissing };
+
+  content::ServiceWorkerContext* service_workers() {
+    return profile()->GetDefaultStoragePartition()->GetServiceWorkerContext();
+  }
+
+  base::FilePath WorkerRecordPath() {
+    return profile()->GetPath().AppendASCII("shields-worker-test-record");
+  }
+
+  std::optional<int64_t> StartStoredWorker(const GURL& scope,
+                                           const blink::StorageKey& key) {
+    base::test::TestFuture<std::optional<int64_t>> started;
+    service_workers()->StartWorkerForScope(
+        scope, key,
+        base::BindLambdaForTesting([&](int64_t version_id,
+                                       content::ChildProcessId, int,
+                                       const blink::ServiceWorkerToken&) {
+          started.SetValue(std::optional<int64_t>(version_id));
+        }),
+        base::BindLambdaForTesting([&](content::StatusCodeResponse error) {
+          ADD_FAILURE() << "Starting the stored worker failed: "
+                        << static_cast<int>(error.status_code);
+          started.SetValue(std::nullopt);
+        }));
+    return started.Get();
+  }
+
+  void SaveWorkerForRestart(StoredKey stored_key) {
+    const GURL script =
+        https_server_.GetURL("c.com", "/shields_origin_worker.js");
+    GURL expected_key;
+    if (stored_key == StoredKey::kDefaults) {
+      // A browser registration has no creating document. This exercises an
+      // explicit default key without trying to register from an insecure page.
+      blink::mojom::ServiceWorkerRegistrationOptions options;
+      options.scope = https_server_.GetURL("c.com", "/");
+      const auto key =
+          blink::StorageKey::CreateFirstParty(url::Origin::Create(script));
+      base::test::TestFuture<blink::ServiceWorkerStatusCode> registered;
+      service_workers()->RegisterServiceWorker(script, key, options, {},
+                                               registered.GetCallback());
+      ASSERT_EQ(blink::ServiceWorkerStatusCode::kOk, registered.Get());
+      base::test::TestFuture<content::ServiceWorkerCapability> installed;
+      service_workers()->CheckHasServiceWorker(options.scope, key,
+                                               installed.GetCallback());
+      ASSERT_EQ(
+          content::ServiceWorkerCapability::SERVICE_WORKER_NO_FETCH_HANDLER,
+          installed.Get());
+      ASSERT_TRUE(StartStoredWorker(options.scope, key));
+    } else {
+      client_->omit_worker_context = stored_key == StoredKey::kMissing;
+      ASSERT_TRUE(content::NavigateToURL(
+          web_contents(), https_server_.GetURL("a.com", "/simple.html")));
+      auto* opener = web_contents();
+      ASSERT_NO_FATAL_FAILURE(
+          AddFrame(opener, https_server_.GetURL("b.com", "/simple.html")));
+      auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+      ASSERT_NO_FATAL_FAILURE(
+          AddFrame(popup, https_server_.GetURL("c.com", "/simple.html")));
+      auto* frame = content::ChildFrameAt(popup, 0);
+      ASSERT_NO_FATAL_FAILURE(StartWorker(frame));
+      ASSERT_NO_FATAL_FAILURE(RequestFromWorker(
+          frame, https_server_.GetURL("c.com", "/simple.html")));
+      if (stored_key == StoredKey::kSite) {
+        expected_key = https_server_.GetURL("a.com", "/");
+      }
+      content::WebContentsDestroyedWatcher destroyed(opener);
+      opener->ClosePage();
+      destroyed.Wait();
+    }
+
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return std::ranges::any_of(
+          service_workers()->GetRunningServiceWorkerInfos(),
+          [&](const auto& entry) {
+            return entry.second.script_url == script &&
+                   entry.second.version_status ==
+                       content::ServiceWorkerRunningInfo::
+                           ServiceWorkerVersionStatus::kActivated;
+          });
+    }));
+    const auto& workers = service_workers()->GetRunningServiceWorkerInfos();
+    auto worker = std::ranges::find_if(workers, [&](const auto& entry) {
+      return entry.second.script_url == script;
+    });
+    ASSERT_NE(workers.end(), worker);
+    base::Pickle record;
+    record.WriteInt64(worker->first);
+    record.WriteString(worker->second.scope.spec());
+    record.WriteString(worker->second.key.Serialize());
+    record.WriteString(expected_key.spec());
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    ASSERT_TRUE(base::WriteFile(WorkerRecordPath(), record.AsStringView()));
+  }
+
+  void CheckWorkerAfterRestart() {
+    std::string saved;
+    {
+      base::ScopedAllowBlockingForTesting allow_blocking;
+      ASSERT_TRUE(base::ReadFileToString(WorkerRecordPath(), &saved));
+    }
+    auto record = base::PickleIterator::WithData(base::as_byte_span(saved));
+    int64_t version_id = 0;
+    std::string scope;
+    std::string serialized_key;
+    std::string expected_key;
+    ASSERT_TRUE(record.ReadInt64(&version_id));
+    ASSERT_TRUE(record.ReadString(&scope));
+    ASSERT_TRUE(record.ReadString(&serialized_key));
+    ASSERT_TRUE(record.ReadString(&expected_key));
+    const auto key = blink::StorageKey::Deserialize(serialized_key);
+    ASSERT_TRUE(key);
+    const auto started = StartStoredWorker(GURL(scope), *key);
+    ASSERT_TRUE(started);
+    ASSERT_EQ(version_id, *started);
+
+    // The installed script comes from storage, so the old server's port does
+    // not need to be rebound. Observe a real WebSocket and successful fetch
+    // from that restored worker through public content APIs.
+    net::EmbeddedTestServer sockets(net::EmbeddedTestServer::TYPE_HTTPS);
+    net::test_server::ControllableHttpResponse report(&sockets,
+                                                      "/worker_origin_report");
+    net::test_server::InstallDefaultWebSocketHandlers(&sockets);
+    ASSERT_TRUE(sockets.Start());
+    base::test::TestFuture<base::Value, const std::optional<std::string>&>
+        executed;
+    ASSERT_TRUE(service_workers()->ExecuteScriptForTest(
+        content::JsReplace(R"(
+          run($1).then(connected => fetch($2, {
+            method: 'POST', mode: 'no-cors', body: String(connected)
+          }));
+          true;
+        )",
+                           net::test_server::GetWebSocketURL(
+                               sockets, "/echo-with-no-extension"),
+                           sockets.GetURL("/worker_origin_report")),
+        version_id, executed.GetCallback()));
+    auto [value, error] = executed.Take();
+    ASSERT_FALSE(error) << error.value_or("");
+    ASSERT_TRUE(value.is_bool());
+    ASSERT_TRUE(value.GetBool());
+    report.WaitForRequest();
+    EXPECT_EQ("true", report.http_request()->content);
+    report.Send(net::HTTP_OK, "text/plain", "ok");
+    ExpectWorkerKeys(GURL(expected_key));
+  }
+};
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       PRE_RestoresCreatorKey) {
+  SaveWorkerForRestart(StoredKey::kSite);
+}
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       RestoresCreatorKey) {
+  CheckWorkerAfterRestart();
+}
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       PRE_RestoresExplicitDefaults) {
+  SaveWorkerForRestart(StoredKey::kDefaults);
+}
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       RestoresExplicitDefaults) {
+  CheckWorkerAfterRestart();
+}
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       PRE_OldRegistrationUsesDefaults) {
+  SaveWorkerForRestart(StoredKey::kMissing);
+}
+
+IN_PROC_BROWSER_TEST_P(AdBlockServiceWorkerPersistenceTest,
+                       OldRegistrationUsesDefaults) {
+  CheckWorkerAfterRestart();
+}
+
+INSTANTIATE_TEST_SUITE_P(All,
+                         AdBlockServiceWorkerPersistenceTest,
+                         testing::Values(OriginWorkerType::kService));

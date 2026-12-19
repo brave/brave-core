@@ -8,6 +8,8 @@
 
 #include <memory>
 #include <optional>
+#include <string>
+#include <string_view>
 
 #include "base/supports_user_data.h"
 #include "base/types/optional_ref.h"
@@ -93,6 +95,13 @@ class ShieldsSettingsOrigin {
   // Reads only context produced by CaptureWorkerContext() or its Clone().
   static ShieldsSettingsOrigin ForWorkerContext(
       const base::SupportsUserData::Data* context);
+
+  // The versioned storage representation is an origin URL or explicit
+  // defaults. Missing, malformed and unknown-version records restore defaults.
+  static std::string SerializeWorkerContext(
+      const base::SupportsUserData::Data* context);
+  static std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
+      std::string_view serialized);
 
   // Captures the key for a network request. Main-frame navigations use the
   // current destination. Other requests use their factory's captured key,

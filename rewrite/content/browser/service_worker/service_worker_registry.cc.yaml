@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Serialize the captured key with the version being stored.'
+    regex:
+      re_pattern: '(data->version_id = version->version_id\(\);)'
+      replace: |-
+        \1
+          data->brave_shields_settings_origin =
+              GetContentClient()->browser()->SerializeWorkerContext(
+                  version->embedder_context());
+  - description:
+      'Restore the key before the version can be activated or started.'
+    regex:
+      re_pattern: '(version->set_fetch_handler_type\(data\.fetch_handler_type\);)'
+      replace: |-
+        version->SetEmbedderContext(
+                GetContentClient()->browser()->RestoreWorkerContext(
+                    data.brave_shields_settings_origin));
+            \1
+  - description: 'Use the public embedder hook for worker context persistence.'
+    add_include:
+      header:
+        - content/public/browser/content_browser_client.h
+        - content/public/common/content_client.h

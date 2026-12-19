@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      'Carry the version creator key through the existing storage transaction.'
+    regex:
+      re_pattern: '(struct ServiceWorkerRegistrationData\s*\{.*?)(\n\};)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+
+          // Versioned embedder data. Absent on registrations saved before capture.
+          string? brave_shields_settings_origin;\2

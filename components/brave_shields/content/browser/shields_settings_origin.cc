@@ -13,6 +13,7 @@
 #include "base/check.h"
 #include "base/check_is_test.h"
 #include "base/notreached.h"
+#include "base/strings/strcat.h"
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
@@ -61,6 +62,10 @@ NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(
     ShieldsSettingsOrigin::NavigationCommitSettingsOrigin);
 
 namespace {
+
+// Stored with the service-worker version. Change the prefix if its format
+// changes; registrations can outlive a browser update.
+constexpr std::string_view kWorkerContextVersion = "1:";
 
 class DocumentSettingsOrigin
     : public content::DocumentUserData<DocumentSettingsOrigin> {
@@ -291,6 +296,30 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForWorkerContext(
     const base::SupportsUserData::Data* context) {
   return context ? static_cast<const WorkerContext*>(context)->value
                  : ShieldsSettingsOrigin();
+}
+
+// static
+std::string ShieldsSettingsOrigin::SerializeWorkerContext(
+    const base::SupportsUserData::Data* context) {
+  const auto key = ForWorkerContext(context);
+  return base::StrCat({kWorkerContextVersion,
+                       key.GetURL().is_empty() ? "null" : key.GetURL().spec()});
+}
+
+// static
+std::unique_ptr<base::SupportsUserData::Data>
+ShieldsSettingsOrigin::RestoreWorkerContext(std::string_view serialized) {
+  if (!serialized.starts_with(kWorkerContextVersion)) {
+    return CaptureWorkerContext(nullptr);
+  }
+  serialized.remove_prefix(kWorkerContextVersion.size());
+  const auto origin = url::Origin::Create(GURL(serialized));
+  // "null" explicitly records defaults. A stored site must be a canonical
+  // origin URL, with no path, credentials, query or fragment.
+  const auto key = IsKey(origin) && origin.GetURL().spec() == serialized
+                       ? ShieldsSettingsOrigin(origin)
+                       : ShieldsSettingsOrigin();
+  return std::make_unique<WorkerContext>(key);
 }
 
 // static

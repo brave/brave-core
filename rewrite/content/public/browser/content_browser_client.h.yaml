@@ -95,3 +95,12 @@ substitutions:
       code: |-
         virtual std::unique_ptr<base::SupportsUserData::Data>
         CaptureWorkerContext(RenderFrameHost* creator);
+
+  - description: 'Persist immutable worker context with its installed version.'
+    add_to_public:
+      class_name: ContentBrowserClient
+      code: |-
+        virtual std::optional<std::string> SerializeWorkerContext(
+            const base::SupportsUserData::Data* context);
+        virtual std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
+            const std::optional<std::string>& serialized);
