@@ -13,6 +13,7 @@
 #include "net/cookies/site_for_cookies.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/mojom/loader/resource_load_info.mojom-shared.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -64,20 +65,23 @@ TEST_F(ShieldsSettingsOriginTest, MainFrameRequestUsesDestination) {
                                    net::IsolationInfo::RequestType::kMainFrame,
                                    url::Origin::Create(GURL("https://c.test")));
 
-  // Neither the frame's page nor the isolation info's top frame is used.
-  const auto key = ShieldsSettingsOrigin::ForRequest(
-      request, main_rfh()->GetGlobalFrameToken());
-  ASSERT_TRUE(key);
-  EXPECT_EQ(GURL("https://b.test/"), key->GetURL());
+  // Neither the frame's page, the isolation info's top frame nor the initiator
+  // is used.
+  EXPECT_EQ(GURL("https://b.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, main_rfh()->GetGlobalFrameToken(),
+                url::Origin::Create(GURL("https://d.test")))
+                .GetURL());
 }
 
 TEST_F(ShieldsSettingsOriginTest, MainFrameRequestToOpaqueUrlUsesDefaults) {
   const auto request =
       MakeRequest(GURL("data:text/html,hello"),
                   net::IsolationInfo::RequestType::kMainFrame, url::Origin());
-  const auto key = ShieldsSettingsOrigin::ForRequest(request, {});
-  ASSERT_TRUE(key);
-  EXPECT_TRUE(key->GetURL().is_empty());
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(
+                  request, {}, url::Origin::Create(GURL("https://a.test")))
+                  .GetURL()
+                  .is_empty());
 }
 
 TEST_F(ShieldsSettingsOriginTest, SubFrameRequestUsesOutermostPage) {
@@ -91,17 +95,47 @@ TEST_F(ShieldsSettingsOriginTest, SubFrameRequestUsesOutermostPage) {
                                    net::IsolationInfo::RequestType::kSubFrame,
                                    url::Origin::Create(GURL("https://a.test")));
 
-  const auto key =
-      ShieldsSettingsOrigin::ForRequest(request, child->GetGlobalFrameToken());
-  ASSERT_TRUE(key);
-  EXPECT_EQ(GURL("https://a.test/"), key->GetURL());
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, child->GetGlobalFrameToken(),
+                url::Origin::Create(GURL("https://b.test")))
+                .GetURL());
 }
 
-TEST_F(ShieldsSettingsOriginTest, RequestWithoutFrameHasNoKey) {
-  const auto request = MakeRequest(GURL("https://b.test/fetch"),
-                                   net::IsolationInfo::RequestType::kOther,
-                                   url::Origin::Create(GURL("https://a.test")));
-  EXPECT_FALSE(ShieldsSettingsOrigin::ForRequest(request, {}));
+// Requests without a frame keep the previous behavior until content carries a
+// worker's key. See the known gaps in the header.
+TEST_F(ShieldsSettingsOriginTest,
+       RequestWithoutFrameUsesCompatibilityFallback) {
+  const auto b_test = url::Origin::Create(GURL("https://b.test"));
+  auto request = MakeRequest(GURL("https://c.test/fetch"),
+                             net::IsolationInfo::RequestType::kOther,
+                             url::Origin::Create(GURL("https://a.test")));
+  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kXhr);
+
+  // The initiator, not the isolation info's top frame.
+  EXPECT_EQ(GURL("https://b.test/"),
+            ShieldsSettingsOrigin::ForRequest(request, {}, b_test).GetURL());
+  // An opaque initiator selects the profile defaults.
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(request, {},
+                                                b_test.DeriveNewOpaqueOrigin())
+                  .GetURL()
+                  .is_empty());
+  // The request URL without an initiator.
+  EXPECT_EQ(
+      GURL("https://c.test/"),
+      ShieldsSettingsOrigin::ForRequest(request, {}, std::nullopt).GetURL());
+
+  // A main-frame resource that isn't a main-frame navigation, such as a
+  // service worker's fetch for a navigation, uses the request URL unless its
+  // initiator is opaque.
+  request.resource_type =
+      static_cast<int>(blink::mojom::ResourceType::kMainFrame);
+  EXPECT_EQ(GURL("https://c.test/"),
+            ShieldsSettingsOrigin::ForRequest(request, {}, b_test).GetURL());
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(request, {},
+                                                b_test.DeriveNewOpaqueOrigin())
+                  .GetURL()
+                  .is_empty());
 }
 
 }  // namespace

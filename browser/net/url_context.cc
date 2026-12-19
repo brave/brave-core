@@ -69,29 +69,6 @@ std::string GetUploadData(const network::ResourceRequest& request) {
   return upload_data;
 }
 
-// Requests made for a document use its Shields settings key, which becomes an
-// opaque origin when the profile defaults apply. ShieldsSettingsOrigin doesn't
-// cover requests without a frame, such as a worker's, so they use the request
-// initiator, except that a main frame resource with a non-opaque initiator uses
-// the request URL.
-url::Origin GetFirstPartyOriginForAdblockRules(
-    const network::ResourceRequest& request,
-    const content::GlobalRenderFrameHostToken& render_frame_token,
-    const std::optional<url::Origin>& request_initiator) {
-  if (const auto settings_origin =
-          brave_shields::ShieldsSettingsOrigin::ForRequest(
-              request, render_frame_token)) {
-    return url::Origin::Create(settings_origin->GetURL());
-  }
-  const bool use_initiator_origin =
-      request_initiator &&
-      (static_cast<blink::mojom::ResourceType>(request.resource_type) !=
-           blink::mojom::ResourceType::kMainFrame ||
-       request_initiator->opaque());
-  return use_initiator_origin ? *request_initiator
-                              : url::Origin::Create(request.url);
-}
-
 }  // namespace
 
 BraveRequestInfo::BraveRequestInfo() {
@@ -541,8 +518,9 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
   }
   ctx->set_first_party_origin_for_adblock_rules(
-      GetFirstPartyOriginForAdblockRules(request, render_frame_token,
-                                         request_initiator));
+      url::Origin::Create(brave_shields::ShieldsSettingsOrigin::ForRequest(
+                              request, render_frame_token, request_initiator)
+                              .GetURL()));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
   // (See |BraveProxyingWebSocket|).

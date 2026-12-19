@@ -252,9 +252,8 @@ TEST_F(BraveRequestInfoTest,
                   .opaque());
 }
 
-// Requests without a frame, such as a worker's, keep using the request
-// initiator, or the request URL for a main frame resource with a non-opaque
-// initiator.
+// Requests without a frame, such as a worker's, use the compatibility
+// fallback of `ShieldsSettingsOrigin::ForRequest()`.
 TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesWithoutFrame) {
   const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
   const url::Origin b_com = url::Origin::Create(GURL("https://b.com"));

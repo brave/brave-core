@@ -75,6 +75,7 @@ source_set("unit_tests") {
     "//net",
     "//services/network/public/cpp",
     "//testing/gtest",
+    "//third_party/blink/public/mojom:mojom_platform_headers",
     "//url",
   ]
 }
