@@ -75,6 +75,9 @@ class BraveTorPluggableTransportUpdater : public BraveComponent {
   void Register();
   void Unregister();
   void Cleanup();
+  // Stops the component updater from updating the pluggable transports, then
+  // does Cleanup(). Register() fetches them again.
+  void Remove();
   bool IsRegisteredForTesting() const { return registered_; }
 
   bool IsReady() const;
