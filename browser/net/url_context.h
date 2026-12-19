@@ -90,10 +90,9 @@ class BraveRequestInfo {
   void set_request_initiator(const std::optional<url::Origin>& value);
 
   // The origin to treat as first party when matching adblock rules against this
-  // request, set by `MakeCTX()`. For a main frame navigation or a request made
-  // for a document, it comes from the ShieldsSettingsOrigin, and is opaque when
-  // the profile defaults apply. Use it only for adblock rule matching. If it is
-  // opaque, `GetURL()` on it returns an empty GURL.
+  // request, set by `MakeCTX()` from `ShieldsSettingsOrigin::ForRequest()`. It
+  // is opaque when the profile defaults apply, and then `GetURL()` on it
+  // returns an empty GURL. Use it only for adblock rule matching.
   const url::Origin& first_party_origin_for_adblock_rules() const;
   void set_first_party_origin_for_adblock_rules(const url::Origin& value);
 

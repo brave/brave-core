@@ -38,7 +38,8 @@ inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
     "brave_shields_settings_origin_opener";
 
 // A snapshot of the site whose Shields settings apply. An empty settings URL
-// selects the profile defaults. Callers cannot supply a candidate origin.
+// selects the profile defaults. Callers cannot supply a candidate origin,
+// except for the compatibility fallback in `ForRequest()`.
 //
 // A top-level document's key is its URL's origin when that origin is not
 // opaque and has a scheme a non-privileged renderer may navigate to.
@@ -73,11 +74,28 @@ class ShieldsSettingsOrigin {
   // Returns the key for a network request. A main-frame navigation uses its
   // current destination, so each redirect hop gets its own key. Other requests
   // use the key of the outermost page that contains the frame `frame_token`
-  // identifies. Returns nullopt for a request without a frame, such as a
-  // worker's.
-  static std::optional<ShieldsSettingsOrigin> ForRequest(
+  // identifies.
+  //
+  // Known gaps, which need additional content patches:
+  // - Dedicated, shared and service workers have no frame, so their requests
+  //   and WebSocket handshakes, including a service worker's fetch for a
+  //   navigation it handles, can't use the key of the document that created
+  //   the worker. Content would have to carry that key from worker creation to
+  //   the worker's loader factories and WebSocket connector, and store it with
+  //   service worker registrations.
+  // - The frame is looked up each time the request is processed, so a request
+  //   that outlives its document, such as a keepalive request, uses the key of
+  //   the page the frame shows by then. Content would have to pass the
+  //   document, or the navigation committing it, when it creates the
+  //   document's loader factories.
+  //
+  // Until then, a request without a frame keeps the previous behavior: the key
+  // for `request_initiator`, except that a main-frame resource with a
+  // non-opaque or missing initiator uses the key for the request URL.
+  static ShieldsSettingsOrigin ForRequest(
       const network::ResourceRequest& request,
-      const content::GlobalRenderFrameHostToken& frame_token);
+      const content::GlobalRenderFrameHostToken& frame_token,
+      const std::optional<url::Origin>& request_initiator);
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
