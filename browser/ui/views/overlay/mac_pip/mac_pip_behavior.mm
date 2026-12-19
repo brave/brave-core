@@ -375,6 +375,8 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
     return;
   if (_poll || _resizing || window.inLiveResize)
     return;  // The end of a gesture reconciles the new geometry.
+  if (_motion)
+    return;  // Reflow after the current move reaches its destination.
   if (!_needsReflow && !_state.tucked())
     return;
   _needsReflow = NO;
@@ -616,6 +618,8 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
     [self cancelMotion];
     [self placeImmediately:_goal];
     [self finishMove];
+    if (_needsReflow)
+      [self requestReconcile];
   } else {
     [self placeImmediately:mac_pip::Slide(_from, _goal, progress)];
   }

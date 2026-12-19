@@ -157,6 +157,21 @@ void TestEdge(Edge side) {
   Pump();
   restored();
 
+  if (!NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion) {
+    push(false);
+    Pump();
+    Check(Grip(w) != nil, "tuck before display change during restore");
+    [owner restore:nil];
+    [NSNotificationCenter.defaultCenter
+        postNotificationName:NSWindowDidChangeScreenNotification
+                      object:w];
+    NSTimer* pending = [owner reconcileTimerForTesting];
+    Check(pending.isValid, "display change schedules reflow during restore");
+    [pending fire];
+    Pump();
+    restored();
+  }
+
   // Interrupt a free-placement restore before its first animation tick.
   push(false);
   Pump();
