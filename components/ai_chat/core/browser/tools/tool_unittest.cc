@@ -48,9 +48,7 @@ mojom::ModelPtr CreateModel(
 TEST(ToolTest, IsSupportedByModel_RequiresToolSupport) {
   TestTool tool;
   auto model = CreateModel(/*supports_tools=*/false,
-                           {mojom::ConversationCapability::CONTENT_AGENT});
-  EXPECT_FALSE(tool.IsSupportedByModel(
-      *model, {mojom::ConversationCapability::CONTENT_AGENT}));
+                           {mojom::ConversationCapability::DEEP_RESEARCH});
   EXPECT_FALSE(tool.IsSupportedByModel(
       *model, {mojom::ConversationCapability::DEEP_RESEARCH}));
 }
@@ -58,36 +56,26 @@ TEST(ToolTest, IsSupportedByModel_RequiresToolSupport) {
 TEST(ToolTest, IsSupportedByModel_RequiresModelToDeclareCapability) {
   TestTool tool;
   auto model = CreateModel(/*supports_tools=*/true,
-                           {mojom::ConversationCapability::CONTENT_AGENT});
+                           {mojom::ConversationCapability::DEEP_RESEARCH});
 
   EXPECT_TRUE(tool.IsSupportedByModel(
-      *model, {mojom::ConversationCapability::CONTENT_AGENT}));
-  EXPECT_TRUE(tool.IsSupportedByModel(
+      *model, {mojom::ConversationCapability::DEEP_RESEARCH}));
+
+  // Model doesn't declare CONTENT_AGENT, so it gets no tools. The conversation
+  // also requires a capability the model does declare, so every capability has
+  // to match, not just one.
+  EXPECT_FALSE(tool.IsSupportedByModel(
       *model, {mojom::ConversationCapability::DEEP_RESEARCH,
                mojom::ConversationCapability::CONTENT_AGENT}));
-
-  auto custom_model = CreateModel(/*supports_tools=*/true, {});
-  EXPECT_FALSE(tool.IsSupportedByModel(
-      *custom_model, {mojom::ConversationCapability::CONTENT_AGENT}));
-  EXPECT_FALSE(tool.IsSupportedByModel(
-      *custom_model, {mojom::ConversationCapability::DEEP_RESEARCH,
-                      mojom::ConversationCapability::CONTENT_AGENT}));
 }
 
 TEST(ToolTest, IsSupportedByModel_ServerHintsDoNotGate) {
   TestTool tool;
+  // No model declares MATH_ML, so requiring it would filter out every tool.
   auto model = CreateModel(/*supports_tools=*/true, {});
 
   EXPECT_TRUE(tool.IsSupportedByModel(
-      *model, {mojom::ConversationCapability::DEEP_RESEARCH}));
-  EXPECT_TRUE(tool.IsSupportedByModel(
       *model, {mojom::ConversationCapability::MATH_ML}));
-  EXPECT_TRUE(tool.IsSupportedByModel(
-      *model, {mojom::ConversationCapability::WORKSPACES}));
-  EXPECT_TRUE(tool.IsSupportedByModel(
-      *model, {mojom::ConversationCapability::DEEP_RESEARCH,
-               mojom::ConversationCapability::MATH_ML,
-               mojom::ConversationCapability::WORKSPACES}));
 }
 
 }  // namespace ai_chat

@@ -4630,13 +4630,52 @@ TEST_F(
   RecreateConversationHandler();
   configure_tool_provider();
 
+  EXPECT_THAT(GetState()->capabilities_enabled,
+              testing::Contains(mojom::ConversationCapability::DEEP_RESEARCH));
+
   conversation_handler_->ChangeModel(tools_enabled_key);
+  EXPECT_THAT(GetState()->capabilities_enabled,
+              testing::Not(testing::Contains(
+                  mojom::ConversationCapability::DEEP_RESEARCH)));
   auto tools = conversation_handler_->GetToolsForTesting();
   ASSERT_EQ(tools.size(), 1u);
   EXPECT_EQ(tools[0]->Name(), "default_capability_tool");
 
   conversation_handler_->ChangeModel(tools_disabled_key);
   EXPECT_TRUE(conversation_handler_->GetToolsForTesting().empty());
+
+  conversation_handler_->ChangeModel(kChatAutomaticModelKey);
+  EXPECT_THAT(GetState()->capabilities_enabled,
+              testing::Contains(mojom::ConversationCapability::DEEP_RESEARCH));
+
+  std::vector<mojom::ModelPtr> refreshed_models;
+  bool found_automatic = false;
+  for (const auto& model : model_service_->GetModels()) {
+    if (!model->options->is_leo_model_options()) {
+      continue;
+    }
+    auto cloned = model->Clone();
+    if (cloned->key == kChatAutomaticModelKey) {
+      cloned->supported_capabilities.clear();
+      found_automatic = true;
+    }
+    refreshed_models.push_back(std::move(cloned));
+  }
+  ASSERT_TRUE(found_automatic);
+  model_service_->OnRemoteModelsReadyForTesting(std::move(refreshed_models));
+  EXPECT_THAT(GetState()->capabilities_enabled,
+              testing::Not(testing::Contains(
+                  mojom::ConversationCapability::DEEP_RESEARCH)));
+
+  model_service_->SetDefaultModelKey(tools_enabled_key);
+  RecreateConversationHandler();
+  configure_tool_provider();
+  EXPECT_THAT(GetState()->capabilities_enabled,
+              testing::Not(testing::Contains(
+                  mojom::ConversationCapability::DEEP_RESEARCH)));
+  tools = conversation_handler_->GetToolsForTesting();
+  ASSERT_EQ(tools.size(), 1u);
+  EXPECT_EQ(tools[0]->Name(), "default_capability_tool");
 
   ai_chat_service_->set_content_agent_tools_allowed(true);
   ai_chat_service_->set_content_agent_user_selectable(false);

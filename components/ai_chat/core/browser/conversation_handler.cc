@@ -219,8 +219,13 @@ void ConversationHandler::BuildCapabilitiesSet() {
         mojom::ConversationCapability::CONTENT_AGENT);
   }
   if (features::IsAIChatDeepResearchEnabled()) {
-    conversation_capabilities_.insert(
-        mojom::ConversationCapability::DEEP_RESEARCH);
+    if (const mojom::Model* model = model_service_->GetModel(model_key_);
+        model &&
+        std::ranges::contains(model->supported_capabilities,
+                              mojom::ConversationCapability::DEEP_RESEARCH)) {
+      conversation_capabilities_.insert(
+          mojom::ConversationCapability::DEEP_RESEARCH);
+    }
   }
   // Only advertise MathML while the client is actually able to render it,
   // otherwise the kill switch would leave responses as raw LaTeX.
@@ -277,8 +282,6 @@ ConversationHandler::ConversationHandler(
       feedback_api_(feedback_api),
       prefs_(prefs),
       url_loader_factory_(url_loader_factory) {
-  BuildCapabilitiesSet();
-
   auto associated_content_manager =
       std::make_unique<AssociatedContentManager>(this);
   associated_content_manager_ = associated_content_manager.get();
@@ -568,6 +571,7 @@ void ConversationHandler::OnConversationDeleted() {
 
 void ConversationHandler::InitEngine() {
   model_key_ = GetCurrentModel().key;
+  BuildCapabilitiesSet();
 
   // Update Conversation metadata's model key
   if (model_key_ != model_service_->GetDefaultModelKey()) {
@@ -2569,6 +2573,7 @@ void ConversationHandler::OnSuggestedQuestionsResponse(
 }
 
 void ConversationHandler::OnModelListUpdated() {
+  BuildCapabilitiesSet();
   OnModelDataChanged();
 
   const mojom::Model* model = model_service_->GetModel(model_key_);
