@@ -1,0 +1,58 @@
+diff --git a/content/browser/worker_host/dedicated_worker_host.cc b/content/browser/worker_host/dedicated_worker_host.cc
+index c0311ab66c9f4a31c06ce64642f7e29ad24288ec..a2eb495435a76b379ae4987106089f64c28de338 100644
+--- a/content/browser/worker_host/dedicated_worker_host.cc
++++ b/content/browser/worker_host/dedicated_worker_host.cc
+@@ -169,6 +169,7 @@ DedicatedWorkerHost::DedicatedWorkerHost(
+           creator_,
+           RenderFrameHostImpl::From(
+               ancestor_document_.AsRenderFrameHostIfValid()))) {
++  [&]() -> void {
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M160);
+   CHECK(worker_process_host_, base::NotFatalUntil::M160);
+   CHECK(worker_process_host_->IsInitializedAndNotDead(),
+@@ -199,6 +200,17 @@ DedicatedWorkerHost::DedicatedWorkerHost(
+         ancestor_render_frame_host)
+         ->Add(weak_factory_.GetSafeRef());
+   }
++  }();
++  if (const auto* creator_worker_token = std::get_if<blink::DedicatedWorkerToken>(&creator_)) {
++    if (auto* parent = service_->GetDedicatedWorkerHostFromToken(*creator_worker_token);
++        parent && parent->embedder_context()) {
++      embedder_context_ = parent->embedder_context()->Clone();
++    }
++  }
++  if (!embedder_context_) {
++    embedder_context_ = GetContentClient()->browser()->CaptureWorkerContext(
++        ancestor_document_.AsRenderFrameHostIfValid());
++  }
+ }
+ 
+ DedicatedWorkerHost::~DedicatedWorkerHost() {
+@@ -495,7 +507,7 @@ void DedicatedWorkerHost::StartScriptLoad(
+       storage_access_api_status, network_restrictions_id_,
+       creator_network_restrictions_id_, creator_policies_.Clone(),
+       base::BindOnce(&DedicatedWorkerHost::DidStartScriptLoad,
+-                     weak_factory_.GetWeakPtr()));
++                     weak_factory_.GetWeakPtr()), embedder_context_.get());
+ }
+ 
+ void DedicatedWorkerHost::ReportNoBinderForInterface(const std::string& error) {
+@@ -923,7 +935,8 @@ DedicatedWorkerHost::CreateNetworkFactoryForSubresources(
+           GetWorkerStorageKey().origin(), isolation_info_,
+           ukm::SourceIdObj::FromInt64(
+               ancestor_render_frame_host->GetPageUkmSourceId()),
+-          bypass_redirect_checks),
++          bypass_redirect_checks,
++          std::nullopt, nullptr, nullptr, embedder_context_.get()),
+       devtools_instrumentation::WillCreateURLLoaderFactoryParams::ForFrame(
+           ancestor_render_frame_host));
+ }
+@@ -1059,7 +1072,7 @@ void DedicatedWorkerHost::CreateWebSocketConnector(
+               ? isolation_info_
+               : ancestor_render_frame_host->GetIsolationInfoForSubresources(),
+           worker_client_security_state_->Clone(), storage_access_api_status_,
+-          network_restrictions_id_, GetToken().value()),
++          network_restrictions_id_, GetToken().value(), embedder_context_.get()),
+       std::move(receiver));
+ }
+ 

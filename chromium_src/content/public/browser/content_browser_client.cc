@@ -33,6 +33,38 @@ ContentBrowserClient::WorkerGetBraveShieldSettings(
   return brave_shields::mojom::ShieldsSettingsPtr();
 }
 
+void ContentBrowserClient::WillCreateURLLoaderFactoryWithContext(
+    BrowserContext* browser_context,
+    RenderFrameHost* frame,
+    int render_process_id,
+    URLLoaderFactoryType type,
+    const url::Origin& request_initiator,
+    const net::IsolationInfo& isolation_info,
+    std::optional<int64_t> navigation_id,
+    ukm::SourceIdObj ukm_source_id,
+    network::URLLoaderFactoryBuilder& factory_builder,
+    mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
+        header_client,
+    bool* bypass_redirect_checks,
+    bool* disable_secure_dns,
+    network::mojom::URLLoaderFactoryOverridePtr* factory_override,
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    bool is_for_network_service,
+    NavigationHandle* /*committing_document*/,
+    const base::SupportsUserData::Data* /*worker_context*/) {
+  WillCreateURLLoaderFactory(
+      browser_context, frame, render_process_id, type, request_initiator,
+      isolation_info, navigation_id, ukm_source_id, factory_builder,
+      header_client, bypass_redirect_checks, disable_secure_dns,
+      factory_override, std::move(navigation_response_task_runner),
+      is_for_network_service);
+}
+
+std::unique_ptr<base::SupportsUserData::Data>
+ContentBrowserClient::CaptureWorkerContext(RenderFrameHost* creator) {
+  return nullptr;
+}
+
 void ContentBrowserClient::OnNavigationCreated(
     NavigationHandle& navigation,
     RenderFrameHost& current_frame_host) {}
@@ -47,7 +79,9 @@ void ContentBrowserClient::CreateWebSocketWithFrameId(
         handshake_client,
     WebSocketOptions options,
     int /*process_id*/,
-    const url::Origin& /*initiator_origin*/) {
+    const url::Origin& /*initiator_origin*/,
+    const net::IsolationInfo& /*isolation_info*/,
+    const base::SupportsUserData::Data* /*worker_context*/) {
   // The frameless SharedWorker/ServiceWorker context (crbug.com/40195467) is
   // only consumed by the Brave override; the default path ignores it and
   // forwards to the regular CreateWebSocket.

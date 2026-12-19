@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: 'Keep the worker creator context independent of its frame.'
+    add_to_public:
+      class_name: SharedWorkerHost
+      code: |-
+        base::SupportsUserData::Data* embedder_context() const {
+          return embedder_context_.get();
+        }
+  - description: 'Keep the worker creator context independent of its frame.'
+    regex:
+      re_pattern:
+        '(class(?:\s+CONTENT_EXPORT)?\s+SharedWorkerHost\b[^;{]*\{.*?\n
+        private:)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          std::unique_ptr<base::SupportsUserData::Data> embedder_context_;

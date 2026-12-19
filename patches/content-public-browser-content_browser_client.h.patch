@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
-index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..132191e4c0d26658afce976bd837b6b7ea3482b7 100644
+index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..a57ef81198ffe5604cace1f6d50a240f3b3ae7da 100644
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -3507,6 +3507,25 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -3507,6 +3507,48 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Returns true if `web_contents` is used for NoStatePrefetch and will not be
    // rendered.
    virtual bool IsNoStatePrefetch(WebContents* web_contents);
@@ -19,12 +19,35 @@ index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..132191e4c0d26658afce976bd837b6b7
 +          handshake_client,
 +      WebSocketOptions options,
 +      int process_id,
-+      const url::Origin& initiator_origin);
++      const url::Origin& initiator_origin,
++      const net::IsolationInfo& isolation_info,
++      const base::SupportsUserData::Data* worker_context);
 +
 +  // Called when `navigation` is created. `current_frame_host` is the
 +  // navigating frame's current RenderFrameHost at that time.
 +  virtual void OnNavigationCreated(NavigationHandle& navigation,
 +                                   RenderFrameHost& current_frame_host);
++  virtual void WillCreateURLLoaderFactoryWithContext(
++      BrowserContext* browser_context,
++      RenderFrameHost* frame,
++      int render_process_id,
++      URLLoaderFactoryType type,
++      const url::Origin& request_initiator,
++      const net::IsolationInfo& isolation_info,
++      std::optional<int64_t> navigation_id,
++      ukm::SourceIdObj ukm_source_id,
++      network::URLLoaderFactoryBuilder& factory_builder,
++      mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
++          header_client,
++      bool* bypass_redirect_checks,
++      bool* disable_secure_dns,
++      network::mojom::URLLoaderFactoryOverridePtr* factory_override,
++      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
++      bool is_for_network_service,
++      NavigationHandle* committing_document,
++      const base::SupportsUserData::Data* worker_context);
++  virtual std::unique_ptr<base::SupportsUserData::Data>
++  CaptureWorkerContext(RenderFrameHost* creator);
  };
  
  }  // namespace content

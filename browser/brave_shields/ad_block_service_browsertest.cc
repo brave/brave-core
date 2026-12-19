@@ -32,9 +32,11 @@
 #include "base/threading/thread_restrictions.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_shields/ad_block_browser_test_helper.h"
 #include "brave/browser/net/brave_ad_block_tp_network_delegate_helper.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/ad_block_component_service_manager.h"
 #include "brave/components/brave_shields/core/browser/ad_block_custom_filters_provider.h"
 #include "brave/components/brave_shields/core/browser/ad_block_default_resource_provider.h"
@@ -64,7 +66,9 @@
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "content/common/features.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/content_client.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
@@ -177,9 +181,6 @@ void AddSandboxedFrame(const content::ToRenderFrameHost& parent,
                                                 url, sandbox)));
 }
 
-// Adds a subframe loading csp_rules.html from `host` to the main frame of
-// `contents`, and expects a `$csp` rule to have blocked its inline script only
-// if `blocked` is true.
 // Like `ExpectCspRuleBlockedFrame`, but loads the frame from `url`, which may
 // redirect to `host`.
 void ExpectCspRuleBlockedFrameAt(content::WebContents* contents,
@@ -202,6 +203,9 @@ void ExpectCspRuleBlockedFrameAt(content::WebContents* contents,
   EXPECT_EQ(!blocked, EvalJs(frame, "!!window.loadedUnsafeInlineScript"));
 }
 
+// Adds a subframe loading csp_rules.html from `host` to the main frame of
+// `contents`, and expects a `$csp` rule to have blocked its inline script only
+// if `blocked` is true.
 void ExpectCspRuleBlockedFrame(net::EmbeddedTestServer* server,
                                content::WebContents* contents,
                                std::string_view host,
@@ -2263,9 +2267,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRule) {
   EXPECT_EQ(profile()->GetPrefs()->GetUint64(kAdsBlocked), 0ULL);
 }
 
-// Main-frame documents use the request URL as first_party_origin unless
-// `url::Origin::Create(request_url).opaque()`, in which case the initiator is
-// used.
+// Main-frame network navigations use the current destination's Shields key.
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleThirdPartyLogic) {
   // Applied to third-party only.
   UpdateAdBlockInstanceWithRules(
@@ -2316,8 +2318,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleThirdPartyLogic) {
   }
 }
 
-// Frames loaded by an about:blank popup opened from a.com have a.com as their
-// initiator, so they use a.com as first party.
+// An about:blank popup opened from a.com records a.com as its Shields key.
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleAboutBlankPopup) {
   // Applied to third-party only.
   UpdateAdBlockInstanceWithRules(
@@ -2370,9 +2371,8 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleAboutBlankPopup) {
   }
 }
 
-// An about:blank popup opened by a sandboxed b.com iframe in a.com has an
-// opaque origin derived from b.com, so its frames use b.com as first party, not
-// the opener's top frame.
+// A sandboxed about:blank popup keeps the opening page's Shields key even
+// though its DOM origin is derived from the opening subframe.
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
                        CspRuleSandboxedIframeAboutBlankPopup) {
   // Applied to third-party only.
@@ -2397,9 +2397,9 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
   ASSERT_EQ("b.com", popup_origin.GetTupleOrPrecursorTupleIfOpaque().host());
 
   ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
-      embedded_test_server(), popup, "a.com", /*blocked=*/true));
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
   ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
-      embedded_test_server(), popup, "b.com", /*blocked=*/false));
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
 }
 
 // A c.com popup opened by a sandboxed b.com iframe in a.com stays sandboxed, so
@@ -2436,8 +2436,8 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
       embedded_test_server(), popup, "c.com", /*blocked=*/false));
 }
 
-// An about:blank popup opened by a b.com iframe in a.com inherits the b.com
-// origin, so its frames use b.com as first party, not the opener's top frame.
+// An about:blank popup opened by b.com inside a.com uses a.com for matching,
+// independently of its inherited b.com DOM origin.
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleIframeAboutBlankPopup) {
   // Applied to third-party only.
   UpdateAdBlockInstanceWithRules(
@@ -2459,32 +2459,124 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleIframeAboutBlankPopup) {
   ASSERT_EQ("b.com", popup_origin.host());
 
   ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
-      embedded_test_server(), popup, "a.com", /*blocked=*/true));
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
   ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
-      embedded_test_server(), popup, "b.com", /*blocked=*/false));
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
 }
 
-// Shields ignores sandboxing: frames loaded by a sandboxed document use the
-// origin the sandboxed document's opaque origin was derived from as first
-// party.
+// Measure the popup only after its opener changed. A live opener lookup, or
+// an inherited loader factory consulting a replaced frame, would select c.com.
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CspRulePopupKeepsOriginAfterOpenerNavigation) {
+  UpdateAdBlockInstanceWithRules(
+      "*$third-party,csp=script-src 'nonce-abcdef' 'unsafe-eval' 'self'");
+  NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(AddFrame(
+      opener, embedded_test_server()->GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+
+  ASSERT_TRUE(content::NavigateToURL(
+      opener, embedded_test_server()->GetURL("c.com", "/simple.html")));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "c.com", /*blocked=*/true));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CspRulePopupKeepsOriginAfterOpenerCloses) {
+  UpdateAdBlockInstanceWithRules(
+      "*$third-party,csp=script-src 'nonce-abcdef' 'unsafe-eval' 'self'");
+  NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(AddFrame(
+      opener, embedded_test_server()->GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+
+  content::WebContentsDestroyedWatcher destroyed(opener);
+  opener->ClosePage();
+  destroyed.Wait();
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CspRulePopupKeepsOriginAfterOpeningFrameRemoved) {
+  UpdateAdBlockInstanceWithRules(
+      "*$third-party,csp=script-src 'nonce-abcdef' 'unsafe-eval' 'self'");
+  NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(AddFrame(
+      opener, embedded_test_server()->GetURL("b.com", "/simple.html")));
+  auto* frame = content::ChildFrameAt(opener, 0);
+  auto* popup = OpenPopup(frame, "about:blank");
+
+  content::RenderFrameDeletedObserver deleted(frame);
+  ASSERT_TRUE(ExecJs(opener, "document.querySelector('iframe').remove()"));
+  deleted.WaitUntilDeleted();
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CspRulePopupKeepsDefaultsAfterOpenerNavigation) {
+  UpdateAdBlockInstanceWithRules(
+      "*$third-party,csp=script-src 'nonce-abcdef' 'unsafe-eval' 'self'");
+  NavigateToURL(GURL("data:text/html,<body></body>"));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(AddFrame(
+      opener, embedded_test_server()->GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+
+  ASSERT_TRUE(content::NavigateToURL(
+      opener, embedded_test_server()->GetURL("c.com", "/simple.html")));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "c.com", /*blocked=*/true));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CspRulePopupRestoresOriginAfterOpenerCloses) {
+  UpdateAdBlockInstanceWithRules(
+      "*$third-party,csp=script-src 'nonce-abcdef' 'unsafe-eval' 'self'");
+  NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(AddFrame(
+      opener, embedded_test_server()->GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(popup, GURL("about:blank?history")));
+  const auto document = popup->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+  ASSERT_TRUE(content::NavigateToURL(
+      popup, embedded_test_server()->GetURL("c.com", "/simple.html")));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !document.AsRenderFrameHostIfValid(); }));
+  content::WebContentsDestroyedWatcher destroyed(opener);
+  opener->ClosePage();
+  destroyed.Wait();
+
+  ASSERT_TRUE(content::HistoryGoBack(popup));
+  ASSERT_EQ(GURL("about:blank?history"), popup->GetLastCommittedURL());
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "a.com", /*blocked=*/false));
+  ASSERT_NO_FATAL_FAILURE(ExpectCspRuleBlockedFrame(
+      embedded_test_server(), popup, "b.com", /*blocked=*/true));
+}
+
+// Sandboxing does not change the outermost document's recorded Shields key.
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleSandboxedInitiator) {
   // Applied to third-party only.
   UpdateAdBlockInstanceWithRules(
       "||example.com^$third-party,csp=script-src 'nonce-abcdef' "
       "'unsafe-eval' 'self'");
-
-  auto add_sandboxed_frame = [](const content::ToRenderFrameHost& parent,
-                                const std::string& src) {
-    ASSERT_TRUE(ExecJs(parent, content::JsReplace(R"(
-      new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.sandbox = 'allow-scripts';
-        frame.onload = () => resolve(true);
-        frame.src = $1;
-        document.body.appendChild(frame);
-      }))",
-                                                  src)));
-  };
 
   const GURL url =
       embedded_test_server()->GetURL("example.com", "/csp_rules.html");
@@ -2529,7 +2621,8 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleSandboxedInitiator) {
     // first-party and the rule does not match.
     NavigateToURL(
         embedded_test_server()->GetURL("example.com", "/simple.html"));
-    add_sandboxed_frame(web_contents(), "about:blank");
+    ASSERT_NO_FATAL_FAILURE(AddSandboxedFrame(
+        web_contents(), GURL("about:blank"), "allow-scripts"));
     content::RenderFrameHost* sandboxed_frame =
         content::ChildFrameAt(web_contents(), 0);
     ASSERT_TRUE(sandboxed_frame);
@@ -2547,7 +2640,8 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleSandboxedInitiator) {
     // Sandboxed about:blank iframe on a.com. Its example.com subframe is
     // third-party, so the rule matches.
     NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
-    add_sandboxed_frame(web_contents(), "about:blank");
+    ASSERT_NO_FATAL_FAILURE(AddSandboxedFrame(
+        web_contents(), GURL("about:blank"), "allow-scripts"));
     content::RenderFrameHost* sandboxed_frame =
         content::ChildFrameAt(web_contents(), 0);
     ASSERT_TRUE(sandboxed_frame);
@@ -2566,7 +2660,10 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleSandboxedInitiator) {
     // example.com. Its own subframe on example.com is first-party.
     NavigateToURL(
         embedded_test_server()->GetURL("example.com", "/simple.html"));
-    add_sandboxed_frame(web_contents(), "/simple.html");
+    ASSERT_NO_FATAL_FAILURE(AddSandboxedFrame(
+        web_contents(),
+        embedded_test_server()->GetURL("example.com", "/simple.html"),
+        "allow-scripts"));
     content::RenderFrameHost* sandboxed_frame =
         content::ChildFrameAt(web_contents(), 0);
     ASSERT_TRUE(sandboxed_frame);
@@ -4385,3 +4482,311 @@ IN_PROC_BROWSER_TEST_F(AdblockOnlyModeFilterListsWithFeatureDisabledTest,
     EXPECT_EQ(lists[0].GetDict().FindBool("enabled"), true);
   }
 }
+
+namespace {
+
+// Observe the real embedder boundaries through which worker factories and
+// WebSockets obtain their captured key. No content internals are used.
+class WorkerOriginBrowserClient : public BraveContentBrowserClient {
+ public:
+  std::vector<GURL> factory_keys;
+  std::vector<GURL> socket_keys;
+
+  void WillCreateURLLoaderFactoryWithContext(
+      content::BrowserContext* browser_context,
+      content::RenderFrameHost* frame,
+      int render_process_id,
+      URLLoaderFactoryType type,
+      const url::Origin& request_initiator,
+      const net::IsolationInfo& isolation_info,
+      std::optional<int64_t> navigation_id,
+      ukm::SourceIdObj ukm_source_id,
+      network::URLLoaderFactoryBuilder& factory_builder,
+      mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
+          header_client,
+      bool* bypass_redirect_checks,
+      bool* disable_secure_dns,
+      network::mojom::URLLoaderFactoryOverridePtr* factory_override,
+      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+      bool is_for_network_service,
+      content::NavigationHandle* committing_document,
+      const base::SupportsUserData::Data* worker_context) override {
+    if (request_initiator.host() == "c.com" &&
+        (type == URLLoaderFactoryType::kWorkerMainResource ||
+         type == URLLoaderFactoryType::kWorkerSubResource ||
+         type == URLLoaderFactoryType::kServiceWorkerScript ||
+         type == URLLoaderFactoryType::kServiceWorkerSubResource)) {
+      const auto origin =
+          brave_shields::ShieldsSettingsOrigin::ForURLLoaderFactory(
+              frame, type, committing_document, worker_context);
+      EXPECT_TRUE(origin);
+      if (origin) {
+        factory_keys.push_back(origin->GetURL());
+      }
+    }
+    BraveContentBrowserClient::WillCreateURLLoaderFactoryWithContext(
+        browser_context, frame, render_process_id, type, request_initiator,
+        isolation_info, navigation_id, ukm_source_id, factory_builder,
+        header_client, bypass_redirect_checks, disable_secure_dns,
+        factory_override, std::move(navigation_response_task_runner),
+        is_for_network_service, committing_document, worker_context);
+  }
+
+  void CreateWebSocketWithFrameId(
+      content::RenderFrameHost* frame,
+      content::ContentBrowserClient::WebSocketFactory factory,
+      const GURL& url,
+      const net::SiteForCookies& site_for_cookies,
+      const std::optional<std::string>& user_agent,
+      mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
+          handshake_client,
+      content::ContentBrowserClient::WebSocketOptions options,
+      int process_id,
+      const url::Origin& initiator_origin,
+      const net::IsolationInfo& isolation_info,
+      const base::SupportsUserData::Data* worker_context) override {
+    if (initiator_origin.host() == "c.com") {
+      socket_keys.push_back(
+          brave_shields::ShieldsSettingsOrigin::ForWorkerContext(worker_context)
+              .GetURL());
+    }
+    BraveContentBrowserClient::CreateWebSocketWithFrameId(
+        frame, std::move(factory), url, site_for_cookies, user_agent,
+        std::move(handshake_client), std::move(options), process_id,
+        initiator_origin, isolation_info, worker_context);
+  }
+};
+
+enum class OriginWorkerType { kDedicated, kShared, kService };
+
+}  // namespace
+
+class AdBlockWorkerOriginTest
+    : public AdBlockServiceTest,
+      public testing::WithParamInterface<OriginWorkerType> {
+ public:
+  void SetUpOnMainThread() override {
+    https_server_.RegisterRequestHandler(base::BindRepeating(
+        [](const net::test_server::HttpRequest& request)
+            -> std::unique_ptr<net::test_server::HttpResponse> {
+          if (request.relative_url != "/shields_origin_worker.js") {
+            return nullptr;
+          }
+          auto response =
+              std::make_unique<net::test_server::BasicHttpResponse>();
+          response->set_content_type("application/javascript");
+          response->set_content(R"(
+            let connections = 0;
+            async function run(url) {
+              if (url === 'connections') return connections;
+              if (url.startsWith('wss:')) {
+                return new Promise(resolve => {
+                  const socket = new WebSocket(url);
+                  socket.onopen = () => { socket.close(); resolve(true); };
+                  socket.onerror = () => resolve(false);
+                });
+              }
+              await fetch(url, {mode: 'no-cors'});
+              return true;
+            }
+            function handle(event, port) {
+              const done = run(event.data).then(
+                value => port.postMessage(value),
+                () => port.postMessage(false));
+              if (event.waitUntil) event.waitUntil(done);
+            }
+            onmessage = event => handle(event, event.ports[0]);
+            onconnect = event => {
+              ++connections;
+              const port = event.ports[0];
+              port.onmessage = event => handle(event, port);
+              port.start();
+            };
+          )");
+          return response;
+        }));
+    AdBlockServiceTest::SetUpOnMainThread();
+    client_ = std::make_unique<WorkerOriginBrowserClient>();
+    original_client_ = content::SetBrowserClientForTesting(client_.get());
+  }
+
+  void TearDownOnMainThread() override {
+    content::SetBrowserClientForTesting(original_client_);
+    client_.reset();
+    AdBlockServiceTest::TearDownOnMainThread();
+  }
+
+ protected:
+  void StartWorker(content::RenderFrameHost* frame) {
+    const GURL script =
+        https_server_.GetURL("c.com", "/shields_origin_worker.js");
+    switch (GetParam()) {
+      case OriginWorkerType::kDedicated:
+        ASSERT_TRUE(
+            ExecJs(frame, content::JsReplace(
+                              "window.originWorker = new Worker($1)", script)));
+        break;
+      case OriginWorkerType::kShared:
+        ASSERT_TRUE(ExecJs(
+            frame,
+            content::JsReplace("window.originWorker = new SharedWorker($1); "
+                               "originWorker.port.start()",
+                               script)));
+        break;
+      case OriginWorkerType::kService:
+        ASSERT_TRUE(ExecJs(frame, content::JsReplace(R"(
+          (async () => {
+            await navigator.serviceWorker.register($1);
+            const registration = await navigator.serviceWorker.ready;
+            window.originWorker = registration.active;
+          })()
+        )",
+                                                     script)));
+        break;
+    }
+  }
+
+  void RequestFromWorker(content::RenderFrameHost* frame, const GURL& url) {
+    ASSERT_EQ(true, EvalJs(frame, content::JsReplace(R"(
+      new Promise(resolve => {
+        if (originWorker.port) {
+          originWorker.port.onmessage = event => resolve(event.data);
+          originWorker.port.postMessage($1);
+        } else {
+          const channel = new MessageChannel();
+          channel.port1.onmessage = event => resolve(event.data);
+          originWorker.postMessage($1, [channel.port2]);
+        }
+      })
+    )",
+                                                     url)));
+  }
+
+  void ExpectWorkerKeys(const GURL& key) {
+    ASSERT_FALSE(client_->factory_keys.empty());
+    for (const auto& actual : client_->factory_keys) {
+      EXPECT_EQ(key, actual);
+    }
+    ASSERT_FALSE(client_->socket_keys.empty());
+    for (const auto& actual : client_->socket_keys) {
+      EXPECT_EQ(key, actual);
+    }
+  }
+
+  std::unique_ptr<WorkerOriginBrowserClient> client_;
+  raw_ptr<content::ContentBrowserClient> original_client_ = nullptr;
+};
+
+IN_PROC_BROWSER_TEST_P(AdBlockWorkerOriginTest,
+                       InheritedKeySurvivesOpenerClosure) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(), https_server_.GetURL("a.com", "/simple.html")));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(opener, https_server_.GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(popup, https_server_.GetURL("c.com", "/simple.html")));
+  auto* frame = content::ChildFrameAt(popup, 0);
+  ASSERT_NO_FATAL_FAILURE(StartWorker(frame));
+  content::WebContentsDestroyedWatcher destroyed(opener);
+  opener->ClosePage();
+  destroyed.Wait();
+
+  ASSERT_NO_FATAL_FAILURE(
+      RequestFromWorker(frame, https_server_.GetURL("c.com", "/simple.html")));
+  net::EmbeddedTestServer sockets(net::EmbeddedTestServer::TYPE_HTTPS);
+  net::test_server::InstallDefaultWebSocketHandlers(&sockets);
+  ASSERT_TRUE(sockets.Start());
+  ASSERT_NO_FATAL_FAILURE(RequestFromWorker(
+      frame,
+      net::test_server::GetWebSocketURL(sockets, "/echo-with-no-extension")));
+  ExpectWorkerKeys(https_server_.GetURL("a.com", "/"));
+}
+
+// A data: ancestor is not a secure context for service-worker registration.
+class AdBlockWorkerDefaultOriginTest : public AdBlockWorkerOriginTest {};
+
+IN_PROC_BROWSER_TEST_P(AdBlockWorkerDefaultOriginTest,
+                       InheritedDefaultsSurviveOpenerNavigation) {
+  ASSERT_TRUE(content::NavigateToURL(web_contents(),
+                                     GURL("data:text/html,<body></body>")));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(opener, https_server_.GetURL("b.com", "/simple.html")));
+  auto* popup = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(popup, https_server_.GetURL("c.com", "/simple.html")));
+  auto* frame = content::ChildFrameAt(popup, 0);
+  ASSERT_NO_FATAL_FAILURE(StartWorker(frame));
+  ASSERT_TRUE(content::NavigateToURL(
+      opener, https_server_.GetURL("c.com", "/simple.html")));
+
+  ASSERT_NO_FATAL_FAILURE(
+      RequestFromWorker(frame, https_server_.GetURL("c.com", "/simple.html")));
+  net::EmbeddedTestServer sockets(net::EmbeddedTestServer::TYPE_HTTPS);
+  net::test_server::InstallDefaultWebSocketHandlers(&sockets);
+  ASSERT_TRUE(sockets.Start());
+  ASSERT_NO_FATAL_FAILURE(RequestFromWorker(
+      frame,
+      net::test_server::GetWebSocketURL(sockets, "/echo-with-no-extension")));
+  ExpectWorkerKeys(GURL());
+}
+
+INSTANTIATE_TEST_SUITE_P(All,
+                         AdBlockWorkerOriginTest,
+                         testing::Values(OriginWorkerType::kDedicated,
+                                         OriginWorkerType::kShared,
+                                         OriginWorkerType::kService));
+
+INSTANTIATE_TEST_SUITE_P(All,
+                         AdBlockWorkerDefaultOriginTest,
+                         testing::Values(OriginWorkerType::kDedicated,
+                                         OriginWorkerType::kShared));
+
+class AdBlockSharedWorkerOriginTest : public AdBlockWorkerOriginTest {};
+
+IN_PROC_BROWSER_TEST_P(AdBlockSharedWorkerOriginTest,
+                       LaterClientKeepsCreatorKey) {
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(), https_server_.GetURL("a.com", "/simple.html")));
+  auto* opener = web_contents();
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(opener, https_server_.GetURL("b.com", "/simple.html")));
+  auto* first = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(first, https_server_.GetURL("c.com", "/simple.html")));
+  auto* first_frame = content::ChildFrameAt(first, 0);
+  ASSERT_NO_FATAL_FAILURE(StartWorker(first_frame));
+  ASSERT_NO_FATAL_FAILURE(RequestFromWorker(
+      first_frame, https_server_.GetURL("c.com", "/simple.html")));
+
+  // Both popups have the B DOM origin and thus the same worker partition.
+  // Their recorded Shields keys are A and D respectively.
+  ASSERT_TRUE(content::NavigateToURL(
+      opener, https_server_.GetURL("d.com", "/simple.html")));
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(opener, https_server_.GetURL("b.com", "/simple.html")));
+  auto* second = OpenPopup(content::ChildFrameAt(opener, 0), "about:blank");
+  ASSERT_NO_FATAL_FAILURE(
+      AddFrame(second, https_server_.GetURL("c.com", "/simple.html")));
+  auto* second_frame = content::ChildFrameAt(second, 0);
+  ASSERT_NO_FATAL_FAILURE(StartWorker(second_frame));
+  EXPECT_EQ(2, EvalJs(second_frame, R"(
+    new Promise(resolve => {
+      originWorker.port.onmessage = event => resolve(event.data);
+      originWorker.port.postMessage('connections');
+    })
+  )"));
+  net::EmbeddedTestServer sockets(net::EmbeddedTestServer::TYPE_HTTPS);
+  net::test_server::InstallDefaultWebSocketHandlers(&sockets);
+  ASSERT_TRUE(sockets.Start());
+  ASSERT_NO_FATAL_FAILURE(RequestFromWorker(
+      second_frame,
+      net::test_server::GetWebSocketURL(sockets, "/echo-with-no-extension")));
+  ExpectWorkerKeys(https_server_.GetURL("a.com", "/"));
+}
+
+INSTANTIATE_TEST_SUITE_P(All,
+                         AdBlockSharedWorkerOriginTest,
+                         testing::Values(OriginWorkerType::kShared));

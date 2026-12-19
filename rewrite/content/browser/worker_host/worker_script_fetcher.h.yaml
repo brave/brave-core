@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      'Carry captured worker context through synchronous script-factory
+      creation.'
+    count: 2
+    regex:
+      re_pattern: '(\bCompletionCallback callback)(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+              const base::SupportsUserData::Data* worker_context = nullptr\2
+
+  - description: 'Declare the opaque embedder data before it is used.'
+    add_include:
+      header: [base/supports_user_data.h]

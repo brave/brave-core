@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      'Accept captured worker context at the script-fetch entry points.'
+    count: 2
+    regex:
+      re_pattern: '(\bCompletionCallback callback)(\) \{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            const base::SupportsUserData::Data* worker_context\2
+  - description: 'Forward the worker context to synchronous factory creation.'
+    regex:
+      re_pattern: '(WorkerScriptFetcher::CreateScriptLoader\([^;]*?std::move\(callback\))(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1, worker_context\2
+  - description:
+      "Snapshot the worker creator key for the script's network factory."
+    regex:
+      re_pattern: '(url_loader_factory::ContentClientParams\([^;]*?&bypass_redirect_checks)(\))'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+                  std::nullopt, nullptr, nullptr, worker_context\2

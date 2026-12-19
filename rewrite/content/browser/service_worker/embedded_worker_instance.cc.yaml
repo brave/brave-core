@@ -1,0 +1,31 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      "Accept the owning version's fixed context when making its factories."
+    regex:
+      re_pattern:
+        '(EmbeddedWorkerInstance::CreateFactoryBundle\([^{}]*?network_restrictions_id)(\)
+        \{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            const base::SupportsUserData::Data* worker_context\2
+  - description:
+      'Both script and subresource bundles use the same version context.'
+    count: 2
+    regex:
+      re_pattern: '(CreateFactoryBundle\([^;]*?owner_version_->network_restrictions_id\(\))(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1, owner_version_->embedder_context()\2
+  - description: 'Pass the version context through the embedder factory hook.'
+    regex:
+      re_pattern: '(url_loader_factory::ContentClientParams\([^;]*?&bypass_redirect_checks)(\))'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+                  std::nullopt, nullptr, nullptr, worker_context\2

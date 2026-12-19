@@ -11,6 +11,7 @@
 #include "base/notreached.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -66,45 +67,6 @@ std::string GetUploadData(const network::ResourceRequest& request) {
   }
 
   return upload_data;
-}
-
-// Shields ignores sandboxing, so an opaque origin is replaced by the origin it
-// was derived from, when there is one.
-url::Origin GetPrecursorOriginIfOpaque(const url::Origin& origin) {
-  if (!origin.opaque()) {
-    return origin;
-  }
-  const GURL precursor_url = origin.GetTupleOrPrecursorTupleIfOpaque().GetURL();
-  return precursor_url.is_valid() ? url::Origin::Create(precursor_url) : origin;
-}
-
-// Main frame navigations use the request URL's origin, unless it is opaque, in
-// which case the request initiator is used when there is one. Other requests
-// use the top frame origin. When there is no top frame origin they use the
-// request initiator, then the request URL's origin. An opaque top frame origin
-// without a precursor stays opaque.
-//
-// A main frame navigation is identified by its isolation info, not its resource
-// type. WebSocket handshakes don't set a resource type, so it defaults to
-// kMainFrame, and navigation requests that a service worker fetches keep
-// kMainFrame but use the service worker's isolation info.
-url::Origin GetFirstPartyOriginForAdblockRules(
-    const GURL& request_url,
-    const std::optional<url::Origin>& request_initiator,
-    const net::IsolationInfo* isolation_info) {
-  const url::Origin request_origin = url::Origin::Create(request_url);
-  if (isolation_info && isolation_info->IsMainFrameRequest()) {
-    return GetPrecursorOriginIfOpaque(
-        request_origin.opaque() && request_initiator ? *request_initiator
-                                                     : request_origin);
-  }
-  // The initiator may be a subframe, but the first party is the top frame (or
-  // its precursor), so use the top frame origin when there is one.
-  if (isolation_info && isolation_info->top_frame_origin()) {
-    return GetPrecursorOriginIfOpaque(*isolation_info->top_frame_origin());
-  }
-  return GetPrecursorOriginIfOpaque(request_initiator ? *request_initiator
-                                                      : request_origin);
 }
 
 }  // namespace
@@ -504,6 +466,7 @@ void BraveRequestInfo::set_new_url(GURL* value) {
 std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     const network::ResourceRequest& request,
     content::GlobalRenderFrameHostToken render_frame_token,
+    const brave_shields::ShieldsSettingsOrigin& settings_origin,
     uint64_t request_identifier,
     content::BrowserContext* browser_context,
     brave::BraveRequestInfo* old_ctx,
@@ -556,8 +519,7 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
   }
   ctx->set_first_party_origin_for_adblock_rules(
-      GetFirstPartyOriginForAdblockRules(request.url, request_initiator,
-                                         isolation_info));
+      url::Origin::Create(settings_origin.GetURL()));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
   // (See |BraveProxyingWebSocket|).
