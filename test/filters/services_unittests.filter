@@ -27,8 +27,6 @@
 -All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/NETWORK_0000010
 -All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/SCRIPT_0000010
 -CookieManagerTest.BlockThirdPartyCookies
--NetworkServiceNetworkDelegateTest.ClearSiteDataForRestrictedAndRecursivePrefetch
--NetworkServiceNetworkDelegateTest.ClearSiteDataPartitionedStateOnlyForCrossSiteSubframe
 
 # #ephemeral-storage-allowed
 # These tests fail because Brave gives a cross-site context ephemeral storage
