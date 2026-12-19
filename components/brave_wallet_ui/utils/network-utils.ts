@@ -45,6 +45,26 @@ export const networkSupportsAccount = (
   )
 }
 
+const ENS_EVM_COIN_TYPE_BASE = 0x80000000
+
+/**
+ * Whether ENS names can be resolved for sends on `network`. Matches the
+ * networks JsonRpcService.EnsGetAddr supports: EVM chains with a valid
+ * ENSIP-11 31-bit chain ID. Other coins aren't supported yet.
+ */
+export const isEnsSupportedNetwork = (
+  network: Pick<BraveWallet.NetworkInfo, 'coin' | 'chainId'>,
+) => {
+  if (
+    network.coin !== BraveWallet.CoinType.ETH
+    || !/^0x[0-9a-f]+$/i.test(network.chainId)
+  ) {
+    return false
+  }
+  const id = Number(network.chainId)
+  return id > 0 && id < ENS_EVM_COIN_TYPE_BASE
+}
+
 export const filterNetworksForAccount = (
   networks: BraveWallet.NetworkInfo[],
   accountId: BraveWallet.AccountId,
