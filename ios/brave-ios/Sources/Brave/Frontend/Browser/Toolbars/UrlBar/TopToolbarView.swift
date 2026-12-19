@@ -59,7 +59,10 @@ class TopToolbarView: UIView, ToolbarProtocol {
   // MARK: UX
 
   struct UX {
-    static let locationPadding: CGFloat = 8
+    static let buttonIconSize: CGFloat = 20
+    static let buttonHorizontalPadding: CGFloat = 8
+    static let locationSpacing: CGFloat = 8
+    static let buttonMinimumHeight: CGFloat = 32
     static let locationHeight: CGFloat = 44
     static let textFieldCornerRadius: CGFloat = 10
   }
@@ -140,9 +143,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
   private lazy var shortcutButton = ToolbarButton().then {
     $0.addTarget(self, action: #selector(didClickShortcutButton), for: .touchUpInside)
     $0.configuration?.contentInsets = .init(top: 4, leading: 4, bottom: 4, trailing: 4)
-    $0.snp.makeConstraints {
-      $0.size.greaterThanOrEqualTo(32)
-    }
     $0.menu = .init(children: [
       UIDeferredMenuElement.uncached { [weak self] handler in
         guard let self, let availableShortcuts = delegate?.topToolbarAvailableShortcutButtons(self)
@@ -203,7 +203,7 @@ class TopToolbarView: UIView, ToolbarProtocol {
   ].compactMap { $0 }
 
   private let mainStackView = UIStackView().then {
-    $0.spacing = 8
+    $0.spacing = UX.locationSpacing
     $0.isLayoutMarginsRelativeArrangement = true
     $0.insetsLayoutMarginsFromSafeArea = false
     $0.alignment = .center
@@ -212,17 +212,14 @@ class TopToolbarView: UIView, ToolbarProtocol {
   private let leadingItemsStackView = UIStackView().then {
     $0.distribution = .fillEqually
     $0.translatesAutoresizingMaskIntoConstraints = false
-    $0.spacing = 8
   }
 
   private let trailingItemsStackView = UIStackView().then {
     $0.distribution = .fillEqually
-    $0.spacing = 8
   }
 
   private let shieldsRewardsStack = UIStackView().then {
     $0.distribution = .fillEqually
-    $0.spacing = 8
     $0.setContentHuggingPriority(.required, for: .horizontal)
   }
 
@@ -294,15 +291,6 @@ class TopToolbarView: UIView, ToolbarProtocol {
     leadingItemsStackView.addArrangedSubview(forwardButton)
     leadingItemsStackView.addArrangedSubview(shortcutButton)
     leadingItemsStackView.addArrangedSubview(shareButton)
-
-    [backButton, forwardButton].forEach {
-      $0.configuration?.contentInsets = NSDirectionalEdgeInsets(
-        top: 0,
-        leading: UX.locationPadding,
-        bottom: 0,
-        trailing: UX.locationPadding
-      )
-    }
 
     trailingItemsStackView.addArrangedSubview(tabsButton)
     trailingItemsStackView.addArrangedSubview(addTabButton)
@@ -395,15 +383,36 @@ class TopToolbarView: UIView, ToolbarProtocol {
 
   private func updateForTraitCollection() {
     let toolbarSizeCategory = traitCollection.toolbarButtonContentSizeCategory
-    let pointSize = UIFontMetrics(forTextStyle: .body).scaledValue(
-      for: 24,
+    let iconSize = UIFontMetrics(forTextStyle: .body).scaledValue(
+      for: UX.buttonIconSize,
       compatibleWith: .init(preferredContentSizeCategory: toolbarSizeCategory)
     )
-    shieldsButton.snp.remakeConstraints {
-      $0.size.equalTo(pointSize)
-    }
-    rewardsButton.snp.remakeConstraints {
-      $0.size.equalTo(pointSize)
+    let buttonWidth = iconSize + UX.buttonHorizontalPadding * 2
+    let buttonHeight = max(UX.buttonMinimumHeight, iconSize)
+
+    // All toolbar buttons share the same width so they are evenly spaced
+    [backButton, forwardButton, shortcutButton, shareButton, tabsButton, addTabButton, menuButton]
+      .forEach {
+        $0.snp.remakeConstraints {
+          $0.width.equalTo(buttonWidth)
+          $0.height.greaterThanOrEqualTo(buttonHeight)
+        }
+      }
+
+    // Shields & Rewards images scale to fill their content area, so inset the content to keep
+    // the icon at `iconSize` while matching the size of the other toolbar buttons
+    let verticalPadding = (buttonHeight - iconSize) / 2
+    [shieldsButton, rewardsButton].forEach {
+      $0.configuration?.contentInsets = .init(
+        top: verticalPadding,
+        leading: UX.buttonHorizontalPadding,
+        bottom: verticalPadding,
+        trailing: UX.buttonHorizontalPadding
+      )
+      $0.snp.remakeConstraints {
+        $0.width.equalTo(buttonWidth)
+        $0.height.equalTo(buttonHeight)
+      }
     }
   }
 
