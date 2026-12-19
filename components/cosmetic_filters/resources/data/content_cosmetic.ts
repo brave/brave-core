@@ -364,7 +364,13 @@ const onMutations = (
     }
   }
 
-  if (!CC.generichide && !ShouldThrottleFetchNewClassIdsRules()) {
+  if (CC.generichide) {
+    // Generic rules are never fetched, so nothing else drains these queues.
+    // Holding on to them would keep elements removed from the page alive.
+    notYetQueriedElements.length = 0
+    notYetQueriedClasses = []
+    notYetQueriedIds = []
+  } else if (!ShouldThrottleFetchNewClassIdsRules()) {
     fetchNewClassIdRules()
   }
 
