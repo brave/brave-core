@@ -32,7 +32,7 @@
 #include "brave/components/brave_search/browser/brave_search_default_host.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search_conversion/utils.h"
-#include "brave/components/brave_shields/content/browser/ad_block_pref_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
@@ -370,7 +370,7 @@ void RegisterProfilePrefsForMigration(
 #endif
 
   brave_shields::RegisterShieldsP3AProfilePrefsForMigration(registry);
-  brave_shields::AdBlockPrefService::RegisterProfilePrefsForMigration(registry);
+  brave_shields::RegisterProfilePrefsForAdBlockServiceForMigration(registry);
 
   // Added 2024-05
   ipfs::RegisterDeprecatedIpfsPrefs(registry);
