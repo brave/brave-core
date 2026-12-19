@@ -11,6 +11,7 @@ assert(enable_brave_wallet)
 
 source_set("wallet_page") {
   sources = [
+    "wallet_page_handler.cc",
     "wallet_page_handler.h",
     "wallet_page_ui.cc",
     "wallet_page_ui.h",
@@ -38,7 +39,10 @@ source_set("wallet_page") {
     "//chrome/browser/ui/webui:theme_source",
     "//chrome/browser/ui/webui/sanitized_image:sanitized_image_source",
     "//components/favicon_base",
+    "//content/public/browser",
+    "//ui/base",
     "//ui/webui",
+    "//url",
   ]
 
   if (is_android) {
@@ -62,4 +66,30 @@ source_set("wallet_page") {
   if (enable_brave_ads) {
     deps += [ "//brave/browser/brave_ads" ]
   }
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "wallet_page_handler_browsertest.cc" ]
+
+  deps = [
+    ":wallet_page",
+    "//base",
+    "//brave/browser/brave_wallet",
+    "//brave/browser/ui/webui/brave_wallet:test_support",
+    "//brave/components/brave_wallet/browser",
+    "//brave/components/brave_wallet/browser:test_support",
+    "//brave/components/brave_wallet/common:common_constants",
+    "//brave/components/brave_wallet/common:mojom",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/tab_list",
+    "//chrome/test/base:chrome_test_utils",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//mojo/public/cpp/bindings",
+    "//testing/gtest",
+    "//url",
+  ]
 }

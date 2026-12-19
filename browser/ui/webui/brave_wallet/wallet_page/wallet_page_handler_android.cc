@@ -19,15 +19,6 @@
 
 namespace brave_wallet {
 
-WalletPageHandler::WalletPageHandler(
-    mojo::PendingReceiver<brave_wallet::mojom::PageHandler> receiver,
-    Profile* profile,
-    content::WebUIController& webui_controller)
-    : profile_(profile),
-      receiver_(this, std::move(receiver)),
-      webui_controller_(webui_controller) {}
-WalletPageHandler::~WalletPageHandler() = default;
-
 void WalletPageHandler::ShowApprovePanelUI() {
   auto* wc = webui_controller_->web_ui()->GetWebContents();
   if (!wc) {

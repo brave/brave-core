@@ -20,6 +20,7 @@ source_set("wallet_panel") {
   deps = [
     "//brave/browser/brave_wallet",
     "//brave/browser/brave_wallet:tab_helper",
+    "//brave/browser/ui/webui/brave_wallet:wallet_tab_navigator",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_rewards/core/buildflags",
     "//brave/components/brave_wallet/browser",
@@ -83,6 +84,7 @@ source_set("browser_tests") {
     "//brave/browser/brave_wallet",
     "//brave/browser/brave_wallet:tab_helper",
     "//brave/browser/ui",
+    "//brave/browser/ui/webui/brave_wallet:test_support",
     "//brave/browser/ui/webui/brave_wallet/polkadot",
     "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/browser:test_support",
@@ -92,6 +94,7 @@ source_set("browser_tests") {
     "//brave/components/brave_wallet/common:mojom",
     "//chrome/browser:browser_process",
     "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui/webui:webui_util",
     "//chrome/test:test_support",
     "//chrome/test/base:in_process_browser_test",
     "//chrome/test/base:ui_test_utils",

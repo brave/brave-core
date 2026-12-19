@@ -1,0 +1,77 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+
+assert(enable_brave_wallet)
+
+source_set("test_support") {
+  testonly = true
+  sources = [
+    "wallet_cross_site_test_base.cc",
+    "wallet_cross_site_test_base.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/test/base:platform_browser_test",
+    "//net:test_support",
+    "//url",
+  ]
+
+  deps = [
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/tab_list",
+    "//chrome/test/base:chrome_test_utils",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+  ]
+}
+
+if (!is_android) {
+  source_set("wallet_tab_navigator") {
+    sources = [
+      "wallet_tab_navigator.cc",
+      "wallet_tab_navigator.h",
+    ]
+
+    deps = [
+      "//chrome/browser/ui/navigator",
+      "//chrome/browser/ui/tabs:tab_enums",
+      "//chrome/browser/ui/webui:webui_util",
+      "//content/public/browser",
+      "//content/public/common",
+      "//ui/base",
+      "//url",
+    ]
+  }
+
+  source_set("browser_tests") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+    sources = [ "wallet_tab_navigator_browsertest.cc" ]
+
+    deps = [
+      ":test_support",
+      ":wallet_tab_navigator",
+      "//base",
+      "//brave/components/brave_wallet/common:common_constants",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/ui:browser_tabstrip",
+      "//chrome/browser/ui/webui:webui_util",
+      "//chrome/test:test_support",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//net:test_support",
+      "//testing/gtest",
+      "//ui/base",
+      "//url",
+    ]
+  }
+}

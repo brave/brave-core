@@ -4,7 +4,11 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // utils
-import { buildExplorerUrl } from './block-explorer-utils'
+import {
+  buildExplorerUrl,
+  openBlockExplorerURL,
+  openCrossSiteUrl,
+} from './block-explorer-utils'
 
 // mocks
 import {
@@ -17,7 +21,28 @@ import {
   mockZecMainnetNetwork,
   mockZecTestnetNetwork,
   mockPolkadotMainnetNetwork,
-} from '../common/constants/mocks'
+} from '$wallet/common/constants/mocks'
+
+import getAPIProxy, { resetAPIProxy } from '../common/async/bridge'
+
+const mockPageOpenExplorer = jest.fn()
+const mockPanelOpenExplorer = jest.fn()
+
+// Jest maps ../common/async/bridge to the shared mock, which has neither
+// WebUI handler.
+function useExplorerHandler(which: 'page' | 'panel') {
+  const proxy = getAPIProxy() as {
+    pageHandler?: { openCrossSiteUrl: jest.Mock }
+    panelHandler?: { openCrossSiteUrl: jest.Mock }
+  }
+  if (which === 'panel') {
+    proxy.panelHandler = { openCrossSiteUrl: mockPanelOpenExplorer }
+    delete proxy.pageHandler
+    return
+  }
+  proxy.pageHandler = { openCrossSiteUrl: mockPageOpenExplorer }
+  delete proxy.panelHandler
+}
 
 const ethereumTransactionId =
   '0xc0b00b52d0e4ea19d81f51730adc79a1850ce4c08c38e630b0c6668760d264c0'
@@ -197,4 +222,92 @@ it('polkadot explorer url for tx', () => {
   expect(assertion).toEqual(
     `https://polkadot.subscan.io/extrinsic/${polkadotExtrinsicId}`,
   )
+})
+
+describe('openCrossSiteUrl', () => {
+  beforeEach(() => {
+    resetAPIProxy()
+    mockPageOpenExplorer.mockClear()
+    mockPanelOpenExplorer.mockClear()
+  })
+
+  afterEach(() => {
+    resetAPIProxy()
+  })
+
+  // The panel and side panel must not use chrome.tabs, which would make the
+  // load browser-initiated and attach SameSite=Strict cookies.
+  it('opens through the panel handler when the panel proxy is active', () => {
+    useExplorerHandler('panel')
+    openCrossSiteUrl('https://etherscan.io/tx/0x1')
+    expect(mockPanelOpenExplorer).toHaveBeenCalledWith({
+      url: 'https://etherscan.io/tx/0x1',
+    })
+    expect(mockPageOpenExplorer).not.toHaveBeenCalled()
+  })
+
+  it('opens through the page handler when the page proxy is active', () => {
+    useExplorerHandler('page')
+    openCrossSiteUrl('https://etherscan.io/tx/0x1')
+    expect(mockPageOpenExplorer).toHaveBeenCalledWith({
+      url: 'https://etherscan.io/tx/0x1',
+    })
+    expect(mockPanelOpenExplorer).not.toHaveBeenCalled()
+  })
+})
+
+describe('openBlockExplorerURL', () => {
+  let alertSpy: jest.SpyInstance
+
+  beforeEach(() => {
+    resetAPIProxy()
+    mockPageOpenExplorer.mockClear()
+    mockPanelOpenExplorer.mockClear()
+    useExplorerHandler('page')
+    alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    alertSpy.mockRestore()
+    resetAPIProxy()
+  })
+
+  it('opens the built explorer url through a handler', () => {
+    openBlockExplorerURL({
+      network: mockNetwork,
+      type: 'tx',
+      value: ethereumTransactionId,
+    })()
+    expect(mockPageOpenExplorer).toHaveBeenCalledWith({
+      url: buildExplorerUrl(mockNetwork, 'tx', ethereumTransactionId),
+    })
+    expect(alertSpy).not.toHaveBeenCalled()
+  })
+
+  it('does nothing without a network', () => {
+    openBlockExplorerURL({
+      network: null,
+      type: 'tx',
+      value: ethereumTransactionId,
+    })()
+    expect(mockPageOpenExplorer).not.toHaveBeenCalled()
+    expect(mockPanelOpenExplorer).not.toHaveBeenCalled()
+    expect(alertSpy).not.toHaveBeenCalled()
+  })
+
+  it('alerts instead of opening when the explorer is missing', () => {
+    openBlockExplorerURL({
+      network: { ...mockNetwork, blockExplorerUrls: [] },
+      type: 'tx',
+      value: ethereumTransactionId,
+    })()
+    expect(mockPageOpenExplorer).not.toHaveBeenCalled()
+    expect(alertSpy).toHaveBeenCalled()
+  })
+
+  it('alerts instead of opening when the value is missing', () => {
+    openBlockExplorerURL({ network: mockNetwork, type: 'tx', value: '' })()
+    expect(mockPageOpenExplorer).not.toHaveBeenCalled()
+    expect(alertSpy).toHaveBeenCalled()
+  })
 })

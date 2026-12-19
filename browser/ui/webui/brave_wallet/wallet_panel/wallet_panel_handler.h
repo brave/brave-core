@@ -47,6 +47,7 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
   void ShowUI() override;
   void CloseUI() override;
   void CloseSidePanel() override;
+  void OpenCrossSiteUrl(const GURL& url) override;
   void ConnectToSite(
       std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
       brave_wallet::mojom::PermissionLifetimeOption option) override;

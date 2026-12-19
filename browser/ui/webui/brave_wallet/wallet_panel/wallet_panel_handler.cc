@@ -18,6 +18,7 @@
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_tab_navigator.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
@@ -183,6 +184,14 @@ void WalletPanelHandler::CloseSidePanel() {
       side_panel_ui->GetCurrentEntryId() == SidePanelEntryId::kWallet) {
     side_panel_ui->Close();
   }
+}
+
+void WalletPanelHandler::OpenCrossSiteUrl(const GURL& url) {
+  if (!webui_controller_) {
+    return;
+  }
+  brave_wallet::OpenTabWithWalletInitiator(
+      webui_controller_->web_ui()->GetWebContents(), url);
 }
 
 void WalletPanelHandler::ConnectToSite(
