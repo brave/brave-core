@@ -1,5 +1,5 @@
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index e1b19e2e92009c36f4f102aa933c9c365ed6b343..f123a30f36d6c5e8aa766286c5b768191a970ba2 100644
+index 5ae95327d689cb45480ea1a5c1503b539443aa29..d93785a16f20f26454af4309919be3f7d71cd587 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
 @@ -249,13 +249,8 @@ BASE_FEATURE(kDeviceBoundSessionTerminationEvictBackForwardCache,
@@ -51,7 +51,7 @@ index e1b19e2e92009c36f4f102aa933c9c365ed6b343..f123a30f36d6c5e8aa766286c5b76819
  
  // Puts network quality estimate related Web APIs in the holdback mode. When the
  // holdback is enabled the related Web APIs return network quality estimate
-@@ -876,7 +871,7 @@ const base::FeatureParam<bool>
+@@ -873,7 +868,7 @@ const base::FeatureParam<bool>
  BASE_FEATURE(kPrefetchPrivacyHeaders, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // If explicitly disabled, prefetch proxy is not used.
@@ -60,7 +60,7 @@ index e1b19e2e92009c36f4f102aa933c9c365ed6b343..f123a30f36d6c5e8aa766286c5b76819
  
  // Make `PrefetchRequestStatusListener` notifications async.
  // https://crbug.com/496807663
-@@ -932,7 +927,7 @@ BASE_FEATURE(kPrewarmNonPrerenderSpeculativeRFH,
+@@ -929,7 +924,7 @@ BASE_FEATURE(kPrewarmNonPrerenderSpeculativeRFH,
  // Enables exposure of ads APIs in the renderer: Attribution Reporting,
  // FLEDGE, Topics, along with a number of other features actively in development
  // within these APIs.
@@ -69,7 +69,7 @@ index e1b19e2e92009c36f4f102aa933c9c365ed6b343..f123a30f36d6c5e8aa766286c5b76819
  
  // When enabled, ProcessSelectionDeferringConditions will be run. This allows
  // the embedder to provide conditions that may delay the final process selection
-@@ -1122,7 +1117,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
+@@ -1107,7 +1102,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
  // it doesn't require a developer opt-in.
  //
  // crbug.com/1472634 for more details.
@@ -78,7 +78,7 @@ index e1b19e2e92009c36f4f102aa933c9c365ed6b343..f123a30f36d6c5e8aa766286c5b76819
  
  // Improve ServiceWorkerAutoPreload coverage by using more accurate web request
  // proxy detection.
-@@ -1210,7 +1205,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1195,7 +1190,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // This is intended as a kill switch for the WebOTP Service feature. To enable
  // this feature, the experimental web platform features flag should be set.

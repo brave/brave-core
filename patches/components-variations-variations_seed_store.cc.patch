@@ -1,8 +1,8 @@
 diff --git a/components/variations/variations_seed_store.cc b/components/variations/variations_seed_store.cc
-index 1d88049886658e0085632a3d2960956507e5b9be..49adf5e0c545a6c106d4ff8a1286a79421697934 100644
+index bd5c5cecabc94c035daf7afcd77a4f25967d46a7..877332731577f10e8851e1c3f769e75e0dd922e5 100644
 --- a/components/variations/variations_seed_store.cc
 +++ b/components/variations/variations_seed_store.cc
-@@ -556,6 +556,7 @@ VerifySignatureResult VerifyHybridSeedSignature(
+@@ -562,6 +562,7 @@ VerifySignatureResult VerifyHybridSeedSignature(
      const std::string& seed_bytes,
      std::string_view key_id_str,
      std::string_view base64_signature) {
@@ -10,7 +10,7 @@ index 1d88049886658e0085632a3d2960956507e5b9be..49adf5e0c545a6c106d4ff8a1286a794
    // Require canonical single-digit key IDs in [1, kNumPinnedHybridKeys].
    static_assert(kNumPinnedHybridKeys <= 9);
    if (key_id_str.size() != 1 || key_id_str[0] < '1' ||
-@@ -678,7 +679,7 @@ VerifySignatureResult VerifySeedSignature(
+@@ -684,7 +685,7 @@ VerifySignatureResult VerifySeedSignature(
    CHECK(public_key);
  
    if (!crypto::sign::Verify(crypto::sign::SignatureKind::ECDSA_SHA256,

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/download_item_model.h b/chrome/browser/download/download_item_model.h
-index 1b88209cac22229f237a84db62886ff72b436a9c..ac0117181cc9475d94b83acad1b970893b7befce 100644
+index 99937aa04b48360185bd465eb0240e9fdeb83e14..5731a57fd518d23683359b3ea6471705043f8b91 100644
 --- a/chrome/browser/download/download_item_model.h
 +++ b/chrome/browser/download/download_item_model.h
-@@ -155,6 +155,7 @@ class DownloadItemModel : public DownloadUIModel,
+@@ -159,6 +159,7 @@ class DownloadItemModel : public DownloadUIModel,
    void OnDownloadDestroyed(download::DownloadItem* download) override;
  
   private:

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
-index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795333f5119 100644
+index 563b0a79d48e7f5a0c448dad852c756b4cc79d8a..fde9f89c567f5f4fb29e8c2060f69f6dc15973a3 100644
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
  import("//build/config/chromebox_for_meetings/buildflags.gni")
  import("//build/config/features.gni")
  import("//build/config/ozone.gni")
-@@ -691,6 +692,7 @@ source_set("extensions") {
+@@ -693,6 +694,7 @@ source_set("extensions") {
      "//ui/native_window_tracker",
      "//ui/shell_dialogs",
    ]
@@ -18,7 +18,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
    public_deps = [
      ":profile_util",
      ":settings_api_helpers",
-@@ -750,7 +752,7 @@ source_set("extensions") {
+@@ -752,7 +754,7 @@ source_set("extensions") {
        "//ui/android",
      ]
  
@@ -27,7 +27,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
        sources += [
          # These files are temporary workarounds to allow for a lightweight
          # extensions runtime in desktop-android builds. They should be removed
-@@ -2089,6 +2091,7 @@ source_set("unit_tests") {
+@@ -2135,6 +2137,7 @@ source_set("unit_tests") {
      "//base",
      "//base/test:test_config",
      "//base/test:test_support",
@@ -35,7 +35,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
      "//chrome/browser:global_features",
      "//chrome/browser/background",
      "//chrome/browser/bookmarks",
-@@ -2178,6 +2181,9 @@ source_set("unit_tests") {
+@@ -2225,6 +2228,9 @@ source_set("unit_tests") {
      "//ui/menus",
      "//ui/webui:buildflags",
    ]
@@ -45,7 +45,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
  
    if (enable_webui_ntp) {
      deps += [ "//components/search" ]
-@@ -2274,7 +2280,7 @@ source_set("unit_tests") {
+@@ -2321,7 +2327,7 @@ source_set("unit_tests") {
        ]
      }
  
@@ -54,7 +54,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
        sources += [ "api/mdns/mdns_api_unittest.cc" ]
        deps += [ "//chrome/browser/extensions/api/mdns" ]
      }
-@@ -2393,6 +2399,7 @@ source_set("unit_tests") {
+@@ -2440,6 +2446,7 @@ source_set("unit_tests") {
  }
  
  # By default these tests run on Win, Mac, Linux, Chrome OS and desktop Android.
@@ -62,7 +62,7 @@ index cfd4dbb973510797e4d6b83f2877b965253a6ab3..f5754def1c891e31dd34d6d3698ba795
  source_set("browser_tests") {
    testonly = true
  
-@@ -3387,6 +3394,7 @@ source_set("browser_tests") {
+@@ -3447,6 +3454,7 @@ source_set("browser_tests") {
    deps +=
        [ "//chrome/browser/extensions/api/image_writer_private:browser_tests" ]
  }

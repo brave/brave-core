@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 866936130dc4fa17637294fd9e30b1fbc119b5f0..a3b9d6bb3f87c785d670da30acf7b8c617a7efd0 100644
+index f9b04dd65d08a8d504d1d3437dbcd09d42947967..6aedfba5c7b1fa3b7f4dd8d32d69428b6e6ac08d 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1128,7 +1128,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
+@@ -1126,7 +1126,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
    // page. If there is no content_settings, we cannot provide autoplay (e.g.
    // System profile).
    if (const HostContentSettingsMap* const content_settings =
@@ -11,7 +11,7 @@ index 866936130dc4fa17637294fd9e30b1fbc119b5f0..a3b9d6bb3f87c785d670da30acf7b8c6
      const GURL& url = web_contents->GetLastCommittedURL();
  
      if (content_settings->GetContentSetting(
-@@ -7019,6 +7019,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -7021,6 +7021,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents->GetBrowserContext());
@@ -21,7 +21,7 @@ index 866936130dc4fa17637294fd9e30b1fbc119b5f0..a3b9d6bb3f87c785d670da30acf7b8c6
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    InstantService* instant_service =
        InstantServiceFactory::GetForProfile(profile);
-@@ -9559,6 +9562,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
+@@ -9555,6 +9558,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
  
  bool ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey(
      const url::Origin& origin) {

@@ -1,8 +1,8 @@
 diff --git a/components/search_engines/template_url.cc b/components/search_engines/template_url.cc
-index d8b2a82a34bd454884d98c5e556168784291538e..c19501d4f41d06b4b0d7ce71693fc416fbedc47f 100644
+index f0ca6b6d28df743f3f1bef88d30d093a19fcbe53..ac601522b5ac93ec9977a79093399e673fe8cc31 100644
 --- a/components/search_engines/template_url.cc
 +++ b/components/search_engines/template_url.cc
-@@ -973,6 +973,7 @@ bool TemplateURLRef::ParseParameter(size_t start,
+@@ -1006,6 +1006,7 @@ bool TemplateURLRef::ParseParameter(size_t start,
    } else if (parameter == "google:searchFieldtrialParameter") {
      replacements->push_back(Replacement(GOOGLE_SEARCH_FIELDTRIAL_GROUP, start));
    } else if (parameter == "google:searchSource") {

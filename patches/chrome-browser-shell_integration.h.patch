@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/shell_integration.h b/chrome/browser/shell_integration.h
-index a1b6d03acdc5c7db15e7ad120f5dec7bc5cb25f7..230eca3fc354df7270fa5f4f25ab5f14c1432277 100644
+index 89af0988ff8628903e2db2fc81273f1e5078e16d..14987444c0b6806200e286f0d4860acb319e5a6f 100644
 --- a/chrome/browser/shell_integration.h
 +++ b/chrome/browser/shell_integration.h
 @@ -321,6 +321,7 @@ class DefaultBrowserWorker : public DefaultWebClientWorker {

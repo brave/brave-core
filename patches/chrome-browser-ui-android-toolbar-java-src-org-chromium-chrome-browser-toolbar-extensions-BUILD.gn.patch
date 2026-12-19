@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/BUILD.gn b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/BUILD.gn
-index 32067b6e3df1988d48008b37d73d490962be2c63..ea273587484faec27e025ca9863ea76de5f2758e 100644
+index c9c5243dfa4f411a417aae0bf55ab8db6ed5d1ff..9cbe7d8dee88efe040e95b120562e2c73a8a5482 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/BUILD.gn
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/BUILD.gn
 @@ -46,6 +46,7 @@ android_library("java") {

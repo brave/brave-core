@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/BUILD.gn b/chrome/browser/ui/views/tabs/BUILD.gn
-index 63c4564ae454bb8831c84f325b70c808e2456f01..4d3a5fad5b76f39078ecdfa13e12dc86e7b8f9d0 100644
+index 707819fc61a2a183ab9ef28e04e5bfe7dbe46ae0..aa959d14a93c68fd0a750dd316a5c1a34293d073 100644
 --- a/chrome/browser/ui/views/tabs/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/BUILD.gn
 @@ -22,6 +22,7 @@ source_set("base") {

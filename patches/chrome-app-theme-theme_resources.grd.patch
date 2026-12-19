@@ -1,5 +1,5 @@
 diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
-index 86ca093f7058933cfef0bd5de396828f3336cfea..a6d1f63ece1ad84fc5b7969d243ac112c7502480 100644
+index 0b8c62d5a806d346b2cf87e841e0cb89981dec32..7a18b6bb3378475e7aeeed468cc0a00be8949226 100644
 --- a/chrome/app/theme/theme_resources.grd
 +++ b/chrome/app/theme/theme_resources.grd
 @@ -150,6 +150,12 @@
@@ -15,7 +15,7 @@ index 86ca093f7058933cfef0bd5de396828f3336cfea..a6d1f63ece1ad84fc5b7969d243ac112
        <if expr="not is_android">
            <structure type="chrome_scaled_image" name="IDR_PRICE_TRACKING_ON_IOS_ICON" file="common/price_tracking_on_ios.png" />
        </if>
-@@ -278,7 +284,7 @@
+@@ -282,7 +288,7 @@
          <structure type="chrome_scaled_image" name="IDR_UPLOAD_VIOLATION_DARK" file="common/upload_violation_dark.png" />
        </if>
        <if expr="not _google_chrome">
@@ -24,7 +24,7 @@ index 86ca093f7058933cfef0bd5de396828f3336cfea..a6d1f63ece1ad84fc5b7969d243ac112
            <!-- Desktop Android supports extensions and the web store. -->
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON" file="chromium/webstore_icon.png" />
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON_16" file="chromium/webstore_icon_16.png" />
-@@ -286,7 +292,7 @@
+@@ -290,7 +296,7 @@
          </if>
        </if>
        <if expr="_google_chrome">

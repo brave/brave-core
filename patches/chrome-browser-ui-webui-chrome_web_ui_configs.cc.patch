@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 2eed44135d26e9f14786cf07c47a7aa3be152dfb..243db7fa0dc6a751a361b237d7997702761b71c3 100644
+index 3521e8a942fa160812b0d1c817886d24e0445545..2905183fd7499aeee3c695c3b2b5c4ad9a4f4c3b 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -257,6 +257,7 @@
+@@ -258,6 +258,7 @@
          // BUILDFLAG(IS_CHROMEOS)
  
  void RegisterChromeWebUIConfigs() {
@@ -10,7 +10,7 @@ index 2eed44135d26e9f14786cf07c47a7aa3be152dfb..243db7fa0dc6a751a361b237d7997702
    // Don't add calls to `AddWebUIConfig()` for Ash-specific WebUIs here. Add
    // them to `AshWebUIConfigManager::RegisterWebUIConfigs()` in
    // ash_web_ui_config_manager.cc.
-@@ -538,4 +539,6 @@ void RegisterChromeWebUIConfigs() {
+@@ -539,4 +540,6 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<skills::SkillsUIConfig>());
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
          // BUILDFLAG(IS_CHROMEOS)

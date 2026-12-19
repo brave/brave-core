@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
-index 1e698762c50f5ef7e869d7b95771cf2242169149..852792a406509249896f66c5ddd17fd8e0a1fd60 100644
+index b67a02bdf1d3c9f29117565acfa93795fbbf102b..005dc53e6e0b6263b3735d4642ec48a71e14be9e 100644
 --- a/chrome/browser/ui/webui/settings/BUILD.gn
 +++ b/chrome/browser/ui/webui/settings/BUILD.gn
 @@ -208,6 +208,7 @@ source_set("impl") {

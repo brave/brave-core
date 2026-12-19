@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/page_action/page_action_view.h b/chrome/browser/ui/views/page_action/page_action_view.h
-index 5efab47135457a63b23f3ae88a86dff5f8f9176e..b1cf4cdfd02b5384f2c5cc01daaf049df98cb693 100644
+index 879c4f9dcbf4c64236c7d15cd460718459102896..83666fdffd575f0feae50f760cd84f59138cd7b5 100644
 --- a/chrome/browser/ui/views/page_action/page_action_view.h
 +++ b/chrome/browser/ui/views/page_action/page_action_view.h
-@@ -177,6 +177,19 @@ class PageActionView : public IconLabelBubbleView,
+@@ -179,6 +179,19 @@ class PageActionView : public IconLabelBubbleView,
  
    static PageActionPassKey PassKeyForTesting() { return PageActionPassKey(); }
  

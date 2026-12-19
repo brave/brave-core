@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list.ts b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list.ts
-index 2005c1c105b62161d91ea798a1d3998d8ca2b2e3..719792a849f1c38e4fc287eac6bcd6c6d304ea4d 100644
+index 73fe8254a7495b3480e5c6d74263cf10c8656b57..2db94d49225e23f168deb04e67aefd9742662124 100644
 --- a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list.ts
 +++ b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list.ts
-@@ -1290,4 +1290,3 @@ declare global {
+@@ -1289,4 +1289,3 @@ declare global {
    }
  }
  

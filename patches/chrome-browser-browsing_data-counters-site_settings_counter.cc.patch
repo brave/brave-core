@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/browsing_data/counters/site_settings_counter.cc b/chrome/browser/browsing_data/counters/site_settings_counter.cc
-index b527bde280d5c98638f9549504beb2ab27435f15..2259c1b0a9a1b9ae6f89741eabf0445e0d5e6dee 100644
+index 96163786d6b6b4fa79840ed0c21563f54b10eb24..3277bb2abb4444d6a500d83dda6a1c833ea23ba4 100644
 --- a/chrome/browser/browsing_data/counters/site_settings_counter.cc
 +++ b/chrome/browser/browsing_data/counters/site_settings_counter.cc
-@@ -125,5 +125,7 @@ void SiteSettingsCounter::Count() {
+@@ -124,5 +124,7 @@ void SiteSettingsCounter::Count() {
      }
    }
  

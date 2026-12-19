@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/android/omnibox/BUILD.gn
-index 7bb2f4ce38e342f7abff40096cacd3f59f6fd186..b3f0ce17f75ad73a7b21c435a48d18bd78f0bfc7 100644
+index 90b74a420f043647ecdef156e246c5ebda40f824..a657eb1f735aba112ead36c2e0bb4496fb5b3965 100644
 --- a/chrome/browser/ui/android/omnibox/BUILD.gn
 +++ b/chrome/browser/ui/android/omnibox/BUILD.gn
-@@ -508,6 +508,7 @@ android_resources("java_resources") {
+@@ -510,6 +510,7 @@ android_resources("java_resources") {
    ]
  
    deps = [

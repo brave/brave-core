@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/permissions/permission_utils.cc b/third_party/blink/renderer/modules/permissions/permission_utils.cc
-index 3aaabf3e9ca1e47d2447a408f41fcbe5821d4156..00d938fbb8f1e7e66ce05a36d2143cc67bdc838e 100644
+index faf5f20bd9747beb026ac33ffce2624a75e41841..c8e471301a3c7104789c2159ec469a5a35d8a3f2 100644
 --- a/third_party/blink/renderer/modules/permissions/permission_utils.cc
 +++ b/third_party/blink/renderer/modules/permissions/permission_utils.cc
-@@ -395,6 +395,10 @@ PermissionDescriptorPtr ParsePermissionDescriptor(
+@@ -397,6 +397,10 @@ PermissionDescriptorPtr ParsePermissionDescriptor(
        return CreatePermissionDescriptor(PermissionName::STORAGE_ACCESS);
  
      case V8PermissionName::Enum::kWindowManagement:

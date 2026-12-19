@@ -1,5 +1,5 @@
 diff --git a/ui/webui/webui_util.cc b/ui/webui/webui_util.cc
-index 864efbcbe1e2e264d82ddddd536a752a4db34751..73d88ded29b66dbd965b5efce727484a681acc4d 100644
+index 7353c05d8a126255f674a3d53ba442320cbdaf9c..9e8e1c076c0a92217cb71d35abe2f277a7f16107 100644
 --- a/ui/webui/webui_util.cc
 +++ b/ui/webui/webui_util.cc
 @@ -112,11 +112,14 @@ void SetupWebUIDataSource(content::WebUIDataSource* source,

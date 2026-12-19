@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip.cc b/chrome/browser/ui/views/tabs/tab_strip.cc
-index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1687757f2 100644
+index a658de3375796630726a835f6452a9a09589207d..98659da83162ebd5778fcdeaa09315b1aa881bb7 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip.cc
-@@ -125,7 +125,7 @@ ui::mojom::DragEventSource EventSourceFromEvent(const ui::LocatedEvent& event) {
+@@ -124,7 +124,7 @@ ui::mojom::DragEventSource EventSourceFromEvent(const ui::LocatedEvent& event) {
  std::unique_ptr<TabContainer> MakeTabContainer(
      TabStrip* tab_strip,
      TabDragContext* drag_context) {
@@ -11,7 +11,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
        *tab_strip, drag_context->GetPositioningDelegate(), *tab_strip);
  }
  
-@@ -336,7 +336,7 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
+@@ -335,7 +335,7 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
             event.type() == ui::EventType::kGestureScrollBegin))
          << "Event type must be suitable for starting a drag.";
  
@@ -20,7 +20,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
  
      // !!! Init may delete `drag_controller_` on some platforms. !!!
      // Init takes capture, which on some platforms may reenter Chrome, the
-@@ -617,6 +617,10 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
+@@ -616,6 +616,10 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
  
    std::vector<gfx::Rect> CalculateBoundsForDraggedViews(
        const std::vector<views::View*>& views) override {
@@ -31,7 +31,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
      CHECK(!views.empty()) << "The views vector must not be empty.";
  
      std::vector<gfx::Rect> bounds;
-@@ -1006,6 +1010,14 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
+@@ -1005,6 +1009,14 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
          continue;
        }
  
@@ -46,7 +46,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
        // If there's a group header here, and we're dragging a group, we might
        // end up on either side of that header. Check both cases to find the
        // best option.
-@@ -1175,7 +1187,7 @@ END_METADATA
+@@ -1174,7 +1186,7 @@ END_METADATA
  
  TabStrip::TabStrip(
      std::unique_ptr<TabStripController> controller,
@@ -55,7 +55,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
      : controller_(std::move(controller)),
        hover_card_controller_(std::move(hover_card_controller)),
        drag_context_(AddChildView(std::make_unique<TabDragContextImpl>(this))),
-@@ -1334,7 +1346,7 @@ void TabStrip::AddTabsAt(const std::vector<AddTabData>& tabs_data) {
+@@ -1326,7 +1338,7 @@ void TabStrip::AddTabsAt(const std::vector<AddTabData>& tabs_data) {
      CHECK(IsValidModelIndex(tab_data.index))
          << "Attempted to add a tab with an invalid model index.";
      TabContainer::TabInsertionParams param(
@@ -64,7 +64,7 @@ index 3f27d04bad5f15b7a7e5807f10c7cd4e30821fbc..5cad6f1cdd25b7c423c09076ce0601d1
          tab_data.is_pinned ? TabPinned::kPinned : TabPinned::kUnpinned);
      tabs_params.push_back(std::move(param));
    }
-@@ -1623,7 +1635,7 @@ void TabStrip::SetSelection(const ui::ListSelectionModel& new_selection) {
+@@ -1603,7 +1615,7 @@ void TabStrip::SetSelection(const ui::ListSelectionModel& new_selection) {
        const tab_groups::TabGroupId new_group = selected_tab->group().value();
        // If the tab that is about to be selected is in a collapsed group,
        // automatically expand the group.

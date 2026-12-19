@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/printing/print_view_manager.h b/chrome/browser/printing/print_view_manager.h
-index 8c1f8ba3f8457332507a74921e607b250fe3c02a..52d445cce0ec888e3a1ada03d7af5b3b1d45c9ec 100644
+index 2316c4a418f7d4a096e10011d8bb02a1ff23c8dd..f57846e72f4a23db1e25073dfda776ff11821f9a 100644
 --- a/chrome/browser/printing/print_view_manager.h
 +++ b/chrome/browser/printing/print_view_manager.h
-@@ -100,6 +100,10 @@ class PrintViewManager : public PrintViewManagerBase,
+@@ -101,6 +101,10 @@ class PrintViewManager : public PrintViewManagerBase,
    // Sets the target object for BindPrintManagerHost() for tests.
    static void SetReceiverImplForTesting(PrintManager* impl);
  

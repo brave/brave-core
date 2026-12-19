@@ -1,5 +1,5 @@
 diff --git a/content/browser/hid/hid_service.cc b/content/browser/hid/hid_service.cc
-index 463b4ddd55098299aed5eb5d9ad6adb711ffa1db..a49ea78a4a1c30fe13cb299b76dc5f26ac0b364d 100644
+index a64ce84b47086354470f53cb36e12def4fc7f44e..20c1d5afc5273e0f1b7f4e80b1c8e0d638e096ad 100644
 --- a/content/browser/hid/hid_service.cc
 +++ b/content/browser/hid/hid_service.cc
 @@ -473,11 +473,13 @@ void HidService::RequestDevice(

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/extensions/BUILD.gn b/chrome/browser/ui/android/extensions/BUILD.gn
-index 7c6bb9f2aaefb7949a10eab27dd7d5f3481c60cb..006257203312903f0dad5b905f8dc2e4a7f2b893 100644
+index 88cb43832e9870adb861effeb98a6f405f12ddcc..270908898b9404ab673515f3602509396ad73352 100644
 --- a/chrome/browser/ui/android/extensions/BUILD.gn
 +++ b/chrome/browser/ui/android/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 7c6bb9f2aaefb7949a10eab27dd7d5f3481c60cb..006257203312903f0dad5b905f8dc2e4
  import("//build/config/android/config.gni")
  import("//build/config/android/rules.gni")
  import("//extensions/buildflags/buildflags.gni")
-@@ -148,6 +149,8 @@ android_library("java") {
+@@ -140,6 +141,8 @@ android_library("java") {
        "//extensions/common:java_features_srcjar",
      ]
      resources_package = "org.chromium.chrome.browser.ui.extensions"

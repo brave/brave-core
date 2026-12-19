@@ -1,5 +1,5 @@
 diff --git a/components/search_engines/BUILD.gn b/components/search_engines/BUILD.gn
-index 5bfb86cc0e6b56358fa463eb576a92037d38ded3..8c540c4160ea356859a440c50caae0dac82e2d21 100644
+index 381d9bbdd8b97f2d3e5db865390666b145378777..7a4e14956dbf9964a4d42ce8cabcb2630238c266 100644
 --- a/components/search_engines/BUILD.gn
 +++ b/components/search_engines/BUILD.gn
 @@ -2,6 +2,7 @@

@@ -1,5 +1,5 @@
 diff --git a/components/stream_transport/internal/BUILD.gn b/components/stream_transport/internal/BUILD.gn
-index 9c453a27fc810dbc6a3ab4358ec2f1f33fdfefb9..4e75391bda1f19474795d34a154c81224b1ca43f 100644
+index 7fdc28d9b94d97e05e9ffd3251df8daf0fe7224a..e746b34312ff3ec2fbf7d091874753cc01771da3 100644
 --- a/components/stream_transport/internal/BUILD.gn
 +++ b/components/stream_transport/internal/BUILD.gn
 @@ -34,6 +34,7 @@ source_set("features") {

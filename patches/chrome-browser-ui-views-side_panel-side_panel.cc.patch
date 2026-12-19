@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel.cc b/chrome/browser/ui/views/side_panel/side_panel.cc
-index 33f7519e3856687d32af673052f449213ec1eec5..2fe2eaac9ae5f295a6b301325cbd1580cd37a369 100644
+index eb270dc45dc042ea025ab4e8b158782d49a3d675..da50364fe4f57177b3bb547826695f0b484e1db5 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel.cc
 +++ b/chrome/browser/ui/views/side_panel/side_panel.cc
-@@ -212,6 +212,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
+@@ -217,6 +217,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
    }
  
    gfx::RoundedCornersF GetRoundedCorners() {

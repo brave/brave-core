@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab/tab_icon.cc b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
-index 88f2b39155a8d57656358a16d4e9084c15c798c7..4950edb7a5d6a2ca8855f8536cd6207403eff778 100644
+index a28f3ce852596da7da11386cf0d1c10e5a650ff7..876625f2d70cc819784fad8698ec3d58549f6fb8 100644
 --- a/chrome/browser/ui/views/tabs/tab/tab_icon.cc
 +++ b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
-@@ -306,7 +306,7 @@ void TabIcon::PaintAttentionIndicatorAndIcon(gfx::Canvas* canvas,
+@@ -322,7 +322,7 @@ void TabIcon::PaintAttentionIndicatorAndIcon(gfx::Canvas* canvas,
  
    // Draws the actual attention indicator.
    cc::PaintFlags indicator_flags;
@@ -11,7 +11,7 @@ index 88f2b39155a8d57656358a16d4e9084c15c798c7..4950edb7a5d6a2ca8855f8536cd62074
    indicator_flags.setAntiAlias(true);
    canvas->DrawCircle(circle_center, kAttentionIndicatorRadius, indicator_flags);
  }
-@@ -340,7 +340,7 @@ void TabIcon::PaintDiscardRingAndIcon(gfx::Canvas* canvas,
+@@ -389,7 +389,7 @@ void TabIcon::PaintDiscardRingAndIcon(gfx::Canvas* canvas,
  void TabIcon::PaintLoadingAnimation(gfx::Canvas* canvas, gfx::Rect bounds) {
    TRACE_EVENT0("views", "TabIcon::PaintLoadingAnimation");
  

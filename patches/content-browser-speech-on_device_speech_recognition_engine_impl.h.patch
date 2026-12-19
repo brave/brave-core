@@ -1,8 +1,8 @@
 diff --git a/content/browser/speech/on_device_speech_recognition_engine_impl.h b/content/browser/speech/on_device_speech_recognition_engine_impl.h
-index 1c4c1c11b6417ac6d777b50fcd4d67f24f04c07f..3b2d86f1f7db980022263e6fafca03890d30673a 100644
+index 956a6f6d6e3552609130fbb4068043e560728862..e1f97c4d3a3917487081e26cd0807e74761337eb 100644
 --- a/content/browser/speech/on_device_speech_recognition_engine_impl.h
 +++ b/content/browser/speech/on_device_speech_recognition_engine_impl.h
-@@ -117,6 +117,7 @@ class CONTENT_EXPORT OnDeviceSpeechRecognitionEngine
+@@ -118,6 +118,7 @@ class CONTENT_EXPORT OnDeviceSpeechRecognitionEngine
    };
  
   private:

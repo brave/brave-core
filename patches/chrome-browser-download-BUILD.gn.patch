@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
-index a9aac2c0b18571fb9e7faa6ad8a3db0ea4c35ce0..188f66ff3d684dd7471c59bfff73a4989c0db533 100644
+index df3ff5cbdba6dec4618f03cfcc145504e9110461..7382b40f36a88faaaa3f7c6622e102b2e6246679 100644
 --- a/chrome/browser/download/BUILD.gn
 +++ b/chrome/browser/download/BUILD.gn
-@@ -237,6 +237,7 @@ source_set("impl") {
+@@ -240,6 +240,7 @@ source_set("impl") {
      "//ui/base/unowned_user_data",
      "//url",
    ]
@@ -10,7 +10,7 @@ index a9aac2c0b18571fb9e7faa6ad8a3db0ea4c35ce0..188f66ff3d684dd7471c59bfff73a498
  
    if (is_android) {
      sources += [
-@@ -379,7 +380,7 @@ source_set("impl") {
+@@ -381,7 +382,7 @@ source_set("impl") {
      sources += [ "drag_download_item_aura.cc" ]
    }
  

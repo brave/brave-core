@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
-index 334f6ea5c95378e582e769ddc24029ebe98c4cb0..5e0d1ede78c19f83c082846241ec2c0e01b309f6 100644
+index 83967ceb8812bc629714e8e65ada0ae63c252e57..3c66cc09270b3dbe78d40e368558d4afdb4c1e37 100644
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 334f6ea5c95378e582e769ddc24029ebe98c4cb0..5e0d1ede78c19f83c082846241ec2c0e
  import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
  
  import {loadTimeData} from './i18n_setup.js';
-@@ -447,6 +448,7 @@ function createRoutes(): SettingsRoutes {
+@@ -445,6 +446,7 @@ function createRoutes(): SettingsRoutes {
          loadTimeData.getString('performancePageTitle'), 'settings:speed');
    }
  
@@ -18,7 +18,7 @@ index 334f6ea5c95378e582e769ddc24029ebe98c4cb0..5e0d1ede78c19f83c082846241ec2c0e
    return r as unknown as SettingsRoutes;
  }
  
-@@ -481,7 +483,7 @@ export let routes: SettingsRoutes = Router.getInstance().getRoutes();
+@@ -479,7 +481,7 @@ export let routes: SettingsRoutes = Router.getInstance().getRoutes();
  export function getTopLevelRoute(): Route {
    if (!loadTimeData.getBoolean('isGuest')) {
      return loadTimeData.getString('settingsRefresh2026') !== '' ? routes.BASIC :

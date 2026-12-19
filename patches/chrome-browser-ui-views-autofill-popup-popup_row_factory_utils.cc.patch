@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc b/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
-index 56009c078eb8503e8769a6c56a5ab5fe26810a48..8e75216da1e90240dd2e30681f278db2368de7f7 100644
+index d9c5e34e724741cbfa33bdf24bf74cbdeea9401a..d446bdb090475a91e64646097df23f43f195f728 100644
 --- a/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
 +++ b/chrome/browser/ui/views/autofill/popup/popup_row_factory_utils.cc
-@@ -319,7 +319,7 @@ std::vector<std::unique_ptr<views::View>> CreateSubtextViews(
+@@ -317,7 +317,7 @@ std::vector<std::unique_ptr<views::View>> CreateSubtextViews(
        // To make sure the popup width will not exceed its maximum value,
        // divide the maximum label width by the number of labels.
        FormatLabel(*label, label_text, main_filling_product,
@@ -11,7 +11,7 @@ index 56009c078eb8503e8769a6c56a5ab5fe26810a48..8e75216da1e90240dd2e30681f278db2
      }
      result.push_back(std::move(label_row_container_view));
    }
-@@ -901,7 +901,7 @@ std::unique_ptr<PopupRowContentView> CreatePopupRowContentView(
+@@ -899,7 +899,7 @@ std::unique_ptr<PopupRowContentView> CreatePopupRowContentView(
                                         filter_match->main_text_match);
    }
  
@@ -20,7 +20,7 @@ index 56009c078eb8503e8769a6c56a5ab5fe26810a48..8e75216da1e90240dd2e30681f278db2
    popup_cell_utils::AddSuggestionContentToView(
        suggestion, std::move(main_text_label), CreateMinorTextLabels(suggestion),
        /*description_label=*/nullptr,
-@@ -976,7 +976,7 @@ std::unique_ptr<PopupRowView> CreatePopupRowView(
+@@ -974,7 +974,7 @@ std::unique_ptr<PopupRowView> CreatePopupRowView(
    SuggestionType type = suggestion.type;
    FillingProduct main_filling_product = controller->GetMainFillingProduct();
  

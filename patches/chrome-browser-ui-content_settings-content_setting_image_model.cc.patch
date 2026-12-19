@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/content_settings/content_setting_image_model.cc b/chrome/browser/ui/content_settings/content_setting_image_model.cc
-index 88a4949819f02bf5549c86a723192d1b6f515f7d..9a61d20f86bdb05e7f679d0a949b6d615f221902 100644
+index 1d34cb73e07ca237c4b3f72ca369fea6245afd75..4022794936c54c16dcf60df11fb2cb9b075c9ecf 100644
 --- a/chrome/browser/ui/content_settings/content_setting_image_model.cc
 +++ b/chrome/browser/ui/content_settings/content_setting_image_model.cc
 @@ -646,6 +646,7 @@ void GetIconFromType(ContentSettingsType type,
@@ -10,7 +10,7 @@ index 88a4949819f02bf5549c86a723192d1b6f515f7d..9a61d20f86bdb05e7f679d0a949b6d61
    *badge = &gfx::VectorIcon::EmptyIcon();
    GetIconChromeRefresh(type, blocked, icon);
  }
-@@ -1720,6 +1721,7 @@ ContentSettingImageModel::CreateBubbleModel(
+@@ -1721,6 +1722,7 @@ ContentSettingImageModel::CreateBubbleModel(
  // static
  std::vector<std::unique_ptr<ContentSettingImageModel>>
  ContentSettingImageModel::GenerateContentSettingImageModels() {
@@ -18,7 +18,7 @@ index 88a4949819f02bf5549c86a723192d1b6f515f7d..9a61d20f86bdb05e7f679d0a949b6d61
    std::vector<std::unique_ptr<ContentSettingImageModel>> result;
    for (auto type : kContentSettingImageOrder) {
  #if BUILDFLAG(IS_WIN)
-@@ -1733,11 +1735,15 @@ ContentSettingImageModel::GenerateContentSettingImageModels() {
+@@ -1734,11 +1736,15 @@ ContentSettingImageModel::GenerateContentSettingImageModels() {
    }
  
    return result;

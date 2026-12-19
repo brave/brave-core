@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/BUILD.gn b/chrome/browser/ui/android/toolbar/BUILD.gn
-index 5c8b71a4ba7fde4b662db599e72136a67c4d11ab..de54009d2598ab3864a342e2925cf0f5e691be0c 100644
+index 41ffa684bafb860bbd872bc4ac4fd37a3c21cd75..fa399defb3dfb240195203a293b1734c74f73abd 100644
 --- a/chrome/browser/ui/android/toolbar/BUILD.gn
 +++ b/chrome/browser/ui/android/toolbar/BUILD.gn
-@@ -237,6 +237,7 @@ android_library("core_java") {
+@@ -232,6 +232,7 @@ android_library("core_java") {
      "java/src/org/chromium/chrome/browser/toolbar/top/tab_strip/HeightTransitionHandler.java",
      "java/src/org/chromium/chrome/browser/toolbar/top/tab_strip/TabStripTransitionCoordinator.java",
    ]
@@ -10,7 +10,7 @@ index 5c8b71a4ba7fde4b662db599e72136a67c4d11ab..de54009d2598ab3864a342e2925cf0f5
  
    deps = [
      ":adaptive_features_java",
-@@ -478,6 +479,7 @@ android_resources("java_resources") {
+@@ -464,6 +465,7 @@ android_resources("java_resources") {
    ]
  
    deps = [

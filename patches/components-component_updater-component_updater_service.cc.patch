@@ -1,8 +1,8 @@
 diff --git a/components/component_updater/component_updater_service.cc b/components/component_updater/component_updater_service.cc
-index 20044516ef8ff7cb618d9ffd1d47c0ad913da221..bf35c8472b4a52465ce2e23789933d9ecee1f3de 100644
+index c83134b9fbf50c8a86ea15c2c4bb4c6890887590..f84bb49ff4347304a5d217a310ca5bbda21b8ae1 100644
 --- a/components/component_updater/component_updater_service.cc
 +++ b/components/component_updater/component_updater_service.cc
-@@ -837,7 +837,7 @@ std::unique_ptr<ComponentUpdateService> ComponentUpdateServiceFactory(
+@@ -1001,7 +1001,7 @@ std::unique_ptr<ComponentUpdateService> ComponentUpdateServiceFactory(
      bool update_checks_disabled) {
    CHECK(config);
    CHECK(scheduler);

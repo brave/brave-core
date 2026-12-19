@@ -1,5 +1,5 @@
 diff --git a/chrome/common/BUILD.gn b/chrome/common/BUILD.gn
-index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c06369a518 100644
+index 7664dcde5a9b3e8726f58ab10202b94f20cfabec..294bf277fc8a761ac8045c8b6562d4d01ba102c0 100644
 --- a/chrome/common/BUILD.gn
 +++ b/chrome/common/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
  import("//build/buildflag_header.gni")
  import("//build/config/chrome_build.gni")
  import("//build/util/process_version.gni")
-@@ -88,6 +89,7 @@ source_set("channel_info") {
+@@ -87,6 +88,7 @@ source_set("channel_info") {
    deps = [ "//build:branding_buildflags" ]
    public_deps = [
      "//base",
@@ -18,7 +18,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
      "//components/version_info",
      "//components/version_info:version_string",
    ]
-@@ -172,6 +174,7 @@ static_library("common_lib") {
+@@ -171,6 +173,7 @@ static_library("common_lib") {
      "webui_util.cc",
      "webui_util.h",
    ]
@@ -26,7 +26,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
    defines = []
  
    configs += [ "//build/config:precompiled_headers" ]
-@@ -259,6 +262,7 @@ static_library("common_lib") {
+@@ -258,6 +261,7 @@ static_library("common_lib") {
      "//ui/resources",
      "//url",
    ]
@@ -34,7 +34,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
  
    deps = [
      "//components/cdm/common:buildflags",
-@@ -274,6 +278,7 @@ static_library("common_lib") {
+@@ -273,6 +277,7 @@ static_library("common_lib") {
      "//components/pdf/common:constants",
      "//components/pdf/common:util",
    ]
@@ -42,7 +42,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
  
    if (is_mac || is_win || is_linux || is_chromeos) {
      deps += [ "//components/webapps/isolated_web_apps:scheme" ]
-@@ -483,6 +488,7 @@ static_library("non_code_constants") {
+@@ -481,6 +486,7 @@ static_library("non_code_constants") {
    if (is_chromeos) {
      deps += [ "//ash/constants" ]
    }
@@ -50,7 +50,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
  }
  
  component("chrome_features") {
-@@ -541,6 +547,7 @@ static_library("url_constants") {
+@@ -539,6 +545,7 @@ static_library("url_constants") {
      "//components/safe_browsing/core/common",
      "//device/vr/buildflags",
    ]
@@ -58,7 +58,7 @@ index db053de169543e3e060e60f0dbd0a11d5ac26767..6b2a961900f7409bd593627b11ba16c0
  
    if (is_chromeos) {
      deps += [ "//ash/constants" ]
-@@ -584,6 +591,7 @@ static_library("constants") {
+@@ -582,6 +589,7 @@ static_library("constants") {
      "//printing/buildflags",
      "//third_party/widevine/cdm:buildflags",
    ]

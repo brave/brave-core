@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/policy/profile_policy_connector.cc b/chrome/browser/policy/profile_policy_connector.cc
-index e080e39021762b52e3fe6599ced98f90352ffa11..b7b46f2e255182772447d911f4d8d4576e0c1614 100644
+index 887486434478ad59665bc7f4e3ced3a48c27ed9d..8297e14c234544de7a9e157379b79463ddafc0e7 100644
 --- a/chrome/browser/policy/profile_policy_connector.cc
 +++ b/chrome/browser/policy/profile_policy_connector.cc
-@@ -585,6 +585,7 @@ void ProfilePolicyConnector::Init(
+@@ -592,6 +592,7 @@ void ProfilePolicyConnector::Init(
    }
  #endif
  

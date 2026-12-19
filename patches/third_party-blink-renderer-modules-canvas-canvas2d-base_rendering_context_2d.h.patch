@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
-index 9ac4f4b388b1e2987c43ecf5b93b2348487bf5a5..e268cfd9bc2aaf723371d742577cfc31afe3cea6 100644
+index 0961c6d2c83933ab886e591a15bb3123dc79e2ed..a6cf7fdca606057dd1cac79e06976b2fbd757c6d 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
 @@ -35,6 +35,7 @@
@@ -10,7 +10,7 @@ index 9ac4f4b388b1e2987c43ecf5b93b2348487bf5a5..e268cfd9bc2aaf723371d742577cfc31
  #include "third_party/blink/renderer/platform/graphics/canvas_2d_color_params.h"
  #include "third_party/blink/renderer/platform/graphics/color.h"
  #include "third_party/blink/renderer/platform/graphics/flush_for_image_listener.h"
-@@ -371,6 +372,20 @@ class MODULES_EXPORT BaseRenderingContext2D
+@@ -372,6 +373,20 @@ class MODULES_EXPORT BaseRenderingContext2D
    HeapTaskRunnerTimer<BaseRenderingContext2D> try_restore_context_event_timer_;
    unsigned try_restore_context_attempt_count_ = 0;
  

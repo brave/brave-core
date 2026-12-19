@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/mediastream/media_devices.cc b/third_party/blink/renderer/modules/mediastream/media_devices.cc
-index 47cca1be3456f6baa102e5eb98d33d20c9c92dec..dacb1d4f9ed5042fe53ac4c7b8aff24366e95577 100644
+index d3116ebcf3f3d99b39e6424bd06bee19145fc79f..370a46d1b8d490402624d1978b439bc35c55c0cf 100644
 --- a/third_party/blink/renderer/modules/mediastream/media_devices.cc
 +++ b/third_party/blink/renderer/modules/mediastream/media_devices.cc
-@@ -1489,6 +1489,7 @@ void MediaDevices::DevicesEnumerated(
+@@ -1507,6 +1507,7 @@ void MediaDevices::DevicesEnumerated(
      }
    }
  

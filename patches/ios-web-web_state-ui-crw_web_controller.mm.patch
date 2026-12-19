@@ -1,8 +1,8 @@
 diff --git a/ios/web/web_state/ui/crw_web_controller.mm b/ios/web/web_state/ui/crw_web_controller.mm
-index 37a03d460e3544b67261c0390409439e916590d9..3ac82e2082a37bc8d90c243539cf2bd8758155ea 100644
+index 8a9c119c30630ff1cc23765c241cbae9c317339b..1d85d0e728c8124cd73819156fe9294c3fd2ad3d 100644
 --- a/ios/web/web_state/ui/crw_web_controller.mm
 +++ b/ios/web/web_state/ui/crw_web_controller.mm
-@@ -350,11 +350,11 @@ JavaScriptCompletionBlock WrapCompletionBlock(
+@@ -389,11 +389,11 @@ void CompleteWebViewSnapshot(WKWebView* current_web_view,
        web::AnnotationsTextManager::CreateForWebState(_webStateImpl);
      }
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/bookmarks/bookmarks_ui.cc b/chrome/browser/ui/webui/bookmarks/bookmarks_ui.cc
-index f23ef360b987772a87709bbb9374bea3fe81830d..c0e33d2d7d6c80490fe66a8247d97e203eb95463 100644
+index cc6e2ed8353c5a96e1ed560f53cc8208a330e1b0..2ae749dc9f81609568b7cf7ed70b97a841e3b6d0 100644
 --- a/chrome/browser/ui/webui/bookmarks/bookmarks_ui.cc
 +++ b/chrome/browser/ui/webui/bookmarks/bookmarks_ui.cc
 @@ -9,6 +9,7 @@
@@ -10,7 +10,7 @@ index f23ef360b987772a87709bbb9374bea3fe81830d..c0e33d2d7d6c80490fe66a8247d97e20
  #include "chrome/browser/bookmarks/bookmarks_service_host_factory.h"
  #include "chrome/browser/enterprise/isolated_mode/isolated_mode_settings_service_factory.h"
  #include "chrome/browser/profiles/profile.h"
-@@ -74,7 +75,7 @@ content::WebUIDataSource* CreateAndAddBookmarksUIHTMLSource(Profile* profile) {
+@@ -75,7 +76,7 @@ content::WebUIDataSource* CreateAndAddBookmarksUIHTMLSource(Profile* profile) {
        {"editDialogInvalidUrl", IDS_BOOKMARK_MANAGER_INVALID_URL},
        {"editDialogNameInput", IDS_BOOKMARK_MANAGER_NAME_INPUT_PLACE_HOLDER},
        {"editDialogUrlInput", IDS_BOOKMARK_MANAGER_URL_INPUT_PLACE_HOLDER},

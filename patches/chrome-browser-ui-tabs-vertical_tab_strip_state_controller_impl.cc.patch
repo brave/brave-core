@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-index 559388a9ff003450e85921b42058417fcd3d4587..3cfb9d22a1b5936e54b12d20eefccdcdcb8fd5db 100644
+index 3258b314ff4f9f341b12d2b4c57ebf50b9d2a973..bab00f9e97b976cb4b9083cca3db0fc3027d7fd8 100644
 --- a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
 +++ b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-@@ -59,6 +59,7 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+@@ -58,6 +58,7 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
        session_service_(session_service),
        session_id_(session_id),
        browser_window_(browser_window) {
@@ -10,7 +10,7 @@ index 559388a9ff003450e85921b42058417fcd3d4587..3cfb9d22a1b5936e54b12d20eefccdcd
    pref_change_registrar_.Init(pref_service_);
  
    is_vertical_tabs_enabled_ =
-@@ -121,6 +122,12 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+@@ -120,6 +121,12 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
              &VerticalTabStripStateControllerImpl::MaybeShowExpandOnHoverIPH,
              base::Unretained(this)));
    }
@@ -23,7 +23,7 @@ index 559388a9ff003450e85921b42058417fcd3d4587..3cfb9d22a1b5936e54b12d20eefccdcd
  }
  
  VerticalTabStripStateControllerImpl::~VerticalTabStripStateControllerImpl() {
-@@ -229,6 +236,7 @@ void VerticalTabStripStateControllerImpl::SetUncollapsedWidth(int width) {
+@@ -228,6 +235,7 @@ void VerticalTabStripStateControllerImpl::SetUncollapsedWidth(int width) {
  }
  
  bool VerticalTabStripStateControllerImpl::IsExpandOnHoverEnabled() const {

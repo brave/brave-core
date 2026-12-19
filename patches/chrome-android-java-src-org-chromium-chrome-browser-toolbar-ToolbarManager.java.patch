@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-index 8037d010a037e2b789367320ac61773fdff9407c..0788c76dfbd3a43c16b53c7a8ea0fd98af509af6 100644
+index 19c1432ee8717dc1342df22769ffb9394a164ff4..e5312649e2cdc1fa0bd77b817389fa9a95211f5b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
-@@ -2008,7 +2008,7 @@ public class ToolbarManager
+@@ -2006,7 +2006,7 @@ public class ToolbarManager
          }
      }
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
-index 978b315718a4c78838987b9b616da577f43da78b..488dba48896d3eac31ad780493b5dcc196c29c36 100644
+index 086369be09241b4dd75c52a3dbb06395209432c2..70188c3e8ad671c05a8a3dd83f55ed7dc57ea5ef 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridItemTouchHelperCallback.java
 @@ -89,7 +89,7 @@ public class TabGridItemTouchHelperCallback extends TabListItemTouchHelperCallba

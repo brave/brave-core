@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_actions.h b/chrome/browser/ui/browser_actions.h
-index dc578ea21079663040366e006b914e51cd67fd29..830704394a5d8840ce811481838c2399b4b71f12 100644
+index c0495097220381379ac054a63a0617f96e400975..3b09aab76be4179edcc6fab0e912e0969ad02309 100644
 --- a/chrome/browser/ui/browser_actions.h
 +++ b/chrome/browser/ui/browser_actions.h
 @@ -31,12 +31,12 @@ class BrowserActions {

@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-index d3a2a027592732d8a16eb78f93873fdfd69e113b..64545b1347280f8885e1a1748c5f4eb0c1370373 100644
+index 09ad07e34be7dfe9bea7fd5047d69a8d07ec8961..fa6518bebbf98d07df8d2a1f36c518c4fb2a3f6b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 @@ -87,7 +87,7 @@ import java.util.function.Consumer;
@@ -11,7 +11,7 @@ index d3a2a027592732d8a16eb78f93873fdfd69e113b..64545b1347280f8885e1a1748c5f4eb0
          implements Preference.OnPreferenceChangeListener {
      private static final String PREF_CAN_MAKE_PAYMENT = "can_make_payment";
      private static final String PREF_PRELOAD_PAGES = "preload_pages";
-@@ -613,6 +613,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -615,6 +615,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
      @Override
      public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
          menu.clear();
@@ -19,7 +19,7 @@ index d3a2a027592732d8a16eb78f93873fdfd69e113b..64545b1347280f8885e1a1748c5f4eb0
          MenuItem help =
                  menu.add(Menu.NONE, R.id.menu_id_targeted_help, Menu.NONE, getHelpMenuStringRes());
          help.setIcon(
-@@ -627,7 +628,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+@@ -629,7 +630,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
                      .show(getActivity(), getString(R.string.help_context_privacy), null);
              return true;
          }

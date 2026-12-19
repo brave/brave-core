@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/chrome_download_manager_delegate.h b/chrome/browser/download/chrome_download_manager_delegate.h
-index 99d78c875a8a9adfd1e780f226d4b16babe7f5ca..7117655ec92ac85057f8901034d5dcd29ede4ba2 100644
+index 5685454a628cb0171b8a70ea16ab37101590a5e4..66d116d2ce6ef346923df69f8490fde91df99b00 100644
 --- a/chrome/browser/download/chrome_download_manager_delegate.h
 +++ b/chrome/browser/download/chrome_download_manager_delegate.h
-@@ -306,6 +306,7 @@ class ChromeDownloadManagerDelegate
+@@ -308,6 +308,7 @@ class ChromeDownloadManagerDelegate
    raw_ptr<content::DownloadManager> download_manager_ = nullptr;
  
   private:
@@ -10,7 +10,7 @@ index 99d78c875a8a9adfd1e780f226d4b16babe7f5ca..7117655ec92ac85057f8901034d5dcd2
    friend class base::RefCountedThreadSafe<ChromeDownloadManagerDelegate>;
    FRIEND_TEST_ALL_PREFIXES(ChromeDownloadManagerDelegateTest,
                             RequestConfirmation_Android);
-@@ -335,7 +336,7 @@ class ChromeDownloadManagerDelegate
+@@ -337,7 +338,7 @@ class ChromeDownloadManagerDelegate
  #endif
  
    // Internal gateways for ShouldCompleteDownload().
