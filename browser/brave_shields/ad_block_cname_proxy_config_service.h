@@ -1,50 +1,42 @@
-// Copyright (c) 2021 The Brave Authors. All rights reserved.
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_AD_BLOCK_PREF_SERVICE_H_
-#define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_AD_BLOCK_PREF_SERVICE_H_
+#ifndef BRAVE_BROWSER_BRAVE_SHIELDS_AD_BLOCK_CNAME_PROXY_CONFIG_SERVICE_H_
+#define BRAVE_BROWSER_BRAVE_SHIELDS_AD_BLOCK_CNAME_PROXY_CONFIG_SERVICE_H_
 
 #include <memory>
-#include <string>
 
-#include "base/memory/raw_ptr.h"
 #include "components/keyed_service/core/keyed_service.h"
-#include "content/public/browser/browser_thread.h"
 #include "net/proxy_resolution/proxy_config_service.h"
 #include "net/proxy_resolution/proxy_config_with_annotation.h"
 
-class PrefService;
 class PrefProxyConfigTracker;
-namespace user_prefs {
-class PrefRegistrySyncable;
-}
 
 namespace brave_shields {
 
-class AdBlockPrefService : public KeyedService,
-                           public net::ProxyConfigService::Observer {
+// Tracks the latest proxy configuration of a profile, so that adblock CNAME
+// uncloaking can be skipped when its DNS queries would bypass a proxy.
+class AdBlockCnameProxyConfigService
+    : public KeyedService,
+      public net::ProxyConfigService::Observer {
  public:
-  explicit AdBlockPrefService(bool is_regular_profile,
-                              PrefService* prefs,
-                              PrefService* local_state,
-                              const std::string& locale);
-  ~AdBlockPrefService() override;
-
-  void StartProxyTracker(
+  AdBlockCnameProxyConfigService(
       std::unique_ptr<PrefProxyConfigTracker> pref_proxy_config_tracker,
       std::unique_ptr<net::ProxyConfigService> proxy_config_service);
+  AdBlockCnameProxyConfigService(const AdBlockCnameProxyConfigService&) =
+      delete;
+  AdBlockCnameProxyConfigService& operator=(
+      const AdBlockCnameProxyConfigService&) = delete;
+  ~AdBlockCnameProxyConfigService() override;
+
   net::ProxyConfigService::ConfigAvailability GetLatestProxyConfig(
       net::ProxyConfigWithAnnotation* config) const;
 
-  static void RegisterProfilePrefsForMigration(
-      user_prefs::PrefRegistrySyncable* prefs);
-
  private:
+  // KeyedService:
   void Shutdown() override;
-
-  void OnDeveloperModeChanged();
 
   // net::ProxyConfigService::Observer:
   void OnProxyConfigChanged(
@@ -60,4 +52,4 @@ class AdBlockPrefService : public KeyedService,
 
 }  // namespace brave_shields
 
-#endif  // BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_AD_BLOCK_PREF_SERVICE_H_
+#endif  // BRAVE_BROWSER_BRAVE_SHIELDS_AD_BLOCK_CNAME_PROXY_CONFIG_SERVICE_H_
