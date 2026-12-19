@@ -11,6 +11,7 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.chromium.base.ApiCompatibilityUtils;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.brave_wallet.mojom.AccountId;
@@ -18,7 +19,12 @@ import org.chromium.brave_wallet.mojom.AccountInfo;
 import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.app.BraveActivity;
+import org.chromium.chrome.browser.app.tabwindow.TabWindowManagerSingleton;
+import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
+import org.chromium.chrome.browser.tab.Tab;
+import org.chromium.chrome.browser.tabwindow.TabWindowManager;
 import org.chromium.chrome.browser.util.TabUtils;
 
 import java.nio.ByteBuffer;
@@ -94,19 +100,35 @@ public class WalletUtils {
      * @param forceNewTab when {@code true} it closes all Wallet tabs starting with {@link
      *     BraveActivity#BRAVE_WALLET_BASE_URL} before opening a new tab. Otherwise, it tries to
      *     refresh an old tab whose URL starts with @link BraveActivity#BRAVE_WALLET_BASE_URL}.
+     * @return whether a Wallet tab was opened or refreshed and brought to the front.
      */
-    public static void openWebWallet(final boolean forceNewTab) {
+    public static boolean openWebWallet(final boolean forceNewTab) {
         try {
             BraveActivity activity = BraveActivity.getBraveActivity();
             if (forceNewTab) {
                 activity.closeAllTabsByOrigin(BraveActivity.BRAVE_WALLET_ORIGIN);
             }
 
-            activity.openNewOrRefreshExistingTab(
-                    BraveActivity.BRAVE_WALLET_ORIGIN, BraveActivity.BRAVE_WALLET_URL);
-            TabUtils.bringChromeTabbedActivityToTheTop(activity);
+            Tab tab =
+                    activity.openNewOrRefreshExistingTab(
+                            BraveActivity.BRAVE_WALLET_ORIGIN, BraveActivity.BRAVE_WALLET_URL);
+            if (tab == null) {
+                return false;
+            }
+            // Bring the Wallet tab's window to the front, as
+            // ActivityTabWebContentsDelegateAndroid.bringActivityToForeground() does.
+            Intent intent =
+                    IntentHandler.createTrustedBringTabToFrontIntent(
+                            tab.getId(), IntentHandler.BringToFrontSource.ACTIVATE_TAB);
+            int windowId = TabWindowManagerSingleton.getInstance().getIdForWindow(activity);
+            if (windowId == TabWindowManager.INVALID_WINDOW_ID
+                    || !MultiWindowUtils.launchIntentInInstance(intent, windowId)) {
+                ApiCompatibilityUtils.moveTaskToFront(activity, activity.getTaskId(), 0);
+            }
+            return true;
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "Error while opening wallet tab.", e);
+            return false;
         }
     }
 
