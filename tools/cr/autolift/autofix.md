@@ -54,7 +54,9 @@ with the differences it lists.
      problem (stale generated files, a build that switched tools: cr159:
      Android's "Run gn clean before switching from ninja to siso"), add
      `--remove-src-out`; when the rest of the workspace is, `--wipe-workspace`,
-     which takes much longer.
+     which takes much longer. A macOS build on a Linux host failing at a `SWIFT`
+     step with "`GLIBC_2.38' not found" (cr162) is the host's glibc, too old for
+     the hermetic Swift toolchain: no rerun helps; report it.
    - **Tests**: a test failing on several platforms, on every retry (TeamCity's
      "2 of 2 runs"), or since earlier builds ("failing since build", "failing
      for N builds") is broken, not flaky: fix it, unless its "History" lines
@@ -121,7 +123,11 @@ with the differences it lists.
      `ScopedFindDomainGraphForTesting` can be the two processes' PSLs
      disagreeing: the frozen list is only the browser's, and the real one makes
      `brave.app` a private registry, so a request to `support.brave.app` fails
-     `IsolationInfo` validation (cr160: `#brave-help-center-psl`).
+     `IsolationInfo` validation (cr160: `#brave-help-center-psl`). A renderer
+     DCHECK `!HasContentSettingsRules()` in
+     `BraveContentSettingsAgentImpl::GetBraveShieldsSettings()` comes from a
+     test navigating a bare `WebContents::Create()`, which has no Brave tab
+     helpers to send Shields settings (cr162: `#no-shields-observer`).
    - **Tracked in `M<N>.md`**, whatever the label: fix it, as
      [Scope](SKILL.md#scope) says.
    - **Build** (a compile, `gn`, lint or storybook step): reproduce it with the
