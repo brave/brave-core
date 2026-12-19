@@ -25,7 +25,6 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletServiceFactory;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
@@ -162,8 +161,10 @@ public class BraveWalletPreferences extends BravePreferenceFragment
                     getString(R.string.settings_enable_nft_discovery_desc));
             learnMorePreference.setOnPreferenceClickListener(
                     preference -> {
-                        TabUtils.openUrlInCustomTab(
-                                requireContext(), WalletConstants.NFT_DISCOVERY_LEARN_MORE_LINK);
+                        getCustomTabLauncher()
+                                .openUrlInCct(
+                                        requireContext(),
+                                        WalletConstants.NFT_DISCOVERY_LEARN_MORE_LINK);
                         return true;
                     });
         }

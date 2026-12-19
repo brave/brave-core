@@ -32,7 +32,6 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
 
@@ -65,11 +64,11 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletBaseActivity;
+import org.chromium.chrome.browser.customtabs.CustomTabLauncherImpl;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.url.GURL;
@@ -908,7 +907,7 @@ public class Utils {
     }
 
     public static void openAddress(
-            String toAppend, AppCompatActivity activity, int coinType, NetworkInfo networkInfo) {
+            String toAppend, Activity activity, int coinType, NetworkInfo networkInfo) {
         String blockExplorerUrl = Arrays.toString(networkInfo.blockExplorerUrls);
         if (blockExplorerUrl.length() > 2) {
             blockExplorerUrl = blockExplorerUrl.substring(1, blockExplorerUrl.length() - 1);
@@ -926,7 +925,7 @@ public class Utils {
                 blockExplorerUrl += toAppend;
             }
         }
-        TabUtils.openUrlInCustomTab(activity, blockExplorerUrl);
+        new CustomTabLauncherImpl().openUrlInCct(activity, blockExplorerUrl);
     }
 
     /**
