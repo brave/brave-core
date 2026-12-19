@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Record the languages of a pending page translation, as for a PDF.
+
+      The on-device Translator API availability of exactly this pair is not
+      masked while the translation is pending, see
+      rewrite/chrome/browser/on_device_translation/translation_manager_impl.cc.yaml.
+    regex:
+      re_pattern: |-
+        (translate::kEnableTranslatePdf\)\) \{)(\s*translate_driver_->TranslatePage\(page_seq_no_, translate_script,\s*source_lang, target_lang\);\s*return;)
+      replace: |-
+        \1
+            language_state_.SetPendingTranslationLanguages(
+                base::i18n::GetLanguageTagFromString(source_lang)
+                    .value_or(base::i18n::GetKnownLanguageTag("und")),
+                base::i18n::GetLanguageTagFromString(target_lang)
+                    .value_or(base::i18n::GetKnownLanguageTag("und")));\2

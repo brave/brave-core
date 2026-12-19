@@ -1,0 +1,21 @@
+diff --git a/components/on_device_translation/service/translate_kit_client.h b/components/on_device_translation/service/translate_kit_client.h
+index d6fa1856ba30c6aed32a0b29c3137d52d304d235..b0f8dc96e4be8da478c7d55059fce4b47fd00673 100644
+--- a/components/on_device_translation/service/translate_kit_client.h
++++ b/components/on_device_translation/service/translate_kit_client.h
+@@ -19,6 +19,7 @@
+ #include "base/timer/timer.h"
+ #include "base/types/expected.h"
+ #include "base/types/pass_key.h"
++#include "brave/components/translate/translate_kit/built_in.h"
+ #include "components/on_device_translation/public/mojom/on_device_translation_service.mojom.h"
+ #include "components/on_device_translation/service/translate_kit_structs.h"
+ #include "mojo/public/cpp/bindings/remote.h"
+@@ -208,7 +209,7 @@ class TranslateKitClient : public base::MemoryConsumer {
+   bool MaybeInitialize();
+ 
+   // The TranslateKit binary.
+-  base::ScopedNativeLibrary lib_;
++  brave_translate::TranslateKitLibrary lib_;
+ 
+   using TranslatorKey = std::pair<std::string, std::string>;
+   // Manages all instances of `Translator` created by this client.

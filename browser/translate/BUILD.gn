@@ -5,6 +5,23 @@
 
 import("//extensions/buildflags/buildflags.gni")
 
+# Used by //chrome/browser/on_device_translation (see
+# chromium_src/chrome/browser/on_device_translation/sources.gni).
+source_set("page_translation_state") {
+  sources = [
+    "page_translation_state.cc",
+    "page_translation_state.h",
+  ]
+
+  deps = [
+    "//base",
+    "//chrome/browser/translate",
+    "//components/translate/core/browser",
+    "//content/public/browser",
+    "//url",
+  ]
+}
+
 source_set("translate") {
   sources = [
     "brave_translate_prefs_migration.cc",

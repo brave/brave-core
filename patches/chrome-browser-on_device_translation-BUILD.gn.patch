@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/on_device_translation/BUILD.gn b/chrome/browser/on_device_translation/BUILD.gn
+index 250fcb19ca245db52ccdfa87c8342857226c1291..586177fbf4df3f6b1d8d6203618fe2bc4a3f6daa 100644
+--- a/chrome/browser/on_device_translation/BUILD.gn
++++ b/chrome/browser/on_device_translation/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/chromium_src/chrome/browser/on_device_translation/sources.gni")
+ import("//components/on_device_translation/buildflags/features.gni")
+ 
+ assert(enable_on_device_translation)
+@@ -25,6 +26,7 @@ source_set("on_device_translation") {
+     "translation_manager_impl.cc",
+     "translation_manager_impl.h",
+   ]
++  sources += brave_chromium_src_chrome_browser_on_device_translation_sources
+   public_deps = [
+     "//components/on_device_translation:public",
+     "//components/on_device_translation/service:service_launcher",
+@@ -49,6 +51,7 @@ source_set("on_device_translation") {
+     "//net",
+     "//services/network/public/cpp",
+   ]
++  deps += brave_chromium_src_chrome_browser_on_device_translation_deps
+   if (is_chromeos) {
+     deps += [ "//chromeos/ash/components/dbus/image_loader" ]
+   }
