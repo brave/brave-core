@@ -23,7 +23,7 @@ namespace {
 constexpr base::TimeDelta kFlushDelay = base::Milliseconds(250);
 
 // psst::mojom::ConsentStatus must stay numerically identical to
-// psst::ConsentStatus (psst_metadata_schema.idl)
+// psst::ConsentStatus (psst_metadata_schema.webidl)
 static_assert(static_cast<int>(mojom::ConsentStatus::kNone) ==
               static_cast<int>(ConsentStatus::kNone));
 static_assert(static_cast<int>(mojom::ConsentStatus::kAsk) ==
