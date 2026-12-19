@@ -17,3 +17,31 @@ substitutions:
         \1
           MaybeAddUntrustedWebUIScriptFactory(browser_context(), scope,
                                               loader_factory_bundle_info.get());
+
+  - description: 'Accept registration context for script factories.'
+    count: 3
+    regex:
+      re_pattern:
+        '(ServiceWorkerContextWrapper::GetLoaderFactoryFor(?:UpdateCheck|MainScriptFetch|BrowserInitiatedRequest)\([^{}]*?creator_network_restrictions_id)(\)
+        \{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            const base::SupportsUserData::Data* worker_context\2
+  - description:
+      'Forward registration context to the shared factory implementation.'
+    count: 2
+    regex:
+      re_pattern:
+        '(return
+        GetLoaderFactoryForBrowserInitiatedRequest\([^;]*?creator_network_restrictions_id)(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1, worker_context\2
+  - description:
+      "Supply captured context to the embedder's script-factory hook."
+    regex:
+      re_pattern: '(GetContentClient\(\)->browser\(\)->)WillCreateURLLoaderFactory(\([^;]*?/\*is_for_network_service=\*/true)(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1WillCreateURLLoaderFactoryWithContext\2, nullptr, worker_context\3

@@ -67,6 +67,7 @@
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_navigation_throttle.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
@@ -1434,6 +1435,34 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     network::mojom::URLLoaderFactoryOverridePtr* factory_override,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
     bool is_for_network_service) {
+  WillCreateURLLoaderFactoryWithContext(
+      browser_context, frame, render_process_id, type, request_initiator,
+      isolation_info, navigation_id, ukm_source_id, factory_builder,
+      header_client, bypass_redirect_checks, disable_secure_dns,
+      factory_override, std::move(navigation_response_task_runner),
+      is_for_network_service,
+      /*committing_document=*/nullptr, /*worker_context=*/nullptr);
+}
+
+void BraveContentBrowserClient::WillCreateURLLoaderFactoryWithContext(
+    content::BrowserContext* browser_context,
+    content::RenderFrameHost* frame,
+    int render_process_id,
+    URLLoaderFactoryType type,
+    const url::Origin& request_initiator,
+    const net::IsolationInfo& isolation_info,
+    std::optional<int64_t> navigation_id,
+    ukm::SourceIdObj ukm_source_id,
+    network::URLLoaderFactoryBuilder& factory_builder,
+    mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
+        header_client,
+    bool* bypass_redirect_checks,
+    bool* disable_secure_dns,
+    network::mojom::URLLoaderFactoryOverridePtr* factory_override,
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    bool is_for_network_service,
+    content::NavigationHandle* committing_document,
+    const base::SupportsUserData::Data* worker_context) {
 #if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
   // Nothing needs to see requests that never leave the browser.
   if (brave_wallet::MaybeBlockZCashCoreNetworkFactory(
@@ -1449,7 +1478,8 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
             BraveProxyingURLLoaderFactory<base::WeakPtr>::MaybeProxyRequest(
                 browser_context, frame, factory_builder, type,
                 request_initiator, isolation_info,
-                navigation_response_task_runner)) {
+                navigation_response_task_runner, committing_document,
+                worker_context)) {
       set_bypass_redirect_checks =
           base::BindOnce(&BraveProxyingURLLoaderFactory<
                              base::WeakPtr>::set_bypass_redirect_checks,
@@ -1461,7 +1491,8 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     if (auto* proxy = BraveProxyingURLLoaderFactory<
             std::shared_ptr>::MaybeProxyRequest(  // nocheck
             browser_context, frame, factory_builder, type, request_initiator,
-            isolation_info, navigation_response_task_runner)) {
+            isolation_info, navigation_response_task_runner,
+            committing_document, worker_context)) {
       set_bypass_redirect_checks = base::BindOnce(
           &BraveProxyingURLLoaderFactory<
               std::shared_ptr>::set_bypass_redirect_checks,  // nocheck
@@ -1600,7 +1631,9 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
         handshake_client,
     content::ContentBrowserClient::WebSocketOptions options,
     int process_id,
-    const url::Origin& initiator_origin) {
+    const url::Origin& initiator_origin,
+    const net::IsolationInfo& isolation_info,
+    const base::SupportsUserData::Data* worker_context) {
   content::BrowserContext* browser_context = nullptr;
   content::GlobalRenderFrameHostToken render_frame_token;
   url::Origin request_initiator;
@@ -1642,8 +1675,9 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
 
   if (base::FeatureList::IsEnabled(features::kBraveRequestInfoUniquePtr)) {
     auto* proxy = BraveProxyingWebSocket<base::WeakPtr>::ProxyWebSocket(
-        browser_context, render_frame_token, request_initiator,
-        std::move(factory), url, site_for_cookies, user_agent);
+        browser_context, render_frame_token, request_initiator, isolation_info,
+        std::move(factory), url, site_for_cookies, user_agent,
+        brave_shields::ShieldsSettingsOrigin::ForWorkerContext(worker_context));
     CreateChromeWebSocket<base::WeakPtr>(
         frame, browser_context, url, site_for_cookies, user_agent,
         std::move(handshake_client), std::move(options), proxy);
@@ -1653,11 +1687,20 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
     auto* proxy =
         BraveProxyingWebSocket<std::shared_ptr>::ProxyWebSocket(  // nocheck
             browser_context, render_frame_token, request_initiator,
-            std::move(factory), url, site_for_cookies, user_agent);
+            isolation_info, std::move(factory), url, site_for_cookies,
+            user_agent,
+            brave_shields::ShieldsSettingsOrigin::ForWorkerContext(
+                worker_context));
     CreateChromeWebSocket<std::shared_ptr>(             // nocheck
         frame, browser_context, url, site_for_cookies,  // nocheck
         user_agent, std::move(handshake_client), std::move(options), proxy);
   }
+}
+
+std::unique_ptr<base::SupportsUserData::Data>
+BraveContentBrowserClient::CaptureWorkerContext(
+    content::RenderFrameHost* creator) {
+  return brave_shields::ShieldsSettingsOrigin::CaptureWorkerContext(creator);
 }
 
 void BraveContentBrowserClient::OnNavigationCreated(

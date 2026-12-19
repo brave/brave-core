@@ -24,6 +24,7 @@
 #include "base/timer/elapsed_timer.h"
 #include "brave/browser/net/resource_context_data.h"
 #include "brave/browser/net/url_context.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
@@ -44,6 +45,7 @@
 namespace content {
 class BrowserContext;
 class RenderFrameHost;
+class NavigationHandle;
 }  // namespace content
 
 // Cargoculted from WebRequestProxyingURLLoaderFactory and
@@ -146,6 +148,7 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
     T<brave::BraveRequestInfo> ctx_;
     const raw_ref<BraveProxyingURLLoaderFactory> factory_;
     network::ResourceRequest request_;
+    brave_shields::ShieldsSettingsOrigin settings_origin_;
     const std::optional<url::Origin> original_initiator_;
     const uint64_t request_id_;
     const int32_t network_service_request_id_;
@@ -224,7 +227,9 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
       const net::IsolationInfo& isolation_info,
       scoped_refptr<RequestIDGenerator> request_id_generator,
       DisconnectCallback on_disconnect,
-      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
+      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+      content::NavigationHandle* committing_document = nullptr,
+      const base::SupportsUserData::Data* worker_context = nullptr);
 
   BraveProxyingURLLoaderFactory(const BraveProxyingURLLoaderFactory&) = delete;
   BraveProxyingURLLoaderFactory& operator=(
@@ -241,7 +246,9 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
           url_loader_factory_type,
       const url::Origin& request_initiator,
       const net::IsolationInfo& isolation_info,
-      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
+      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+      content::NavigationHandle* committing_document = nullptr,
+      const base::SupportsUserData::Data* worker_context = nullptr);
 
   // network::mojom::URLLoaderFactory:
   void CreateLoaderAndStart(
@@ -279,6 +286,7 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
       url_loader_factory_type_;
   const url::Origin request_initiator_;
   const net::IsolationInfo isolation_info_;
+  const std::optional<brave_shields::ShieldsSettingsOrigin> settings_origin_;
   bool bypass_redirect_checks_ = false;
 
   mojo::ReceiverSet<network::mojom::URLLoaderFactory> proxy_receivers_;

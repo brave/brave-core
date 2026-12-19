@@ -1,0 +1,24 @@
+diff --git a/content/browser/loader/url_loader_factory_utils.h b/content/browser/loader/url_loader_factory_utils.h
+index aff2efb0cc7ff43558320ec1f967380fe7aa94ba..a0ed767a60ae69414db37dd6dc9be70e0ceae4f2 100644
+--- a/content/browser/loader/url_loader_factory_utils.h
++++ b/content/browser/loader/url_loader_factory_utils.h
+@@ -58,7 +58,9 @@ class CONTENT_EXPORT ContentClientParams final {
+                       bool* bypass_redirect_checks = nullptr,
+                       std::optional<int64_t> navigation_id = std::nullopt,
+                       scoped_refptr<base::SequencedTaskRunner>
+-                          navigation_response_task_runner = nullptr);
++                          navigation_response_task_runner = nullptr,
++                      NavigationHandle* committing_document = nullptr,
++                      const base::SupportsUserData::Data* worker_context = nullptr);
+ 
+   ContentClientParams(const ContentClientParams&) = delete;
+   ContentClientParams& operator=(const ContentClientParams&) = delete;
+@@ -90,6 +92,8 @@ class CONTENT_EXPORT ContentClientParams final {
+   raw_ptr<bool> bypass_redirect_checks_;
+   std::optional<int64_t> navigation_id_;
+   scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner_;
++  raw_ptr<NavigationHandle> committing_document_;
++  raw_ptr<const base::SupportsUserData::Data> worker_context_;
+ };
+ 
+ // When `kAllow` is used, non-null `header_client`, `disable_secure_dns` and

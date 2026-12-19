@@ -1,0 +1,41 @@
+diff --git a/content/browser/worker_host/shared_worker_host.cc b/content/browser/worker_host/shared_worker_host.cc
+index 67ee0bafd48f215c6b898a280918eeebb6775822..8fd523dda2225dd48cdf47f9718b45a89c38ad10 100644
+--- a/content/browser/worker_host/shared_worker_host.cc
++++ b/content/browser/worker_host/shared_worker_host.cc
+@@ -191,6 +191,7 @@ SharedWorkerHost::SharedWorkerHost(
+       creator_document_(std::move(creator_document)),
+       network_restrictions_id_(base::UnguessableToken::Create()),
+       storage_access_api_status_(storage_access_api_status) {
++  [&]() -> void {
+   CHECK(GetProcessHost(), base::NotFatalUntil::M160);
+   CHECK(GetProcessHost()->IsInitializedAndNotDead(), base::NotFatalUntil::M160);
+   CHECK(creator_policy_container_host_);
+@@ -205,6 +206,9 @@ SharedWorkerHost::SharedWorkerHost(
+   service_->NotifyWorkerCreated(token_, GetProcessHost()->GetID(),
+                                 instance_.worker_storage_key().origin(),
+                                 devtools_handle_->dev_tools_token());
++  }();
++  embedder_context_ = GetContentClient()->browser()->CaptureWorkerContext(
++      creator_document_.AsRenderFrameHostIfValid());
+ }
+ 
+ SharedWorkerHost::~SharedWorkerHost() {
+@@ -547,7 +551,8 @@ SharedWorkerHost::CreateNetworkFactoryForSubresources(
+           GetProcessHost()->GetBrowserContext(),
+           /*frame=*/nullptr, GetProcessHost()->GetDeprecatedID(), origin,
+           ComputeIsolationInfoForNetworkRequest(/*is_websocket_request=*/false),
+-          ukm::SourceIdObj::FromInt64(ukm_source_id_), bypass_redirect_checks),
++          ukm::SourceIdObj::FromInt64(ukm_source_id_), bypass_redirect_checks,
++          std::nullopt, nullptr, nullptr, embedder_context_.get()),
+       devtools_instrumentation::WillCreateURLLoaderFactoryParams::
+           ForSharedWorker(this));
+ }
+@@ -734,7 +739,7 @@ void SharedWorkerHost::CreateWebSocketConnector(
+           ComputeIsolationInfoForNetworkRequest(/*is_websocket_request=*/true),
+           worker_client_security_state_->Clone(),
+           net::StorageAccessApiStatus::kNone, network_restrictions_id_,
+-          GetDevToolsToken()),
++          GetDevToolsToken(), embedder_context_.get()),
+       std::move(receiver));
+ }
+ 

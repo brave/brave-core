@@ -1,0 +1,43 @@
+diff --git a/content/browser/worker_host/worker_script_fetcher.cc b/content/browser/worker_host/worker_script_fetcher.cc
+index da1447590153c1edb11bab056789465453cd6fef..89c2d3ddcfc3eb95668ec6fbebd4fb83dc55b139 100644
+--- a/content/browser/worker_host/worker_script_fetcher.cc
++++ b/content/browser/worker_host/worker_script_fetcher.cc
+@@ -293,7 +293,8 @@ void WorkerScriptFetcher::CreateAndStart(
+     const base::UnguessableToken& worker_network_restrictions_id,
+     const base::UnguessableToken& creator_network_restrictions_id,
+     std::optional<PolicyContainerPolicies> creator_policies,
+-    CompletionCallback callback) {
++    CompletionCallback callback,
++    const base::SupportsUserData::Data* worker_context) {
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M160);
+   CHECK(client_security_state, base::NotFatalUntil::M160);
+   CHECK(storage_partition, base::NotFatalUntil::M160);
+@@ -442,7 +443,7 @@ void WorkerScriptFetcher::CreateAndStart(
+       std::move(url_loader_factory_override), devtools_agent_host,
+       devtools_worker_token, require_cross_site_request_for_cookies,
+       worker_network_restrictions_id, creator_network_restrictions_id,
+-      std::move(creator_policies), std::move(callback));
++      std::move(creator_policies), std::move(callback), worker_context);
+ }
+ 
+ void WorkerScriptFetcher::CreateScriptLoader(
+@@ -469,7 +470,8 @@ void WorkerScriptFetcher::CreateScriptLoader(
+     const base::UnguessableToken& worker_network_restrictions_id,
+     const base::UnguessableToken& creator_network_restrictions_id,
+     std::optional<PolicyContainerPolicies> creator_policies,
+-    WorkerScriptFetcher::CompletionCallback callback) {
++    WorkerScriptFetcher::CompletionCallback callback,
++    const base::SupportsUserData::Data* worker_context) {
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M160);
+   CHECK(devtools_agent_host, base::NotFatalUntil::M160);
+   CHECK(client_security_state, base::NotFatalUntil::M160);
+@@ -560,7 +562,8 @@ void WorkerScriptFetcher::CreateScriptLoader(
+         url_loader_factory::ContentClientParams(
+             browser_context, creator_render_frame_host,
+             factory_process->GetDeprecatedID(), request_initiator,
+-            net::IsolationInfo(), source_id, &bypass_redirect_checks),
++            net::IsolationInfo(), source_id, &bypass_redirect_checks,
++          std::nullopt, nullptr, nullptr, worker_context),
+         devtools_instrumentation::WillCreateURLLoaderFactoryParams::
+             ForWorkerMainScript(devtools_agent_host, devtools_worker_token,
+                                 ancestor_render_frame_host));

@@ -31,6 +31,7 @@
 #include "net/base/ip_endpoint.h"
 #include "net/base/net_errors.h"
 #include "net/cert/cert_status_flags.h"
+#include "net/cookies/site_for_cookies.h"
 #include "net/http/http_request_headers.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/mojom/network_context.mojom.h"
@@ -125,9 +126,15 @@ class TestTrustedHeaderClient : public network::mojom::TrustedHeaderClient {
 class BraveProxyingWebSocketTest : public testing::Test {
  protected:
   std::unique_ptr<BraveProxyingWebSocket<std::shared_ptr>> CreateProxy(
-      content::ContentBrowserClient::WebSocketFactory factory) {
+      content::ContentBrowserClient::WebSocketFactory factory,
+      const net::IsolationInfo& isolation_info = net::IsolationInfo(),
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin> origin =
+          std::nullopt) {
     network::ResourceRequest request;
     request.url = GURL("wss://example.test/socket");
+    request.trusted_params.emplace();
+    request.trusted_params->isolation_info = isolation_info;
+    request.request_initiator = isolation_info.frame_origin();
 
     request_handler_ =
         std::make_unique<FakeBraveRequestHandler<std::shared_ptr>>();
@@ -136,7 +143,7 @@ class BraveProxyingWebSocketTest : public testing::Test {
     return std::make_unique<BraveProxyingWebSocket<std::shared_ptr>>(
         std::move(factory), request, content::GlobalRenderFrameHostToken(),
         profile_.get(), base::MakeRefCounted<RequestIDGenerator>(),
-        *request_handler_, base::DoNothing());
+        *request_handler_, base::DoNothing(), origin);
   }
 
   content::BrowserTaskEnvironment task_environment_;
@@ -246,6 +253,71 @@ TEST_F(BraveProxyingWebSocketTest,
   // The network-service handshake has not completed yet, so the downstream
   // handshake client must not see OnConnectionEstablished before response
   // header processing has run.
+}
+
+TEST_F(BraveProxyingWebSocketTest, FramelessWorkerUsesCapturedKey) {
+  const auto top = url::Origin::Create(GURL("https://a.test"));
+  const auto initiator = url::Origin::Create(GURL("https://b.test"));
+  const auto isolation_info =
+      net::IsolationInfo::Create(net::IsolationInfo::RequestType::kOther, top,
+                                 initiator, net::SiteForCookies());
+  network::ResourceRequest navigation;
+  navigation.url = top.GetURL();
+  navigation.trusted_params.emplace();
+  navigation.trusted_params->isolation_info = net::IsolationInfo::Create(
+      net::IsolationInfo::RequestType::kMainFrame, top, top,
+      net::SiteForCookies::FromOrigin(top));
+  const auto origin =
+      brave_shields::ShieldsSettingsOrigin::ForRequest(navigation, {});
+  base::test::TestFuture<void> connected;
+  auto proxy = CreateProxy(
+      base::BindLambdaForTesting(
+          [&](const GURL&, std::vector<network::mojom::HttpHeaderPtr>,
+              mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>,
+              mojo::PendingRemote<
+                  network::mojom::WebSocketAuthenticationHandler>,
+              mojo::PendingRemote<network::mojom::TrustedHeaderClient>) {
+            connected.SetValue();
+          }),
+      isolation_info, origin);
+  TestHandshakeClient client;
+  auto factory = proxy->CreateWebSocketFactory();
+  std::move(factory).Run(GURL("wss://example.test/socket"), {},
+                         client.CreateRemote(), mojo::NullRemote(),
+                         mojo::NullRemote());
+  ASSERT_TRUE(connected.Wait());
+  ASSERT_FALSE(request_handler_->first_party_origins().empty());
+  for (const auto& first_party : request_handler_->first_party_origins()) {
+    EXPECT_EQ(top, first_party);
+  }
+}
+
+TEST_F(BraveProxyingWebSocketTest, FramelessWorkerKeepsDefaultKey) {
+  const auto initiator = url::Origin::Create(GURL("https://b.test"));
+  const auto isolation_info = net::IsolationInfo::Create(
+      net::IsolationInfo::RequestType::kOther, url::Origin(), initiator,
+      net::SiteForCookies());
+  base::test::TestFuture<void> connected;
+  auto proxy = CreateProxy(
+      base::BindLambdaForTesting(
+          [&](const GURL&, std::vector<network::mojom::HttpHeaderPtr>,
+              mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>,
+              mojo::PendingRemote<
+                  network::mojom::WebSocketAuthenticationHandler>,
+              mojo::PendingRemote<network::mojom::TrustedHeaderClient>) {
+            connected.SetValue();
+          }),
+      isolation_info);
+  TestHandshakeClient client;
+  auto factory = proxy->CreateWebSocketFactory();
+  std::move(factory).Run(GURL("wss://example.test/socket"), {},
+                         client.CreateRemote(), mojo::NullRemote(),
+                         mojo::NullRemote());
+  ASSERT_TRUE(connected.Wait());
+  ASSERT_FALSE(request_handler_->first_party_origins().empty());
+  for (const auto& first_party : request_handler_->first_party_origins()) {
+    EXPECT_TRUE(first_party.opaque());
+  }
 }
 
 }  // namespace

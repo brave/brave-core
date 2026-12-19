@@ -1,0 +1,17 @@
+diff --git a/content/browser/worker_host/shared_worker_host.h b/content/browser/worker_host/shared_worker_host.h
+index 90eaf1735a23aeb435477ada86c8fa5281358455..9c18158ce4ec84320a76c68082370774771c5a8b 100644
+--- a/content/browser/worker_host/shared_worker_host.h
++++ b/content/browser/worker_host/shared_worker_host.h
+@@ -320,7 +320,12 @@ class CONTENT_EXPORT SharedWorkerHost
+       blink::mojom::BucketHost::GetDirectoryCallback callback) override;
+   storage::BucketClientInfo GetBucketClientInfo() const override;
+ 
++  base::SupportsUserData::Data* embedder_context() const {
++    return embedder_context_.get();
++  }
++
+  private:
++  std::unique_ptr<base::SupportsUserData::Data> embedder_context_;
+   friend class SharedWorkerHostTest;
+ 
+   class ScopedDevToolsHandle;

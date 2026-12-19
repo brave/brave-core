@@ -1,0 +1,13 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: "Allow factory bundles to retain the owning version's context."
+    regex:
+      re_pattern: '(CreateFactoryBundle\([^;]*?network_restrictions_id)(\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+              const base::SupportsUserData::Data* worker_context = nullptr\2

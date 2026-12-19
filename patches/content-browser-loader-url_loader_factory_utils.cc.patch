@@ -1,0 +1,42 @@
+diff --git a/content/browser/loader/url_loader_factory_utils.cc b/content/browser/loader/url_loader_factory_utils.cc
+index c5788713120c3352639007ce823da4ccb51607d6..346daa5bd3dfa934dafcc3f5c7c7722bb475b186 100644
+--- a/content/browser/loader/url_loader_factory_utils.cc
++++ b/content/browser/loader/url_loader_factory_utils.cc
+@@ -165,7 +165,9 @@ ContentClientParams::ContentClientParams(
+     ukm::SourceIdObj ukm_source_id,
+     bool* bypass_redirect_checks,
+     std::optional<int64_t> navigation_id,
+-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
++    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
++    NavigationHandle* committing_document,
++    const base::SupportsUserData::Data* worker_context)
+     : browser_context_(browser_context),
+       frame_(frame),
+       render_process_id_(render_process_id),
+@@ -175,7 +177,9 @@ ContentClientParams::ContentClientParams(
+       bypass_redirect_checks_(bypass_redirect_checks),
+       navigation_id_(navigation_id),
+       navigation_response_task_runner_(
+-          std::move(navigation_response_task_runner)) {}
++          std::move(navigation_response_task_runner)),
++      committing_document_(committing_document),
++      worker_context_(worker_context) {}
+ 
+ ContentClientParams::ContentClientParams(ContentClientParams&&) = default;
+ ContentClientParams& ContentClientParams::operator=(ContentClientParams&&) =
+@@ -190,13 +194,13 @@ void ContentClientParams::Run(
+     bool* disable_secure_dns,
+     network::mojom::URLLoaderFactoryOverridePtr* factory_override,
+     bool is_for_network_service) {
+-  GetContentClient()->browser()->WillCreateURLLoaderFactory(
++  GetContentClient()->browser()->WillCreateURLLoaderFactoryWithContext(
+       browser_context_.get(), frame_.get(), render_process_id_, type,
+       request_initiator_.get(), isolation_info_.get(),
+       std::move(navigation_id_), std::move(ukm_source_id_), factory_builder,
+       header_client, bypass_redirect_checks_.get(), disable_secure_dns,
+       factory_override, std::move(navigation_response_task_runner_),
+-      is_for_network_service);
++      is_for_network_service, committing_document_, worker_context_);
+ }
+ 
+ namespace {

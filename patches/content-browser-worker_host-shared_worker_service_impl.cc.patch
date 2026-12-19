@@ -1,0 +1,13 @@
+diff --git a/content/browser/worker_host/shared_worker_service_impl.cc b/content/browser/worker_host/shared_worker_service_impl.cc
+index 435e34eb70b506935ca92784f4a34efadc42ea07..1a0ba1bf01b5b427ded47dd8785f93f7c54586b7 100644
+--- a/content/browser/worker_host/shared_worker_service_impl.cc
++++ b/content/browser/worker_host/shared_worker_service_impl.cc
+@@ -678,7 +678,7 @@ SharedWorkerHost* SharedWorkerServiceImpl::CreateWorker(
+       base::BindOnce(&SharedWorkerServiceImpl::StartWorker,
+                      weak_factory_.GetWeakPtr(), weak_host, message_port,
+                      std::move(cloned_outside_fetch_client_settings_object),
+-                     std::move(outside_settings_reporter)));
++                     std::move(outside_settings_reporter)), host->embedder_context());
+ 
+   // Ensures that WorkerScriptFetcher::CreateAndStart() doesn't synchronously
+   // destroy the SharedWorkerHost.

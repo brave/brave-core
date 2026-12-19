@@ -1,0 +1,32 @@
+diff --git a/content/browser/worker_host/worker_script_fetcher.h b/content/browser/worker_host/worker_script_fetcher.h
+index de2929cf5a8e6e587de74057ad84dcb692198654..a3d2f49bbd9cc5fcf42bc4e93916b0e8d948a74e 100644
+--- a/content/browser/worker_host/worker_script_fetcher.h
++++ b/content/browser/worker_host/worker_script_fetcher.h
+@@ -8,6 +8,7 @@
+ #include <optional>
+ 
+ #include "base/functional/callback.h"
++#include "base/supports_user_data.h"
+ #include "content/browser/renderer_host/policy_container_host.h"
+ #include "content/common/content_export.h"
+ #include "content/public/browser/service_worker_client_info.h"
+@@ -160,7 +161,8 @@ class WorkerScriptFetcher : public network::mojom::URLLoaderClient {
+       const base::UnguessableToken& worker_network_restrictions_id,
+       const base::UnguessableToken& creator_network_restrictions_id,
+       std::optional<PolicyContainerPolicies> creator_policies,
+-      CompletionCallback callback);
++      CompletionCallback callback,
++      const base::SupportsUserData::Data* worker_context = nullptr);
+ 
+   // Creates a loader factory bundle. Must be called on the UI thread. For
+   // nested workers, |creator_render_frame_host| can be null.
+@@ -239,7 +241,8 @@ class WorkerScriptFetcher : public network::mojom::URLLoaderClient {
+       const base::UnguessableToken& worker_network_restrictions_id,
+       const base::UnguessableToken& creator_network_restrictions_id,
+       std::optional<PolicyContainerPolicies> creator_policies,
+-      WorkerScriptFetcher::CompletionCallback callback);
++      WorkerScriptFetcher::CompletionCallback callback,
++      const base::SupportsUserData::Data* worker_context = nullptr);
+ 
+   void Start(std::vector<std::unique_ptr<blink::URLLoaderThrottle>> throttles);
+ 
