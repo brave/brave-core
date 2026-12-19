@@ -67,7 +67,7 @@ std::optional<WorkspaceMetadata> WorkspaceMetadataFromDictEntry(
       .name = std::string(*name),
       .modified_at = base::ValueToTime(entry->Find(kWorkspaceModifiedAt))
                          .value_or(base::Time::Now()),
-      .number_of_tabs = entry->FindInt(kWorkspaceTabCount).value_or(0)};
+      .saved_tab_count = entry->FindInt(kWorkspaceTabCount).value_or(0)};
 }
 
 std::vector<WorkspaceMetadata> ListWorkspacesFromDict(
@@ -90,7 +90,7 @@ base::DictValue WorkspaceMetadataToDictEntry(const WorkspaceMetadata& meta) {
   // |meta.id| is the dictionary key, so it is not repeated in the entry.
   return base::DictValue()
       .Set(kWorkspaceName, meta.name)
-      .Set(kWorkspaceTabCount, meta.number_of_tabs)
+      .Set(kWorkspaceTabCount, meta.saved_tab_count)
       .Set(kWorkspaceModifiedAt, base::TimeToValue(meta.modified_at));
 }
 

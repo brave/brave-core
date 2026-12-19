@@ -44,7 +44,7 @@ WorkspaceMetadata MakeMeta(const std::string& name, int tabs, base::Time t) {
   return {.id = base::Uuid::GenerateRandomV4(),
           .name = name,
           .modified_at = t,
-          .number_of_tabs = tabs};
+          .saved_tab_count = tabs};
 }
 }  // namespace
 
@@ -83,7 +83,7 @@ TEST_F(WorkspaceServiceTest, SaveMetadata_AppearsInList) {
   ASSERT_EQ(workspaces.size(), 1u);
   EXPECT_EQ(workspaces[0].id, meta.id);
   EXPECT_EQ(workspaces[0].name, "My Workspace");
-  EXPECT_EQ(workspaces[0].number_of_tabs, 5);
+  EXPECT_EQ(workspaces[0].saved_tab_count, 5);
   EXPECT_EQ(workspaces[0].modified_at, t);
 }
 
@@ -121,14 +121,32 @@ TEST_F(WorkspaceServiceTest, SaveMetadata_SameIdOverwrites) {
   WorkspaceMetadata meta = MakeMeta("Work", 3, t1);
   service_->SaveWorkspaceMetadata(meta);
 
-  meta.number_of_tabs = 7;
+  meta.saved_tab_count = 7;
   meta.modified_at = t2;
   service_->SaveWorkspaceMetadata(meta);
 
   auto workspaces = service_->ListWorkspaces();
   ASSERT_EQ(workspaces.size(), 1u);
   EXPECT_EQ(workspaces[0].name, "Work");
-  EXPECT_EQ(workspaces[0].number_of_tabs, 7);
+  EXPECT_EQ(workspaces[0].saved_tab_count, 7);
+}
+
+// A workspace with no window open has no tab strip to count, so the count
+// saved with it -- which describes the session stored beside it -- is what the
+// bubble shows. This fixture builds no windows, so every workspace is one.
+TEST_F(WorkspaceServiceTest, GetTabCountForWorkspace_FallsBackToSavedCount) {
+  base::Time t = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
+  WorkspaceMetadata meta = MakeMeta("Work", 4, t);
+  service_->SaveWorkspaceMetadata(meta);
+
+  EXPECT_EQ(service_->GetTabCountForWorkspace(meta.id), 4);
+}
+
+// Nothing is known about a workspace that is not there, including how many
+// tabs it has.
+TEST_F(WorkspaceServiceTest, GetTabCountForWorkspace_UnknownIdIsZero) {
+  EXPECT_EQ(service_->GetTabCountForWorkspace(base::Uuid::GenerateRandomV4()),
+            0);
 }
 
 // Identity is a UUID, so two workspaces may share a display name.
@@ -190,13 +208,13 @@ TEST_F(WorkspaceServiceTest, CreateWorkspace_IsEmptyAndListed) {
   WorkspaceMetadata created = service_->CreateWorkspace("Research");
 
   EXPECT_TRUE(created.id.is_valid());
-  EXPECT_EQ(created.number_of_tabs, 0);
+  EXPECT_EQ(created.saved_tab_count, 0);
 
   auto workspaces = service_->ListWorkspaces();
   ASSERT_EQ(workspaces.size(), 1u);
   EXPECT_EQ(workspaces[0].id, created.id);
   EXPECT_EQ(workspaces[0].name, "Research");
-  EXPECT_EQ(workspaces[0].number_of_tabs, 0);
+  EXPECT_EQ(workspaces[0].saved_tab_count, 0);
 }
 
 TEST_F(WorkspaceServiceTest, CreateWorkspace_SameNameGetsDistinctIds) {
@@ -253,7 +271,7 @@ TEST_F(WorkspaceServiceTest, RollBack_DroppedAfterARename) {
   WorkspaceMetadata previous = *stored;
   WorkspaceMetadata written = previous;
   written.modified_at = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
-  written.number_of_tabs = 4;
+  written.saved_tab_count = 4;
   service_->SaveWorkspaceMetadata(written);
 
   service_->RenameWorkspace(created.id, "Research");
@@ -276,14 +294,14 @@ TEST_F(WorkspaceServiceTest, RollBack_RestoresWhenNothingElseChanged) {
   WorkspaceMetadata previous = *stored;
   WorkspaceMetadata written = previous;
   written.modified_at = base::Time::FromSecondsSinceUnixEpoch(1700000000.0);
-  written.number_of_tabs = 4;
+  written.saved_tab_count = 4;
   service_->SaveWorkspaceMetadata(written);
 
   service_->RollBackWorkspaceMetadata(previous, written.modified_at);
 
   auto workspace = service_->GetWorkspace(created.id);
   ASSERT_TRUE(workspace.has_value());
-  EXPECT_EQ(workspace->number_of_tabs, previous.number_of_tabs)
+  EXPECT_EQ(workspace->saved_tab_count, previous.saved_tab_count)
       << "A failed write should leave behind the tab count it replaced";
 }
 

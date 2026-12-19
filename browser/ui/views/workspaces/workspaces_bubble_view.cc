@@ -17,7 +17,6 @@
 #include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/constrained_window/constrained_window_views.h"
 #include "components/sessions/core/session_id.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -68,8 +67,8 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
   workspaces_container->SetProperty(views::kMarginsKey, gfx::Insets(2));
 
   // The window a user started in leads the list, separated from the
-  // workspaces the whole profile shares. It is hidden rather than emptied when
-  // they switch away, so its tab count comes straight off its tab strip.
+  // workspaces the whole profile shares. Nothing here persists its tabs, so
+  // only its own window can say how many it has.
   BrowserWindowInterface* unmanaged_window = browser;
   if (std::optional<SessionID> origin =
           service->GetUnmanagedWindowFor(window_id)) {
@@ -77,12 +76,10 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
   }
 
   if (unmanaged_window) {
-    WorkspaceMetadata unmanaged_space{
-        .name = l10n_util::GetStringUTF8(IDS_WORKSPACE_UNMANAGED_SPACE_NAME),
-        .number_of_tabs = unmanaged_window->GetTabStripModel()->count()};
     auto* unmanaged_row =
         workspaces_container->AddChildView(std::make_unique<WorkspaceRowView>(
-            unmanaged_space,
+            l10n_util::GetStringUTF8(IDS_WORKSPACE_UNMANAGED_SPACE_NAME),
+            service->GetTabCountForWindow(unmanaged_window),
             base::BindRepeating(&WorkspacesBubbleView::OnUnmanagedSelected,
                                 weak_factory_.GetWeakPtr()),
             // The unmanaged space is implicit: no menu to delete it.
@@ -92,7 +89,7 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
     workspaces_container->AddChildView(std::make_unique<views::Separator>());
   }
 
-  std::vector<WorkspaceMetadata> workspaces = service->ListWorkspaces();
+  const std::vector<WorkspaceMetadata> workspaces = service->ListWorkspaces();
   if (workspaces.empty()) {
     auto* empty_title =
         workspaces_container->AddChildView(std::make_unique<views::Label>(
@@ -111,23 +108,10 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
     empty_body->SetHorizontalAlignment(gfx::ALIGN_LEFT);
     empty_body->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, 8, 8, 8));
   } else {
-    for (auto& workspace : workspaces) {
-      // The saved count only moves when a workspace is saved, which is on
-      // switching away or closing. One with a window open, the one being
-      // looked at included, is read off its tab strip instead, the same way
-      // the unmanaged row is.
-      if (std::optional<SessionID> workspace_window_id =
-              service->GetWindowForWorkspace(workspace.id)) {
-        if (auto* workspace_window =
-                BrowserWindowInterface::FromSessionID(*workspace_window_id)) {
-          workspace.number_of_tabs =
-              workspace_window->GetTabStripModel()->count();
-        }
-      }
-
+    for (const WorkspaceMetadata& workspace : workspaces) {
       auto* row =
           workspaces_container->AddChildView(std::make_unique<WorkspaceRowView>(
-              workspace,
+              workspace.name, service->GetTabCountForWorkspace(workspace.id),
               base::BindRepeating(&WorkspacesBubbleView::OnWorkspaceSelected,
                                   weak_factory_.GetWeakPtr(), workspace.id),
               base::BindRepeating(&WorkspacesBubbleView::OnDeleteClicked,
