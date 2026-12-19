@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
+index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..12f3c60cacee8df460b2f56538cafe850aa8e47f 100644
+--- a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
++++ b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
+@@ -314,6 +314,7 @@ void SanitizedImageSource::StartImageDownload(
+   // Take the factory before `request_attributes` is moved into the callback.
+   scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory =
+       request_attributes.url_loader_factory;
++  SetSanitizedImageLoaderOptions(loader_ptr);
+   loader_ptr->DownloadToString(
+       url_loader_factory.get(),
+       base::BindOnce(&SanitizedImageSource::OnImageLoaded,

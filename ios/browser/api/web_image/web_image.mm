@@ -40,9 +40,13 @@ static const float animated_image_frame_delay = 2.0;
 
 @implementation WebImageDownloader
 - (instancetype)initWithBrowserState:(ProfileIOS*)profile {
+  return [self initWithURLLoaderFactory:profile->GetSharedURLLoaderFactory()];
+}
+
+- (instancetype)initWithURLLoaderFactory:
+    (scoped_refptr<network::SharedURLLoaderFactory>)urlLoaderFactory {
   if ((self = [super init])) {
-    image_fetcher_ = std::make_unique<brave::ImageDownloader>(
-        profile->GetSharedURLLoaderFactory());
+    image_fetcher_ = std::make_unique<brave::ImageDownloader>(urlLoaderFactory);
   }
   return self;
 }
