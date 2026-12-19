@@ -130,6 +130,13 @@ void WalletPanelUI::SetTabWebContents(content::WebContents* tab_web_contents) {
 
 void WalletPanelUI::BindPanelHandler(
     mojo::PendingReceiver<brave_wallet::mojom::PanelHandler> panel_receiver) {
+  // All previously parked waiters for Polkadot were queued by an old
+  // PanelHandler Remote that is going to be replaced. Clear the callbacks and
+  // stop the previous timer. This is because the wallet panel UI can make these
+  // requests but for testing we wish to override the PanelHandler ourselves.
+  polkadot_bridge_waiters_.clear();
+  polkadot_bridge_bind_timer_.Stop();
+
   panel_handler_ = std::make_unique<WalletPanelHandler>(
       std::move(panel_receiver), this, tab_web_contents_.get());
 }
