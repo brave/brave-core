@@ -74,53 +74,6 @@ blink::ScriptValue GetWebGLDebugInfoValue(
 
 }  // namespace
 
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_RETURN               \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return;
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_NULLPTR              \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return nullptr;
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_NULLOPT              \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return std::nullopt;
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_ZERO                 \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return 0;
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_MINUS_ONE            \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return -1;
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_SCRIPT_VALUE         \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return ScriptValue::CreateNull(v8::Isolate::GetCurrent());
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_STRING               \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) \
-    return String();
-
-#define BRAVE_WEBGL_RENDERING_CONTEXT_BASE_GETSHADERINFOLOG       \
-  if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) { \
-    range[0] = 0;                                                 \
-    range[1] = 0;                                                 \
-    precision = 0;                                                \
-  }
-
-#define BRAVE_WEBGL_GET_PARAMETER_UNMASKED_RENDERER                 \
-  if (ExtensionEnabled(kWebGLDebugRendererInfoName))                \
-    return GetWebGLDebugInfoValue(                                  \
-        script_state, Host(), WebGLDebugRendererInfoType::RENDERER, \
-        String(ContextGL()->GetString(GL_RENDERER)), IsWebGL2());
-
-#define BRAVE_WEBGL_GET_PARAMETER_UNMASKED_VENDOR                 \
-  if (ExtensionEnabled(kWebGLDebugRendererInfoName))              \
-    return GetWebGLDebugInfoValue(                                \
-        script_state, Host(), WebGLDebugRendererInfoType::VENDOR, \
-        String(ContextGL()->GetString(GL_VENDOR)), IsWebGL2());
-
 #define getExtension getExtension_ChromiumImpl
 #define getSupportedExtensions getSupportedExtensions_ChromiumImpl
 #include <third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc>
@@ -242,13 +195,3 @@ ScriptObject WebGLRenderingContextBase::getExtension(ScriptState* script_state,
 
 }  // namespace blink
 
-#undef BRAVE_WEBGL_GET_PARAMETER_UNMASKED_VENDOR
-#undef BRAVE_WEBGL_GET_PARAMETER_UNMASKED_RENDERER
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_GETSHADERINFOLOG
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_STRING
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_SCRIPT_VALUE
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_MINUS_ONE
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_ZERO
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_NULLOPT
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_NULLPTR
-#undef BRAVE_WEBGL_RENDERING_CONTEXT_BASE_RETURN
