@@ -17,7 +17,6 @@
 #include "brave/browser/net/brave_request_handler.h"
 #include "brave/browser/net/brave_request_handler_impl.h"
 #include "content/public/browser/browser_context.h"
-#include "content/public/browser/render_frame_host.h"
 #include "net/cookies/site_for_cookies.h"
 
 // User data key for ResourceContextData.
@@ -86,7 +85,8 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
     content::GlobalRenderFrameHostToken render_frame_token,
     const url::Origin& origin,
     const net::IsolationInfo& isolation_info,
-    const brave_shields::ShieldsSettingsOrigin& worker_origin) {
+    base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+        worker_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   auto* self = static_cast<ResourceContextData*>(
@@ -116,10 +116,7 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
       self->request_id_generator_, *self->request_handler_,
       base::BindOnce(&ResourceContextData::RemoveProxyWebSocket,
                      self->weak_factory_.GetWeakPtr()),
-      content::RenderFrameHost::FromFrameToken(render_frame_token)
-          ? std::nullopt
-          : base::optional_ref<const brave_shields::ShieldsSettingsOrigin>(
-                worker_origin));
+      worker_origin);
 
   auto* raw_proxy = proxy.get();
   self->websocket_proxies_.emplace(std::move(proxy));

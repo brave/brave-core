@@ -1587,6 +1587,11 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
   content::BrowserContext* browser_context = nullptr;
   content::GlobalRenderFrameHostToken render_frame_token;
   url::Origin request_initiator;
+  std::optional<brave_shields::ShieldsSettingsOrigin> worker_origin;
+  if (worker_context) {
+    worker_origin =
+        brave_shields::ShieldsSettingsOrigin::ForWorkerContext(worker_context);
+  }
   if (frame) {
     browser_context = frame->GetBrowserContext();
     render_frame_token = frame->GetGlobalFrameToken();
@@ -1617,8 +1622,7 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
   if (base::FeatureList::IsEnabled(features::kBraveRequestInfoUniquePtr)) {
     auto* proxy = BraveProxyingWebSocket<base::WeakPtr>::ProxyWebSocket(
         browser_context, render_frame_token, request_initiator, isolation_info,
-        std::move(factory), url, site_for_cookies, user_agent,
-        brave_shields::ShieldsSettingsOrigin::ForWorkerContext(worker_context));
+        std::move(factory), url, site_for_cookies, user_agent, worker_origin);
     CreateChromeWebSocket<base::WeakPtr>(
         frame, browser_context, url, site_for_cookies, user_agent,
         std::move(handshake_client), std::move(options), proxy);
@@ -1629,9 +1633,7 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
         BraveProxyingWebSocket<std::shared_ptr>::ProxyWebSocket(  // nocheck
             browser_context, render_frame_token, request_initiator,
             isolation_info, std::move(factory), url, site_for_cookies,
-            user_agent,
-            brave_shields::ShieldsSettingsOrigin::ForWorkerContext(
-                worker_context));
+            user_agent, worker_origin);
     CreateChromeWebSocket<std::shared_ptr>(             // nocheck
         frame, browser_context, url, site_for_cookies,  // nocheck
         user_agent, std::move(handshake_client), std::move(options), proxy);

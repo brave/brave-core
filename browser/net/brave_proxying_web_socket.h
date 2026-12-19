@@ -16,6 +16,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/types/optional_ref.h"
 #include "base/values.h"
 #include "brave/browser/net/resource_context_data.h"
 #include "brave/browser/net/url_context.h"
@@ -72,7 +73,8 @@ class BraveProxyingWebSocket
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
       const std::optional<std::string>& user_agent,
-      const brave_shields::ShieldsSettingsOrigin& worker_origin);
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          worker_origin);
 
   void Start(mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
                  handshake_client,
