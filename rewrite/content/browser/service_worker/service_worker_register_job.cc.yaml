@@ -10,7 +10,7 @@ substitutions:
     after_function_impl:
       function_name: ServiceWorkerRegisterJob::ServiceWorkerRegisterJob
       code: |-
-        auto* prior = this->registration()
+        auto* prior = job_type_ == UPDATE_JOB
             ? this->registration()->GetNewestVersion() : nullptr;
         embedder_context_ = prior && prior->embedder_context()
             ? prior->embedder_context()->Clone()
