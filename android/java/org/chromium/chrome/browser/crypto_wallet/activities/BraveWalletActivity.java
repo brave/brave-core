@@ -258,7 +258,11 @@ public class BraveWalletActivity extends BraveWalletBaseActivity implements OnNe
         addRemoveSecureFlag(false);
 
         mCryptoOnboardingLayout.setVisibility(View.GONE);
-        WalletUtils.openWebWallet(forceNewTab);
+        // This screen is only opened from the browser, directly on top of it, so finishing it
+        // leaves the browser showing the Wallet tab. Keep it if the tab couldn't be opened.
+        if (WalletUtils.openWebWallet(forceNewTab)) {
+            finish();
+        }
     }
 
     private void addRemoveSecureFlag(final boolean add) {
