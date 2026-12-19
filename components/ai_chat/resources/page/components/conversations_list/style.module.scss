@@ -135,9 +135,13 @@
   padding: var(--leo-spacing-m) var(--leo-spacing-xl);
 }
 
-.recentWorkspaces {
+.section {
   display: flex;
   flex-direction: column;
+  gap: var(--leo-spacing-m);
+}
+
+.recentWorkspaces {
   padding-bottom: var(--leo-spacing-m);
   border-bottom: 1px solid var(--leo-color-divider-subtle);
 }
@@ -163,10 +167,14 @@
 }
 
 .sectionHeader {
-  font: var(--leo-font-components-label);
+  font: var(--leo-font-small-semibold);
   color: var(--leo-color-text-tertiary);
-  text-transform: uppercase;
-  padding: var(--leo-spacing-m) var(--leo-spacing-l);
+  justify-content: space-between;
+  padding: var(--leo-spacing-m);
+
+  .collapseIcon {
+    color: var(--leo-color-icon-secondary);
+  }
 }
 
 .workspaceHeader {

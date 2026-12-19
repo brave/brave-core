@@ -139,6 +139,12 @@ function ConversationItem(props: ConversationItemProps) {
     aiChatContext.setDeletingConversationId(uuid)
   }
 
+  const isPinned = !!props.conversation.pinnedTime
+  const handleTogglePinned: EventListener = (e) => {
+    e.preventDefault()
+    aiChatContext.api.service.setConversationPinned(uuid, !isPinned)
+  }
+
   const isEditing =
     aiChatContext.editingConversationId === uuid
     && (itemState.editingItemKey ?? uuid) === itemKey
@@ -233,6 +239,20 @@ function ConversationItem(props: ConversationItemProps) {
               >
                 <Icon name='more-vertical' />
               </Button>
+              {aiChatContext.isHistoryFeatureEnabled && (
+                <leo-menu-item onClick={handleTogglePinned}>
+                  <div className={styles.optionsMenuItemWithIcon}>
+                    <Icon name={isPinned ? 'pin-disable' : 'pin'} />
+                    <div>
+                      {getLocale(
+                        isPinned
+                          ? S.CHAT_UI_MENU_UNPIN_CONVERSATION
+                          : S.CHAT_UI_MENU_PIN_CONVERSATION,
+                      )}
+                    </div>
+                  </div>
+                </leo-menu-item>
+              )}
               <leo-menu-item onClick={handleEditTitle}>
                 <div className={styles.optionsMenuItemWithIcon}>
                   <Icon name='edit-pencil' />
@@ -295,6 +315,17 @@ function getRecentWorkspaces(
   return [...groups.values()].slice(0, MAX_RECENT_WORKSPACES)
 }
 
+// Most recently pinned first.
+function getPinnedConversations(
+  conversations: Mojom.Conversation[],
+): Mojom.Conversation[] {
+  return conversations
+    .filter((c) => c.pinnedTime)
+    .sort((a, b) =>
+      Number(b.pinnedTime!.internalValue - a.pinnedTime!.internalValue),
+    )
+}
+
 interface CollapsibleHeaderProps {
   className: string
   isExpanded: boolean
@@ -314,12 +345,55 @@ function CollapsibleHeader(props: CollapsibleHeaderProps) {
       data-testid={props.testId}
       onClick={props.onToggle}
     >
-      <Icon
-        className={styles.collapseIcon}
-        name={props.isExpanded ? 'carat-down' : 'carat-right'}
-      />
       {props.children}
     </button>
+  )
+}
+
+interface CollapsibleSectionProps {
+  className?: string
+  // Without a title the section is a plain list that can't collapse.
+  title?: string
+  testId: string
+  // Expands the section when it becomes true, so its item's title editor shows.
+  containsEditedItem?: boolean
+  children: React.ReactNode
+}
+
+// A section of the list whose heading expands and collapses it. Starts
+// expanded.
+function CollapsibleSection(props: CollapsibleSectionProps) {
+  const [isExpanded, setIsExpanded] = React.useState(true)
+  const listId = React.useId()
+
+  React.useEffect(() => {
+    if (props.containsEditedItem || !props.title) {
+      setIsExpanded(true)
+    }
+  }, [props.containsEditedItem, props.title])
+
+  return (
+    <section
+      className={classnames(styles.section, props.className)}
+      data-testid={props.title && props.testId}
+    >
+      {props.title && (
+        <CollapsibleHeader
+          className={styles.sectionHeader}
+          isExpanded={isExpanded}
+          onToggle={() => setIsExpanded((expanded) => !expanded)}
+          controlsId={listId}
+          testId={`${props.testId}-toggle`}
+        >
+          {props.title}
+          <Icon
+            className={styles.collapseIcon}
+            name={isExpanded ? 'carat-up' : 'carat-down'}
+          />
+        </CollapsibleHeader>
+      )}
+      {(isExpanded || !props.title) && <ol id={listId}>{props.children}</ol>}
+    </section>
   )
 }
 
@@ -351,6 +425,10 @@ function WorkspaceItem(props: WorkspaceItemProps) {
           controlsId={listId}
           testId='workspace-toggle'
         >
+          <Icon
+            className={styles.collapseIcon}
+            name={isExpanded ? 'carat-down' : 'carat-right'}
+          />
           <Icon
             className={styles.workspaceIcon}
             name={isExpanded ? 'folder-open' : 'folder'}
@@ -405,36 +483,21 @@ interface RecentWorkspacesProps extends ConversationsListProps {
 }
 
 function RecentWorkspaces(props: RecentWorkspacesProps) {
-  const [isExpanded, setIsExpanded] = React.useState(true)
-  const listId = React.useId()
-
   return (
-    <section
+    <CollapsibleSection
       className={styles.recentWorkspaces}
-      data-testid='recent-workspaces'
+      title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES)}
+      testId='recent-workspaces'
     >
-      <CollapsibleHeader
-        className={styles.sectionHeader}
-        isExpanded={isExpanded}
-        onToggle={() => setIsExpanded((expanded) => !expanded)}
-        controlsId={listId}
-        testId='recent-workspaces-toggle'
-      >
-        {getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES)}
-      </CollapsibleHeader>
-      {isExpanded && (
-        <ol id={listId}>
-          {props.workspaces.map((workspace) => (
-            <WorkspaceItem
-              key={workspace.url.url}
-              setIsConversationsListOpen={props.setIsConversationsListOpen}
-              workspace={workspace}
-              itemState={props.itemState}
-            />
-          ))}
-        </ol>
-      )}
-    </section>
+      {props.workspaces.map((workspace) => (
+        <WorkspaceItem
+          key={workspace.url.url}
+          setIsConversationsListOpen={props.setIsConversationsListOpen}
+          workspace={workspace}
+          itemState={props.itemState}
+        />
+      ))}
+    </CollapsibleSection>
   )
 }
 
@@ -477,6 +540,31 @@ export default function ConversationsList(
       return title.toLowerCase().includes(lower)
     })
   }, [startedNonTemporaryConversations, filterText])
+
+  // Sections are shown only once something is pinned, and not while
+  // filtering, which lists every match together.
+  const pinnedConversations = filterText
+    ? []
+    : getPinnedConversations(startedNonTemporaryConversations)
+  const otherConversations = filteredConversations.filter(
+    (c) => !pinnedConversations.includes(c),
+  )
+
+  // Renaming from outside the list edits the main list's item.
+  const editedUuid =
+    editingItemKey === undefined ? aiChatContext.editingConversationId : null
+  const containsEditedItem = (conversations: Mojom.Conversation[]) =>
+    !!editedUuid && conversations.some((c) => c.uuid === editedUuid)
+
+  const renderConversationItems = (conversations: Mojom.Conversation[]) =>
+    conversations.map((conversation) => (
+      <ConversationItem
+        key={conversation.uuid}
+        setIsConversationsListOpen={props.setIsConversationsListOpen}
+        conversation={conversation}
+        itemState={itemState}
+      />
+    ))
 
   const recentWorkspaces = React.useMemo(
     () =>
@@ -578,17 +666,29 @@ export default function ConversationsList(
               </span>
             </div>
           )}
-          {filteredConversations.length > 0 && (
-            <ol>
-              {filteredConversations.map((conversation) => (
-                <ConversationItem
-                  key={conversation.uuid}
-                  setIsConversationsListOpen={props.setIsConversationsListOpen}
-                  conversation={conversation}
-                  itemState={itemState}
-                />
-              ))}
-            </ol>
+          {pinnedConversations.length > 0 && (
+            <CollapsibleSection
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_PINNED)}
+              testId='pinned-conversations'
+              containsEditedItem={containsEditedItem(pinnedConversations)}
+            >
+              {renderConversationItems(pinnedConversations)}
+            </CollapsibleSection>
+          )}
+          {/* The same section with or without its heading, so that a title being
+              edited is kept when the last pinned conversation goes. */}
+          {otherConversations.length > 0 && (
+            <CollapsibleSection
+              title={
+                pinnedConversations.length > 0
+                  ? getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENTS)
+                  : undefined
+              }
+              testId='recent-conversations'
+              containsEditedItem={containsEditedItem(otherConversations)}
+            >
+              {renderConversationItems(otherConversations)}
+            </CollapsibleSection>
           )}
         </nav>
       </div>
