@@ -4,10 +4,12 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // Schema types used by brave wallet to parse data served by component updater
-namespace blockchain_lists {
+dictionary RestrictedAddressesList {
+  required sequence<DOMString> addresses;
+};
 
-  dictionary RestrictedAddressesList {
-    DOMString[] addresses;
-  };
+interface BlockchainLists {};
 
+partial interface Browser {
+  static attribute BlockchainLists blockchainLists;
 };
