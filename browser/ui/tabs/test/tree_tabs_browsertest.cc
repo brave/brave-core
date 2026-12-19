@@ -15,12 +15,14 @@
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/tree_tab_model.h"
+#include "brave/components/tabs/public/tree_tab_node.h"
 #include "brave/components/tabs/public/tree_tab_node_id.h"
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -572,6 +574,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, FlattenTreeTabs_WithGroupedTabs) {
   }
 
   SetTreeTabsEnabled(false);  // Triggers FlattenTreeTabs().
+  EXPECT_EQ(tab_strip_model().GetTreeTabNodeIdForGroup(group_id), nullptr);
 
   // Verify tabs are preserved in correct order.
   for (size_t i = 0; i < original_tabs.size(); ++i) {
@@ -2403,6 +2406,23 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, Unsplit_FromMiddleNode) {
       tabs::TabCollection::Type::TREE_NODE);
 }
 
+// Extensions can group a popup's tab even though only normal windows get a
+// BraveTabStripCollection.
+// https://github.com/brave/brave-browser/issues/59347
+IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, AddToNewGroup_PopupHasNoTreeNode) {
+  EnsureTabGroupSyncServiceInitialized();
+  SetTreeTabsEnabled(true);
+  auto* popup = CreateBrowserForPopup(profile());
+  auto* model = static_cast<BraveTabStripModel*>(popup->GetTabStripModel());
+  ASSERT_TRUE(model->SupportsTabGroups());
+  ASSERT_FALSE(model->tree_model());
+
+  const auto group_id = model->AddToNewGroup({0});
+
+  EXPECT_EQ(model->GetTabGroupForTab(0), group_id);
+  EXPECT_EQ(model->GetTreeTabNodeIdForGroup(group_id), nullptr);
+}
+
 // Make tab group with existing tabs (tree on); group is wrapped in a tree node
 // and tabs inside the group should be direct children of the group without
 // any tree nodes.
@@ -2458,7 +2478,11 @@ IN_PROC_BROWSER_TEST_F(TreeTabsBrowserTest, AddToNewGroup_UnwrapsIntoGroup) {
   const tabs::TabCollection* group_parent =
       group_collection->GetParentCollection();
   ASSERT_TRUE(group_parent);
-  EXPECT_EQ(group_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  ASSERT_EQ(group_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  const auto* wrapper =
+      static_cast<const tabs::TreeTabNodeTabCollection*>(group_parent);
+  EXPECT_THAT(tab_strip_model().GetTreeTabNodeIdForGroup(group_id),
+              testing::Pointee(wrapper->node().id()));
 }
 
 // When removing a tab from a group, the tab should be wrapped in a tree node
