@@ -227,6 +227,10 @@ source_set("ui") {
       "//brave/components/decentralized_dns/core",
     ]
 
+    if (enable_zcash_wasm_core) {
+      deps += [ "//brave/browser/ui/webui/brave_wallet/zcash_core" ]
+    }
+
     if (!is_android) {
       sources += [
         "views/toolbar/wallet_button.cc",

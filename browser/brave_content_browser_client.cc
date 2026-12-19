@@ -417,6 +417,11 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #if BUILDFLAG(ENABLE_SNAP)
 #include "brave/browser/ui/webui/brave_wallet/snaps_container/snaps_container_ui.h"
 #endif
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_no_network_connection_allowlist_throttle.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
+#endif
 #endif
 
 namespace {
@@ -986,6 +991,11 @@ void BraveContentBrowserClient::RegisterUntrustedWebUIInterfaceBrokers(
       .Add<brave_wallet::mojom::PolkadotBridgeUIHandler>();
 #endif
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  registry.ForWebUI<brave_wallet::UntrustedZCashCoreUI>()
+      .Add<brave_wallet::mojom::ZCashCoreHost>();
+#endif
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (ai_chat::features::IsAIChatEnabled() &&
       base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools)) {
@@ -1314,6 +1324,15 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(throttle));
   }
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Not in the `contents` check: worker scripts load with no WebContents.
+  if (auto throttle =
+          brave_wallet::ZCashCoreNoNetworkConnectionAllowlistThrottle::
+              MaybeCreateThrottleFor(request.url)) {
+    result.push_back(std::move(throttle));
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 
   content::WebContents* contents = wc_getter.Run();
 
