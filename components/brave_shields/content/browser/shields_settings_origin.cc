@@ -12,6 +12,8 @@
 
 #include "base/check.h"
 #include "base/check_is_test.h"
+#include "base/notreached.h"
+#include "base/strings/strcat.h"
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
@@ -24,10 +26,24 @@
 #include "content/public/browser/navigation_handle_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "net/base/isolation_info.h"
+#include "services/network/public/cpp/resource_request.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 namespace brave_shields {
+
+class ShieldsSettingsOrigin::WorkerContext
+    : public base::SupportsUserData::Data {
+ public:
+  explicit WorkerContext(ShieldsSettingsOrigin value) : value(value) {}
+
+  std::unique_ptr<Data> Clone() override {
+    return std::make_unique<WorkerContext>(value);
+  }
+
+  const ShieldsSettingsOrigin value;
+};
 
 struct ShieldsSettingsOrigin::DocumentValues {
   ShieldsSettingsOrigin key;
@@ -46,6 +62,10 @@ NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(
     ShieldsSettingsOrigin::NavigationCommitSettingsOrigin);
 
 namespace {
+
+// Stored with the service-worker version. Change the prefix if its format
+// changes; registrations can outlive a browser update.
+constexpr std::string_view kWorkerContextVersion = "1:";
 
 class DocumentSettingsOrigin
     : public content::DocumentUserData<DocumentSettingsOrigin> {
@@ -231,6 +251,104 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
   CHECK(ShouldTrack(&handle));
   CHECK(handle.IsWaitingToCommit() || handle.HasCommitted());
   return GetOrCreateCommitValues(handle).key;
+}
+
+// static
+std::optional<ShieldsSettingsOrigin> ShieldsSettingsOrigin::ForURLLoaderFactory(
+    content::RenderFrameHost* frame,
+    content::ContentBrowserClient::URLLoaderFactoryType type,
+    content::NavigationHandle* committing_document,
+    const base::SupportsUserData::Data* worker_context) {
+  using FactoryType = content::ContentBrowserClient::URLLoaderFactoryType;
+  switch (type) {
+    case FactoryType::kDocumentSubResource:
+      if (committing_document && ShouldTrack(committing_document)) {
+        return ForCommittingDocument(*committing_document);
+      }
+      return frame ? ForFrame(*frame) : ShieldsSettingsOrigin();
+    case FactoryType::kWorkerMainResource:
+    case FactoryType::kWorkerSubResource:
+    case FactoryType::kServiceWorkerScript:
+    case FactoryType::kServiceWorkerSubResource:
+      if (worker_context) {
+        return ForWorkerContext(worker_context);
+      }
+      return frame ? ForFrame(*frame) : ShieldsSettingsOrigin();
+    case FactoryType::kNavigation:
+    case FactoryType::kDownload:
+    case FactoryType::kPrefetch:
+    case FactoryType::kDevTools:
+    case FactoryType::kEarlyHints:
+      return std::nullopt;
+  }
+  NOTREACHED();
+}
+
+// static
+std::unique_ptr<base::SupportsUserData::Data>
+ShieldsSettingsOrigin::CaptureWorkerContext(content::RenderFrameHost* creator) {
+  return std::make_unique<WorkerContext>(creator ? ForFrame(*creator)
+                                                 : ShieldsSettingsOrigin());
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForWorkerContext(
+    const base::SupportsUserData::Data* context) {
+  return context ? static_cast<const WorkerContext*>(context)->value
+                 : ShieldsSettingsOrigin();
+}
+
+// static
+std::string ShieldsSettingsOrigin::SerializeWorkerContext(
+    const base::SupportsUserData::Data* context) {
+  const auto key = ForWorkerContext(context);
+  return base::StrCat({kWorkerContextVersion,
+                       key.GetURL().is_empty() ? "null" : key.GetURL().spec()});
+}
+
+// static
+std::unique_ptr<base::SupportsUserData::Data>
+ShieldsSettingsOrigin::RestoreWorkerContext(std::string_view serialized) {
+  if (!serialized.starts_with(kWorkerContextVersion)) {
+    return CaptureWorkerContext(nullptr);
+  }
+  serialized.remove_prefix(kWorkerContextVersion.size());
+  const auto origin = url::Origin::Create(GURL(serialized));
+  // "null" explicitly records defaults. A stored site must be a canonical
+  // origin URL, with no path, credentials, query or fragment.
+  const auto key = IsKey(origin) && origin.GetURL().spec() == serialized
+                       ? ShieldsSettingsOrigin(origin)
+                       : ShieldsSettingsOrigin();
+  return std::make_unique<WorkerContext>(key);
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRequest(
+    const network::ResourceRequest& request,
+    const content::GlobalRenderFrameHostToken& frame_token,
+    base::optional_ref<const ShieldsSettingsOrigin> factory_origin) {
+  // ResourceType is not a navigation test: WebSockets leave it unset, and a
+  // service worker fetching a navigation keeps its kMainFrame resource type.
+  if (request.trusted_params &&
+      request.trusted_params->isolation_info.IsMainFrameRequest()) {
+    return ForUrl(request.url, ShieldsSettingsOrigin());
+  }
+  if (factory_origin) {
+    return *factory_origin;
+  }
+  if (auto* frame = content::RenderFrameHost::FromFrameToken(frame_token)) {
+    return ForFrame(*frame);
+  }
+  return ShieldsSettingsOrigin();
+}
+
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRedirect(
+    const network::ResourceRequest& request) const {
+  if (request.trusted_params &&
+      request.trusted_params->isolation_info.IsMainFrameRequest()) {
+    return ForUrl(request.url, ShieldsSettingsOrigin());
+  }
+  return *this;
 }
 
 // static

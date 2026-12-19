@@ -30,6 +30,10 @@
 template <template <typename> class T>
 class BraveRequestHandlerImpl;
 
+namespace brave_shields {
+class ShieldsSettingsOrigin;
+}
+
 namespace content {
 class BrowserContext;
 }
@@ -88,6 +92,14 @@ class BraveRequestInfo {
 
   const std::optional<url::Origin>& request_initiator() const;
   void set_request_initiator(const std::optional<url::Origin>& value);
+
+  // The origin to treat as first party when matching adblock rules against this
+  // request, captured from its ShieldsSettingsOrigin. An empty settings key
+  // becomes an opaque origin. The request owner preserves this value through
+  // request stages and subresource redirects; top-level redirects use the
+  // destination's key.
+  const url::Origin& first_party_origin_for_adblock_rules() const;
+  void set_first_party_origin_for_adblock_rules(const url::Origin& value);
 
   bool internal_redirect() const;
   void set_internal_redirect(bool value);
@@ -193,6 +205,7 @@ class BraveRequestInfo {
   static std::unique_ptr<brave::BraveRequestInfo> MakeCTX(
       const network::ResourceRequest& request,
       content::GlobalRenderFrameHostToken render_frame_token,
+      const brave_shields::ShieldsSettingsOrigin& settings_origin,
       uint64_t request_identifier,
       content::BrowserContext* browser_context,
       brave::BraveRequestInfo* old_ctx,
@@ -223,6 +236,7 @@ class BraveRequestInfo {
   GURL tab_origin_;
   GURL tab_url_;
   std::optional<url::Origin> request_initiator_;
+  url::Origin first_party_origin_for_adblock_rules_;
 
   bool internal_redirect_ = false;
   GURL redirect_source_;

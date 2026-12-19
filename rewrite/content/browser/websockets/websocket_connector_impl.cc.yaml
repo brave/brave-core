@@ -18,4 +18,20 @@ substitutions:
       re_flags: [DOTALL]
       replace: |-
         \1CreateWebSocketWithFrameId\2,
-                frame_id_.child_id.value(), origin_\3
+                frame_id_.child_id.value(), origin_, isolation_info_, embedder_context_.get()\3
+
+  - description: 'Accept the worker context at connector creation.'
+    regex:
+      re_pattern: '(WebSocketConnectorImpl::WebSocketConnectorImpl\([^{}]*?devtools_worker_token)(\))'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            base::SupportsUserData::Data* worker_context\2
+  - description:
+      'Own a snapshot even if the worker host disappears before a handshake.'
+    after_function_impl:
+      function_name: WebSocketConnectorImpl::WebSocketConnectorImpl
+      code: |-
+        if (worker_context) {
+          embedder_context_ = worker_context->Clone();
+        }

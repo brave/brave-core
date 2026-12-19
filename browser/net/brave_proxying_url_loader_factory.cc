@@ -111,6 +111,10 @@ BraveProxyingURLLoaderFactory<T>::InProgressRequest::InProgressRequest(
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
     : factory_(factory),
       request_(request),
+      settings_origin_(brave_shields::ShieldsSettingsOrigin::ForRequest(
+          request,
+          render_frame_token,
+          factory.settings_origin_)),
       original_initiator_(request.request_initiator),
       request_id_(request_id),
       network_service_request_id_(network_service_request_id),
@@ -202,9 +206,10 @@ template <>
 void BraveProxyingURLLoaderFactory<
     std::shared_ptr>::InProgressRequest::CreateBraveRequestInfo() {
   ctx_ = brave::BraveRequestInfo::MakeCTX(
-      request_, render_frame_token_, request_id_, browser_context_, ctx_.get(),
-      original_initiator_, factory_->url_loader_factory_type_,
-      factory_->request_initiator_, factory_->isolation_info_);
+      request_, render_frame_token_, settings_origin_, request_id_,
+      browser_context_, ctx_.get(), original_initiator_,
+      factory_->url_loader_factory_type_, factory_->request_initiator_,
+      factory_->isolation_info_);
 }
 
 template <>
@@ -214,9 +219,10 @@ void BraveProxyingURLLoaderFactory<
     factory_->request_handler_->OnURLRequestDestroyed(ctx_);
   }
   ctx_owned_ = brave::BraveRequestInfo::MakeCTX(
-      request_, render_frame_token_, request_id_, browser_context_,
-      ctx_owned_.get(), original_initiator_, factory_->url_loader_factory_type_,
-      factory_->request_initiator_, factory_->isolation_info_);
+      request_, render_frame_token_, settings_origin_, request_id_,
+      browser_context_, ctx_owned_.get(), original_initiator_,
+      factory_->url_loader_factory_type_, factory_->request_initiator_,
+      factory_->isolation_info_);
   ctx_ = ctx_owned_->AsWeakPtr();
 }
 
@@ -711,6 +717,7 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
   target_client_->OnReceiveRedirect(redirect_info,
                                     std::move(current_response_head_));
   request_.UpdateOnRedirect(redirect_info);
+  settings_origin_ = settings_origin_.ForRedirect(request_);
 
   // The request method can be changed to "GET". In this case we need to
   // reset the request body manually.
@@ -785,13 +792,21 @@ BraveProxyingURLLoaderFactory<T>::BraveProxyingURLLoaderFactory(
     std::optional<int64_t> navigation_id,
     scoped_refptr<RequestIDGenerator> request_id_generator,
     DisconnectCallback on_disconnect,
-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    content::NavigationHandle* committing_document,
+    const base::SupportsUserData::Data* worker_context)
     : request_handler_(request_handler),
       browser_context_(browser_context),
       render_frame_token_(render_frame_token),
       url_loader_factory_type_(url_loader_factory_type),
       request_initiator_(request_initiator),
       isolation_info_(isolation_info),
+      settings_origin_(
+          brave_shields::ShieldsSettingsOrigin::ForURLLoaderFactory(
+              content::RenderFrameHost::FromFrameToken(render_frame_token),
+              url_loader_factory_type,
+              committing_document,
+              worker_context)),
       navigation_id_(navigation_id),
       request_id_generator_(request_id_generator),
       disconnect_callback_(std::move(on_disconnect)),
@@ -830,14 +845,17 @@ BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
     const url::Origin& request_initiator,
     const net::IsolationInfo& isolation_info,
     std::optional<int64_t> navigation_id,
-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    content::NavigationHandle* committing_document,
+    const base::SupportsUserData::Data* worker_context) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   return ResourceContextData<T>::StartProxying(
       browser_context,
       render_frame_host ? render_frame_host->GetGlobalFrameToken()
                         : content::GlobalRenderFrameHostToken(),
       factory_builder, url_loader_factory_type, request_initiator,
-      isolation_info, navigation_id, navigation_response_task_runner);
+      isolation_info, navigation_id, navigation_response_task_runner,
+      committing_document, worker_context);
 }
 
 template <template <typename> class T>

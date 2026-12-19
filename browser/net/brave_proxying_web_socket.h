@@ -16,9 +16,11 @@
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/types/optional_ref.h"
 #include "base/values.h"
 #include "brave/browser/net/resource_context_data.h"
 #include "brave/browser/net/url_context.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "content/public/browser/content_browser_client.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -45,28 +47,34 @@ class BraveProxyingWebSocket
   using WebSocketFactory = content::ContentBrowserClient::WebSocketFactory;
   using DisconnectCallback = base::OnceCallback<void(BraveProxyingWebSocket*)>;
 
-  BraveProxyingWebSocket(WebSocketFactory factory,
-                         const network::ResourceRequest& request,
-                         content::GlobalRenderFrameHostToken render_frame_token,
-                         content::BrowserContext* browser_context,
-                         scoped_refptr<RequestIDGenerator> request_id_generator,
-                         BraveRequestHandler<T>& handler,
-                         DisconnectCallback on_disconnect);
+  BraveProxyingWebSocket(
+      WebSocketFactory factory,
+      const network::ResourceRequest& request,
+      content::GlobalRenderFrameHostToken render_frame_token,
+      content::BrowserContext* browser_context,
+      scoped_refptr<RequestIDGenerator> request_id_generator,
+      BraveRequestHandler<T>& handler,
+      DisconnectCallback on_disconnect,
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          settings_origin = std::nullopt);
   BraveProxyingWebSocket(const BraveProxyingWebSocket&) = delete;
   BraveProxyingWebSocket& operator=(const BraveProxyingWebSocket&) = delete;
   ~BraveProxyingWebSocket() override;
 
   // `render_frame_token` is default-constructed when the initiator is a shared
-  // or service worker (no frame). In that case `initiator_origin` is the only
-  // origin source.
+  // or service worker (no frame). Preserve its trusted top-frame isolation
+  // context independently of the initiator.
   static BraveProxyingWebSocket* ProxyWebSocket(
       content::BrowserContext* browser_context,
       content::GlobalRenderFrameHostToken render_frame_token,
       const url::Origin& initiator_origin,
+      const net::IsolationInfo& isolation_info,
       content::ContentBrowserClient::WebSocketFactory factory,
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
-      const std::optional<std::string>& user_agent);
+      const std::optional<std::string>& user_agent,
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          worker_origin);
 
   void Start(mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
                  handshake_client,
@@ -156,6 +164,7 @@ class BraveProxyingWebSocket
       receiver_as_header_client_;
 
   network::ResourceRequest request_;
+  const brave_shields::ShieldsSettingsOrigin settings_origin_;
   network::mojom::URLResponseHead response_;
   scoped_refptr<net::HttpResponseHeaders> override_headers_;
   mojo::PendingRemote<network::mojom::WebSocket> websocket_;

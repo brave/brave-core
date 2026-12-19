@@ -16,6 +16,7 @@
 #include "base/memory/ref_counted.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/supports_user_data.h"
+#include "base/types/optional_ref.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/content_browser_client.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
@@ -24,6 +25,10 @@
 #include "services/network/public/mojom/url_loader_factory.mojom.h"
 #include "services/network/public/mojom/websocket.mojom.h"
 #include "url/origin.h"
+
+namespace brave_shields {
+class ShieldsSettingsOrigin;
+}
 
 template <template <typename> class T>
 class BraveProxyingURLLoaderFactory;
@@ -76,7 +81,9 @@ class ResourceContextData : public base::SupportsUserData::Data {
       const url::Origin& request_initiator,
       const net::IsolationInfo& isolation_info,
       std::optional<int64_t> navigation_id,
-      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
+      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+      content::NavigationHandle* committing_document = nullptr,
+      const base::SupportsUserData::Data* worker_context = nullptr);
 
   static BraveProxyingWebSocket<T>* CreateProxyingWebSocket(
       content::ContentBrowserClient::WebSocketFactory factory,
@@ -85,7 +92,10 @@ class ResourceContextData : public base::SupportsUserData::Data {
       const std::optional<std::string>& user_agent,
       content::BrowserContext* browser_context,
       content::GlobalRenderFrameHostToken render_frame_token,
-      const url::Origin& origin);
+      const url::Origin& origin,
+      const net::IsolationInfo& isolation_info,
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          worker_origin);
 
   void RemoveProxy(BraveProxyingURLLoaderFactory<T>* proxy);
   void RemoveProxyWebSocket(BraveProxyingWebSocket<T>* proxy);

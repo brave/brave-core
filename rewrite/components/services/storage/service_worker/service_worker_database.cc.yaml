@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      'Restore the optional key along with the rest of the version metadata.'
+    regex:
+      re_pattern:
+        '(ServiceWorkerDatabase::ParseRegistrationData\b.*?)(\n  return
+        Status::kOk;\n\})'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (data.has_brave_shields_settings_origin()) {
+            (*out)->brave_shields_settings_origin = data.brave_shields_settings_origin();
+          }
+        \2
+  - description: 'Write the key in the same batch as the installed version.'
+    regex:
+      re_pattern: '(data\.set_has_usb_event_handlers\(registration\.has_usb_event_handlers\);)'
+      replace: |-
+        \1
+          if (registration.brave_shields_settings_origin) {
+            data.set_brave_shields_settings_origin(
+                *registration.brave_shields_settings_origin);
+          }

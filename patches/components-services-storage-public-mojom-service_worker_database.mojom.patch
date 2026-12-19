@@ -1,0 +1,14 @@
+diff --git a/components/services/storage/public/mojom/service_worker_database.mojom b/components/services/storage/public/mojom/service_worker_database.mojom
+index eec24187dd9fde9bdf63e12ee4aa6f62ecc69841..23127bcf686f9bf13cb73d580e9f8f04dcb87a9e 100644
+--- a/components/services/storage/public/mojom/service_worker_database.mojom
++++ b/components/services/storage/public/mojom/service_worker_database.mojom
+@@ -86,6 +86,9 @@ struct ServiceWorkerRegistrationData {
+   // Set to true if the service worker had usb event handlers on initial script
+   // execution.
+   bool has_usb_event_handlers;
++
++  // Versioned embedder data. Absent on registrations saved before capture.
++  string? brave_shields_settings_origin;
+ };
+ 
+ // Represents a service worker script data which is stored in database.
