@@ -128,8 +128,8 @@ void BraveTreeTabStripCollectionDelegate::AddTabRecursive(
       TryAddTabToSameTreeAsOpener(std::move(tab), index, opener)
           .or_else([&](auto&& tab)
                        -> BraveTreeTabStripCollectionDelegate::AddTabResult {
-            AddTabToUnpinnedCollectionAsTreeNode(index, new_group_id,
-                                                 std::move(tab));
+            AddTabBeforeTargetNodeOrUnpinnedTabCollection(index, new_group_id,
+                                                          std::move(tab));
             return base::ok();
           });
 }
@@ -479,8 +479,11 @@ BraveTreeTabStripCollectionDelegate::CalculateTargetIndexInOpenerCollection(
       break;
     }
 
-    CHECK(opener_index + tab_count < recursive_index)
-        << "We don't assume target index exceed the specified index.";
+    // The requested position may be inside a descendant's subtree rather
+    // than between direct children of the opener.
+    if (opener_index + tab_count > recursive_index) {
+      return std::nullopt;
+    }
 
     target_index++;
     std::visit(absl::Overload{
@@ -527,6 +530,31 @@ void BraveTreeTabStripCollectionDelegate::AddTabAsTreeNodeToCollection(
 #endif
   CHECK(tree_tab_model_);
   tree_tab_model_->AddTreeTabNode(tree_tab_node_ptr->node());
+}
+
+void BraveTreeTabStripCollectionDelegate::
+    AddTabBeforeTargetNodeOrUnpinnedTabCollection(
+        size_t index,
+        std::optional<tab_groups::TabGroupId> new_group_id,
+        tabs::ScopedTab tab) const {
+  CHECK(tab);
+
+  // A position inside an existing tree cannot be converted to a direct
+  // index in the unpinned collection. Insert before the target tree node.
+  if (index < collection_->TabCountRecursive()) {
+    auto* target_node = GetParentTreeNodeCollectionOfTab(
+        collection_->GetTabAtIndexRecursive(index));
+    if (collection_->GetIndexOfTabRecursive(
+            target_node->GetTabAtIndexRecursive(0)) == index) {
+      auto* parent = target_node->GetParentCollection();
+      AddTabAsTreeNodeToCollection(
+          std::move(tab), parent,
+          parent->GetIndexOfCollection(target_node).value(), index);
+      return;
+    }
+  }
+
+  AddTabToUnpinnedCollectionAsTreeNode(index, new_group_id, std::move(tab));
 }
 
 void BraveTreeTabStripCollectionDelegate::AddTabToUnpinnedCollectionAsTreeNode(
@@ -749,6 +777,15 @@ void BraveTreeTabStripCollectionDelegate::MoveTabsRecursive(
         moving_tab_parent_node, moving_tab_tree_node));
   }
 
+  // Nest the moving tabs as requested by the drag hint, if any. This takes
+  // precedence over restoring the original position so that the nesting
+  // level can be adjusted without changing the index.
+  if (moving_groups.empty() &&
+      MaybeInsertWithDragTarget(unique_moving_tab_collections_reversed,
+                                destination_index)) {
+    return;
+  }
+
   // Insert to the target position and collection.
   if (original_parent_collection) {
     // Moving to the same position in the same collection.
@@ -810,6 +847,87 @@ void BraveTreeTabStripCollectionDelegate::MoveTabsRecursive(
     AddCollectionAndNotify(new_parent_node_for_moving_tab,
                            std::move(unique_moving_tab_collection), *index);
   }
+}
+
+bool BraveTreeTabStripCollectionDelegate::MaybeInsertWithDragTarget(
+    std::vector<std::unique_ptr<tabs::TabCollection>>& moving_collections,
+    size_t destination_index) {
+  if (!pending_drag_target_) {
+    return false;
+  }
+
+  const auto insert = [&](tabs::TabCollection* new_parent,
+                          size_t index_in_new_parent) {
+    CHECK(new_parent);
+    for (auto& moving_collection : moving_collections) {
+      AddCollectionAndNotify(new_parent, std::move(moving_collection),
+                             index_in_new_parent);
+    }
+  };
+
+  auto* target = pending_drag_target_->target.Get();
+  if (!target) {
+    // No tab below the end of the strip: become a top-level node.
+    CHECK_EQ(pending_drag_target_->hint, TreeTabDragHint::kSibling);
+    CHECK_EQ(destination_index, collection_->TabCountRecursive());
+    auto* unpinned = collection_->unpinned_collection();
+    insert(unpinned, unpinned->ChildCount());
+    return true;
+  }
+
+  // The target is never one of the moving tabs, and the hint is never set for
+  // pinned tabs.
+  const auto target_index = collection_->GetIndexOfTabRecursive(target);
+  CHECK(target_index);
+  CHECK(!IsTabInPinnedCollection(target));
+
+  if (*target_index == destination_index) {
+    // The target is right below the destination: become a sibling placed
+    // before it. The target is the first tab of its node.
+    CHECK_EQ(pending_drag_target_->hint, TreeTabDragHint::kSibling);
+    auto* target_node = GetParentTreeNodeCollectionOfTab(target);
+    CHECK_EQ(target_node->GetTabAtIndexRecursive(0), target);
+    auto* new_parent = target_node->GetParentCollection();
+    insert(new_parent, new_parent->GetIndexOfCollection(target_node).value());
+    return true;
+  }
+
+  // The hint describes the nesting relative to the tab right above or right
+  // below the destination. Otherwise, the moving tabs would be placed at an
+  // index other than |destination_index|, which the tab strip model relies on.
+  CHECK_EQ(*target_index + 1, destination_index);
+
+  // The target is right above the destination. It's a standalone tab, as tabs
+  // in groups or splits can't be a parent or sibling of other tree nodes as is.
+  auto* target_parent = collection_->GetParentCollection(target, GetPassKey());
+  CHECK(target_parent);
+  CHECK_EQ(target_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  auto* target_node =
+      static_cast<tabs::TreeTabNodeTabCollection*>(target_parent);
+
+  tabs::TabCollection* new_parent = nullptr;
+  size_t index_in_new_parent = 0;
+  switch (pending_drag_target_->hint) {
+    case TreeTabDragHint::kChild:
+      // The hint never hides the moving tabs under a collapsed node.
+      CHECK(!target_node->node().collapsed());
+      // The first child comes right after the node's current value.
+      new_parent = target_node;
+      index_in_new_parent = 1;
+      break;
+    case TreeTabDragHint::kSibling:
+      // The hint is a sibling only when the target node has no children left
+      // in between, so placing after it keeps the destination index.
+      CHECK_EQ(target_node->ChildCount(), 1u);
+      new_parent = target_node->GetParentCollection();
+      CHECK(new_parent);
+      index_in_new_parent =
+          new_parent->GetIndexOfCollection(target_node).value() + 1;
+      break;
+  }
+
+  insert(new_parent, index_in_new_parent);
+  return true;
 }
 
 void BraveTreeTabStripCollectionDelegate::AttachDetachedGroupCollection(

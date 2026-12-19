@@ -39,6 +39,8 @@
 #include "ui/base/test/ui_controls.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/animation_test_api.h"
+#include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/views/test/views_test_utils.h"
 
@@ -51,6 +53,8 @@ DEFINE_LOCAL_STATE_IDENTIFIER_VALUE(ui::test::PollingStateObserver<size_t>,
 DEFINE_LOCAL_STATE_IDENTIFIER_VALUE(
     ui::test::PollingStateObserver<std::vector<tabs::TabInterface*>>,
     kTabOrderPoller);
+DEFINE_LOCAL_STATE_IDENTIFIER_VALUE(ui::test::PollingStateObserver<int>,
+                                    kLevelPoller);
 
 }  // namespace
 
@@ -123,6 +127,39 @@ class UpstreamTreeTabsDragTest : public InteractiveBrowserTest {
                            })),
                  MoveMouseTo(to), RunScheduledLayout(),
                  WaitForState(kDragStatePoller, true));
+  }
+
+  // Returns the screen point to move the mouse to, so that the top of the
+  // dragged tab, grabbed at its center, is |delta| below the bottom of |above|.
+  // Within half a tab height of |delta|, the drop position is right below
+  // |above|. Then the nesting depends on |delta|, i.e. a sibling of |above| for
+  // a clearly negative one, a child of |above| for a clearly positive one, and
+  // the current nesting is kept around zero.
+  gfx::Point GetDragPointBelow(tabs::TabInterface* above, int delta) {
+    const gfx::Rect bounds = GetTabView(above)->GetBoundsInScreen();
+    return gfx::Point(bounds.CenterPoint().x(),
+                      bounds.bottom() + delta + bounds.height() / 2);
+  }
+
+  auto StartDragToPoint(std::string_view from,
+                        base::RepeatingCallback<gfx::Point()> to) {
+    return Steps(MoveMouseTo(from),
+                 ClickMouse(ui_controls::LEFT, /*release=*/false),
+                 PollState(kDragStatePoller, base::BindRepeating([]() {
+                             return TabDragController::IsActive();
+                           })),
+                 MoveMouseTo(std::move(to)), RunScheduledLayout(),
+                 WaitForState(kDragStatePoller, true));
+  }
+
+  // Drags tab 4 to |delta| below the bottom of |above|.
+  auto StartDragTab4ToBelow(tabs::TabInterface* above, int delta) {
+    return Steps(
+        NameTab("dragged", 4),
+        StartDragToPoint("dragged",
+                         base::BindLambdaForTesting([this, above, delta]() {
+                           return GetDragPointBelow(above, delta);
+                         })));
   }
 
   BrowserWindowInterface* GetOtherBrowser() {
@@ -268,6 +305,126 @@ IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest, DragChildOutOfParent) {
         EXPECT_EQ(0, GetLevel(tabs_[2]));
         views::test::RunScheduledLayout(browser_view());
         EXPECT_EQ(GetTabView(tabs_[0])->x(), GetTabView(tabs_[2])->x());
+      }));
+}
+
+// Dropping a tab between tab 2 (a leaf in tab 0 > 1 > 2) and tab 3 nests it
+// based on where it is relative to the bottom of tab 2.
+IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest, DropAsChildOfTabAbove) {
+  RunTestSequence(
+      StartDragTab4ToBelow(tabs_[2],
+                           /*delta=*/GetTabView(tabs_[2])->height() / 3),
+      PollState(kTabOrderPoller, GetTabOrder()),
+      WaitForState(kTabOrderPoller,
+                   std::vector<tabs::TabInterface*>{
+                       tabs_[0], tabs_[1], tabs_[2], tabs_[4], tabs_[3]}),
+      ReleaseMouse(), WaitForState(kDragStatePoller, false), Do([&]() {
+        EXPECT_EQ(3, GetLevel(tabs_[4]));
+        EXPECT_EQ(0, GetLevel(tabs_[3]));
+        views::test::RunScheduledLayout(browser_view());
+        EXPECT_LT(GetTabView(tabs_[2])->x(), GetTabView(tabs_[4])->x());
+      }));
+}
+
+IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest, DropAsSiblingOfTabAbove) {
+  RunTestSequence(
+      StartDragTab4ToBelow(tabs_[2],
+                           /*delta=*/-GetTabView(tabs_[2])->height() / 3),
+      PollState(kTabOrderPoller, GetTabOrder()),
+      WaitForState(kTabOrderPoller,
+                   std::vector<tabs::TabInterface*>{
+                       tabs_[0], tabs_[1], tabs_[2], tabs_[4], tabs_[3]}),
+      ReleaseMouse(), WaitForState(kDragStatePoller, false), Do([&]() {
+        EXPECT_EQ(2, GetLevel(tabs_[4]));
+        EXPECT_EQ(0, GetLevel(tabs_[3]));
+        views::test::RunScheduledLayout(browser_view());
+        EXPECT_EQ(GetTabView(tabs_[2])->x(), GetTabView(tabs_[4])->x());
+      }));
+}
+
+// Entering the gap below the last descendant of a tree at the rest position
+// makes the dragged tab a sibling of the tab above. It never becomes shallower
+// than the tab above, e.g. a sibling of the tab below.
+IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest,
+                       DropBelowLeafNeverShallowerThanTabAbove) {
+  RunTestSequence(
+      StartDragTab4ToBelow(tabs_[2], /*delta=*/0),
+      PollState(kTabOrderPoller, GetTabOrder()),
+      WaitForState(kTabOrderPoller,
+                   std::vector<tabs::TabInterface*>{
+                       tabs_[0], tabs_[1], tabs_[2], tabs_[4], tabs_[3]}),
+      ReleaseMouse(), WaitForState(kDragStatePoller, false), Do([&]() {
+        EXPECT_EQ(2, GetLevel(tabs_[4]));
+        EXPECT_EQ(0, GetLevel(tabs_[3]));
+        views::test::RunScheduledLayout(browser_view());
+        EXPECT_EQ(GetTabView(tabs_[2])->x(), GetTabView(tabs_[4])->x());
+      }));
+}
+
+// Dropping a nested tab below the last top-level tab makes it a sibling of
+// it, i.e. a top-level node.
+IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest, DropAtEndAsTopLevel) {
+  RunTestSequence(
+      NameTab("dragged", 2),
+      StartDragToPoint("dragged", base::BindLambdaForTesting([this]() {
+                         // Tab 4 moves up by a tab height once tab 2 is moved
+                         // below it.
+                         const int height = GetTabView(tabs_[4])->height();
+                         return GetDragPointBelow(tabs_[4],
+                                                  -height - height / 3);
+                       })),
+      PollState(kTabOrderPoller, GetTabOrder()),
+      WaitForState(kTabOrderPoller,
+                   std::vector<tabs::TabInterface*>{
+                       tabs_[0], tabs_[1], tabs_[3], tabs_[4], tabs_[2]}),
+      ReleaseMouse(), WaitForState(kDragStatePoller, false), Do([&]() {
+        EXPECT_EQ(0, GetLevel(tabs_[2]));
+        views::test::RunScheduledLayout(browser_view());
+        EXPECT_EQ(GetTabView(tabs_[0])->x(), GetTabView(tabs_[2])->x());
+      }));
+}
+
+// The nesting changes while dragging even when the drop index doesn't, and is
+// kept around the rest position.
+IN_PROC_BROWSER_TEST_F(UpstreamTreeTabsDragTest, NestingChangesAtSameIndex) {
+  // Tab 4 stays at its index, right below tab 3.
+  const std::vector<tabs::TabInterface*> original_order{
+      tabs_[0], tabs_[1], tabs_[2], tabs_[3], tabs_[4]};
+  const auto move_to_below_tab3 = [this](int delta_in_thirds) {
+    return Steps(
+        MoveMouseTo(base::BindLambdaForTesting([this, delta_in_thirds]() {
+          return GetDragPointBelow(
+              tabs_[3], delta_in_thirds * GetTabView(tabs_[3])->height() / 3);
+        })),
+        RunScheduledLayout());
+  };
+  RunTestSequence(
+      // Picking up the tab keeps it a sibling of tab 3. The drag only moves a
+      // couple of pixels vertically, which is below the minimum drag distance,
+      // so also move horizontally to actually start the drag.
+      StartDragTab4ToBelow(tabs_[3], /*delta=*/0),
+      MoveMouseTo(base::BindLambdaForTesting([this]() {
+        gfx::Point point = GetDragPointBelow(tabs_[3], 0);
+        point.Offset(30, 0);
+        return point;
+      })),
+      RunScheduledLayout(),
+      PollState(kLevelPoller, base::BindLambdaForTesting(
+                                  [this]() { return GetLevel(tabs_[4]); })),
+      WaitForState(kLevelPoller, 0),
+      // Moving down nests it.
+      move_to_below_tab3(1), WaitForState(kLevelPoller, 1),
+      // Moving back to the rest position keeps it nested.
+      move_to_below_tab3(0), WaitForState(kLevelPoller, 1),
+      // Moving up un-nests it.
+      move_to_below_tab3(-1), WaitForState(kLevelPoller, 0), ReleaseMouse(),
+      WaitForState(kDragStatePoller, false), Do([&]() {
+        for (int i = 0; i < model().count(); ++i) {
+          EXPECT_EQ(original_order[i], model().GetTabAtIndex(i));
+        }
+        EXPECT_EQ(0, GetLevel(tabs_[4]));
+        views::test::RunScheduledLayout(browser_view());
+        EXPECT_EQ(GetTabView(tabs_[3])->x(), GetTabView(tabs_[4])->x());
       }));
 }
 
