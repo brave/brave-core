@@ -1,0 +1,2 @@
+# Tor
+per-file tor_internals_ui.*=file:infra/great_infra:main:/gerrit/owners/TOR_REVIEWERS_OWNERS

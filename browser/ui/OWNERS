@@ -1,0 +1,2 @@
+# Crypto Wallets
+per-file wallet_bubble_manager_delegate_impl.*=file:infra/great_infra:main:/gerrit/owners/CRYPTO_WALLETS_CORE_OWNERS

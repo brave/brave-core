@@ -1,0 +1,3 @@
+# Views
+# Do not add to BRAVE_VIEW_OWNED_BY_CLIENT_PASS_KEY
+per-file view.h=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
