@@ -34,6 +34,10 @@ constexpr std::string_view kSearchPath = "/search";
 constexpr std::string_view kDefaultSearchPath = "/search/defaultSearch";
 constexpr std::string_view kSearchQuery = "search";
 
+// Allows a future ad promoting the gestures feature to target this page as
+// a conversion.
+constexpr std::string_view kGesturesPath = "/system/gestures";
+
 bool IsAllowedInternalRootHost(std::string_view host) {
   if (host == kBraveRecapHost) {
     return base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap);
@@ -80,17 +84,18 @@ bool ShouldSupportInternalUrl(const GURL& url) {
     return false;
   }
 
-  if (url_path == kSearchEnginesPath || url_path == kSearchPath ||
-      url_path == kDefaultSearchPath) {
+  if (url_path == kGesturesPath || url_path == kSearchEnginesPath ||
+      url_path == kSearchPath || url_path == kDefaultSearchPath) {
     if (!url.has_query()) {
-      // Support chrome://settings/searchEngines,
+      // Support chrome://settings/system/gestures,
+      // chrome://settings/searchEngines,
       // chrome://settings/searchEngines/defaultSearch and
       // chrome://settings/search paths without a query.
       return true;
     }
 
     // Support chrome://settings/search paths with a query.
-    return HasSearchQuery(url);
+    return url_path != kGesturesPath && HasSearchQuery(url);
   }
 
   // We can reject everything else!

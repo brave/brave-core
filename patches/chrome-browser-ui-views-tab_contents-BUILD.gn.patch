@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/tab_contents/BUILD.gn b/chrome/browser/ui/views/tab_contents/BUILD.gn
+index d29d3f07cf6183f397714d412004d19a0713a61b..f9a895132dc206a50625b3cd20287433fb1c938c 100644
+--- a/chrome/browser/ui/views/tab_contents/BUILD.gn
++++ b/chrome/browser/ui/views/tab_contents/BUILD.gn
+@@ -65,6 +65,7 @@ source_set("tab_contents") {
+       "//components/remote_cocoa/browser",
+       "//content/public/common",
+     ]
++    deps += [ "//brave/browser/ui/views/renderer_context_menu:mac" ]
+   }
+   deps += [ "//chrome/browser/ui/views:sad_tab_view" ]
+ }
