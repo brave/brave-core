@@ -10,9 +10,9 @@ assert(enable_brave_news)
 
 generated_types("api") {
   sources = [
-    "combined_feed.idl",
-    "publisher.idl",
-    "topics.idl",
+    "combined_feed.webidl",
+    "publisher.webidl",
+    "topics.webidl",
   ]
 
   root_namespace = "brave_news::api::%(namespace)s"
