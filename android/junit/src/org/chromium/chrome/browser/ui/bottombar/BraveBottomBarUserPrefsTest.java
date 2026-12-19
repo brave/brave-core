@@ -6,10 +6,17 @@
 package org.chromium.chrome.browser.ui.bottombar;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.when;
 
 import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
+import org.mockito.quality.Strictness;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.BravePreferenceKeys;
@@ -18,8 +25,11 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.preferences.ProfilePreferenceKeys;
+import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.ProfileSharedPreferences;
 import org.chromium.chrome.browser.toolbar.ToolbarVariationUtils;
 
 /**
@@ -30,11 +40,26 @@ import org.chromium.chrome.browser.toolbar.ToolbarVariationUtils;
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
 public class BraveBottomBarUserPrefsTest {
+    @Rule public MockitoRule mMockitoRule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
+
+    @Mock private Profile mProfile;
+
+    @Before
+    public void setUp() {
+        when(mProfile.getBaseName()).thenReturn(ProfileManager.DEFAULT_PROFILE_BASE_NAME);
+    }
+
+    /** Returns the Default profile, as {@link BottomBarConfigUtils} resolves it. */
+    private Profile getProfile() {
+        when(mProfile.getOriginalProfile()).thenReturn(mProfile);
+        return mProfile;
+    }
+
     @After
     public void tearDown() {
-        ChromeSharedPreferences.getInstance().removeKey(ChromePreferenceKeys.BOTTOM_BAR_ENABLED);
-        ChromeSharedPreferences.getInstance()
-                .removeKey(ChromePreferenceKeys.BOTTOM_BAR_DEFAULT_PIN_STATE);
+        ProfileSharedPreferences.get(mProfile).removeKey(ProfilePreferenceKeys.BOTTOM_BAR_ENABLED);
+        ProfileSharedPreferences.get(mProfile)
+                .removeKey(ProfilePreferenceKeys.BOTTOM_BAR_DEFAULT_PIN_STATE);
         ChromeSharedPreferences.getInstance()
                 .removeKey(BravePreferenceKeys.BRAVE_ENABLE_BOTTOM_BAR);
         ChromeSharedPreferences.getInstance()
@@ -89,7 +114,7 @@ public class BraveBottomBarUserPrefsTest {
     @EnableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
     public void testPinnedDefaultKeepsFormerBottomBarSettingOff() {
         setFormerBottomBarSetting(false);
-        BottomBarConfigUtils.maybePinDefaultUserEnabled();
+        BottomBarConfigUtils.maybePinDefaultUserEnabled(getProfile());
         assertBottomBarGates(false);
     }
 
@@ -98,7 +123,7 @@ public class BraveBottomBarUserPrefsTest {
     public void testPinnedDefaultKeepsBottomToolbarSettingOn() {
         ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.setForTesting(false);
         setBottomToolbarSetting(true);
-        BottomBarConfigUtils.maybePinDefaultUserEnabled();
+        BottomBarConfigUtils.maybePinDefaultUserEnabled(getProfile());
         assertBottomBarGates(true);
     }
 
@@ -115,17 +140,17 @@ public class BraveBottomBarUserPrefsTest {
     public void testSettingOverridesBraveDefaults() {
         setFormerBottomBarSetting(false);
         setBottomToolbarSetting(false);
-        BottomBarConfigUtils.setBottomBarUserEnabled(true);
+        BottomBarConfigUtils.setBottomBarUserEnabled(getProfile(), true);
         assertBottomBarGates(true);
 
-        BottomBarConfigUtils.setBottomBarUserEnabled(false);
+        BottomBarConfigUtils.setBottomBarUserEnabled(getProfile(), false);
         assertBottomBarGates(false);
     }
 
     @Test
     @DisableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
     public void testSettingOnDoesNotEnableBottomBarWithoutFlag() {
-        BottomBarConfigUtils.setBottomBarUserEnabled(true);
+        BottomBarConfigUtils.setBottomBarUserEnabled(getProfile(), true);
         assertBottomBarGates(false);
     }
 }

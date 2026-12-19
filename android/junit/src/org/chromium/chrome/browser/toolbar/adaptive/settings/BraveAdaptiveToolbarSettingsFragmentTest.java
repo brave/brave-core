@@ -7,7 +7,7 @@ package org.chromium.chrome.browser.toolbar.adaptive.settings;
 
 import static org.mockito.Mockito.when;
 
-import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.BOTTOM_BAR_ENABLED;
+import static org.chromium.chrome.browser.preferences.ProfilePreferenceKeys.BOTTOM_BAR_ENABLED;
 
 import android.os.Bundle;
 import android.util.Pair;
@@ -35,9 +35,11 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.glic.GlicEnabling;
 import org.chromium.chrome.browser.glic.GlicEnablingJni;
 import org.chromium.chrome.browser.omnibox.voice.VoiceRecognitionUtil;
-import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.ProfileSharedPreferences;
+import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.settings.ProfileDependentSetting;
 import org.chromium.chrome.browser.signin.services.UnifiedConsentServiceBridge;
@@ -72,6 +74,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
     public void setUpTest() throws Exception {
         UserPrefs.setPrefServiceForTesting(mProfile, mPrefService);
         when(mProfile.getOriginalProfile()).thenReturn(mProfile);
+        when(mProfile.getBaseName()).thenReturn(ProfileManager.DEFAULT_PROFILE_BASE_NAME);
 
         GlicEnablingJni.setInstanceForTesting(mGlicEnablingNatives);
 
@@ -92,7 +95,8 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
     @After
     public void tearDownTest() throws Exception {
         AdaptiveToolbarStatePredictor.setSegmentationResultsForTesting(null);
-        ChromeSharedPreferences.getInstance().removeKey(BOTTOM_BAR_ENABLED);
+        ProfileSharedPreferences.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN)
+                .removeKey(BOTTOM_BAR_ENABLED);
         BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(false);
     }
 
@@ -118,7 +122,8 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
     @Test
     @EnableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
     public void testNewTabAvailableWithBottomBar() {
-        ChromeSharedPreferences.getInstance().writeBoolean(BOTTOM_BAR_ENABLED, true);
+        ProfileSharedPreferences.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN)
+                .writeBoolean(BOTTOM_BAR_ENABLED, true);
         mPrefService.setBoolean(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED, true);
         mPrefService.setInteger(
                 Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING, AdaptiveToolbarButtonVariant.NEW_TAB);
