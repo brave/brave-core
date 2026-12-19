@@ -72,7 +72,8 @@ BraveProxyingWebSocket<T>* BraveProxyingWebSocket<T>::ProxyWebSocket(
     const GURL& url,
     const net::SiteForCookies& site_for_cookies,
     const std::optional<std::string>& user_agent,
-    const brave_shields::ShieldsSettingsOrigin& worker_origin) {
+    base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+        worker_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   return ResourceContextData<T>::CreateProxyingWebSocket(
