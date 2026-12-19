@@ -7,15 +7,20 @@
 // adblock-lists/brave-lists/query-filter.json.
 // Please ensure any changes here are also reflected in the remote list, and vice versa.
 // Also note that, when you add new attributes to this schema, older clients will ignore the newer attributes.
+
+// The main rule object containing the various attributes needed to make a decision on filtering out a URL query parameter.
+dictionary Rule {
+  // The list of domains (wildcard supported) to consider to remove the query params |params|.
+  required sequence<DOMString> include;
+  // The list of domains (wildcard supported) on which NOT to exclude the query params |params|.
+  required sequence<DOMString> exclude;
+  // The list of query parameters which are subjected to query filtering.
+  required sequence<DOMString> params;
+};
+
 [generate_error_messages]
-namespace schema {
-  // The main rule object containing the various attributes needed to make a decision on filtering out a URL query parameter.
-  dictionary Rule {
-    // The list of domains (wildcard supported) to consider to remove the query params |params|.  
-    DOMString[] include;
-    // The list of domains (wildcard supported) on which NOT to exclude the query params |params|. 
-    DOMString[] exclude;
-    // The list of query parameters which are subjected to query filtering.
-    DOMString[] params;
-  };
+interface Schema {};
+
+partial interface Browser {
+  static attribute Schema schema;
 };
