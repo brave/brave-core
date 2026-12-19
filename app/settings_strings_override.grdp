@@ -133,6 +133,9 @@
       </if>
     </if>
 
+  <if expr="not is_chromeos">
+    </if>
+
   <if expr="is_android">
     <then>
       </then>
@@ -146,6 +149,10 @@
       </else>
   </if>
 
+  <if expr="not is_android">
+    </if>
+  <if expr="not is_android">
+    </if>
   <if expr="_google_chrome">
     </if>
 </grit-part>

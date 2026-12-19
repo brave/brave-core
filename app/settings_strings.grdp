@@ -395,6 +395,12 @@
     <message name="IDS_SETTINGS_YOUR_SAVED_INFO_PAYMENTS_SUBLABEL_WITHOUT_LOYALTY_CARDS" desc="Sublabel for the Payments link row on the 'Your saved info' page, shown when loyalty cards are managed on the separate 'Deals and rewards' page.">
       Credit and debit cards and IBANs
     </message>
+    <message name="IDS_SETTINGS_YOUR_SAVED_INFO_PAYMENTS_SUBLABEL_WITHOUT_IBANS" desc="Sublabel for the Payments link row on the 'Your saved info' page, shown when IBANs are not available.">
+      Credit, debit, and loyalty cards
+    </message>
+    <message name="IDS_SETTINGS_YOUR_SAVED_INFO_PAYMENTS_SUBLABEL_WITHOUT_IBANS_AND_LOYALTY_CARDS" desc="Sublabel for the Payments link row on the 'Your saved info' page, shown when IBANs are not available and loyalty cards are managed on the separate 'Deals and rewards' page.">
+      Credit and debit cards
+    </message>
     <message name="IDS_SETTINGS_YOUR_SAVED_INFO_OFFERS_AND_LOYALTY_CARDS_SUBLABEL" desc="Sublabel for the 'Deals and rewards' link row on the 'Your saved info' page. The page lists the user's offers (such as promo codes) and loyalty cards saved in Google Wallet.">
       Offers and loyalty cards
     </message>
@@ -467,9 +473,6 @@
     <message name="IDS_AUTOFILL_REMOVE_VIRTUAL_CARD" desc="The text shown in the secondary action menu button to unenroll a card from the virtual card feature. Virtual cards are credit cards generated from the actual cards and provide extra security.">
       Turn off virtual card
     </message>
-    <message name="IDS_AUTOFILL_EDIT_SERVER_CREDIT_CARD" desc="The text shown in the secondary action menu button to direct users to pay.google.com to edit the information of credit cards stored in Google Payments.">
-      Edit in Google Pay
-    </message>
     <message name="IDS_AUTOFILL_EDIT_SERVER_CREDIT_CARD_IN_WALLET" desc="The text shown in the secondary action menu button to direct users to wallet.google.com to edit the information of credit cards stored in Google Wallet.">
       Edit in Google Wallet
     </message>
@@ -538,9 +541,6 @@
     </message>
     <message name="IDS_SETTINGS_ADD_CREDIT_CARD_TITLE" desc="The title for the dialog that's shown when entering the information for a new card. This can be either credit, debit, or prepaid card.">
       Add card
-    </message>
-    <message name="IDS_SETTINGS_REMOTE_PAYMENT_METHODS_LINK_LABEL" desc="The title and ARIA (accessibility) label for a link in chrome://settings/payments that opens the payment methods settings on https://pay.google.com. Note that the ARIA role and the link icon already convey that this is a link that will be opened when you click on it. Therefore, the message does not contain a verb.">
-      Your payment methods in Google Pay
     </message>
     <message name="IDS_SETTINGS_REMOTE_PAYMENT_METHODS_WALLET_LINK_LABEL" desc="The title and ARIA (accessibility) label for a link in chrome://settings/payments that opens the payment methods settings on https://wallet.google.com. Note that the ARIA role and the link icon already convey that this is a link that will be opened when you click on it. Therefore, the message does not contain a verb.">
       Your payment methods in Google Wallet
@@ -1121,12 +1121,6 @@
 </message>
       <message name="IDS_SETTINGS_LANGUAGES_TRANSLATE_TARGET" desc="The label under a language's name in a list of enabled languages indicating that pages will be translated to this language.">
         This language is used when translating pages
-      </message>
-      <message name="IDS_SETTINGS_LANGUAGES_MANAGED_DIALOG_TITLE" desc="Title text for the dialog informing users that the language they tried modifying is managed.">
-        Language is set by your Organization
-      </message>
-      <message name="IDS_SETTINGS_LANGUAGES_MANAGED_DIALOG_BODY" desc="Body text for the dialog informing users that the language they tried modifying is managed.">
-        Your administrator has set a default language which cannot be modified.
       </message>
       <message name="IDS_SETTINGS_LANGUAGES_ADD_ARIA_LABEL" desc="Text read by screen readers when focusing on the checkbox for adding a language. This text is only announced by screen readers and is not visible in the UI.">
         Add <ph name="LANGUAGE_NAME">$1<ex>Swahili</ex></ph>
@@ -3595,6 +3589,12 @@
     <message name="IDS_SETTINGS_GOOGLE_SEARCH_AI_MODE_WORKSPACE_SUBLABEL" desc="Sublabel of the setting row that opens connection settings for Brave Search AI Mode and Workspace connected apps. This sublabel explains that the user can manage the connection between search personalization services and their Brave Workspace apps (like Google Drive).">
       Manage the connection between Search services and Brave Workspace apps, like Google Drive
     </message>
+    <message name="IDS_SETTINGS_AI_MODE_SECTION_TITLE" desc="Section heading for AI Mode settings on the AI controls settings page.">
+      AI Mode
+    </message>
+    <message name="IDS_SETTINGS_AI_MODE_CONNECTED_CONTENT_APPS_LABEL" desc="Label for the link row to manage connected Brave Workspace apps in AI Mode.">
+      Connected content apps
+    </message>
 
     <!-- Web Content -->
     <message name="IDS_SETTINGS_PAGE_ZOOM_LABEL" desc="Label for the page zoom dropdown menu in settings.">
@@ -3670,6 +3670,9 @@
     <!-- On-device AI Settings Page -->
     <message name="IDS_SETTINGS_SYSTEM_FEATURE_ON_DEVICE_AI_ENABLED_LABEL" desc="Label for the toggle that allows or prevents chrome to download on device GenAI models to local disk.">
       On-device AI
+    </message>
+    <message name="IDS_SETTINGS_ON_DEVICE_AI_MODELS_TOGGLE_LABEL" desc="Label for the toggle that controls whether Brave can use on-device AI models.">
+      On-device models
     </message>
     <message name="IDS_SETTINGS_ON_DEVICE_AI_SECTION_TITLE" desc="Title of the card in Settings &gt; AI page that contains the On-device AI entry point row, shown when the On-device AI settings subpage is available.">
       On your device
@@ -4094,6 +4097,15 @@
       <message name="IDS_SETTINGS_AI_PAGE_TITLE" desc="This label is on the left Navigation sidebar in Brave’s settings. It tells the user that they can see settings related to AI (artificial intelligence) in this section. It is a noun phrase that refers to our collection of AI settings. These settings include Help me write and more.">
         AI in Brave
       </message>
+      <message name="IDS_SETTINGS_AI_CONTROLS_PAGE_TITLE" desc="Name of the settings page which allows users to manage AI controls in Brave.">
+        AI controls
+      </message>
+      <message name="IDS_SETTINGS_AI_FEATURES_SECTION_TITLE" desc="Section heading for AI features on the AI controls settings page.">
+        Features
+      </message>
+      <message name="IDS_SETTINGS_AI_PAGE_EDITORIAL_DESCRIPTION" desc="Description paragraph at the top of the AI controls settings page explaining AI features and data handling.">
+        Get help with your everyday tasks, answers to your toughest questions right where you need it, and enhanced protections as you browse. When you use these features, relevant data is sent to Brave. These features are powered by AI and can make mistakes.
+      </message>
       <message name="IDS_SETTINGS_AI_PAGE_MAIN_SUBLABEL_3" desc="This is a bullet point on a card that sets the context for the ‘AI innovations’ section of Brave’s settings. Here, the user can see settings related to AI (artificial intelligence) in this section; these settings include Help me write and more. This bullet point is after the ‘Reimagine Brave, supercharged with AI’ title and ‘Things to consider’ subheading. We want users to read this card and understand the considerations that apply to all Brave’s AI features. This bullet point specifically notes that AI features are actively developing and results may include errors. The tone should be informative.">
         Data sent to Brave may be seen by human reviewers to improve Brave AI’s technology
       </message>
@@ -4150,6 +4162,16 @@
         To save bookmarks in your account, delete your unused bookmarks
       </message>
 
+  </if>
+
+  <!-- Languages Page -->
+  <if expr="not is_chromeos">
+    <message name="IDS_SETTINGS_LANGUAGES_MANAGED_DIALOG_TITLE" desc="Title text for the dialog informing users that the language they tried modifying is managed." formatter_data="android_java">
+      Language is set by your Organization
+    </message>
+    <message name="IDS_SETTINGS_LANGUAGES_MANAGED_DIALOG_BODY" desc="Body text for the dialog informing users that the language they tried modifying is managed." formatter_data="android_java">
+      Your administrator has set a default language which cannot be modified.
+    </message>
   </if>
 
   <!-- Experimental settings strings -->
@@ -4221,6 +4243,11 @@
     Tier 4: ULTRA
   </message>
   <!-- Skills Settings Page -->
+  <if expr="not is_android">
+    <message name="IDS_SETTINGS_SKILLS_SETTING_LABEL_V2" desc="Label for the Skills entry and subpage title on the AI controls settings page.">
+      Skills
+    </message>
+  </if>
   <message name="IDS_SETTINGS_SKILLS_SETTING_SUBLABEL" desc="Sublabel for the Skills setting entry point in Settings &gt; AI page.">
     Skills allow you to easily reuse prompts for repetitive tasks
   </message>
@@ -4253,7 +4280,19 @@
   <message name="IDS_SETTINGS_AGENTS_AUTO_APPROVE_PERMISSIONS_SUBLABEL" translateable="false" desc="Sublabel for the toggle that auto-approves agent permission requests.">
     Allow agents to perform tasks without asking for permission each time
   </message>
+  <message name="IDS_SETTINGS_AGENTS_INSTALLED_AGENTS_HEADER" translateable="false" desc="Header for the list of installed agents on the Agents settings page.">
+    Installed agents
+  </message>
+  <message name="IDS_SETTINGS_AGENTS_NO_AGENTS_INSTALLED" translateable="false" desc="Empty state message shown when no agents are installed.">
+    No agents installed
+  </message>
 
+  <!-- AI Suggestions Settings Page -->
+  <if expr="not is_android">
+    <message name="IDS_SETTINGS_AI_SUGGESTIONS_LABEL_V2" desc="Label for the AI suggestions entry and subpage title on the AI controls settings page.">
+      Suggestions
+    </message>
+  </if>
   <!-- Dictation Settings Page -->
   <!-- TODO(b/510738735): Make these translatable when finalized. -->
   <message name="IDS_SETTINGS_DICTATION_PREFERENCES_HEADER" translateable="false" desc="Header for the Preferences section in Dictation settings page.">
