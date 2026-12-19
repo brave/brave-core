@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/window_close/download_close_helper.cc b/chrome/browser/ui/window_close/download_close_helper.cc
+index cb871bc15c2efbb7b0ca56e337d34fd4b2b9f2a7..694f9c657a4a0b5ea12173325600dd9c52ec711b 100644
+--- a/chrome/browser/ui/window_close/download_close_helper.cc
++++ b/chrome/browser/ui/window_close/download_close_helper.cc
+@@ -19,6 +19,8 @@
+ #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
+ #include "chrome/browser/ui/chrome_pages.h"
+ 
++bool IsWindowPutAwayByWorkspaces(BrowserWindowInterface* window);
++
+ namespace {
+ 
+ // Returns a pair [last_window, last_window_for_profile] indicating if `browser`
+@@ -37,6 +39,10 @@ std::pair<bool, bool> IsLastWindow(const BrowserWindowInterface* browser) {
+           return true;
+         }
+ 
++        if (IsWindowPutAwayByWorkspaces(other_browser)) {
++          return true;
++        }
++
+         last_window = false;
+ 
+         if (other_browser->GetProfile() == browser->GetProfile()) {
