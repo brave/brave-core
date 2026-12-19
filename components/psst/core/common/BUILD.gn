@@ -38,14 +38,14 @@ static_library("common") {
 }
 
 generated_types("psst_script_responses") {
-  sources = [ "psst_script_responses.idl" ]
+  sources = [ "psst_script_responses.webidl" ]
   root_namespace = "psst"
   deps = [ "//base" ]
   visibility = [ ":common" ]
 }
 
 generated_types("psst_metadata_schema") {
-  sources = [ "psst_metadata_schema.idl" ]
+  sources = [ "psst_metadata_schema.webidl" ]
   root_namespace = "psst"
   deps = [ "//base" ]
   visibility = [ ":common" ]
