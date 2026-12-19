@@ -14,6 +14,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/browser/net/brave_ad_block_csp_network_delegate_helper.h"
+#include "brave/browser/net/brave_ad_block_replace_rules_network_delegate_helper.h"
 #include "brave/browser/net/brave_ad_block_tp_network_delegate_helper.h"
 #include "brave/browser/net/brave_common_static_redirect_network_delegate_helper.h"
 #include "brave/browser/net/brave_reduce_language_network_delegate_helper.h"
@@ -125,6 +126,17 @@ void BraveRequestHandlerImpl<T>::SetupCallbacks() {
     brave::OnHeadersReceivedCallback headers_received_callback2 =
         base::BindRepeating(brave::OnHeadersReceived_AdBlockCspWork<T>);
     headers_received_callbacks_.push_back(headers_received_callback2);
+  }
+
+  // The rules are attached to the response head by
+  // BraveProxyingURLLoaderFactory when delivered this way.
+  if (base::FeatureList::IsEnabled(
+          ::brave_shields::features::kBraveAdblockReplaceRules) &&
+      base::FeatureList::IsEnabled(
+          ::brave_shields::features::
+              kBraveAdblockReplaceRulesResponseHeadDelivery)) {
+    headers_received_callbacks_.push_back(base::BindRepeating(
+        brave::OnHeadersReceived_AdBlockReplaceRulesWork<T>));
   }
 }
 

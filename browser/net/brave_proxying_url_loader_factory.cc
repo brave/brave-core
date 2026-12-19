@@ -684,6 +684,9 @@ void BraveProxyingURLLoaderFactory<
   }
 
   proxied_client_receiver_.Resume();
+  if (ctx_) {
+    current_response_head_->brave_replace_rules = ctx_->TakeReplaceRules();
+  }
   target_client_->OnReceiveResponse(std::move(current_response_head_),
                                     std::move(current_response_body_),
                                     std::move(cached_metadata_));
