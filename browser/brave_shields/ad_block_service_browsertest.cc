@@ -4778,6 +4778,15 @@ INSTANTIATE_TEST_SUITE_P(All,
                          testing::Values(OriginWorkerType::kShared));
 
 class AdBlockServiceWorkerPersistenceTest : public AdBlockWorkerOriginTest {
+ public:
+  void PreRunTestOnMainThread() override {
+    PlatformBrowserTest::PreRunTestOnMainThread();
+    ASSERT_TRUE(brave_shields::WaitForAdBlockServiceThreads());
+    // Restored component preferences refer to the PRE test's temporary files.
+    // Install the test component before waiting for its engine to load.
+    ASSERT_NO_FATAL_FAILURE(InstallDefaultAdBlockComponent());
+  }
+
  protected:
   enum class StoredKey { kSite, kDefaults, kMissing };
 
