@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Match the rename in android_autofill_manager.h.yaml. Only the call
+      sites: comments and the test name mentioning the old name are left
+      alone.
+    count: 7
+    regex:
+      pattern: '.FillOrPreviewForm('
+      replace: '.ApplyPlatformAutofillFill('

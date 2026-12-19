@@ -18,6 +18,7 @@
 #include "brave/browser/ui/omnibox/brave_omnibox_client_impl.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/android_autofill/pref_names.h"
 #include "brave/components/brave_account/prefs.h"
 #include "brave/components/brave_adaptive_captcha/brave_adaptive_captcha_service.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
@@ -495,6 +496,10 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kBackgroundVideoPlaybackEnabled, true);
   registry->RegisterBooleanPref(kSafetynetCheckFailed, false);
   registry->RegisterStringPref(kSafetynetStatus, "");
+  // TODO(crbug.com/TODO): PoC-only default of true. Flip back to false once
+  // this has a real Settings UI toggle.
+  registry->RegisterBooleanPref(brave_autofill::prefs::kUseOsAutofillAsFallback,
+                                true);
 #endif
 
   // Importer: selected data types

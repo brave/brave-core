@@ -1,0 +1,96 @@
+diff --git a/components/android_autofill/browser/android_autofill_provider.h b/components/android_autofill/browser/android_autofill_provider.h
+index 1114525671abfa9414c1549d739d5900f430b700..d866b2f6a8e8e5ea38d948b865818ca2fc9372d8 100644
+--- a/components/android_autofill/browser/android_autofill_provider.h
++++ b/components/android_autofill/browser/android_autofill_provider.h
+@@ -82,34 +82,34 @@ class AndroidAutofillProvider : public AutofillProvider,
+ 
+   // AutofillProvider:
+   void OnAskForValuesToFill(
+-      AndroidAutofillManager* manager,
++      AutofillManager* manager,
+       const FormData& form,
+       const FormFieldData& field,
+       AutofillSuggestionTriggerSource /*unused_trigger_source*/) override;
+-  void OnTextFieldValueChanged(AndroidAutofillManager* manager,
++  void OnTextFieldValueChanged(AutofillManager* manager,
+                                const FormData& form,
+                                const FormFieldData& field,
+                                const base::TimeTicks timestamp) override;
+-  void OnTextFieldDidScroll(AndroidAutofillManager* manager,
++  void OnTextFieldDidScroll(AutofillManager* manager,
+                             const FormData& form,
+                             const FormFieldData& field) override;
+-  void OnSelectControlSelectionChanged(AndroidAutofillManager* manager,
++  void OnSelectControlSelectionChanged(AutofillManager* manager,
+                                        const FormData& form,
+                                        const FormFieldData& field) override;
+-  void OnFormSubmitted(AndroidAutofillManager* manager,
++  void OnFormSubmitted(AutofillManager* manager,
+                        const FormData& form,
+                        mojom::SubmissionSource source) override;
+-  void OnFocusOnNonFormField(AndroidAutofillManager* manager) override;
+-  void OnFocusOnFormField(AndroidAutofillManager* manager,
++  void OnFocusOnNonFormField(AutofillManager* manager) override;
++  void OnFocusOnFormField(AutofillManager* manager,
+                           const FormData& form,
+                           const FormFieldData& field) override;
+-  void OnDidAutofillForm(AndroidAutofillManager* manager,
++  void OnDidAutofillForm(AutofillManager* manager,
+                          const FormData& form) override;
+-  void OnHidePopup(AndroidAutofillManager* manager) override;
+-  void OnServerPredictionsAvailable(AndroidAutofillManager& manager,
++  void OnHidePopup(AutofillManager* manager) override;
++  void OnServerPredictionsAvailable(AutofillManager& manager,
+                                     FormGlobalId form_id) override;
+ 
+-  void OnManagerResetOrDestroyed(AndroidAutofillManager* manager) override;
++  void OnManagerResetOrDestroyed(AutofillManager* manager) override;
+ 
+   bool GetCachedIsAutofilled(const FormFieldData& field) const override;
+ 
+@@ -167,11 +167,11 @@ class AndroidAutofillProvider : public AutofillProvider,
+ 
+   // Calls `OnFormFieldDidChange` in the bridge if there is an ongoing Autofill
+   // session for this `form`.
+-  void MaybeFireFormFieldDidChange(AndroidAutofillManager* manager,
++  void MaybeFireFormFieldDidChange(AutofillManager* manager,
+                                    const FormData& form,
+                                    const FormFieldData& field);
+ 
+-  bool IsLinkedManager(AndroidAutofillManager* manager) const;
++  bool IsLinkedManager(AutofillManager* manager) const;
+ 
+   // Checks whether a `form_` is linked and whether it's the same form as
+   // `form`, having same identifier.
+@@ -183,11 +183,11 @@ class AndroidAutofillProvider : public AutofillProvider,
+ 
+   gfx::RectF ToClientAreaBound(const gfx::RectF& bounding_box) const;
+ 
+-  void StartNewSession(AndroidAutofillManager* manager,
++  void StartNewSession(AutofillManager* manager,
+                        const FormData& form,
+                        const FormFieldData& field);
+ 
+-  void UpdateCurrentField(AndroidAutofillManager* manager,
++  void UpdateCurrentField(AutofillManager* manager,
+                           const FormData& form,
+                           const FormFieldData& field);
+ 
+@@ -215,7 +215,7 @@ class AndroidAutofillProvider : public AutofillProvider,
+   //     confuse information requests for caching and for the current Autofill
+   //     session.
+   // 4. The form is predicted to be a login form.
+-  void MaybeSendPrefillRequest(const AndroidAutofillManager& manager,
++  void MaybeSendPrefillRequest(const AutofillManager& manager,
+                                FormGlobalId form_id);
+ 
+   // Stores field ids for fields detected by `password_manager::FormDataParser`
+@@ -313,7 +313,7 @@ class AndroidAutofillProvider : public AutofillProvider,
+     std::unique_ptr<FormDataAndroid> form;
+ 
+     // The autofill manager for the current session.
+-    base::WeakPtr<AndroidAutofillManager> manager;
++    base::WeakPtr<AutofillManager> manager;
+ 
+     // Information about a field in an autofill session.
+     struct CurrentFieldInfo {
