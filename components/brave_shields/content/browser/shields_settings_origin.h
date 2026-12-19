@@ -6,10 +6,13 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 
-#include <optional>
-
+#include "base/types/optional_ref.h"
 #include "base/types/pass_key.h"
 #include "url/gurl.h"
+
+namespace net {
+class IsolationInfo;
+}
 
 namespace network {
 struct ResourceRequest;
@@ -38,8 +41,7 @@ inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
     "brave_shields_settings_origin_opener";
 
 // A snapshot of the site whose Shields settings apply. An empty settings URL
-// selects the profile defaults. Callers cannot supply a candidate origin,
-// except for the compatibility fallback in `ForRequest()`.
+// selects the profile defaults. Callers cannot supply a candidate origin.
 //
 // A top-level document's key is its URL's origin when that origin is not
 // opaque and has a scheme a non-privileged renderer may navigate to.
@@ -71,31 +73,35 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForCommittingDocument(
       content::NavigationHandle& handle);
 
-  // Returns the key for a network request. A main-frame navigation uses its
-  // current destination, so each redirect hop gets its own key. Other requests
-  // use the key of the outermost page that contains the frame `frame_token`
-  // identifies.
+  // Returns the key for a network request, using the effective request or
+  // factory isolation info. Main-frame navigations use each hop's destination
+  // when it can be a key. Other requests with a frame use the outermost
+  // document's recorded key, including an explicit defaults value.
   //
-  // Known gaps, which need additional content patches:
-  // - Dedicated, shared and service workers have no frame, so their requests
-  //   and WebSocket handshakes, including a service worker's fetch for a
-  //   navigation it handles, can't use the key of the document that created
-  //   the worker. Content would have to carry that key from worker creation to
-  //   the worker's loader factories and WebSocket connector, and store it with
-  //   service worker registrations.
-  // - The frame is looked up each time the request is processed, so a request
-  //   that outlives its document, such as a keepalive request, uses the key of
-  //   the page the frame shows by then. Content would have to pass the
-  //   document, or the navigation committing it, when it creates the
-  //   document's loader factories.
+  // TODO: Expose the navigation-owned inheritance captured by
+  // OnNavigationCreated() and the values saved on history entries to this
+  // request path before response processing. Main-frame destinations without
+  // a usable key need them; the current frame still hosts the outgoing
+  // document, and a live opener lookup would be too late.
   //
-  // Until then, a request without a frame keeps the previous behavior: the key
-  // for `request_initiator`, except that a main-frame resource with a
-  // non-opaque or missing initiator uses the key for the request URL.
+  // TODO: Carry the creating document's captured key through content's worker
+  // factories and WebSocket connectors, retaining it across worker lifetimes
+  // and service-worker restarts. Isolation origins do not encode Shields
+  // opener inheritance.
+  //
+  // TODO: Carry a document-owned snapshot for requests that outlive their
+  // document. A frame lookup after navigation or destruction cannot recover
+  // the original document's key.
+  //
+  // Until the missing context is carried, main-frame destinations without a
+  // usable key and frameless requests use the isolation info's top-frame
+  // origin (its precursor if opaque) as a compatibility fallback. Without a
+  // usable isolation origin they use defaults. Neither the initiator nor a
+  // subresource's destination is a substitute for the top-frame context.
   static ShieldsSettingsOrigin ForRequest(
       const network::ResourceRequest& request,
       const content::GlobalRenderFrameHostToken& frame_token,
-      const std::optional<url::Origin>& request_initiator);
+      base::optional_ref<const net::IsolationInfo> isolation_info);
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
