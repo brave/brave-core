@@ -7,6 +7,7 @@
 
 #include <optional>
 
+#include "base/functional/bind.h"
 #include "base/run_loop.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
@@ -15,28 +16,38 @@
 #include "brave/browser/workspaces/features.h"
 #include "brave/browser/workspaces/workspace_metadata.h"
 #include "brave/browser/workspaces/workspace_service_factory.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_init_state.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/download_close_type.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/window_close/download_close_helper.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/download/public/common/download_item.h"
+#include "components/prefs/pref_service.h"
 #include "components/sessions/core/session_id.h"
 #include "components/tab_groups/tab_group_color.h"
 #include "components/tab_groups/tab_group_id.h"
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "components/tabs/public/tab_group.h"
+#include "content/public/browser/download_manager.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/download_test_observer.h"
+#include "content/public/test/slow_download_http_response.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/base_window.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
 // Covers the behaviour a workspace switch has to get right: tabs are never
@@ -578,4 +589,47 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
       << "Workspace windows must not be tracked by session restore";
   EXPECT_FALSE(BrowserInitState::From(browser())->omit_from_session_restore())
       << "The unmanaged window is what session restore should bring back";
+}
+
+// The put-away windows are hidden, so closing the space on screen ends the
+// session the user sees, and must warn before cancelling its downloads.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
+                       PutAwayWindowsDoNotSkipTheDownloadWarning) {
+  embedded_test_server()->RegisterRequestHandler(base::BindRepeating(
+      &content::SlowDownloadHttpResponse::HandleSlowDownloadRequest));
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(service());
+  base::Uuid a_id;
+  BrowserWindowInterface* a_window = nullptr;
+  BrowserWindowInterface* b_window = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      OpenTwoSpaces(service(), browser(), &a_id, &a_window, &b_window));
+
+  content::DownloadManager* download_manager =
+      b_window->GetProfile()->GetDownloadManager();
+  b_window->GetProfile()->GetPrefs()->SetBoolean(prefs::kPromptForDownload,
+                                                 false);
+  content::DownloadTestObserverInProgress observer(download_manager, 1);
+  ui_test_utils::NavigateToURLWithDisposition(
+      b_window,
+      embedded_test_server()->GetURL(
+          content::SlowDownloadHttpResponse::kKnownSizeUrl),
+      ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
+      ui_test_utils::BROWSER_TEST_NO_WAIT);
+  observer.WaitForFinished();
+  ASSERT_EQ(1u, observer.NumDownloadsSeenInState(
+                    download::DownloadItem::IN_PROGRESS));
+
+  int num_downloads_blocking = 0;
+  EXPECT_EQ(DownloadCloseType::kBrowserShutdown,
+            DownloadCloseHelper(b_window).OkToCloseWithInProgressDownloads(
+                &num_downloads_blocking))
+      << "The put-away windows counted as other open windows";
+  EXPECT_EQ(1, num_downloads_blocking);
+
+  content::DownloadManager::DownloadVector downloads;
+  download_manager->GetAllDownloads(&downloads);
+  for (download::DownloadItem* download : downloads) {
+    download->Cancel(/*user_cancel=*/true);
+  }
 }
