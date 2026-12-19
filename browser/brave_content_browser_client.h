@@ -189,6 +189,10 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
                          const GURL& document_url,
                          blink::mojom::ReferrerPtr* referrer) override;
 
+  void OnNavigationCreated(
+      content::NavigationHandle& navigation,
+      content::RenderFrameHost& current_frame_host) override;
+
   bool IsHandledURL(const GURL& url) override;
 
   std::optional<GURL> GetEffectiveURL(content::BrowserContext* browser_context,

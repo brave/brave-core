@@ -1,8 +1,26 @@
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
-index 40d64434e95d71add7e8c9c0257aff8e133346b6..bcf358443b0f5170b6da5a844aaf5e255369163f 100644
+index 40d64434e95d71add7e8c9c0257aff8e133346b6..67d1a1f9a1cf612f5834970436dc9a248350444f 100644
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -4198,6 +4198,9 @@ void NavigationRequest::OnRequestRedirected(
+@@ -1806,6 +1806,7 @@ NavigationRequest::NavigationRequest(
+       initiator_navigation_state_(initiator_navigation_state),
+       should_ignore_initiator_policies_for_inheritance_(
+           should_ignore_initiator_policies_for_inheritance) {
++  [&]() -> void {
+   TRACE_EVENT("navigation", "NavigationRequest::NavigationRequest",
+               perfetto::Flow::FromPointer(this),
+               perfetto::protos::pbzero::ChromeTrackEvent::kNavigation, this);
+@@ -2363,6 +2364,9 @@ NavigationRequest::NavigationRequest(
+   }
+ 
+   UpdateNavigationHandleTimingsOnCreated();
++  }();
++  GetContentClient()->browser()->OnNavigationCreated(
++      *this, *frame_tree_node_->current_frame_host());
+ }
+ 
+ NavigationRequest::~NavigationRequest() {
+@@ -4198,6 +4202,9 @@ void NavigationRequest::OnRequestRedirected(
    }
  
    common_params_->referrer->url = GURL(redirect_info.new_referrer);
@@ -12,7 +30,7 @@ index 40d64434e95d71add7e8c9c0257aff8e133346b6..bcf358443b0f5170b6da5a844aaf5e25
    common_params_->referrer = Referrer::SanitizeForRequest(
        common_params_->url, *common_params_->referrer);
  
-@@ -6641,7 +6644,10 @@ void NavigationRequest::OnStartChecksComplete(
+@@ -6641,7 +6648,10 @@ void NavigationRequest::OnStartChecksComplete(
    bool is_visible = GetWebContents() &&
                      GetWebContents()->GetVisibility() == Visibility::VISIBLE;
  
