@@ -1,0 +1,12 @@
+diff --git a/tools/json_schema_compiler/web_idl_schema.py b/tools/json_schema_compiler/web_idl_schema.py
+index 7da485a66a89065950822e3303fbc2c4d9c3f5b0..b039220a98f1b8efcbb4a8554b03901b1707c040 100755
+--- a/tools/json_schema_compiler/web_idl_schema.py
++++ b/tools/json_schema_compiler/web_idl_schema.py
+@@ -1245,5 +1245,7 @@ def Main():
+     print(json.dumps(schema, indent=2))
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+   Main()
