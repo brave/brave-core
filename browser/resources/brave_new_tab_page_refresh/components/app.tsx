@@ -74,7 +74,8 @@ export function App() {
       // Account for both 16px inline margins.
       const requiredSpace =
         Math.max(logo.offsetWidth, disclosure?.offsetWidth ?? 0) + 32
-
+      // CSS anchor positioning can retain the last successful fallback after
+      // resizing. Disable the fallback when the preferred position fits.
       if (
         getComputedStyle(caption).position === 'absolute'
         && availableSpace >= requiredSpace

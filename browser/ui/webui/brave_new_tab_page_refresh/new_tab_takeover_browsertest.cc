@@ -8,6 +8,8 @@
 #include <string_view>
 
 #include "base/callback_list.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/location.h"
 #include "base/path_service.h"
 #include "base/test/gmock_callback_support.h"
@@ -295,6 +297,10 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
   content::TestDevToolsProtocolClient client;
   client.AttachToWebContents(GetActiveWebContents());
 
+  base::ScopedClosureRunner detach_client(
+      base::BindOnce(&content::TestDevToolsProtocolClient::DetachProtocolClient,
+                     base::Unretained(&client)));
+
   auto resize_and_wait = [&](int width, bool beside_widgets) {
     base::DictValue params;
     params.Set("width", width);
@@ -344,8 +350,6 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
   ASSERT_TRUE(resize_and_wait(2800, true));
   ASSERT_TRUE(resize_and_wait(1400, false));
   ASSERT_TRUE(resize_and_wait(2800, true));
-
-  client.DetachProtocolClient();
 }
 
 IN_PROC_BROWSER_TEST_F(
