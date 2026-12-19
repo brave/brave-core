@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/extension_management.h b/chrome/browser/extensions/extension_management.h
-index 48a21d700adfd3bd43643132b2e0b489f1417eee..9a910b4c1b8837fc08c8b4c26da7883f75e373c0 100644
+index 65b68252c415ea30e56ef4e825f20d4dcc48efe0..203551187735d9fade6191c32a76c562cd99ecb6 100644
 --- a/chrome/browser/extensions/extension_management.h
 +++ b/chrome/browser/extensions/extension_management.h
 @@ -291,6 +291,7 @@ class ExtensionManagement : public KeyedService,

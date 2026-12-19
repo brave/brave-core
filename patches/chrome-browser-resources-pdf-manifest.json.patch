@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/pdf/manifest.json b/chrome/browser/resources/pdf/manifest.json
-index b8d7585cfc25c0d01dd883630f5de462b682466b..0844e173f6db98725c06804379560936f7c080a2 100644
+index 6cc03ebc9d5756e0631c0f87db175fef53699e3d..5f8180e6b84707406c3d86532c138a27c066cd12 100644
 --- a/chrome/browser/resources/pdf/manifest.json
 +++ b/chrome/browser/resources/pdf/manifest.json
 @@ -16,6 +16,7 @@
@@ -9,4 +9,4 @@ index b8d7585cfc25c0d01dd883630f5de462b682466b..0844e173f6db98725c06804379560936
 +    "chrome://theme/*",
      "chrome://resources/*"
    ],
-   "mime_types": [
+   // LINT.IfChange(PdfMimeTypes)

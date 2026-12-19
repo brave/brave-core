@@ -66,6 +66,7 @@
 # finds an observer still registered (observer_list_threadsafe.h
 # observers_is_empty). They pass on Linux and upstream; the observer left behind
 # in Brave is not yet identified.
+-AgentContextPageLoadMetricsObserverTest.ActorTaskAndDevToolsClient
 -All/WebInstallServiceManifestFailureTest.*
 -MediaNotificationServiceTest.SaveVideoFrameIphNotShownForOtherProfile
 

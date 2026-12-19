@@ -53,7 +53,6 @@ static_library("screenshot_internal") {
     "//components/printing/common:mojo_interfaces",
     "//components/services/print_compositor/public/mojom",
     "//pdf:buildflags",
-    "//pdf:features",
   ]
 
   if (is_mac) {

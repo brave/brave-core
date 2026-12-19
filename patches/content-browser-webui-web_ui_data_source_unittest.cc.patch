@@ -1,8 +1,8 @@
 diff --git a/content/browser/webui/web_ui_data_source_unittest.cc b/content/browser/webui/web_ui_data_source_unittest.cc
-index 48dc3eb865f89d5121322309d076ce995ec437e6..fd00cdc8b36de167f3474868edb15aa1127b2230 100644
+index 5ad0ec8a06518c1591a2182a31a7960fa33f2ee1..f560080a8b46530eb9cb71d5cfc174cdbeba80c8 100644
 --- a/content/browser/webui/web_ui_data_source_unittest.cc
 +++ b/content/browser/webui/web_ui_data_source_unittest.cc
-@@ -468,7 +468,7 @@ TEST_F(WebUIDataSourceTest, SetCspValues) {
+@@ -475,7 +475,7 @@ TEST_F(WebUIDataSourceTest, SetCspValues) {
                  network::mojom::CSPDirectiveName::RequireTrustedTypesFor));
    source()->OverrideContentSecurityPolicy(
        network::mojom::CSPDirectiveName::TrustedTypes, "trusted-types test;");

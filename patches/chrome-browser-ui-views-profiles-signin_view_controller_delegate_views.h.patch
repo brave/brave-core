@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/profiles/signin_view_controller_delegate_views.h b/chrome/browser/ui/views/profiles/signin_view_controller_delegate_views.h
-index 7e70ae50dfc6a09699d832915b363e5961f0b37e..ccb409d27dd95c4904bd0485b5ce52b5d713182e 100644
+index 9f6de793e54eca017430449666a70108f3fbcd34..789edac76de53eb4207dd5d852c2d359930c702f 100644
 --- a/chrome/browser/ui/views/profiles/signin_view_controller_delegate_views.h
 +++ b/chrome/browser/ui/views/profiles/signin_view_controller_delegate_views.h
-@@ -120,6 +120,10 @@ class SigninViewControllerDelegateViews
+@@ -127,6 +127,10 @@ class SigninViewControllerDelegateViews
    void OnViewAddedToWidget(views::View* observed_view) override;
    void OnViewIsDeleting(View* observed_view) override;
  

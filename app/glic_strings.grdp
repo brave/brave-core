@@ -76,9 +76,6 @@
   <message name="IDS_GLIC_EXPERIMENTAL_OPT_IN_OFFLINE_NOTICE_MESSAGE" desc="Message shown when the experimental opt-in dialog fails to load due to network issues.">
     Check your internet connection and try again
   </message>
-  <message name="IDS_GLIC_UNRESPONSIVE_MESSAGE" desc="This is the message that appears overlaying the floaty window for a few seconds if the Gemini backend becomes unresponsive.">
-    Gemini is refreshing...
-  </message>
   <message name="IDS_GLIC_ERROR_NOTICE_HEADER" desc="Headline on the error notice informing the user that Gemini failed to load.">
     Something went wrong
   </message>
@@ -227,6 +224,11 @@
   </message>
 
   <!-- Glic settings page strings -->
+  <if expr="not is_android">
+    <message name="IDS_SETTINGS_GLIC_SECTION_TITLE_V2" desc="Section heading for Gemini settings on the AI controls settings page.">
+      Gemini
+    </message>
+  </if>
   <message name="IDS_SETTINGS_GLIC_ROW_SUBLABEL" desc="Sublabel of the Gemini row button leading to the Gemini subpage.">
     AI assistant that gives key takeaways, clarifies concepts, finds answers and more
   </message>
@@ -272,6 +274,14 @@
   <message name="IDS_SETTINGS_GLIC_AUTO_BROWSE_SECTION" desc="Heading on settings page for auto browse preferences.">
     Auto Browse
   </message>
+  <if expr="not is_android">
+    <message name="IDS_SETTINGS_GLIC_GEMINI_APP_SETTINGS_SECTION" desc="Section heading for Gemini App links on the Gemini in Brave settings subpage.">
+      Gemini App settings
+    </message>
+    <message name="IDS_SETTINGS_GLIC_AUTO_BROWSE_SECTION_V2" desc="Section heading for Auto browse settings on the Gemini in Brave settings subpage.">
+      Auto browse
+    </message>
+  </if>
   <message name="IDS_SETTINGS_GLIC_BUTTON_TOGGLE" desc="Name of the toggle that controls whether the Gemini icon is shown in the tabstrip.">
     Show Gemini at the top of the browser
   </message>
@@ -344,6 +354,11 @@
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_LOCATION_TOGGLE" desc="Name of the location sharing setting." formatter_data="android_java">
     Precise Location
   </message>
+  <if expr="not is_android">
+    <message name="IDS_SETTINGS_GLIC_PERMISSIONS_LOCATION_TOGGLE_V2" desc="Label for the precise location permission toggle on the Gemini in Brave settings subpage.">
+      Precise location
+    </message>
+  </if>
   <message name="IDS_SETTINGS_GLIC_PERMISSIONS_LOCATION_TOGGLE_SUBLABEL" desc="Sublabel describing that this setting will share location data with Gemini for location-aware answers">
     When you share your precise location, Gemini can answer your questions more accurately
   </message>
@@ -703,28 +718,28 @@
 
   <!-- Ask Gemini Wayfinding tip -->
   <message name="IDS_GLIC_WAYFINDING_TIP_TEMPLATE" translateable="false" desc="Placeholder for the tip shown on the Gemini button after the user closes Gemini in Brave.">
-    <ph name="message">$1<ex>Next time you want to ask about a page, click here or press Ctrl+G</ex></ph>
+    <ph name="message">$1<ex>To use Gemini in Brave again, click here or press Ctrl+G</ex></ph>
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_SCREENREADER_TEMPLATE" translateable="false" desc="Placeholder for the screen reader text of the tip shown on the Gemini button after the user closes Gemini in Brave.">
-    <ph name="message">$1<ex>Next time you want to ask about a page, select the Gemini button at the top of the window or press Ctrl+G</ex></ph>
+    <ph name="message">$1<ex>To use Gemini in Brave again, select the Gemini button at the top of the window or press Ctrl+G</ex></ph>
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_CLICK_OR_SHORTCUT" desc="Tip shown on the Gemini button after the user closes Gemini in Brave. Tells the user they can click the button or press the keyboard shortcut next time. HOTKEY is the platform keyboard shortcut for opening Gemini in Brave, such as Ctrl+G on macOS or Alt+G on Windows.">
-    Next time you want to ask about a page, click here or press <ph name="HOTKEY">$1<ex>Ctrl+G</ex></ph>
+    To use Gemini in Brave again, click here or press <ph name="HOTKEY">$1<ex>Ctrl+G</ex></ph>
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_CLICK_OR_SHORTCUT_SCREENREADER" is_accessibility_with_no_ui="true" desc="Screen reader text for a tip shown on the Gemini button after the user closes Gemini in Brave. HOTKEY is the platform keyboard shortcut for opening Gemini in Brave, such as Ctrl+G on macOS or Alt+G on Windows.">
-    Next time you want to ask about a page, select the Gemini button at the top of the window or press <ph name="HOTKEY">$1<ex>Ctrl+G</ex></ph>
+    To use Gemini in Brave again, select the Gemini button at the top of the window or press <ph name="HOTKEY">$1<ex>Ctrl+G</ex></ph>
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_CLICK_HERE" desc="Tip shown on the Gemini button after the user closes Gemini in Brave when the keyboard shortcut is turned off. Tells the user they can click the button next time.">
-    Next time you want to ask about a page, click here
+    To use Gemini in Brave again, click here
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_CLICK_HERE_SCREENREADER" is_accessibility_with_no_ui="true" desc="Screen reader text for a tip shown on the Gemini button after the user closes Gemini in Brave when the keyboard shortcut is turned off.">
-    Next time you want to ask about a page, select the Gemini button at the top of the window
+    To use Gemini in Brave again, select the Gemini button at the top of the window
   </message>
-  <message name="IDS_GLIC_WAYFINDING_TIP_ONE_CLICK_AWAY" desc="Tip shown on the Gemini button after the user closes Gemini in Brave. Tells the user Gemini in Brave is always one click away at this button.">
-    Want to use Gemini in Brave again? It's always just one click away.
+  <message name="IDS_GLIC_WAYFINDING_TIP_ONE_CLICK_AWAY" desc="Tip shown on the Gemini button after the user closes Gemini in Brave. Tells the user they can reopen Gemini in Brave anytime at this button.">
+    Reopen Gemini in Brave anytime
   </message>
   <message name="IDS_GLIC_WAYFINDING_TIP_ONE_CLICK_AWAY_SCREENREADER" is_accessibility_with_no_ui="true" desc="Screen reader text for a tip shown on the Gemini button after the user closes Gemini in Brave.">
-    Want to use Gemini in Brave again? The Gemini button at the top of the window is always just one click away.
+    Reopen Gemini in Brave anytime using the Gemini button at the top of the window
   </message>
 
   <!-- Selection Nudge -->
@@ -989,12 +1004,12 @@
     Use Gemini Enterprise carefully. It can make mistakes and produce unexpected results.
   </message>
   <message name="IDS_GLIC_TAB_PICKER_SHARE_TABS_LABEL" desc="Label for the trigger button in the Gemini in Brave extension tab picker submenu that opens the list of open browser tabs to share with Gemini.">
-    Share open tabs
+    Share tabs
   </message>
-  <message name="IDS_GLIC_TAB_PICKER_SHARED_TABS_COUNT_LABEL" desc="Accessible label for the numeric badge next to the 'Share open tabs' button indicating how many browser tabs are currently shared with Gemini.">
+  <message name="IDS_GLIC_TAB_PICKER_SHARED_TABS_COUNT_LABEL" desc="Accessible label for the numeric badge next to the 'Share tabs' button indicating how many browser tabs are currently shared with Gemini." is_accessibility_with_no_ui="true">
     Shared tabs: <ph name="COUNT">$1<ex>3</ex></ph>
   </message>
-  <message name="IDS_GLIC_TAB_PICKER_MAX_TABS_LIMIT_HINT" desc="Accessible hint announced for disabled unpinned tab rows in the Gemini in Brave tab picker submenu once the maximum number of shared tabs has been reached.">
+  <message name="IDS_GLIC_TAB_PICKER_MAX_TABS_LIMIT_HINT" desc="Banner text and accessible hint shown below the tab list and announced for disabled unpinned tab rows in the Gemini in Brave tab picker submenu once the maximum number of shared tabs has been reached.">
     Maximum number of shared tabs reached
   </message>
 </grit-part>

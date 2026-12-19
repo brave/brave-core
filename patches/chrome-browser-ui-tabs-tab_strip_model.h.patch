@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/tabs/tab_strip_model.h b/chrome/browser/ui/tabs/tab_strip_model.h
-index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa0b57c79d 100644
+index 795e2be75975ffa46055d45fb1a3689ae1808984..ce6b22461c1a4875b8155be742a723931114d44f 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model.h
 +++ b/chrome/browser/ui/tabs/tab_strip_model.h
 @@ -51,7 +51,7 @@
@@ -11,7 +11,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
  class Profile;
  class TabGroupModel;
  class TabStripModelDelegate;
-@@ -98,7 +98,7 @@ class TabGroupModelFactory {
+@@ -99,7 +99,7 @@ class TabGroupModelFactory {
  struct DetachedTabCollection {
    DetachedTabCollection(
        std::variant<std::unique_ptr<tabs::TabGroupTabCollection>,
@@ -20,7 +20,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
        std::optional<int> active_index,
        bool pinned_);
    DetachedTabCollection(const DetachedTabCollection&) = delete;
-@@ -106,7 +106,7 @@ struct DetachedTabCollection {
+@@ -107,7 +107,7 @@ struct DetachedTabCollection {
    ~DetachedTabCollection();
    DetachedTabCollection(DetachedTabCollection&&);
    std::variant<std::unique_ptr<tabs::TabGroupTabCollection>,
@@ -29,7 +29,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
        collection_;
    // Store the index of tab that was active in the detached group.
    std::optional<int> active_index_;
-@@ -222,7 +222,7 @@ class TabStripModel {
+@@ -223,7 +223,7 @@ class TabStripModel {
    TabStripModel(const TabStripModel&) = delete;
    TabStripModel& operator=(const TabStripModel&) = delete;
  
@@ -38,7 +38,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
  
    // Retrieves the TabStripModelDelegate associated with this TabStripModel.
    TabStripModelDelegate* delegate() const { return delegate_; }
-@@ -379,10 +379,10 @@ class TabStripModel {
+@@ -380,10 +380,10 @@ class TabStripModel {
    void DetachAndDeleteWebContentsAt(int index);
    void DetachAndDeleteWebContents(tabs::TabHandle tab);
  
@@ -51,7 +51,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
                             std::unique_ptr<DetachedTabCollection>>>
    DetachTabsAndCollectionsForInsertion(
        const std::vector<tabs::TabHandle>& tabs);
-@@ -661,7 +661,7 @@ class TabStripModel {
+@@ -662,7 +662,7 @@ class TabStripModel {
    // returns the index of the tabs in the current model that would end up being
    // the adjacent tabs of the selected unpinned tabs post move operation.
    std::pair<std::optional<int>, std::optional<int>>
@@ -60,7 +60,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
                                     int destination_index);
  
    // Updates the layout for the tabs with `split_id` and notifies observers.
-@@ -1002,7 +1002,12 @@ class TabStripModel {
+@@ -1008,7 +1008,12 @@ class TabStripModel {
    tabs::TabInterface* GetTabForWebContents(
        const content::WebContents* contents) const;
  
@@ -73,7 +73,7 @@ index 000d12e90b27e46bbe43cbfdf08b0d42fedb9659..20df231d5b79629cf9a3360248f95efa
    FRIEND_TEST_ALL_PREFIXES(TabStripModelTest, HasTabsClosedByCommand);
    FRIEND_TEST_ALL_PREFIXES(TabStripModelTest, GetSortedIndicesForTabs);
    // Temporary private API.
-@@ -1524,7 +1529,9 @@ class TabStripModel {
+@@ -1530,7 +1535,9 @@ class TabStripModel {
  
    // Determine where to shift selection after a tab or collection is closed.
    std::optional<int> DetermineNewSelectedIndex(

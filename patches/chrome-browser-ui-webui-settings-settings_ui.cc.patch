@@ -1,17 +1,17 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 8ec65cecd69c97393bad19033e3f2e23694c4a64..8c67e137c6a67a828e0ea526980e93651ed1ae0c 100644
+index c8e14c203f1b5f113204dc7d6b7b63ea01468365..adf0b807d66861fbced44d6ad4fe48f7d62ce8bb 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -270,7 +270,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -229,7 +229,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<AccessibilityMainHandler>());
    AddSettingsPageUIHandler(std::make_unique<BrowserLifetimeHandler>());
    AddSettingsPageUIHandler(
 -      std::make_unique<ClearBrowsingDataHandler>(web_ui, profile));
 +      std::make_unique<BraveClearBrowsingDataHandler>(web_ui, profile));
-   AddSettingsPageUIHandler(std::make_unique<SafetyHubHandler>(profile));
-   if (base::FeatureList::IsEnabled(syncer::kDeviceTabVisibilitySettings)) {
-     AddSettingsPageUIHandler(
-@@ -280,7 +280,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   if (!settings_utils::IsGuest(profile)) {
+     AddSettingsPageUIHandler(std::make_unique<SafetyHubHandler>(profile));
+   }
+@@ -241,7 +241,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<DownloadsHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ExtensionControlHandler>());
    AddSettingsPageUIHandler(std::make_unique<FontHandler>(profile));
@@ -20,7 +20,7 @@ index 8ec65cecd69c97393bad19033e3f2e23694c4a64..8c67e137c6a67a828e0ea526980e9365
    AddSettingsPageUIHandler(std::make_unique<HatsHandler>());
  
  #if BUILDFLAG(IS_WIN)
-@@ -300,11 +300,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -261,11 +261,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<PeopleHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ProfileInfoHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ProtocolHandlersHandler>(profile));

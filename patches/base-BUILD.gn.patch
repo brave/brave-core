@@ -1,8 +1,8 @@
 diff --git a/base/BUILD.gn b/base/BUILD.gn
-index e85780e14dfbbd28f7491937d01552fa61e2c851..e24271c056d18de8b275133566d4d785c5c62b97 100644
+index 741e71a9b247a8976700e506fdaf2e5351cd827c..a31a84a2fca19e5533fab54db3d8b66c0e6f0307 100644
 --- a/base/BUILD.gn
 +++ b/base/BUILD.gn
-@@ -5495,6 +5495,7 @@ if (is_android) {
+@@ -5501,6 +5501,7 @@ if (is_android) {
        "android/java/src/org/chromium/base/UserDataHost.java",
        "android/java/src/org/chromium/base/ValueChangedCallback.java",
      ]

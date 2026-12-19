@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/whats_new/whats_new_util.cc b/chrome/browser/ui/webui/whats_new/whats_new_util.cc
-index 72f8a1070f1d89cb088e40a11c6f99ab9dbaad79..82c14ce503531309edc2d46edff436ce57d17090 100644
+index 7fec4a847dd8a9cce03b506830e0c136fd373a21..e4cb17c6a0c3162bea8d5c5ba766081370c54bdc 100644
 --- a/chrome/browser/ui/webui/whats_new/whats_new_util.cc
 +++ b/chrome/browser/ui/webui/whats_new/whats_new_util.cc
-@@ -58,6 +58,9 @@ bool IsRemoteContentDisabled() {
+@@ -68,6 +68,9 @@ bool IsRemoteContentDisabled() {
  
  bool ShouldShowForState(PrefService* local_state,
                          bool promotional_tabs_enabled) {

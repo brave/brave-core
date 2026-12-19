@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/common/autofill_payments_features.cc b/components/autofill/core/common/autofill_payments_features.cc
-index e8448a1befd290187bcb8a13c100f2c089085b4b..9920e3e1e32f1db0526f8899cea319db5530ce21 100644
+index b077e4e5811859193a3375387feefdb12b69ad0c..b19ce2d9073289751e595c30ea06a997a5b1d2f8 100644
 --- a/components/autofill/core/common/autofill_payments_features.cc
 +++ b/components/autofill/core/common/autofill_payments_features.cc
 @@ -52,14 +52,8 @@ BASE_FEATURE(kAutofillEnableAiCardRecommendation,

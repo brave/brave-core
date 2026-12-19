@@ -8,7 +8,11 @@ substitutions:
       Open Brave's bookmark activity from the bookmark manager intent
 
       `BraveBookmarkActivity` carries Brave's bookmark manager customisations.
+      It is named by string, as this target can't depend on Brave's Java.
     regex:
-      re_pattern: '(new Intent\(.*?,\s*)BookmarkActivity\.class\)'
-      re_flags: [DOTALL]
-      replace: '\1org.chromium.chrome.browser.app.bookmarks.BraveBookmarkActivity.class)'
+      re_pattern: 'new Intent\(\s*([^;]*?),\s*\bBookmarkActivity\.class\)'
+      replace: |-
+        new Intent()
+                                .setClassName(
+                                        \1,
+                                        "org.chromium.chrome.browser.app.bookmarks.BraveBookmarkActivity")

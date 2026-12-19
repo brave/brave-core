@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sessions/session_restore_android.cc b/chrome/browser/sessions/session_restore_android.cc
-index 7278ff35e5075f66c2b6fe55cad93437986f33fb..19bc2bcce6235dcd7d6d8551b85d333567f95449 100644
+index 484de7ed1be7ba4a7e64e7d888370f299f55577a..153e568ff4a41330b99c416b744f5b0f5fd3d2bd 100644
 --- a/chrome/browser/sessions/session_restore_android.cc
 +++ b/chrome/browser/sessions/session_restore_android.cc
-@@ -27,7 +27,7 @@
+@@ -28,7 +28,7 @@
  
  namespace {
  
@@ -11,7 +11,7 @@ index 7278ff35e5075f66c2b6fe55cad93437986f33fb..19bc2bcce6235dcd7d6d8551b85d3335
  BrowserWindowInterface::Type BrowserTypeFromWindowType(
      sessions::SessionWindow::WindowType type) {
    switch (type) {
-@@ -44,7 +44,7 @@ BrowserWindowInterface::Type BrowserTypeFromWindowType(
+@@ -45,7 +45,7 @@ BrowserWindowInterface::Type BrowserTypeFromWindowType(
        return BrowserWindowInterface::TYPE_APP_POPUP;
    }
  }
@@ -20,7 +20,7 @@ index 7278ff35e5075f66c2b6fe55cad93437986f33fb..19bc2bcce6235dcd7d6d8551b85d3335
  
  std::unique_ptr<content::WebContents> CreateRestoredWebContents(
      Profile* profile,
-@@ -157,7 +157,7 @@ void SessionRestore::RestoreForeignSessionWindows(
+@@ -158,7 +158,7 @@ void SessionRestore::RestoreForeignSessionWindows(
      std::vector<const sessions::SessionWindow*>::const_iterator begin,
      std::vector<const sessions::SessionWindow*>::const_iterator end,
      base::OnceCallback<void(std::vector<BrowserWindowInterface*>)> callback) {
@@ -29,7 +29,7 @@ index 7278ff35e5075f66c2b6fe55cad93437986f33fb..19bc2bcce6235dcd7d6d8551b85d3335
    // The extensions sessions API can restore foreign windows.
    size_t window_count = std::distance(begin, end);
    // Wait for `window_count` callbacks.
-@@ -179,5 +179,5 @@ void SessionRestore::RestoreForeignSessionWindows(
+@@ -182,5 +182,5 @@ void SessionRestore::RestoreForeignSessionWindows(
    }
  #else
    NOTREACHED();

@@ -326,9 +326,6 @@ public class BytecodeTest {
                 classExists(
                         "org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate"));
         Assert.assertTrue(
-                classExists(
-                        "org/chromium/chrome/browser/safe_browsing/settings/StandardProtectionSettingsFragment")); // presubmit: ignore-long-line
-        Assert.assertTrue(
                 classExists("org/chromium/chrome/browser/toolbar/bottom/BottomControlsMediator"));
         Assert.assertTrue(classExists("org/chromium/chrome/browser/toolbar/top/ToolbarPhone"));
         Assert.assertTrue(
@@ -1116,13 +1113,15 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarPrefs",
                         "getCustomizationSetting",
                         MethodModifier.STATIC,
-                        int.class));
+                        int.class,
+                        Profile.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarPrefs",
                         "isCustomizationPreferenceEnabled",
                         MethodModifier.STATIC,
-                        boolean.class));
+                        boolean.class,
+                        Profile.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/password_manager/PasswordManagerHelper",

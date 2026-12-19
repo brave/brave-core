@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc b/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
-index 717fa650025ec418782e9b668edbb62f1cf9ecb7..dd4e1dc7526dcc22cfff010bd9b809e9e465da89 100644
+index dfbe739b0d067d0149fd0b8a475d55dffb5b3ea6..ee54aeb08233017396dd263b7b842e47806613dd 100644
 --- a/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
 @@ -284,20 +284,20 @@ ReadAnythingUntrustedUI::ReadAnythingUntrustedUI(content::WebUI* web_ui)

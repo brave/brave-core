@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e4d5ebf44 100644
+index b5b05b5a9d8892989e288ae8f70bee7d84f08dff..d070808c7b1d9a9b34c57b92dc4a10c80b0a4775 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -460,8 +460,8 @@ constexpr int kTabMenuIconSize = 16;
+@@ -464,8 +464,8 @@ constexpr int kTabMenuIconSize = 16;
  BASE_FEATURE(kContextMenuCommandsTargetSourceFrame,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -13,7 +13,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
        callback;
    return callback.get();
  }
-@@ -796,7 +796,7 @@ int GetUmaValueMax(UmaEnumIdLookupType type) {
+@@ -800,7 +800,7 @@ int GetUmaValueMax(UmaEnumIdLookupType type) {
  
  // Collapses large ranges of ids before looking for UMA enum.
  int CollapseCommandsForUMA(int id) {
@@ -22,7 +22,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
          base::NotFatalUntil::M163);
    CHECK(!ContextMenuMatcher::IsExtensionsCustomCommandId(id),
          base::NotFatalUntil::M163);
-@@ -826,7 +826,7 @@ int CollapseCommandsForUMA(int id) {
+@@ -830,7 +830,7 @@ int CollapseCommandsForUMA(int id) {
  
  // Returns UMA enum value for command specified by `id` or -1 if not found.
  int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
@@ -31,7 +31,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      return 0;
    }
  
-@@ -1019,7 +1019,7 @@ bool IsLensOptionEnteredThroughKeyboard(int event_flags) {
+@@ -1023,7 +1023,7 @@ bool IsLensOptionEnteredThroughKeyboard(int event_flags) {
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
  }
  
@@ -40,7 +40,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    return glic::GlicEnabling::IsEnabledByGlobalCriteria() &&
           glic::IsAnyGlicWebContents(menu->GetWebContents());
  }
-@@ -1113,12 +1113,12 @@ bool HasSearchProviderItem(const ui::SimpleMenuModel& menu_model) {
+@@ -1117,12 +1117,12 @@ bool HasSearchProviderItem(const ui::SimpleMenuModel& menu_model) {
  }  // namespace
  
  // static
@@ -55,7 +55,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                                                       bool is_checked) {
    if (is_checked) {
      menu->AddCheckItemWithStringId(IDC_CONTENT_CONTEXT_SPELLING_TOGGLE,
-@@ -1129,32 +1129,32 @@ void RenderViewContextMenu::AddSpellCheckServiceItem(ui::SimpleMenuModel* menu,
+@@ -1133,32 +1133,32 @@ void RenderViewContextMenu::AddSpellCheckServiceItem(ui::SimpleMenuModel* menu,
    }
  }
  
@@ -102,7 +102,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      content::RenderFrameHost& render_frame_host,
      const content::ContextMenuParams& params,
      bool is_paste_enabled,
-@@ -1201,9 +1201,9 @@ RenderViewContextMenu::RenderViewContextMenu(
+@@ -1210,9 +1210,9 @@ RenderViewContextMenu::RenderViewContextMenu(
    observers_.AddObserver(&autofill_context_menu_manager_);
  }
  
@@ -114,7 +114,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (source == &menu_model_) {
      if (glic_item_shown_) {
        RecordGlicWebContentsContextMenuResult(
-@@ -1225,7 +1225,7 @@ void RenderViewContextMenu::MenuClosed(ui::SimpleMenuModel* source) {
+@@ -1234,7 +1234,7 @@ void RenderViewContextMenu::MenuClosed(ui::SimpleMenuModel* source) {
  // Menu construction functions -------------------------------------------------
  
  #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -123,7 +123,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Avoid appending extension related items when |extension| is null.
    // For Panel, this happens when the panel is navigated to a url outside of the
    // extension's package.
-@@ -1257,7 +1257,7 @@ void RenderViewContextMenu::AppendCurrentExtensionItems() {
+@@ -1266,7 +1266,7 @@ void RenderViewContextMenu::AppendCurrentExtensionItems() {
  }
  #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
  
@@ -132,7 +132,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CHECK(url.is_valid(), base::NotFatalUntil::M163);
  
    GURL url_to_format = url;
-@@ -1280,7 +1280,7 @@ std::u16string RenderViewContextMenu::FormatURLForClipboard(const GURL& url) {
+@@ -1289,7 +1289,7 @@ std::u16string RenderViewContextMenu::FormatURLForClipboard(const GURL& url) {
                                    nullptr, nullptr, nullptr);
  }
  
@@ -141,7 +141,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!url.is_valid()) {
      return;
    }
-@@ -1303,7 +1303,7 @@ void RenderViewContextMenu::WriteURLToClipboard(const GURL& url, int id) {
+@@ -1312,7 +1312,7 @@ void RenderViewContextMenu::WriteURLToClipboard(const GURL& url, int id) {
  #endif
  }
  
@@ -150,7 +150,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const std::string& anonymization_key_url,
      const std::string& preconnect_url) {
    Profile* profile = Profile::FromBrowserContext(browser_context_);
-@@ -1328,7 +1328,7 @@ void RenderViewContextMenu::IssuePreconnectionToUrl(
+@@ -1337,7 +1337,7 @@ void RenderViewContextMenu::IssuePreconnectionToUrl(
        network_anonymization_key, network::GetNoOpNetworkRestrictionsId());
  }
  
@@ -159,7 +159,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const std::string& feature_name) const {
    Profile* profile = Profile::FromBrowserContext(browser_context_);
    UserEducationService* user_education_service =
-@@ -1348,14 +1348,14 @@ ui::IsNewFeatureAtValue RenderViewContextMenu::GetIsNewFeatureAtValue(
+@@ -1357,14 +1357,14 @@ ui::IsNewFeatureAtValue RenderViewContextMenu::GetIsNewFeatureAtValue(
    return ui::IsNewFeatureAtValue();
  }
  
@@ -176,7 +176,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderViewContextMenuBase::InitMenu();
  
    MaybeAppendGlicSmartSuggestionItem();
-@@ -1675,29 +1675,27 @@ void RenderViewContextMenu::InitMenu() {
+@@ -1684,29 +1684,27 @@ void RenderViewContextMenu::InitMenu() {
    }
  }
  
@@ -212,7 +212,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!GetBrowser()) {
      return nullptr;
    }
-@@ -1725,7 +1723,7 @@ const TemplateURL* RenderViewContextMenu::GetImageSearchProvider() const {
+@@ -1733,7 +1731,7 @@ const TemplateURL* RenderViewContextMenu::GetImageSearchProvider() const {
    return provider;
  }
  
@@ -221,7 +221,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const TemplateURL* provider) const {
    if (lens::IsDefaultSearchProviderGoogleForLens(GetProfile())) {
      // The image search branding label should always be 'Google'.
-@@ -1737,7 +1735,7 @@ std::u16string RenderViewContextMenu::GetImageSearchProviderName(
+@@ -1745,7 +1743,7 @@ std::u16string RenderViewContextMenu::GetImageSearchProviderName(
    return provider->image_search_branding_label();
  }
  
@@ -230,7 +230,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Log general ID.
  
    int enum_id =
-@@ -1852,7 +1850,7 @@ void RenderViewContextMenu::RecordUsedItem(int id) {
+@@ -1860,7 +1858,7 @@ void RenderViewContextMenu::RecordUsedItem(int id) {
    }
  }
  
@@ -239,7 +239,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // The "RenderViewContextMenu.Shown" histogram is not recorded for submenus.
    if (is_submenu) {
      return;
-@@ -1872,7 +1870,7 @@ void RenderViewContextMenu::RecordShownItem(int id, bool is_submenu) {
+@@ -1880,7 +1878,7 @@ void RenderViewContextMenu::RecordShownItem(int id, bool is_submenu) {
        GetUmaValueMax(UmaEnumIdLookupType::GeneralEnumId));
  }
  
@@ -248,7 +248,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* browser =
        GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
            embedder_web_contents_);
-@@ -1885,7 +1883,7 @@ bool RenderViewContextMenu::IsHTML5Fullscreen() const {
+@@ -1893,7 +1891,7 @@ bool RenderViewContextMenu::IsHTML5Fullscreen() const {
    return controller->IsTabFullscreen();
  }
  
@@ -257,7 +257,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* browser =
        GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
            source_web_contents_);
-@@ -1899,13 +1897,13 @@ bool RenderViewContextMenu::IsPressAndHoldEscRequiredToExitFullscreen() const {
+@@ -1907,13 +1905,13 @@ bool RenderViewContextMenu::IsPressAndHoldEscRequiredToExitFullscreen() const {
  }
  
  #if BUILDFLAG(ENABLE_PLUGINS)
@@ -273,7 +273,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(ENABLE_PRINT_PREVIEW)
    if (!print_preview_menu_observer_) {
      print_preview_menu_observer_ =
-@@ -1916,12 +1914,12 @@ void RenderViewContextMenu::AppendPrintPreviewItems() {
+@@ -1924,12 +1922,12 @@ void RenderViewContextMenu::AppendPrintPreviewItems() {
  #endif
  }
  
@@ -288,7 +288,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      bool is_full_page_translation) const {
    std::string source;
    std::string target;
-@@ -1933,12 +1931,12 @@ std::u16string RenderViewContextMenu::GetTargetLanguageDisplayName(
+@@ -1941,12 +1939,12 @@ std::u16string RenderViewContextMenu::GetTargetLanguageDisplayName(
  }
  
  #if BUILDFLAG(ENABLE_COMPOSE)
@@ -303,7 +303,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Do not Show Inspect Element for DevTools unless DevTools runs with the
    // debugFrontend query param.
    bool hide_developer_items = IsDevToolsURL(params_.page_url) &&
-@@ -1973,7 +1971,7 @@ void RenderViewContextMenu::AppendDeveloperItems() {
+@@ -1981,7 +1979,7 @@ void RenderViewContextMenu::AppendDeveloperItems() {
                                    IDS_CONTENT_CONTEXT_INSPECTELEMENT);
  }
  
@@ -312,7 +312,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Add a separator if there are any items already in the menu.
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  
-@@ -1986,7 +1984,7 @@ void RenderViewContextMenu::AppendDevtoolsForUnpackedExtensions() {
+@@ -1994,7 +1992,7 @@ void RenderViewContextMenu::AppendDevtoolsForUnpackedExtensions() {
                                    IDS_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE);
  }
  
@@ -321,7 +321,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!params_.link_url.is_empty()) {
      const bool in_app = IsInProgressiveWebApp();
  
-@@ -2270,7 +2268,7 @@ void RenderViewContextMenu::AppendLinkItems() {
+@@ -2278,7 +2276,7 @@ void RenderViewContextMenu::AppendLinkItems() {
    }
  }
  
@@ -330,7 +330,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_COPYLINKLOCATION,
                                    params_.link_url.SchemeIs(url::kMailToScheme)
                                        ? IDS_CONTENT_CONTEXT_COPYEMAILADDRESS
-@@ -2286,7 +2284,7 @@ void RenderViewContextMenu::AppendCopyLinkLocationItem() {
+@@ -2294,7 +2292,7 @@ void RenderViewContextMenu::AppendCopyLinkLocationItem() {
    }
  }
  
@@ -339,7 +339,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(IS_CHROMEOS)
    open_with_menu_observer_ =
        std::make_unique<arc::OpenWithMenu>(browser_context_, this);
-@@ -2295,7 +2293,7 @@ void RenderViewContextMenu::AppendOpenWithLinkItems() {
+@@ -2303,7 +2301,7 @@ void RenderViewContextMenu::AppendOpenWithLinkItems() {
  #endif
  }
  
@@ -348,7 +348,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(IS_CHROMEOS)
    if (!read_write_card_observer_) {
      read_write_card_observer_ =
-@@ -2307,7 +2305,7 @@ void RenderViewContextMenu::AppendReadWriteCardItems() {
+@@ -2320,7 +2318,7 @@ void RenderViewContextMenu::AppendReadWriteCardItems() {
  #endif
  }
  
@@ -357,7 +357,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(IS_CHROMEOS)
    start_smart_selection_action_menu_observer_ =
        std::make_unique<arc::StartSmartSelectionActionMenu>(
-@@ -2322,7 +2320,7 @@ void RenderViewContextMenu::AppendSmartSelectionActionItems() {
+@@ -2335,7 +2333,7 @@ void RenderViewContextMenu::AppendSmartSelectionActionItems() {
  #endif
  }
  
@@ -366,7 +366,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    Profile* const profile = Profile::FromBrowserContext(browser_context_);
    if (!apps::AppServiceProxyFactory::IsAppServiceAvailableForProfile(profile)) {
      return;
-@@ -2394,7 +2392,7 @@ void RenderViewContextMenu::AppendOpenInWebAppLinkItems() {
+@@ -2407,7 +2405,7 @@ void RenderViewContextMenu::AppendOpenInWebAppLinkItems() {
                                    ui::ImageModel::FromImage(icon));
  }
  
@@ -375,7 +375,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!params_.has_image_contents) {
      menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_LOAD_IMAGE,
                                      IDS_CONTENT_CONTEXT_LOAD_IMAGE);
-@@ -2421,7 +2419,7 @@ void RenderViewContextMenu::AppendImageItems() {
+@@ -2434,7 +2432,7 @@ void RenderViewContextMenu::AppendImageItems() {
    }
  }
  
@@ -384,7 +384,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!params_.has_image_contents) {
      return;
    }
-@@ -2462,7 +2460,7 @@ void RenderViewContextMenu::AppendSearchWebForImageItems() {
+@@ -2475,7 +2473,7 @@ void RenderViewContextMenu::AppendSearchWebForImageItems() {
    MaybePrepareForLensQuery();
  }
  
@@ -393,7 +393,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!CanAppendGlicShareImageItem()) {
      return;
    }
-@@ -2485,7 +2483,7 @@ void RenderViewContextMenu::AppendGlicShareImageItem() {
+@@ -2498,7 +2496,7 @@ void RenderViewContextMenu::AppendGlicShareImageItem() {
    }
  }
  
@@ -402,7 +402,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!CanAppendIndigoItem()) {
      return;
    }
-@@ -2505,7 +2503,7 @@ void RenderViewContextMenu::AppendIndigoItem() {
+@@ -2518,7 +2516,7 @@ void RenderViewContextMenu::AppendIndigoItem() {
    controller->OnContextMenuShown();
  }
  
@@ -411,7 +411,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    AppendMediaItems();
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_OPENAVNEWTAB,
-@@ -2517,14 +2515,14 @@ void RenderViewContextMenu::AppendAudioItems() {
+@@ -2530,14 +2528,14 @@ void RenderViewContextMenu::AppendAudioItems() {
    AppendMediaRouterItem();
  }
  
@@ -428,7 +428,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const bool use_submenu =
        base::FeatureList::IsEnabled(features::kMenuSimplification);
  
-@@ -2633,14 +2631,14 @@ void RenderViewContextMenu::AppendVideoItems() {
+@@ -2646,14 +2644,14 @@ void RenderViewContextMenu::AppendVideoItems() {
    }
  }
  
@@ -445,7 +445,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (IsFullPagePlugin()) {
      // Both full page and embedded plugins are hosted as guest now,
      // the difference is a full page plugin is not considered as savable.
-@@ -2664,7 +2662,7 @@ void RenderViewContextMenu::AppendPluginItems() {
+@@ -2677,7 +2675,7 @@ void RenderViewContextMenu::AppendPluginItems() {
    }
  }
  
@@ -454,7 +454,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    bool is_full_page_pdf_viewer = false;
  #if BUILDFLAG(ENABLE_PDF)
    is_full_page_pdf_viewer =
-@@ -2678,7 +2676,7 @@ bool RenderViewContextMenu::IsFullPagePlugin() const {
+@@ -2691,7 +2689,7 @@ bool RenderViewContextMenu::IsFullPagePlugin() const {
            (!embedder_web_contents_ || !embedder_web_contents_->IsSavable()));
  }
  
@@ -463,7 +463,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    AppendExitFullscreenItem();
  
    const bool glic_below_search =
-@@ -2856,7 +2854,7 @@ void RenderViewContextMenu::AppendPageItems() {
+@@ -2869,7 +2867,7 @@ void RenderViewContextMenu::AppendPageItems() {
    }
  }
  
@@ -472,7 +472,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* browser = GetBrowser();
    if (!browser) {
      return;
-@@ -2878,7 +2876,7 @@ void RenderViewContextMenu::AppendExitFullscreenItem() {
+@@ -2891,7 +2889,7 @@ void RenderViewContextMenu::AppendExitFullscreenItem() {
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  }
  
@@ -481,7 +481,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (menu_model_.GetItemCount()) {
      menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
    }
-@@ -2886,7 +2884,7 @@ void RenderViewContextMenu::AppendCopyItem() {
+@@ -2899,7 +2897,7 @@ void RenderViewContextMenu::AppendCopyItem() {
                                    IDS_CONTENT_CONTEXT_COPY);
  }
  
@@ -490,7 +490,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!GetPrefs(browser_context_)
             ->GetBoolean(prefs::kScrollToTextFragmentEnabled)) {
      return;
-@@ -2916,7 +2914,7 @@ void RenderViewContextMenu::AppendLinkToTextItems() {
+@@ -2929,7 +2927,7 @@ void RenderViewContextMenu::AppendLinkToTextItems() {
    }
  }
  
@@ -499,7 +499,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (features::IsMenuSimplificationEnabled() && IsPasswordField() &&
        (!params_.selection_text.empty() || params_.is_editable)) {
      return;
-@@ -2938,7 +2936,7 @@ void RenderViewContextMenu::AppendPrintItem() {
+@@ -2951,7 +2949,7 @@ void RenderViewContextMenu::AppendPrintItem() {
  #endif  // BUILDFLAG(ENABLE_PRINTING)
  }
  
@@ -508,7 +508,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const bool is_menu_simplification_enabled =
        features::IsMenuSimplificationEnabled();
    if (is_menu_simplification_enabled && IsPasswordField()) {
-@@ -2964,7 +2962,7 @@ void RenderViewContextMenu::AppendPartialTranslateItem() {
+@@ -2977,7 +2975,7 @@ void RenderViewContextMenu::AppendPartialTranslateItem() {
    }
  }
  
@@ -517,7 +517,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
      return;
    }
-@@ -2978,7 +2976,7 @@ void RenderViewContextMenu::AppendTranslateItem() {
+@@ -2991,7 +2989,7 @@ void RenderViewContextMenu::AppendTranslateItem() {
                                       ui::kColorMenuIcon, kTabMenuIconSize));
  }
  
@@ -526,7 +526,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if !BUILDFLAG(IS_CHROMEOS)
    if (search::DefaultSearchProviderIsGoogle(GetProfile())) {
      // If the target language isn't supported in partial translation, fall
-@@ -2995,7 +2993,7 @@ void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
+@@ -3008,7 +3006,7 @@ void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
  #endif  // !BUILDFLAG(IS_CHROMEOS)
  }
  
@@ -535,7 +535,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (media_router::MediaRouterEnabled(browser_context_)) {
      AddItemWithOptionalIcon(IDC_ROUTE_MEDIA, IDS_MEDIA_ROUTER_MENU_ITEM_TITLE,
                              features::IsRoundedIconsEnabled()
-@@ -3004,7 +3002,7 @@ void RenderViewContextMenu::AppendMediaRouterItem() {
+@@ -3017,7 +3015,7 @@ void RenderViewContextMenu::AppendMediaRouterItem() {
    }
  }
  
@@ -544,7 +544,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE)
            .has_value()) {
      return;
-@@ -3048,7 +3046,7 @@ void RenderViewContextMenu::AppendReadAnythingItem() {
+@@ -3061,7 +3059,7 @@ void RenderViewContextMenu::AppendReadAnythingItem() {
    }
  }
  
@@ -553,7 +553,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (base::FeatureList::IsEnabled(context_hub::features::kMemoryBanks) &&
        !menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_SAVE_TO_MEMORY_BANKS)
             .has_value()) {
-@@ -3057,7 +3055,7 @@ void RenderViewContextMenu::AppendSaveToMemoryBanksItem() {
+@@ -3070,7 +3068,7 @@ void RenderViewContextMenu::AppendSaveToMemoryBanksItem() {
    }
  }
  
@@ -562,7 +562,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (base::FeatureList::IsEnabled(context_hub::features::kMemoryBanks) &&
        base::FeatureList::IsEnabled(
            browser::context_hub::mojom::kMemoryBanksSearchPalette) &&
-@@ -3068,12 +3066,12 @@ void RenderViewContextMenu::AppendBrowseMemoryBanksItem() {
+@@ -3081,12 +3079,12 @@ void RenderViewContextMenu::AppendBrowseMemoryBanksItem() {
    }
  }
  
@@ -577,7 +577,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (IsAnyGlicWebContents(this)) {
      menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_RELOAD_GLIC,
                                      IDS_CONTENT_CONTEXT_RELOAD);
-@@ -3093,7 +3091,7 @@ void RenderViewContextMenu::AppendGlicItems() {
+@@ -3106,7 +3104,7 @@ void RenderViewContextMenu::AppendGlicItems() {
    }
  }
  
@@ -586,7 +586,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (params_.media_flags & ContextMenuData::kMediaCanRotate) {
      menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
      menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_ROTATECW,
-@@ -3103,7 +3101,7 @@ void RenderViewContextMenu::AppendRotationItems() {
+@@ -3116,7 +3114,7 @@ void RenderViewContextMenu::AppendRotationItems() {
    }
  }
  
@@ -595,7 +595,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CHECK(browser_context_, base::NotFatalUntil::M163);
  
    if (!IsSearchAllowedByPolicy()) {
-@@ -3129,7 +3127,8 @@ void RenderViewContextMenu::AppendSearchProvider() {
+@@ -3142,7 +3140,8 @@ void RenderViewContextMenu::AppendSearchProvider() {
    AutocompleteClassifierFactory::GetForProfile(GetProfile())
        ->Classify(params_.selection_text, false, false,
                   metrics::OmniboxEventProto::INVALID_SPEC, &match, nullptr);
@@ -605,7 +605,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!selection_navigation_url_.is_valid()) {
      return;
    }
-@@ -3188,7 +3187,7 @@ void RenderViewContextMenu::AppendSearchProvider() {
+@@ -3201,7 +3200,7 @@ void RenderViewContextMenu::AppendSearchProvider() {
    }
  }
  
@@ -614,7 +614,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const bool use_spelling = !IsRunningInForcedAppMode();
    if (use_spelling) {
      AppendSpellingSuggestionItems();
-@@ -3244,7 +3243,7 @@ void RenderViewContextMenu::AppendSpellingAndSearchSuggestionItems() {
+@@ -3257,7 +3256,7 @@ void RenderViewContextMenu::AppendSpellingAndSearchSuggestionItems() {
    }
  }
  
@@ -623,7 +623,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  // 'Undo' and 'Redo' for text input with no suggestions and no text selected.
  // We make an exception for OS X as context clicking will select the closest
  // word. In this case both items are always shown.
-@@ -3290,9 +3289,9 @@ void RenderViewContextMenu::AppendOtherEditableItems() {
+@@ -3303,9 +3302,9 @@ void RenderViewContextMenu::AppendOtherEditableItems() {
    submenu_model_ = chromeos::clipboard_history::ClipboardHistorySubmenuModel::
        CreateClipboardHistorySubmenuModel(
            chromeos::clipboard_history::ShowSource::kRenderViewContextSubmenu,
@@ -635,7 +635,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                                base::Unretained(this)));
    menu_model_.AddSubMenuWithStringId(IDC_CONTENT_PASTE_FROM_CLIPBOARD,
                                       IDS_CONTEXT_MENU_PASTE_FROM_CLIPBOARD,
-@@ -3332,7 +3331,7 @@ void RenderViewContextMenu::AppendOtherEditableItems() {
+@@ -3345,7 +3344,7 @@ void RenderViewContextMenu::AppendOtherEditableItems() {
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  }
  
@@ -644,7 +644,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
      return;
    }
-@@ -3349,7 +3348,7 @@ void RenderViewContextMenu::AppendLanguageSettings() {
+@@ -3362,7 +3361,7 @@ void RenderViewContextMenu::AppendLanguageSettings() {
    if (!spelling_options_submenu_observer_) {
      const int kLanguageRadioGroup = 1;
      spelling_options_submenu_observer_ =
@@ -653,7 +653,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                                                           kLanguageRadioGroup);
    }
  
-@@ -3358,7 +3357,7 @@ void RenderViewContextMenu::AppendLanguageSettings() {
+@@ -3371,7 +3370,7 @@ void RenderViewContextMenu::AppendLanguageSettings() {
  #endif
  }
  
@@ -662,7 +662,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
      return;
    }
-@@ -3371,7 +3370,7 @@ void RenderViewContextMenu::AppendSpellingSuggestionItems() {
+@@ -3384,7 +3383,7 @@ void RenderViewContextMenu::AppendSpellingSuggestionItems() {
    spelling_suggestions_menu_observer_->InitMenu(params_);
  }
  
@@ -671,7 +671,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
    if (!accessibility_labels_menu_observer_) {
      accessibility_labels_menu_observer_ =
-@@ -3382,7 +3381,7 @@ bool RenderViewContextMenu::AppendAccessibilityLabelsItems() {
+@@ -3395,7 +3394,7 @@ bool RenderViewContextMenu::AppendAccessibilityLabelsItems() {
    return accessibility_labels_menu_observer_->ShouldShowLabelsItem();
  }
  
@@ -680,7 +680,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!base::FeatureList::IsEnabled(dictation::kDictation)) {
      return;
    }
-@@ -3406,7 +3405,7 @@ void RenderViewContextMenu::AppendDictationItems() {
+@@ -3419,7 +3418,7 @@ void RenderViewContextMenu::AppendDictationItems() {
    }
  }
  
@@ -689,7 +689,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const custom_handlers::ProtocolHandlerRegistry::ProtocolHandlerList handlers =
        GetHandlersForLinkUrl();
    if (handlers.empty()) {
-@@ -3435,7 +3434,7 @@ void RenderViewContextMenu::AppendProtocolHandlerSubMenu() {
+@@ -3448,7 +3447,7 @@ void RenderViewContextMenu::AppendProtocolHandlerSubMenu() {
        &protocol_handler_submenu_model_);
  }
  
@@ -698,7 +698,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    size_t items_initial = menu_model_.GetItemCount();
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
    // Check if the starting separator got added.
-@@ -3452,7 +3451,7 @@ void RenderViewContextMenu::AppendSharingItems() {
+@@ -3465,7 +3464,7 @@ void RenderViewContextMenu::AppendSharingItems() {
    }
  }
  
@@ -707,7 +707,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    auto* entry_point_controller =
        GetBrowser() ? lens::LensOverlayEntryPointController::From(GetBrowser())
                     : nullptr;
-@@ -3550,7 +3549,7 @@ void RenderViewContextMenu::AppendRegionSearchItem() {
+@@ -3563,7 +3562,7 @@ void RenderViewContextMenu::AppendRegionSearchItem() {
    }
  }
  
@@ -716,7 +716,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (captions::IsLiveCaptionFeatureSupported() &&
        base::FeatureList::IsEnabled(media::kLiveCaptionRightClick)) {
      PrefService* prefs = GetPrefs(browser_context_);
-@@ -3563,7 +3562,7 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
+@@ -3576,7 +3575,7 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
  
  // Menu delegate functions -----------------------------------------------------
  
@@ -725,7 +725,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(IS_CHROMEOS)
    // Disable context menu in locked fullscreen mode to prevent users from
    // exiting this mode (the menu is not really disabled as the user can still
-@@ -3917,7 +3916,7 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+@@ -3930,7 +3929,7 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
    }
  }
  
@@ -734,7 +734,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (RenderViewContextMenuBase::IsCommandIdChecked(id)) {
      return true;
    }
-@@ -3947,7 +3946,7 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
+@@ -3960,7 +3959,7 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
    return false;
  }
  
@@ -743,7 +743,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (command_id == IDC_CONTENT_CONTEXT_PICTUREINPICTURE &&
        base::FeatureList::IsEnabled(features::kMenuSimplification)) {
      return true;
-@@ -3955,7 +3954,7 @@ bool RenderViewContextMenu::IsItemForCommandIdDynamic(int command_id) const {
+@@ -3968,7 +3967,7 @@ bool RenderViewContextMenu::IsItemForCommandIdDynamic(int command_id) const {
    return RenderViewContextMenuBase::IsItemForCommandIdDynamic(command_id);
  }
  
@@ -752,7 +752,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      int command_id) const {
    if (command_id == IDC_CONTENT_CONTEXT_PICTUREINPICTURE &&
        base::FeatureList::IsEnabled(features::kMenuSimplification)) {
-@@ -3964,7 +3963,7 @@ std::u16string RenderViewContextMenu::GetLabelForCommandId(
+@@ -3977,7 +3976,7 @@ std::u16string RenderViewContextMenu::GetLabelForCommandId(
    return RenderViewContextMenuBase::GetLabelForCommandId(command_id);
  }
  
@@ -761,7 +761,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      int command_id) const {
    if (command_id == IDC_CONTENT_CONTEXT_PICTUREINPICTURE &&
        base::FeatureList::IsEnabled(features::kMenuSimplification)) {
-@@ -3980,14 +3979,14 @@ ui::ImageModel RenderViewContextMenu::GetIconForCommandId(
+@@ -3993,14 +3992,14 @@ ui::ImageModel RenderViewContextMenu::GetIconForCommandId(
    return RenderViewContextMenuBase::GetIconForCommandId(command_id);
  }
  
@@ -778,7 +778,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const GURL& url,
      const GURL& referring_url,
      const url::Origin& initiator,
-@@ -4002,7 +4001,7 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
+@@ -4015,7 +4014,7 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
        started_from_context_menu, std::move(navigation_handle_callback));
  }
  
@@ -787,7 +787,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderViewContextMenuBase::ExecuteCommand(id, event_flags);
    if (command_executed_) {
      return;
-@@ -4166,7 +4165,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4179,7 +4178,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
      case IDC_CONTENT_CONTEXT_SEARCHWEBFORVIDEOFRAME:
        enterprise_data_protection::ShouldAllowSearchWith(
            GetWebContentsForDataControls(), /*selection_size=*/0,
@@ -796,7 +796,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                           weak_pointer_factory_.GetWeakPtr(), event_flags,
                           /*is_lens_query=*/id ==
                               IDC_CONTENT_CONTEXT_SEARCHLENSFORVIDEOFRAME));
-@@ -4558,7 +4557,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4571,7 +4570,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
        // fallback ui::ShowEmojiPanel() path when !browser as well.
        // TODO(avi): Do we need to attach the fullscreen block to the emoji
        // panel?
@@ -805,7 +805,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
            weak_pointer_factory_.GetWeakPtr();
        if (!source_web_contents_->ForSecurityDropFullscreen(
                /*display_id=*/display::kInvalidDisplayId)) {
-@@ -4596,16 +4595,16 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4609,16 +4608,16 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
    }
  }
  
@@ -825,7 +825,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (is_checked) {
      menu_model_.AddCheckItemWithStringId(
          IDC_CONTENT_CONTEXT_ACCESSIBILITY_LABELS_TOGGLE,
-@@ -4626,47 +4625,49 @@ void RenderViewContextMenu::AddAccessibilityLabelsServiceItem(bool is_checked) {
+@@ -4639,47 +4638,49 @@ void RenderViewContextMenu::AddAccessibilityLabelsServiceItem(bool is_checked) {
    }
  }
  
@@ -884,7 +884,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (features::IsMenuSimplificationEnabled()) {
      return GetElidedSelectionText(25, gfx::CHARACTER_BREAK);
    }
-@@ -4674,24 +4675,24 @@ std::u16string RenderViewContextMenu::PrintableSelectionText() {
+@@ -4687,24 +4688,24 @@ std::u16string RenderViewContextMenu::PrintableSelectionText() {
    return GetElidedSelectionText(kMaxSelectionTextLength, gfx::WORD_BREAK);
  }
  
@@ -913,7 +913,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const GURL& item_url) const {
    PrefService* local_state = g_browser_process->local_state();
    CHECK(local_state, base::NotFatalUntil::M163);
-@@ -4717,12 +4718,12 @@ bool RenderViewContextMenu::IsSaveAsItemAllowedByPolicy(
+@@ -4730,12 +4731,12 @@ bool RenderViewContextMenu::IsSaveAsItemAllowedByPolicy(
    return true;
  }
  
@@ -928,7 +928,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* browser = GetBrowser();
    return lens::features::
               IsLensOverlayTextSelectionContextMenuEntrypointEnabled() &&
-@@ -4733,13 +4734,13 @@ bool RenderViewContextMenu::ShouldOpenTextQueryInLens() const {
+@@ -4746,13 +4747,13 @@ bool RenderViewContextMenu::ShouldOpenTextQueryInLens() const {
  
  // Controller functions --------------------------------------------------------
  
@@ -944,7 +944,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (extensions::MimeHandlerViewGuest::FromRenderFrameHost(
            GetRenderFrameHost())) {
      return false;
-@@ -4753,7 +4754,7 @@ bool RenderViewContextMenu::IsViewSourceEnabled() const {
+@@ -4766,7 +4767,7 @@ bool RenderViewContextMenu::IsViewSourceEnabled() const {
           embedder_web_contents_->GetController().CanViewSource();
  }
  
@@ -953,7 +953,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (id == IDC_CONTENT_CONTEXT_INSPECTELEMENT ||
        id == IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE) {
      PrefService* prefs = GetPrefs(browser_context_);
-@@ -4765,7 +4766,7 @@ bool RenderViewContextMenu::IsDevCommandEnabled(int id) const {
+@@ -4778,7 +4779,7 @@ bool RenderViewContextMenu::IsDevCommandEnabled(int id) const {
    return true;
  }
  
@@ -962,7 +962,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ChromeTranslateClient* chrome_translate_client =
        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
    // If no |chrome_translate_client| attached with this WebContents, or
-@@ -4790,7 +4791,7 @@ bool RenderViewContextMenu::IsTranslateEnabled() const {
+@@ -4803,7 +4804,7 @@ bool RenderViewContextMenu::IsTranslateEnabled() const {
           !search::IsInstantNTP(embedder_web_contents_);
  }
  
@@ -971,7 +971,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!IsSaveAsItemAllowedByPolicy(params_.link_url)) {
      return false;
    }
-@@ -4816,7 +4817,7 @@ bool RenderViewContextMenu::IsSaveLinkAsEnabled() const {
+@@ -4829,7 +4830,7 @@ bool RenderViewContextMenu::IsSaveLinkAsEnabled() const {
           ProfileIOData::IsHandledProtocol(params_.link_url.GetScheme());
  }
  
@@ -980,7 +980,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!IsSaveAsItemAllowedByPolicy(params_.src_url)) {
      return false;
    }
-@@ -4824,7 +4825,7 @@ bool RenderViewContextMenu::IsSaveImageAsEnabled() const {
+@@ -4837,7 +4838,7 @@ bool RenderViewContextMenu::IsSaveImageAsEnabled() const {
    return params_.has_image_contents;
  }
  
@@ -989,7 +989,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const GURL& url = params_.src_url;
    if (!IsSaveAsItemAllowedByPolicy(url)) {
      return false;
-@@ -4842,7 +4843,7 @@ bool RenderViewContextMenu::IsSaveAsEnabled() const {
+@@ -4855,7 +4856,7 @@ bool RenderViewContextMenu::IsSaveAsEnabled() const {
    return can_save;
  }
  
@@ -998,7 +998,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CoreTabHelper* core_tab_helper =
        CoreTabHelper::FromWebContents(embedder_web_contents_);
    if (!core_tab_helper) {
-@@ -4869,7 +4870,7 @@ bool RenderViewContextMenu::IsSavePageEnabled() const {
+@@ -4882,7 +4883,7 @@ bool RenderViewContextMenu::IsSavePageEnabled() const {
    return content::IsSavableURL(url);
  }
  
@@ -1007,7 +1007,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!(params_.edit_flags & ContextMenuDataEditFlags::kCanPaste)) {
      return false;
    }
-@@ -4877,7 +4878,7 @@ bool RenderViewContextMenu::IsPasteEnabled() const {
+@@ -4890,7 +4891,7 @@ bool RenderViewContextMenu::IsPasteEnabled() const {
    return is_paste_enabled_;
  }
  
@@ -1016,7 +1016,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(IS_CHROMEOS)
    const policy::DlpRulesManager* dlp_rules_manager = GetDlpRulesManager();
    if (!dlp_rules_manager) {
-@@ -4896,7 +4897,7 @@ bool RenderViewContextMenu::IsOpenLinkAllowedByDlp(const GURL& link_url) const {
+@@ -4909,7 +4910,7 @@ bool RenderViewContextMenu::IsOpenLinkAllowedByDlp(const GURL& link_url) const {
  #endif
  }
  
@@ -1025,7 +1025,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!(params_.edit_flags & ContextMenuDataEditFlags::kCanPaste)) {
      return false;
    }
-@@ -4904,7 +4905,7 @@ bool RenderViewContextMenu::IsPasteAndMatchStyleEnabled() const {
+@@ -4917,7 +4918,7 @@ bool RenderViewContextMenu::IsPasteAndMatchStyleEnabled() const {
    return is_paste_and_match_style_enabled_;
  }
  
@@ -1034,7 +1034,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!base::FeatureList::IsEnabled(kContextMenuCommandsTargetSourceFrame)) {
      return true;
    }
-@@ -4916,7 +4917,7 @@ bool RenderViewContextMenu::CanSendEditCommandToSourceFrame() const {
+@@ -4929,7 +4930,7 @@ bool RenderViewContextMenu::CanSendEditCommandToSourceFrame() const {
           source_web_contents_->GetFocusedFrame() == source_frame;
  }
  
@@ -1043,7 +1043,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (IsAnyGlicWebContents(this)) {
      return GetPrefs(browser_context_)->GetBoolean(prefs::kPrintingEnabled) &&
             (source_web_contents_ && !source_web_contents_->IsCrashed());
-@@ -4931,7 +4932,7 @@ bool RenderViewContextMenu::IsPrintPreviewEnabled() const {
+@@ -4944,7 +4945,7 @@ bool RenderViewContextMenu::IsPrintPreviewEnabled() const {
    return browser && chrome::CanPrint(browser);
  }
  
@@ -1052,7 +1052,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!GetBrowser() || !GetProfile()) {
      return false;
    }
-@@ -4955,7 +4956,7 @@ bool RenderViewContextMenu::IsQRCodeGeneratorEnabled() const {
+@@ -4968,7 +4969,7 @@ bool RenderViewContextMenu::IsQRCodeGeneratorEnabled() const {
        IsGeneratorAvailable(entry->GetURL());
  }
  
@@ -1061,7 +1061,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!GetBrowser()) {
      return false;
    }
-@@ -4981,7 +4982,7 @@ bool RenderViewContextMenu::IsRegionSearchEnabled() const {
+@@ -4994,7 +4995,7 @@ bool RenderViewContextMenu::IsRegionSearchEnabled() const {
  #endif  // BUILDFLAG(ENABLE_LENS_DESKTOP_GOOGLE_BRANDED_FEATURES)
  }
  
@@ -1070,7 +1070,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if ((params_.media_flags & ContextMenuData::kMediaEncrypted) != 0 ||
        (params_.media_flags & ContextMenuData::kMediaHasReadableVideoFrame) ==
            0) {
-@@ -4998,7 +4999,7 @@ bool RenderViewContextMenu::IsVideoFrameItemEnabled(int id) const {
+@@ -5011,7 +5012,7 @@ bool RenderViewContextMenu::IsVideoFrameItemEnabled(int id) const {
  }
  
  // Returns true if the item was appended.
@@ -1079,7 +1079,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      bool for_image,
      bool draw_icon,
      bool add_separator,
-@@ -5040,7 +5041,7 @@ bool RenderViewContextMenu::AppendQRCodeGeneratorItem(
+@@ -5053,7 +5054,7 @@ bool RenderViewContextMenu::AppendQRCodeGeneratorItem(
    return true;
  }
  
@@ -1088,7 +1088,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!embedder_web_contents_) {
      return;
    }
-@@ -5108,7 +5109,7 @@ void RenderViewContextMenu::AppendSendTabToSelfItem(bool add_separator) {
+@@ -5121,7 +5122,7 @@ void RenderViewContextMenu::AppendSendTabToSelfItem(bool add_separator) {
  }
  
  std::unique_ptr<ui::DataTransferEndpoint>
@@ -1097,7 +1097,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderFrameHost* render_frame_host = GetRenderFrameHost();
    if (render_frame_host) {
      return std::make_unique<ui::DataTransferEndpoint>(
-@@ -5120,7 +5121,7 @@ RenderViewContextMenu::CreateDataEndpoint(bool notify_if_restricted) const {
+@@ -5133,7 +5134,7 @@ RenderViewContextMenu::CreateDataEndpoint(bool notify_if_restricted) const {
    return nullptr;
  }
  
@@ -1106,7 +1106,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!media_router::MediaRouterEnabled(browser_context_)) {
      return false;
    }
-@@ -5145,7 +5146,7 @@ bool RenderViewContextMenu::IsRouteMediaEnabled() const {
+@@ -5158,7 +5159,7 @@ bool RenderViewContextMenu::IsRouteMediaEnabled() const {
    return !manager || !manager->IsDialogActive();
  }
  
@@ -1115,7 +1115,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!base::FeatureList::IsEnabled(kContextMenuCommandsTargetSourceFrame)) {
      source_web_contents_->ReloadFocusedFrame();
      return;
-@@ -5160,7 +5161,7 @@ void RenderViewContextMenu::ExecReloadFrame() {
+@@ -5173,7 +5174,7 @@ void RenderViewContextMenu::ExecReloadFrame() {
    }
  }
  
@@ -1124,7 +1124,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    std::optional<webapps::AppId> app_id =
        web_app::FindInstalledAppWithUrlInScope(
            Profile::FromBrowserContext(browser_context_), params_.link_url);
-@@ -5200,7 +5201,7 @@ void RenderViewContextMenu::ExecOpenWebApp() {
+@@ -5213,7 +5214,7 @@ void RenderViewContextMenu::ExecOpenWebApp() {
        ->LaunchAppWithParams(std::move(launch_params));
  }
  
@@ -1133,7 +1133,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                                                  int handler_index) {
    if (!is_protocol_submenu_valid_) {
      // A protocol was changed since the time that the menu was built, so the
-@@ -5224,7 +5225,7 @@ void RenderViewContextMenu::ExecProtocolHandler(int event_flags,
+@@ -5237,7 +5238,7 @@ void RenderViewContextMenu::ExecProtocolHandler(int event_flags,
            ui::PAGE_TRANSITION_LINK);
  }
  
@@ -1142,7 +1142,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CHECK_GE(profile_index, 0, base::NotFatalUntil::M163);
    CHECK_LE(profile_index, static_cast<int>(profile_link_paths_.size()),
             base::NotFatalUntil::M163);
-@@ -5236,7 +5237,7 @@ void RenderViewContextMenu::ExecOpenLinkInProfile(int profile_index) {
+@@ -5249,7 +5250,7 @@ void RenderViewContextMenu::ExecOpenLinkInProfile(int profile_index) {
  }
  
  #if BUILDFLAG(ENABLE_COMPOSE)
@@ -1151,7 +1151,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ChromeComposeClient* client = GetChromeComposeClient();
    if (!client) {
      compose::LogOpenComposeDialogResult(
-@@ -5265,19 +5266,19 @@ void RenderViewContextMenu::ExecOpenCompose() {
+@@ -5278,19 +5279,19 @@ void RenderViewContextMenu::ExecOpenCompose() {
  }
  #endif
  
@@ -1174,7 +1174,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if !BUILDFLAG(IS_ANDROID)
    BrowserWindowInterface* browser = GetBrowser();
    if (!browser || !source_web_contents_) {
-@@ -5319,7 +5320,7 @@ void RenderViewContextMenu::ExecSaveToMemoryBanks() {
+@@ -5332,7 +5333,7 @@ void RenderViewContextMenu::ExecSaveToMemoryBanks() {
  #endif  // !BUILDFLAG(IS_ANDROID)
  }
  
@@ -1183,7 +1183,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if !BUILDFLAG(IS_ANDROID)
    if (!GetBrowser() || !source_web_contents_) {
      return;
-@@ -5330,7 +5331,7 @@ void RenderViewContextMenu::ExecBrowseMemoryBanks() {
+@@ -5343,7 +5344,7 @@ void RenderViewContextMenu::ExecBrowseMemoryBanks() {
  #endif  // !BUILDFLAG(IS_ANDROID)
  }
  
@@ -1192,7 +1192,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    base::RecordAction(UserMetricsAction("DevTools_InspectElement"));
    RenderFrameHost* render_frame_host = GetRenderFrameHost();
    if (!render_frame_host) {
-@@ -5339,7 +5340,7 @@ void RenderViewContextMenu::ExecInspectElement() {
+@@ -5352,7 +5353,7 @@ void RenderViewContextMenu::ExecInspectElement() {
    DevToolsWindow::InspectElement(render_frame_host, params_.x, params_.y);
  }
  
@@ -1201,7 +1201,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const Extension* platform_app = GetExtension();
    CHECK(platform_app, base::NotFatalUntil::M163);
    CHECK(platform_app->is_platform_app(), base::NotFatalUntil::M163);
-@@ -5348,7 +5349,7 @@ void RenderViewContextMenu::ExecInspectBackgroundPage() {
+@@ -5361,7 +5362,7 @@ void RenderViewContextMenu::ExecInspectBackgroundPage() {
        platform_app, GetProfile(), DevToolsOpenedByAction::kContextMenuInspect);
  }
  
@@ -1210,7 +1210,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    Profile* const profile = Profile::FromBrowserContext(browser_context_);
    CHECK(profile);
    if (profile->IsChild()) {
-@@ -5358,21 +5359,21 @@ void RenderViewContextMenu::CheckSupervisedUserURLFilterAndSaveLinkAs() {
+@@ -5371,21 +5372,21 @@ void RenderViewContextMenu::CheckSupervisedUserURLFilterAndSaveLinkAs() {
              params_.link_url,
              /*skip_manual_parent_filter=*/false,
              base::BindOnce(
@@ -1235,7 +1235,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderFrameHost* render_frame_host = GetRenderFrameHost();
    if (!render_frame_host) {
      return;
-@@ -5416,7 +5417,7 @@ void RenderViewContextMenu::ExecSaveLinkAs() {
+@@ -5429,7 +5430,7 @@ void RenderViewContextMenu::ExecSaveLinkAs() {
    browser_context_->GetDownloadManager()->DownloadUrl(std::move(dl_params));
  }
  
@@ -1244,7 +1244,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderFrameHost* frame_host = GetRenderFrameHost();
    if (!frame_host) {
      return;
-@@ -5468,7 +5469,7 @@ void RenderViewContextMenu::ExecSaveAs() {
+@@ -5481,7 +5482,7 @@ void RenderViewContextMenu::ExecSaveAs() {
                                               frame_host, is_subresource);
  }
  
@@ -1253,7 +1253,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Context menus remain open across navigations on Views platforms. Bail out
    // if the originating document is no longer the active primary page to avoid
    // cross-navigation selection leaks, eligibility bypasses, or null-derefs.
-@@ -5488,7 +5489,7 @@ void RenderViewContextMenu::ExecGlic() {
+@@ -5501,7 +5502,7 @@ void RenderViewContextMenu::ExecGlic() {
    }
  }
  
@@ -1262,7 +1262,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // See `ExecGlic()` for why the source document must still be active.
    content::RenderFrameHost* source_frame =
        source_document_at_menu_open_.AsRenderFrameHostIfValid();
-@@ -5503,7 +5504,7 @@ void RenderViewContextMenu::ExecGlicSmartSuggestion() {
+@@ -5516,7 +5517,7 @@ void RenderViewContextMenu::ExecGlicSmartSuggestion() {
        *source_frame, params_);
  }
  
@@ -1271,7 +1271,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!glic::GlicEnabling::IsShareImageEnabledForProfile(GetProfile())) {
      // If this has changed since the context menu was summoned, bail early.
      return;
-@@ -5516,7 +5517,7 @@ void RenderViewContextMenu::ExecGlicShareImage() {
+@@ -5529,7 +5530,7 @@ void RenderViewContextMenu::ExecGlicShareImage() {
    }
  }
  
@@ -1280,7 +1280,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // See `ExecGlic()` for why the source document must still be active.
    content::RenderFrameHost* source_frame =
        source_document_at_menu_open_.AsRenderFrameHostIfValid();
-@@ -5545,7 +5546,7 @@ void RenderViewContextMenu::ExecIndigo() {
+@@ -5558,7 +5559,7 @@ void RenderViewContextMenu::ExecIndigo() {
    }
  }
  
@@ -1289,7 +1289,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* browser = GetBrowser();
    if (!browser) {
      NOTREACHED();
-@@ -5557,7 +5558,7 @@ void RenderViewContextMenu::ExecExitFullscreen() {
+@@ -5570,7 +5571,7 @@ void RenderViewContextMenu::ExecExitFullscreen() {
    }
  }
  
@@ -1298,7 +1298,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ui::ScopedClipboardWriter scw(
        ui::ClipboardBuffer::kCopyPaste,
        CreateDataEndpoint(/*notify_if_restricted=*/true));
-@@ -5565,7 +5566,7 @@ void RenderViewContextMenu::ExecCopyLinkText() {
+@@ -5578,7 +5579,7 @@ void RenderViewContextMenu::ExecCopyLinkText() {
    scw.WriteText(params_.link_text);
  }
  
@@ -1307,7 +1307,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderFrameHost* frame_host = GetRenderFrameHost();
    if (!frame_host) {
      return;
-@@ -5613,7 +5614,7 @@ void RenderViewContextMenu::ExecCopyImageAt() {
+@@ -5626,7 +5627,7 @@ void RenderViewContextMenu::ExecCopyImageAt() {
  #endif
  }
  
@@ -1316,7 +1316,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CoreTabHelper* core_tab_helper =
        CoreTabHelper::FromWebContents(source_web_contents_);
    if (!core_tab_helper) {
-@@ -5651,7 +5652,7 @@ void RenderViewContextMenu::ExecSearchLensForImage(int event_flags) {
+@@ -5664,7 +5665,7 @@ void RenderViewContextMenu::ExecSearchLensForImage(int event_flags) {
      auto* frame = chrome_render_frame.get();
  
      frame->RequestBitmapForContextNodeWithBoundsHint(base::BindOnce(
@@ -1325,7 +1325,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
          weak_pointer_factory_.GetWeakPtr(), std::move(chrome_render_frame),
          lens::LensOverlayInvocationSource::kContentAreaContextMenuImage,
          tab_bounds, view_bounds, device_scale_factor));
-@@ -5672,7 +5673,7 @@ void RenderViewContextMenu::ExecSearchLensForImage(int event_flags) {
+@@ -5685,7 +5686,7 @@ void RenderViewContextMenu::ExecSearchLensForImage(int event_flags) {
    }
  }
  
@@ -1334,7 +1334,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      mojo::AssociatedRemote<chrome::mojom::ChromeRenderFrame>
          chrome_render_frame,
      lens::LensOverlayInvocationSource invocation_source,
-@@ -5692,7 +5693,7 @@ void RenderViewContextMenu::OpenLensOverlayWithPreselectedRegion(
+@@ -5705,7 +5706,7 @@ void RenderViewContextMenu::OpenLensOverlayWithPreselectedRegion(
        region_bitmap);
  }
  
@@ -1343,7 +1343,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      int event_flags,
      bool is_google_default_search_provider) {
    BrowserWindowInterface* browser = GetBrowser();
-@@ -5747,7 +5748,7 @@ void RenderViewContextMenu::ExecRegionSearch(
+@@ -5760,7 +5761,7 @@ void RenderViewContextMenu::ExecRegionSearch(
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
  }
  
@@ -1352,7 +1352,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    CoreTabHelper* core_tab_helper =
        CoreTabHelper::FromWebContents(source_web_contents_);
    if (!core_tab_helper) {
-@@ -5762,7 +5763,7 @@ void RenderViewContextMenu::ExecSearchWebForImage() {
+@@ -5775,7 +5776,7 @@ void RenderViewContextMenu::ExecSearchWebForImage() {
    core_tab_helper->SearchByImage(render_frame_host, params().src_url);
  }
  
@@ -1361,7 +1361,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    RenderFrameHost* render_frame_host = GetRenderFrameHost();
    if (!render_frame_host) {
      return;
-@@ -5773,21 +5774,21 @@ void RenderViewContextMenu::ExecLoadImage() {
+@@ -5786,21 +5787,21 @@ void RenderViewContextMenu::ExecLoadImage() {
    chrome_render_frame->RequestReloadImageForContextNode();
  }
  
@@ -1386,7 +1386,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    base::RecordAction(UserMetricsAction("MediaContextMenu_SaveVideoFrameAs"));
    RecordDownloadSource(DOWNLOAD_INITIATED_BY_CONTEXT_MENU);
    MediaPlayerAction(blink::mojom::MediaPlayerAction(
-@@ -5795,7 +5796,7 @@ void RenderViewContextMenu::ExecSaveVideoFrameAs() {
+@@ -5808,7 +5809,7 @@ void RenderViewContextMenu::ExecSaveVideoFrameAs() {
        /*enable=*/true));
  }
  
@@ -1395,7 +1395,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    base::RecordAction(UserMetricsAction("MediaContextMenu_CopyVideoFrame"));
    MediaPlayerAction(blink::mojom::MediaPlayerAction(
        blink::mojom::MediaPlayerActionType::kCopyVideoFrame,
-@@ -5819,7 +5820,7 @@ void RenderViewContextMenu::ExecCopyVideoFrame() {
+@@ -5832,7 +5833,7 @@ void RenderViewContextMenu::ExecCopyVideoFrame() {
  #endif
  }
  
@@ -1404,7 +1404,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
                                                      bool is_lens_query) {
    base::RecordAction(UserMetricsAction("MediaContextMenu_SearchForVideoFrame"));
  
-@@ -5832,12 +5833,12 @@ void RenderViewContextMenu::ExecSearchForVideoFrame(int event_flags,
+@@ -5845,12 +5846,12 @@ void RenderViewContextMenu::ExecSearchForVideoFrame(int event_flags,
        gfx::Point(params_.x, params_.y),
        gfx::Size(lens::kMaxPixelsForImageSearch, lens::kMaxPixelsForImageSearch),
        lens::kMaxAreaForImageSearch,
@@ -1419,7 +1419,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    PrefService* prefs = GetPrefs(browser_context_);
    bool is_enabled = !prefs->GetBoolean(prefs::kLiveCaptionEnabled);
    prefs->SetBoolean(prefs::kLiveCaptionEnabled, is_enabled);
-@@ -5845,20 +5846,20 @@ void RenderViewContextMenu::ExecLiveCaption() {
+@@ -5858,20 +5859,20 @@ void RenderViewContextMenu::ExecLiveCaption() {
                              is_enabled);
  }
  
@@ -1443,7 +1443,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const Extension* platform_app = GetExtension();
    CHECK(platform_app, base::NotFatalUntil::M163);
    CHECK(platform_app->is_platform_app(), base::NotFatalUntil::M163);
-@@ -5867,7 +5868,7 @@ void RenderViewContextMenu::ExecReloadPackagedApp() {
+@@ -5880,7 +5881,7 @@ void RenderViewContextMenu::ExecReloadPackagedApp() {
        ->ReloadExtension(platform_app->id());
  }
  
@@ -1452,7 +1452,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const Extension* platform_app = GetExtension();
    CHECK(platform_app, base::NotFatalUntil::M163);
    CHECK(platform_app->is_platform_app(), base::NotFatalUntil::M163);
-@@ -5876,7 +5877,7 @@ void RenderViewContextMenu::ExecRestartPackagedApp() {
+@@ -5889,7 +5890,7 @@ void RenderViewContextMenu::ExecRestartPackagedApp() {
        ->RestartApplication(platform_app->id());
  }
  
@@ -1461,7 +1461,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  #if BUILDFLAG(ENABLE_PRINTING)
    const bool print_preview_disabled =
        GetPrefs(browser_context_)->GetBoolean(prefs::kPrintPreviewDisabled);
-@@ -5896,7 +5897,7 @@ void RenderViewContextMenu::ExecPrint() {
+@@ -5909,7 +5910,7 @@ void RenderViewContextMenu::ExecPrint() {
  #endif  // BUILDFLAG(ENABLE_PRINTING)
  }
  
@@ -1470,7 +1470,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    base::RecordAction(UserMetricsAction("MediaContextMenu_RouteMedia"));
  
    media_router::MediaRouterDialogController* dialog_controller =
-@@ -5910,7 +5911,7 @@ void RenderViewContextMenu::ExecRouteMedia() {
+@@ -5923,7 +5924,7 @@ void RenderViewContextMenu::ExecRouteMedia() {
        media_router::MediaRouterDialogActivationLocation::CONTEXTUAL_MENU);
  }
  
@@ -1479,7 +1479,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ChromeTranslateClient* chrome_translate_client =
        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
    if (!chrome_translate_client) {
-@@ -5924,7 +5925,7 @@ void RenderViewContextMenu::ExecTranslate() {
+@@ -5937,7 +5938,7 @@ void RenderViewContextMenu::ExecTranslate() {
                             /*triggered_from_menu=*/true);
  }
  
@@ -1488,7 +1488,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    std::string source_language;
    std::string target_language;
  
-@@ -5945,7 +5946,7 @@ void RenderViewContextMenu::ExecPartialTranslate() {
+@@ -5958,7 +5959,7 @@ void RenderViewContextMenu::ExecPartialTranslate() {
    }
  }
  
@@ -1497,7 +1497,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
  // Open the browser language settings.
  // Exception: On Ash, the browser language settings consists solely of a link to
  // the OS language settings, so just open the OS settings directly.
-@@ -5960,7 +5961,7 @@ void RenderViewContextMenu::ExecLanguageSettings(int event_flags) {
+@@ -5973,7 +5974,7 @@ void RenderViewContextMenu::ExecLanguageSettings(int event_flags) {
  #endif
  }
  
@@ -1506,7 +1506,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    base::RecordAction(
        UserMetricsAction("RegisterProtocolHandler.ContextMenu_Settings"));
    ui::mojom::WindowOpenDisposition disposition = ui::DispositionFromEventFlags(
-@@ -5969,7 +5970,7 @@ void RenderViewContextMenu::ExecProtocolHandlerSettings(int event_flags) {
+@@ -5982,7 +5983,7 @@ void RenderViewContextMenu::ExecProtocolHandlerSettings(int event_flags) {
    OpenURL(url, GURL(), {}, disposition, ui::PAGE_TRANSITION_LINK);
  }
  
@@ -1515,7 +1515,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (glic_item_shown_) {
      return;
    }
-@@ -6038,7 +6039,7 @@ void RenderViewContextMenu::MaybeAppendOpenGlicItem(bool add_separator) {
+@@ -6051,7 +6052,7 @@ void RenderViewContextMenu::MaybeAppendOpenGlicItem(bool add_separator) {
    }
  }
  
@@ -1524,7 +1524,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    auto* identity_manager = IdentityManagerFactory::GetForProfile(GetProfile());
    return IsNormalBrowser() && !IsAnyGlicWebContents(this) &&
           glic::GlicEnabling::IsEnabledForProfile(GetProfile()) &&
-@@ -6049,7 +6050,7 @@ bool RenderViewContextMenu::CanAppendGlicSmartSuggestionItem() const {
+@@ -6062,7 +6063,7 @@ bool RenderViewContextMenu::CanAppendGlicSmartSuggestionItem() const {
           IsPageContextEligible(embedder_web_contents_);
  }
  
@@ -1533,7 +1533,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const std::u16string& label) {
    menu_model_.AddItemWithIcon(
        IDC_CONTENT_CONTEXT_GLIC_SMART_SUGGESTION, label,
-@@ -6064,7 +6065,7 @@ void RenderViewContextMenu::AppendGlicSmartSuggestionItem(
+@@ -6077,7 +6078,7 @@ void RenderViewContextMenu::AppendGlicSmartSuggestionItem(
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  }
  
@@ -1542,7 +1542,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!CanAppendGlicSmartSuggestionItem() || IsPasswordField()) {
      return;
    }
-@@ -6112,7 +6113,7 @@ void RenderViewContextMenu::MaybeAppendGlicSmartSuggestionItem() {
+@@ -6125,7 +6126,7 @@ void RenderViewContextMenu::MaybeAppendGlicSmartSuggestionItem() {
    AppendGlicSmartSuggestionItem(label);
  }
  
@@ -1551,7 +1551,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    bool picture_in_picture_active =
        IsCommandIdChecked(IDC_CONTENT_CONTEXT_PICTUREINPICTURE);
  
-@@ -6129,7 +6130,7 @@ void RenderViewContextMenu::ExecPictureInPicture() {
+@@ -6142,7 +6143,7 @@ void RenderViewContextMenu::ExecPictureInPicture() {
        !picture_in_picture_active));
  }
  
@@ -1560,7 +1560,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const blink::mojom::MediaPlayerAction& action) {
    if (auto* frame_host = GetRenderFrameHost(); frame_host) {
      frame_host->ExecuteMediaPlayerActionAtLocation(
-@@ -6137,7 +6138,7 @@ void RenderViewContextMenu::MediaPlayerAction(
+@@ -6150,7 +6151,7 @@ void RenderViewContextMenu::MediaPlayerAction(
    }
  }
  
@@ -1569,7 +1569,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      int event_flags,
      bool is_lens_query,
      const SkBitmap& bitmap,
-@@ -6203,7 +6204,7 @@ void RenderViewContextMenu::SearchForVideoFrame(
+@@ -6216,7 +6217,7 @@ void RenderViewContextMenu::SearchForVideoFrame(
    }
  }
  
@@ -1578,7 +1578,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const gfx::Point& location,
      blink::mojom::PluginActionType plugin_action) {
    content::RenderFrameHost* plugin_rfh =
-@@ -6225,7 +6226,7 @@ void RenderViewContextMenu::PluginActionAt(
+@@ -6238,7 +6239,7 @@ void RenderViewContextMenu::PluginActionAt(
    }
  }
  
@@ -1587,7 +1587,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    auto* const controller =
        LensSearchController::FromTabWebContents(source_web_contents_);
    CHECK(controller);
-@@ -6242,7 +6243,7 @@ void RenderViewContextMenu::OpenTextQueryInLens() {
+@@ -6255,7 +6256,7 @@ void RenderViewContextMenu::OpenTextQueryInLens() {
            IsLensOverlayTextSelectionContextMenuEntrypointContextualized());
  }
  
@@ -1596,8 +1596,17 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const {
    if (auto* glue =
            ReadAnythingControllerGlue::FromWebContents(source_web_contents_)) {
-@@ -6255,17 +6256,17 @@ content::WebContents* RenderViewContextMenu::GetWebContentsForDataControls()
+@@ -6268,7 +6269,7 @@ content::WebContents* RenderViewContextMenu::GetWebContentsForDataControls()
    return source_web_contents_;
+ }
+ 
+-url::Origin RenderViewContextMenu::GetInitiatorOrigin() const {
++url::Origin RenderViewContextMenu_Chromium::GetInitiatorOrigin() const {
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   if (is_source_pdf_process_) {
+     return extensions::util::SanitizeInitiatorOriginForPdfProcess(
+@@ -6279,17 +6280,17 @@ url::Origin RenderViewContextMenu::GetInitiatorOrigin() const {
+   return params_.frame_origin;
  }
  
 -BrowserWindowInterface* RenderViewContextMenu::GetBrowser() const {
@@ -1617,7 +1626,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // If the context menu is opened in a normal tab, get the browser directly.
    BrowserWindowInterface* browser = GetBrowser();
  
-@@ -6280,7 +6281,7 @@ ToastController* RenderViewContextMenu::GetToastController() const {
+@@ -6304,7 +6305,7 @@ ToastController* RenderViewContextMenu::GetToastController() const {
    return browser ? ToastController::From(browser) : nullptr;
  }
  
@@ -1626,7 +1635,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ChromeTranslateClient* chrome_translate_client =
        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
    return chrome_translate_client &&
-@@ -6288,7 +6289,7 @@ bool RenderViewContextMenu::CanTranslate(bool menu_logging) {
+@@ -6312,7 +6313,7 @@ bool RenderViewContextMenu::CanTranslate(bool menu_logging) {
               menu_logging);
  }
  
@@ -1635,7 +1644,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    ChromeTranslateClient* chrome_translate_client =
        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
    return chrome_translate_client &&
-@@ -6296,7 +6297,7 @@ bool RenderViewContextMenu::CanPartiallyTranslate() {
+@@ -6320,7 +6321,7 @@ bool RenderViewContextMenu::CanPartiallyTranslate() {
               ->CanPartiallyTranslate();
  }
  
@@ -1644,7 +1653,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!lens::IsDefaultSearchProviderGoogleForLens(GetProfile())) {
      return;
    }
-@@ -6310,7 +6311,7 @@ void RenderViewContextMenu::MaybePrepareForLensQuery() {
+@@ -6334,7 +6335,7 @@ void RenderViewContextMenu::MaybePrepareForLensQuery() {
  }
  
  #if BUILDFLAG(IS_CHROMEOS)
@@ -1653,7 +1662,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    auto* const host_native_view =
        GetRenderFrameHost() ? GetRenderFrameHost()->GetNativeView() : nullptr;
    if (!host_native_view) {
-@@ -6333,7 +6334,7 @@ void RenderViewContextMenu::ShowClipboardHistoryMenu(int event_flags) {
+@@ -6357,7 +6358,7 @@ void RenderViewContextMenu::ShowClipboardHistoryMenu(int event_flags) {
        CreateCanPasteCallback());
  }
  
@@ -1662,7 +1671,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      const base::UnguessableToken& item_id,
      int event_flags) {
    ash::ClipboardHistoryController::Get()->PasteClipboardItemById(
-@@ -6343,7 +6344,7 @@ void RenderViewContextMenu::PasteClipboardHistoryItem(
+@@ -6367,7 +6368,7 @@ void RenderViewContextMenu::PasteClipboardHistoryItem(
  }
  
  base::RepeatingCallback<bool()>
@@ -1671,7 +1680,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Without a check, Ash pastes into whichever frame is focused.
    if (!base::FeatureList::IsEnabled(kContextMenuCommandsTargetSourceFrame)) {
      return base::RepeatingCallback<bool()>();
-@@ -6353,7 +6354,7 @@ RenderViewContextMenu::CreateCanPasteCallback() {
+@@ -6377,7 +6378,7 @@ RenderViewContextMenu::CreateCanPasteCallback() {
    // possibly after this menu has been destroyed. Ash pastes into whichever view
    // has focus, so the source frame's view must have focus too.
    return base::BindRepeating(
@@ -1680,7 +1689,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
          if (!menu || !menu->CanSendEditCommandToSourceFrame()) {
            return false;
          }
-@@ -6366,7 +6367,7 @@ RenderViewContextMenu::CreateCanPasteCallback() {
+@@ -6390,7 +6391,7 @@ RenderViewContextMenu::CreateCanPasteCallback() {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
  #if !BUILDFLAG(IS_ANDROID)
@@ -1689,7 +1698,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    BrowserWindowInterface* const browser = GetBrowser();
    CHECK(browser);
    CHECK(browser->GetType() == BrowserWindowInterface::TYPE_NORMAL);
-@@ -6438,7 +6439,7 @@ void RenderViewContextMenu::OpenLinkInSplitView() {
+@@ -6462,7 +6463,7 @@ void RenderViewContextMenu::OpenLinkInSplitView() {
  }
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -1698,7 +1707,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
      int command,
      int string,
      const gfx::VectorIcon& icon) {
-@@ -6452,17 +6453,17 @@ void RenderViewContextMenu::AddItemWithOptionalIcon(
+@@ -6476,17 +6477,17 @@ void RenderViewContextMenu::AddItemWithOptionalIcon(
    }
  }
  
@@ -1719,7 +1728,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!IsRegionSearchEnabled()) {
      return false;
    }
-@@ -6478,7 +6479,7 @@ bool RenderViewContextMenu::CanAppendRegionSearchItem() const {
+@@ -6502,7 +6503,7 @@ bool RenderViewContextMenu::CanAppendRegionSearchItem() const {
    return GetImageSearchProvider() != nullptr;
  }
  
@@ -1728,7 +1737,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!params_.has_image_contents || !IsSearchAllowedByPolicy()) {
      return false;
    }
-@@ -6494,7 +6495,7 @@ bool RenderViewContextMenu::CanAppendSearchWebForImageItem() const {
+@@ -6518,7 +6519,7 @@ bool RenderViewContextMenu::CanAppendSearchWebForImageItem() const {
    return GetImageSearchProvider() != nullptr;
  }
  
@@ -1737,7 +1746,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!IsNormalBrowser() || glic_item_shown_ ||
        !params_.selection_text.empty()) {
      return false;
-@@ -6517,7 +6518,7 @@ bool RenderViewContextMenu::CanAppendGlicShareImageItem() const {
+@@ -6541,7 +6542,7 @@ bool RenderViewContextMenu::CanAppendGlicShareImageItem() const {
               optimization_guide::PageContextEligibilityStatus::kEligible;
  }
  
@@ -1746,7 +1755,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!base::FeatureList::IsEnabled(features::kIndigo) ||
        !base::FeatureList::IsEnabled(features::kIndigoContextMenu)) {
      return false;
-@@ -6533,7 +6534,7 @@ bool RenderViewContextMenu::CanAppendIndigoItem() const {
+@@ -6557,7 +6558,7 @@ bool RenderViewContextMenu::CanAppendIndigoItem() const {
    return controller && controller->IsPageEligible();
  }
  
@@ -1755,7 +1764,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!features::IsMenuSimplificationEnabled()) {
      return;
    }
-@@ -6579,7 +6580,7 @@ void RenderViewContextMenu::AppendLensGeminiSection() {
+@@ -6603,7 +6604,7 @@ void RenderViewContextMenu::AppendLensGeminiSection() {
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  }
  
@@ -1764,7 +1773,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    const bool glic_below_search =
        base::FeatureList::IsEnabled(features::kGlicContextMenuBelowSearch);
    if (!params_.link_url.is_empty()) {
-@@ -6632,7 +6633,7 @@ void RenderViewContextMenu::AppendRevisedTextSelectionSection() {
+@@ -6656,7 +6657,7 @@ void RenderViewContextMenu::AppendRevisedTextSelectionSection() {
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
      BUILDFLAG(IS_CHROMEOS)
@@ -1773,7 +1782,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    // Using `unfiltered_link_url`, because `link_url` is being replaced with
    // about:blank#blocked if the source is a normal site.
    return params_.unfiltered_link_url.has_scheme() &&
-@@ -6641,8 +6642,8 @@ bool RenderViewContextMenu::IsLinkToIsolatedWebApp() const {
+@@ -6665,8 +6666,8 @@ bool RenderViewContextMenu::IsLinkToIsolatedWebApp() const {
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) ||
          // BUILDFLAG(IS_CHROMEOS)
  
@@ -1784,7 +1793,7 @@ index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e
    if (!params_.image_replacement_frame_token.has_value()) {
      return std::nullopt;
    }
-@@ -6671,7 +6672,7 @@ RenderViewContextMenu::GetIndigoReplacementInfo() const {
+@@ -6695,7 +6696,7 @@ RenderViewContextMenu::GetIndigoReplacementInfo() const {
                                 replacement->GetReplacementImageURL()};
  }
  

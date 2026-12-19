@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/upgrade_detector/upgrade_detector_impl.cc b/chrome/browser/upgrade_detector/upgrade_detector_impl.cc
-index 896bd806c7624194f71823a44650ba12ec5fa229..963296fa5a2a5438755b0634bb2153ce8bc81056 100644
+index 9e1bc8e3918e1a6828155b5fad5f616035b40b60..f719c2eed4f7066194f1041a7a1453987efb079d 100644
 --- a/chrome/browser/upgrade_detector/upgrade_detector_impl.cc
 +++ b/chrome/browser/upgrade_detector/upgrade_detector_impl.cc
-@@ -222,6 +222,7 @@ void UpgradeDetectorImpl::DoCalculateThresholds() {
+@@ -226,6 +226,7 @@ void UpgradeDetectorImpl::DoCalculateThresholds() {
  
  void UpgradeDetectorImpl::StartOutdatedBuildDetector() {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);

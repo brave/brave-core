@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/tab_search/BUILD.gn b/chrome/browser/resources/tab_search/BUILD.gn
-index 1d85b91424ea75ab0fa126d9b26b8089e0c3b371..7e1b799559857a538ad5448c1055515f6ffaa310 100644
+index 11e706be9f8ce304ff32ff2739d0b5b96e39d19b..c73b4931dfd8505932d11019b7a28a4c11a1ff87 100644
 --- a/chrome/browser/resources/tab_search/BUILD.gn
 +++ b/chrome/browser/resources/tab_search/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -22,7 +22,7 @@ index 1d85b91424ea75ab0fa126d9b26b8089e0c3b371..7e1b799559857a538ad5448c1055515f
    grd_prefix = "tab_search"
  
    static_files = [
-@@ -46,6 +52,7 @@ build_webui("build") {
+@@ -45,6 +51,7 @@ build_webui("build") {
      "tab_search_utils.ts",
      "title_item.ts",
    ]
@@ -30,7 +30,7 @@ index 1d85b91424ea75ab0fa126d9b26b8089e0c3b371..7e1b799559857a538ad5448c1055515f
  
    css_files = [
      "app.css",
-@@ -56,6 +63,7 @@ build_webui("build") {
+@@ -55,6 +62,7 @@ build_webui("build") {
      "tab_search_page.css",
      "tab_search_split_item.css",
    ]

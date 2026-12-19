@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
-index a6c412badf883a0f4458ed1586f00a4d9dd82e9e..a1e4f1c59ed8c13a95dbffa1d56f143b3f98ffc9 100644
+index 341207c7b87511d337d26fe7c8038027c66fc833..58dd168885d3437337649a4c35f01e5bc3342824 100644
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.h
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
 @@ -20,6 +20,7 @@
@@ -24,9 +24,9 @@ index a6c412badf883a0f4458ed1586f00a4d9dd82e9e..a1e4f1c59ed8c13a95dbffa1d56f143b
  class BookmarkBridgeTest;
  
  namespace bookmarks {
-@@ -326,6 +332,21 @@ class BookmarkBridge : public ProfileObserver,
-   reading_list::ReadingListManager*
-   GetAccountReadingListManagerIfAvailableForTesting();
+@@ -330,6 +336,21 @@ class BookmarkBridge : public ProfileObserver,
+     return loading_notification_sent_;
+   }
  
 +  void ImportBookmarks(
 +      JNIEnv* env,

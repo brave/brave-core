@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..325640ffd5c61effd4b05b3af9485687c4efda7b 100644
+index 4d611bbdd2697c452f2c9d26bda820e183c05699..ea25c334e3285a688bcad9604d8eeaa0372c3e07 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -387,6 +387,9 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -386,6 +386,9 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
    custom_handlers::ProtocolHandlerRegistry* registry =
        ProtocolHandlerRegistryFactory::GetForBrowserContext(profile_);
    for (auto& tab : tabs) {
@@ -12,7 +12,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..325640ffd5c61effd4b05b3af9485687
      // We skip URLs that we'd have to launch an external protocol handler for.
      // This avoids us getting into an infinite loop asking ourselves to open
      // a URL, should the handler be (incorrectly) configured to be us. Anyone
-@@ -444,7 +447,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -443,7 +446,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
        params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
@@ -21,7 +21,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..325640ffd5c61effd4b05b3af9485687
        continue;
      }
  
-@@ -479,7 +482,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -478,7 +481,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      }
  #endif  // BUILDFLAG(ENABLE_RLZ)
  
@@ -30,7 +30,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..325640ffd5c61effd4b05b3af9485687
      first_tab = false;
    }
    if (!browser->GetTabStripModel()->GetActiveWebContents() &&
-@@ -558,7 +561,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+@@ -557,7 +560,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
        whats_new::ShouldShowForState(local_state, promotions_enabled);
  
    auto result = DetermineStartupTabs(
@@ -39,7 +39,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..325640ffd5c61effd4b05b3af9485687
        is_post_crash_launch, promotions_enabled, whats_new_enabled);
    StartupTabs tabs = std::move(result.tabs);
  
-@@ -893,6 +896,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
+@@ -892,6 +895,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
  void StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast(
      BrowserWindowInterface* browser,
      std::string_view current_version_string) {

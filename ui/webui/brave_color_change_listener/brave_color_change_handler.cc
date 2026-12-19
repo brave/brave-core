@@ -6,6 +6,7 @@
 #include "brave/ui/webui/brave_color_change_listener/brave_color_change_handler.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "mojo/public/cpp/bindings/self_owned_receiver.h"
@@ -34,7 +35,7 @@ void BraveColorChangeHandler::SetPage(
 
 void BraveColorChangeHandler::OnColorProviderChanged() {
   if (page_) {
-    page_->OnColorProviderChanged();
+    page_->OnColorProviderChanged(/*version=*/std::string());
   }
 }
 

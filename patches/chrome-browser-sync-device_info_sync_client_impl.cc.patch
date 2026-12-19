@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sync/device_info_sync_client_impl.cc b/chrome/browser/sync/device_info_sync_client_impl.cc
-index 33a81027d28277a9b30a26d51f88a1dda6b4132e..665f904d1ab671a985ceb291841d3bd062205a2a 100644
+index 084f167ab9bac1d0e357350885aca882cf8919db..893f38a0ea8cd95c4c10ed2e411fa0032b715956 100644
 --- a/chrome/browser/sync/device_info_sync_client_impl.cc
 +++ b/chrome/browser/sync/device_info_sync_client_impl.cc
-@@ -136,6 +136,9 @@ DeviceInfoSyncClientImpl::GetGlicExperimentalTriggeringCapabilities() const {
+@@ -121,6 +121,9 @@ DeviceInfoSyncClientImpl::GetGlicExperimentalTriggeringInfo() const {
  
  syncer::DeviceInfo::PersonalContextInfo::StatusOrInfo
  DeviceInfoSyncClientImpl::GetLocalPersonalContextInfo() const {

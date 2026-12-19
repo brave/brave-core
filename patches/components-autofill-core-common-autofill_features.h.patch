@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/common/autofill_features.h b/components/autofill/core/common/autofill_features.h
-index aaa180bcac34b4618447dabd3c052eec43653858..f986e12885957ee04f06b99fb18e607439508b7e 100644
+index ed7d1c235c6101cfe87d20d21b7dff7c73fff068..d958e3cf1dcd18a1a87c2106b648cda3b3847a4c 100644
 --- a/components/autofill/core/common/autofill_features.h
 +++ b/components/autofill/core/common/autofill_features.h
 @@ -108,7 +108,7 @@ COMPONENT_EXPORT(AUTOFILL)
@@ -25,9 +25,9 @@ index aaa180bcac34b4618447dabd3c052eec43653858..f986e12885957ee04f06b99fb18e6074
  COMPONENT_EXPORT(AUTOFILL)
  BASE_DECLARE_FEATURE_PARAM(std::string,
                             kAutofillAmbientAutofillSupportedEntityTypes);
-@@ -187,8 +187,7 @@ BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
- COMPONENT_EXPORT(AUTOFILL)
- BASE_DECLARE_FEATURE(kAutofillAmbientAutofillSpiiCache);
+@@ -188,8 +188,7 @@ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
+     kAutofillAmbientAutofillSpiiCache);
  COMPONENT_EXPORT(AUTOFILL)
 -BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
 -    kAutofillAmbientAutofillSuppression);

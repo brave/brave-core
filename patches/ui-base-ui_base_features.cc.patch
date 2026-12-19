@@ -1,8 +1,8 @@
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index d7f2b13502094b61a264f34e6ba68d018389ce63..e275a932883ba063abe726664f13deff51dd275f 100644
+index 79bf7cc666ef874239bf66cc7e094c1d5497a3c1..82c962eb7d1828473c61608ee20ca5020cca197a 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
-@@ -519,7 +519,7 @@ BASE_FEATURE(kGlassFrame, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -500,7 +500,7 @@ BASE_FEATURE(kGlassFrame, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE_PARAM(bool, kGlassExpandOnHoverEnabled, &kGlassFrame, true);
  BASE_FEATURE_PARAM(bool, kGlassFrameEnabledByDefault, &kGlassFrame, true);
  

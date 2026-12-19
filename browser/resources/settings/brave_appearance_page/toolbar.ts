@@ -21,13 +21,6 @@ const SettingsBraveAppearanceToolbarElementBase = WebUiListenerMixinLit(RouteObs
 
 type PrefObject<T> = chrome.settingsPrivate.PrefObject<T>
 
-// Same rule as upstream's appearance page, which this toggle moved out of.
-function isHomeButtonVisible(): boolean {
-  const appearance = pageVisibility?.appearance
-  return typeof appearance === 'object' ? appearance.homeButton
-                                        : appearance !== false
-}
-
 /**
  * 'settings-brave-appearance-toolbar' is the settings page area containing
  * brave's appearance settings related to the toolbar.
@@ -58,7 +51,7 @@ export class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearan
   protected readonly isShowBraveShieldsInPageInfoEnabled_: boolean =
       loadTimeData.getBoolean('isShowBraveShieldsInPageInfoEnabled')
   protected accessor compactModeToggleEnabled_: boolean = true
-  protected readonly homeButtonVisible_: boolean = isHomeButtonVisible()
+  protected readonly homeButtonVisible_: boolean = pageVisibility.homeButton
   // Mirrored from the global PrefService, purely so this element's own
   // template can read the current values for sub-labels and conditions.
   // The controls themselves read/write via `pref-key` directly.

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_result_view.cc b/chrome/browser/ui/views/omnibox/omnibox_result_view.cc
-index d44ea9e4117d8426353ec83b220c0524cd362238..f9650d77b6f2aaebbcb85c64ef4e26bb7d9f5b01 100644
+index 0a49afe80284eb7148e16bce9a0f0d5591db950e..5c4c777212f0d638e999e65e5d2bd5db7730a47d 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_result_view.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_result_view.cc
 @@ -343,7 +343,7 @@ std::unique_ptr<views::Background> OmniboxResultView::GetPopupCellBackground(

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/lifetime/application_lifetime_desktop.cc b/chrome/browser/lifetime/application_lifetime_desktop.cc
-index b97213e707d288de29f95d5dbe50f24eba759cdc..7d18a1d0a645e9c47cc122c32af92c8c4ef7aa7e 100644
+index 18fe28c78d9db3129dac72415d93bf3ee6bb9d92..dbb2891326362346211857b971dd1d232af3aa28 100644
 --- a/chrome/browser/lifetime/application_lifetime_desktop.cc
 +++ b/chrome/browser/lifetime/application_lifetime_desktop.cc
 @@ -415,6 +415,7 @@ void CloseAllBrowsers() {

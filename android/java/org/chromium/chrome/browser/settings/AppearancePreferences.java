@@ -478,7 +478,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         boolean isDisabled = BraveLeoPrefUtils.isLeoDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setLeoDisabledByPolicy(isDisabled);
         if (isDisabled) {
-            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.LEO);
+            resetToolbarShortcutIfSelected(getProfile(), AdaptiveToolbarButtonVariant.LEO);
         }
     }
 
@@ -491,14 +491,14 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         boolean isDisabled = BraveWalletPolicy.isDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(isDisabled);
         if (isDisabled) {
-            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.WALLET);
+            resetToolbarShortcutIfSelected(getProfile(), AdaptiveToolbarButtonVariant.WALLET);
         }
     }
 
     /** Resets the toolbar shortcut to its default if the given one, now disabled, was selected. */
     private static void resetToolbarShortcutIfSelected(
-            @AdaptiveToolbarButtonVariant int disabledVariant) {
-        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting() != disabledVariant) {
+            Profile profile, @AdaptiveToolbarButtonVariant int disabledVariant) {
+        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting(profile) != disabledVariant) {
             return;
         }
         @AdaptiveToolbarButtonVariant
@@ -507,7 +507,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                                 ContextUtils.getApplicationContext())
                         ? AdaptiveToolbarButtonVariant.SHARE
                         : AdaptiveToolbarButtonVariant.NEW_TAB;
-        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
+        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(profile, defaultVariant);
     }
 
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

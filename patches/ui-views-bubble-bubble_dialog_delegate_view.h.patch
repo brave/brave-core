@@ -1,8 +1,8 @@
 diff --git a/ui/views/bubble/bubble_dialog_delegate_view.h b/ui/views/bubble/bubble_dialog_delegate_view.h
-index c4b0a3cf89a45800853d73f0ec1e22ec73baacd9..ed24ca482216ab744fb03a1feac12781eca3378a 100644
+index dd139049acaed08abb85151e550429f641e8c20c..871afb1bc1c9320afd028f01dc6762a7cd2408a6 100644
 --- a/ui/views/bubble/bubble_dialog_delegate_view.h
 +++ b/ui/views/bubble/bubble_dialog_delegate_view.h
-@@ -47,6 +47,20 @@
+@@ -46,6 +46,20 @@
  #include "ui/base/cocoa/bubble_closer.h"
  #endif
  
@@ -23,7 +23,7 @@ index c4b0a3cf89a45800853d73f0ec1e22ec73baacd9..ed24ca482216ab744fb03a1feac12781
  class AppDialogView;
  class BruschettaUninstallerView;
  class ChromeLabsBubbleView;
-@@ -75,7 +89,7 @@ class ProfileMenuViewBase;
+@@ -74,7 +88,7 @@ class ProfileMenuViewBase;
  class RemoveSuggestionBubbleDialogDelegateView;
  class StoragePressureBubbleView;
  class TabGroupEditorBubbleView;
@@ -32,7 +32,7 @@ index c4b0a3cf89a45800853d73f0ec1e22ec73baacd9..ed24ca482216ab744fb03a1feac12781
  class TestBubbleView;
  class ToolbarActionHoverCardBubbleView;
  class ScreenshotSurfaceTestDialog;
-@@ -928,6 +942,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+@@ -927,6 +941,15 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    gfx::Size GetMaximumSize() const final;
  
   private:
@@ -48,7 +48,7 @@ index c4b0a3cf89a45800853d73f0ec1e22ec73baacd9..ed24ca482216ab744fb03a1feac12781
    // DO NOT ADD TO THIS LIST!
    // These existing cases are "grandfathered in", but there shouldn't be more.
    // See comments atop class.
-@@ -959,7 +982,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
+@@ -958,7 +981,7 @@ class VIEWS_EXPORT BubbleDialogDelegateView : public View,
    friend class ::RemoveSuggestionBubbleDialogDelegateView;
    friend class ::StoragePressureBubbleView;
    friend class ::TabGroupEditorBubbleView;

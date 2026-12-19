@@ -1,5 +1,5 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..b775259fcee54c6eca25176cbfcb22537686f817 100644
+index e82385a3463ddfe5e86336b8f075478a1e4fda3f..a2e510c5afbd0aaba90781cfa5a58c8dec8a0d12 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
 @@ -105,7 +105,7 @@ constexpr base::FeatureState kDisabledByPinningLaunch =
@@ -11,7 +11,7 @@ index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..b775259fcee54c6eca25176cbfcb2253
  BASE_FEATURE(kContextualTasksPrivateApiNoAnimation,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -433,7 +433,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
+@@ -442,7 +442,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables prefetching of cookies for contextual tasks.

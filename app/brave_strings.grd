@@ -2987,6 +2987,15 @@ Brave is unable to recover your settings.
       <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP" desc="Tooltip text for the Search with Brave status tray icon.">
         Search with Brave
       </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_BETA" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Beta)
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_DEV" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Dev)
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_CANARY" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Canary)
+      </message>
       <message name="IDS_OMNIBOX_EVERYWHERE_PROFILE_TOOLTIP" desc="Tooltip header for the profile icon in Omnibox Everywhere.">
         Brave profile
       </message>

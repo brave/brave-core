@@ -1,8 +1,8 @@
 diff --git a/chrome/updater/test/integration_tests_win.cc b/chrome/updater/test/integration_tests_win.cc
-index 849402a3f755a4ee1ef9f6b1d4b79e92a562ef41..1defbcffdd354cb054acfee3031c34d9d52f8c10 100644
+index 3fed1e6ca9fb6049d1ef501141d438ef6abaf3f3..3473a9b1e3e038c011ecff41ff19e58a1a2ed73b 100644
 --- a/chrome/updater/test/integration_tests_win.cc
 +++ b/chrome/updater/test/integration_tests_win.cc
-@@ -1802,6 +1802,7 @@ void InvokeTestServiceFunction(const std::string& function_name,
+@@ -1819,6 +1819,7 @@ void InvokeTestServiceFunction(const std::string& function_name,
  
  std::vector<TestUpdaterVersion> GetRealUpdaterLowerVersions(
      const std::string& arch_suffix) {
@@ -10,7 +10,7 @@ index 849402a3f755a4ee1ef9f6b1d4b79e92a562ef41..1defbcffdd354cb054acfee3031c34d9
    if (arch_suffix.empty() &&
        base::win::GetVersion() < base::win::Version::WIN10_RS1) {
      // TODO(crbug.com/579543435): Remove once `old_updater` is rolled to a
-@@ -2411,3 +2412,8 @@ void DeleteScheduledTask(const std::string& task_name,
+@@ -2428,3 +2429,8 @@ void DeleteScheduledTask(const std::string& task_name,
  }
  
  }  // namespace updater::test

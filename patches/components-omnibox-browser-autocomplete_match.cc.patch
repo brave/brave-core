@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/autocomplete_match.cc b/components/omnibox/browser/autocomplete_match.cc
-index 3b9ea3cf07d380203f20f7510c204f2477a4f1d1..5db137566e969ddedd5fab5c5f3ec53ba899ad6b 100644
+index 8248f5c4568f3763a8e41eea3713cee5d7d09d80..5f6225e2c179efdd51d865a644c733f1b7b7039c 100644
 --- a/components/omnibox/browser/autocomplete_match.cc
 +++ b/components/omnibox/browser/autocomplete_match.cc
 @@ -549,6 +549,9 @@ AutocompleteMatch& AutocompleteMatch::operator=(
@@ -12,7 +12,7 @@ index 3b9ea3cf07d380203f20f7510c204f2477a4f1d1..5db137566e969ddedd5fab5c5f3ec53b
    if (suggest_template.has_value() && suggest_template->has_type_icon()) {
      // Update this assertion and the switch below whenever values are added.
      static_assert(omnibox::SuggestTemplateInfo::IconType_MAX ==
-@@ -1434,6 +1437,9 @@ std::u16string AutocompleteMatch::GetKeywordPlaceholder(
+@@ -1438,6 +1441,9 @@ std::u16string AutocompleteMatch::GetKeywordPlaceholder(
    }
    int message_id;
    switch (template_url->starter_pack_id()) {
@@ -22,7 +22,7 @@ index 3b9ea3cf07d380203f20f7510c204f2477a4f1d1..5db137566e969ddedd5fab5c5f3ec53b
      case template_url_starter_pack_data::StarterPackId::kBookmarks:
        message_id = IDS_OMNIBOX_BOOKMARKS_SCOPE_PLACEHOLDER_TEXT;
        break;
-@@ -1545,6 +1551,8 @@ AutocompleteMatch::GetOmniboxEventResultType(int action_index) const {
+@@ -1549,6 +1555,8 @@ AutocompleteMatch::GetOmniboxEventResultType(int action_index) const {
  
    if (action_index >= 0 && static_cast<size_t>(action_index) < actions.size()) {
      switch (actions[action_index]->ActionId()) {

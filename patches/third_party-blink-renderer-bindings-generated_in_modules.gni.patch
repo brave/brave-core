@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/bindings/generated_in_modules.gni b/third_party/blink/renderer/bindings/generated_in_modules.gni
-index db197833f555b4de31fe8f4943691a4f8e8f8182..fe44d93953ffbfc54f893aa3c7028b2c57e2f2bb 100644
+index c848d84fb67b4aa517fd27940a98d318fe5b4130..993018cc7722340d28f6e8b7f091e2eb17279e67 100644
 --- a/third_party/blink/renderer/bindings/generated_in_modules.gni
 +++ b/third_party/blink/renderer/bindings/generated_in_modules.gni
-@@ -3284,6 +3284,7 @@ generated_interface_sources_in_modules = [
+@@ -3290,6 +3290,7 @@ generated_interface_sources_in_modules = [
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_xr_webgl_sub_image.cc",
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_xr_webgl_sub_image.h",
  ]

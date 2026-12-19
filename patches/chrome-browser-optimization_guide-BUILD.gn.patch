@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/optimization_guide/BUILD.gn b/chrome/browser/optimization_guide/BUILD.gn
-index f51fb4aec2afa87d94857699155c9f22398148ba..0911eee265903f758e8c26fc4b4f503962d0a2c3 100644
+index 9aa0373395295bb2be68d6db100adf66860e22ad..b84a5e391d5842c2ae5a14319cb056462ec65f3e 100644
 --- a/chrome/browser/optimization_guide/BUILD.gn
 +++ b/chrome/browser/optimization_guide/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -11,7 +11,7 @@ index f51fb4aec2afa87d94857699155c9f22398148ba..0911eee265903f758e8c26fc4b4f5039
  assert(is_win || is_mac || is_linux || is_chromeos || is_android)
  
  source_set("optimization_guide") {
-@@ -98,6 +100,7 @@ source_set("impl") {
+@@ -101,6 +103,7 @@ source_set("impl") {
      "//third_party/blink/public/common:headers",
      "//ui/webui",
    ]

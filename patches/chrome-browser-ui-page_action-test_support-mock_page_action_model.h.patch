@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/page_action/test_support/mock_page_action_model.h b/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
-index 43678155a4fd9404d2d951771723a9215e701e98..e029f094d4a610f92b364c41804763c4bfe7a285 100644
+index e0e305650b0c61a77895c2d58f5c83c1b3c7d46d..d49d4b41c3c68440facad257b66a1f6ba5c23f31 100644
 --- a/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
 +++ b/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
-@@ -207,6 +207,43 @@ class MockPageActionModel : public PageActionModelInterface {
+@@ -209,6 +209,43 @@ class MockPageActionModel : public PageActionModelInterface {
                (PageActionPassKey, bool show),
                (override));
    MOCK_METHOD(bool, IsEphemeral, (), (const, override));

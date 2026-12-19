@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
-index 54177b7b5a59cbe510144120c0cb028c85a573ab..6dcac2b4ab0497e2865827a0c32ce58065aa758c 100644
+index 191a09887ba0db5e9ae96bcfd058cc35db544e7d..d20e0de535fe02837d6ea926f8ff4925807147ab 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
 @@ -3,7 +3,7 @@
@@ -46,7 +46,7 @@ index 54177b7b5a59cbe510144120c0cb028c85a573ab..6dcac2b4ab0497e2865827a0c32ce580
  </if><!-- chromeos -->
  </if><!-- _google_chrome -->
 +<if expr="_google_chrome">
- ${this.showSearchSuggestToggle_() ? html`
+ ${this.showSearchSuggestToggle_ ? html`
    <settings-toggle-button id="searchSuggestToggle" class="hr"
        pref-key="search.suggest_enabled" label="$i18n{searchSuggestPref}"
        sub-label="$i18n{searchSuggestPrefDesc}">

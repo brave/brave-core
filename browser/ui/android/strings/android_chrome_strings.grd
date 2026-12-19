@@ -919,12 +919,6 @@ For more settings that use data to improve your Brave experience, go to <ph name
       <message name="IDS_GPM_STOPPED_WORKING_SUBTITLE" desc="Subtitle shown under the Brave Password Manager entry point, when the password manager is not available for the user. Among other reasons, this can happen when Google Play services is not updated.">
         Stopped working on this device
       </message>
-      <message name="IDS_PWD_ACCESS_LOSS_WARNING_CONTENT_DESCRIPTION" desc="Accessibility string read when the password access loss warning sheet opens.">
-        Brave Password Manager update opened
-      </message>
-      <message name="IDS_PWD_ACCESS_LOSS_WARNING_CLOSED" desc="Accessibility string read when the password access loss warning sheet closes.">
-        Brave Password Manager update closed
-      </message>
       <message name="IDS_PWM_DISABLED_NO_GMS_DIALOG_TITLE" desc="Title for the dialog shown to users without saved passwords for whom the password manager is unavailble because they don't have Google Play services.">
         Brave Password Manager stopped working
       </message>
@@ -1967,12 +1961,6 @@ Your Brave account may have other forms of browsing history like searches and ac
       <!-- Safe Browsing standard protection preferences -->
       <message name="IDS_SAFE_BROWSING_STANDARD_PROTECTION_SUBTITLE" desc="Subtitle for Safe Browsing standard protection mode.">
         Standard protection
-      </message>
-      <message name="IDS_SAFE_BROWSING_STANDARD_PROTECTION_EXTENDED_REPORTING_TITLE" desc="Title for Safe Browsing extended reporting.">
-        Help improve security on the web for everyone
-      </message>
-      <message name="IDS_SAFE_BROWSING_STANDARD_PROTECTION_EXTENDED_REPORTING_SUMMARY" desc="Summary for Safe Browsing extended reporting.">
-        Sends URLs of some pages you visit, limited system information, and some page content to Brave, to help discover new threats and protect everyone on the web.
       </message>
 
       <!-- Safe Browsing no protection confirmation dialog -->
@@ -3221,13 +3209,7 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_LIGHT_MODE" desc="Title of button that will change theme of distilled pages to light mode.">
         Light
       </message>
-      <message name="IDS_SEPIA_MODE" desc="Title of button that will change theme of distilled pages to sepia mode.">
-        Sepia
-      </message>
-      <message name="IDS_SANS_SERIF" desc="Title of the selector button that will change the typeface of distilled pages to use a Sans Serif font.">
-        Sans Serif
-      </message>
-      <message name="IDS_SANS_SERIF_LOWERCASE" desc="Title of the font style selection button in reader mode preferences. Differs in capitalization from IDS_SANS_SERIF. No translation needed since this is a proper noun.">
+      <message name="IDS_SANS_SERIF_LOWERCASE" desc="Title of the font style selection button in reader mode preferences. No translation needed since this is a proper noun.">
         Sans serif
       </message>
       <message name="IDS_LEXEND" desc="Title of the selector button that will change the typeface of distilled pages to use a Lexend font.">
@@ -3236,10 +3218,7 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_SERIF" desc="Title of the selector button that will change the typeface of distilled pages to use a Serif font.">
         Serif
       </message>
-      <message name="IDS_MONOSPACE" desc="Title of the selector button that will change the typeface of distilled pages to use a Monospace font.">
-        Monospace
-      </message>
-      <message name="IDS_MONOSPACE_SHORTENED" desc="A shortened version of IDS_MONOSPACE, for use in UI buttons where space is limited. No translation needed since this is a proper noun.">
+      <message name="IDS_MONOSPACE_SHORTENED" desc="A shortened version of the word 'Monospace', for use in UI buttons where space is limited. No translation needed since this is a proper noun.">
         Mono
       </message>
       <message name="IDS_TEXT_SIZE_SIGNIFIER" desc="A typical letter of the alphabet.  This is drawn on either end of a slider bar that allows the user to change the font size.  On one end, it is drawn smaller and on the other end larger.">
@@ -5778,21 +5757,6 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_ACCESSIBILITY_OMNIBOX_RESET_MODE" desc="Accessibility announcement when the 'Reset mode' button in the omnibox is highlighted.">
         Reset current mode <ph name="MODE_NAME">%1$s<ex>AI Mode</ex></ph> to Search
       </message>
-      <message name="IDS_ACCESSIBILITY_OMNIBOX_ADD_FILES" desc="Accessibility announcement when the 'Files' option in the Omnibox 'Add context' popup is highlighted.">
-        Attach files
-      </message>
-      <message name="IDS_ACCESSIBILITY_OMNIBOX_ADD_IMAGES" desc="Accessibility announcement when the 'Gallery' option in the Omnibox 'Add context' popup is highlighted.">
-        Attach images from gallery
-      </message>
-      <message name="IDS_ACCESSIBILITY_OMNIBOX_ADD_CAMERA_PICTURE" desc="Accessibility announcement when the 'Camera' option in the Omnibox 'Add context' popup is highlighted.">
-        Attach camera picture
-      </message>
-      <message name="IDS_ACCESSIBILITY_OMNIBOX_ADD_TABS" desc="Accessibility announcement when the 'Tabs' option in the Omnibox 'Add context' popup is highlighted.">
-        Attach tabs
-      </message>
-      <message name="IDS_ACCESSIBILITY_OMNIBOX_ADD_FROM_DRIVE" desc="Accessibility announcement when the 'Drive' option in the Omnibox 'Add context' popup is highlighted.">
-        Attach files from Drive
-      </message>
       <message name="IDS_ACCESSIBILITY_OMNIBOX_DRIVE_CONSENT_DIALOG" is_accessibility_with_no_ui="true" desc="Accessibility description for the modal dialog that prompts the user for permission to connect Google Drive when attaching files in the Omnibox.">
         Consent to connect Brave Workspace to Search services
       </message>
@@ -8302,6 +8266,12 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       <message name="IDS_TTC_VOICE_PLATE_SAVE_TRACE" desc="Accessibility label and tooltip of a debug-only button, shown to developers and dogfooders, that saves a trace of the session to a file, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
         Save trace
       </message>
+      <message name="IDS_TTC_CAPTIONS_USER" desc="Line of the captions shown at the bottom of the page on large screens while the user talks to Brave by voice, with what the user said." translateable="false">
+        You: <ph name="TRANSCRIPT">%1$s<ex>Hello!</ex></ph>
+      </message>
+      <message name="IDS_TTC_CAPTIONS_MODEL" desc="Line of the captions shown at the bottom of the page on large screens while the user talks to Brave by voice, with Brave's spoken reply. TTC is a placeholder name for the feature." translateable="false">
+        TTC: <ph name="TRANSCRIPT">%1$s<ex>Hey there! What can I help you with today?</ex></ph>
+      </message>
       <message name="IDS_TTC_VOICE_PLATE_MORE_OPTIONS" desc="Accessibility label and tooltip of the button that opens a menu of more options, on the floating bar shown below the toolbar on large screens while the user talks to Brave by voice." translateable="false">
         More options
       </message>
@@ -8310,6 +8280,9 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Brave da
       </message>
       <message name="IDS_TTC_OVERFLOW_MENU_UNPIN" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, shown while the button for talking to Brave is in the toolbar. Opens the settings where the user can remove it." translateable="false">
         Unpin from toolbar
+      </message>
+      <message name="IDS_TTC_OVERFLOW_MENU_SETTINGS" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, that opens the settings for talking to Brave." translateable="false">
+        Settings
       </message>
       <message name="IDS_TTC_OVERFLOW_MENU_CLOSE" desc="Menu item, in the menu of the floating bar shown below the toolbar on large screens while the user talks to Brave by voice, that stops talking to Brave. TTC is a placeholder name for the feature." translateable="false">
         Close TTC

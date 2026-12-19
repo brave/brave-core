@@ -32,16 +32,24 @@
 -*Glic*
 -SkillsUiTabControllerV2Test.SendPrompt_*
 -TabStripActionContainerActivityHubLegacyIconsTest.*
+-TabStripActionContainerAgentsTest.CalculateNormalPreferredWidthClampsToMinimumHeight
+-TabStripActionContainerAgentsTest.CalculateNormalPreferredWidthMatchesIconOnlyButton
+-TabStripActionContainerTabStripButtonTest.CalculateNormalPreferredWidthMatchesActualButtonAndContainer
+-TabStripActionContainerTabStripButtonTest.CalculateNormalPreferredWidthMatchesActualButtonInRtl
 -TabStripActionContainerTest.LegacySecondaryButtonDefaultIconAndTooltip
 -TabStripActionContainerTest.SplitButtonBordersWithoutActivityHub
 -TabStripActionContainerWayfindingTest.*
+-TabStripActionContainerWithSpacingDefaultParamTest.DefaultParamDoesNotReserveSpace
+-TabStripActionContainerWithSpacingNoSpaceTest.ToolbarButtonEnabledWithoutReservedSpace
 -TabUnderlineControllerTest.*
 
 # #personal-context-disabled
 # These tests fail because Brave never creates PersonalContextService or its
-# eligibility service, which LaunchpadService and the Autofill AI access manager
-# depend on.
+# eligibility service, which LaunchpadService, the Autofill AI access manager
+# and the Autofill personal context setting depend on.
 -AutofillAiPersonalContextAccessManagerFactoryTest.CreatesService
+-AutofillClientUtilTest.ShouldShowPersonalContextAutofillSetting
+-AutofillClientUtilTest.ShouldShowPersonalContextAutofillSettingUsesVariationCountryCode
 -LaunchpadServiceFactoryTest.CreatesServiceWithFlagEnabled
 -PersonalContextEligibilityServiceFactoryGeminiEnterpriseTest.GeminiEnterpriseProviderIsIneligible
 -PersonalContextEligibilityServiceFactoryTest.ConsumerProvider
@@ -203,6 +211,7 @@
 # dialog tests expect Google as the previous engine and Google's prepopulated
 # engines. The Google Search prompt endpoint is only available with Google as
 # the default engine.
+-ActionChipsEligibilityTest.PrefetchCarryActionChipsRequiresActionChipsEligible
 -All/SearchOverriddenParamsProvidersOffTheRecordUnitTest.GetExtensionControllingSearch_MultipleSearchProvidingExtensions/*
 -All/SearchOverriddenParamsProvidersUnitTest.GetExtensionControllingSearch/*
 -ContextHubServiceTest.GenerateFirstPartyAutoTodos_SearchQueryReferences
@@ -274,6 +283,7 @@
 -AIClassifierTest.*
 -AILanguageModel*Test.*
 -AILanguageModelTestWithLanguageParams.PromptWithEnabledLanguages/*
+-AIManagerLayaWithoutDecisionInterfaceTest.*
 -AIManagerTest.*
 -AIProofreaderTest.*
 -AIRewriterWithFeatureConfigTest.*
@@ -314,7 +324,7 @@
 -DictationHandlerTest.OnDeviceModelSupportedWhenAvailable
 -DictationHandlerTest.OnDeviceModelSupportedWhenDownloadable
 -DictationHandlerTest.OnDeviceModelUnsupportedWhenGpuBlocked
--DictationKeyedServiceOnDeviceDownloadTest.*
+-DictationHandlerTest.OnDeviceModelUsesPrimaryAcceptLanguage
 -DictationPageEligibilityTest.EligibleHintAllowsPageContext
 -DictationPageEligibilityTest.HintWithoutMetadataBlocksPageContext
 -DictationPageEligibilityTest.IneligibleHintBlocksPageContext
@@ -344,6 +354,7 @@
 -LoginStateCheckerTest.*
 -ModelQualityLogsUploaderTest.TotalFlowTimeIsRecorded
 -NotificationContentDetectionServiceFactoryTest.DisabledForAndroidArmAndLowEndDevices
+-OnDeviceModelManagerTest.*
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportNotificationAsSafe
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportUnwarnedNotificationAsSpam
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportWarnedNotificationAsSpam
@@ -457,6 +468,7 @@
 -All/HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates/1
 -AuthenticatorRequestSchedulerPrerenderTest.SingleWebContents_OneRequestInPrerendering
 -ContextualCueingPageDataPrerenderTest.NonPrimaryPageContentCallbackReturnsInterrupted
+-ConvertForMeActionProviderTest.ExecuteActionIgnoresInvalidPayloadAndInactiveFrame
 -LcpCriticalPathPredictorPageLoadMetricsObserverTest.Prerender*
 -MediaEngagementContentsObserverPrerenderTest.EnsureDoNotCleanupAfterNavigation_AudioContextInPrerendering
 -PrerenderManagerBasicRequirementTest.*
@@ -720,9 +732,45 @@
 
 # #empty-cookie-jar-accounts
 # These fail because we override IdentityManager::GetAccountsInCookieJar
+-ContentAnalysisInfoAccountFeatureOffTest.AccountComputedOnEveryCall
+-ContentAnalysisInfoAccountFeatureOffTest.TagIgnored
+-ContentAnalysisInfoAccountTest.AccountComputedOncePerAction
+-ContentAnalysisInfoAccountTest.ComputedOncePerObject
+-ContentAnalysisInfoAccountTest.NoHelper
+-ContentAnalysisInfoAccountTest.NoWebContents
+-ContentAnalysisInfoAccountTest.TabShowsAnotherSite
+-ContentAnalysisInfoAccountTest.TagEmailUsesSignedInSpelling
+-ContentAnalysisInfoAccountTest.TagMatchesUrlHeuristic
+-ContentAnalysisInfoAccountTest.TagMissingAndUrlHeuristicGuesses
+-ContentAnalysisInfoAccountTest.TagOverridesDefaultAccount
+-ContentAnalysisInfoAccountTest.TagOverridesUrlIndex
+-ContentAnalysisInfoAccountTest.TagSameAsDefaultAccount
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagAccountNotInCookieJar
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagAccountSignedOut
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagEmpty
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagMissing
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagNotAnEmail
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagTooLong
 -ContextualTasksUiTest.AccountInfo_WebSignedInWithFullName
 -ContextualTasksUiTest.GetContextualTasksLoadTimeData_IsSignedInReflectsCookieAndBrowserState
 -ContextualTasksUiTest.SignedInAccountCount_MultipleWebAccounts
+-DownloadContentAreaAccountFeatureOffTest.NotCaptured
+-DownloadContentAreaAccountTest.CapturedAccountIsKept
+-DownloadContentAreaAccountTest.CapturedAccountOutlivesTab
+-DownloadContentAreaAccountTest.CapturedFromOpenerTab
+-DownloadContentAreaAccountTest.CapturedOnlyOnce
+-DownloadContentAreaAccountTest.CapturedWithReportingOnly
+-DownloadContentAreaAccountTest.CapturesAccountOfTag
+-DownloadContentAreaAccountTest.CapturesTagOfOpenerTab
+-DownloadContentAreaAccountTest.DownloadUrlSelectsAccount
+-DownloadContentAreaAccountTest.HistogramsRecordedAtCapture
+-DownloadContentAreaAccountTest.NotCapturedWithoutTab
+-DownloadContentAreaAccountTest.OpenerDoesNotOverrideOwnTabUrl
+-DownloadContentAreaAccountTest.OpenerTagWinsOverOwnTabUrl
+-DownloadContentAreaAccountTest.OpenerWithUnusableTagDoesNotOverride
+-DownloadContentAreaAccountTest.RestoredDownloadHasNoLivePage
+-FeaturesEnabled/DeepScanningRequestFeaturesEnabledTest.RequestComputesContentAreaAccountIfNoneCaptured/0
+-FeaturesEnabled/DeepScanningRequestFeaturesEnabledTest.RequestComputesContentAreaAccountIfNoneCaptured/1
 -NewTabPageModulesTest.MakeLegacyModuleIds_IgnoresWidgetPlatformWidgets
 -NewTabPageUtilTest.IsLaunchpadWidgetEnabled_EligibleConsumerAccount
 -NewTabPageUtilTest.RecordsHasCredentialsWithCookieAccount
@@ -1037,6 +1085,7 @@
 -OmniboxComposeboxHandlerTest.OpenLensSearch
 -OmniboxContextMenuControllerSingleTabItemTest.*
 -OmniboxContextMenuControllerTest.*
+-OmniboxContextMenuControllerWebUIMenuTest.*
 -OmniboxControllerTest.CheckDefaultAutocompleteProviders
 -OmniboxEditModelPopupTest.*
 -OmniboxEditModelPopupTest.AiModeButtonClick*
@@ -1352,6 +1401,7 @@
 # disallowed), and it asserts the upstream default.
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchDefault
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchWithFinchJsonOverrides
+-RemoteActorCredentialSharingImplTest.ManualAuthentication_MapsIdentityReasonsAndSupportsSearch
 -RemoteActorCredentialSharingImplTest.SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
 -RemoteActorCredentialSharingImplTest.UserHasAlreadyConsented_FeatureEnabled_SingleCredentialSkipsDialog
 -RemoteActorCredentialSharingPolicyMatrixTest.EnforcesEnterprisePolicy/SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
@@ -1434,7 +1484,8 @@
 -DownloadRequestLimiterTest.BrowserNavigationAbortedWhilePromptIsPending
 
 # #pwa-nav-capturing-disabled
-# These tests fail because we disable features::kPwaNavigationCapturing
+# These tests fail because Brave keeps PWA navigation capturing off on Windows,
+# Mac and Linux
 -AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsSingleAppOnly
 -AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsTwice
 -AppManagementPageHandlerTestBase.GetPreferredAppDifferentScopesNotReset
@@ -1486,6 +1537,18 @@
 # #brave-colors
 # These tests fail because we override colors.
 -ContextualTasksOnboardingBubbleViewTest.AcceptButtonDoesNotAppearDisabledWhenInactive
+
+# #brave-tab-no-group-color
+# These tests fail because BraveTab::GetGroupColor() always returns no colour:
+# unlike upstream, we don't give grouped tabs a border colour.
+-All/TabStripTest.AgentGroupUsesAgentColorAcrossTabStrip/*
+
+# #private-ntp-factory-order
+# These tests navigate an off-the-record profile to chrome://newtab. unit_tests
+# registers Brave's WebUI factory ahead of WebUIConfigMap's, which handles the
+# private new tab page, so Brave's factory gets the request and DCHECKs on the
+# private profile.
+-OmniboxSuggestionUsedMetricsObserverTest.CrossProcessUnloadEligibility_EligibleNewTabOrigin
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

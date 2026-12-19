@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab/alert_indicator_button.cc b/chrome/browser/ui/views/tabs/tab/alert_indicator_button.cc
-index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf575fdaa81 100644
+index c33bc8ad4f4864089cf183ad088e7307ebb183fd..23c1763d6e7810840d738753bccff2805b71c644 100644
 --- a/chrome/browser/ui/views/tabs/tab/alert_indicator_button.cc
 +++ b/chrome/browser/ui/views/tabs/tab/alert_indicator_button.cc
-@@ -108,10 +108,10 @@ ui::ImageModel GetTabAlertIndicatorImageForPressedState(
+@@ -134,10 +134,10 @@ ui::ImageModel GetTabAlertIndicatorImageForPressedState(
  
  }  // namespace
  
@@ -15,7 +15,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
        : AnimationDelegateViews(button), button_(button) {}
    FadeAnimationDelegate(const FadeAnimationDelegate&) = delete;
    FadeAnimationDelegate& operator=(const FadeAnimationDelegate&) = delete;
-@@ -133,10 +133,10 @@ class AlertIndicatorButton::FadeAnimationDelegate
+@@ -165,10 +165,10 @@ class AlertIndicatorButton::FadeAnimationDelegate
      button_->delegate_->AlertStateChanged();
    }
  
@@ -28,7 +28,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
      : delegate_(delegate) {
    CHECK(delegate_, base::NotFatalUntil::M162);
    SetEventTargeter(std::make_unique<views::ViewTargeter>(this));
-@@ -147,9 +147,9 @@ AlertIndicatorButton::AlertIndicatorButton(Delegate* delegate)
+@@ -179,9 +179,9 @@ AlertIndicatorButton::AlertIndicatorButton(Delegate* delegate)
    SetProperty(views::kElementIdentifierKey, kTabAlertIndicatorButtonElementId);
  }
  
@@ -40,7 +40,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    if (actor_indicator_spinner_) {
      return;
    }
-@@ -202,7 +202,7 @@ void AlertIndicatorButton::MaybeLoadActorAccessingSpinner() {
+@@ -234,7 +234,7 @@ void AlertIndicatorButton::MaybeLoadActorAccessingSpinner() {
    }
  }
  
@@ -49,7 +49,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    if (!actor_indicator_spinner_ || !actor_spinner_scaled_size_.has_value()) {
      return;
    }
-@@ -215,7 +215,7 @@ void AlertIndicatorButton::SetActorAccessingSpinnerBounds() {
+@@ -247,7 +247,7 @@ void AlertIndicatorButton::SetActorAccessingSpinnerBounds() {
                                        spinner_scaled_size.height());
  }
  
@@ -58,7 +58,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
      std::optional<tabs::TabAlert> next_state) {
    if (next_state == alert_state_) {
      return;
-@@ -259,7 +259,7 @@ void AlertIndicatorButton::TransitionToAlertState(
+@@ -301,7 +301,7 @@ void AlertIndicatorButton::TransitionToAlertState(
    UpdateEnabledForMuteToggle();
  }
  
@@ -67,7 +67,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    const bool was_enabled = GetEnabled();
  
    bool enable = base::FeatureList::IsEnabled(media::kEnableTabMuting) &&
-@@ -281,19 +281,19 @@ void AlertIndicatorButton::UpdateEnabledForMuteToggle() {
+@@ -323,19 +323,19 @@ void AlertIndicatorButton::UpdateEnabledForMuteToggle() {
    SetEnabled(enable);
  }
  
@@ -90,7 +90,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    // Do not handle this mouse event when anything but the left mouse button is
    // pressed or when any modifier keys are being held down.  Instead, the Tab
    // should react (e.g., middle-click for close, right-click for context menu).
-@@ -304,16 +304,16 @@ bool AlertIndicatorButton::OnMousePressed(const ui::MouseEvent& event) {
+@@ -346,16 +346,16 @@ bool AlertIndicatorButton::OnMousePressed(const ui::MouseEvent& event) {
    return ImageButton::OnMousePressed(event);
  }
  
@@ -110,16 +110,16 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    CHECK(actor_indicator_spinner_);
    const ui::ColorProvider* color_provider = GetColorProvider();
    if (!color_provider) {
-@@ -351,7 +351,7 @@ void AlertIndicatorButton::UpdateSpinnerTheme() {
+@@ -393,7 +393,7 @@ void AlertIndicatorButton::UpdateSpinnerTheme() {
    SetActorAccessingSpinnerBounds();
  }
  
 -void AlertIndicatorButton::OnThemeChanged() {
 +void AlertIndicatorButtonBase::OnThemeChanged() {
    ImageButton::OnThemeChanged();
- 
-   if (!actor_indicator_spinner_ ||
-@@ -366,12 +366,12 @@ void AlertIndicatorButton::OnThemeChanged() {
+   cached_agent_icon_skia_ = gfx::ImageSkia();
+   cached_agent_icon_fallback_state_.reset();
+@@ -410,12 +410,12 @@ void AlertIndicatorButton::OnThemeChanged() {
    }
  }
  
@@ -134,7 +134,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
                                               const gfx::Rect& rect) const {
    // If this button is not enabled, Tab (the parent View) handles all mouse
    // events.
-@@ -379,7 +379,7 @@ bool AlertIndicatorButton::DoesIntersectRect(const views::View* target,
+@@ -423,7 +423,7 @@ bool AlertIndicatorButton::DoesIntersectRect(const views::View* target,
           views::ViewTargeterDelegate::DoesIntersectRect(target, rect);
  }
  
@@ -143,7 +143,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    // Call TransitionToAlertState() to change the image, providing the user with
    // instant feedback.  In the very unlikely event that the mute toggle fails,
    // TransitionToAlertState() will be called again, via another code path, to
-@@ -397,7 +397,7 @@ void AlertIndicatorButton::NotifyClick(const ui::Event& event) {
+@@ -441,7 +441,7 @@ void AlertIndicatorButton::NotifyClick(const ui::Event& event) {
    delegate_->ToggleTabAudioMute();
  }
  
@@ -152,8 +152,26 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    // For mouse events, only trigger on the left mouse button and when no
    // modifier keys are being held down.
    if (event.IsMouseEvent() &&
-@@ -418,7 +418,7 @@ bool AlertIndicatorButton::IsTriggerableEvent(const ui::Event& event) {
+@@ -462,7 +462,7 @@ bool AlertIndicatorButton::IsTriggerableEvent(const ui::Event& event) {
    return views::ImageButton::IsTriggerableEvent(event);
+ }
+ 
+-void AlertIndicatorButton::SetAgentIcon(const ui::ImageModel& icon) {
++void AlertIndicatorButtonBase::SetAgentIcon(const ui::ImageModel& icon) {
+   if (agent_icon_ == icon) {
+     return;
+   }
+@@ -485,7 +485,7 @@ void AlertIndicatorButton::SetAgentIcon(const ui::ImageModel& icon) {
+   }
+ }
+ 
+-gfx::Size AlertIndicatorButton::CalculatePreferredSize(
++gfx::Size AlertIndicatorButtonBase::CalculatePreferredSize(
+     const views::SizeBounds& available_size) const {
+   if (IsAgentAlert(showing_alert_state_) || IsAgentAlert(alert_state_)) {
+     return gfx::Size(kAgentTabBadgeContainerSize, kAgentTabBadgeContainerSize);
+@@ -493,7 +493,7 @@ gfx::Size AlertIndicatorButton::CalculatePreferredSize(
+   return views::ImageButton::CalculatePreferredSize(available_size);
  }
  
 -void AlertIndicatorButton::PaintButtonContents(gfx::Canvas* canvas) {
@@ -161,8 +179,17 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    double opaqueness = 1.0;
    if (fade_animation_) {
      opaqueness = fade_animation_->GetCurrentValue();
-@@ -435,11 +435,11 @@ void AlertIndicatorButton::PaintButtonContents(gfx::Canvas* canvas) {
+@@ -514,7 +514,7 @@ void AlertIndicatorButton::PaintButtonContents(gfx::Canvas* canvas) {
    }
+ }
+ 
+-void AlertIndicatorButton::PaintAgentIndicator(gfx::Canvas* canvas,
++void AlertIndicatorButtonBase::PaintAgentIndicator(gfx::Canvas* canvas,
+                                                tabs::TabAlert alert_state) {
+   const ui::ColorProvider* color_provider = GetColorProvider();
+   if (!color_provider) {
+@@ -556,11 +556,11 @@ void AlertIndicatorButton::PaintAgentIndicator(gfx::Canvas* canvas,
+                      /*mirror_dot_for_rtl=*/is_rtl);
  }
  
 -gfx::ImageSkia AlertIndicatorButton::GetImageToPaint() {
@@ -175,7 +202,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    // Can add different cases for other alert states that require an animation.
    if (alert_state_.has_value() &&
        alert_state_.value() == tabs::TabAlert::kActorAccessing) {
-@@ -459,7 +459,7 @@ void AlertIndicatorButton::UpdateAlertIndicatorAnimation() {
+@@ -580,7 +580,7 @@ void AlertIndicatorButton::UpdateAlertIndicatorAnimation() {
  }
  
  std::unique_ptr<gfx::Animation>
@@ -184,7 +211,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
      std::optional<tabs::TabAlert> alert_state) {
    if (alert_state == tabs::TabAlert::kMediaRecording ||
        alert_state == tabs::TabAlert::kAudioRecording ||
-@@ -507,7 +507,7 @@ AlertIndicatorButton::CreateTabAlertIndicatorFadeAnimation(
+@@ -628,7 +628,7 @@ AlertIndicatorButton::CreateTabAlertIndicatorFadeAnimation(
    return std::move(animation);
  }
  
@@ -193,7 +220,7 @@ index c573908ed6789a237a3d0d9b8870a67e36cbb831..39c2810a90dfb8ba65aded7f3f7e2cf5
    const ui::ColorId color =
        GetColorProvider()
            ? tabs::GetAlertIndicatorColor(state, delegate_->IsApparentlyActive(),
-@@ -521,5 +521,5 @@ void AlertIndicatorButton::UpdateIconForAlertState(tabs::TabAlert state) {
+@@ -642,5 +642,5 @@ void AlertIndicatorButton::UpdateIconForAlertState(tabs::TabAlert state) {
                  GetTabAlertIndicatorImageForPressedState(state, color));
  }
  

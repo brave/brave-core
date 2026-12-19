@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/page_action/page_action_properties_provider.cc b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-index b46461d10fdcd50f1f9eca907449da75f81cc6e5..a07a3d41f374626758c8bdb2ef6d18c67a5bc57d 100644
+index 0f2867833bac9fda401d04272278dd709a6f01f9..4dd71b652278df96413f7c6e3837e852666810a3 100644
 --- a/chrome/browser/ui/page_action/page_action_properties_provider.cc
 +++ b/chrome/browser/ui/page_action/page_action_properties_provider.cc
-@@ -218,6 +218,76 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
+@@ -208,6 +208,76 @@ constexpr auto kPageActionProperties = base::MakeFixedFlatMap<
              .element_identifier = kAutofillAddressPageActionElementId,
          },
      },

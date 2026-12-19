@@ -1,8 +1,8 @@
 diff --git a/components/update_client/pipeline.cc b/components/update_client/pipeline.cc
-index 6bebc5fa199e29297fb4d969a705271ce3068e78..4eeb7e938ec63670ef9f6280c371a2b71917e591 100644
+index 9c66b314299c60c9ad1cb93ff793bbcf6eb16cf4..35a7bc710c912988c4f1a27ad2468f568a22d6f2 100644
 --- a/components/update_client/pipeline.cc
 +++ b/components/update_client/pipeline.cc
-@@ -277,6 +277,7 @@ std::queue<Operation> MakeOperations(
+@@ -307,6 +307,7 @@ std::queue<Operation> MakeOperations(
    for (const ProtocolParser::Operation& operation : pipeline.operations) {
      if (operation.type == "download") {
        // expects: `urls` (list of url objects), `size`, and `out` (hash object)

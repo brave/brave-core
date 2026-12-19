@@ -1,8 +1,8 @@
 diff --git a/chrome/common/extensions/api/api_sources.gni b/chrome/common/extensions/api/api_sources.gni
-index c572a4239869800f3aa5d305c04bf5f988f588af..0969d6be7f19022208663db65c9c24e12521a9ee 100644
+index e40efc153fafc152156f12c93f3962efc1517440..06e430e9a3188158a0964f05b699dcfec43ca243 100644
 --- a/chrome/common/extensions/api/api_sources.gni
 +++ b/chrome/common/extensions/api/api_sources.gni
-@@ -52,7 +52,7 @@ schema_sources_ = [
+@@ -51,7 +51,7 @@ schema_sources_ = [
    "windows.json",
  ]
  
@@ -11,7 +11,7 @@ index c572a4239869800f3aa5d305c04bf5f988f588af..0969d6be7f19022208663db65c9c24e1
    schema_sources_ += [ "mdns.idl" ]
  }
  
-@@ -69,6 +69,7 @@ uncompiled_sources_ = [
+@@ -68,6 +68,7 @@ uncompiled_sources_ = [
    "extension.json",
    "top_sites.json",
  ]

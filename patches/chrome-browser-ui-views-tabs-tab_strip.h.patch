@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip.h b/chrome/browser/ui/views/tabs/tab_strip.h
-index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f37b2f72b8 100644
+index 9129cb7d8c37c4a0034017ca191e4923ad5f571b..57a094999a504317ac6d1b06b4d7e4d9f19b1b95 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip.h
 @@ -41,7 +41,7 @@
@@ -9,9 +9,9 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
 -class TabHoverCardController;
 +class BraveTabHoverCardController;
  class TabStripController;
- class TabStripObserver;
  class TabStyle;
-@@ -76,7 +76,7 @@ class TabStrip : public views::View,
+ 
+@@ -75,7 +75,7 @@ class TabStrip : public views::View,
  
   public:
    TabStrip(std::unique_ptr<TabStripController> tab_strip_controller,
@@ -20,7 +20,7 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
  
    TabStrip(const TabStrip&) = delete;
    TabStrip& operator=(const TabStrip&) = delete;
-@@ -136,7 +136,7 @@ class TabStrip : public views::View,
+@@ -132,7 +132,7 @@ class TabStrip : public views::View,
    void AddTabsAt(const std::vector<AddTabData>& tabs_data);
  
    // Moves a tab.
@@ -29,7 +29,7 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
  
    // Removes a tab at the specified index. If the tab with `contents` is being
    // dragged then the drag is completed.
-@@ -146,13 +146,13 @@ class TabStrip : public views::View,
+@@ -142,13 +142,13 @@ class TabStrip : public views::View,
  
    void OnTabWillBeRemoved(content::WebContents* contents);
  
@@ -47,7 +47,7 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
                       tabs::TabHandle tab);
  
    // Creates the views associated with a newly-created tab group.
-@@ -230,7 +230,7 @@ class TabStrip : public views::View,
+@@ -225,7 +225,7 @@ class TabStrip : public views::View,
    TabStripController* controller() const { return controller_.get(); }
    TabContainer* tab_container_for_testing() { return tab_container_; }
  
@@ -56,7 +56,7 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
  
    // Stops any ongoing animations and lays out the tabstrip.
    void StopAnimating();
-@@ -352,11 +352,34 @@ class TabStrip : public views::View,
+@@ -348,11 +348,34 @@ class TabStrip : public views::View,
    views::View* GetViewForDrop() override;
  
    void DisableTabStripEditingForTesting();
@@ -92,7 +92,7 @@ index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f3
    class TabDragContextImpl;
  
    friend class TabDragControllerTest;
-@@ -435,7 +458,7 @@ class TabStrip : public views::View,
+@@ -429,7 +452,7 @@ class TabStrip : public views::View,
  
    std::unique_ptr<TabStripController> controller_;
  

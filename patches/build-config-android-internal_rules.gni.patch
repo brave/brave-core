@@ -1,8 +1,8 @@
 diff --git a/build/config/android/internal_rules.gni b/build/config/android/internal_rules.gni
-index 3f708577a150a1cae86b6c6376d6324b21677784..b0ad2aef814ad3960e029592614ae27ed55233a3 100644
+index 30da0c8c3321911f4f15a562209f192630d61e74..c66cd8d70e6ca5028821e210fd3bbecfe26cec22 100644
 --- a/build/config/android/internal_rules.gni
 +++ b/build/config/android/internal_rules.gni
-@@ -4164,6 +4164,12 @@ if (enable_java_templates) {
+@@ -4171,6 +4171,12 @@ if (enable_java_templates) {
            # required.
            _processed_jar_path = _javac_jar_path
          }
@@ -15,7 +15,7 @@ index 3f708577a150a1cae86b6c6376d6324b21677784..b0ad2aef814ad3960e029592614ae27e
        }
  
        if (_build_device_jar) {
-@@ -4509,6 +4515,9 @@ if (enable_java_templates) {
+@@ -4516,6 +4522,9 @@ if (enable_java_templates) {
            java_resources_jar = _processed_jar_path
          }
        }
@@ -25,7 +25,7 @@ index 3f708577a150a1cae86b6c6376d6324b21677784..b0ad2aef814ad3960e029592614ae27e
      }
  
      if (_is_prebuilt || _has_sources) {
-@@ -4948,6 +4957,23 @@ if (enable_java_templates) {
+@@ -4955,6 +4964,23 @@ if (enable_java_templates) {
          not_needed(invoker, [ "missing_classes_allowlist" ])
        }
  
@@ -49,7 +49,7 @@ index 3f708577a150a1cae86b6c6376d6324b21677784..b0ad2aef814ad3960e029592614ae27e
        if (_filter_jar && _is_prebuilt) {
          _filter_jar_target_name = "${target_name}__filter_jar"
  
-@@ -4996,7 +5022,8 @@ if (enable_java_templates) {
+@@ -5003,7 +5029,8 @@ if (enable_java_templates) {
          }
        }
  

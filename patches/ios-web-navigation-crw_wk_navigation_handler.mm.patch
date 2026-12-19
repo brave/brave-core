@@ -1,8 +1,8 @@
 diff --git a/ios/web/navigation/crw_wk_navigation_handler.mm b/ios/web/navigation/crw_wk_navigation_handler.mm
-index 648e1b90c98e9a9af0f6ab44b94e704886b51660..d8c799e832ccb80043303a5104c5b8ba825a36f7 100644
+index 3019bb570755b9c8e21b5ddf547e875cef099f3e..02cbc689b59230eff3c741ed99f9830a0afe2052 100644
 --- a/ios/web/navigation/crw_wk_navigation_handler.mm
 +++ b/ios/web/navigation/crw_wk_navigation_handler.mm
-@@ -1820,7 +1820,9 @@ NSError* SanitizeNavigationError(
+@@ -1911,7 +1911,9 @@ NSError* SanitizeNavigationError(
      // The WebUI is bound to this WebState's main frame. Subframe navigations
      // and new-window navigations (where `targetFrame` is nil) must not replace
      // the WebUI controller and Mojo bindings of the already-loaded main frame.

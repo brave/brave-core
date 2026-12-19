@@ -28,16 +28,6 @@ inline constexpr base::TimeDelta kPollRetryDelay = base::Milliseconds(25);
 // pulls in transitively.
 namespace web {
 
-// A facade built without a host serves the main frame, which is what
-// upstream assumes when only one WebUI exists per WebState. Brave's
-// per-host WebUIs each name the frame they belong to.
-bool MojoFacade::ServesFrame(WebFrame* frame) const {
-  if (served_host_.empty()) {
-    return frame->IsMainFrame();
-  }
-  return frame->GetSecurityOrigin().host() == served_host_;
-}
-
 // Gates Mojo.bindInterface calls from chrome-untrusted:// origins against
 // InterfaceBinder::IsAllowedForOrigin (brave/chromium_src/ios/web/public/
 // web_state.h), which upstream never checks. The origin is taken from the
@@ -82,8 +72,7 @@ void MojoFacade::ReportUnknownPipe(const char* operation,
                                    std::optional<int> pipe_id) {
   DUMP_WILL_BE_NOTREACHED()
       << operation << " named pipe id " << pipe_id.value_or(-1)
-      << ", which is not held by the facade for host "
-      << (served_host_.empty() ? std::string("<main frame>") : served_host_)
+      << ", which is not held by the facade for " << allowed_origin_.Serialize()
       << ", holding " << pipes_.size() << " pipe(s)";
 }
 

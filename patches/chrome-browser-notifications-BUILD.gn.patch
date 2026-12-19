@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/notifications/BUILD.gn b/chrome/browser/notifications/BUILD.gn
-index 11826bd6169c2f0fccfa50d08def929cd7f9db5b..4330e04078b2640bb9bcfa0ced6f16ad629cc109 100644
+index 2f8d9b47d49d337c3773426c571dc57931f91151..6f904a9ac3fb447ae47bef6579830373e9f8ca95 100644
 --- a/chrome/browser/notifications/BUILD.gn
 +++ b/chrome/browser/notifications/BUILD.gn
 @@ -687,6 +687,7 @@ if (is_android) {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_unittest.cc b/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
-index 48e0147a910a2c80f51e88a6f4d232dfba69a7e3..435edfd7a004b9022dc3d77cd3d439e3ecd52d06 100644
+index f2e272f4f0db91edac01d5b9d42c07a171e4c526..c4054e14e8bee957898fea41e85706d1c14fa06a 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
-@@ -118,7 +118,7 @@ class TabStripTestBase : public ChromeViewsTestBase {
+@@ -92,7 +92,7 @@ class TabStripTestBase : public ChromeViewsTestBase {
      controller_ = new FakeBaseTabStripController;
      tab_strip_ =
          new TabStrip(std::unique_ptr<TabStripController>(controller_),

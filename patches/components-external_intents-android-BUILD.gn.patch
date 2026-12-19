@@ -1,5 +1,5 @@
 diff --git a/components/external_intents/android/BUILD.gn b/components/external_intents/android/BUILD.gn
-index 0f221dcde378c72e3592dac95f6390acc4ae404f..de3d165ff62c3c9b1e381d78154018f6518cb065 100644
+index 1cc8b8d3c347d7b251c6891950b1f96989e06f5a..2ca4accbe07c27c7a0151c2c7b4cd00358b5b51f 100644
 --- a/components/external_intents/android/BUILD.gn
 +++ b/components/external_intents/android/BUILD.gn
 @@ -65,6 +65,7 @@ static_library("android") {

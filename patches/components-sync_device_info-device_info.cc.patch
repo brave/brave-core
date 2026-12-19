@@ -1,8 +1,8 @@
 diff --git a/components/sync_device_info/device_info.cc b/components/sync_device_info/device_info.cc
-index 22b9914b307309e43b14de4bdc983e107d1963b6..50083c9c735b16064cff5847213906720b9953fe 100644
+index 6c1fc830004bf38a2df6ff54f4986f783d7ef534..34ccf0eb2573643b9fbede4c6b8679c1fe7d2f83 100644
 --- a/components/sync_device_info/device_info.cc
 +++ b/components/sync_device_info/device_info.cc
-@@ -89,7 +89,8 @@ DeviceInfo::DeviceInfo(
+@@ -109,7 +109,8 @@ DeviceInfo::DeviceInfo(
      base::flat_set<std::string> glic_experimental_triggering_capabilities,
      std::optional<std::string> android_os_build_fingerprint_prefix,
      std::optional<PersonalContextInfo> personal_context_info,
@@ -12,7 +12,7 @@ index 22b9914b307309e43b14de4bdc983e107d1963b6..50083c9c735b16064cff584721390672
      : guid_(guid),
        client_name_(client_name),
        chrome_version_(chrome_version),
-@@ -122,7 +123,8 @@ DeviceInfo::DeviceInfo(
+@@ -142,7 +143,8 @@ DeviceInfo::DeviceInfo(
        glic_experimental_triggering_capabilities_(
            std::move(glic_experimental_triggering_capabilities)),
        personal_context_info_(std::move(personal_context_info)),

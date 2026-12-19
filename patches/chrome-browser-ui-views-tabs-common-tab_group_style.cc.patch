@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_group_style.cc b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-index 4dad7420c3eeaaa31fab52f2266e95420d09e9b2..bf407b0350895872d0b5084a3907379029326c59 100644
+index 93863126462402169f5db733a971a8a59028bb22..33e7562ebeea68ba2d04e12711e15490782a9b07 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-@@ -8,6 +8,7 @@
- 
- #include "base/i18n/rtl.h"
+@@ -13,6 +13,7 @@
+ #include "cc/paint/paint_flags.h"
+ #include "cc/paint/paint_shader.h"
  #include "chrome/browser/ui/layout_constants.h"
 +#include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/tab_style.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h"
-@@ -102,11 +103,15 @@ int TabGroupStyle::GetHeaderHeight(bool in_focused_state) {
+@@ -201,11 +202,15 @@ int TabGroupStyle::GetHeaderHeight(bool in_focused_state) {
  
  // static
  gfx::Point TabGroupStyle::GetHeaderOffset(std::optional<int> header_height) {
