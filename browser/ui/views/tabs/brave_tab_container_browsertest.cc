@@ -7,6 +7,8 @@
 
 #include <algorithm>
 
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
@@ -809,6 +811,53 @@ IN_PROC_BROWSER_TEST_F(
       << "When scroll buttons are visible, the tab strip's right margin "
          "should be zero to avoid extra spacing between the last tab and "
          "the scroll button.";
+}
+
+// Regression test for https://github.com/brave/brave-browser/issues/62823 and
+// https://github.com/brave/brave-browser/issues/62642. Tabs are sized for the
+// width available to the tab strip, which can change while the tab container's
+// size doesn't (e.g. scroll buttons are shown or hidden). TabStrip::Layout()
+// relies on laying out the container to pick up such a change; otherwise tabs
+// keep the stale width and overflow, which shows scroll buttons even though the
+// tabs could still shrink.
+IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
+                       AvailableWidthChangeWithoutResizeRelayoutsTabs) {
+  auto* tab_strip = views::AsViewClass<BraveTabStrip>(
+      browser_view()->horizontal_tab_strip_for_testing());
+  BraveTabContainer* container = views::AsViewClass<BraveTabContainer>(
+      tab_strip->GetTabContainerForTesting());
+  ASSERT_TRUE(container);
+
+  AppendTab();
+  StopAnimatingAndLayout();
+  ASSERT_EQ(2, container->GetTabCount());
+  ASSERT_EQ(0, container->GetMaxScrollOffsetForTesting());
+
+  const gfx::Size container_size = container->size();
+  const int full_tabs_right = container->GetIdealBounds(1).right();
+  ASSERT_GT(full_tabs_right, 0);
+
+  // Narrow the available width only. The tab strip's preferred width doesn't
+  // depend on it, so the container keeps its size.
+  const int narrowed_width = full_tabs_right * 3 / 4;
+  tab_strip->SetAvailableWidthCallback(
+      base::BindRepeating([](int width) { return width; }, narrowed_width));
+  tab_strip->InvalidateLayout();
+  RunScheduledLayouts();
+
+  ASSERT_EQ(container_size, container->size());
+  EXPECT_LE(container->GetIdealBounds(1).right(), narrowed_width)
+      << "Tabs should shrink to the new available width even though the tab "
+         "container's size didn't change.";
+
+  // Restore the available width. Tabs should grow back.
+  tab_strip->SetAvailableWidthCallback(base::RepeatingCallback<int()>());
+  tab_strip->InvalidateLayout();
+  RunScheduledLayouts();
+
+  ASSERT_EQ(container_size, container->size());
+  EXPECT_EQ(full_tabs_right, container->GetIdealBounds(1).right());
+  EXPECT_EQ(0, container->GetMaxScrollOffsetForTesting());
 }
 
 class VerticalTabsScrollBarModeBrowserTest : public InProcessBrowserTest {
