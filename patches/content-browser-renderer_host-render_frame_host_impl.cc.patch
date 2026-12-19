@@ -1,15 +1,15 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index d3b89b6503ce1d85d53fb6c8a7f4ba0abc6034bf..b15ed31c047bf308aee56dfa4d5c3f4e29901b9b 100644
+index d3b89b6503ce1d85d53fb6c8a7f4ba0abc6034bf..bcc96009111c5ec99ba1c438ea780f48e24ea037 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -6017,6 +6017,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
-           GURL::SchemeIsCryptographic(frame_origin.scheme()))) {
+@@ -6018,6 +6018,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
      candidate_site_for_cookies = net::SiteForCookies(top_frame_site);
    }
-+  BRAVE_RENDER_FRAME_HOST_IMPL_COMPUTE_ISOLATION_INFO_INTERNAL
  
++  BRAVE_RENDER_FRAME_HOST_IMPL_COMPUTE_ISOLATION_INFO_INTERNAL
    std::optional<base::UnguessableToken> nonce =
        ComputeNonce(is_credentialless, fenced_frame_nonce_for_navigation);
+   return net::IsolationInfo::Create(
 @@ -6029,6 +6030,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
  std::optional<base::UnguessableToken> RenderFrameHostImpl::ComputeNonce(
      bool is_credentialless,
@@ -18,20 +18,11 @@ index d3b89b6503ce1d85d53fb6c8a7f4ba0abc6034bf..b15ed31c047bf308aee56dfa4d5c3f4e
    // If it's a credentialless frame tree, use its nonce even if it's within a
    // fenced frame tree to maintain the guarantee that a credentialless frame
    // tree has a unique nonce.
-@@ -11110,6 +11112,7 @@ void RenderFrameHostImpl::CreateNewWindow(
-     cloned_namespace = SessionStorageNamespaceHandleImpl::Create(
+@@ -11111,6 +11113,7 @@ void RenderFrameHostImpl::CreateNewWindow(
          dom_storage_context, params->session_storage_namespace_id);
    }
-+  BRAVE_RENDER_FRAME_HOST_IMPL_CREATE_NEW_WINDOW
  
++  BRAVE_RENDER_FRAME_HOST_IMPL_CREATE_NEW_WINDOW
    if (IsCredentialless() || IsNestedWithinFencedFrame() ||
        CoopSuppressOpener(/*opener=*/this)) {
-@@ -14961,7 +14964,7 @@ bool RenderFrameHostImpl::CreateNetworkServiceDefaultFactoryInternal(
-           GetBrowserContext(), this, GetProcess()->GetDeprecatedID(),
-           request_initiator, isolation_info, ukm_source_id,
-           &bypass_redirect_checks, /*navigation_id=*/std::nullopt,
--          std::move(proxy_task_runner)),
-+          std::move(proxy_task_runner), committing_navigation_request),
-       devtools_instrumentation::WillCreateURLLoaderFactoryParams::ForFrame(
-           this));
-   return bypass_redirect_checks;
+     params->opener_suppressed = true;

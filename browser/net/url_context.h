@@ -30,10 +30,6 @@
 template <template <typename> class T>
 class BraveRequestHandlerImpl;
 
-namespace brave_shields {
-class ShieldsSettingsOrigin;
-}
-
 namespace content {
 class BrowserContext;
 }
@@ -94,10 +90,10 @@ class BraveRequestInfo {
   void set_request_initiator(const std::optional<url::Origin>& value);
 
   // The origin to treat as first party when matching adblock rules against this
-  // request, captured from its ShieldsSettingsOrigin. An empty settings key
-  // becomes an opaque origin. The request owner preserves this value through
-  // request stages and subresource redirects; top-level redirects use the
-  // destination's key.
+  // request, set by `MakeCTX()`. For a main frame navigation or a request made
+  // for a document, it comes from the ShieldsSettingsOrigin, and is opaque when
+  // the profile defaults apply. Use it only for adblock rule matching. If it is
+  // opaque, `GetURL()` on it returns an empty GURL.
   const url::Origin& first_party_origin_for_adblock_rules() const;
   void set_first_party_origin_for_adblock_rules(const url::Origin& value);
 
@@ -205,7 +201,6 @@ class BraveRequestInfo {
   static std::unique_ptr<brave::BraveRequestInfo> MakeCTX(
       const network::ResourceRequest& request,
       content::GlobalRenderFrameHostToken render_frame_token,
-      const brave_shields::ShieldsSettingsOrigin& settings_origin,
       uint64_t request_identifier,
       content::BrowserContext* browser_context,
       brave::BraveRequestInfo* old_ctx,

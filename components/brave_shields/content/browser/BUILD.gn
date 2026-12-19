@@ -70,7 +70,6 @@ source_set("unit_tests") {
 
   deps = [
     ":browser",
-    "//base",
     "//content/public/browser",
     "//content/test:test_support",
     "//net",

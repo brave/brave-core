@@ -1,31 +1,8 @@
 diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
-index b6c1f5e66a6690047d6d929089b7a0a264a0eca7..a28547c3069493b78b71b459e72319136a20d02a 100644
+index b6c1f5e66a6690047d6d929089b7a0a264a0eca7..2670fc692a31246707996f9f244709dd7fec74de 100644
 --- a/content/browser/websockets/websocket_connector_impl.cc
 +++ b/content/browser/websockets/websocket_connector_impl.cc
-@@ -76,7 +76,8 @@ WebSocketConnectorImpl::WebSocketConnectorImpl(
-     network::mojom::ClientSecurityStatePtr client_security_state,
-     net::StorageAccessApiStatus storage_access_api_status,
-     const base::UnguessableToken& network_restrictions_id,
--    std::optional<base::UnguessableToken> devtools_worker_token)
-+    std::optional<base::UnguessableToken> devtools_worker_token,
-+    base::SupportsUserData::Data* worker_context)
-     : frame_id_(frame_id),
-       weak_document_(std::move(weak_document)),
-       origin_(MaybeTreatLocalOriginAsOpaque(origin)),
-@@ -85,7 +86,12 @@ WebSocketConnectorImpl::WebSocketConnectorImpl(
-       storage_access_api_status_(storage_access_api_status),
-       network_restrictions_id_(network_restrictions_id),
-       devtools_worker_token_(std::move(devtools_worker_token)) {
-+  [&]() -> void {
-   CHECK(!network_restrictions_id.is_empty(), base::NotFatalUntil::M165);
-+  }();
-+  if (worker_context) {
-+    embedder_context_ = worker_context->Clone();
-+  }
- }
- 
- WebSocketConnectorImpl::~WebSocketConnectorImpl() = default;
-@@ -145,9 +151,10 @@ void WebSocketConnectorImpl::Connect(
+@@ -145,9 +145,10 @@ void WebSocketConnectorImpl::Connect(
  
    if (GetContentClient()->browser()->WillInterceptWebSocket(
            frame, process->GetBrowserContext())) {
@@ -34,7 +11,7 @@ index b6c1f5e66a6690047d6d929089b7a0a264a0eca7..a28547c3069493b78b71b459e7231913
          frame, std::move(factory), url, isolation_info_.site_for_cookies(),
 -        user_agent, std::move(handshake_client), std::move(options));
 +        user_agent, std::move(handshake_client), std::move(options),
-+        frame_id_.child_id.value(), origin_, isolation_info_, embedder_context_.get());
++        frame_id_.child_id.value(), origin_);
      return;
    }
  
