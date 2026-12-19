@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h
-index 0ffc300767d53bf88b0a9d02ac756c8f8767f65e..be9a9d0d68d537942cca9910e1cb7bf1f34a6e31 100644
+index 90b16dad02403249eefedadf2b78e51881815a6b..728fcbaa442624217e0bc2d6d09ca4ac896ca90e 100644
 --- a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h
 +++ b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h
 @@ -8,6 +8,7 @@
@@ -10,7 +10,7 @@ index 0ffc300767d53bf88b0a9d02ac756c8f8767f65e..be9a9d0d68d537942cca9910e1cb7bf1
  #include "base/memory/raw_ptr.h"
  #include "base/scoped_observation.h"
  #include "base/timer/timer.h"
-@@ -138,6 +139,9 @@ class DownloadToolbarUIController
+@@ -139,6 +140,9 @@ class DownloadToolbarUIController
    bool IsProgressRingInDormantStateForTesting();
    views::ImageView* GetImageBadgeForTesting();
  

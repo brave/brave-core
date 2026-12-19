@@ -39,3 +39,27 @@ source_set("bookmarks") {
     "//ui/views",
   ]
 }
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "saved_tab_groups/brave_saved_tab_group_button_browsertest.cc" ]
+
+  deps = [
+    ":bookmarks",
+    "//base/test:test_support",
+    "//chrome/browser/themes",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_group",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/test:test_support",
+    "//components/saved_tab_groups/public",
+    "//components/saved_tab_groups/test_support",
+    "//components/tab_groups",
+    "//content/test:test_support",
+    "//skia",
+    "//ui/color",
+    "//ui/views",
+  ]
+}

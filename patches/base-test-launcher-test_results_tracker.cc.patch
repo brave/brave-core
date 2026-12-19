@@ -1,12 +1,16 @@
 diff --git a/base/test/launcher/test_results_tracker.cc b/base/test/launcher/test_results_tracker.cc
-index 67b149020b49a29b770805f52409fa3c4836e57a..f7ca979f666e4ecdba140208fdedd2e2ef52c4d5 100644
+index 405eed6b8073af2af82b120eaf2f8455c62c7518..2c9985433d0b3ba674e1844e937cc9c7fc3e37f2 100644
 --- a/base/test/launcher/test_results_tracker.cc
 +++ b/base/test/launcher/test_results_tracker.cc
-@@ -307,6 +307,7 @@ TestResultsTracker::~TestResultsTracker() {
-                    : ""),
-               result.GetTestCaseName().c_str());
-       if (result.status != TestResult::TEST_SUCCESS) {
-+        TEST_RESULTS_TRACKER_ADD_FAILURE_DETAILS
+@@ -326,6 +326,11 @@ TestResultsTracker::~TestResultsTracker() {
+                       testsuite_name);
+       }
+       if (result->status != TestResult::TEST_SUCCESS) {
++        absl::FPrintF(out_.get(),
++                      "      <failure message=\"[  FAILED  ] %s.%s\" "
++                      "type=\"\"><![CDATA[%s]]></failure>\n",
++                      testsuite_name, result->GetTestName(),
++                      result->output_snippet);
          // The actual failure message is not propagated up to here, as it's too
          // much work to escape it properly, and in case of failure, almost
          // always one needs to look into full log anyway.

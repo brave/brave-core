@@ -8,14 +8,13 @@ import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
 import 'chrome://resources/cr_elements/cr_input/cr_input.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import { I18nMixin, I18nMixinInterface } from
-  'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from
-  'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixinLit } from
+  'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from
-  '../pref_service_observer_mixin.js'
-import { BaseMixin, BaseMixinInterface } from '../base_mixin.js'
+import { PrefServiceObserverMixinLit } from
+  '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
 import {
   CustomizationOperationError
 } from '../customization_settings.mojom-webui.js'
@@ -26,76 +25,53 @@ import {
   BraveLeoAssistantBrowserProxy,
   BraveLeoAssistantBrowserProxyImpl
 } from './brave_leo_assistant_browser_proxy.js'
-import { getTemplate } from './memory_section.html.js'
+import { getCss } from './memory_section.css.js'
+import { getHtml } from './memory_section.html.js'
 
-const MemorySectionBase = PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement))) as {
-  new (): PolymerElement & PrefServiceObserverMixinInterface & I18nMixinInterface &
-    BaseMixinInterface
-}
+const MemorySectionBase =
+  PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement))
 
-class MemorySection extends MemorySectionBase {
+export class MemorySectionElement extends MemorySectionBase {
   static get is() {
     return 'memory-section'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      memoriesList_: {
-        type: Array,
-        value: []
-      },
-      editingMemoryItem_: { // holds the memory string being edited, or null
-        type: String,
-        value: null
-      },
-      showMemoryDialog_: {
-        type: Boolean,
-        value: false
-      },
-      editingMemory_: {  // holds the current user input
-        type: String,
-        value: ''
-      },
-      isMemoryInputValid_: {
-        type: Boolean,
-        computed: 'computeMemoryInputValid_(editingMemory_)'
-      },
-      showDeleteDialog_: {
-        type: Boolean,
-        value: false
-      },
-      deleteMemoryItem_: { // holds the memory string to delete, or null
-        type: String,
-        value: null
-      },
-      showDeleteAllDialog_: {
-        type: Boolean,
-        value: false
-      },
-      searchQuery_: {
-        type: String,
-        value: ''
-      },
-      userMemoryEnabledPref_: Object,
+      memoriesList_: {type: Array},
+      // Holds the memory string being edited, or null.
+      editingMemoryItem_: {type: String},
+      showMemoryDialog_: {type: Boolean},
+      // Holds the current user input.
+      editingMemory_: {type: String},
+      showDeleteDialog_: {type: Boolean},
+      // Holds the memory string to delete, or null.
+      deleteMemoryItem_: {type: String},
+      showDeleteAllDialog_: {type: Boolean},
+      searchQuery_: {type: String},
+      userMemoryEnabledPref_: {type: Object},
     }
   }
 
   browserProxy_: BraveLeoAssistantBrowserProxy =
     BraveLeoAssistantBrowserProxyImpl.getInstance()
-  declare memoriesList_: string[]
-  declare editingMemoryItem_: string | null
-  declare showMemoryDialog_: boolean
-  declare editingMemory_: string
-  declare isMemoryInputValid_: boolean
-  declare showDeleteDialog_: boolean
-  declare deleteMemoryItem_: string | null
-  declare showDeleteAllDialog_: boolean
-  declare searchQuery_: string
-  private declare userMemoryEnabledPref_:
+  protected accessor memoriesList_: string[] = []
+  protected accessor editingMemoryItem_: string | null = null
+  protected accessor showMemoryDialog_: boolean = false
+  protected accessor editingMemory_: string = ''
+  protected accessor showDeleteDialog_: boolean = false
+  private accessor deleteMemoryItem_: string | null = null
+  protected accessor showDeleteAllDialog_: boolean = false
+  protected accessor searchQuery_: string = ''
+  protected accessor userMemoryEnabledPref_:
     chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   override connectedCallback() {
@@ -104,8 +80,18 @@ class MemorySection extends MemorySectionBase {
                     'userMemoryEnabledPref_')
   }
 
-  override ready() {
-    super.ready()
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    // If no memories exist at all, clear the search instead of showing "no
+    // results".
+    if (this.memoriesList_.length === 0 && this.searchQuery_.trim()) {
+      this.searchQuery_ = ''
+    }
+  }
+
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
     this.loadMemories_()
     this.setupCallbacks_()
   }
@@ -163,17 +149,34 @@ class MemorySection extends MemorySectionBase {
     }
   }
 
-  handleDelete_(e: { model: { item: string | null }}) {
-    this.deleteMemoryItem_ = e.model.item
+  // Returns the memory shown in the (filtered) list row that owns the button
+  // which dispatched `e`.
+  private getMemoryForEvent_(e: Event): string {
+    // `leo-button` calls its click handler from an inner <button>, so
+    // `currentTarget` is not the element that carries the index.
+    const row = e.composedPath().find(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && el.dataset['index'] !== undefined)
+    const index = Number(row?.dataset['index'])
+    return this.getFilteredMemories_(this.memoriesList_, this.searchQuery_)
+      .at(index) ?? ''
+  }
+
+  protected onDeleteClick_(e: Event) {
+    this.deleteMemoryItem_ = this.getMemoryForEvent_(e)
     this.showDeleteDialog_ = true
   }
 
-  onDeleteDialogCancel_() {
+  protected onDeleteDialogClose_() {
     this.showDeleteDialog_ = false
     this.deleteMemoryItem_ = null
   }
 
-  onDeleteDialogConfirm_() {
+  protected onDeleteDialogCancelClick_() {
+    this.onDeleteDialogClose_()
+  }
+
+  protected onDeleteDialogConfirmClick_() {
     if (this.deleteMemoryItem_) {
       const handler = this.browserProxy_.getCustomizationSettingsHandler()
       handler.deleteMemory(this.deleteMemoryItem_)
@@ -182,36 +185,36 @@ class MemorySection extends MemorySectionBase {
     this.deleteMemoryItem_ = null
   }
 
-  handleEdit_(e: { model: { item: string | null }}) {
-    this.editingMemoryItem_ = e.model.item
-    this.editingMemory_ = e.model.item || ''
+  protected onEditClick_(e: Event) {
+    this.editingMemoryItem_ = this.getMemoryForEvent_(e)
+    this.editingMemory_ = this.editingMemoryItem_ || ''
     this.showMemoryDialog_ = true
   }
 
-  handleAddNewMemory_() {
+  protected onAddNewMemoryClick_() {
     this.editingMemoryItem_ = null
     this.editingMemory_ = ''
     this.showMemoryDialog_ = true
   }
 
-  private isTooLong(text: string) : boolean {
+  protected isTooLong(text: string) : boolean {
     return text.trim().length > MAX_MEMORY_RECORD_LENGTH
   }
 
-  onDialogInput_(e: { value: string }) {
+  protected onDialogInput_(e: Event & { value: string }) {
     this.editingMemory_ = e.value
   }
 
-  computeMemoryInputValid_(editingMemory: string): boolean {
-    const trimmedMemory = editingMemory.trim()
+  protected isMemoryInputValid_(): boolean {
+    const trimmedMemory = this.editingMemory_.trim()
     return trimmedMemory.length > 0 && !this.isTooLong(trimmedMemory)
   }
 
-  hasMemories_(memoriesList: string[]): boolean {
+  protected hasMemories_(memoriesList: string[]): boolean {
     return memoriesList.length > 0
   }
 
-  onDialogSave_() {
+  protected onDialogSaveClick_() {
     const trimmedMemory = this.editingMemory_.trim()
     this.saveMemory_(trimmedMemory, this.editingMemoryItem_)
     this.showMemoryDialog_ = false
@@ -219,41 +222,50 @@ class MemorySection extends MemorySectionBase {
     this.editingMemory_ = ''
   }
 
-  onDialogCancel_() {
+  protected onDialogClose_() {
     this.showMemoryDialog_ = false
     this.editingMemoryItem_ = null
     this.editingMemory_ = ''
   }
 
-  private getDialogTitle_(editingMemoryItem: string | null) {
+  protected onDialogCancelClick_() {
+    this.onDialogClose_()
+  }
+
+  protected getDialogTitle_(editingMemoryItem: string | null) {
     return editingMemoryItem === null
       ? this.i18n('braveLeoAssistantCreateMemoryDialogTitle')
       : this.i18n('braveLeoAssistantEditMemoryDialogTitle')
   }
 
-  handleDeleteAllMemories_() {
+  protected onDeleteAllMemoriesClick_() {
     this.showDeleteAllDialog_ = true
   }
 
-  onDeleteAllDialogCancel_() {
+  protected onDeleteAllDialogClose_() {
     this.showDeleteAllDialog_ = false
   }
 
-  onDeleteAllDialogConfirm_() {
+  protected onDeleteAllDialogCancelClick_() {
+    this.onDeleteAllDialogClose_()
+  }
+
+  protected onDeleteAllDialogConfirmClick_() {
     const handler = this.browserProxy_.getCustomizationSettingsHandler()
     handler.deleteAllMemories()
     this.showDeleteAllDialog_ = false
   }
 
-  onSearchInput_(e: { value: string }) {
+  protected onSearchInput_(e: Event & { value: string }) {
     this.searchQuery_ = e.value
   }
 
-  clearSearch_() {
+  protected onClearSearchClick_() {
     this.searchQuery_ = ''
   }
 
-  getFilteredMemories_(memoriesList: string[], searchQuery: string): string[] {
+  protected getFilteredMemories_(
+      memoriesList: string[], searchQuery: string): string[] {
     if (!searchQuery || !searchQuery.trim()) {
       return memoriesList
     }
@@ -264,22 +276,18 @@ class MemorySection extends MemorySectionBase {
     )
   }
 
-  hasNoSearchResults_(memoriesList: string[], searchQuery: string): boolean {
+  protected hasNoSearchResults_(
+      memoriesList: string[], searchQuery: string): boolean {
     if (!searchQuery || !searchQuery.trim()) {
       return false // No search query means we're not searching
-    }
-
-    // If no memories exist at all, clear search instead of showing "no results"
-    if (memoriesList.length === 0) {
-      this.searchQuery_ = ''
-      return false
     }
 
     const filteredResults = this.getFilteredMemories_(memoriesList, searchQuery)
     return filteredResults.length === 0
   }
 
-  shouldShowMemories_(memoriesList: string[], searchQuery: string): boolean {
+  protected shouldShowMemories_(
+      memoriesList: string[], searchQuery: string): boolean {
     // Show memories if we have memories AND we're not in the "no results" state
     return this.hasMemories_(memoriesList) &&
            !this.hasNoSearchResults_(memoriesList, searchQuery)
@@ -287,4 +295,10 @@ class MemorySection extends MemorySectionBase {
 
 }
 
-customElements.define(MemorySection.is, MemorySection)
+declare global {
+  interface HTMLElementTagNameMap {
+    'memory-section': MemorySectionElement
+  }
+}
+
+customElements.define(MemorySectionElement.is, MemorySectionElement)

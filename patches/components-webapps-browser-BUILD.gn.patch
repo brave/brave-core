@@ -1,5 +1,5 @@
 diff --git a/components/webapps/browser/BUILD.gn b/components/webapps/browser/BUILD.gn
-index c7bb7e4c4857d0434afc36a3b0e57a9b6ac86965..49a9ebbd2ecf531c857b9ab002d888f39f01452e 100644
+index 3ff7b0c847ca3a53b2f2e9e436bf1862a1601a2a..aeff401347e6efca8d564288205e9204f907f3e3 100644
 --- a/components/webapps/browser/BUILD.gn
 +++ b/components/webapps/browser/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,8 +10,8 @@ index c7bb7e4c4857d0434afc36a3b0e57a9b6ac86965..49a9ebbd2ecf531c857b9ab002d888f3
  import("//build/config/features.gni")
  
  assert(use_blink)
-@@ -127,6 +128,7 @@ source_set("browser") {
-     "//third_party/blink/public/mojom:mojom_platform_headers",
+@@ -126,6 +127,7 @@ source_set("browser") {
+     "//third_party/blink/public/common",
      "//url",
    ]
 +  deps += brave_components_webapps_browser_deps

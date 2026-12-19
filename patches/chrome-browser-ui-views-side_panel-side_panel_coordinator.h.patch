@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel_coordinator.h b/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
-index 26a8f2949c82929901bae4496dbd76a18f666359..8da3868a3e5cb762d8805f8ef2348c054236d658 100644
+index 3eb5fbd2304bf36a525d0dd8faccc2b11aa5e5d1..93a242389b4d64b18bd37d1694876796a3caddb2 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
 +++ b/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
-@@ -36,7 +36,7 @@ class View;
+@@ -39,7 +39,7 @@ class View;
  // Existence and value of registries' active_entry() determines which entry is
  // visible for a given tab where the order of precedence is contextual
  // registry's active_entry() then global registry's.
@@ -11,7 +11,7 @@ index 26a8f2949c82929901bae4496dbd76a18f666359..8da3868a3e5cb762d8805f8ef2348c05
                                     public views::ViewObserver {
   public:
    explicit SidePanelCoordinator(BrowserWindowInterface* browser);
-@@ -69,6 +69,7 @@ class SidePanelCoordinator final : public SidePanelUIBase,
+@@ -74,6 +74,7 @@ class SidePanelCoordinator final : public SidePanelUIBase,
    void DisableAnimationsForTesting() override;
  
   private:

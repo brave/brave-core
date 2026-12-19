@@ -279,8 +279,8 @@ void SpeedreaderToolbarDataHandlerImpl::OnTabStripModelChanged(
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
   if (selection.active_tab_changed()) {
-    SetActiveTabHelper(
-        speedreader::SpeedreaderTabHelper::From(selection.new_tab));
+    SetActiveTabHelper(speedreader::SpeedreaderTabHelper::From(
+        selection.new_state.active_tab()));
     if (active_tab_helper_) {
       active_tab_helper_->OnToolbarStateChanged(current_button_);
       events_->SetPlaybackState(GetTabPlaybackState());

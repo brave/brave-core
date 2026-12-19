@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/navigation_controller_impl.cc b/content/browser/renderer_host/navigation_controller_impl.cc
-index 9691b8f23fd279167ccdea2328658abfa0577c30..6124632c584b54a811e3b653b312491902b06a31 100644
+index 4099358686059d50fc0e9f0acfb1c25bc9f30266..4cfc47509cab02d91f49fd6a38745c925ed770c7 100644
 --- a/content/browser/renderer_host/navigation_controller_impl.cc
 +++ b/content/browser/renderer_host/navigation_controller_impl.cc
 @@ -462,6 +462,7 @@ void RewriteUrlForNavigation(const GURL& original_url,

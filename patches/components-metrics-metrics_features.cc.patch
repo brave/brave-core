@@ -1,8 +1,8 @@
 diff --git a/components/metrics/metrics_features.cc b/components/metrics/metrics_features.cc
-index 844a23bc44d88b5f114d1e405356e409ca1db48b..1c7d2fa908a5fc9a784e0a2873bf5b5a10662d67 100644
+index 105d6ef7e842561fb304da16aca99b6880031b55..2c4dedb5662d20569116eccad5c305aaba9c1536 100644
 --- a/components/metrics/metrics_features.cc
 +++ b/components/metrics/metrics_features.cc
-@@ -10,9 +10,9 @@
+@@ -11,9 +11,9 @@
  
  namespace metrics::features {
  
@@ -13,4 +13,4 @@ index 844a23bc44d88b5f114d1e405356e409ca1db48b..1c7d2fa908a5fc9a784e0a2873bf5b5a
 +             base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kFlushPersistentSystemProfileOnWrite,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+ #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_IOS)

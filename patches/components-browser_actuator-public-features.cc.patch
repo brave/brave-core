@@ -1,8 +1,8 @@
 diff --git a/components/browser_actuator/public/features.cc b/components/browser_actuator/public/features.cc
-index 645e571b1406581dcaa461c28308c4e2ab81db91..b8ea5652576325756f2573676258ac633c6cc11f 100644
+index 85085d468e0778f8b9840fd57d34d2fda67b939c..6929e610ff34b651a2fb4278542375f816159d30 100644
 --- a/components/browser_actuator/public/features.cc
 +++ b/components/browser_actuator/public/features.cc
-@@ -28,7 +28,7 @@ const base::FeatureParam<std::string> kWatchSessionsPathParam{
+@@ -32,7 +32,7 @@ const base::FeatureParam<std::string> kRecordLogsPathParam{
  
  }  // namespace
  
@@ -10,4 +10,4 @@ index 645e571b1406581dcaa461c28308c4e2ab81db91..b8ea5652576325756f2573676258ac63
 +BASE_OVERRIDDEN_FEATURE(kBrowserActuator, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kBrowserActuatorInternals, base::FEATURE_DISABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_MAC)
- BASE_FEATURE(kBrowserActuatorProfileRegistry,
+ BASE_FEATURE(kBrowserActuatorColocationProof,

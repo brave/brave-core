@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip.h b/chrome/browser/ui/views/tabs/tab_strip.h
-index cfbe9710814bd7b91658ca96ecfbda25c32459c8..7cb0810f04c3627f32f4c1612c667be0d71f83da 100644
+index 4c2fdcfda9b9680f2e02920f9156779223a59798..3df0d0d719a1b8da3d5d2bdaf40576f37b2f72b8 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip.h
 @@ -41,7 +41,7 @@
@@ -47,7 +47,7 @@ index cfbe9710814bd7b91658ca96ecfbda25c32459c8..7cb0810f04c3627f32f4c1612c667be0
                       tabs::TabHandle tab);
  
    // Creates the views associated with a newly-created tab group.
-@@ -227,7 +227,7 @@ class TabStrip : public views::View,
+@@ -230,7 +230,7 @@ class TabStrip : public views::View,
    TabStripController* controller() const { return controller_.get(); }
    TabContainer* tab_container_for_testing() { return tab_container_; }
  
@@ -56,7 +56,7 @@ index cfbe9710814bd7b91658ca96ecfbda25c32459c8..7cb0810f04c3627f32f4c1612c667be0
  
    // Stops any ongoing animations and lays out the tabstrip.
    void StopAnimating();
-@@ -349,11 +349,34 @@ class TabStrip : public views::View,
+@@ -352,11 +352,34 @@ class TabStrip : public views::View,
    views::View* GetViewForDrop() override;
  
    void DisableTabStripEditingForTesting();
@@ -92,12 +92,12 @@ index cfbe9710814bd7b91658ca96ecfbda25c32459c8..7cb0810f04c3627f32f4c1612c667be0
    class TabDragContextImpl;
  
    friend class TabDragControllerTest;
-@@ -432,7 +455,7 @@ class TabStrip : public views::View,
+@@ -435,7 +458,7 @@ class TabStrip : public views::View,
  
    std::unique_ptr<TabStripController> controller_;
  
 -  std::unique_ptr<TabHoverCardController> hover_card_controller_;
 +  std::unique_ptr<BraveTabHoverCardController> hover_card_controller_;
  
-   raw_ref<TabDragContextImpl, AcrossTasksDanglingUntriaged> drag_context_;
+   raw_ptr<TabDragContextImpl> drag_context_;
  

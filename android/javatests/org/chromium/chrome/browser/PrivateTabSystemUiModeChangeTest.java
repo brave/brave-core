@@ -9,6 +9,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import static org.chromium.base.test.transit.Condition.whether;
+
 import android.content.res.Configuration;
 
 import androidx.test.filters.MediumTest;
@@ -24,19 +26,29 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.chromium.base.ThreadUtils;
+import org.chromium.base.TriState;
+import org.chromium.base.test.transit.SimpleConditions;
+import org.chromium.base.test.transit.Triggers;
 import org.chromium.base.test.util.ApplicationTestUtils;
 import org.chromium.base.test.util.CommandLineFlags;
 import org.chromium.base.test.util.Criteria;
 import org.chromium.base.test.util.CriteriaHelper;
 import org.chromium.base.test.util.DoNotBatch;
 import org.chromium.base.test.util.Features.DisableFeatures;
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.tabmodel.AsyncTabParamsManagerSingleton;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
+import org.chromium.chrome.browser.ntp.IncognitoNewTabPage;
 import org.chromium.chrome.browser.tab.Tab;
+import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
-import org.chromium.chrome.test.util.ChromeTabUtils;
+import org.chromium.chrome.test.transit.page.NativePageCondition;
+import org.chromium.chrome.test.transit.page.PageLoadedCondition;
+import org.chromium.chrome.test.transit.tabmodel.TabAddedCondition;
+import org.chromium.chrome.test.transit.tabmodel.TabSelectedCondition;
+import org.chromium.chrome.test.util.MenuUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -75,11 +87,28 @@ public class PrivateTabSystemUiModeChangeTest {
     private boolean mBatteryUnpluggedForTest;
 
     private Tab newIncognitoTabFromMenu() {
-        return ChromeTabUtils.newTabFromMenu(
-                InstrumentationRegistry.getInstrumentation(),
-                mActivityTestRule.getActivity(),
-                /* incognito= */ true,
-                /* waitForNtpLoad= */ true);
+        ChromeTabbedActivity activity = mActivityTestRule.getActivity();
+        TabModel tabModel = activity.getTabModelSelector().getModel(/* incognito= */ true);
+        TabSelectedCondition tabSelected =
+                new TabSelectedCondition(/* numTabsBeingSelected= */ 1, () -> tabModel);
+        NativePageCondition<IncognitoNewTabPage> incognitoNtp =
+                new NativePageCondition<>(IncognitoNewTabPage.class, tabSelected);
+        Triggers.runTo(
+                        () ->
+                                MenuUtils.invokeCustomMenuActionSync(
+                                        InstrumentationRegistry.getInstrumentation(),
+                                        activity,
+                                        R.id.new_incognito_tab_menu_id))
+                .waitFor(
+                        new TabAddedCondition(/* numTabsBeingOpened= */ 1, () -> tabModel),
+                        tabSelected,
+                        new PageLoadedCondition(tabSelected, TriState.NOT_SET),
+                        incognitoNtp,
+                        SimpleConditions.uiThreadCondition(
+                                "Incognito NTP is loaded",
+                                incognitoNtp,
+                                ntp -> whether(ntp.isLoadedForTests())));
+        return tabSelected.get();
     }
 
     @Before

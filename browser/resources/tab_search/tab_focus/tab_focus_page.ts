@@ -77,7 +77,7 @@ export class TabFocusPageElement extends CrLitElement {
     )
   }
 
-  protected onTopicInputChanged_(e: any) {
+  protected onTopicInputChanged_(e: { value: string }) {
     this.topic = e.value
   }
 

@@ -21,7 +21,9 @@ A tag names one reason wherever it is given, so a file has one group per tag,
 and the files that share a reason share its tag. A blank line ends a group.
 The comment blocks before the first group are the file's header, and the
 `#undiagnosed` group keeps the entries no reason has been found for, which no
-new entry joins. Only `generated/` files have groups without a tag.
+new entry joins. Only `generated/` files have groups without a tag. `add` starts
+a file that doesn't exist yet, with the standard header, if its name is one the
+tests read.
 
 Every write leaves a file in its canonical form: entries sorted by their text,
 once in each group, groups of the same tag merged, entries without a reason in
@@ -54,6 +56,26 @@ import sys
 import textwrap
 
 FILTERS_DIR = pathlib.Path(__file__).resolve().parents[2] / 'test' / 'filters'
+
+# What a new file starts with.
+_HEADER = [
+    '##',
+    '## Upstream tests to disable',
+    '##',
+    '## When adding a new filter to this list, please include a short '
+    'description of',
+    '## why the filter is required and create an associated tracking issue.',
+    '##',
+]
+
+# The parts of a file's name that `getSuiteFilters` (in `testUtils.ts`) reads
+# after its suite: the target OS, then the target CPU or a sanitizer.
+_OSES = ('android', 'ios', 'linux', 'mac', 'win')
+_CPUS_AND_SANITIZERS = ('arm', 'arm64', 'x64', 'x86', 'asan', 'msan', 'ubsan')
+_FILTER_NAME = re.compile(
+    r'[a-z][a-z0-9_]*'
+    rf'(?:-(?:{"|".join(_OSES)})(?:-(?:{"|".join(_CPUS_AND_SANITIZERS)}))?)?'
+)
 
 UNDIAGNOSED = (
     '# Tests below this point have not been diagnosed or had issues created '
@@ -258,19 +280,40 @@ class FilterFile:
         self._source: str | None = None
 
     @classmethod
-    def read(cls, name: str) -> FilterFile:
+    def read(cls, name: str, *, create: bool = False) -> FilterFile:
         """The file `name`, relative to `test/filters/`, `.filter` optional.
 
+        Args:
+            name: The file's name.
+            create: Whether a file that doesn't exist is a new one, with the
+                standard header, which a write creates.
+
         Raises:
-            FilterError: If there is no such file.
+            FilterError: If there is no such file, and `create` isn't given or
+                `name` isn't one the filter lookup reads.
         """
         name = name.removeprefix('test/filters/')
         if not name.endswith('.filter'):
             name += '.filter'
         path = FILTERS_DIR / name
         if not path.is_file():
+            if create:
+                return cls._new(name)
             raise FilterError(f'No filter file test/filters/{name}.')
         return cls.parse(name, path.read_bytes().decode('utf-8'))
+
+    @classmethod
+    def _new(cls, name: str) -> FilterFile:
+        """A file with the standard header and no groups, for a `name` the
+        tests' filter lookup (`getSuiteFilters` in `testUtils.ts`) reads."""
+        if not _FILTER_NAME.fullmatch(name.removesuffix('.filter')):
+            raise FilterError(
+                f'No filter file test/filters/{name}, and it is not a name '
+                'the tests read: <suite>[-<os>[-<cpu or sanitizer>]]. OS is '
+                f'one of {", ".join(_OSES)}, cpu or sanitizer one of '
+                f'{", ".join(_CPUS_AND_SANITIZERS)}.'
+            )
+        return cls(name, [list(_HEADER)], [])
 
     @classmethod
     def all(cls) -> list[FilterFile]:
@@ -457,7 +500,8 @@ class FilterFile:
             patterns: The entries' patterns, a leading `-` optional.
             tag: The tag of the reason the entries are excluded for.
             reason: The reason as plain text, for a tag no file has yet; a new
-                group of a tag other files have takes their reason.
+                group of a tag other files have takes the shortest of their
+                reasons, the least specific to the file it is in.
 
         Returns:
             The group the entries are in.
@@ -477,14 +521,15 @@ class FilterFile:
                 'No entry joins the undiagnosed group: find its reason first.'
             )
         target = next((g for g in self._groups if g.tag == tag), None)
-        given = next(
+        given = min(
             (
                 g
                 for file in FilterFile.all()
                 for g in file.groups
                 if g.tag == tag
             ),
-            target,
+            key=lambda g: sum(len(line) for line in g.reason),
+            default=target,
         )
         if reason is not None and given is not None:
             raise FilterError(
@@ -594,7 +639,7 @@ def _main(argv: list[str]) -> int:
         'add',
         help="Add entries to a tag's group: the reason they are excluded for. "
         'Reuse a tag whose reason covers them (see `groups`) before making '
-        'one.',
+        'one. Starts the file if it is a name the tests read and is missing.',
     )
     adding.add_argument('file')
     adding.add_argument('entries', nargs='+')
@@ -654,7 +699,7 @@ def _main(argv: list[str]) -> int:
         if args.command == 'groups' and not args.file:
             _print_tags()
             return 0
-        file = FilterFile.read(args.file)
+        file = FilterFile.read(args.file, create=args.command == 'add')
         if args.command == 'groups':
             for group in file.groups:
                 print(

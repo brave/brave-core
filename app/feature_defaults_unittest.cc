@@ -30,7 +30,6 @@
 #include "components/heap_profiling/in_process/heap_profiler_parameters.h"
 #include "components/history/core/browser/features.h"
 #include "components/history_clusters/core/features.h"
-#include "components/history_clusters/core/on_device_clustering_features.h"
 #include "components/lens/lens_features.h"
 #include "components/manta/features.h"
 #include "components/metrics/metrics_features.h"
@@ -49,12 +48,12 @@
 #include "components/password_manager/core/browser/features/password_features.h"
 #include "components/performance_manager/public/features.h"
 #include "components/permissions/features.h"
-#include "components/personal_context/core/personal_context_features.h"
-#include "components/privacy_sandbox/privacy_sandbox_features.h"
 #include "components/private_ai/features.h"
 #include "components/private_insights/private_insights_features.h"
 #include "components/safe_browsing/core/common/features.h"
 #include "components/search/ntp_features.h"
+#include "components/search_engines/search_engine_choice/search_engine_choice_switches.h"
+#include "components/search_engines/search_engines_switches.h"
 #include "components/segmentation_platform/public/features.h"
 #include "components/shared_highlighting/core/common/shared_highlighting_features.h"
 #include "components/signin/public/base/signin_buildflags.h"
@@ -64,6 +63,7 @@
 #include "components/stream_transport/internal/features.h"
 #include "components/subresource_filter/core/common/common_features.h"
 #include "components/sync/base/features.h"
+#include "components/universal_optout/features.h"
 #include "components/user_education/common/user_education_features.h"
 #include "components/webapps/browser/features.h"
 #include "content/common/features.h"
@@ -91,7 +91,6 @@
 #include "chrome/browser/default_browser/default_browser_features.h"
 #include "chrome/browser/enterprise/data_protection/data_protection_features.h"
 #include "chrome/browser/password_manager/password_change/features.h"
-#include "chrome/browser/sharing_hub/sharing_hub_features.h"
 #include "chrome/browser/ui/toasts/toast_features.h"
 #include "chrome/browser/ui/views/desktop_capture/desktop_media_picker_views.h"
 #include "components/device_signals/core/common/signals_features.h"
@@ -189,6 +188,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &feature_engagement::kIPHTabGroupsSaveV2IntroFeature,
       &feature_engagement::kIPHVerticalTabstripTutorialFeature,
 #endif
+      &features::kAppMenuGlowUp,
       &features::kBookmarkTriggerForPrefetch,
       &features::kChromeStructuredMetrics,
       &features::kDestroyProfileOnBrowserClose,
@@ -245,13 +245,10 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
 #endif
       &heap_profiling::kHeapProfilerReporting,
       &history::kOrganicRepeatableQueries,
-      &history_clusters::features::kOnDeviceClusteringKeywordFiltering,
-      &history_clusters::internal::kHistoryClustersInternalsPage,
       &history_clusters::internal::kJourneysImages,
       &history_clusters::internal::kOmniboxHistoryClusterProvider,
       &lens::features::kLensOverlay,
       &lens::features::kLensOverlayOmniboxEntryPoint,
-      &lens::features::kLensStandalone,
       &media::kLiveCaption,
       &metrics::features::kStructuredMetrics,
       &metrics::private_metrics::kPrivateMetricsFeature,
@@ -299,8 +296,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &permissions::features::kCpssUseTfliteSignatureRunner,
       &permissions::features::kPermissionsPromptSurvey,
       &permissions::features::kPermissionPredictionsV2,
-      &personal_context::features::kPersonalContext,
-      &privacy_sandbox::kEnforcePrivacySandboxAttestations,
 #if !BUILDFLAG(IS_ANDROID)
       &private_ai::kPrivateAi,
 #endif  // !BUILDFLAG(IS_ANDROID)
@@ -308,9 +303,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &safe_browsing::kAntivirusTelemetryForDownloads,
       &safe_browsing::kClientSideDetectionClipboardCopyApi,
       &safe_browsing::kGooglePlayProtectInApkTelemetry,
-#if BUILDFLAG(IS_ANDROID)
-      &safe_browsing::kMaliciousApkDownloadCheck,
-#endif
+      &safe_browsing::kLocalListsUseSBv5,
       &safe_browsing::kNotificationTelemetry,
 #if BUILDFLAG(IS_ANDROID)
       &security_interstitials::features::kHttpsFirstDialogUi,
@@ -325,10 +318,17 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
       &switches::kFirstRunDesktopRefresh,
 #endif
+#if !BUILDFLAG(IS_ANDROID)
+      &switches::kSearchSettingsUpdate,
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+      &switches::kSearchSettingsWithMoreEngines,
+#endif
       &switches::kSyncEnableBookmarksInTransportMode,
       &syncer::kSyncAutofillEntitySuppression,
       &syncer::kSyncAutofillValuableMetadata,
       &ttc::kTtc,
+      &universal_optout::features::kUniversalOptOutSettings,
       &webapps::features::kWebAppsEnableMLModelForPromotion,
   };
 
@@ -357,9 +357,6 @@ TEST(FeatureDefaultsTest, EnabledFeatures) {
       &password_manager::features::kSkipUndecryptablePasswords,
 #endif
       &ntp_features::kNtpSimplificationBookmarkBar,
-#if !BUILDFLAG(IS_ANDROID)
-      &sharing_hub::kDesktopScreenshots,
-#endif
       &network::features::kLocalNetworkAccessChecksWebSockets,
   };
 
@@ -383,6 +380,7 @@ TEST(FeatureDefaultsTest, DisabledBlinkRuntimeEnabledFeatures) {
       &blink::features::kControlledFrame,
       &blink::features::kExtensionScriptTagging,
       &blink::features::kFencedFramesRuntime,
+      &blink::features::kGlobalPrivacyControlApi,
       &blink::features::kInstallElement,
       &blink::features::kLanguageDetectionAPI,
       &blink::features::kPrerender2,

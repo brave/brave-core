@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bce860096e9d4f539a8fa7f75961206dec4c8a98..219569583535fa7b2721f418d1dc857f5e7193a1 100644
+index 96113648397f4ef42b172078ecf1b5f61a432ecf..38eb0999879b8bed9f31cf71b30228169d7c192d 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-@@ -197,7 +197,7 @@ int ExtensionsToolbarButton::GetIconSize() const {
+@@ -203,7 +203,7 @@ int ExtensionsToolbarButton::GetIconSize() const {
      return kDefaultTouchableIconSize;
    }
  

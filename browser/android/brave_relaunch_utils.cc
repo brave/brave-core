@@ -32,7 +32,7 @@ void JNI_BraveRelaunchUtils_Restart(JNIEnv* env) {
     }
   }
 
-  chrome::AttemptRestart();
+  chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
 }
 
 }  // namespace android

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.h b/chrome/browser/ui/views/frame/browser_frame_view_win.h
-index e731b2c4c161f1fae16606e07892bc7adf2771cc..45fdf0a57287ac1f03b2f28a9b52b676e59dcfb7 100644
+index 0428c128d2ed7c2791f3e9b0d853af21139d61fe..29f9c5c9a40a187d45f7b11069c67bee9080c0da 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.h
-@@ -96,6 +96,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
+@@ -93,6 +93,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
    void Layout(PassKey) override;
  
   private:
@@ -10,7 +10,7 @@ index e731b2c4c161f1fae16606e07892bc7adf2771cc..45fdf0a57287ac1f03b2f28a9b52b676
    friend class BrowserCaptionButtonContainer;
  
    // Describes the type of titlebar that a window might have; used to query
-@@ -118,7 +119,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
+@@ -115,7 +116,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
    // which is sometimes different than FrameBorderThickness(). Does not include
    // the titlebar/tabstrip area. If |restored| is true, this is calculated as if
    // the window was restored, regardless of its current state.
@@ -19,7 +19,7 @@ index e731b2c4c161f1fae16606e07892bc7adf2771cc..45fdf0a57287ac1f03b2f28a9b52b676
    int FrameTopBorderThicknessPx(bool restored) const;
  
    // Returns the height of the titlebar for popups or other browser types that
-@@ -126,7 +127,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
+@@ -123,7 +124,7 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
    int TitlebarHeight(bool restored) const;
  
    // Returns the height of the frame, whether that is a tabstrip or a titlebar.
@@ -28,7 +28,7 @@ index e731b2c4c161f1fae16606e07892bc7adf2771cc..45fdf0a57287ac1f03b2f28a9b52b676
  
    // Returns the width of the caption buttons region, including visible
    // system-drawn and custom-drawn caption buttons.
-@@ -138,14 +139,14 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
+@@ -135,14 +136,14 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
  
    // Returns whether or not the window should display a title of the specified
    // |type|.

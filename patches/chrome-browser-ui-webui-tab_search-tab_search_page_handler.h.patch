@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
-index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e3db008fa 100644
+index acc4f17fe18625e6eb15457d308710bf72bd790b..adeff105e4e1d35863d28e4e390aeb127f52b381 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
 +++ b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
-@@ -73,22 +73,22 @@ enum class TabSearchRecentlyClosedToggleAction {
+@@ -74,22 +74,22 @@ enum class TabSearchRecentlyClosedToggleAction {
    kMaxValue = kCollapse,
  };
  
@@ -30,7 +30,7 @@ index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e
  
    // tab_search::mojom::PageHandler:
    void CloseTab(int32_t tab_id) override;
-@@ -131,6 +131,7 @@ class TabSearchPageHandler
+@@ -134,6 +134,7 @@ class TabSearchPageHandler
    void SetTimerForTesting(std::unique_ptr<base::RetainingOneShotTimer> timer);
  
   private:
@@ -38,3 +38,12 @@ index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e
    // Used to determine if a specific tab should be included or not in the
    // results of GetProfileData. Tab url/group combinations that have been
    // previously added to the ProfileData will not be added more than once by
+@@ -278,7 +279,7 @@ class TabSearchPageHandler
+   // Notifies this when the embedding tab's split state changes.
+   base::CallbackListSubscription split_changed_subscription_;
+ 
+-  base::WeakPtrFactory<TabSearchPageHandler> weak_factory_{this};
++  base::WeakPtrFactory<TabSearchPageHandler_ChromiumImpl> weak_factory_{this};
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_WEBUI_TAB_SEARCH_TAB_SEARCH_PAGE_HANDLER_H_

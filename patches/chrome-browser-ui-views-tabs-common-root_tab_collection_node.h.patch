@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.h b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.h
-index e816cde3f7df1bd4d443d2f6bdcc8a012623eed0..dc1e99a9f6b55a1029d774242234bc6e5b62a5f6 100644
+index fb4b081ec072069a12304938b7c45066bfdd6f0f..545af6bfdbc539fc55d847e517eab0032bc30044 100644
 --- a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.h
 +++ b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.h
 @@ -71,6 +71,8 @@ class RootTabCollectionNode : public TabCollectionNode,

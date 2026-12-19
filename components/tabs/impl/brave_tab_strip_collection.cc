@@ -6,7 +6,6 @@
 #include "brave/components/tabs/public/brave_tab_strip_collection.h"
 
 #include <algorithm>
-#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -332,17 +331,29 @@ ScopedTab BraveTabStripCollection::RemoveTabAtIndexRecursive(
     if (TabCollection* grand_parent = parent->GetParentCollection();
         grand_parent && grand_parent->type() == TabCollection::Type::GROUP &&
         grand_parent->TabCountRecursive() == 0) {
-      std::ignore = RemoveTabCollectionSilently(grand_parent);
+      MaybeDeferCollectionDeletion(RemoveTabCollectionSilently(grand_parent));
     }
     return removed_tab;
   }
 
-  // If it is the only tab in the group remove the collection.
+  // If it is the only tab in the group remove the collection, as
+  // TabStripCollection::RemoveTab() does: it's kept until the tab is out of it
+  // and the notifications are dispatched.
+  std::unique_ptr<TabCollection> removed_collection;
   if (parent != unpinned_collection_ && parent != pinned_collection_ &&
       parent->TabCountRecursive() == 1) {
-    std::ignore = RemoveTabCollectionSilently(parent);
+    removed_collection = RemoveTabCollectionSilently(parent);
   }
-  return parent->MaybeRemoveTab(tab);
+  ScopedTab removed_tab = parent->MaybeRemoveTab(tab);
+  MaybeDeferCollectionDeletion(std::move(removed_collection));
+  return removed_tab;
+}
+
+void BraveTabStripCollection::RemoveTabCollectionAndDeferDeletion(
+    TabCollection* collection,
+    base::PassKey<BraveTabStripCollectionDelegate> pass_key) {
+  auto notifications = ScopeUnwrappedNotifications();
+  MaybeDeferCollectionDeletion(RemoveTabCollectionSilently(collection));
 }
 
 void BraveTabStripCollection::AddTabCollectionAtPosition(

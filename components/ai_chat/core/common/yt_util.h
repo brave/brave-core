@@ -20,12 +20,10 @@ class Value;
 
 namespace ai_chat {
 
-inline constexpr auto kYouTubeHosts =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
-                                                 "m.youtube.com",
-                                                 "www.youtube.com",
-                                             });
+inline constexpr auto kYouTubeHosts = base::MakeFixedFlatSet<std::string_view>({
+    "m.youtube.com",
+    "www.youtube.com",
+});
 
 // Extract a caption url from an array of YT caption tracks, from the YT page
 // API.

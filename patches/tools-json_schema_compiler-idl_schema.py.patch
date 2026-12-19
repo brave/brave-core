@@ -1,5 +1,5 @@
 diff --git a/tools/json_schema_compiler/idl_schema.py b/tools/json_schema_compiler/idl_schema.py
-index b7955ee14809edb05ae023a4360f1aa1c60d47ff..9bc94e67b4c4dd12392b4828bdc1eddd98a94b19 100755
+index 7ef85f4d18cfc8ee187923878368b8c50d71cfd4..3943d239a821a05360a5e12d12500b75741cd650 100755
 --- a/tools/json_schema_compiler/idl_schema.py
 +++ b/tools/json_schema_compiler/idl_schema.py
 @@ -603,6 +603,8 @@ class IDLSchema(object):

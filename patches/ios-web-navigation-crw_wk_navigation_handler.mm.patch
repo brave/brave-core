@@ -1,0 +1,15 @@
+diff --git a/ios/web/navigation/crw_wk_navigation_handler.mm b/ios/web/navigation/crw_wk_navigation_handler.mm
+index 648e1b90c98e9a9af0f6ab44b94e704886b51660..d8c799e832ccb80043303a5104c5b8ba825a36f7 100644
+--- a/ios/web/navigation/crw_wk_navigation_handler.mm
++++ b/ios/web/navigation/crw_wk_navigation_handler.mm
+@@ -1820,7 +1820,9 @@ NSError* SanitizeNavigationError(
+     // The WebUI is bound to this WebState's main frame. Subframe navigations
+     // and new-window navigations (where `targetFrame` is nil) must not replace
+     // the WebUI controller and Mojo bindings of the already-loaded main frame.
+-    if (action.targetFrame.mainFrame &&
++    if ((action.targetFrame.mainFrame ||
++         (self.webStateImpl->HasWebUI() &&
++          BraveIsUntrustedSubframeNavigation(action, requestURL))) &&
+         web::GetWebClient()->IsAppSpecificURL(requestURL)) {
+       [self.delegate navigationHandler:self createWebUIForURL:requestURL];
+     }

@@ -1,8 +1,8 @@
 diff --git a/components/history_clusters/core/features.cc b/components/history_clusters/core/features.cc
-index d34a9dd58fdaaaedc1ff76f40bb9e544bf38b4f3..cb3469a3a78b7d335dc15ba17c4cda3bdec3deb0 100644
+index 5f3101b4872c1b726925ce2c240bad321dcaccf8..f1110c337a55c9976409edd6ac758ce045bc20c9 100644
 --- a/components/history_clusters/core/features.cc
 +++ b/components/history_clusters/core/features.cc
-@@ -13,12 +13,12 @@ namespace history_clusters {
+@@ -11,12 +11,12 @@ namespace history_clusters {
  
  namespace internal {
  
@@ -16,13 +16,4 @@ index d34a9dd58fdaaaedc1ff76f40bb9e544bf38b4f3..cb3469a3a78b7d335dc15ba17c4cda3b
 +BASE_OVERRIDDEN_FEATURE(kOmniboxHistoryClusterProvider,
               "JourneysOmniboxHistoryClusterProvider",
               base::FEATURE_DISABLED_BY_DEFAULT);
- 
-@@ -30,7 +30,7 @@ BASE_FEATURE(kUserVisibleDebug,
-              "JourneysUserVisibleDebug",
-              base::FEATURE_DISABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kHistoryClustersInternalsPage, base::FEATURE_DISABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kHistoryClustersInternalsPage, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- }  // namespace internal
  

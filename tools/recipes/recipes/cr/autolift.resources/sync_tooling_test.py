@@ -144,6 +144,53 @@ class SyncToolingTest(unittest.TestCase):
         self._git(self.work, 'commit', '-q', '--allow-empty', '-m', subject)
         return self._git(self.work, 'rev-parse', 'HEAD').strip()
 
+    def test_already_here(self):
+        func = (
+            'def a_function_with_a_long_enough_name():\n'
+            '    return compute_something_rather_long()\n'
+        )
+        other = (
+            'def another_function_with_a_long_name():\n'
+            '    return something_else_entirely()\n'
+        )
+        base = self._git(self.work, 'rev-parse', 'HEAD').strip()
+        # HEAD has the function, and a line too short to tell from a coincidence.
+        self._commit(
+            'Have it',
+            {
+                'tools/cr/dup.py': 'import os\n\n' + func,
+                'tools/cr/short.py': 'x = 1\n',
+                'tools/cr/gone.py': 'import os\n',
+            },
+        )
+        self._git(self.work, 'checkout', '-q', '-b', 'side', base)
+        self._commit(
+            'Base', {'tools/cr/dup.py': 'import os\n', 'tools/cr/gone.py': func}
+        )
+        side_base = self._git(self.work, 'rev-parse', 'HEAD').strip()
+        adds_it = self._commit(
+            'Add it', {'tools/cr/dup.py': 'import os\n\n' + func}
+        )
+        self._git(self.work, 'checkout', '-q', side_base)
+        adds_other = self._commit(
+            'Add another', {'tools/cr/dup.py': 'import os\n\n' + other}
+        )
+        self._git(self.work, 'checkout', '-q', side_base)
+        adds_short = self._commit(
+            'Add a short one', {'tools/cr/short.py': 'x = 1\n'}
+        )
+        self._git(self.work, 'checkout', '-q', side_base)
+        removes_it = self._commit(
+            'Remove it', {'tools/cr/gone.py': 'import os\n'}
+        )
+        self._git(self.work, 'checkout', '-q', 'cr158')
+
+        sync = SyncTooling(self.work, 158)
+        self.assertTrue(sync._already_here(adds_it, []))
+        self.assertFalse(sync._already_here(adds_other, []))
+        self.assertFalse(sync._already_here(adds_short, []))
+        self.assertTrue(sync._already_here(removes_it, []))
+
     def _sync(self) -> sync_tooling.Outcome:
         with mock.patch.dict('os.environ', {**_ENV, 'HOME': str(self.root)}):
             return SyncTooling(self.work, 158).run()

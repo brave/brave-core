@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 import _boot  # noqa: F401  -- adds parent tools/cr to sys.path
-from ci import systems  # noqa: E402  -- after _boot
+from ci import failures, systems  # noqa: E402  -- after _boot
 from ci.actions import ActionsCi  # noqa: E402  -- after _boot
 from ci.jenkins import JenkinsCi  # noqa: E402  -- after _boot
 from ci.teamcity import TeamCityCi  # noqa: E402  -- after _boot
@@ -62,6 +62,43 @@ class DispatchTest(unittest.TestCase):
             _TEAMCITY, timestamps=True
         )
         self.assertEqual(self.made, [self.teamcity])
+
+    def test_checks_the_credentials_of_jenkins_and_teamcity(self):
+        self.jenkins.check_credentials.return_value = ''
+        self.teamcity.check_credentials.return_value = ''
+        self.assertEqual([], systems.check_credentials())
+        self.jenkins.check_credentials.assert_called_once_with(
+            'https://ci.brave.com'
+        )
+
+    def test_a_rejection_is_raised_for_either_system(self):
+        self.jenkins.check_credentials.return_value = ''
+        self.teamcity.check_credentials.side_effect = failures.CredentialsError(
+            'expired'
+        )
+        with self.assertRaisesRegex(failures.CredentialsError, 'expired'):
+            systems.check_credentials()
+        systems._client.cache_clear()
+        self.teamcity.check_credentials.side_effect = None
+        self.teamcity.check_credentials.return_value = ''
+        self.jenkins.check_credentials.side_effect = failures.CredentialsError(
+            '401'
+        )
+        with self.assertRaisesRegex(failures.CredentialsError, '401'):
+            systems.check_credentials()
+
+    def test_what_cannot_be_checked_is_a_note_not_a_failure(self):
+        self.jenkins.check_credentials.return_value = 'HTTP 503'
+        self.teamcity.check_credentials.side_effect = FileNotFoundError(
+            'teamcity'
+        )
+        self.assertEqual(
+            [
+                'Jenkins credentials not checked: HTTP 503',
+                'TeamCity credentials not checked: teamcity',
+            ],
+            systems.check_credentials(),
+        )
 
     def test_refuses_other_urls(self):
         with self.assertRaisesRegex(systems.Unsupported, 'Not a Jenkins'):

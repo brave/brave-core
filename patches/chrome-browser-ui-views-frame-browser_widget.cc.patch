@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
-index 9cf7eea938627887a2c8ee5c0fa064421aad062d..a4fd91f8237b17062f1c5a05730a8775b48d388a 100644
+index bc465ccd05e6fa16c0bd81979ca748d390eaa5b0..5d022b20fe2bfa16f741d04f2fdc6718d4cad969 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.cc
 +++ b/chrome/browser/ui/views/frame/browser_widget.cc
-@@ -487,7 +487,7 @@ ui::MenuModel* BrowserWidget::GetSystemMenuModel() {
+@@ -515,7 +515,7 @@ ui::MenuModel* BrowserWidget::GetSystemMenuModel() {
    // TODO(b/271137301): Refactor this class to remove chromeos specific code to
    // subclasses.
    if (!menu_model_builder_.get()) {

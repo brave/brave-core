@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/theme/NtpCustomizationPromoManager.java b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/theme/NtpCustomizationPromoManager.java
+index 7743ff3b9ce4be871e163299bd0e60f4f1aef90e..fabaf8d86ee8236ec6d35b99a9843916402feaf9 100644
+--- a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/theme/NtpCustomizationPromoManager.java
++++ b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/theme/NtpCustomizationPromoManager.java
+@@ -140,6 +140,7 @@ public class NtpCustomizationPromoManager {
+      * @param isLff Whether the current device is a large form factor (LFF) device.
+      */
+     public boolean canShowCustomizationIph(Tab tab, WindowAndroid windowAndroid, boolean isLff) {
++        if ((true)) return false;
+         if (!NtpCustomizationUtils.isNtpThemeEditableByUser(windowAndroid, isLff)) {
+             return false;
+         }

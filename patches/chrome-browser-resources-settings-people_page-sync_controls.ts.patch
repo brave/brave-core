@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/people_page/sync_controls.ts b/chrome/browser/resources/settings/people_page/sync_controls.ts
-index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a47221272c11 100644
+index b2891733b3eff355ff519509a6248ba84401dc41..5fc7d4a36718da30a61c3d16801a43355bb920e0 100644
 --- a/chrome/browser/resources/settings/people_page/sync_controls.ts
 +++ b/chrome/browser/resources/settings/people_page/sync_controls.ts
-@@ -100,6 +100,8 @@ export class SettingsSyncControlsElement extends
+@@ -104,6 +104,8 @@ export class SettingsSyncControlsElement extends
        isAccountSettingsPage_: {type: Boolean},
  
        batchUploadPromoHTML_: {type: String},
@@ -11,7 +11,7 @@ index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a472
      };
    }
  
-@@ -122,6 +124,14 @@ export class SettingsSyncControlsElement extends
+@@ -128,6 +130,14 @@ export class SettingsSyncControlsElement extends
    protected accessor batchUploadPromoHTML_: TrustedHTML =
        window.trustedTypes!.emptyHTML;
  
@@ -26,7 +26,7 @@ index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a472
    override connectedCallback() {
      super.connectedCallback();
  
-@@ -130,7 +140,7 @@ export class SettingsSyncControlsElement extends
+@@ -136,7 +146,7 @@ export class SettingsSyncControlsElement extends
  
      const router = Router.getInstance();
      const currentRoute = router.getCurrentRoute();
@@ -35,7 +35,7 @@ index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a472
        this.syncBrowserProxy_.didNavigateToSyncPage();
      }
      if (currentRoute === routes.ACCOUNT) {
-@@ -363,6 +373,12 @@ export class SettingsSyncControlsElement extends
+@@ -382,6 +392,12 @@ export class SettingsSyncControlsElement extends
  
    protected disableTypeCheckBox_(dataTypeManaged: boolean|undefined|null):
        boolean {
@@ -48,7 +48,7 @@ index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a472
      if (!this.syncStatus) {
        return true;
      }
-@@ -372,7 +388,7 @@ export class SettingsSyncControlsElement extends
+@@ -391,7 +407,7 @@ export class SettingsSyncControlsElement extends
      }
  
      if (this.syncStatus.signedInState === SignedInState.SYNCING) {

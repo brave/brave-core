@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
-index 34ffaa47447d87613b049967d18683ca4d262c2d..389a01ede0a4a6372ed808f6715833645e8a0f8f 100644
+index 6414f93e2f1d7ad40ff684709f12ee4d34395bf6..27228b17bdf6cd5c8d8ab9a3ba76ebb79b9ff920 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
 +++ b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
 @@ -45,7 +45,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
@@ -20,7 +20,7 @@ index 34ffaa47447d87613b049967d18683ca4d262c2d..389a01ede0a4a6372ed808f671583364
  
          if (BottomBarConfigUtils.isEducationEnabled()) {
              mEducationCoordinator =
-@@ -139,7 +139,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
+@@ -140,7 +140,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
          mMcp = PropertyModelChangeProcessor.create(mModel, mView, BottomBarViewBinder::bind);
      }
  

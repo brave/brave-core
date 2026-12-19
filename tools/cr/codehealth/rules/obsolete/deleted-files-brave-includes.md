@@ -22,3 +22,4 @@ whose path Brave spells, with where. Java moves are sweep
 - M157, 8101.1: `target_device_info.h` in iOS `brave_sendtab_api.mm`.
 - M158, 8117.1: `profile_keyed_service_factory_ios.h` moved into a restricted
   `internal/` target, which every Brave iOS factory includes.
+- M161, 8212.1: `share.icon`, a key of `leo_overrides.json`.

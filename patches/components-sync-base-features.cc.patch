@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/features.cc b/components/sync/base/features.cc
-index 134b76777595b55e7af29b3f547687d3881082ad..6d3985e7d58b1d31d336510ab41d7218fd94471e 100644
+index cadaf5dd489993a9b9111803d443377078e20b70..295044d40f0569df9bf984d6fa6514701402a9ec 100644
 --- a/components/sync/base/features.cc
 +++ b/components/sync/base/features.cc
 @@ -35,9 +35,7 @@ BASE_FEATURE(kSyncNotebook, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -11,9 +11,9 @@ index 134b76777595b55e7af29b3f547687d3881082ad..6d3985e7d58b1d31d336510ab41d7218
 -                                       "us");
 +BASE_OVERRIDDEN_FEATURE(kSyncAutofillEntitySuppression, base::FEATURE_DISABLED_BY_DEFAULT);
  
- #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_IOS)
- BASE_FEATURE(kUnoPhase2FollowUp, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -84,7 +82,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
+ #if BUILDFLAG(IS_CHROMEOS)
+ BASE_FEATURE(kSyncEnableContactInfoDataTypeForCustomPassphraseUsers,
+@@ -86,7 +84,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
  DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
  #endif
  

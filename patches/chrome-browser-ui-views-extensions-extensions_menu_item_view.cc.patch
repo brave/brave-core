@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
-index b0873f82fce4580c734e50bc42141a176b847d97..9fdc771b5aebe80f13a95d4a716da65d067aecec 100644
+index c966672ac4de6d339d8d376fdf7f8ab588ad34bd..2c716cab754626995c2ebfea33fe7bb91eab26fa 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
 @@ -11,6 +11,7 @@

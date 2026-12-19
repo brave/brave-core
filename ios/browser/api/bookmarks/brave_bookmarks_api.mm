@@ -320,8 +320,8 @@
 - (NSArray<IOSBookmarkNode*>*)children {
   DCHECK(node_);
   NSMutableArray* result = [[NSMutableArray alloc] init];
-  for (const auto& child : node_->children()) {
-    [result addObject:[[IOSBookmarkNode alloc] initWithNode:child.get()
+  for (const bookmarks::BookmarkNode* child : node_->children()) {
+    [result addObject:[[IOSBookmarkNode alloc] initWithNode:child
                                                       model:model_]];
   }
   return result;
@@ -346,10 +346,9 @@
 
 - (IOSBookmarkNode*)childAtIndex:(NSUInteger)index {
   DCHECK(node_);
-  const auto& children = node_->children();
+  const auto children = node_->children();
   if (static_cast<std::size_t>(index) < children.size()) {
-    return [[IOSBookmarkNode alloc] initWithNode:children[index].get()
-                                           model:model_];
+    return [[IOSBookmarkNode alloc] initWithNode:children[index] model:model_];
     ;
   }
   return nil;
@@ -387,15 +386,15 @@
       [result addObject:ios_bookmark_folder];
 
       bookmarks.clear();
-      for (const auto& child : node->children()) {
+      for (const auto* child : node->children()) {
         if (child->is_folder()) {
-          ios_bookmark_node = [[IOSBookmarkNode alloc] initWithNode:child.get()
+          ios_bookmark_node = [[IOSBookmarkNode alloc] initWithNode:child
                                                               model:model_];
           ios_bookmark_folder =
               [[BookmarkFolder alloc] initWithNode:ios_bookmark_node
                                   indentationLevel:depth + 1];
           if (included(ios_bookmark_folder)) {
-            bookmarks.push_back(child.get());
+            bookmarks.push_back(child);
           }
         }
       }
@@ -610,8 +609,8 @@
 
 - (IOSBookmarkNode*)getNodeById:(NSInteger)nodeId {
   DCHECK_CURRENTLY_ON(web::WebThread::UI);
-  const bookmarks::BookmarkNode* node = bookmarks::GetBookmarkNodeByID(
-      bookmark_model_, static_cast<std::int64_t>(nodeId));
+  const bookmarks::BookmarkNode* node =
+      bookmark_model_->GetNodeById(static_cast<std::int64_t>(nodeId));
   if (node) {
     return [[IOSBookmarkNode alloc] initWithNode:node model:bookmark_model_];
   }

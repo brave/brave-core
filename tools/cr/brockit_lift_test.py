@@ -42,6 +42,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import brockit
+import chromiumdash
 import plaster
 import terminal
 import toolchain
@@ -2490,7 +2491,7 @@ class LiftTargetLabelTest(LiftTestCase):
         response = MagicMock()
         response.json.return_value = [{'version': MINOR_TARGET}]
         with patch.object(
-            brockit.requests, 'get', return_value=response
+            chromiumdash.requests, 'get', return_value=response
         ) as get:
             run = self.env.run_lift('--to=@latest-canary')
 

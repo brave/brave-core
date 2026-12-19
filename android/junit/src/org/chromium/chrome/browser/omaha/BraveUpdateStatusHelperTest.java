@@ -10,8 +10,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import android.content.SharedPreferences;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -21,6 +19,7 @@ import org.robolectric.annotation.Config;
 import org.chromium.base.ApkInfo;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.IApkInfo;
+import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.base.test.BaseRobolectricTestRunner;
@@ -45,12 +44,12 @@ public class BraveUpdateStatusHelperTest {
         // Unrelated to the code on purpose: names must not be compared.
         info.packageVersionName = "999.1.101.45";
         ApkInfo.initFromParentProcess(info);
-        prefs().edit().clear().commit();
+        prefs().getEditor().clear().commit();
     }
 
     @After
     public void tearDown() {
-        prefs().edit().clear().commit();
+        prefs().getEditor().clear().commit();
         ApkInfo.initFromParentProcess(mOriginalApkInfo);
     }
 
@@ -61,7 +60,7 @@ public class BraveUpdateStatusHelperTest {
 
         String expectedUrl =
                 "market://details?id=" + ContextUtils.getApplicationContext().getPackageName();
-        assertEquals(expectedUrl, prefs().getString(OmahaPrefUtils.PREF_MARKET_URL, null));
+        assertEquals(expectedUrl, prefs().readString(OmahaPrefUtils.PREF_MARKET_URL, null));
         assertEquals(expectedUrl, runOffUiThread(MarketURLGetter::getMarketUrl));
     }
 
@@ -72,7 +71,7 @@ public class BraveUpdateStatusHelperTest {
 
         assertEquals(
                 "0.0.0." + (CURRENT_VERSION_CODE + 1),
-                prefs().getString(OmahaPrefUtils.PREF_LATEST_VERSION, null));
+                prefs().readString(OmahaPrefUtils.PREF_LATEST_VERSION, null));
     }
 
     @Test
@@ -113,7 +112,7 @@ public class BraveUpdateStatusHelperTest {
         BraveUpdateStatusHelper.clearLatestVersion();
         RobolectricUtil.runAllBackgroundAndUi();
 
-        assertNull(prefs().getString(OmahaPrefUtils.PREF_LATEST_VERSION, null));
+        assertNull(prefs().readString(OmahaPrefUtils.PREF_LATEST_VERSION, null));
         assertFalse(isNewerVersionAvailable());
     }
 
@@ -129,7 +128,7 @@ public class BraveUpdateStatusHelperTest {
         return result.get();
     }
 
-    private static SharedPreferences prefs() {
+    private static SharedPreferencesManager prefs() {
         return OmahaPrefUtils.getSharedPreferences();
     }
 

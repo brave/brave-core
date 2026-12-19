@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/clipboard_host_impl.cc b/content/browser/renderer_host/clipboard_host_impl.cc
-index db2d017951db09236a52f37ae95520e1947a2447..3fe6a61b660487e41c8b555fa0ff61b42ff23e2f 100644
+index 646fb21395235c826a3404e8570812c16b324500..3ccb29a7b354e4e9b514f87813d16ff74ee27b9e 100644
 --- a/content/browser/renderer_host/clipboard_host_impl.cc
 +++ b/content/browser/renderer_host/clipboard_host_impl.cc
 @@ -142,6 +142,8 @@ class FrameClipboardContext : public ClipboardHostImpl::Context {

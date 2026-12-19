@@ -184,6 +184,7 @@ source_set("unit_tests") {
     "brave_sanitized_image_source_unittest.cc",
     "brave_theme_source_unittest.cc",
     "untrusted_sanitized_image_source_unittest.cc",
+    "web_ui_range_request_unittest.cc",
   ]
   deps = [
     ":brave_sanitized_image_source",
@@ -196,10 +197,19 @@ source_set("unit_tests") {
     "//chrome/browser/ui/webui:theme_source",
     "//chrome/test:test_support",
     "//chrome/test/base:testing_browser_process",
+    "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/system",
+    "//net",
+    "//net:test_support",
     "//services/data_decoder/public/cpp:test_support",
     "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
     "//testing/gtest",
+    "//url",
   ]
 
   if (enable_sparkle && enable_omaha4) {
