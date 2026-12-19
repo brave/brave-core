@@ -21,7 +21,7 @@ mojom_component("mojom") {
 }
 
 generated_types("email_aliases_api_types") {
-  sources = [ "email_aliases_api.idl" ]
+  sources = [ "email_aliases_api.webidl" ]
   root_namespace = "email_aliases"
 }
 
