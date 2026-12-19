@@ -7,6 +7,7 @@
 
 #include "base/test/run_until.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
 #include "chrome/browser/picture_in_picture/picture_in_picture_occlusion_tracker.h"
 #include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -14,6 +15,8 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
 #include "ui/views/test/button_test_api.h"
 #include "ui/views/widget/widget.h"
@@ -96,6 +99,40 @@ IN_PROC_BROWSER_TEST_F(WalletButtonButtonBrowserTest,
   // Simulate PIP moving away — input should be restored.
   tracker->SetWidgetOcclusionStateForTesting(widget, false);
   EXPECT_FALSE(web_contents->ShouldIgnoreInputEventsForTesting());
+
+  wallet_button()->CloseWalletBubble();
+}
+
+IN_PROC_BROWSER_TEST_F(WalletButtonButtonBrowserTest,
+                       BubbleTellsThePanelWhenPipCoversIt) {
+  views::test::ButtonTestApi(wallet_button()).NotifyClick(GetDummyEvent());
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return wallet_button()->IsShowingBubble(); }));
+
+  auto* widget = wallet_button()->GetBubbleWidgetForTesting();
+  ASSERT_TRUE(widget);
+  auto* web_contents =
+      brave_wallet::BraveWalletTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(
+              browser()->tab_strip_model()->GetActiveWebContents()))
+          ->GetBubbleWebContentsForTesting();
+  ASSERT_TRUE(web_contents);
+  ASSERT_TRUE(web_contents->GetWebUI());
+  auto* panel =
+      web_contents->GetWebUI()->GetController()->GetAs<WalletPanelUI>();
+  ASSERT_TRUE(panel);
+  auto* tracker =
+      PictureInPictureWindowManager::GetInstance()->GetOcclusionTracker();
+  ASSERT_TRUE(tracker);
+
+  EXPECT_FALSE(panel->is_occluded());
+
+  // The panel is told, so that it can ask the user to continue.
+  tracker->SetWidgetOcclusionStateForTesting(widget, true);
+  EXPECT_TRUE(panel->is_occluded());
+
+  tracker->SetWidgetOcclusionStateForTesting(widget, false);
+  EXPECT_FALSE(panel->is_occluded());
 
   wallet_button()->CloseWalletBubble();
 }
