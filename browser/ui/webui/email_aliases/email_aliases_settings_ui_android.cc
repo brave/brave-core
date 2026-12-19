@@ -61,6 +61,7 @@ EmailAliasesSettingsUIAndroid::EmailAliasesSettingsUIAndroid(
   source->AddLocalizedStrings(webui::kBraveAccountSharedStrings);
   source->AddLocalizedStrings(webui::kBraveAccountSettingsStrings);
   source->AddLocalizedStrings(webui::kEmailAliasesStrings);
+  source->AddBoolean("isEmailAliasesOnMobile", true);
 }
 
 EmailAliasesSettingsUIAndroid::~EmailAliasesSettingsUIAndroid() = default;
