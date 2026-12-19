@@ -1,5 +1,5 @@
 diff --git a/content/browser/service_worker/service_worker_register_job.cc b/content/browser/service_worker/service_worker_register_job.cc
-index 954d86f538a3e84efbdc58ef2b235bfb24fc1dab..3dbe48e895e0e528a8b8d22753349bcfe4ea58e4 100644
+index 954d86f538a3e84efbdc58ef2b235bfb24fc1dab..834c288b9b9a41449acf8a01f8d11109cbea8e56 100644
 --- a/content/browser/service_worker/service_worker_register_job.cc
 +++ b/content/browser/service_worker/service_worker_register_job.cc
 @@ -92,9 +92,17 @@ ServiceWorkerRegisterJob::ServiceWorkerRegisterJob(
@@ -11,7 +11,7 @@ index 954d86f538a3e84efbdc58ef2b235bfb24fc1dab..3dbe48e895e0e528a8b8d22753349bcf
    CHECK(outside_fetch_client_settings_object_);
    CHECK(outside_fetch_client_settings_object_->policy_container_policies);
 +  }();
-+  auto* prior = this->registration()
++  auto* prior = job_type_ == UPDATE_JOB
 +      ? this->registration()->GetNewestVersion() : nullptr;
 +  embedder_context_ = prior && prior->embedder_context()
 +      ? prior->embedder_context()->Clone()
@@ -30,7 +30,7 @@ index 954d86f538a3e84efbdc58ef2b235bfb24fc1dab..3dbe48e895e0e528a8b8d22753349bcf
    CHECK(outside_fetch_client_settings_object_->policy_container_policies);
    internal_.registration = registration;
 +  }();
-+  auto* prior = this->registration()
++  auto* prior = job_type_ == UPDATE_JOB
 +      ? this->registration()->GetNewestVersion() : nullptr;
 +  embedder_context_ = prior && prior->embedder_context()
 +      ? prior->embedder_context()->Clone()
