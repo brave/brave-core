@@ -66,6 +66,13 @@ public protocol TabDelegate: AnyObject {
     inBackground: Bool
   ) -> (any TabState)?
   func tab(_ tab: some TabState, shouldBlockJavaScriptForRequest request: URLRequest) -> Bool
+  /// Decides whether or not lockdown mode should be enabled on the resulting
+  /// page. Return nil to keep the default behavior (OS-level and browser-level
+  /// lockdown mode).
+  func tab(
+    _ tab: some TabState,
+    shouldEnableLockdownModeForRequest request: URLRequest
+  ) -> Bool?
   func tab(_ tab: some TabState, shouldBlockUniversalLinksForRequest request: URLRequest) -> Bool
   /// Returns a replacement request to use for a main frame navigation's main resource load
   func tab(_ tab: some TabState, alternateRequestFor request: URLRequest) -> URLRequest?
@@ -168,6 +175,13 @@ extension TabDelegate {
   }
 
   public func tab(_ tab: some TabState, alternateRequestFor request: URLRequest) -> URLRequest? {
+    return nil
+  }
+
+  public func tab(
+    _ tab: some TabState,
+    shouldEnableLockdownModeForRequest request: URLRequest
+  ) -> Bool? {
     return nil
   }
 

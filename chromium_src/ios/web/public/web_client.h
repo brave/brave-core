@@ -19,9 +19,10 @@ class WebState;
 // Add methods to override in BraveWebClient.
 //
 // `ShouldBlockJavaScript`, `GetUserAgentForRequest`,
-// `ShouldBlockUniversalLinks`, `IsGlobalPrivacyControlEnabled` and
-// `GetAlternateRequest` will be called from BraveCRWWKNavigationHandler
-// to allow us to implement a Brave specific features during web navigation
+// `ShouldBlockUniversalLinks`, `IsGlobalPrivacyControlEnabled`,
+// `ShouldEnableLockdownMode` and `GetAlternateRequest` will be called from
+// BraveCRWWKNavigationHandler to allow us to implement a Brave specific
+// features during web navigation
 //
 // `DidResetConfiguration` will be called from
 // `BraveWKWebViewConfigurationProvider` to allow us to do some post-reset setup
@@ -41,6 +42,8 @@ class WebState;
       web::BrowserState* browser_state);                                       \
   virtual NSURLRequest* GetAlternateRequest(web::WebState* web_state,          \
                                             NSURLRequest* request);            \
+  virtual bool ShouldEnableLockdownMode(                                       \
+      web::WebState* web_state, NSURLRequest* request, bool default_value);    \
   virtual void DidResetConfiguration(web::BrowserState* browser_state,         \
                                      WKWebViewConfiguration* configuration);   \
   virtual bool UseProfileWebViewConfigurationEnabled();                        \
