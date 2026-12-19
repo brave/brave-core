@@ -11,6 +11,7 @@
 #include "brave/components/brave_shields/core/common/brave_shields_panel.mojom-data-view.h"
 #include "brave/components/brave_shields/core/common/brave_shields_settings_values.h"
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
+#include "build/build_config.h"
 #include "components/content_settings/core/common/content_settings_pattern.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 
@@ -113,6 +114,14 @@ void SetNoScriptControlType(HostContentSettingsMap* map,
                             PrefService* local_state = nullptr);
 ControlType GetNoScriptControlType(HostContentSettingsMap* map,
                                    const GURL& url);
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+bool IsSameDomainOrSubdomain(const GURL& source_url, const GURL& target_url);
+bool ShouldBlockCrossDomainNavigation(HostContentSettingsMap* map,
+                                      PrefService* pref_service,
+                                      const GURL& source_url,
+                                      const GURL& target_url);
+#endif
 
 // Clears every per-site Shields exception for |url| (shields toggle, ads,
 // trackers, cosmetic filtering, cookies, fingerprinting, HTTPS upgrade,
