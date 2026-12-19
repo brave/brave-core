@@ -921,6 +921,10 @@ if (!is_android) {
       ]
     }
 
+    if (enable_ai_chat) {
+      deps += [ "//brave/browser/ai_chat:interactive_ui_tests" ]
+    }
+
     if (enable_commander) {
       deps += [ "//brave/browser/ui/commander:interactive_ui_tests" ]
     }

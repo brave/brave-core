@@ -3,8 +3,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <algorithm>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/check.h"
@@ -12,11 +14,14 @@
 #include "base/feature_list.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_tab_transfer_bridge.h"
+#include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/constants/webui_url_constants.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_list/tab_list_interface.h"
 #include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
@@ -30,12 +35,81 @@
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
+#include "ui/base/base_window.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
 
 namespace ai_chat {
+
+namespace {
+
+bool ShowsConversation(content::WebContents* contents,
+                       std::string_view uuid,
+                       const GURL& conversation_url) {
+  if (!contents) {
+    return false;
+  }
+  const GURL& url = contents->GetLastCommittedURL();
+  if (url.host() != kAIChatUIHost ||
+      contents->GetController().GetPendingEntry()) {
+    return false;
+  }
+
+  const bool explicit_match = url.EqualsIgnoringRef(conversation_url);
+  // A discarded or session-restored tab has no live page to report its chat.
+  if (contents->WasDiscarded() || contents->GetController().NeedsReload()) {
+    return explicit_match;
+  }
+  if (contents->IsCrashed() ||
+      (!explicit_match && !url.EqualsIgnoringRef(GURL(kAIChatUIURL)) &&
+       !url.EqualsIgnoringRef(TabAssociatedConversationUrl()))) {
+    return false;
+  }
+
+  auto* web_ui = contents->GetWebUI();
+  auto* controller = web_ui ? web_ui->GetController() : nullptr;
+  auto* chat = controller ? controller->GetAs<AIChatUI>() : nullptr;
+  return chat && chat->page_handler() &&
+         chat->page_handler()->displayed_conversation() == uuid;
+}
+
+bool ActivateConversationTab(BrowserWindowInterface* browser,
+                             std::string_view uuid,
+                             const GURL& conversation_url) {
+  auto* tabs = TabListInterface::From(browser);
+  if (!tabs) {
+    return false;
+  }
+  const int count = tabs->GetTabCount();
+  const int start = std::max(0, tabs->GetActiveIndex());
+  for (int i = 0; i < count; ++i) {
+    auto* tab = tabs->GetTab((start + i) % count);
+    if (tab && ShowsConversation(tab->GetContents(), uuid, conversation_url)) {
+      tabs->ActivateTab(tab->GetHandle());
+      return true;
+    }
+  }
+  return false;
+}
+
+bool HasOpenConversationPanel(BrowserWindowInterface* browser,
+                              std::string_view uuid,
+                              const GURL& conversation_url) {
+  auto* panel = SidePanelUI::From(browser);
+  if (!panel || panel->GetCurrentEntryId() != SidePanelEntryId::kChatUI) {
+    return false;
+  }
+  auto* view = BrowserView::GetBrowserViewForBrowser(browser);
+  return view && !view->side_panel()->IsClosing() &&
+         ShowsConversation(GetSidePanelWebContents(browser), uuid,
+                           conversation_url);
+}
+
+}  // namespace
 
 BrowserWindowInterface* GetBrowserForWebContents(
     content::WebContents* web_contents) {
@@ -208,6 +282,38 @@ content::WebContents* GetSidePanelWebContents(BrowserWindowInterface* browser) {
             SidePanelWebUIView::kSidePanelWebViewId));
   }
   return web_view ? web_view->web_contents() : nullptr;
+}
+
+bool FocusOpenConversation(Profile* profile,
+                           std::string_view conversation_uuid) {
+  auto* browsers = ProfileBrowserCollection::GetForProfile(profile);
+  if (!browsers) {
+    return false;
+  }
+
+  const GURL url = ConversationUrl(conversation_uuid);
+  BrowserWindowInterface* match = nullptr;
+  browsers->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        if (browser->IsDeleteScheduled()) {
+          return true;
+        }
+        if (ActivateConversationTab(browser, conversation_uuid, url)) {
+          match = browser;
+          return false;
+        }
+        if (!match &&
+            HasOpenConversationPanel(browser, conversation_uuid, url)) {
+          match = browser;
+        }
+        return true;
+      },
+      BrowserCollection::Order::kActivation);
+  if (!match) {
+    return false;
+  }
+  match->GetWindow()->Activate();
+  return true;
 }
 
 void OpenConversationInSidePanel(Profile* profile,
