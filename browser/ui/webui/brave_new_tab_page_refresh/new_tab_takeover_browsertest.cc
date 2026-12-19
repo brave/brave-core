@@ -308,48 +308,77 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
     params.Set("deviceScaleFactor", 1);
     params.Set("mobile", false);
 
-    if (!client.SendCommandSync("Emulation.setDeviceMetricsOverride",
-                                std::move(params))) {
-      return false;
-    }
+    ASSERT_TRUE(client.SendCommandSync("Emulation.setDeviceMetricsOverride",
+                                       std::move(params)));
 
-    return base::test::RunUntil([&] {
-      return content::EvalJs(GetActiveWebContents(),
-                             content::JsReplace(R"(
-                   (() => {
-                     const logo = document.querySelector('.sponsored-logo');
-                     const widgets =
-                         document.querySelector('.widget-container');
+    ASSERT_EQ(true, content::EvalJs(GetActiveWebContents(),
+                                    content::JsReplace(R"(
+          new Promise((resolve) => {
+            const main = document.querySelector('main');
+            const caption = document.querySelector('.caption-container');
+            const logo = document.querySelector('.sponsored-logo');
+            const widgets = document.querySelector('.widget-container');
 
-                     if (!logo || !widgets ||
-                         widgets.children.length !== 3 ||
-                         window.innerWidth !== $1) {
-                       return false;
-                     }
+            if (!main || !caption || !logo || !widgets) {
+              resolve(false);
+              return;
+            }
 
-                     const cta = logo.getBoundingClientRect();
-                     const cards = widgets.getBoundingClientRect();
+            function checkPosition() {
+              if (widgets.children.length !== 3 ||
+                  window.innerWidth !== $1) {
+                return;
+              }
 
-                     if (!cta.width || !cards.height) {
-                       return false;
-                     }
+              const cta = logo.getBoundingClientRect();
+              const cards = widgets.getBoundingClientRect();
 
-                     return $2
-                         ? cta.right <= cards.left &&
-                           cta.bottom > cards.top
-                         : cta.bottom <= cards.top &&
-                           cta.right > cards.left;
-                   })()
-                 )",
-                                                width, beside_widgets))
-          .ExtractBool();
-    });
+              if (!cta.width || !cards.height) {
+                return;
+              }
+
+              const correctlyPositioned = $2
+                  ? cta.right <= cards.left &&
+                    cta.bottom > cards.top
+                  : cta.bottom <= cards.top &&
+                    cta.right > cards.left;
+
+              if (correctlyPositioned) {
+                resizeObserver.disconnect();
+                mutationObserver.disconnect();
+                window.removeEventListener('resize', checkPosition);
+                resolve(true);
+              }
+            }
+
+            const resizeObserver = new ResizeObserver(checkPosition);
+            resizeObserver.observe(main);
+            resizeObserver.observe(caption);
+            resizeObserver.observe(widgets);
+            resizeObserver.observe(logo);
+
+            const mutationObserver = new MutationObserver(checkPosition);
+            mutationObserver.observe(caption, {
+              attributes: true,
+              attributeFilter: ['style']
+            });
+            mutationObserver.observe(widgets, {
+              childList: true
+            });
+
+            window.addEventListener('resize', checkPosition);
+
+            checkPosition();
+          })
+        )",
+                                                       width, beside_widgets)))
+        << "Viewport width: " << width;
   };
 
-  ASSERT_TRUE(resize_and_wait(1400, false));
-  ASSERT_TRUE(resize_and_wait(2800, true));
-  ASSERT_TRUE(resize_and_wait(1400, false));
-  ASSERT_TRUE(resize_and_wait(2800, true));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
 }
 
 IN_PROC_BROWSER_TEST_F(
