@@ -4,7 +4,7 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs/promises'
 import os from 'node:os'
 import util from './util.ts'
 import calculateFileChecksum from './calculateFileChecksum.js'
@@ -85,8 +85,14 @@ export class GitPatcher {
     // - delete .patchinfo file
 
     const [patchDirExists, repoDirExists] = await Promise.all([
-      fs.exists(this.patchDirPath),
-      fs.exists(this.repoPath),
+      fs.access(this.patchDirPath).then(
+        () => true,
+        () => false,
+      ),
+      fs.access(this.repoPath).then(
+        () => true,
+        () => false,
+      ),
     ])
     if (!patchDirExists) {
       return []

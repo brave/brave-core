@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs/promises'
 import os from 'node:os'
 import calculateFileChecksum from './calculateFileChecksum.js'
 
@@ -27,7 +27,7 @@ describe('calculateFileChecksum', function () {
   afterEach(async function () {
     // Remove test directory
     try {
-      await fs.remove(testDirPath)
+      await fs.rm(testDirPath, { recursive: true, force: true })
     } catch (err) {
       console.warn(
         'Test cleanup: could not remove temp directory at ' + testDirPath,

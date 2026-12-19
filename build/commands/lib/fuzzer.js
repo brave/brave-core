@@ -5,7 +5,7 @@
 
 import { build } from './build.ts'
 import config from './config.ts'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import jszip from 'jszip'

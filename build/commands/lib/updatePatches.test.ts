@@ -5,7 +5,8 @@
 
 import path from 'node:path'
 import os from 'node:os'
-import fs from 'fs-extra'
+import fsSync from 'node:fs'
+import fs from 'node:fs/promises'
 import rootDir from './rootDir.ts'
 import updatePatches, { exclusionsFilter } from './updatePatches.ts'
 import util from './util.ts'
@@ -60,15 +61,15 @@ describe('updatePatches plaster detection', function () {
   })
 
   afterEach(async function () {
-    await fs.remove(repoPath).catch(() => {})
-    await fs.remove(patchPath).catch(() => {})
+    await fs.rm(repoPath, { recursive: true, force: true }).catch(() => {})
+    await fs.rm(patchPath, { recursive: true, force: true }).catch(() => {})
   })
 
   test('writes patches normally when no plaster filter is provided', async () => {
     const errors = await updatePatches(repoPath, patchPath, [])
     expect(errors).toEqual([])
     const patchFile = path.join(patchPath, sourceName + '.patch')
-    expect(await fs.pathExists(patchFile)).toBe(true)
+    expect(fsSync.existsSync(patchFile)).toBe(true)
   })
 
   test('does not overwrite an up-to-date plaster-managed patch and reports no error', async () => {
@@ -154,9 +155,9 @@ describe('updatePatches plaster detection', function () {
 
     expect(errors).toEqual([sourceName])
     // No patch file was created for the plaster-managed source.
-    expect(
-      await fs.pathExists(path.join(patchPath, sourceName + '.patch')),
-    ).toBe(false)
+    expect(fsSync.existsSync(path.join(patchPath, sourceName + '.patch'))).toBe(
+      false,
+    )
   })
 })
 
@@ -179,8 +180,8 @@ describe('updatePatches diff pins', function () {
 
   afterEach(async function () {
     jest.restoreAllMocks()
-    await fs.remove(repoPath).catch(() => {})
-    await fs.remove(patchPath).catch(() => {})
+    await fs.rm(repoPath, { recursive: true, force: true }).catch(() => {})
+    await fs.rm(patchPath, { recursive: true, force: true }).catch(() => {})
   })
 
   // The args a single-file `git diff` call passes to `util.runAsync`, i.e. a

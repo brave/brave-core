@@ -4,7 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import path from 'node:path'
-import fs from 'fs-extra'
+import fsSync from 'node:fs'
+import fs from 'node:fs/promises'
 import { program } from '../lib/program.ts'
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 
@@ -254,7 +255,7 @@ const runPrettier = async (
 ): Promise<string[]> => {
   Log.detail(`run prettier for ${files.length} files`)
   const ignorePath = path.join(config.braveCoreDir, '.prettierignore')
-  if (!fs.existsSync(ignorePath)) {
+  if (!fsSync.existsSync(ignorePath)) {
     throw new Error(`${ignorePath} file not found`)
   }
 
