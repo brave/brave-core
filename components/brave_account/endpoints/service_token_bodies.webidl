@@ -4,12 +4,16 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/auth/service_token request and response.
-namespace endpoints {
-  dictionary ServiceTokenRequestBody {
-    DOMString service;
-  };
+dictionary ServiceTokenRequestBody {
+  required DOMString service;
+};
 
-  dictionary ServiceTokenSuccessBody {
-    DOMString authToken;
-  };
+dictionary ServiceTokenSuccessBody {
+  required DOMString authToken;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

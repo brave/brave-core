@@ -4,7 +4,10 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/accounts response.
-namespace endpoints {
-  dictionary AccountsDeleteSuccessBody {};
-};
+dictionary AccountsDeleteSuccessBody {};
 
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
+};

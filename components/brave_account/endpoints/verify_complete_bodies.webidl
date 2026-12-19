@@ -4,14 +4,18 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/verify/complete request and response.
-namespace endpoints {
-  dictionary VerifyCompleteRequestBody {
-    DOMString code;
-  };
+dictionary VerifyCompleteRequestBody {
+  required DOMString code;
+};
 
-  dictionary VerifyCompleteSuccessBody {
-    // either DOMString, or null, but must always be present
-    any authToken;
-    DOMString email;
-  };
+dictionary VerifyCompleteSuccessBody {
+  // either DOMString, or null, but must always be present
+  required any authToken;
+  required DOMString email;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

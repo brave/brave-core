@@ -30,17 +30,17 @@ source_set("endpoints") {
 
 generated_types("generated_api_types") {
   sources = [
-    "accounts_delete_bodies.idl",
-    "auth_validate_bodies.idl",
-    "error_body.idl",
-    "login_finalize_bodies.idl",
-    "login_init_bodies.idl",
-    "password_finalize_bodies.idl",
-    "password_init_bodies.idl",
-    "service_token_bodies.idl",
-    "verify_complete_bodies.idl",
-    "verify_init_bodies.idl",
-    "verify_resend_bodies.idl",
+    "accounts_delete_bodies.webidl",
+    "auth_validate_bodies.webidl",
+    "error_body.webidl",
+    "login_finalize_bodies.webidl",
+    "login_init_bodies.webidl",
+    "password_finalize_bodies.webidl",
+    "password_init_bodies.webidl",
+    "service_token_bodies.webidl",
+    "verify_complete_bodies.webidl",
+    "verify_init_bodies.webidl",
+    "verify_resend_bodies.webidl",
   ]
 
   deps = [ "//base" ]
