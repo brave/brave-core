@@ -1,0 +1,17 @@
+diff --git a/content/browser/worker_host/dedicated_worker_host.h b/content/browser/worker_host/dedicated_worker_host.h
+index ed3819c1e6b5bcce96b74ad453e6654df59e5ec4..68ed1a3def5e1c73f35f8aecd2b920be2183b632 100644
+--- a/content/browser/worker_host/dedicated_worker_host.h
++++ b/content/browser/worker_host/dedicated_worker_host.h
+@@ -316,7 +316,12 @@ class CONTENT_EXPORT DedicatedWorkerHost final
+     return weak_factory_.GetWeakPtr();
+   }
+ 
++  base::SupportsUserData::Data* embedder_context() const {
++    return embedder_context_.get();
++  }
++
+  private:
++  std::unique_ptr<base::SupportsUserData::Data> embedder_context_;
+   friend class DedicatedWorkerServiceImplTest;
+ 
+   // BrowserInterfaceBroker wrapper that gates all interface binding requests on

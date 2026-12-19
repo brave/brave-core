@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: 'Carry the committing document through factory creation.'
+    regex:
+      re_pattern: '(navigation_response_task_runner = nullptr)(\);)'
+      replace: |-
+        \1,
+                              NavigationHandle* committing_document = nullptr,
+                              const base::SupportsUserData::Data* worker_context = nullptr\2
+  - description: 'Retain the navigation for this synchronous factory creation.'
+    regex:
+      re_pattern:
+        '(scoped_refptr<base::SequencedTaskRunner>
+        navigation_response_task_runner_;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          raw_ptr<NavigationHandle> committing_document_;
+          raw_ptr<const base::SupportsUserData::Data> worker_context_;

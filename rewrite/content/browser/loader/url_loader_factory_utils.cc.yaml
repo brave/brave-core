@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Accept the committing document in the factory parameters.'
+    regex:
+      re_pattern: '(ContentClientParams::ContentClientParams\([^)]*navigation_response_task_runner)(\))'
+      replace: |-
+        \1,
+            NavigationHandle* committing_document,
+            const base::SupportsUserData::Data* worker_context\2
+  - description: 'Retain the committing document until the factory hook runs.'
+    regex:
+      re_pattern: '(navigation_response_task_runner_\(\s*std::move\(navigation_response_task_runner\)\))'
+      replace: |-
+        \1,
+              committing_document_(committing_document),
+              worker_context_(worker_context)
+  - description: 'Expose the committing document to the embedder factory hook.'
+    regex:
+      re_pattern:
+        '(void
+        ContentClientParams::Run\b.*?GetContentClient\(\)->browser\(\)->)WillCreateURLLoaderFactory(\([^;]*?is_for_network_service)(\);)'
+      re_flags: [DOTALL]
+      replace:
+        '\1WillCreateURLLoaderFactoryWithContext\2, committing_document_,
+        worker_context_\3'

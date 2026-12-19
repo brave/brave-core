@@ -6,14 +6,25 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 
+#include <memory>
+#include <optional>
+
+#include "base/supports_user_data.h"
+#include "base/types/optional_ref.h"
 #include "base/types/pass_key.h"
+#include "content/public/browser/content_browser_client.h"
 #include "url/gurl.h"
+
+namespace network {
+struct ResourceRequest;
+}
 
 namespace url {
 class Origin;
 }
 
 namespace content {
+struct GlobalRenderFrameHostToken;
 class NavigationHandle;
 class RenderFrameHost;
 class WebContents;
@@ -63,6 +74,42 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForCommittingDocument(
       content::NavigationHandle& handle);
 
+  // Captures a document or worker factory's key before its owning frame can
+  // navigate or disappear. Navigation factories have no fixed key. A document
+  // factory created during commit uses that navigation, including when it
+  // reuses the outgoing document's RenderFrameHost.
+  static std::optional<ShieldsSettingsOrigin> ForURLLoaderFactory(
+      content::RenderFrameHost* frame,
+      content::ContentBrowserClient::URLLoaderFactoryType type,
+      content::NavigationHandle* committing_document = nullptr,
+      const base::SupportsUserData::Data* worker_context = nullptr);
+
+  // Captures the creator's key for a worker's lifetime. Content carries this
+  // opaque data through worker factories and WebSocket connectors. Cloning it
+  // preserves the key when a worker creates another worker or restarts.
+  static std::unique_ptr<base::SupportsUserData::Data> CaptureWorkerContext(
+      content::RenderFrameHost* creator);
+
+  // Reads only context produced by CaptureWorkerContext() or its Clone().
+  static ShieldsSettingsOrigin ForWorkerContext(
+      const base::SupportsUserData::Data* context);
+
+  // Captures the key for a network request. Main-frame navigations use the
+  // current destination. Other requests use their factory's captured key,
+  // including an empty key, or the owning frame's key. A frameless request
+  // without captured context uses defaults. Isolation origins, initiators and
+  // opaque precursors are never substitutes for a missing key.
+  static ShieldsSettingsOrigin ForRequest(
+      const network::ResourceRequest& request,
+      const content::GlobalRenderFrameHostToken& frame_token,
+      base::optional_ref<const ShieldsSettingsOrigin> factory_origin =
+          std::nullopt);
+
+  // A top-level navigation uses each hop's destination; all other requests
+  // retain the captured key through redirects.
+  ShieldsSettingsOrigin ForRedirect(
+      const network::ResourceRequest& request) const;
+
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
   const GURL& GetURL() const { return url_; }
@@ -106,6 +153,8 @@ class ShieldsSettingsOrigin {
   // Saves each NavigationEntry's key and opener value in its session data and
   // restores them, so session restore after a browser restart keeps them.
   class SessionHandler;
+
+  class WorkerContext;
 
   // A document's key and its navigation's opener value.
   struct DocumentValues;

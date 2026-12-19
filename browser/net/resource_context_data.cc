@@ -17,6 +17,7 @@
 #include "brave/browser/net/brave_request_handler.h"
 #include "brave/browser/net/brave_request_handler_impl.h"
 #include "content/public/browser/browser_context.h"
+#include "content/public/browser/render_frame_host.h"
 #include "net/cookies/site_for_cookies.h"
 
 // User data key for ResourceContextData.
@@ -44,7 +45,9 @@ BraveProxyingURLLoaderFactory<T>* ResourceContextData<T>::StartProxying(
     const url::Origin& request_initiator,
     const net::IsolationInfo& isolation_info,
     std::optional<int64_t> navigation_id,
-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    content::NavigationHandle* committing_document,
+    const base::SupportsUserData::Data* worker_context) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   auto* self = static_cast<ResourceContextData*>(
@@ -65,7 +68,7 @@ BraveProxyingURLLoaderFactory<T>* ResourceContextData<T>::StartProxying(
       isolation_info, navigation_id, self->request_id_generator_,
       base::BindOnce(&ResourceContextData::RemoveProxy,
                      self->weak_factory_.GetWeakPtr()),
-      navigation_response_task_runner);
+      navigation_response_task_runner, committing_document, worker_context);
 
   auto* proxy_ptr = proxy.get();
   self->proxies_.emplace(std::move(proxy));
@@ -81,7 +84,9 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
     const std::optional<std::string>& user_agent,
     content::BrowserContext* browser_context,
     content::GlobalRenderFrameHostToken render_frame_token,
-    const url::Origin& origin) {
+    const url::Origin& origin,
+    const net::IsolationInfo& isolation_info,
+    const brave_shields::ShieldsSettingsOrigin& worker_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   auto* self = static_cast<ResourceContextData*>(
@@ -98,9 +103,9 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
 
   network::ResourceRequest request;
   request.url = url;
-  // TODO(iefremov): site_for_cookies is not enough, we should find a way
-  // to initialize NetworkIsolationKey.
   request.site_for_cookies = site_for_cookies;
+  request.trusted_params.emplace();
+  request.trusted_params->isolation_info = isolation_info;
   if (user_agent) {
     request.headers.SetHeader(net::HttpRequestHeaders::kUserAgent, *user_agent);
   }
@@ -110,7 +115,11 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
       std::move(factory), request, render_frame_token, browser_context,
       self->request_id_generator_, *self->request_handler_,
       base::BindOnce(&ResourceContextData::RemoveProxyWebSocket,
-                     self->weak_factory_.GetWeakPtr()));
+                     self->weak_factory_.GetWeakPtr()),
+      content::RenderFrameHost::FromFrameToken(render_frame_token)
+          ? std::nullopt
+          : base::optional_ref<const brave_shields::ShieldsSettingsOrigin>(
+                worker_origin));
 
   auto* raw_proxy = proxy.get();
   self->websocket_proxies_.emplace(std::move(proxy));
