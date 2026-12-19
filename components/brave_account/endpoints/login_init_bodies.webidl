@@ -4,14 +4,18 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/auth/login/init request and response.
-namespace endpoints {
-  dictionary LoginInitRequestBody {
-    DOMString email;
-    DOMString serializedKE1;
-  };
+dictionary LoginInitRequestBody {
+  required DOMString email;
+  required DOMString serializedKE1;
+};
 
-  dictionary LoginInitSuccessBody {
-    DOMString loginToken;
-    DOMString serializedKE2;
-  };
+dictionary LoginInitSuccessBody {
+  required DOMString loginToken;
+  required DOMString serializedKE2;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };
