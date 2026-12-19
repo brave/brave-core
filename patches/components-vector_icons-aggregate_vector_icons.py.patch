@@ -1,11 +1,12 @@
 diff --git a/components/vector_icons/aggregate_vector_icons.py b/components/vector_icons/aggregate_vector_icons.py
-index 3b521ceaeb48a6bfe29882533136781dc397317a..52d5680f1ae432bfeca6693ddcd8f2e31a536e65 100644
+index 3b521ceaeb48a6bfe29882533136781dc397317a..47d6469478c8cf3cb78f584abec55167531ee3d2 100644
 --- a/components/vector_icons/aggregate_vector_icons.py
 +++ b/components/vector_icons/aggregate_vector_icons.py
-@@ -299,5 +299,6 @@ def main():
+@@ -299,5 +299,7 @@ def main():
      )
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == "__main__":
      main()

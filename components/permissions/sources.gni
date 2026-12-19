@@ -62,11 +62,14 @@ brave_components_permissions_deps = [
   "//url",
 ]
 
+brave_components_permissions_public_deps = []
+
 if (enable_brave_wallet) {
+  brave_components_permissions_public_deps +=
+      [ "//brave/components/brave_wallet/common:mojom" ]
   brave_components_permissions_deps += [
     "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/browser:permission_utils",
-    "//brave/components/brave_wallet/common:mojom",
   ]
 }
 

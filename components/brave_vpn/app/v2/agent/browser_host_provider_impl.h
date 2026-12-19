@@ -46,7 +46,7 @@ class BrowserHostProviderImpl : public brave_vpn::mojom::BrowserHostProvider {
     virtual void BindBrowserHost(
         mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
         mojo::PendingReceiver<mojom::BrowserHost> host,
-        base::OnceCallback<void(mojom::BindBrowserHostResult)> callback) = 0;
+        base::OnceCallback<void(mojom::BindHostResult)> callback) = 0;
   };
 
   explicit BrowserHostProviderImpl(Delegate* delegate);

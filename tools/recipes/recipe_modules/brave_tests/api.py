@@ -8,17 +8,25 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.brave_tests.properties import InputProperties
+from PB.recipe_modules.browser.brave_tests.properties import InputProperties
 from recipe_api import RecipeApi
+from sanitizer_reports import RunReports
+from test_results import SuiteOutcome
 
 from .gtest import GTest
+from .results import SuiteResult, TestRun
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     import config_types
-    from recipe_modules import brave_tests
-    from recipe_modules.brave_tests_builder_config import BuilderId
+    from recipe_modules.browser import brave_tests
+    from recipe_modules.browser.brave_tests_builder_config import BuilderId
+
+
+# The names of the `json.output()`s each suite's results come back in.
+_TEST_RESULTS = 'test_results'
+_SANITIZER_REPORTS = 'sanitizer_reports'
 
 
 class BraveTestsApi(RecipeApi):
@@ -30,9 +38,13 @@ class BraveTestsApi(RecipeApi):
     def __init__(self, properties: InputProperties) -> None:
         super().__init__()
         self._properties = properties
+        self._specs: dict[str, dict] = {}
 
     def _read_spec(self, builder_id: BuilderId) -> dict:
-        """The builder's own entry in its group's generated targets spec."""
+        """The builder's own entry in its group's generated targets spec,
+        read once per run."""
+        if builder_id.builder in self._specs:
+            return self._specs[builder_id.builder]
         spec_file = f'{builder_id.group}.json'
         spec_path = (
             self.m.path.brave_core
@@ -49,7 +61,8 @@ class BraveTestsApi(RecipeApi):
             spec_path,
             test_data={builder_id.builder: {}},
         )
-        return spec[builder_id.builder]
+        self._specs[builder_id.builder] = spec[builder_id.builder]
+        return self._specs[builder_id.builder]
 
     @property
     def runtest(self) -> str | Path | config_types.Path:
@@ -63,22 +76,24 @@ class BraveTestsApi(RecipeApi):
             for test in self._read_spec(builder_id).get('gtest_tests', [])
         )
 
-    def run_tests(self, builder_id: BuilderId) -> None:
+    def run_tests(self, builder_id: BuilderId) -> TestRun:
         """Run each of the builder's gtests through `runtest.py --builder`,
         in an existing, built checkout.
 
-        Every suite runs even if an earlier one fails; the failures are raised
-        together at the end. With the `junit_xml_dir` property, each suite's
-        JUnit XML report is written there as `<suite>.xml`.
+        Every suite runs even if an earlier one fails; `raise_on_failure()`
+        then fails the build for those that did. With the `junit_xml_dir`
+        property, each suite's JUnit XML report is written there as
+        `<suite>.xml`.
 
         Args:
             builder_id: The builder the build runs as.
 
-        Raises:
-            StepFailure: If any suite failed.
+        Returns:
+            What each suite did: how its tests did, and the sanitiser reports
+            in its output.
         """
         tests = self.gtest_tests(builder_id)
-        failed = []
+        suites = []
         with self.m.brave_core_checkout.brave_core_layout():
             for test in tests:
                 name = test.name
@@ -93,6 +108,10 @@ class BraveTestsApi(RecipeApi):
                     f'--builder-group={builder_id.group}',
                     f'--test-type={name}',
                     '--parse-gtest-output',
+                    '--test-results-output',
+                    self.m.json.output(name=_TEST_RESULTS),
+                    '--sanitizer-reports-output',
+                    self.m.json.output(name=_SANITIZER_REPORTS),
                 ]
                 if self._properties.junit_xml_dir:
                     cmd += [
@@ -101,9 +120,29 @@ class BraveTestsApi(RecipeApi):
                     ]
                 cmd.append(test.test)
                 result = self.m.step(name, cmd, check=False)
-                if result.retcode != 0:
-                    failed.append(name)
-        if failed:
+                outcome = result.json.outputs.get(_TEST_RESULTS)
+                reports = result.json.outputs.get(_SANITIZER_REPORTS)
+                suites.append(
+                    SuiteResult(
+                        name=name,
+                        passed=result.retcode == 0,
+                        outcome=(
+                            SuiteOutcome.from_json(outcome) if outcome else None
+                        ),
+                        sanitizer_reports=(
+                            RunReports.from_json(reports) if reports else None
+                        ),
+                    )
+                )
+        return TestRun(tuple(suites))
+
+    def raise_on_failure(self, test_run: TestRun) -> None:
+        """Fail the build if any of `test_run`'s suites failed.
+
+        Raises:
+            StepFailure: If any suite failed.
+        """
+        if failed := test_run.failed_suites:
             raise self.m.step.StepFailure(
                 f'test suites failed: {", ".join(failed)}'
             )

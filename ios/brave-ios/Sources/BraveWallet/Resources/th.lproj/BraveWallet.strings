@@ -484,6 +484,27 @@
 /* The title displayed on the screen to enter password to enable biometrics unlock from wallet settings. */
 "wallet.enterPasswordForBiometricsTitle" = "ใส่รหัสผ่านวอลเล็ทของคุณเพื่อเปิดใช้งานข้อมูลไบโอเมตริกซ์สำหรับวอลเล็ท (คุณจะถูกถามถึงเพียงครั้งเดียวเท่านั้น)";
 
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to cancel this transaction. */
+"wallet.erc721SetApprovalForAllCancelButtonTitle" = "ยกเลิกธุรกรรม";
+
+/* The description of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningDescription" = "คุณกำลังจะอนุญาตให้ **%@** โอน **NFT** ทุกรายการในวอลเล็ทนี้ รวมถึงรายการที่คุณจะได้รับในภายหลังด้วย";
+
+/* The title of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningTitle" = "ให้ไซต์นี้เข้าถึง NFT ทั้งหมดของคุณหรือไม่";
+
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm this transaction. */
+"wallet.erc721SetApprovalForAllConfirmButtonTitle" = "ยืนยันต่อไป";
+
+/* The navigation title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm/cancel this transaction. */
+"wallet.erc721SetApprovalForAllNavTitle" = "คำเตือน";
+
+/* The description of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningDescription" = "การดำเนินการนี้จะอนุญาตให้ผู้ใช้จ่ายด้านล่างโอน NFT ทุกรายการที่คุณเป็นเจ้าของในคอลเลกชันนี้ รวมถึง NFT ที่คุณจะได้รับในภายหลังด้วย";
+
+/* The title of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningTitle" = "ตั้งค่าการอนุมัติสำหรับทั้งหมด";
+
 /* A title displayed in an alert above the error message or description. */
 "wallet.errorAlertTitle" = "ข้อผิดพลาด";
 
@@ -1251,6 +1272,9 @@
 
 /* Blockchain function name for ERC-20 token approvals. */
 "wallet.txFunctionTypeERC20Approve" = "อนุมัติ";
+
+/* Blockchain function name for ERC721 Set Approval for All transactions. */
+"wallet.txFunctionTypeERC721SetApprovalForAllTransaction" = "ตั้งค่าการอนุมัติสำหรับทั้งหมด";
 
 /* Blockchain function name for moving FIL from an  Ethereum-based f4 address to a Filecoin address of a different type. Don't need to translate the symbol `FIL`. */
 "wallet.txFunctionTypeForwardFil" = "ส่งต่อ FIL";

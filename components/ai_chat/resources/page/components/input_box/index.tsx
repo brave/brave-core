@@ -27,9 +27,22 @@ import {
 import { ModelSelector } from '../model_selector'
 import ToolsAttachments from './tools_attachments'
 import usePromise from '$web-common/usePromise'
-import { isFullPageScreenshot } from '../../../common/conversation_history_utils'
+import {
+  isFullPageScreenshot,
+  isWorkspaceContent,
+} from '../../../common/conversation_history_utils'
 import Editable from './editable'
-import { stringifyContent } from './editable_content'
+import {
+  appendTranscript,
+  Content,
+  focusAtEnd,
+  stringifyContent,
+} from './editable_content'
+import { DictationError, useSpeechRecognition } from './use_speech_recognition'
+import { useDictationLocales } from './use_dictation_locales'
+import DictationRecorder from './dictation_recorder'
+import DictationLocaleMenu from './dictation_locale_menu'
+import DictationSetupMenu from './dictation_setup_menu'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -135,6 +148,13 @@ function useChipClassName(totalVisible: number, isStandalone: boolean) {
   }, [totalVisible, isStandalone])
 }
 
+const dictationErrorKey: Record<DictationError, string> = {
+  'unavailable': S.AI_CHAT_DICTATION_UNAVAILABLE,
+  'mic-unavailable': S.AI_CHAT_DICTATION_MIC_UNAVAILABLE,
+  'no-speech': S.AI_CHAT_DICTATION_NO_SPEECH,
+  'failed': S.AI_CHAT_DICTATION_ERROR,
+}
+
 function getVisibleUploadCount(files: Mojom.UploadedFile[]) {
   const hasFullPage = files.some(isFullPageScreenshot)
   const nonFullPageCount = files.filter((f) => !isFullPageScreenshot(f)).length
@@ -227,7 +247,51 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
       props.context.handleVoiceRecognition?.()
     }
 
+    const setInputText = props.context.setInputText
+    // The composer text when the microphone started. Each result replaces
+    // only the dictated text after it.
+    const dictationBaseRef = React.useRef<Content>([])
+    const focusAfterDictationRef = React.useRef(false)
+
+    const dictationLocales = useDictationLocales()
+
+    const dictation = useSpeechRecognition(dictationLocales.selectedLocale, {
+      onStart: () => {
+        dictationBaseRef.current = props.context.inputText
+        focusAfterDictationRef.current = true
+      },
+      onTranscript: (transcript, locale) => {
+        setInputText(
+          appendTranscript(dictationBaseRef.current, transcript, locale),
+        )
+      },
+      onUnavailable: dictationLocales.refresh,
+    })
+
+    const handleDictationCancel = () => {
+      dictation.abort()
+      setInputText(dictationBaseRef.current)
+    }
+
+    // Focuses the editable, with the caret at the end, when the recorder goes
+    // away.
+    React.useEffect(() => {
+      const editable = editableElementRef.current
+      if (
+        editable
+        && !dictation.isRecording
+        && focusAfterDictationRef.current
+      ) {
+        focusAfterDictationRef.current = false
+        focusAtEnd(editable)
+      }
+    }, [dictation.isRecording])
+
     const handleOnKeyDown = (e: React.KeyboardEvent) => {
+      // Enter belongs to the focused recorder button.
+      if (dictation.isRecording) {
+        return
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
         if (!e.repeat) {
           props.context.submitInputTextToAPI()
@@ -299,11 +363,15 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
     )
     // Tools chips are shown for any content with tools attached, even content
     // that has already been committed to a conversation turn. Hide entirely if
-    // the current model doesn't support tools.
+    // the current model doesn't support tools. Workspaces are never shown:
+    // they're created without a permission prompt, so there's nothing useful
+    // for the user to see or remove here.
     const modelSupportsTools =
       conversationContext.currentModel?.supportsTools ?? false
     const toolsContent = modelSupportsTools
-      ? props.context.associatedContentInfo.filter((c) => c.toolsAttached)
+      ? props.context.associatedContentInfo.filter(
+          (c) => c.toolsAttached && !isWorkspaceContent(c),
+        )
       : []
     const showTaskStateActions =
       isContentAgentOn
@@ -421,16 +489,36 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
               onPreviewFile={props.context.setPreviewUploadedFile}
             />
           )}
-          <Editable
-            ref={setEditableRef}
-            placeholder={placeholderText}
-            content={props.context.inputText}
-            onContentChange={(e) => {
-              props.context.setInputText(e)
-            }}
-            onPaste={handleOnPaste}
-          />
-          <div className={styles.toolsContainer}>
+          {dictation.isRecording ? (
+            <DictationRecorder
+              isFinishing={dictation.isFinishing}
+              onCancel={handleDictationCancel}
+              onDone={dictation.stop}
+            />
+          ) : (
+            <Editable
+              ref={setEditableRef}
+              placeholder={placeholderText}
+              content={props.context.inputText}
+              onContentChange={(e) => {
+                props.context.setInputText(e)
+              }}
+              onPaste={handleOnPaste}
+            />
+          )}
+          {dictation.error && (
+            <div
+              className={styles.dictationError}
+              role='alert'
+              data-testid='web-speech-dictation-error'
+            >
+              {getLocale(dictationErrorKey[dictation.error])}
+            </div>
+          )}
+          <div
+            className={styles.toolsContainer}
+            hidden={dictation.isRecording}
+          >
             <div className={styles.tools}>
               <Button
                 fab
@@ -452,17 +540,6 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                   name='slash'
                 />
               </Button>
-              {props.context.isMobile && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  onClick={handleMic}
-                  disabled={props.context.shouldDisableUserInput}
-                  title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
-                >
-                  <Icon name='microphone' />
-                </Button>
-              )}
               <AttachmentButtonMenu
                 attachFiles={props.context.attachFiles}
                 getScreenshots={props.context.getScreenshots}
@@ -495,6 +572,45 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                     : undefined
                 }
               />
+              {/* Android and iOS send the speech as a message. Desktop
+                  dictates into the input box. */}
+              {(props.context.isMobile || dictationLocales.selectedLocale) && (
+                <div className={styles.dictationButtons}>
+                  <Button
+                    fab
+                    kind='plain-faint'
+                    onClick={
+                      props.context.isMobile ? handleMic : dictation.start
+                    }
+                    isDisabled={props.context.shouldDisableUserInput}
+                    isLoading={dictation.phase === 'starting'}
+                    title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
+                    data-testid='mic-button'
+                  >
+                    <Icon name='microphone' />
+                  </Button>
+                  {(dictationLocales.locales.length > 1
+                    || dictationLocales.canDownloadMoreLocales) && (
+                    <DictationLocaleMenu
+                      locales={dictationLocales.locales}
+                      selectedLocale={dictationLocales.selectedLocale}
+                      canDownloadMoreLocales={
+                        dictationLocales.canDownloadMoreLocales
+                      }
+                      isDisabled={props.context.shouldDisableUserInput}
+                      onSelect={dictationLocales.selectLocale}
+                      onOpenSettings={dictationLocales.openSettings}
+                    />
+                  )}
+                </div>
+              )}
+              {!dictationLocales.selectedLocale
+                && dictationLocales.canDownloadMoreLocales && (
+                  <DictationSetupMenu
+                    isDisabled={props.context.shouldDisableUserInput}
+                    onOpenSettings={dictationLocales.openSettings}
+                  />
+                )}
               {showContentAgentButton && (
                 <Button
                   fab

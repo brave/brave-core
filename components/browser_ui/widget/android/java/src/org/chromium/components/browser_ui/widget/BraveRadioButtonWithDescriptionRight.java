@@ -20,4 +20,9 @@ public class BraveRadioButtonWithDescriptionRight extends RadioButtonWithDescrip
     protected int getLayoutResource() {
         return R.layout.brave_radio_button_with_description_right;
     }
+
+    @Override
+    public void setCheckedWithNoFocusChange(boolean checked) {
+        super.setCheckedWithNoFocusChange(checked);
+    }
 }

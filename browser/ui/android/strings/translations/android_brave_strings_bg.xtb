@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Когато приложението се затвори</translation>
 <translation id="9140049656798805345">Шредиране на данните от сайта сега</translation>
 <translation id="1680858055899097121">Не поддържайте раздели между сесиите за сърфиране</translation>
+<translation id="3640032588085310280">Заключване на браузъра</translation>
+<translation id="6801669043381499140">Поверителните раздели са заключени</translation>
+<translation id="3923670775625289769">Отключване на поверителните раздели</translation>
+<translation id="1898641817963032998">Отваряне на обикновените раздели</translation>
+<translation id="7948624720465979899">Заключвайте поверителните раздели или цялото приложение Brave със заключването на екрана на устройството си</translation>
 <translation id="7142548388914389999">Позволяване на анализи на продукти, предпазващи поверителността (P3A)</translation>
 <translation id="5254037869598726291">Анонимизираната информация за P3A помага на Brave да оцени цялостното използване и да гарантира, че подобряваме популярните функции.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -222,6 +227,7 @@
 <translation id="6333347122924254968">Показване на иконата с награди в Brave в адресната лента</translation>
 <translation id="4393974575368329991">Долна навигационна лента с инструменти</translation>
 <translation id="1834226716203076292">Показване на долна лента за бърз достъп до началния екран, отметките и търсенето</translation>
+<translation id="4710427589850912983">Долна лента с инструменти</translation>
 <translation id="1422686363939271829">Тази настройка е деактивирана, когато е избрана долната позиция за адресната лента</translation>
 <translation id="6587448235155023666">Промените ви ще влязат в сила следващия път, когато рестартирате Brave</translation>
 <translation id="8701563696941209024">РЕСТАРТИРАЙТЕ СЕГА</translation>
@@ -232,10 +238,18 @@
 <translation id="7198716519700700181">Блокирай прекъсванията при потоци на живо</translation>
 <translation id="7095369065154683007">Присъединете се към проекта „Web Discovery“, за да помогнете за разширяването на индекса и подобряването на резултатите от търсенето. <ph name="LEARN_MORE_START"/>Научете повече<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Лого на Brave</translation>
-<translation id="4767173360729868049">Илюстрация на помощ на Brave търсене</translation>
-<translation id="8241918461631453498">Илюстрация на блокиране на прекъсвания</translation>
-<translation id="8213310572767907663">Илюстрация на подобряване на Brave</translation>
 <translation id="2427917529469438577">Блокирай досадните прекъсвания в любимите си сайтове за поточно видео.</translation>
+<translation id="4449306641116952869">Направете Brave свой</translation>
+<translation id="6277590914988156928">Персонализирайте браузъра по свой вкус: тема, позиция на адресната лента, преки пътища и още.</translation>
+<translation id="7180865173735832675">Персонализиране</translation>
+<translation id="4485415417734000333">Използване по подразбиране</translation>
+<translation id="142389341645668510">Персонализиране на Brave</translation>
+<translation id="157768355422369573">Напред: Пряк път в лентата с инструменти</translation>
+<translation id="3267408532523306551">Напред: Персонализиране на менюто</translation>
+<translation id="7192842096576108479">Напред: Тема</translation>
+<translation id="2453860139492968684">Край</translation>
+<translation id="4869146460927742717">Позиция на адресната лента</translation>
+<translation id="8595331512840078460">Показване на долната лента с инструменти</translation>
 <translation id="7818938154803162778">Разбира се, ще помогна</translation>
 <translation id="5298784657468199167">Изпраща ли отчети за срив</translation>
 <translation id="6188781052835527980">Изпращайте отчети с диагностика при срив или замръзване.</translation>
@@ -385,8 +399,8 @@
 <translation id="3974348661685061050">Опитайте безплатно за 7 дни</translation>
 <translation id="5789441016350810005">Brave Ads, изпратени, когато браузърът е на заден план</translation>
 <translation id="7781069478569868053">Нова страница в раздела</translation>
-<translation id="5927196110206824867">Спонсорираните фонови изображения подкрепят мисията на Brave да гради независима уеб мрежа, фокусирана върху потребителите. И за разлика от големите технологични компании, ние измерваме ефективността на рекламите анонимно, за да защитим вашата поверителност.</translation>
-<translation id="6165508094623778733">Научете повече</translation>
+<translation id="1368293912421988271">Спонсорирано</translation>
+<translation id="4087245663782762873">Помогнете за подкрепата на мисията на Brave да изгради независим, ориентиран към потребителя интернет със спонсорирани реклами. Измерваме ефективността на рекламите поверително, без да ви идентифицираме. <ph name="BEGIN_LINK"/>Научете повече/Възможности за отказ<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Фонови изображения</translation>
 <translation id="8522669544471808198">Показване на фонови изображения</translation>
 <translation id="6258554626602400736">Показване на реклами на страницата за нов раздел</translation>
@@ -398,9 +412,10 @@
 <translation id="4546260624932151782">Показване на любими</translation>
 <translation id="5313967007315987356">Добавяне на сайт</translation>
 <translation id="1773147648972887693">Показване на често посещавани</translation>
+<translation id="7241895942170201367">Натиснете продължително икона, за да превключвате между любимите си и често посещаваните сайтове</translation>
 <translation id="7134741506051403308">Скриване на изпълнимия модул</translation>
 <translation id="1247759249260562308">Редактиране на любим</translation>
-<translation id="6387214885349500492">Закачи този любим елемент</translation>
+<translation id="7461924472993315131">Фиксиране</translation>
 <translation id="7462178177755090262">Начален екран</translation>
 <translation id="5365434987337264071">Последен отворен раздел</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Нов раздел след <ph name="HOURS_ONE"/> час на неактивност} other {Нов раздел след <ph name="HOURS_MANY"/> часа на неактивност}}</translation>
@@ -480,7 +495,6 @@
 <translation id="8903462729414407077">Получавайте ежеседмични актуализации</translation>
 <translation id="7450323860390658083">Бъдете информирани кои от посещаваните от вас уебсайтове нарушават най-много поверителността.\n\nСамо вие можете да видите тези статистически данни за поверителността. Никакви лични данни или история на сърфирането не напускат браузъра Brave на вашето устройство.</translation>
 <translation id="6170159749517116894">Включете отчетите за поверителност</translation>
-<translation id="1669047024429367828">Видимост</translation>
 <translation id="5966707198760109579">Седмица</translation>
 <translation id="8987927404178983737">Месец</translation>
 <translation id="4302754476737420523">3 месеца</translation>
@@ -516,9 +530,16 @@
 <translation id="8710601165725654801">Динамични цветове</translation>
 <translation id="7865194971711852999">Темата на приложението съответства на цветовете на тапета</translation>
 <translation id="1383876407941801731">Търсене</translation>
+<translation id="6165508094623778733">Научете повече</translation>
 <translation id="13296465911709339">Текстът ви е копиран в клипборда.</translation>
 <translation id="2735834606413553397">Публичният адрес е копиран в клипборда.</translation>
 <translation id="2977461003134694205">Статистика за поверителност</translation>
+<translation id="5596627076506792578">Още опции</translation>
+<translation id="3679710115586761518">Отчет за поверителността</translation>
+<translation id="1339885674700561397">Стартиране на обобщението на Brave</translation>
+<translation id="8967142489858814610">Скриване на статистиките за поверителност</translation>
+<translation id="2600529277811550000">Обобщението на вашите защити е готово</translation>
+<translation id="8429031532928230614">Brave усърдно блокира лошите неща за вас! <ph name="BEGIN_LINK"/>Вижте обобщението си<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Политика за поверителност</translation>
 <translation id="5705882733397021510">Назад</translation>
 <translation id="8450375131309292971">Издърпване за опресняване</translation>
@@ -793,9 +814,6 @@
 <translation id="4945690646623486292">Изберете мрежа</translation>
 <translation id="8006088103295786154">Достъп до Brave Wallet</translation>
 <translation id="5308380583665731573">Свързване</translation>
-<translation id="8030169304546394654">Разкачен</translation>
-<translation id="3423275441470187644">Довери се</translation>
-<translation id="2391762656119864333">Оттегляне</translation>
 <translation id="3432029672560911238">Потребителски акаунт</translation>
 <translation id="5753378322046059140">Превключване на акаунт</translation>
 <translation id="3897092660631435901">Меню</translation>
@@ -839,9 +857,6 @@
 <translation id="4305817255990598646">Превключване</translation>
 <translation id="4804818685124855865">Прекъсване на връзката</translation>
 <translation id="8009571545960303544">Изисква се вашият подпис</translation>
-<translation id="3484981968509595506">DApp изисква Вашия публичен ключ за криптиране</translation>
-<translation id="2300240008330189182"><ph name="URL"/> иска вашия публичен ключ за криптиране на портфейл. Ако се съгласите да предоставите този ключ, сайтът ще може да ви съставя криптирани съобщения.</translation>
-<translation id="3340247553212049934">Осигуряване</translation>
 <translation id="1982257600591932657">Име на мрежата</translation>
 <translation id="5052727830821470769">URL адрес на мрежата</translation>
 <translation id="4822132585477111396">Идентификатор на веригата</translation>
@@ -849,9 +864,6 @@
 <translation id="7982789257301363584">Мрежа</translation>
 <translation id="6936860995365507185">Това ще позволи тази мрежа да се използва в Brave Wallet. <ph name="CLICK_START"/>Научете повече<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Разрешаване на този сайт да добави мрежа?</translation>
-<translation id="4857321293515555666">DApp иска да прочете това съобщение, за да изпълни заявката ви.</translation>
-<translation id="714506544401754321">Дешифриране на съобщението</translation>
-<translation id="5039804452771397117">Позволи</translation>
 <translation id="3378339846292573874">Добавяне на препоръчан маркер</translation>
 <translation id="2322227405137827074">Искате ли да импортирате този токен?</translation>
 <translation id="1324417023773393937">Браузър Brave</translation>
@@ -925,6 +937,7 @@
 <translation id="616021855350068202">Инициализиране на монетосечене</translation>
 <translation id="4377316227435786423">Инициализиране на акаунт</translation>
 <translation id="7474306790151660826">Инициализиране на акаунт за множество подписи</translation>
+<translation id="2391762656119864333">Оттегляне</translation>
 <translation id="363258595406850968">Задаване на орган</translation>
 <translation id="2091563464450586155">Монетосечене към</translation>
 <translation id="1252941298291625577">Опарване</translation>
@@ -957,7 +970,7 @@
 <translation id="7751715172931488388">Добавяне на изпълним модул</translation>
 <translation id="7285167584112910782">Бързо Brave търсене</translation>
 <translation id="2326703104633309781">Използване на Brave преводач</translation>
-<translation id="5802752138057422257">Открити са NON-ASCII знаци!</translation>
+<translation id="6980520267116175375">Открити са неочаквани знаци</translation>
 <translation id="442709594176931966">Преглед на оригиналното съобщение</translation>
 <translation id="2239252396088484499">Преглед на съобщението в кодиране ASCII</translation>
 <translation id="4530494379350999373">Произход</translation>
@@ -1126,11 +1139,18 @@
 <translation id="1336494649091412226">Сигурни ли сте, че искате да излезете от Brave?</translation>
 <translation id="6061635824229591714">Да се шредират ли данните от сайта?</translation>
 <translation id="1265051174491933207">При шредирането ще бъдат затворени всички раздели „<ph name="SITE_NAME"/>“ и всички данни от сайта ще бъдат изтрити. Това действие не може да бъде отменено.</translation>
+<translation id="6723018374385654082">Разширенията не са налични на вътрешни страници</translation>
+<translation id="7139930474949607640">Инсталирани разширения</translation>
+<translation id="5734827796031203983">Настройки на разширенията</translation>
+<translation id="4477067049793511066">Настройки на разширението</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> не може да работи на тази страница</translation>
+<translation id="2695943520968279338">Откриване на разширения</translation>
+<translation id="5600670687554041027">Поддръжката на разширения все още е експериментална. Някои разширения не са създадени за мобилни устройства и може да не работят според очакванията.</translation>
+<translation id="8429928917752180743">Още опции за <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Закачено</translation>
 <translation id="4426990318287827331">Шредиране на данни</translation>
 <translation id="7942415993090181327">История на чатовете</translation>
 <translation id="6859935199732075666">Покажи грешките за безопасно сърфиране</translation>
-<translation id="2735247450315842119">Разрешаване на снимки на екрана в поверителни раздели</translation>
-<translation id="8420414929552321089">Ако е разрешено, поверителните раздели ще се виждат и когато са отворени няколко приложения.</translation>
 <translation id="7956713633345437162">Мобилни отметки</translation>
 <translation id="7984508421152399880">Купи сега</translation>
 <translation id="6261139507111008244">Подкрепете нашата мисия &amp; работа с отворен код</translation>

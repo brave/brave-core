@@ -14,13 +14,14 @@
 #include "brave/browser/resources/brave_recap/grit/brave_recap_generated_map.h"
 #include "brave/browser/resources/brave_recap/grit/brave_recap_static_resources.h"
 #include "brave/browser/resources/brave_recap/grit/brave_recap_static_resources_map.h"
-#include "brave/browser/ui/brave_ui_features.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/grit/brave_components_webui_strings.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
@@ -67,6 +68,7 @@ BraveRecapUI::BraveRecapUI(content::WebUI* web_ui)
       network::mojom::CSPDirectiveName::ImgSrc,
       "img-src 'self' chrome://resources blob: data:;");
   source->AddLocalizedStrings(webui::kBraveRecapStrings);
+  source->AddBoolean("isIOS", false);
   AddStats(source, profile->GetOriginalProfile()->GetPrefs());
 }
 
@@ -76,5 +78,8 @@ WEB_UI_CONTROLLER_TYPE_IMPL(BraveRecapUI)
 
 bool BraveRecapUIConfig::IsWebUIEnabled(
     content::BrowserContext* browser_context) {
-  return base::FeatureList::IsEnabled(features::kBraveRecap);
+  // Desktop reopens private-window loads in a regular window, but on Android
+  // that would mean leaving private mode, so the page is unavailable there.
+  return base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap) &&
+         !browser_context->IsOffTheRecord();
 }

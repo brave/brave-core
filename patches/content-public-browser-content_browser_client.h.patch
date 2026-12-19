@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
-index 41e8367731088b61da32ea86aeb81e58bd7cec74..7eccf971ae0a89c5798f678dc7b92ac04b23b056 100644
+index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..132191e4c0d26658afce976bd837b6b7ea3482b7 100644
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -3501,6 +3501,20 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -3507,6 +3507,25 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Returns true if `web_contents` is used for NoStatePrefetch and will not be
    // rendered.
    virtual bool IsNoStatePrefetch(WebContents* web_contents);
@@ -20,6 +20,11 @@ index 41e8367731088b61da32ea86aeb81e58bd7cec74..7eccf971ae0a89c5798f678dc7b92ac0
 +      WebSocketOptions options,
 +      int process_id,
 +      const url::Origin& initiator_origin);
++
++  // Called when `navigation` is created. `current_frame_host` is the
++  // navigating frame's current RenderFrameHost at that time.
++  virtual void OnNavigationCreated(NavigationHandle& navigation,
++                                   RenderFrameHost& current_frame_host);
  };
  
  }  // namespace content

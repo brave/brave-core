@@ -48,7 +48,9 @@ pub struct ArrayVec<T, const CAP: usize> {
 
 impl<T, const CAP: usize> Drop for ArrayVec<T, CAP> {
     fn drop(&mut self) {
-        self.clear();
+        if mem::needs_drop::<T>() {
+            self.clear();
+        }
 
         // MaybeUninit inhibits array's drop
     }
@@ -482,10 +484,11 @@ impl<T, const CAP: usize> ArrayVec<T, CAP> {
         impl<T, const CAP: usize> Drop for BackshiftOnDrop<'_, T, CAP> {
             fn drop(&mut self) {
                 if self.deleted_cnt > 0 {
+                    let ptr = self.v.as_mut_ptr();
                     unsafe {
                         ptr::copy(
-                            self.v.as_ptr().add(self.processed_len),
-                            self.v.as_mut_ptr().add(self.processed_len - self.deleted_cnt),
+                            ptr.add(self.processed_len),
+                            ptr.add(self.processed_len - self.deleted_cnt),
                             self.original_len - self.processed_len
                         );
                     }
@@ -704,8 +707,8 @@ impl<T, const CAP: usize> ArrayVec<T, CAP> {
     pub unsafe fn into_inner_unchecked(self) -> [T; CAP] {
         debug_assert_eq!(self.len(), self.capacity());
         let self_ = ManuallyDrop::new(self);
-        let array = ptr::read(self_.as_ptr() as *const [T; CAP]);
-        array
+        
+        ptr::read(self_.as_ptr() as *const [T; CAP])
     }
 
     /// Returns the ArrayVec, replacing the original with a new empty ArrayVec.
@@ -718,7 +721,7 @@ impl<T, const CAP: usize> ArrayVec<T, CAP> {
     /// assert!(v.is_empty());
     /// ```
     pub fn take(&mut self) -> Self  {
-        mem::replace(self, Self::new())
+        std::mem::take(self)
     }
 
     /// Return a slice containing all elements of the vector.
@@ -913,17 +916,29 @@ impl<Z: zeroize::Zeroize, const CAP: usize> zeroize::Zeroize for ArrayVec<Z, CAP
 /// By-value iterator for `ArrayVec`.
 pub struct IntoIter<T, const CAP: usize> {
     index: usize,
+    // Invariant: `self.index <= self.v.len()` and only `self.index..self.v.len()` are initialized.
+    // Slots `0..self.index` have been moved out, so `self.v` must not be dereferenced as a slice.
     v: ArrayVec<T, CAP>,
 }
 impl<T, const CAP: usize> IntoIter<T, CAP> {
     /// Returns the remaining items of this iterator as a slice.
     pub fn as_slice(&self) -> &[T] {
-        &self.v[self.index..]
+        let len = self.len();
+        // Safety: `self.index <= self.v.len() <= CAP` keeps `add(self.index)` in bounds of
+        // `self.v.xs`; `self.index..self.v.len()` are initialized and borrowed via `&self`.
+        unsafe {
+            slice::from_raw_parts(self.v.as_ptr().add(self.index), len)
+        }
     }
 
     /// Returns the remaining items of this iterator as a mutable slice.
     pub fn as_mut_slice(&mut self) -> &mut [T] {
-        &mut self.v[self.index..]
+        let len = self.len();
+        // Safety: `self.index <= self.v.len() <= CAP` keeps `add(self.index)` in bounds of
+        // `self.v.xs`; `self.index..self.v.len()` are initialized and exclusively borrowed via `&mut self`.
+        unsafe {
+            slice::from_raw_parts_mut(self.v.as_mut_ptr().add(self.index), len)
+        }
     }
 }
 
@@ -931,7 +946,7 @@ impl<T, const CAP: usize> Iterator for IntoIter<T, CAP> {
     type Item = T;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.index == self.v.len() {
+        if self.len() == 0 {
             None
         } else {
             unsafe {
@@ -943,14 +958,14 @@ impl<T, const CAP: usize> Iterator for IntoIter<T, CAP> {
     }
 
     fn size_hint(&self) -> (usize, Option<usize>) {
-        let len = self.v.len() - self.index;
+        let len = self.len();
         (len, Some(len))
     }
 }
 
 impl<T, const CAP: usize> DoubleEndedIterator for IntoIter<T, CAP> {
     fn next_back(&mut self) -> Option<Self::Item> {
-        if self.index == self.v.len() {
+        if self.len() == 0 {
             None
         } else {
             unsafe {
@@ -962,7 +977,11 @@ impl<T, const CAP: usize> DoubleEndedIterator for IntoIter<T, CAP> {
     }
 }
 
-impl<T, const CAP: usize> ExactSizeIterator for IntoIter<T, CAP> { }
+impl<T, const CAP: usize> ExactSizeIterator for IntoIter<T, CAP> {
+    fn len(&self) -> usize {
+        self.v.len() - self.index
+    }
+}
 
 impl<T, const CAP: usize> Drop for IntoIter<T, CAP> {
     fn drop(&mut self) {
@@ -984,7 +1003,7 @@ where T: Clone,
 {
     fn clone(&self) -> IntoIter<T, CAP> {
         let mut v = ArrayVec::new();
-        v.extend_from_slice(&self.v[self.index..]);
+        v.extend_from_slice(self.as_slice());
         v.into_iter()
     }
 }
@@ -995,7 +1014,7 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.debug_list()
-            .entries(&self.v[self.index..])
+            .entries(self.as_slice())
             .finish()
     }
 }
@@ -1064,19 +1083,20 @@ impl<'a, T: 'a, const CAP: usize> Drop for Drain<'a, T, CAP> {
     }
 }
 
-struct ScopeExitGuard<T, Data, F>
-    where F: FnMut(&Data, &mut T)
-{
-    value: T,
-    data: Data,
-    f: F,
+/// Guard that writes a `usize` length back to a `LenUint` field on drop.
+///
+/// Used to keep the `ArrayVec` length consistent if a panic occurs during
+/// element-by-element writing: on panic the vector is left with the temporally
+/// correct initialized length.
+struct WritebackGuard<'a> {
+    target: &'a mut LenUint,
+    len: usize,
 }
 
-impl<T, Data, F> Drop for ScopeExitGuard<T, Data, F>
-    where F: FnMut(&Data, &mut T)
-{
+impl Drop for WritebackGuard<'_> {
+    #[inline(always)]
     fn drop(&mut self) {
-        (self.f)(&self.data, &mut self.value)
+        *self.target = self.len as LenUint;
     }
 }
 
@@ -1092,7 +1112,7 @@ impl<T, const CAP: usize> Extend<T> for ArrayVec<T, CAP> {
     #[track_caller]
     fn extend<I: IntoIterator<Item=T>>(&mut self, iter: I) {
         unsafe {
-            self.extend_from_iter::<_, true>(iter)
+            self.extend_from_iter::<_, true>(iter.into_iter())
         }
     }
 }
@@ -1104,50 +1124,38 @@ fn extend_panic() {
     panic!("ArrayVec: capacity exceeded in extend/from_iter");
 }
 
+
 impl<T, const CAP: usize> ArrayVec<T, CAP> {
-    /// Extend the arrayvec from the iterable.
+    /// Extend the vector from the iterator.
+    ///
+    /// ***Panics*** if extending the vector exceeds its capacity.
     ///
     /// ## Safety
     ///
-    /// Unsafe because if CHECK is false, the length of the input is not checked.
-    /// The caller must ensure the length of the input fits in the capacity.
+    /// If CHECK is false, the iterator must yield at most `CAP - len()` elements.
     #[track_caller]
-    pub(crate) unsafe fn extend_from_iter<I, const CHECK: bool>(&mut self, iterable: I)
-        where I: IntoIterator<Item = T>
+    #[allow(clippy::explicit_counter_loop)]
+    unsafe fn extend_from_iter<I, const CHECK: bool>(&mut self, iter: I)
+        where I: Iterator<Item = T>
     {
-        let take = self.capacity() - self.len();
         let len = self.len();
-        let mut ptr = raw_ptr_add(self.as_mut_ptr(), len);
-        let end_ptr = raw_ptr_add(ptr, take);
-        // Keep the length in a separate variable, write it back on scope
-        // exit. To help the compiler with alias analysis and stuff.
-        // We update the length to handle panic in the iteration of the
-        // user's iterator, without dropping any elements on the floor.
-        let mut guard = ScopeExitGuard {
-            value: &mut self.len,
-            data: len,
-            f: move |&len, self_len| {
-                **self_len = len as LenUint;
+        let end = self.capacity();
+        let ptr = self.as_mut_ptr();
+
+        // WritebackGuard updates self.len on drop (both success and panic).
+        let mut guard = WritebackGuard { target: &mut self.len, len };
+
+        // Take elements from the input iterator and write them into
+        // the arrayvec, as long as there is capacity left.
+        let mut index = len;
+        for elt in iter {
+            if index == end && CHECK {
+                extend_panic();
             }
-        };
-        let mut iter = iterable.into_iter();
-        loop {
-            if let Some(elt) = iter.next() {
-                if ptr == end_ptr && CHECK { extend_panic(); }
-                debug_assert_ne!(ptr, end_ptr);
-                if mem::size_of::<T>() != 0 {
-                    ptr.write(elt);
-                } else {
-                    // The ZST element has logically been moved into the vector.
-                    // There is no memory to write, but dropping `elt` here would
-                    // drop it once now and once again when the vector is dropped.
-                    mem::forget(elt);
-                }
-                ptr = raw_ptr_add(ptr, 1);
-                guard.data += 1;
-            } else {
-                return; // success
-            }
+            debug_assert_ne!(index, end);
+            ptr.add(index).write(elt);
+            guard.len += 1;
+            index += 1;
         }
     }
 
@@ -1162,16 +1170,6 @@ impl<T, const CAP: usize> ArrayVec<T, CAP> {
             let slice = if take < slice.len() { &slice[..take] } else { slice };
             self.extend_from_iter::<_, false>(slice.iter().cloned());
         }
-    }
-}
-
-/// Rawptr add but uses arithmetic distance for ZST
-unsafe fn raw_ptr_add<T>(ptr: *mut T, offset: usize) -> *mut T {
-    if mem::size_of::<T>() == 0 {
-        // Special case for ZST
-        ptr.cast::<u8>().wrapping_add(offset).cast::<T>()
-    } else {
-        ptr.add(offset)
     }
 }
 
@@ -1193,7 +1191,47 @@ impl<T, const CAP: usize> Clone for ArrayVec<T, CAP>
     where T: Clone
 {
     fn clone(&self) -> Self {
-        self.iter().cloned().collect()
+        let mut array = Self::new();
+
+        for i in 0..CAP {
+            if i < self.len() {
+                // Safety: known to not exceed capacity
+                unsafe {
+                    array.push_unchecked(self[i].clone());
+                }
+            } else {
+                // we are done copying all the elements.
+                // we continue to copy uninitialized elements past len up to CAP. This seems
+                // weird and counter intuitive, but when T is trivial (like i8/i32), copying the
+                // whole array is faster as the compiler doesnt have to loop up to len, and the
+                // generated code is branchless copy of the whole struct (like Copy).
+                //
+                // We only do it if:
+                // - T does not require drop, which we take as an indication that T::clone()
+                //   is not trivial and therefore the loop will not be optimized away by the
+                //   compiler.
+                // - size_of > 0, to avoid reading self.xs[i].as_ptr()
+                // - the total array is less or equal to 128 bytes. An arbitrary threshold to
+                //   avoid unnecessary copying of large arrays.
+                if mem::needs_drop::<T>()
+                    || mem::size_of::<T>() == 0
+                    || CAP > 128 / mem::size_of::<T>()
+                {
+                    break;
+                }
+
+                // Safety: copy as MaybeUninit<T>
+                unsafe {
+                    ptr::copy_nonoverlapping(&self.xs[i], &mut array.xs[i], 1);
+                }
+            };
+        }
+
+        // This assignment helps the compiler understand it can just copy the len instead
+        // of using the accumulated value.
+        // This is especially useful for T::clone() that can not panic.
+        array.len = self.len;
+        array
     }
 
     fn clone_from(&mut self, rhs: &Self) {

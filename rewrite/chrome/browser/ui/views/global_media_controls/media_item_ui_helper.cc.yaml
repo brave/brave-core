@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add profile_to_check parameter to BuildDeviceSelector
+    regex:
+      re_pattern: (BuildDeviceSelector\(.*?)(\) {)
+      re_flags: [DOTALL]
+      replace: '\1, Profile* profile_to_check\2'
+
+  - description: |-
+      Do not build a device selector for Tor profiles
+    preempt_function_impl:
+      function_name: BuildDeviceSelector
+      return_if: 'profile_to_check && profile_to_check->IsTor()'
+      return_value: 'nullptr'

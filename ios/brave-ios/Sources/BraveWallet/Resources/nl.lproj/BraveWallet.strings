@@ -484,6 +484,27 @@
 /* The title displayed on the screen to enter password to enable biometrics unlock from wallet settings. */
 "wallet.enterPasswordForBiometricsTitle" = "Voer het wachtwoord van je wallet in om de biometrische ontgrendeling in te schakelen (je wordt dit maar één keer gevraagd)";
 
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to cancel this transaction. */
+"wallet.erc721SetApprovalForAllCancelButtonTitle" = "Transactie annuleren";
+
+/* The description of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningDescription" = "Je staat op het punt **%@** toestemming te geven om elke **NFT** in deze wallet over te dragen, inclusief alle NFT's die je later ontvangt.";
+
+/* The title of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningTitle" = "Deze site toegang geven tot al je NFT's?";
+
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm this transaction. */
+"wallet.erc721SetApprovalForAllConfirmButtonTitle" = "Toch bevestigen";
+
+/* The navigation title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm/cancel this transaction. */
+"wallet.erc721SetApprovalForAllNavTitle" = "Waarschuwing";
+
+/* The description of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningDescription" = "Hiermee kan de onderstaande spender elke NFT die je in deze collectie bezit overdragen. Dit geldt ook voor alle NFT's die je later ontvangt.";
+
+/* The title of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningTitle" = "Goedkeuring instellen voor alles";
+
 /* A title displayed in an alert above the error message or description. */
 "wallet.errorAlertTitle" = "Fout";
 
@@ -1251,6 +1272,9 @@
 
 /* Blockchain function name for ERC-20 token approvals. */
 "wallet.txFunctionTypeERC20Approve" = "Keur goed";
+
+/* Blockchain function name for ERC721 Set Approval for All transactions. */
+"wallet.txFunctionTypeERC721SetApprovalForAllTransaction" = "Goedkeuring instellen voor alles";
 
 /* Blockchain function name for moving FIL from an  Ethereum-based f4 address to a Filecoin address of a different type. Don't need to translate the symbol `FIL`. */
 "wallet.txFunctionTypeForwardFil" = "Stuur FIL door";

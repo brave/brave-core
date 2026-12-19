@@ -19,7 +19,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.Matchers.equalToIgnoringCase;
 
-import static org.chromium.ui.test.util.ViewUtils.onViewWaiting;
+import static org.chromium.base.test.transit.ViewFinder.waitForView;
 
 import android.os.Bundle;
 import android.view.View;
@@ -48,6 +48,8 @@ import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.tracing.settings.DeveloperSettings;
 import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.utils.BraveSearchWidgetUtils;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
@@ -95,6 +97,12 @@ public class BraveSettingsSearchTest {
     @Feature({"Preferences"})
     @EnableFeatures(BraveFeatureList.BRAVE_PLAYLIST)
     public void testBraveMainSettingsAreSearchable() {
+        // Browser Lock is only indexed when reachable; see
+        // testBrowserLockNotSearchable_FeatureUnavailable /
+        // testBrowserLockNotSearchable_NoDeviceScreenLock for the counterpart.
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(true);
+
         mSettingsActivityTestRule.startSettingsActivity();
 
         // Features section
@@ -129,6 +137,28 @@ public class BraveSettingsSearchTest {
 
         clearAndTypeIntoSearch("Home screen widget");
         assertSearchResult("Home screen widget");
+
+        clearAndTypeIntoSearch("Browser lock");
+        assertSearchResult("Browser lock");
+
+        // Browser lock's own sub-items, indexed from brave_browser_lock_preferences.xml. Per
+        // SettingsIndexData#resolveIndex, a nested entry's header is the *title* of the top-level
+        // MainSettings entry leading to it (i.e. "Browser lock" itself), not that entry's own
+        // "General" section, and not the sub-item's local PreferenceCategory title.
+        //
+        // assertOneOfSearchResultsIs (not assertSearchResult): "Private tabs" also partial-matches
+        // the top-level "Browser lock" entry's own summary text ("Lock private tabs or the entire
+        // Brave app..."), so "Browser lock" legitimately appears twice in these results — once as
+        // our sub-item's section header, once as that entry's own result row under "General". A
+        // plain header-existence check is ambiguous between them; this pairs title with header.
+        clearAndTypeIntoSearch("Entire application");
+        assertOneOfSearchResultsIs("Entire application", "Browser lock");
+
+        clearAndTypeIntoSearch("Private tabs");
+        assertOneOfSearchResultsIs("Private tabs", "Browser lock");
+
+        clearAndTypeIntoSearch("Screen capture");
+        assertOneOfSearchResultsIs("Screen capture", "Browser lock");
 
         // Disabled — result appears under "Display" instead of "General"; see
         // https://github.com/brave/brave-browser/issues/57198
@@ -216,6 +246,66 @@ public class BraveSettingsSearchTest {
         mSettingsActivityTestRule.startSettingsActivity();
 
         typeIntoSearch("Brave Playlist");
+        assertSearchResultEmpty();
+    }
+
+    /**
+     * Verifies the counterpart of {@link #testBraveMainSettingsAreSearchable}: when the Incognito
+     * reauth feature is unavailable on the device, the "Browser lock" entry — and its sub-items,
+     * orphaned once the only link to BraveBrowserLockSettingsFragment is removed from the index —
+     * are not indexed.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testBrowserLockNotSearchable_FeatureUnavailable() {
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(false);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(true);
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        typeIntoSearch("Browser lock");
+        assertSearchResultEmpty();
+
+        clearAndTypeIntoSearch("Entire application");
+        assertSearchResultEmpty();
+
+        // Not assertSearchResultEmpty(): "Private tabs" also substring-matches the unrelated,
+        // always-searchable "Autofill in private tabs" preference, which legitimately still
+        // appears in the results pane regardless of Browser Lock's own indexing state.
+        clearAndTypeIntoSearch("Private tabs");
+        assertSearchResultDoesNotContain("Private tabs");
+
+        clearAndTypeIntoSearch("Screen capture");
+        assertSearchResultEmpty();
+    }
+
+    /**
+     * Verifies the counterpart of {@link #testBraveMainSettingsAreSearchable}: without a device
+     * screen lock configured, tapping the live "Browser lock" row redirects straight to OS security
+     * settings instead of opening BraveBrowserLockSettingsFragment — a redirect search results
+     * can't replicate — so the entry, and its sub-items, are not indexed in that case either.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testBrowserLockNotSearchable_NoDeviceScreenLock() {
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(false);
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        typeIntoSearch("Browser lock");
+        assertSearchResultEmpty();
+
+        clearAndTypeIntoSearch("Entire application");
+        assertSearchResultEmpty();
+
+        // Not assertSearchResultEmpty(): "Private tabs" also substring-matches the unrelated,
+        // always-searchable "Autofill in private tabs" preference, which legitimately still
+        // appears in the results pane regardless of Browser Lock's own indexing state.
+        clearAndTypeIntoSearch("Private tabs");
+        assertSearchResultDoesNotContain("Private tabs");
+
+        clearAndTypeIntoSearch("Screen capture");
         assertSearchResultEmpty();
     }
 
@@ -1406,7 +1496,7 @@ public class BraveSettingsSearchTest {
      * be active (search_query_container visible), then confirms no preference-title views exist.
      */
     private void assertSearchResultEmpty() {
-        onViewWaiting(withId(R.id.search_query_container)).check(matches(isDisplayed()));
+        waitForView(withId(R.id.search_query_container)).onView().check(matches(isDisplayed()));
         // Scope to the results (detail) pane: the main-list (header) pane always shows preference
         // titles, so an unscoped check would never observe an empty result set (151 two-pane).
         onView(allOf(withResourceEntryName("title"), inSearchResultsPane())).check(doesNotExist());
@@ -1414,7 +1504,8 @@ public class BraveSettingsSearchTest {
 
     private void assertSearchResultDoesNotContain(String text) {
         // Ensure the results RecyclerView is visible before asserting absence.
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(matches(isDisplayed()));
         onView(allOf(withText(text), withResourceEntryName("title"), inSearchResultsPane()))
                 .check(doesNotExist());
@@ -1438,10 +1529,8 @@ public class BraveSettingsSearchTest {
         if (sectionHeader != null) {
             // Section headers have id=0 (invalid resource ID), so we match by text only, scoped to
             // the results (detail) pane so a same-named main-list item can't satisfy the check.
-            onViewWaiting(
-                            allOf(
-                                    withText(equalToIgnoringCase(sectionHeader)),
-                                    inSearchResultsPane()))
+            waitForView(allOf(withText(equalToIgnoringCase(sectionHeader)), inSearchResultsPane()))
+                    .onView()
                     .check(matches(isDisplayed()));
         }
         // Match specifically the preference title TextView (resource entry name "title").
@@ -1450,11 +1539,12 @@ public class BraveSettingsSearchTest {
         // works across package boundaries.
         // equalToIgnoringCase: settings search is case-insensitive, so callers may pass
         // lowercase search terms while the indexed title uses different capitalisation.
-        onViewWaiting(
+        waitForView(
                         allOf(
                                 withText(equalToIgnoringCase(text)),
                                 withResourceEntryName("title"),
                                 inSearchResultsPane()))
+                .onView()
                 .check(matches(isDisplayed()));
     }
 
@@ -1469,7 +1559,8 @@ public class BraveSettingsSearchTest {
      * the current section, and verifies the title appears in the correct one.
      */
     private void assertOneOfSearchResultsIs(String title, String sectionHeader) {
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(
                         (view, e) -> {
                             if (e != null) throw e;
@@ -1513,7 +1604,8 @@ public class BraveSettingsSearchTest {
      * page and its sub-page land under one header. The summary is what distinguishes them.
      */
     private void assertSearchResultWithSummary(String title, String summary) {
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(
                         (view, e) -> {
                             if (e != null) throw e;
@@ -1610,25 +1702,28 @@ public class BraveSettingsSearchTest {
      * text as an autocomplete suggestion.
      */
     private void clickSearchResult(String text) {
-        onViewWaiting(
+        waitForView(
                         allOf(
                                 withText(equalToIgnoringCase(text)),
                                 withResourceEntryName("title"),
                                 inSearchResultsPane()))
+                .onView()
                 .perform(click());
     }
 
     /** Asserts that a preference row with the given title is visible on the current screen. */
     private void assertPreferenceTitleDisplayed(String text) {
-        onViewWaiting(allOf(withText(equalToIgnoringCase(text)), withResourceEntryName("title")))
+        waitForView(allOf(withText(equalToIgnoringCase(text)), withResourceEntryName("title")))
+                .onView()
                 .check(matches(isDisplayed()));
     }
 
     private void typeIntoSearch(String query) {
         // search_box is the always-visible placeholder; clicking it calls enterSearchState()
         // which hides search_box and makes search_query_container + search_query visible.
-        onViewWaiting(withId(R.id.search_box)).perform(click());
-        onViewWaiting(withId(R.id.search_query))
+        waitForView(withId(R.id.search_box)).onView().perform(click());
+        waitForView(withId(R.id.search_query))
+                .onView()
                 .perform(click(), typeText(query), closeSoftKeyboard());
     }
 

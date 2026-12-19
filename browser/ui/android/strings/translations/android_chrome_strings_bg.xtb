@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="bg">
+<translation id="1003917207516838287">История на скорошните изтегляния</translation>
 <translation id="1010283278930414892">На това устройство няма запазени пароли</translation>
 <translation id="1011749477052068769">Преместване тук</translation>
 <translation id="1014083013111769343">Листът с предпочитания за режима на четене е отворен на пълната височина</translation>
@@ -38,6 +39,7 @@
 <translation id="1142732900304639782">Да не се предлага превод на тези сайтове</translation>
 <translation id="1143193470214071120">Затворете прозорец или управлявайте прозорците</translation>
 <translation id="1143486892058798649">Запазване на връзката като…</translation>
+<translation id="738393714577080438">Запазване на паролите в Brave</translation>
 <translation id="1149725087019908252">„<ph name="FILE_NAME"/>“ се сканира</translation>
 <translation id="7083341910267693582"><ph name="APP_NAME"/> ще се отвори в Brave. С продължаването си приемате <ph name="BEGIN_LINK1"/>Общите условия на Brave<ph name="END_LINK1"/> и <ph name="BEGIN_LINK2"/>Допълнителните общи условия на Brave и Chrome OS<ph name="END_LINK2"/>.</translation>
 <translation id="7443574521624544928">Нямате запазени пароли в Brave Мениджър на пароли.</translation>
@@ -54,13 +56,13 @@
 <translation id="4606796610935634842">Потвърдете, че това сте вие, така че винаги да можете да използвате паролите в профила си в Brave</translation>
 <translation id="1187810343066461819">Изтриване и на отметките, историята и др. от този автомобил</translation>
 <translation id="1191987227666124897">Заявка за отказ</translation>
+<translation id="119220636935771414">Неактивни раздели, групи от други устройства</translation>
 <translation id="1193729455103054076">Да се използва ли надеждна парола?</translation>
 <translation id="11947597112837849">имейл адрес</translation>
 <translation id="1197267115302279827">Преместване на отметки</translation>
 <translation id="1197761954713363183">Листът за потвърждение за ключа за достъп е затворен</translation>
 <translation id="1197933394627598677">Показване на режима на четене</translation>
 <translation id="1197935538609051549">Деактивиране</translation>
-<translation id="119944043368869598">Изчистване на всички</translation>
 <translation id="1201402288615127009">Напред</translation>
 <translation id="1202892408424955784">Проследявани продукти</translation>
 <translation id="1204037785786432551">Изтегляне на връзката</translation>
@@ -111,6 +113,7 @@
 За още настройки, които използват данни с цел подобряване на практическата ви работа с Brave, отворете <ph name="BEGIN_LINK2"/>услугите на Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Тъмна тема</translation>
 <translation id="1407135791313364759">Отваряне на всички</translation>
+<translation id="1408135466133328510">Стандартна промяна на мащаба, надписи</translation>
 <translation id="1409879593029778104">Изтеглянето на „<ph name="FILE_NAME"/>“ е предотвратено, защото файлът вече съществува.</translation>
 <translation id="3219606989239049572">Запазване на данни в профила ви в Brave</translation>
 <translation id="1414919006379339073">Затваряне на текущия прозорец</translation>
@@ -125,6 +128,7 @@
 <translation id="1460751212339734034">Пестете време, въвеждайте по-малко</translation>
 <translation id="146522654774760805">Пароли и автоматично попълване</translation>
 <translation id="5598889255595678761">Изберете език за Brave</translation>
+<translation id="1473344277210704336">Gemini и най-важните ви неща в новата лента с инструменти в долната част</translation>
 <translation id="1477626028522505441">Изтеглянето на „<ph name="FILE_NAME"/>“ не бе успешно поради проблеми в сървъра.</translation>
 <translation id="147982357559798527">Променено</translation>
 <translation id="5970766554644855317">Част от историята ви може да не се показва тук. За да видите всички записи в нея, отворете пълната история в Brave.</translation>
@@ -144,7 +148,6 @@
 <translation id="1543035591122163372">Влезте в профила си, за да получите достъп до паролите си и др. от <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Начините на плащане и адресите няма да се шифроват. Историята на сърфиране от Brave няма да се синхронизира.
 Само човек, който разполага с пропуска ви, може да чете шифрованите ви данни. Пропускът не се изпраща до Brave, нито се съхранява от нас. Ако забравите пропуска си или искате да промените тази настройка, <ph name="BEGIN_LINK"/>изчистете данните от Brave в профила си<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">За да управлявате профила си в Brave, докоснете бутона „Управление на профила“</translation>
 <translation id="1549000191223877751">Преместв. в другия прозорец</translation>
 <translation id="1705567146636171298">Актуализиране на Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> за „<ph name="SEARCH_TERMS"/>“</translation>
@@ -172,6 +175,7 @@
 <translation id="1672586136351118594">Да не се показва отново</translation>
 <translation id="1683774088349393383">и се затварят след <ph name="MONTHS_ARCHIVED"/> месеца</translation>
 <translation id="1689333818294560261">Псевдоним</translation>
+<translation id="1692712537475336402">Данни за сърфирането, проверка на безопасността</translation>
 <translation id="1696555181932908973">Можете да изпробвате други начини за продължаване към <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Да се променят ли настройките ви за тъмната тема?</translation>
 <translation id="1702907158640575240">Управляван браузър</translation>
@@ -182,6 +186,7 @@
 <translation id="1749561566933687563">Синхронизирайте отметките си</translation>
 <translation id="12433225238423439">Продължете да използвате паролите в профила си в Brave</translation>
 <translation id="1753744496844366747">Aa</translation>
+<translation id="1760139219747062315">Възстановяване на прозореца „<ph name="TITLE_OF_WINDOW"/>“.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Страници, 1 страница в списъка}other{Страници, # страници в списъка}}</translation>
 <translation id="9142246815232811613">До Brave се изпраща информация за употребата на Brave от ваша страна, но тя не е свързана с вас\n\nАко Brave претърпи срив, подробностите за срива може да включват известна лична информация\n\nАко синхронизирате историята си с профила си в Brave, показателите може да включват и информация за посещаваните от вас URL адреси</translation>
 <translation id="1778457539567749232">Означаване като непрочетено</translation>
@@ -197,9 +202,11 @@
 <translation id="1807709131360304325">Отваряне на нов прозорец</translation>
 <translation id="1812027881030482584"><ph name="SITE_ETLD_PLUS_ONE"/> не може да продължи да използва <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/> – раздел, който записва</translation>
+<translation id="1817594121551034302">Пряк път в адресната лента</translation>
 <translation id="1820408774134375111">Долен лист за вход в профила</translation>
 <translation id="1824902652744048041">Докоснете „Данни за сърфир.: Изтриване“.</translation>
 <translation id="1829244130665387512">Търсене в страницата</translation>
+<translation id="1831587114257679402">Създаден за безопасност, за да можете да сърфирате уверено</translation>
 <translation id="1832459821645506983">Да, ще участвам</translation>
 <translation id="4544426875066706571">За да защитите данните си, разрешете на Brave да премахва разрешенията от сайтовете, които не сте посещавали наскоро</translation>
 <translation id="1851551847729706116"><ph name="TAB_NAME"/> се споделя в този раздел</translation>
@@ -268,6 +275,7 @@
 <translation id="2122601567107267586">Приложението не можа да бъде отворено</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/> – фиксиран раздел, който споделя и е избран заедно с други</translation>
 <translation id="213279576345780926">Затворихте „<ph name="TAB_TITLE"/>“</translation>
+<translation id="2133857665503360653">Нов опит за <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Икона за управление</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/> – избран раздел, който записва</translation>
 <translation id="2141396931810938595">Въз основа на използването</translation>
@@ -289,6 +297,7 @@
 <translation id="2190355936436201913">(празно)</translation>
 <translation id="219283042927675668">Раздели в групата</translation>
 <translation id="2194856509914051091">Обмислете следните неща</translation>
+<translation id="3842811252050200766">Получете най-високото ниво на сигурност на Brave</translation>
 <translation id="2196695604589508993">Отваряне на историята</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/> – фиксиран раздел, който споделя</translation>
 <translation id="22091350895006575">Добавяне на потребителското име</translation>
@@ -327,6 +336,7 @@
 <translation id="2332515770639153015">Функцията за подобрена защита от Безопасно сърфиране е включена</translation>
 <translation id="233375395665273385">Изтриване и излизане от профила</translation>
 <translation id="1241732115914452718">Базираните на AI функции за сигурност на Brave ви предпазват от онлайн заплахи, за да сърфирате уверено</translation>
+<translation id="2335758110242123814">Отваряне на групата</translation>
 <translation id="2341410551640223969">Инсталирането на <ph name="WEBAPK_NAME"/> не бе успешно.</translation>
 <translation id="3587672679800759167">Общо място в хранилището, което се използва от Brave, включително за профили, отметки и запазени настройки</translation>
 <translation id="2354001756790975382">Други отметки</translation>
@@ -365,6 +375,7 @@
 <translation id="2496180316473517155">История на сърфирането</translation>
 <translation id="7229462727772664332">В Brave ще виждате дали сте влезли в профила си в <ph name="SITE_NAME"/>, както и съответните данни за сърфирането и сайта</translation>
 <translation id="2501278716633472235">Назад</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# изтегляне е в ход}other{# изтегляния са в ход}}</translation>
 <translation id="2510106555128151389"><ph name="WEBAPK_NAME"/> се инсталира...</translation>
 <translation id="2512234228327349533">Търсене на опции за купуване</translation>
 <translation id="7222718784508482526">За още настройки за поверителността, сигурността и събирането на данни вижте <ph name="BEGIN_LINK"/>Синхронизиране и услуги на Brave<ph name="END_LINK"/></translation>
@@ -378,7 +389,6 @@
 <translation id="2532336938189706096">Изглед в мрежата</translation>
 <translation id="2535807170289627159">Всички раздели</translation>
 <translation id="2536728043171574184">Преглеждате офлайн копие на страницата</translation>
-<translation id="2537574774089209541">Някои инструменти са преместени, за да ви осигурят лесен достъп до Gemini, докато сърфирате</translation>
 <translation id="2539002604555291451">Безсерифен</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/> – раздел</translation>
 <translation id="2546283357679194313">„Бисквитки“ и данни за сайтове</translation>
@@ -407,7 +417,6 @@
 <translation id="2650348088770008516">Обяснението на ръководството за поверителност бе затворено</translation>
 <translation id="2650751991977523696">Да се изтегли ли отново файлът?</translation>
 <translation id="265156376773362237">Стандартно предварит. зареждане</translation>
-<translation id="2651797114528729973">Gemini и основните елементи в новата лента с инструменти</translation>
 <translation id="2656405586795711023">Уеб приложения</translation>
 <translation id="2664252182805397291">Преглед на сайтовете</translation>
 <translation id="2666092431469916601">Най-горе</translation>
@@ -428,6 +437,7 @@
 <translation id="2762000892062317888">току-що</translation>
 <translation id="276378135349383280">Gemini: Показв. в долната лента с инстр.</translation>
 <translation id="276969039800130567">Влезли сте като <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Поставяне на пауза на <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389">Остават <ph name="SECONDS"/> сек</translation>
 <translation id="2779651927720337254">неуспешно</translation>
 <translation id="2781151931089541271">Остава 1 сек</translation>
@@ -504,6 +514,7 @@
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Получете помощ<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Цената се проследява</translation>
 <translation id="3251012123600267109">Показва подкани за влизане в Brave</translation>
+<translation id="3038505649933066250">Филтриране по дата</translation>
 <translation id="3044436568790455247">Долният лист за избор на устройство е отворен на пълната височина.</translation>
 <translation id="3057938290530993634">Докоснете и задръжте, за да фиксирате най-посещаваните от вас уебсайтове за лесен достъп следващия път</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> отметка}other{<ph name="BOOKMARKS_COUNT_MANY"/> отметки}}</translation>
@@ -548,6 +559,7 @@
 <translation id="3243650379537999343">Рисуване</translation>
 <translation id="3244271242291266297">ММ</translation>
 <translation id="7402642357351265733">Ако споделяте и отчети за употребата на Brave, те ще включват посещаваните от вас URL адреси</translation>
+<translation id="3248185426436836442">Чака</translation>
 <translation id="3250563604907490871">Описанията на изображенията ще продължат да се изтеглят, когато се свържете с Wi-Fi</translation>
 <translation id="3254409185687681395">Запазване на отметка към тази страница</translation>
 <translation id="3265093782546847662">Всички страници на <ph name="DOMAIN"/></translation>
@@ -645,6 +657,7 @@
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 отметка е запазена само на това устройство. За да я използвате на другите си устройства, запазете я в профила си в Brave.}other{# отметки са запазени само на това устройство. За да ги използвате на другите си устройства, запазете ги в профила си в Brave.}}</translation>
 <translation id="3692944402865947621">Изтеглянето на <ph name="FILE_NAME"/> не бе успешно, тъй като няма достъп до местоположението за съхранение.</translation>
 <translation id="3699022356773522638">Да се изтегли ли файлът?</translation>
+<translation id="3701167022068948696">Коригиране сега</translation>
 <translation id="3701515417135397388">Предупреждение за компрометирана парола при нарушение на сигурността на данните</translation>
 <translation id="3703166520839776970">Ако този проблем не се отстрани, изберете „Още подробности“ по-долу, за да получите повече информация от <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>.</translation>
 <translation id="3708100450779900829">Когато устройството ви е сгънато, можете да изберете опция или да докоснете и задържите адресната лента, за да промените позицията</translation>
@@ -663,6 +676,7 @@
 <translation id="3740290940447881599">Уверете се, че имате доверие на този сайт</translation>
 <translation id="3740525748616366977">На това устройство не може да се търси с глас</translation>
 <translation id="3749289110408117711">Име на файла</translation>
+<translation id="3751708358601675711">Редактиране на просл. на цената</translation>
 <translation id="3756823472711156529">Възстановяване на групата</translation>
 <translation id="3759306015475526475">Управление на настройките за данните за употребата и сривовете</translation>
 <translation id="3763110477555836428">Когато плащате с тази карта, ще бъде попълнен номер на виртуална карта, за да се защитят действителните ви данни. Управлявайте настройките в Google Wallet. <ph name="BEGIN_LINK1"/>Научете повече за виртуалните карти<ph name="END_LINK1"/></translation>
@@ -749,6 +763,7 @@
 <translation id="4116038641877404294">Изтеглете страниците, за да ги използвате офлайн</translation>
 <translation id="37459938731864814">Няма да е нужно да помните тази парола. Тя ще бъде запазена в Brave Мениджър на пароли за <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Разрешаване на всеки с връзката да се присъедини</translation>
+<translation id="4132969033912447558">Възобновяване на <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/> – фиксиран раздел, който записва и е избран заедно с други</translation>
 <translation id="4137746084635924146">Текущ език на устройството</translation>
 <translation id="414128724510021958">По подразбиране се заявяват настолни сайтове</translation>
@@ -792,6 +807,7 @@
 <translation id="6553929648301062677">Организацията ви <ph name="MANAGED_DOMAIN"/> управлява профила, в който влизате, и начина на използване на Brave. Администраторът ви може да настройва или ограничава определени функции.</translation>
 <translation id="4285498937028063278">Освобождаване</translation>
 <translation id="4285846616383034558">„Бисквитки“, кеш и други данни за сайтовете</translation>
+<translation id="1221676301856788957">Избраната от вас търсеща машина ще се използва по подразбиране в Brave</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Включете заключването на екрана от настройките на Android<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">телефона ви</translation>
 <translation id="6832281010376434074">Разширенията ви са запазени в профила ви в Brave, но данните, които са запазили само на това устройство, може да бъдат изтрити</translation>
@@ -862,6 +878,7 @@
 <translation id="4537137366307982887">Долният лист за включване на известията със съвети е отворен на пълната височина</translation>
 <translation id="4537987892902330164">Продължихте да сте влезли като <ph name="NAME_OR_EMAIL"/>.</translation>
 <translation id="4558311620361989323">Комбинации за уеб страници</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Членство в <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="4572422548854449519">Вход в управляван профил</translation>
 <translation id="4577115723294378384">Сортиране от А до Я</translation>
 <translation id="4578289292431526768">Начало</translation>
@@ -869,6 +886,8 @@
 <translation id="4585751637295612750">Отворете нов раздел, за да го добавите към въпроса си</translation>
 <translation id="4585793705637313973">Редактиране на страницата</translation>
 <translation id="4587589328781138893">Сайтове</translation>
+<translation id="248909535888660225">Brave има нова лента с инструменти в долната част, създадена с цел удобство. Можете да превключите обратно по всяко време от <ph name="BEGIN_LINK"/>настройките<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Попитайте Brave за това изображение</translation>
 <translation id="4594952190837476234">Тази офлайн страница е от <ph name="CREATION_TIME"/> и може да се различава от онлайн версията.</translation>
 <translation id="4595237294768457124">Отворете нов раздел в браузъра.</translation>
 <translation id="4595276580892809760">Прикачване на изображения от галерията</translation>
@@ -926,7 +945,6 @@
 <translation id="4777866634702576038">Да се изтрие ли групата раздели?</translation>
 <translation id="4778653490315793244">Още няма нищо за показване</translation>
 <translation id="4782929588435725897">Основната ви търсеща машина е <ph name="SEARCH_ENGINE"/></translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> иска да използва лична информация от дигиталния ви портфейл.</translation>
 <translation id="4787736314074622408">Искате ли да изтриете <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Научете как Brave се грижи за безопасността ви</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -939,6 +957,7 @@
 <translation id="4822710610088666676">Затворихте и запазихте групата раздели „<ph name="TAB_GROUP_TITLE"/>“</translation>
 <translation id="2593289874938379417">Brave няма достъп до заявения ресурс.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{Възстановяване на група раздели с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TAB_COUNT_ONE"/> раздел, като нова група на заден план.}other{Възстановяване на група раздели с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TAB_COUNT_MANY"/> раздела, като нова група на заден план.}}</translation>
+<translation id="48431900345921167">Някои услуги не са налице за <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="4849731766219625109">Използване на профила ви в(ъв) <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="4850886885716139402">Изглед</translation>
 <translation id="4860895144060829044">Обаждане</translation>
@@ -961,6 +980,7 @@
 <translation id="4925120120285606924">Екранна снимка от <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Можете да запазвате изображения и файлове, за да ги преглеждате офлайн или да ги споделяте в други приложения</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 отметка и други елементи са запазени само на това устройство. За да ги използвате на другите си устройства, запазете ги в профила си в Brave.}other{# отметки и други елементи са запазени само на това устройство. За да ги използвате на другите си устройства, запазете ги в профила си в Brave.}}</translation>
+<translation id="4932733599132424254">Дата</translation>
 <translation id="4943703118917034429">Виртуална реалност</translation>
 <translation id="4943872375798546930">Няма резултати</translation>
 <translation id="4957722034734105353">Научете повече...</translation>
@@ -995,6 +1015,7 @@
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{Избран е <ph name="WINDOW_COUNT_ONE"/> прозорец}other{Избрани са <ph name="WINDOW_COUNT_NORMAL"/> прозореца}}</translation>
 <translation id="5058506215037547387">Визуализация на страницата</translation>
 <translation id="506254248375231072">Няма раздели</translation>
+<translation id="5065494736868031814">В лентата с инструменти</translation>
 <translation id="5075939510584558547">Запазване без шифроване</translation>
 <translation id="5078638979202084724">Запазване на отметки към всички раздели</translation>
 <translation id="6518666204737985156">Влезте в профила си в този сайт и в Brave, за да получите отметките си и още много други неща на всичките си устройства</translation>
@@ -1002,6 +1023,7 @@
 <translation id="5096775069898886423">Получавайте предупреждения за сайтове, които не поддържат защитени връзки, преди да ги посетите</translation>
 <translation id="510275257476243843">Остава 1 час</translation>
 <translation id="1006701764546698765">Управление на други данни в Brave</translation>
+<translation id="5111326646107464148">Отваряне на групата в нов прозорец</translation>
 <translation id="5114895953710637392">Листът за филтриране по приложение е затворен.</translation>
 <translation id="5115811374190515607">до <ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Можете да използвате Brave всеки път, когато докоснете връзки в съобщения, документи и други приложения.</translation>
@@ -1012,6 +1034,7 @@
 <translation id="5142281402488957685">За нови материали дръпнете надолу, за да опресните</translation>
 <translation id="8164849572238219995">Някои от страниците, които посещавате, са заредени предварително. Страниците може да се зареждат предварително чрез сървърите ни, когато към тези страници водят връзки от сайт или приложение на Brave.</translation>
 <translation id="5152843274749979095">Никое от поддържаните приложения не е инсталирано</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Изисква се заглавие</translation>
 <translation id="5161262286013276579">Листът за потвърждение за ключа за достъп е отворен</translation>
 <translation id="5163361352003913350">Понастоящем сте избрали: <ph name="NAME"/>. Изберете профил.</translation>
@@ -1040,6 +1063,7 @@
 <translation id="5257142004843671642">Преоразмеряване на страничния панел</translation>
 <translation id="5264813352784073502">последните 24 часа</translation>
 <translation id="5267572070504076962">Включете Безопасно сърфиране, за да получите защита срещу опасни сайтове</translation>
+<translation id="526760395289305534">Разгъване или свиване на вертикалните раздели</translation>
 <translation id="5273031377282080577">Тази настройка се управлява от администратора ви.</translation>
 <translation id="5284295735376057059">Свойства на документа</translation>
 <translation id="5286907366254680517">Разпознато</translation>
@@ -1061,7 +1085,6 @@
 <translation id="5355191726083956201">Режимът за подобрена защита е включен</translation>
 <translation id="5375374982898812658">Незабавно ще загубите достъп до групата раздели „<ph name="GROUP_NAME"/>“ и тя ще бъде изтрита от всичките ви устройства</translation>
 <translation id="537865165090710757">Запазване и споделяне</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> иска да използва лична информация от дигиталния ви портфейл. Продължете само ако имате доверие на този сайт. Опасните сайтове може да ви подведат да разкриете информация, като например името ви или номер на ваш документ за самоличност.</translation>
 <translation id="4799771635362945886">Уверете се, че винаги можете да използвате данните в Brave в профила си в Brave</translation>
 <translation id="5397794290049113714">Вие</translation>
 <translation id="539881862970320163">Предложена бе надеждна парола. Клавиатурата е скрита.</translation>
@@ -1073,6 +1096,7 @@
 <translation id="5415871492522952905">Ще имате достъп до историята и разделите си на всичките си устройства, за да можете да продължавате заниманията си на всяко от тях</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) незабавно ще загуби достъп до групата раздели „<ph name="GROUP_NAME"/>“</translation>
 <translation id="5424588387303617268">Налични: <ph name="GIGABYTES"/> ГБ</translation>
+<translation id="5430861625274552852">Задайте въпрос за съдържанието на дадена страница или сравнете различни раздели</translation>
 <translation id="5436928407363358055">За да продължите лесно оттам, откъдето сте прекъснали, синхронизирайте историята и разделите си</translation>
 <translation id="5438292632479953702">Повторно изтегляне</translation>
 <translation id="2766925507720001104">Предупреждава ви за опасни сайтове, включително такива, които не са били известни на Brave, като анализира повече данни от сайтовете в сравнение със стандартната защита. Можете да пропуснете предупрежденията от Brave.</translation>
@@ -1091,6 +1115,7 @@
 <translation id="5494920125229734069">Избиране на всички</translation>
 <translation id="549660026907543296">Присъединяване като <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Долен лист със скорошна активност</translation>
+<translation id="5519516356611866228">С промените ви</translation>
 <translation id="5526281268548144413">Затварянето в няколко прозореца не е възможно</translation>
 <translation id="5532536403031755365">Добавете допълнителен защитен слой срещу онлайн заплахи чрез подобрената защита</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Отваряне на отметката}other{Отваряне на всички (#)}}</translation>
@@ -1107,6 +1132,7 @@
 <translation id="557018954714092179">Създаване на нова папка</translation>
 <translation id="5578795271662203820">Търсене на изображението със: <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Отваряне на конкретна страница или набор от страници</translation>
+<translation id="5594132774273121146">Потребител и профил</translation>
 <translation id="5596627076506792578">Още опции</translation>
 <translation id="6894318537270274409">За още настройки, които използват данни с цел подобряване на практическата ви работа с Brave, отворете <ph name="BEGIN_LINK"/>услугите на Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Получете разделите си и др. на всичките си устройства</translation>
@@ -1161,6 +1187,7 @@
 <translation id="583281660410589416">Неизвестно</translation>
 <translation id="5833984609253377421">Споделяне на връзката</translation>
 <translation id="2225291765389142805">Динозавърът в Brave</translation>
+<translation id="5839059463554891940">Безопасност и защита</translation>
 <translation id="5841444063256914865">Искате ли да изтеглите „<ph name="FILE_NAME"/>“ въпреки това?</translation>
 <translation id="4783542788057285695">Brave спря изпращането на известия от злоупотребяващите и неизползваните сайтове</translation>
 <translation id="5848257610304005265">Да се отвори ли PDF файлът чрез <ph name="APP_NAME"/>?</translation>
@@ -1176,6 +1203,7 @@
 <translation id="6538479075382111079">Автоматично изпраща до Brave статистически данни за използването на Brave и сигнали за сривове</translation>
 <translation id="5869522115854928033">Запазени пароли</translation>
 <translation id="5870416898561279542">Дублираните раздели и групи или тези, които не са използвани от <ph name="DAYS_INACTIVE"/> дни, се преместват тук<ph name="AUTODELETE_SECTION"/>. Можете да промените това по всяко време от „<ph name="DECLUTTER_SETTINGS_TITLE"/>“.</translation>
+<translation id="5882488054564514114">Влезте в профила си, за да получите достъп до данните си на всичките си устройства и да персонализирате практическата си работа.</translation>
 <translation id="2496394743292988533">Известия <ph name="SEPARATOR"/> Brave премахна тези разрешения, защото сайтът е опасен</translation>
 <translation id="5895138241574237353">Рестартиране</translation>
 <translation id="5896944002928653773">Долният лист с отказ от отговорност за корпоративните сигнали е затворен</translation>
@@ -1197,12 +1225,14 @@
 <translation id="2373832261299530145">„<ph name="PERMISSION_1"/>“ и „<ph name="PERMISSION_2"/>“ <ph name="SEPARATOR"/> Brave премахна тези разрешения, защото не сте посещавали този сайт наскоро</translation>
 <translation id="5995726099713306770">Искате ли отново да изтеглите страницата?</translation>
 <translation id="6456271171669383967">Запазване на Brave</translation>
+<translation id="6000860861660592745">Изборът е запазен</translation>
 <translation id="6002122790816966947">Вашите устройства</translation>
 <translation id="6011308810877101166">Подобряване на предложенията за търсене</translation>
 <translation id="6013305291643746595">Сортиране по най-стари</translation>
 <translation id="296137235951584143">Персонализирайте Brave според вкуса си</translation>
 <translation id="6023820583797130428">Отворете менюто, за да се върнете назад</translation>
 <translation id="6026538407078977628">Разгъване на цял екран</translation>
+<translation id="6027619584715411062">Влезте в профила си, за да имате достъп до своите отметки, пароли и др. на всичките си устройства.</translation>
 <translation id="6039379616847168523">Преминаване към следващия раздел</translation>
 <translation id="6040143037577758943">Затваряне</translation>
 <translation id="604124094241169006">Автоматично</translation>
@@ -1222,6 +1252,7 @@
 <translation id="4726571606794511368">Ако Brave е и търсещата ви машина по подразбиране, ще виждате по-добри и контекстуално уместни предложения</translation>
 <translation id="6104768972315313991">Генериран QR код</translation>
 <translation id="610630277578876674">Бързо отваряйте връзки в съобщения и др.</translation>
+<translation id="1938645193923819024">Въз основа на законодателството в региона ви трябва да изберете търсеща машина за Brave</translation>
 <translation id="6112702117600201073">Опресняване на страницата</translation>
 <translation id="612221930823678863">URL адрес с(ъс) <ph name="QUERY"/> вместо заявка</translation>
 <translation id="6122831415929794347">Да се изключи ли „Безопасно сърфиране“?</translation>
@@ -1267,10 +1298,8 @@
 <translation id="6254139308321626268">Преглеждате PDF файл</translation>
 <translation id="725280687245147974">С помощта на инструментите от Brave можете да сърфирате безопасно и да запазите контрол</translation>
 <translation id="6259107733340311168">Долният лист с отказ от отговорност за корпоративните сигнали е отворен на пълната височина</translation>
-<translation id="6259539576554609209">Най-важните неща – направо в лентата с инструменти. Можете да превключите обратно по всяко време от <ph name="BEGIN_LINK"/>настройките<ph name="END_LINK"/></translation>
 <translation id="6260260490042862943">Контроли за сайта</translation>
 <translation id="6264376385120300461">Изтегляне въпреки това</translation>
-<translation id="6264485186158353794">Назад към безопасната страница</translation>
 <translation id="1239706734048905478">Известия <ph name="SEPARATOR"/> Brave премахна тези разрешения поради спам или подвеждащо съдържание</translation>
 <translation id="6276708887952587684">Преглед на изходния код на страницата</translation>
 <translation id="62768169905160414">Копиране на кадъра от клипа</translation>
@@ -1341,6 +1370,7 @@
 <translation id="6482749332252372425">Изтеглянето на „<ph name="FILE_NAME"/>“ не бе успешно поради липса на място в хранилището.</translation>
 <translation id="6486420406192123355">Този PDF файл е от сайт, който използва незащитена връзка</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Файлът бе изтеглен}other{# изтегляния завършиха}}</translation>
+<translation id="6502991525169604759">Без промените ви</translation>
 <translation id="3960299545138990065">Рестартирайте Brave.</translation>
 <translation id="6513924416597632811">Копиране на връзката към страницата с резултати от търсенето за следната заявка: „<ph name="SEARCH_QUERY"/>“. Източник: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Потвърждаване</translation>
@@ -1364,6 +1394,7 @@
 <translation id="1571495184426713852">Налице е нова версия на Brave</translation>
 <translation id="658099107946526506">Защитете частното си сърфиране с ПИН, за да предотвратите нежелан достъп</translation>
 <translation id="6583199322650523874">Запазване на отметка към текущата страница</translation>
+<translation id="6583902294974160967">Поддръжка</translation>
 <translation id="6588043302623806746">Използване на сигурен DNS</translation>
 <translation id="6590471736817333463">Спестете до 60% данни</translation>
 <translation id="6593061639179217415">Настолен сайт</translation>
@@ -1371,11 +1402,11 @@
 <translation id="2466982615210189224">Изображенията се изпращат до Brave с цел подобряване на описанията за вас.</translation>
 <translation id="6602173570135186741">Автоматично попълване и пароли</translation>
 <translation id="661266467055912436">Подобрява сигурността за вас и всички потребители в мрежата.</translation>
-<translation id="6615455863669487791">Покажете ми</translation>
 <translation id="8127050479140582768">За да изпратите този раздел до друго устройство, влезте в профила си в Brave и на двете устройства</translation>
 <translation id="6627583120233659107">Редактиране на папката</translation>
 <translation id="6636623428211296678">Разгледайте още настройки по-долу или завършете сега</translation>
 <translation id="7939692063031538305">С цел подобряване на приложението Brave изпраща до Brave данни за употребата и сривовете. <ph name="BEGIN_UMA_LINK"/>Управление<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">Най-важните ви неща, достъпни директно в лентата с инструменти в долната част. Можете да превключите обратно по всяко време от <ph name="BEGIN_LINK"/>настройките<ph name="END_LINK"/>.</translation>
 <translation id="6642299196749785472">Прикачване на разделите</translation>
 <translation id="7556503430569358637">Посещаваните от вас URL адреси се изпращат до Brave с цел предвиждане на следващите страници, които е възможно да посетите</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 и още <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/>}other{<ph name="CONTACT_PREVIEW"/>\u2026 и още <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/>}}</translation>
@@ -1505,6 +1536,7 @@
 <translation id="7119984597597798764">Затваряне на <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Вход в Brave</translation>
 <translation id="7130633106249192408">Изтриване на данните за сърфирането от това устройство</translation>
+<translation id="7134511521562699550">В адресната лента</translation>
 <translation id="7136694880210472378">Задаване като основна</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{Прегледани са разрешенията за 1 сайт}other{Прегледани са разрешенията за # сайта}}</translation>
 <translation id="7138678301420049075">Друго</translation>
@@ -1532,10 +1564,12 @@
 <translation id="7190921792980745354">Да се блокира ли <ph name="MEMBER_FULL_NAME"/>?</translation>
 <translation id="7191430249889272776">Разделът е отворен на заден план.</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Трябва да я промените сега}other{Трябва да ги промените сега}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{Възстановяване на прозореца с <ph name="TAB_COUNT_ONE"/> раздел.}other{Възстановяване на прозореца с(ъс) <ph name="TAB_COUNT_MANY"/> раздела.}}</translation>
 <translation id="7196215469483532480">Обяснението на ръководството за поверителност е отворено на пълната височина</translation>
 <translation id="7196455519852483601">Можете да изтриете всички или част от записите си в историята, „бисквитките“, данните за сайтовете и др.</translation>
 <translation id="7197682514647286393">Бързо изтрив. на данните за сърф.</translation>
 <translation id="719791532916917144">Клавишна комбинация</translation>
+<translation id="7198747540865146057">Изберете основна търсеща машина</translation>
 <translation id="7203150201908454328">Разгънато</translation>
 <translation id="7207760545532569765">Възстановяване на <ph name="TAB_COUNT"/> раздела като нови на заден план.</translation>
 <translation id="7221869452894271364">Зарежда повторно тази страница</translation>
@@ -1559,9 +1593,9 @@
 <translation id="7291910923717764901">Бяха добавени описания за изображенията на тази страница</translation>
 <translation id="7293429513719260019">Избор на език</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/> – избран фиксиран раздел, който споделя</translation>
-<translation id="7304003340539141201">Поискайте от Gemini да ви помогне с разделите и задачите ви</translation>
 <translation id="7311244614769792472">Няма намерени резултати</translation>
 <translation id="7314734791127433392">Паролите не могат да бъдат проверени</translation>
+<translation id="4772371993855445159">Brave има нов облик, създаден с цел удобство. Можете да превключите обратно по всяко време от <ph name="BEGIN_LINK"/>настройките<ph name="END_LINK"/>.</translation>
 <translation id="7324354302972299151">Изпращане на заявка Do Not Track</translation>
 <translation id="7333041109965360609">Отписахте се от известията</translation>
 <translation id="7335766481146072567">Натиснете „Напред“</translation>
@@ -1610,8 +1644,8 @@
 <translation id="7493994139787901920"><ph name="VERSION"/> (Актуализирано: <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Моля, изчакайте...</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/> – фиксиран раздел, чийто звук е спрян</translation>
-<translation id="7500851014030446046">PDF файлът се изтегля</translation>
 <translation id="7501135638693251872">Всички отметки</translation>
+<translation id="7504076214066136798">Редакциите не могат да бъдат запазени</translation>
 <translation id="7507207699631365376">Вижте <ph name="BEGIN_LINK"/>декларацията за поверителност<ph name="END_LINK"/> на този доставчик</translation>
 <translation id="750886945254958667">Запазете тази група, за да добавяте раздели по-късно, или я напуснете, ако вече не искате достъп до нея</translation>
 <translation id="7514365320538308">Изтегляне</translation>
@@ -1634,6 +1668,7 @@
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> стандартен раздел}other{<ph name="TABS_COUNT_MANY"/> стандартни раздела}}</translation>
 <translation id="7603168929588204083">Невалидна дата</translation>
 <translation id="7605594153474022051">Синхронизирането не работи</translation>
+<translation id="7607002721634913082">На пауза</translation>
 <translation id="3521275212779698128">Долният лист за включване в Brave Finds е отворен на пълната височина</translation>
 <translation id="649070405679044769">Влезли сте в Brave като</translation>
 <translation id="7612989789287281429">Влизате в профила си…</translation>
@@ -1650,6 +1685,7 @@
 <translation id="7656721520530864426">Няма сайтове</translation>
 <translation id="7658239707568436148">Отказ</translation>
 <translation id="7663320421139257046">За да продължите, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ще сподели с този сайт вашите <ph name="FIELDS_STRING"/>. Вижте <ph name="BEGIN_LINK1"/>декларацията за поверителност<ph name="END_LINK1"/> на сайта.</translation>
+<translation id="7665445336029073980">Пълна история на изтеглянията</translation>
 <translation id="766587987807204883">Тук се показват статии, които можете да четете дори когато сте офлайн</translation>
 <translation id="7666185984446444960">Затворихте <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Влезте в профила си в този сайт и в Brave, за да получите достъп до паролите си и др. на всичките си устройства</translation>
@@ -1661,6 +1697,7 @@
 <translation id="7697383401610880082">Манипулатор за преместване с плъзгане</translation>
 <translation id="7698359219371678927">Създайте имейл в <ph name="APP_NAME"/></translation>
 <translation id="7702420606070050505">Долният лист със скорошна активност е отворен на пълната височина</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. Членство в <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="7707922173985738739">Използване на мобилни данни</translation>
 <translation id="7708994397325774423">Получете всичките си пароли</translation>
 <translation id="1864444014110998467">Отваряне на менюто на Brave</translation>
@@ -1722,6 +1759,7 @@
 <translation id="7956713633345437162">Мобилни отметки</translation>
 <translation id="7957413488482743710">Виртуалната карта скрива действителната ви, за да ви защити от потенциална измама. <ph name="BEGIN_LINK1"/>Научете повече за виртуалните карти<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Раздели на това устройство</translation>
+<translation id="7959802829514004148">PDF файлът не бе изтеглен</translation>
 <translation id="7961926449547174351">Деактивирахте достъпа до хранилището. Моля, отворете настройките, за да го активирате.</translation>
 <translation id="2939504940637874963">Можете да използвате запазените пароли на което и да е устройство. Те се запазват в Brave Мениджър на пароли за <ph name="ACCOUNT"/>.</translation>
 <translation id="7968014550143838305">Добавено към списъка за четене</translation>
@@ -1737,11 +1775,13 @@
 <translation id="800155843932969169">Създавайте и съхранявайте паролите си по сигурен начин, влизайте в профила си по-бързо и идентифицирайте проблеми със сигурността на паролите, за да сте в безопасност</translation>
 <translation id="8004582292198964060">Браузър</translation>
 <translation id="8006630792898017994">Интервал или Tab</translation>
+<translation id="802154636333426148">Изтеглянето не бе успешно</translation>
 <translation id="8025972204417227828">Добавяне на нова</translation>
 <translation id="8027863900915310177">Изберете място за изтеглянето</translation>
 <translation id="8030852056903932865">Одобряване</translation>
 <translation id="8032569120109842252">Следено</translation>
 <translation id="637056629897848211">Някои разширения могат да добавят търсещи машини към Brave.</translation>
+<translation id="803703704549420287">Изчистване на филтрите</translation>
 <translation id="8037750541064988519">Остават <ph name="DAYS"/> дни</translation>
 <translation id="8037801708772278989">Проверено току-що</translation>
 <translation id="804335162455518893">SD картата не е намерена</translation>
@@ -1762,7 +1802,6 @@
 <translation id="6213630783726251371">Част от историята ви може да не се показва тук. За да видите всички записи в нея, отворете пълната история в Brave. В профила ви в Brave може да има и други видове история на сърфиране, съхранявани на адрес <ph name="BEGIN_LINK"/>myactivity.google.com<ph name="END_LINK"/>.</translation>
 <translation id="8088176524274673045">За да споделите с хората в близост, те трябва да сканират този QR код</translation>
 <translation id="8090732854597034573">Ако се нуждаете от помощ, попитайте родителя си</translation>
-<translation id="5662817446273085598">Brave има нова лента с инструменти, създадена с цел удобство. Можете да превключите обратно по всяко време от <ph name="BEGIN_LINK"/>настройките<ph name="END_LINK"/>.</translation>
 <translation id="8101414242770404289">Няма раздели от <ph name="TIME_PERIOD"/></translation>
 <translation id="810433609302852">Долен лист за функцията за известия със съвети и съответните стъпки за използване</translation>
 <translation id="8105893657415066307"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="FILE_SIZE"/></translation>
@@ -1782,6 +1821,7 @@
 <translation id="8152331954420209374">Към Обектив</translation>
 <translation id="8153206878708357851">Превключване на клавишното сърфиране</translation>
 <translation id="8154784523622173959">Персонализиране на фона на тази страница</translation>
+<translation id="8161480780962562636">Уверете се, че паролите ви са защитени, разберете дали са били компрометирани, и получете съвет за това как да се предпазите онлайн</translation>
 <translation id="6779735068647643024">Потвърдете, че сте вие, за да използвате и запазвате паролите в профила си в Brave</translation>
 <translation id="8174047975335711832">Информация за устройството</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) неактивен елемент}other{(#) неактивни елемента}}</translation>
@@ -1796,7 +1836,6 @@
 <translation id="8210770465353466621">Тук ще се показват разделите ви</translation>
 <translation id="8212799748012101103">Отваряне на търсенето на раздели</translation>
 <translation id="8215740705341534369">Страничен лист</translation>
-<translation id="8218622182176210845">Управление на профила ви</translation>
 <translation id="8221985041778490865">Данните за сърфирането се изтриват</translation>
 <translation id="8223642481677794647">Меню на картата за емисията</translation>
 <translation id="82296173028782770">Редактиране на заявката за търсене: <ph name="SEARCH_QUERY"/></translation>
@@ -1806,6 +1845,7 @@
 <translation id="8244387390464017490">Персонализ. на новия раздел</translation>
 <translation id="8244444485683708655">Прикачване на снимка от камерата</translation>
 <translation id="8250920743982581267">Документи</translation>
+<translation id="8254205582828322729">Докоснете „Запазване“, за да използвате лесно тази парола следващия път, когато влезете в профила си.</translation>
 <translation id="8257429805444572809">Отписахте се от <ph name="DOMAIN"/></translation>
 <translation id="8258999165172757081">Добавено</translation>
 <translation id="2876689296031086375">Тъй като заредените предварително страници са шифровани, Brave няма да получава информация за съдържанието им. Сървърите ни обаче ще научават за кои сайтове е извършено частно предварително зареждане. Тази информация се използва само за предварителното зареждане на страниците и не се свързва с други данни от профила ви в Brave.</translation>
@@ -1835,6 +1875,7 @@
 <translation id="8368001212524806591">Проследяване на цената</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> група раздели}other{<ph name="TAB_GROUPS_MANY"/> групи раздели}}</translation>
 <translation id="8387617938027387193">Потвърдете, че сте вие</translation>
+<translation id="8392241619862061825">Показване на пряк път към Gemini</translation>
 <translation id="8393700583063109961">Изпратете съобщение</translation>
 <translation id="8401904657382223224">Филтриране по хост</translation>
 <translation id="3629742817163747481">За да защити работата ви в Brave, организацията ви ще може да преглежда или управлява определена информация, когато сте влезли в профила си в браузъра. <ph name="BEGIN_LINK"/>Научете повече<ph name="END_LINK"/></translation>
@@ -1891,9 +1932,11 @@
 <translation id="8560602726703398413">Списъкът ви за четене се намира в „Отметки“</translation>
 <translation id="85618473456579127">Докоснете „Потребителски профил“ горе вдясно</translation>
 <translation id="8565021320663436446">Да се премахне ли <ph name="MEMBER_FULL_NAME"/>?</translation>
+<translation id="8567433453247478023">Докоснете „Поверителност и сигурност“.</translation>
 <translation id="8570677896027847510">Файлът не може да бъде изтеглен по сигурен начин</translation>
 <translation id="8571213806525832805">Последните 4 седмици</translation>
 <translation id="8580435650274205305">Дата на валидност, задължителна</translation>
+<translation id="4225342398716799895">Вземете Brave със себе си</translation>
 <translation id="8585103689515290060">Услуги за автоматично попълване</translation>
 <translation id="3154071202318585486">Докоснете, за да изтриете данните за сърфирането в Brave</translation>
 <translation id="859046281437143747">Проследявайте цени от бутона „Още опции“</translation>
@@ -1911,17 +1954,18 @@
 <translation id="8636825310635137004">Включете синхронизирането, за да получите разделите си от другите си устройства.</translation>
 <translation id="8639963783467694461">Настройки за автоматично попълване</translation>
 <translation id="49676264367716663">Gemini се нуждае от разрешение, за да използва Brave</translation>
+<translation id="8653883575875371543">Gemini в лентата с инструменти</translation>
 <translation id="8662474268934425487">Вход в(ъв) <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">Името на файла вече съществува</translation>
 <translation id="8676276370198826499">Регистрирайте се за <ph name="SITE_ETLD_PLUS_ONE"/> чрез <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="8676789164135894283">Потвърждения при вход</translation>
 <translation id="867914734596684889">Показване или скриване на лентата на отметките</translation>
 <translation id="8683039184091909753">изображение</translation>
+<translation id="8687103160920393343">Анулиране на <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/> – избран раздел</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> се нуждае от разрешение за достъп до периферните въвеждащи устройства (HID) за този сайт. Можете да промените тази настройка по-късно от „Настройки &gt; Приложения &gt; Специален достъп за приложения“.</translation>
 <translation id="8696297579102085705">Изпращане до устройството ви</translation>
 <translation id="8699120352855309748">Да не се предлага превод от тези езици</translation>
-<translation id="5476013012452516872">Представяме ви Gemini в Brave</translation>
 <translation id="8712637175834984815">Разбрах</translation>
 <translation id="6146670726156522332">Подобрете паролите в профила си в Brave</translation>
 <translation id="8715300232952757586">Разделът „<ph name="TAB_TITLE"/>“ ще бъде затворен</translation>
@@ -1929,6 +1973,7 @@
 <translation id="8725066075913043281">Опитайте отново</translation>
 <translation id="6614332522102257453">Възползвайте се максимално от Brave</translation>
 <translation id="8728810647305130936">Отваряне на нови раздели</translation>
+<translation id="8730621377337864115">Готово</translation>
 <translation id="8731268612289859741">Код за сигурност</translation>
 <translation id="8738163682604285902">Искате ли да включите режима на четене?</translation>
 <translation id="8746155870861185046">Споделяне на открояването</translation>
@@ -1946,6 +1991,7 @@
 <translation id="8803526663383843427">Когато е включено</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Елементът е запазен в профила ви в Brave (<ph name="ACCOUNT_EMAIL"/>).}other{Елементите са запазени в профила ви в Brave (<ph name="ACCOUNT_EMAIL"/>).}}</translation>
 <translation id="8804742093141782941">Запазване на групата</translation>
+<translation id="6178101000321348499">Към настройките на Brave</translation>
 <translation id="8812260976093120287">На някои уебсайтове можете да извършвате плащания чрез посочените по-горе поддържани приложения за плащане на устройството ви.</translation>
 <translation id="8816556050903368450">Включително връзката: <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">Не е възможна визуализация на съдържанието на раздела.</translation>
@@ -1961,14 +2007,17 @@
 <translation id="8863714995118816041">Разрешенията за <ph name="SITE_NAME"/> са предоставени отново</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/> се споделя с(ъс) <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Данни в Brave в профила ви</translation>
+<translation id="8866771569205959287">Предпочитани езици, преводи</translation>
 <translation id="886968456388055613">Филтриране по потребител, който е сърфирал</translation>
 <translation id="8872506776304248286">Отваряне в прилож.</translation>
+<translation id="8876112961028111440">Влезте в профила си, за да получите достъп до отметките, паролите, информацията си за автоматично попълване и др. на всичките си устройства.</translation>
 <translation id="8880275451109933094">Изглед на две страници</translation>
 <translation id="8892234476517513962">Вече сте влезли в профила си</translation>
 <translation id="1984646864943401749">Изпраща до Brave URL адресите на някои от посетените от вас страници, ограничена системна информация и част от съдържанието на страниците, за да помага за откриването на нови заплахи и да защитава всички потребители на мрежата.</translation>
 <translation id="8903921497873541725">Увеличаване на мащаба</translation>
 <translation id="8909135823018751308">Споделяне…</translation>
 <translation id="8918299437379122615">Споделяне на връзка към страницата с резултати от търсенето за следната заявка: „<ph name="SEARCH_QUERY"/>“. Източник: <ph name="PAGE_URL"/></translation>
+<translation id="8919911527569629802">Влизане в който и да е уебсайт</translation>
 <translation id="8922289737868596582">Изтеглете страниците чрез бутона „Още опции“, за да ги използвате офлайн</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Научете повече<ph name="END_LINK"/></translation>
 <translation id="892496902842311796">Пакетът за <ph name="LANG"/> е готов</translation>
@@ -2027,6 +2076,7 @@
 <translation id="9106148373857059373">Потокът за запазване на отметка бе затворен</translation>
 <translation id="9108808586816295166">Сигурният DNS може да не е налице по всяко време</translation>
 <translation id="9112483451228487295">Бързо изтриване на данните за сърфирането</translation>
+<translation id="9114157328827328761">Тема, начална страница, пряк път в лентата с инструменти</translation>
 <translation id="9124978074365039456">Пазарувайте, превеждайте и идентифицирайте това, което виждате във визьора на камерата и фотогалерията си</translation>
 <translation id="9130135798965366513">За да продължите, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ще сподели с този сайт вашите <ph name="FIELDS_STRING"/>. Вижте <ph name="BEGIN_LINK1"/>декларацията за поверителност<ph name="END_LINK1"/> и <ph name="BEGIN_LINK2"/>общите условия<ph name="END_LINK2"/> на сайта.</translation>
 <translation id="9133397713400217035">Разглеждане в офлайн режим</translation>
@@ -2036,7 +2086,6 @@
 <translation id="9153056436992761257">Изберете предпочитаната от вас позиция.</translation>
 <translation id="9157212632995922070">Изберете профил, за да продължите към <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Споделяне само на съдържанието</translation>
-<translation id="9161172953291434881">Доверявате ли данните си на този сайт?</translation>
 <translation id="916607977885256133">Картина в картината</translation>
 <translation id="9168847423516963845">Преместване на адресната лента в долната част</translation>
 <translation id="9169507124922466868">Историята на навигацията е наполовина отворена</translation>
@@ -2052,6 +2101,7 @@
 <translation id="9205933215779845960">Страницата не е намерена. Проверете изписването или потърсете с <ph name="SEARCH_ENGINE"/>.</translation>
 <translation id="9206873250291191720">А</translation>
 <translation id="9212845824145208577">Придвижването по-надолу не е възможно. Започнете от по-долна част на страницата.</translation>
+<translation id="9213433120051936369">Персонализиране на облика</translation>
 <translation id="9218430445555521422">Задаване като основен избор</translation>
 <translation id="9219103736887031265">Изображения</translation>
 <translation id="142389341645668510">Персонализиране на Brave</translation>
@@ -2106,6 +2156,8 @@
 <translation id="6302653771627628530">Поверителните раздели ще бъдат заключени, когато излезете от Brave</translation>
 <translation id="4387073100687705486">Заключен поверителен режим</translation>
 <translation id="8224394968561330811">Заключете Вашите поверителни раздели</translation>
+<translation id="424731118689975449">Защитете Вашите поверителни раздели</translation>
+<translation id="7835353451378309821">Включете „Заключване на поверителни раздели при излизане от Brave“</translation>
 <translation id="4167670741834902166">Нов поверителен раздел</translation>
 <translation id="5760418762676108038">Нов поверителен прозорец</translation>
 <translation id="8120164982795455341">Нов поверителен раздел</translation>

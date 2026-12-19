@@ -82,8 +82,6 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // chromium_src/.../browser_view_tabbed_layout_impl.cc where the struct
   // definition is visible from the included upstream .cc.
   SeparatorInfo CalculateSeparatorInfo() const override;
-  int GetHorizontalTabStripLeadingMargin(
-      const BrowserLayoutParams& params) const override;
 
   // Test-only accessors that expose individual SeparatorInfo bools without
   // requiring the caller to see the upstream's private struct definition.
@@ -182,6 +180,10 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // sidebar / side panel. Neither is inside the contents area, so both corner
   // radii calculations start from this.
   AdjacentUi GetUiAtContentsEdges() const;
+
+  // Whether browser-initiated fullscreen is showing nothing but a single
+  // contents view, leaving no window frame for it to round against.
+  bool IsContentsAloneInBrowserFullscreen() const;
 
   // Builds the radii for one hosted area. A side with UI beyond it is an
   // interior edge and uses the smaller border radius; one reaching the window

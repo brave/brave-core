@@ -8,7 +8,6 @@ package org.chromium.chrome.browser.document;
 import android.app.Activity;
 import android.os.Bundle;
 
-import org.chromium.chrome.browser.BraveHelper;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 
 /**
@@ -20,6 +19,5 @@ public class BraveLauncherActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         BottomToolbarConfiguration.isBraveBottomControlsEnabled();
-        BraveHelper.disableFREDRP();
     }
 }

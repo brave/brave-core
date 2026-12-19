@@ -6,7 +6,9 @@
 #include "brave/components/local_ai/core/utils.h"
 
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/check.h"
 #include "base/files/file_path.h"
@@ -101,6 +103,48 @@ TEST_F(OnDeviceSpeechUtilsUnitTest, InstalledModelServesItsLocales) {
   InstallModel(kMultilingual);
   EXPECT_EQ(kMultilingual, GetInstalledModelForLanguage("en-US"));
   EXPECT_EQ(kMultilingual, GetInstalledModelForLanguage("de-DE"));
+}
+
+TEST_F(OnDeviceSpeechUtilsUnitTest,
+       InstalledLocalesAreTheOnesOfTheModelOnDisk) {
+  EXPECT_TRUE(GetInstalledOnDeviceSpeechLocales().empty());
+
+  InstallModel(kEnglish);
+  EXPECT_EQ(GetInstalledOnDeviceSpeechLocales(),
+            std::vector<std::string>{"en-US"});
+
+  OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(kEnglish,
+                                                          base::FilePath());
+  InstallModel(kMultilingual);
+  // Every locale, in the order of the locale table.
+  std::vector<std::string> all_locales;
+  for (const OnDeviceSpeechLocale& locale : GetOnDeviceSpeechLocales()) {
+    all_locales.emplace_back(locale.tag);
+  }
+  EXPECT_EQ(GetInstalledOnDeviceSpeechLocales(), all_locales);
+}
+
+TEST_F(OnDeviceSpeechUtilsUnitTest,
+       CanDownloadMoreUntilTheModelOnDiskServesAll) {
+  EXPECT_TRUE(CanDownloadMoreOnDeviceSpeechLocales(&local_state_));
+
+  // The multilingual model serves more than the English model.
+  InstallModel(kEnglish);
+  EXPECT_TRUE(CanDownloadMoreOnDeviceSpeechLocales(&local_state_));
+
+  OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(kEnglish,
+                                                          base::FilePath());
+  InstallModel(kMultilingual);
+  EXPECT_FALSE(CanDownloadMoreOnDeviceSpeechLocales(&local_state_));
+}
+
+TEST_F(OnDeviceSpeechUtilsUnitTest, CannotDownloadAModelThatBraveCannotOffer) {
+  base::test::ScopedFeatureList disabled;
+  disabled.InitAndDisableFeature(kBraveOnDeviceSpeechMultilingual);
+  InstallModel(kEnglish);
+
+  // Only the multilingual model serves more than the English model.
+  EXPECT_FALSE(CanDownloadMoreOnDeviceSpeechLocales(&local_state_));
 }
 
 }  // namespace local_ai

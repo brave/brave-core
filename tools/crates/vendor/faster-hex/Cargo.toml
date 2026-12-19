@@ -13,7 +13,7 @@
 edition = "2018"
 rust-version = "1.95.0"
 name = "faster-hex"
-version = "2.0.0"
+version = "2.1.0"
 authors = ["zhangsoledad <787953403@qq.com>"]
 build = false
 exclude = [
@@ -159,6 +159,9 @@ version = "1.0"
 missing_errors_doc = "warn"
 missing_panics_doc = "warn"
 undocumented_unsafe_blocks = "warn"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
 
 [lints.rust.unexpected_cfgs]
 level = "warn"

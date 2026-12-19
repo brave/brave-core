@@ -20,3 +20,10 @@ substitutions:
       list_name: deps
       values:
         - //brave/browser/prefs
+
+  - description: Depend on the Brave Shields pref names the factory uses.
+    insert_into_list:
+      target: impl
+      list_name: deps
+      values:
+        - //brave/components/brave_shields/core/common

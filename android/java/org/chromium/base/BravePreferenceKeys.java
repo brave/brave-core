@@ -150,6 +150,9 @@ public final class BravePreferenceKeys {
 
     public static final String PREF_PULL_TO_REFRESH = "brave_pull_to_refresh";
 
+    public static final String PREF_LOCK_TOOLBAR_FOR_ACCESSIBILITY =
+            "brave_lock_toolbar_for_accessibility";
+
     public static final String BRAVE_NTP_TOP_SITES_DISPLAY_MODE =
             "brave_ntp_top_sites_display_mode";
 

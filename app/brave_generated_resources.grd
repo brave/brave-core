@@ -250,26 +250,35 @@
 
       <!-- Workspaces -->
       <if expr="use_titlecase">
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a workspace">
-          Save Current Windows and Tabs as Space
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a new workspace">
+          Create a New Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the new space dialog">
           Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
           Enter Your Space Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the new space dialog">
           My Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_SAVE_BUTTON" desc="Accept button label in the save workspace dialog">
-          Save
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_CREATE_BUTTON" desc="Accept button label in the new space dialog">
+          Create
         </message>
         <message name="IDS_WORKSPACE_DIALOG_CANCEL_BUTTON" desc="Cancel button label shared by workspace dialogs">
           Cancel
         </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_TITLE" desc="Title of the dialog for changing the settings of the space the window currently has open">
+          Space Settings
+        </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_SAVE_BUTTON" desc="Accept button label in the space settings dialog">
+          Save
+        </message>
         <message name="IDS_WORKSPACE_ROW_MORE_BUTTON_TOOLTIP" desc="Tooltip for the per-row button that opens the workspace's options menu">
           Space Options
+        </message>
+        <message name="IDS_WORKSPACE_ROW_OPEN_IN_ANOTHER_WINDOW_TOOLTIP" desc="Tooltip on a space in the list that cannot be chosen because a different browser window currently has it open">
+          Already Open in Another Window
         </message>
         <message name="IDS_WORKSPACE_ROW_MENU_DELETE_WORKSPACE" desc="Context menu item that deletes the workspace shown in this row">
           Delete Space
@@ -286,43 +295,49 @@
         <message name="IDS_WORKSPACES_BUBBLE_SETTINGS_BUTTON" desc="Button in the workspaces bubble that opens workspaces settings">
           Settings
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_SAVE_BUTTON" desc="Button in the workspaces bubble that saves the current windows and tabs as a new workspace">
-          Save
+        <message name="IDS_WORKSPACES_BUBBLE_NEW_SPACE_BUTTON" desc="Button in the workspaces bubble that creates a new, empty workspace">
+          New Space
         </message>
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No Spaces Created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create Your First Space by Clicking the Save Button Below.
-        </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row when the workspace contains one window">
+        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 Tab} other {# Tabs}}
         </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_WINDOWS" desc="Stats label shown on a workspace row when the workspace contains multiple windows">
-          <ph name="WINDOW_COUNT">$1<ex>2</ex></ph> Windows
+        <message name="IDS_WORKSPACE_UNMANAGED_SPACE_NAME" desc="Name of the implicit space holding the tabs of a window that is not in a named space. Shown as the first row of the workspaces bubble.">
+          Unmanaged Space
         </message>
       </if>
       <if expr="not use_titlecase">
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a workspace">
-          Save current windows and tabs as space
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a new workspace">
+          Create a new space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the new space dialog">
           Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
           Enter your space name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the new space dialog">
           My Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_SAVE_BUTTON" desc="Accept button label in the save workspace dialog">
-          Save
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_CREATE_BUTTON" desc="Accept button label in the new space dialog">
+          Create
         </message>
         <message name="IDS_WORKSPACE_DIALOG_CANCEL_BUTTON" desc="Cancel button label shared by workspace dialogs">
           Cancel
         </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_TITLE" desc="Title of the dialog for changing the settings of the space the window currently has open">
+          Space settings
+        </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_SAVE_BUTTON" desc="Accept button label in the space settings dialog">
+          Save
+        </message>
         <message name="IDS_WORKSPACE_ROW_MORE_BUTTON_TOOLTIP" desc="Tooltip for the per-row button that opens the workspace's options menu">
           Space options
+        </message>
+        <message name="IDS_WORKSPACE_ROW_OPEN_IN_ANOTHER_WINDOW_TOOLTIP" desc="Tooltip on a space in the list that cannot be chosen because a different browser window currently has it open">
+          Already open in another window
         </message>
         <message name="IDS_WORKSPACE_ROW_MENU_DELETE_WORKSPACE" desc="Context menu item that deletes the workspace shown in this row">
           Delete space
@@ -339,22 +354,22 @@
         <message name="IDS_WORKSPACES_BUBBLE_SETTINGS_BUTTON" desc="Button in the workspaces bubble that opens workspaces settings">
           Settings
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_SAVE_BUTTON" desc="Button in the workspaces bubble that saves the current windows and tabs as a new workspace">
-          Save
+        <message name="IDS_WORKSPACES_BUBBLE_NEW_SPACE_BUTTON" desc="Button in the workspaces bubble that creates a new, empty workspace">
+          New Space
         </message>
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No spaces created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create your first space by clicking the Save button below.
-        </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row when the workspace contains one window">
+        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 tab} other {# tabs}}
         </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_WINDOWS" desc="Stats label shown on a workspace row when the workspace contains multiple windows">
-          <ph name="WINDOW_COUNT">$1<ex>2</ex></ph> windows
+        <message name="IDS_WORKSPACE_UNMANAGED_SPACE_NAME" desc="Name of the implicit space holding the tabs of a window that is not in a named space. Shown as the first row of the workspaces bubble.">
+          Unmanaged space
         </message>
       </if>
+      <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
+        Create your first space by clicking the New Space button below.
+      </message>
       <message name="IDS_TOOLTIP_WORKSPACES_BUTTON" desc="The tooltip for the workspaces button in the tab strip">
         Spaces
       </message>
@@ -832,7 +847,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         </if>
         <if expr="is_win">
           <message name="IDS_OBSOLETE_SYSTEM_CONFIRM_DIALOG_CONTENT" desc="The text for obsolete system confirm dialog">
-            By clicking OK, you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 or later. This warning will NOT show again.
+            By clicking OK, you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 version 1809 or later. This warning will NOT show again.
           </message>
         </if>
         <if expr="is_macosx">
@@ -1113,13 +1128,13 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         Looking in the Archive
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_TITLE" desc="Heading on the infobar shown when the Internet Archive has an archived version of a missing page">
-        This page is missing, but an archived version is available
+        This page is missing. A snapshot is available on archive.org
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive">
-        Taking you to the archived version from <ph name="DATE">$1<ex>Feb 26, 2024</ex></ph> (<ph name="TIME_AGO">$2<ex>1 year ago</ex></ph>).
+        Taking you to archive.org (external site) for the version from <ph name="DATE">$1<ex>Feb 26, 2024</ex></ph> (<ph name="TIME_AGO">$2<ex>1 year ago</ex></ph>).
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION_NO_DATE" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive, when the date of the archived version is unknown">
-        Taking you to the archived version.
+        Taking you to archive.org (external site).
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_REDIRECT_BUTTON" desc="Label of the infobar button that counts down the seconds until the archived version of the missing page is loaded, or loads it immediately when clicked">
         Redirecting in <ph name="SECONDS">$1<ex>5</ex></ph>…
@@ -1734,9 +1749,6 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       </message>
       <message name="IDS_BRAVE_PASSWORD_MANAGER_UI_FILL_SUB_LABEL" desc="Sub-label explaining what the built-in password autofill toggle does. Shown beneath the toggle label.">
         Turn this off to stop Brave from filling and saving passwords (for example when you use a third-party password manager).
-      </message>
-      <message name="IDS_LOCAL_AI_TASK_MANAGER_TITLE" desc="The label for the on-device AI background process in the Task Manager.">
-        On-Device AI
       </message>
       <message name="IDS_ON_DEVICE_SPEECH_RECOGNITION_TASK_MANAGER_TITLE" desc="The label for the on-device speech recognition background process in the Task Manager.">
         On-Device Speech Recognition

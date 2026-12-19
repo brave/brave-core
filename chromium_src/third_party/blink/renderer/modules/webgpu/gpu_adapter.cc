@@ -4,7 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "brave/third_party/blink/renderer/core/farbling/brave_session_cache.h"
-#include "third_party/blink/public/common/features.h"
 #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
 
 namespace blink {
@@ -35,10 +34,6 @@ class BraveScrubWebGpuAdapterInfo {
       case BraveFarblingLevel::OFF:
         return s;
       case BraveFarblingLevel::BALANCED:
-        return base::FeatureList::IsEnabled(
-                   blink::features::kWebGLBalancedFingerprintingProtection)
-                   ? String()
-                   : s;
       case BraveFarblingLevel::MAXIMUM:
         return String();
     }

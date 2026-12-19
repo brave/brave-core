@@ -30,6 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol AIChatUIHandlerBridge;
 @protocol BraveAccountScreenOpenerBridge;
 @protocol WalletPageHandlerBridge;
+@protocol BraveRecapPageHandlerBridge;
 @protocol AIChatAssociatedContentPageFetcher;
 @protocol ProfileBridge;
 @protocol LoginsTabHelperBridge;
@@ -96,12 +97,15 @@ CWV_EXPORT
 - (void)webViewDidRedirectNavigation:(CWVWebView*)webView;
 // An alternative to -[id<CWVNavigationDelegate>
 // webView:decidePolicyForNavigationAction:decisionHandler:] which provides
-// additional request info found in WebPolicyDecider
+// additional request info found in WebPolicyDecider. Passing a non-nil error
+// with `CWVNavigationActionPolicyCancel` displays an error page for that error
+// in place of the navigation's URL.
 - (void)webView:(CWVWebView*)webView
     decidePolicyForBraveNavigationAction:
         (BraveNavigationAction*)navigationAction
-                         decisionHandler:(void (^)(CWVNavigationActionPolicy))
-                                             decisionHandler;
+                         decisionHandler:
+                             (void (^)(CWVNavigationActionPolicy,
+                                       NSError* _Nullable))decisionHandler;
 /// Noifies the delegate that a navigation did commit on the same document
 /// (reference fragment navigations, pushState/replaceState, same document
 /// history navigation)
@@ -208,6 +212,13 @@ CWV_EXPORT
 /// A bridge for handling wallet provider actions
 @property(nonatomic, weak, nullable) id<BraveWalletProviderDelegate>
     walletProviderDelegate;
+@end
+
+CWV_EXPORT
+@interface BraveWebView (BraveRecap)
+/// A bridge for handling brave://recap WebUI page actions
+@property(nonatomic, weak, nullable) id<BraveRecapPageHandlerBridge>
+    braveRecapPageHandler;
 @end
 
 CWV_EXPORT

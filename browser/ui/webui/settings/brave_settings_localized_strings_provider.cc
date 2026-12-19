@@ -647,6 +647,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_SHOW_BRAVE_WAYBACK_MACHINE_PROMPT},
       {"braveWaybackMachineAutoCheckLabel",
        IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK},
+      {"braveWaybackMachineAutoCheckSubLabel",
+       IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK_SUB_LABEL},
       {"braveWarnBeforeClosingWindow",
        IDS_SETTINGS_WINDOW_CLOSING_CONFIRM_OPTION_LABEL},
       {"braveClosingLastTab", IDS_SETTINGS_CLOSING_LAST_TAB_OPTION_LABEL},
@@ -667,6 +669,8 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
        IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_LABEL},
       {"braveLeoAssistantShowInContextMenuDesc",
        IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_DESC},
+      {"braveLeoAssistantWorkspaceCreationLabel",
+       IDS_SETTINGS_LEO_ASSISTANT_WORKSPACE_CREATION_LABEL},
       {"braveLeoAssistantTabOrganizationLabel",
        IDS_SETTINGS_LEO_ASSISTANT_TAB_ORGANIZATION_LABEL},
       {"braveLeoAssistantTabOrganizationSendPageContentLabel",
@@ -1239,6 +1243,9 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                           ai_chat::features::IsTabOrganizationEnabled());
   html_source->AddBoolean("isBraveSyncAIChatEnabled",
                           ai_chat::features::IsBraveSyncAIChatEnabled());
+  html_source->AddBoolean(
+      "isWorkspaceToolsFeatureEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools));
 #endif
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
@@ -1263,6 +1270,18 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                           local_ai::CanOfferOnDeviceSpeechModel(
                               g_browser_process->local_state(),
                               local_ai::OnDeviceSpeechModel::kMultilingual));
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // The Voice dictation row of Leo settings. It links to the on-device speech
+  // model setting (isOnDeviceSpeechModelAvailable), which dictation in Leo
+  // needs.
+  html_source->AddLocalizedString("braveLeoAssistantDictationLabel",
+                                  IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL);
+  html_source->AddString("braveLeoAssistantDictationDesc",
+                         l10n_util::GetStringFUTF16(
+                             IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC,
+                             l10n_util::GetStringUTF16(
+                                 IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL)));
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
 #endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)

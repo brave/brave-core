@@ -16,4 +16,14 @@ specific_include_rules = {
   "solana_provider_renderer_browsertest\\.cc": [
     "!brave/components/brave_wallet/renderer/resource_helper.h",
   ],
+  # Tests of the providers' renderer code.
+  ".*_browsertest\\.cc": [
+    "!brave/components/brave_wallet/renderer/js_cardano_provider.h",
+    "!brave/components/brave_wallet/renderer/js_ethereum_provider.h",
+    "!brave/components/brave_wallet/renderer/js_polkadot_provider.h",
+    "!brave/components/brave_wallet/renderer/js_solana_provider.h",
+    "!brave/components/brave_wallet/renderer/v8_helper.h",
+    "+content/public/renderer/render_frame.h",
+    "+third_party/blink/public",
+  ],
 }

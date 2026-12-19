@@ -28,8 +28,12 @@ import org.chromium.base.task.TaskTraits;
 import org.chromium.brave_news.mojom.BraveNewsController;
 import org.chromium.brave_news.mojom.UserEnabled;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.Tab;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
+import org.chromium.content_public.browser.LoadUrlParams;
 
 public class BraveNewsBottomSheetDialogFragment extends BottomSheetDialogFragment {
     private String mUrl;
@@ -95,21 +99,23 @@ public class BraveNewsBottomSheetDialogFragment extends BottomSheetDialogFragmen
                 getResources().getString(R.string.brave_news_disable_content, mPublisherName));
         disable.setText(disableText);
 
-        newTab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TabUtils.openUrlInNewTabInBackground(false, mUrl);
-                dismiss();
-            }
-        });
+        newTab.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openInNewTabInBackground();
+                        dismiss();
+                    }
+                });
 
-        privateTab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TabUtils.openUrlInNewTab(true, mUrl);
-                dismiss();
-            }
-        });
+        privateTab.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openInNewPrivateTab();
+                        dismiss();
+                    }
+                });
 
         disable.setOnClickListener(
                 new View.OnClickListener() {
@@ -144,15 +150,41 @@ public class BraveNewsBottomSheetDialogFragment extends BottomSheetDialogFragmen
                     }
                 });
 
-        share.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent share = new Intent(android.content.Intent.ACTION_SEND);
-                share.setType("text/plain");
-                share.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-                share.putExtra(Intent.EXTRA_TEXT, mUrl);
-                startActivity(Intent.createChooser(share, mUrl));
-            }
-        });
+        share.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Intent share = new Intent(android.content.Intent.ACTION_SEND);
+                        share.setType("text/plain");
+                        share.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
+                        share.putExtra(Intent.EXTRA_TEXT, mUrl);
+                        startActivity(Intent.createChooser(share, mUrl));
+                    }
+                });
+    }
+
+    private void openInNewTabInBackground() {
+        if (!(getActivity() instanceof ChromeActivity activity)) return;
+        Tab parent = activity.getActivityTab();
+        if (parent == null) return;
+        LoadUrlParams params = BraveNewsLinkParams.create(mUrl);
+        if (params == null) return;
+
+        activity.getTabCreator(/* incognito= */ false)
+                .createNewTab(
+                        params,
+                        BraveTabUiFeatureUtilities.isBraveTabGroupsEnabled()
+                                ? TabLaunchType.FROM_LONGPRESS_BACKGROUND_IN_GROUP
+                                : TabLaunchType.FROM_LONGPRESS_BACKGROUND,
+                        parent);
+    }
+
+    private void openInNewPrivateTab() {
+        if (!(getActivity() instanceof ChromeActivity activity)) return;
+        LoadUrlParams params = BraveNewsLinkParams.create(mUrl);
+        if (params == null) return;
+
+        activity.getTabCreator(/* incognito= */ true)
+                .createNewTab(params, TabLaunchType.FROM_CHROME_UI, /* parent= */ null);
     }
 }

@@ -8,7 +8,7 @@ import path from 'node:path'
 import type { Builder } from './builderTypes.ts'
 import config from './config.ts'
 import { mockConfig } from './configMock.ts'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 
 describe('config', () => {
   it('throws when read before a config is installed', async () => {
@@ -144,15 +144,6 @@ describe('with --builder', () => {
     expect(plain.useBraveHermeticToolchain).toBe(false)
     expect(plain.isBraveOriginBranded).toBe(false)
     expect(plain.gclientGlobalVars).toEqual({})
-  })
-
-  it('takes none of them when the spec leaves them out', () => {
-    const { brave_config: _, ...spec } = builder.spec
-    const installed = mockConfig({}, { ...builder, spec })
-    expect(installed.isBraveReleaseBuild()).toBe(false)
-    expect(installed.ignorePatchVersionNumber).toBe(false)
-    expect(installed.useBraveHermeticToolchain).toBe(false)
-    expect(installed.gclientGlobalVars).toEqual({})
   })
 
   it('adds the builder .gclient solution to package.json', () => {

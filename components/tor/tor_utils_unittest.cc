@@ -14,6 +14,9 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/values.h"
+#include "brave/components/tor/pref_names.h"
+#include "brave/components/tor/tor_profile_service.h"
+#include "components/prefs/testing_pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace tor {
@@ -396,6 +399,41 @@ TEST(TorUtilsTest, CustomProxyMustBeAnIPAddress) {
 
 TEST(TorUtilsTest, CustomProxyPortZeroIsRejected) {
   EXPECT_FALSE(ParseCustomProxy("192.168.1.2", 0));
+}
+
+class TorUtilsCustomProxyPrefsTest : public testing::Test {
+ protected:
+  void SetUp() override {
+    TorProfileService::RegisterLocalStatePrefs(prefs_.registry());
+  }
+
+  TestingPrefServiceSimple prefs_;
+};
+
+TEST_F(TorUtilsCustomProxyPrefsTest, ReadsStoredProxy) {
+  prefs_.SetString(prefs::kCustomProxyAddress, "192.168.1.2");
+  prefs_.SetInteger(prefs::kCustomProxyPort, 9050);
+  const auto endpoint = GetCustomProxy(prefs_);
+  ASSERT_TRUE(endpoint);
+  EXPECT_EQ("192.168.1.2:9050", endpoint->ToString());
+  EXPECT_EQ(9050, GetCustomProxyPort(prefs_));
+}
+
+TEST_F(TorUtilsCustomProxyPrefsTest, NoProxyWithoutAddress) {
+  prefs_.SetInteger(prefs::kCustomProxyPort, 9050);
+  EXPECT_FALSE(GetCustomProxy(prefs_));
+}
+
+// Brave only writes ports a uint16_t holds; a larger one comes from a
+// hand-edited Local State file.
+TEST_F(TorUtilsCustomProxyPrefsTest, OutOfRangePortIsNoProxy) {
+  prefs_.SetString(prefs::kCustomProxyAddress, "192.168.1.2");
+  for (const int port : {-1, 65536}) {
+    SCOPED_TRACE(port);
+    prefs_.SetInteger(prefs::kCustomProxyPort, port);
+    EXPECT_EQ(0, GetCustomProxyPort(prefs_));
+    EXPECT_FALSE(GetCustomProxy(prefs_));
+  }
 }
 
 }  // namespace tor

@@ -3,9 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <algorithm>
+#include <map>
+#include <memory>
 #include <optional>
 #include <ranges>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/base64url.h"
 #include "base/path_service.h"
@@ -16,16 +21,22 @@
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
 #include "content/public/test/test_utils.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/http/http_request_headers.h"
 #include "net/test/embedded_test_server/default_handlers.h"
+#include "net/test/embedded_test_server/http_response.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "url/gurl.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -33,6 +44,23 @@
 #include "brave/components/tor/tor_navigation_throttle.h"
 #include "brave/net/proxy_resolution/proxy_config_service_tor.h"
 #endif
+
+namespace {
+
+std::unique_ptr<net::test_server::HttpResponse> HandlePingScriptRequest(
+    const net::test_server::HttpRequest& request) {
+  if (request.GetURL().path() != "/ping.js") {
+    return nullptr;
+  }
+
+  auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+  response->set_content_type("text/javascript");
+  response->AddCustomHeader("Cache-Control", "no-store");
+  response->set_content("/* ping */");
+  return response;
+}
+
+}  // namespace
 
 class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
  public:
@@ -49,6 +77,8 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
     https_server_.AddDefaultHandlers(GetChromeTestDataDir());
     content::SetupCrossSiteRedirector(&https_server_);
 
+    https_server_.RegisterRequestHandler(
+        base::BindRepeating(&HandlePingScriptRequest));
     https_server_.RegisterRequestMonitor(base::BindRepeating(
         &BraveSiteHacksNetworkDelegateBrowserTest::HandleRequest,
         base::Unretained(this)));
@@ -115,6 +145,14 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
     } else {
       last_origin_[request.GetURL()] = origin_it->second;
     }
+
+    auto cookie_it = request.headers.find(net::HttpRequestHeaders::kCookie);
+    if (cookie_it == request.headers.end()) {
+      last_cookie_[request.GetURL()] = "";
+    } else {
+      last_cookie_[request.GetURL()] = cookie_it->second;
+    }
+    seen_urls_.push_back(request.GetURL());
   }
 
   HostContentSettingsMap* content_settings() {
@@ -139,10 +177,8 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
   }
 
   GURL url(const GURL& destination_url, const GURL& navigation_url) {
-    std::string encoded_destination;
-    base::Base64UrlEncode(destination_url.spec(),
-                          base::Base64UrlEncodePolicy::OMIT_PADDING,
-                          &encoded_destination);
+    const std::string encoded_destination = base::Base64UrlEncode(
+        destination_url.spec(), base::Base64UrlEncodePolicy::OMIT_PADDING);
     const std::string query = absl::StrFormat("url=%s", encoded_destination);
     GURL::Replacements replacement;
     replacement.SetQueryStr(query);
@@ -216,6 +252,40 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
     return last_origin_[internal_url];
   }
 
+  const std::string& last_cookie(const GURL& url) {
+    base::AutoLock auto_lock(last_headers_lock_);
+    GURL::Replacements replacements;
+    replacements.SetHostStr("127.0.0.1");
+    const GURL internal_url = url.ReplaceComponents(replacements);
+    return last_cookie_[internal_url];
+  }
+
+  bool RequestedUrl(const GURL& url) {
+    base::AutoLock auto_lock(last_headers_lock_);
+    GURL::Replacements replacements;
+    replacements.SetHostStr("127.0.0.1");
+    const GURL internal_url = url.ReplaceComponents(replacements);
+    return std::ranges::any_of(
+        seen_urls_, [&](const GURL& seen) { return seen == internal_url; });
+  }
+
+  bool LoadThirdPartyScript(const GURL& script_url) {
+    return content::EvalJs(contents(browser()),
+                           content::JsReplace(R"(
+                 new Promise((resolve) => {
+                   const script = document.createElement('script');
+                   script.src = $1;
+                   script.onload = () => resolve(true);
+                   script.onerror = () => resolve(false);
+                   document.head.appendChild(script);
+                 })
+               )",
+                                              script_url),
+                           content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                           ISOLATED_WORLD_ID_BRAVE_INTERNAL)
+        .ExtractBool();
+  }
+
   net::test_server::EmbeddedTestServer& https_server() { return https_server_; }
 
   content::WebContents* contents(BrowserWindowInterface* browser) {
@@ -253,6 +323,8 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
   GURL onion_iframe_outer_url_;
   std::map<GURL, std::string> last_referrer_;
   std::map<GURL, std::string> last_origin_;
+  std::map<GURL, std::string> last_cookie_;
+  std::vector<GURL> seen_urls_;
   mutable base::Lock last_headers_lock_;
 
   base::FilePath test_data_dir_;
@@ -261,6 +333,51 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
   std::optional<query_filter::test::ScopedTestingQueryFilterRules>
       testing_filter_rules_;
 };
+
+// Regression test for https://github.com/brave/brave-browser/issues/62979.
+// Query-filter internal redirects of main-frame third-party scripts must keep
+// the original site_for_cookies so blocked third-party cookies stay blocked.
+IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
+                       QueryStringFilterDoesNotSendThirdPartyCookies) {
+  brave_shields::SetCookieControlType(
+      content_settings(), browser()->GetProfile()->GetPrefs(),
+      brave_shields::ControlType::BLOCK_THIRD_PARTY, GURL());
+
+  const GURL cookie_url = https_server().GetURL(
+      "b.com", "/set-cookie?tp_none=1;SameSite=None;Secure");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), cookie_url));
+  EXPECT_EQ("tp_none=1",
+            content::GetCookies(browser()->GetProfile(), cookie_url));
+
+  const GURL first_party_url =
+      landing_url("fbclid=1", https_server().GetURL("b.com", "/simple.html"));
+  const GURL filtered_first_party_url =
+      https_server().GetURL("b.com", "/simple.html");
+  NavigateToURLAndWaitForRedirects(browser(), first_party_url,
+                                   filtered_first_party_url);
+  EXPECT_TRUE(RequestedUrl(filtered_first_party_url));
+  EXPECT_THAT(last_cookie(filtered_first_party_url),
+              testing::HasSubstr("tp_none=1"));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server().GetURL("a.com", "/simple.html")));
+
+  const GURL filtered_script =
+      landing_url("fbclid=1", https_server().GetURL("b.com", "/ping.js"));
+  const GURL stripped_script = https_server().GetURL("b.com", "/ping.js");
+  ASSERT_TRUE(LoadThirdPartyScript(filtered_script));
+  EXPECT_TRUE(RequestedUrl(stripped_script));
+  EXPECT_FALSE(RequestedUrl(filtered_script));
+  EXPECT_THAT(last_cookie(stripped_script),
+              testing::Not(testing::HasSubstr("tp_none")));
+
+  const GURL unfiltered_script =
+      landing_url("keep=1", https_server().GetURL("b.com", "/ping.js"));
+  ASSERT_TRUE(LoadThirdPartyScript(unfiltered_script));
+  EXPECT_TRUE(RequestedUrl(unfiltered_script));
+  EXPECT_THAT(last_cookie(unfiltered_script),
+              testing::Not(testing::HasSubstr("tp_none")));
+}
 
 IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
                        QueryStringFilterCrossSite) {

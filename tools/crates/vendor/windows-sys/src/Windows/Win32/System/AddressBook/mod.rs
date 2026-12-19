@@ -1,72 +1,77 @@
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn BuildDisplayTable(lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpmalloc : * mut core::ffi::c_void, hinstance : super::super::Foundation:: HINSTANCE, cpages : u32, lppage : *mut DTPAGE, ulflags : u32, lpptable : *mut * mut core::ffi::c_void, lpptbldata : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("mapi32.dll" "system" fn BuildDisplayTable(lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpmalloc : *mut core::ffi::c_void, hinstance : super::super::Foundation::HINSTANCE, cpages : u32, lppage : *mut DTPAGE, ulflags : u32, lpptable : *mut *mut core::ffi::c_void, lpptbldata : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("mapi32.dll" "system" fn ChangeIdleRoutine(ftg : *mut core::ffi::c_void, lpfnidle : PFNIDLE, lpvidleparam : *mut core::ffi::c_void, priidle : i16, csecidle : u32, iroidle : u16, ircidle : u16));
-windows_link::link!("mapi32.dll" "system" fn CreateIProp(lpinterface : *mut windows_sys::core::GUID, lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpvreserved : *mut core::ffi::c_void, lpppropdata : *mut * mut core::ffi::c_void) -> i32);
-windows_link::link!("rtm.dll" "system" fn CreateTable(lpinterface : *mut windows_sys::core::GUID, lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpvreserved : *mut core::ffi::c_void, ultabletype : u32, ulproptagindexcolumn : u32, lpsproptagarraycolumns : *mut SPropTagArray, lpptabledata : *mut * mut core::ffi::c_void) -> i32);
+windows_link::link!("mapi32.dll" "system" fn CreateIProp(lpinterface : *mut windows_sys::core::GUID, lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpvreserved : *mut core::ffi::c_void, lpppropdata : *mut *mut core::ffi::c_void) -> i32);
+windows_link::link!("rtm.dll" "system" fn CreateTable(lpinterface : *mut windows_sys::core::GUID, lpallocatebuffer : LPALLOCATEBUFFER, lpallocatemore : LPALLOCATEMORE, lpfreebuffer : LPFREEBUFFER, lpvreserved : *mut core::ffi::c_void, ultabletype : u32, ulproptagindexcolumn : u32, lpsproptagarraycolumns : *mut SPropTagArray, lpptabledata : *mut *mut core::ffi::c_void) -> i32);
 windows_link::link!("mapi32.dll" "system" fn DeinitMapiUtil());
 windows_link::link!("mapi32.dll" "system" fn DeregisterIdleRoutine(ftg : *mut core::ffi::c_void));
 windows_link::link!("mapi32.dll" "system" fn EnableIdleRoutine(ftg : *mut core::ffi::c_void, fenable : windows_sys::core::BOOL));
 windows_link::link!("mapi32.dll" "system" fn FEqualNames(lpname1 : *mut MAPINAMEID, lpname2 : *mut MAPINAMEID) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn FPropCompareProp(lpspropvalue1 : *mut SPropValue, ulrelop : u32, lpspropvalue2 : *mut SPropValue) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn FPropContainsProp(lpspropvaluedst : *mut SPropValue, lpspropvaluesrc : *mut SPropValue, ulfuzzylevel : u32) -> windows_sys::core::BOOL);
-windows_link::link!("mapi32.dll" "system" fn FPropExists(lpmapiprop : * mut core::ffi::c_void, ulproptag : u32) -> windows_sys::core::BOOL);
-#[cfg(feature = "Win32_System_Com")]
+windows_link::link!("mapi32.dll" "system" fn FPropExists(lpmapiprop : *mut core::ffi::c_void, ulproptag : u32) -> windows_sys::core::BOOL);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn FreePadrlist(lpadrlist : *mut ADRLIST));
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn FreeProws(lprows : *mut SRowSet));
-windows_link::link!("mapi32.dll" "system" fn FtAddFt(ftaddend1 : super::super::Foundation:: FILETIME, ftaddend2 : super::super::Foundation:: FILETIME) -> super::super::Foundation:: FILETIME);
-windows_link::link!("mapi32.dll" "system" fn FtMulDw(ftmultiplier : u32, ftmultiplicand : super::super::Foundation:: FILETIME) -> super::super::Foundation:: FILETIME);
-windows_link::link!("mapi32.dll" "system" fn FtMulDwDw(ftmultiplicand : u32, ftmultiplier : u32) -> super::super::Foundation:: FILETIME);
-windows_link::link!("mapi32.dll" "system" fn FtNegFt(ft : super::super::Foundation:: FILETIME) -> super::super::Foundation:: FILETIME);
-windows_link::link!("mapi32.dll" "system" fn FtSubFt(ftminuend : super::super::Foundation:: FILETIME, ftsubtrahend : super::super::Foundation:: FILETIME) -> super::super::Foundation:: FILETIME);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("mapi32.dll" "system" fn FtAddFt(ftaddend1 : super::super::Foundation::FILETIME, ftaddend2 : super::super::Foundation::FILETIME) -> super::super::Foundation::FILETIME);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("mapi32.dll" "system" fn FtMulDw(ftmultiplier : u32, ftmultiplicand : super::super::Foundation::FILETIME) -> super::super::Foundation::FILETIME);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("mapi32.dll" "system" fn FtMulDwDw(ftmultiplicand : u32, ftmultiplier : u32) -> super::super::Foundation::FILETIME);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("mapi32.dll" "system" fn FtNegFt(ft : super::super::Foundation::FILETIME) -> super::super::Foundation::FILETIME);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("mapi32.dll" "system" fn FtSubFt(ftminuend : super::super::Foundation::FILETIME, ftsubtrahend : super::super::Foundation::FILETIME) -> super::super::Foundation::FILETIME);
 windows_link::link!("mapi32.dll" "system" fn FtgRegisterIdleRoutine(lpfnidle : PFNIDLE, lpvidleparam : *mut core::ffi::c_void, priidle : i16, csecidle : u32, iroidle : u16) -> *mut core::ffi::c_void);
-windows_link::link!("mapi32.dll" "system" fn HrAddColumns(lptbl : * mut core::ffi::c_void, lpproptagcolumnsnew : *mut SPropTagArray, lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER) -> windows_sys::core::HRESULT);
-windows_link::link!("mapi32.dll" "system" fn HrAddColumnsEx(lptbl : * mut core::ffi::c_void, lpproptagcolumnsnew : *mut SPropTagArray, lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER, lpfnfiltercolumns : isize) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn HrAllocAdviseSink(lpfncallback : LPNOTIFCALLBACK, lpvcontext : *mut core::ffi::c_void, lppadvisesink : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("mapi32.dll" "system" fn HrAddColumns(lptbl : *mut core::ffi::c_void, lpproptagcolumnsnew : *mut SPropTagArray, lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER) -> windows_sys::core::HRESULT);
+windows_link::link!("mapi32.dll" "system" fn HrAddColumnsEx(lptbl : *mut core::ffi::c_void, lpproptagcolumnsnew : *mut SPropTagArray, lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER, lpfnfiltercolumns : isize) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("mapi32.dll" "system" fn HrAllocAdviseSink(lpfncallback : LPNOTIFCALLBACK, lpvcontext : *mut core::ffi::c_void, lppadvisesink : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("mapi32.dll" "system" fn HrDispatchNotifications(ulflags : u32) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn HrGetOneProp(lpmapiprop : * mut core::ffi::c_void, ulproptag : u32, lppprop : *mut *mut SPropValue) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("mapi32.dll" "system" fn HrGetOneProp(lpmapiprop : *mut core::ffi::c_void, ulproptag : u32, lppprop : *mut *mut SPropValue) -> windows_sys::core::HRESULT);
 #[cfg(feature = "Win32_System_Com_StructuredStorage")]
-windows_link::link!("mapi32.dll" "system" fn HrIStorageFromStream(lpunkin : * mut core::ffi::c_void, lpinterface : *mut windows_sys::core::GUID, ulflags : u32, lppstorageout : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn HrQueryAllRows(lptable : * mut core::ffi::c_void, lpproptags : *mut SPropTagArray, lprestriction : *mut SRestriction, lpsortorderset : *mut SSortOrderSet, crowsmax : i32, lpprows : *mut *mut SRowSet) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn HrSetOneProp(lpmapiprop : * mut core::ffi::c_void, lpprop : *mut SPropValue) -> windows_sys::core::HRESULT);
-windows_link::link!("mapi32.dll" "system" fn HrThisThreadAdviseSink(lpadvisesink : * mut core::ffi::c_void, lppadvisesink : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
+windows_link::link!("mapi32.dll" "system" fn HrIStorageFromStream(lpunkin : *mut core::ffi::c_void, lpinterface : *mut windows_sys::core::GUID, ulflags : u32, lppstorageout : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("mapi32.dll" "system" fn HrQueryAllRows(lptable : *mut core::ffi::c_void, lpproptags : *mut SPropTagArray, lprestriction : *mut SRestriction, lpsortorderset : *mut SSortOrderSet, crowsmax : i32, lpprows : *mut *mut SRowSet) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
+windows_link::link!("mapi32.dll" "system" fn HrSetOneProp(lpmapiprop : *mut core::ffi::c_void, lpprop : *mut SPropValue) -> windows_sys::core::HRESULT);
+windows_link::link!("mapi32.dll" "system" fn HrThisThreadAdviseSink(lpadvisesink : *mut core::ffi::c_void, lppadvisesink : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn LPropCompareProp(lpspropvaluea : *mut SPropValue, lpspropvalueb : *mut SPropValue) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn LpValFindProp(ulproptag : u32, cvalues : u32, lpproparray : *mut SPropValue) -> *mut SPropValue);
 windows_link::link!("mapi32.dll" "system" fn MAPIDeinitIdle());
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn MAPIGetDefaultMalloc() -> * mut core::ffi::c_void);
+windows_link::link!("mapi32.dll" "system" fn MAPIGetDefaultMalloc() -> *mut core::ffi::c_void);
 windows_link::link!("mapi32.dll" "system" fn MAPIInitIdle(lpvreserved : *mut core::ffi::c_void) -> i32);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn OpenStreamOnFile(lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER, ulflags : u32, lpszfilename : *const i8, lpszprefix : *const i8, lppstream : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
+windows_link::link!("mapi32.dll" "system" fn OpenStreamOnFile(lpallocatebuffer : LPALLOCATEBUFFER, lpfreebuffer : LPFREEBUFFER, ulflags : u32, lpszfilename : *const i8, lpszprefix : *const i8, lppstream : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn PpropFindProp(lpproparray : *mut SPropValue, cvalues : u32, ulproptag : u32) -> *mut SPropValue);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn PropCopyMore(lpspropvaluedest : *mut SPropValue, lpspropvaluesrc : *mut SPropValue, lpfallocmore : LPALLOCATEMORE, lpvobject : *mut core::ffi::c_void) -> i32);
-windows_link::link!("mapi32.dll" "system" fn RTFSync(lpmessage : * mut core::ffi::c_void, ulflags : u32, lpfmessageupdated : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
-#[cfg(feature = "Win32_System_Com")]
+windows_link::link!("mapi32.dll" "system" fn RTFSync(lpmessage : *mut core::ffi::c_void, ulflags : u32, lpfmessageupdated : *mut windows_sys::core::BOOL) -> windows_sys::core::HRESULT);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScCopyNotifications(cnotification : i32, lpnotifications : *mut NOTIFICATION, lpvdst : *mut core::ffi::c_void, lpcb : *mut u32) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScCopyProps(cvalues : i32, lpproparray : *mut SPropValue, lpvdst : *mut core::ffi::c_void, lpcb : *mut u32) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScCountNotifications(cnotifications : i32, lpnotifications : *mut NOTIFICATION, lpcb : *mut u32) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScCountProps(cvalues : i32, lpproparray : *mut SPropValue, lpcb : *mut u32) -> i32);
 windows_link::link!("mapi32.dll" "system" fn ScCreateConversationIndex(cbparent : u32, lpbparent : *mut u8, lpcbconvindex : *mut u32, lppbconvindex : *mut *mut u8) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScDupPropset(cvalues : i32, lpproparray : *mut SPropValue, lpallocatebuffer : LPALLOCATEBUFFER, lppproparray : *mut *mut SPropValue) -> i32);
 windows_link::link!("mapi32.dll" "system" fn ScInitMapiUtil(ulflags : u32) -> i32);
 windows_link::link!("mapi32.dll" "system" fn ScLocalPathFromUNC(lpszunc : windows_sys::core::PCSTR, lpszlocal : windows_sys::core::PCSTR, cchlocal : u32) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScRelocNotifications(cnotification : i32, lpnotifications : *mut NOTIFICATION, lpvbaseold : *mut core::ffi::c_void, lpvbasenew : *mut core::ffi::c_void, lpcb : *mut u32) -> i32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn ScRelocProps(cvalues : i32, lpproparray : *mut SPropValue, lpvbaseold : *mut core::ffi::c_void, lpvbasenew : *mut core::ffi::c_void, lpcb : *mut u32) -> i32);
 windows_link::link!("mapi32.dll" "system" fn ScUNCFromLocalPath(lpszlocal : windows_sys::core::PCSTR, lpszunc : windows_sys::core::PCSTR, cchunc : u32) -> i32);
 windows_link::link!("mapi32.dll" "system" fn SzFindCh(lpsz : *mut i8, ch : u16) -> *mut i8);
@@ -74,41 +79,41 @@ windows_link::link!("mapi32.dll" "system" fn SzFindLastCh(lpsz : *mut i8, ch : u
 windows_link::link!("mapi32.dll" "system" fn SzFindSz(lpsz : *mut i8, lpszkey : *mut i8) -> *mut i8);
 windows_link::link!("mapi32.dll" "system" fn UFromSz(lpsz : *mut i8) -> u32);
 windows_link::link!("mapi32.dll" "system" fn UlAddRef(lpunk : *mut core::ffi::c_void) -> u32);
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 windows_link::link!("mapi32.dll" "system" fn UlPropSize(lpspropvalue : *mut SPropValue) -> u32);
 windows_link::link!("mapi32.dll" "system" fn UlRelease(lpunk : *mut core::ffi::c_void) -> u32);
 #[cfg(feature = "Win32_System_Com")]
-windows_link::link!("mapi32.dll" "system" fn WrapCompressedRTFStream(lpcompressedrtfstream : * mut core::ffi::c_void, ulflags : u32, lpuncompressedrtfstream : *mut * mut core::ffi::c_void) -> windows_sys::core::HRESULT);
+windows_link::link!("mapi32.dll" "system" fn WrapCompressedRTFStream(lpcompressedrtfstream : *mut core::ffi::c_void, ulflags : u32, lpuncompressedrtfstream : *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT);
 windows_link::link!("mapi32.dll" "system" fn WrapStoreEntryID(ulflags : u32, lpszdllname : *const i8, cborigentry : u32, lporigentry : *const ENTRYID, lpcbwrappedentry : *mut u32, lppwrappedentry : *mut *mut ENTRYID) -> windows_sys::core::HRESULT);
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct ADRENTRY {
     pub ulReserved1: u32,
     pub cValues: u32,
     pub rgPropVals: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for ADRENTRY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct ADRLIST {
     pub cEntries: u32,
     pub aEntries: [ADRENTRY; 1],
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for ADRLIST {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct ADRPARM {
     pub cbABContEntryID: u32,
@@ -130,7 +135,7 @@ pub struct ADRPARM {
     pub lpContRestriction: *mut SRestriction,
     pub lpHierRestriction: *mut SRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for ADRPARM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -407,7 +412,7 @@ pub const E_IMAPI_RECORDER_NO_SUCH_MODE_PAGE: windows_sys::core::HRESULT = 0xC0A
 pub const E_IMAPI_RECORDER_REQUIRED: windows_sys::core::HRESULT = 0xC0AA0003_u32 as _;
 pub const E_IMAPI_REQUEST_CANCELLED: windows_sys::core::HRESULT = 0xC0AA0002_u32 as _;
 pub const E_IMAPI_UNEXPECTED_RESPONSE_FROM_DEVICE: windows_sys::core::HRESULT = 0xC0AA0301_u32 as _;
-pub const FACILITY_IMAPI2: u32 = 170u32;
+pub const FACILITY_IMAPI2: u32 = 170;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct FLATENTRY {
@@ -525,7 +530,7 @@ pub type LPFNABSDI = Option<unsafe extern "system" fn(uluiparam: usize, lpvmsg: 
 pub type LPFNBUTTON = Option<unsafe extern "system" fn(uluiparam: usize, lpvcontext: *mut core::ffi::c_void, cbentryid: u32, lpselection: *mut ENTRYID, ulflags: u32) -> i32>;
 pub type LPFNDISMISS = Option<unsafe extern "system" fn(uluiparam: usize, lpvcontext: *mut core::ffi::c_void)>;
 pub type LPFREEBUFFER = Option<unsafe extern "system" fn(lpbuffer: *mut core::ffi::c_void) -> u32>;
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 pub type LPNOTIFCALLBACK = Option<unsafe extern "system" fn(lpvcontext: *mut core::ffi::c_void, cnotification: u32, lpnotifications: *mut NOTIFICATION) -> i32>;
 #[cfg(feature = "Win32_System_Com")]
 pub type LPOPENSTREAMONFILE = Option<unsafe extern "system" fn(lpallocatebuffer: LPALLOCATEBUFFER, lpfreebuffer: LPFREEBUFFER, ulflags: u32, lpszfilename: *const i8, lpszprefix: *const i8, lppstream: *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
@@ -533,7 +538,9 @@ pub type LPWABACTIONITEM = isize;
 pub type LPWABALLOCATEBUFFER = Option<unsafe extern "system" fn(lpwabobject: *mut core::ffi::c_void, cbsize: u32, lppbuffer: *mut *mut core::ffi::c_void) -> i32>;
 pub type LPWABALLOCATEMORE = Option<unsafe extern "system" fn(lpwabobject: *mut core::ffi::c_void, cbsize: u32, lpobject: *mut core::ffi::c_void, lppbuffer: *mut *mut core::ffi::c_void) -> i32>;
 pub type LPWABFREEBUFFER = Option<unsafe extern "system" fn(lpwabobject: *mut core::ffi::c_void, lpbuffer: *mut core::ffi::c_void) -> u32>;
+#[cfg(feature = "Win32_Foundation")]
 pub type LPWABOPEN = Option<unsafe extern "system" fn(lppadrbook: *mut *mut core::ffi::c_void, lppwabobject: *mut *mut core::ffi::c_void, lpwp: *mut WAB_PARAM, reserved2: u32) -> windows_sys::core::HRESULT>;
+#[cfg(feature = "Win32_Foundation")]
 pub type LPWABOPENEX = Option<unsafe extern "system" fn(lppadrbook: *mut *mut core::ffi::c_void, lppwabobject: *mut *mut core::ffi::c_void, lpwp: *mut WAB_PARAM, reserved: u32, fnallocatebuffer: LPALLOCATEBUFFER, fnallocatemore: LPALLOCATEMORE, fnfreebuffer: LPFREEBUFFER) -> windows_sys::core::HRESULT>;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -582,25 +589,25 @@ impl Default for MAPIUID {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MAPI_COMPOUND: u32 = 128u32;
-pub const MAPI_DIM: u32 = 1u32;
-pub const MAPI_ERROR_VERSION: i32 = 0i32;
-pub const MAPI_E_CALL_FAILED: i32 = -2147467259i32;
-pub const MAPI_E_INTERFACE_NOT_SUPPORTED: i32 = -2147467262i32;
-pub const MAPI_E_INVALID_PARAMETER: i32 = -2147024809i32;
-pub const MAPI_E_NOT_ENOUGH_MEMORY: i32 = -2147024882i32;
-pub const MAPI_E_NO_ACCESS: i32 = -2147024891i32;
-pub const MAPI_NOTRECIP: u32 = 64u32;
-pub const MAPI_NOTRESERVED: u32 = 8u32;
-pub const MAPI_NOW: u32 = 16u32;
-pub const MAPI_ONE_OFF_NO_RICH_INFO: u32 = 1u32;
-pub const MAPI_P1: u32 = 268435456u32;
-pub const MAPI_SHORTTERM: u32 = 128u32;
-pub const MAPI_SUBMITTED: u32 = 2147483648u32;
-pub const MAPI_THISSESSION: u32 = 32u32;
-pub const MAPI_USE_DEFAULT: u32 = 64u32;
-pub const MNID_ID: u32 = 0u32;
-pub const MNID_STRING: u32 = 1u32;
+pub const MAPI_COMPOUND: u32 = 128;
+pub const MAPI_DIM: u32 = 1;
+pub const MAPI_ERROR_VERSION: i32 = 0;
+pub const MAPI_E_CALL_FAILED: i32 = -2147467259;
+pub const MAPI_E_INTERFACE_NOT_SUPPORTED: i32 = -2147467262;
+pub const MAPI_E_INVALID_PARAMETER: i32 = -2147024809;
+pub const MAPI_E_NOT_ENOUGH_MEMORY: i32 = -2147024882;
+pub const MAPI_E_NO_ACCESS: i32 = -2147024891;
+pub const MAPI_NOTRECIP: u32 = 64;
+pub const MAPI_NOTRESERVED: u32 = 8;
+pub const MAPI_NOW: u32 = 16;
+pub const MAPI_ONE_OFF_NO_RICH_INFO: u32 = 1;
+pub const MAPI_P1: u32 = 268435456;
+pub const MAPI_SHORTTERM: u32 = 128;
+pub const MAPI_SUBMITTED: u32 = 2147483648;
+pub const MAPI_THISSESSION: u32 = 32;
+pub const MAPI_USE_DEFAULT: u32 = 64;
+pub const MNID_ID: u32 = 0;
+pub const MNID_STRING: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MTSID {
@@ -612,8 +619,8 @@ impl Default for MTSID {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const MV_FLAG: u32 = 4096u32;
-pub const MV_INSTANCE: u32 = 8192u32;
+pub const MV_FLAG: u32 = 4096;
+pub const MV_INSTANCE: u32 = 8192;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct NEWMAIL_NOTIFICATION {
@@ -631,21 +638,21 @@ impl Default for NEWMAIL_NOTIFICATION {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct NOTIFICATION {
     pub ulEventType: u32,
     pub ulAlignPad: u32,
     pub info: NOTIFICATION_0,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for NOTIFICATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub union NOTIFICATION_0 {
     pub err: ERROR_NOTIFICATION,
@@ -655,7 +662,7 @@ pub union NOTIFICATION_0 {
     pub ext: EXTENDED_NOTIFICATION,
     pub statobj: STATUS_OBJECT_NOTIFICATION,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for NOTIFICATION_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -693,21 +700,21 @@ impl Default for OBJECT_NOTIFICATION {
 }
 pub const OPENSTREAMONFILE: windows_sys::core::PCSTR = windows_sys::core::s!("OpenStreamOnFile");
 pub type PFNIDLE = Option<unsafe extern "system" fn(param0: *mut core::ffi::c_void) -> windows_sys::core::BOOL>;
-pub const PRIHIGHEST: u32 = 32767u32;
-pub const PRILOWEST: i32 = -32768i32;
-pub const PRIUSER: u32 = 0u32;
-pub const PROP_ID_INVALID: u32 = 65535u32;
-pub const PROP_ID_NULL: u32 = 0u32;
-pub const PROP_ID_SECURE_MAX: u32 = 26623u32;
-pub const PROP_ID_SECURE_MIN: u32 = 26608u32;
+pub const PRIHIGHEST: u32 = 32767;
+pub const PRILOWEST: i32 = -32768;
+pub const PRIUSER: u32 = 0;
+pub const PROP_ID_INVALID: u32 = 65535;
+pub const PROP_ID_NULL: u32 = 0;
+pub const PROP_ID_SECURE_MAX: u32 = 26623;
+pub const PROP_ID_SECURE_MIN: u32 = 26608;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SAndRestriction {
     pub cRes: u32,
     pub lpRes: *mut SRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SAndRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -754,14 +761,14 @@ pub struct SBitMaskRestriction {
     pub ulMask: u32,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SCommentRestriction {
     pub cValues: u32,
     pub lpRes: *mut SRestriction,
     pub lpProp: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SCommentRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -775,14 +782,14 @@ pub struct SComparePropsRestriction {
     pub ulPropTag2: u32,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SContentRestriction {
     pub ulFuzzyLevel: u32,
     pub ulPropTag: u32,
     pub lpProp: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SContentRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -802,11 +809,13 @@ impl Default for SCurrencyArray {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct SDateTimeArray {
     pub cValues: u32,
     pub lpft: *mut super::super::Foundation::FILETIME,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for SDateTimeArray {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -823,8 +832,8 @@ impl Default for SDoubleArray {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const SERVICE_UI_ALLOWED: u32 = 16u32;
-pub const SERVICE_UI_ALWAYS: u32 = 2u32;
+pub const SERVICE_UI_ALLOWED: u32 = 16;
+pub const SERVICE_UI_ALWAYS: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SExistRestriction {
@@ -877,26 +886,26 @@ impl Default for SLongArray {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SNotRestriction {
     pub ulReserved: u32,
     pub lpRes: *mut SRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SNotRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SOrRestriction {
     pub cRes: u32,
     pub lpRes: *mut SRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SOrRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -932,28 +941,28 @@ impl Default for SPropTagArray {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SPropValue {
     pub ulPropTag: u32,
     pub dwAlignPad: u32,
     pub Value: __UPV,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SPropValue {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SPropertyRestriction {
     pub relop: u32,
     pub ulPropTag: u32,
     pub lpProp: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SPropertyRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -971,20 +980,20 @@ impl Default for SRealArray {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SRestriction {
     pub rt: u32,
     pub res: SRestriction_0,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub union SRestriction_0 {
     pub resCompareProps: SComparePropsRestriction,
@@ -999,34 +1008,34 @@ pub union SRestriction_0 {
     pub resSub: SSubRestriction,
     pub resComment: SCommentRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SRestriction_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SRow {
     pub ulAdrEntryPad: u32,
     pub cValues: u32,
     pub lpProps: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SRow {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SRowSet {
     pub cRows: u32,
     pub aRow: [SRow; 1],
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SRowSet {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1070,20 +1079,20 @@ impl Default for SSortOrderSet {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct SSubRestriction {
     pub ulSubObject: u32,
     pub lpRes: *mut SRestriction,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for SSubRestriction {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct STATUS_OBJECT_NOTIFICATION {
     pub cbEntryID: u32,
@@ -1091,7 +1100,7 @@ pub struct STATUS_OBJECT_NOTIFICATION {
     pub cValues: u32,
     pub lpPropVals: *mut SPropValue,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for STATUS_OBJECT_NOTIFICATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -1114,10 +1123,10 @@ pub const S_IMAPI_RAW_IMAGE_TRACK_INDEX_ALREADY_EXISTS: windows_sys::core::HRESU
 pub const S_IMAPI_ROTATIONADJUSTED: windows_sys::core::HRESULT = 0xAA0005_u32 as _;
 pub const S_IMAPI_SPEEDADJUSTED: windows_sys::core::HRESULT = 0xAA0004_u32 as _;
 pub const S_IMAPI_WRITE_NOT_IN_PROGRESS: windows_sys::core::HRESULT = 0xAA0302_u32 as _;
-pub const TABLE_CHANGED: u32 = 1u32;
-pub const TABLE_ERROR: u32 = 2u32;
+pub const TABLE_CHANGED: u32 = 1;
+pub const TABLE_ERROR: u32 = 2;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub struct TABLE_NOTIFICATION {
     pub ulTableEvent: u32,
@@ -1127,22 +1136,22 @@ pub struct TABLE_NOTIFICATION {
     pub row: SRow,
     pub ulPad: u32,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for TABLE_NOTIFICATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const TABLE_RELOAD: u32 = 9u32;
-pub const TABLE_RESTRICT_DONE: u32 = 7u32;
-pub const TABLE_ROW_ADDED: u32 = 3u32;
-pub const TABLE_ROW_DELETED: u32 = 4u32;
-pub const TABLE_ROW_MODIFIED: u32 = 5u32;
-pub const TABLE_SETCOL_DONE: u32 = 8u32;
-pub const TABLE_SORT_DONE: u32 = 6u32;
-pub const TAD_ALL_ROWS: u32 = 1u32;
-pub const UI_CURRENT_PROVIDER_FIRST: u32 = 4u32;
-pub const UI_SERVICE: u32 = 2u32;
+pub const TABLE_RELOAD: u32 = 9;
+pub const TABLE_RESTRICT_DONE: u32 = 7;
+pub const TABLE_ROW_ADDED: u32 = 3;
+pub const TABLE_ROW_DELETED: u32 = 4;
+pub const TABLE_ROW_MODIFIED: u32 = 5;
+pub const TABLE_SETCOL_DONE: u32 = 8;
+pub const TABLE_SORT_DONE: u32 = 6;
+pub const TAD_ALL_ROWS: u32 = 1;
+pub const UI_CURRENT_PROVIDER_FIRST: u32 = 4;
+pub const UI_SERVICE: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WABEXTDISPLAY {
@@ -1162,6 +1171,7 @@ impl Default for WABEXTDISPLAY {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WABIMPORTPARAM {
     pub cbSize: u32,
@@ -1170,23 +1180,25 @@ pub struct WABIMPORTPARAM {
     pub ulFlags: u32,
     pub lpszFileName: windows_sys::core::PSTR,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WABIMPORTPARAM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WABOBJECT_LDAPURL_RETURN_MAILUSER: u32 = 1u32;
-pub const WABOBJECT_ME_NEW: u32 = 1u32;
-pub const WABOBJECT_ME_NOCREATE: u32 = 2u32;
-pub const WAB_CONTEXT_ADRLIST: u32 = 2u32;
-pub const WAB_DISPLAY_ISNTDS: u32 = 4u32;
-pub const WAB_DISPLAY_LDAPURL: u32 = 1u32;
+pub const WABOBJECT_LDAPURL_RETURN_MAILUSER: u32 = 1;
+pub const WABOBJECT_ME_NEW: u32 = 1;
+pub const WABOBJECT_ME_NOCREATE: u32 = 2;
+pub const WAB_CONTEXT_ADRLIST: u32 = 2;
+pub const WAB_DISPLAY_ISNTDS: u32 = 4;
+pub const WAB_DISPLAY_LDAPURL: u32 = 1;
 pub const WAB_DLL_NAME: windows_sys::core::PCWSTR = windows_sys::core::w!("WAB32.DLL");
 pub const WAB_DLL_PATH_KEY: windows_sys::core::PCWSTR = windows_sys::core::w!("Software\\Microsoft\\WAB\\DLLPath");
-pub const WAB_ENABLE_PROFILES: u32 = 4194304u32;
-pub const WAB_IGNORE_PROFILES: u32 = 8388608u32;
-pub const WAB_LOCAL_CONTAINERS: u32 = 1048576u32;
+pub const WAB_ENABLE_PROFILES: u32 = 4194304;
+pub const WAB_IGNORE_PROFILES: u32 = 8388608;
+pub const WAB_LOCAL_CONTAINERS: u32 = 1048576;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct WAB_PARAM {
     pub cbSize: u32,
@@ -1195,17 +1207,18 @@ pub struct WAB_PARAM {
     pub ulFlags: u32,
     pub guidPSExt: windows_sys::core::GUID,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for WAB_PARAM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const WAB_PROFILE_CONTENTS: u32 = 2097152u32;
-pub const WAB_USE_OE_SENDMAIL: u32 = 1u32;
-pub const WAB_VCARD_FILE: u32 = 0u32;
-pub const WAB_VCARD_STREAM: u32 = 1u32;
+pub const WAB_PROFILE_CONTENTS: u32 = 2097152;
+pub const WAB_USE_OE_SENDMAIL: u32 = 1;
+pub const WAB_VCARD_FILE: u32 = 0;
+pub const WAB_VCARD_STREAM: u32 = 1;
 #[repr(C)]
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 #[derive(Clone, Copy)]
 pub union __UPV {
     pub i: i16,
@@ -1237,19 +1250,19 @@ pub union __UPV {
     pub err: i32,
     pub x: i32,
 }
-#[cfg(feature = "Win32_System_Com")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Com"))]
 impl Default for __UPV {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const cchProfileNameMax: u32 = 64u32;
-pub const cchProfilePassMax: u32 = 64u32;
-pub const fMapiUnicode: u32 = 0u32;
-pub const genderFemale: Gender = 1i32;
-pub const genderMale: Gender = 2i32;
-pub const genderUnspecified: Gender = 0i32;
-pub const hrSuccess: u32 = 0u32;
+pub const cchProfileNameMax: u32 = 64;
+pub const cchProfilePassMax: u32 = 64;
+pub const fMapiUnicode: u32 = 0;
+pub const genderFemale: Gender = 1;
+pub const genderMale: Gender = 2;
+pub const genderUnspecified: Gender = 0;
+pub const hrSuccess: u32 = 0;
 pub const szHrDispatchNotifications: windows_sys::core::PCSTR = windows_sys::core::s!("HrDispatchNotifications");
 pub const szMAPINotificationMsg: windows_sys::core::PCSTR = windows_sys::core::s!("MAPI Notify window message");
 pub const szScCreateConversationIndex: windows_sys::core::PCSTR = windows_sys::core::s!("ScCreateConversationIndex");

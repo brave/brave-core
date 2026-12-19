@@ -19,6 +19,7 @@
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/common/time/time_formatting_util.h"
 #include "brave/components/brave_ads/core/internal/settings/settings.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-shared.h"
 
 namespace brave_ads {
 
@@ -39,10 +40,16 @@ void Confirmations::Confirm(const TransactionInfo& transaction,
                         << transaction.id << " and creative instance id "
                         << transaction.creative_instance_id);
 
+  // Conversions never earn rewards, so always use the non-reward path,
+  // which sends over OHTTP regardless of rewards and wallet status.
+  const bool should_build_non_reward_confirmation =
+      !UserHasJoinedBraveRewardsAndConnectedWallet() ||
+      transaction.confirmation_type == mojom::ConfirmationType::kConversion;
+
   std::optional<ConfirmationInfo> confirmation =
-      UserHasJoinedBraveRewardsAndConnectedWallet()
-          ? BuildRewardConfirmation(transaction, std::move(user_data))
-          : BuildNonRewardConfirmation(transaction, std::move(user_data));
+      should_build_non_reward_confirmation
+          ? BuildNonRewardConfirmation(transaction, std::move(user_data))
+          : BuildRewardConfirmation(transaction, std::move(user_data));
   if (!confirmation) {
     // This can happen if there are no confirmation tokens.
     return BLOG(0, "Failed to build confirmation");

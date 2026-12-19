@@ -27,9 +27,6 @@ BASE_FEATURE(kBraveCopyCleanLinkByDefault,
 #endif
 );
 
-BASE_FEATURE(kBraveCopyCleanLinkFromJs,
-             base::FEATURE_DISABLED_BY_DEFAULT);
-
 // Enables rounded corners on the main content areas by default (when the user
 // has not explicitly set the pref).
 BASE_FEATURE(kBraveRoundedCornersByDefault,

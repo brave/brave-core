@@ -24,6 +24,7 @@
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl_helper_test_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_provider_delegate.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
@@ -131,11 +132,38 @@ class MockEventsListener : public mojom::SolanaEventsListener {
   std::unique_ptr<base::RunLoop> run_loop_;
 };
 
+class MockBraveWalletProviderDelegate : public BraveWalletProviderDelegate {
+ public:
+  MockBraveWalletProviderDelegate() = default;
+  ~MockBraveWalletProviderDelegate() override = default;
+
+  MOCK_METHOD(bool, IsTabVisible, (), (override));
+  MOCK_METHOD(void, ShowPanel, (const url::Origin&), (override));
+  MOCK_METHOD(void, ShowWalletBackup, (), (override));
+  MOCK_METHOD(void, UnlockWallet, (), (override));
+  MOCK_METHOD(void, WalletInteractionDetected, (), (override));
+  MOCK_METHOD(void,
+              ShowAccountCreation,
+              (mojom::CoinType, const url::Origin&),
+              (override));
+  MOCK_METHOD(void,
+              RequestPermissions,
+              (const std::vector<mojom::AccountIdPtr>&,
+               const url::Origin&,
+               RequestPermissionsCallback),
+              (override));
+  MOCK_METHOD(bool, IsAccountAllowed, (const mojom::AccountIdPtr&), (override));
+  MOCK_METHOD(std::vector<mojom::AccountIdPtr>,
+              GetAllowedAccounts,
+              (const std::vector<mojom::AccountIdPtr>&),
+              (override));
+  MOCK_METHOD(bool, IsPermissionDenied, (mojom::CoinType), (override));
+};
+
 class TestSolanaServiceDelegate : public TestBraveWalletServiceDelegate {
  public:
-  bool HasPermission(mojom::CoinType coin,
-                     const url::Origin& origin,
-                     const std::string& account) override {
+  bool HasPermission(const url::Origin& origin,
+                     const mojom::AccountIdPtr& account_id) override {
     return permission_granted;
   }
 
@@ -198,6 +226,13 @@ class SolanaProviderImplUnitTest : public testing::Test {
   }
 
   void InitProvider() {
+    InitProvider(
+        std::make_unique<brave_wallet::BraveWalletProviderDelegateImpl>(
+            web_contents(),
+            web_contents()->GetPrimaryMainFrame()->GetGlobalId()));
+  }
+
+  void InitProvider(std::unique_ptr<BraveWalletProviderDelegate> delegate) {
     auto* host_content_settings_map =
         HostContentSettingsMapFactory::GetForProfile(browser_context());
     ASSERT_TRUE(host_content_settings_map);
@@ -205,10 +240,7 @@ class SolanaProviderImplUnitTest : public testing::Test {
         web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
     provider_ = std::make_unique<SolanaProviderImpl>(
         *host_content_settings_map, brave_wallet_service_.get(),
-        std::make_unique<brave_wallet::BraveWalletProviderDelegateImpl>(
-            web_contents(),
-            web_contents()->GetPrimaryMainFrame()->GetGlobalId()),
-        origin);
+        std::move(delegate), origin);
     observer_ = std::make_unique<MockEventsListener>();
     provider_->Init(observer_->GetReceiver());
   }
@@ -307,14 +339,12 @@ class SolanaProviderImplUnitTest : public testing::Test {
 
   void AddSolanaPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_SOLANA, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   void ResetSolanaPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::ResetPermission(
-        blink::PermissionType::BRAVE_SOLANA, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   std::string Connect(std::optional<base::DictValue> arg,
@@ -674,6 +704,35 @@ TEST_F(SolanaProviderImplUnitTest, ConnectWithNoSolanaAccount) {
   EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
   EXPECT_FALSE(IsConnected());
   EXPECT_FALSE(account_creation_callback_future.IsReady());
+}
+
+// The account approved in the connect prompt can be removed while the prompt is
+// open. Connect must fail rather than report success for a missing account.
+TEST_F(SolanaProviderImplUnitTest, ConnectApprovedAccountRemovedDuringPrompt) {
+  CreateWallet();
+  auto hw_account = AddHardwareAccount(kHardwareAccountAddr);
+  SetSelectedAccount(hw_account->account_id);
+
+  auto delegate =
+      std::make_unique<testing::NiceMock<MockBraveWalletProviderDelegate>>();
+  EXPECT_CALL(*delegate, RequestPermissions(_, _, _))
+      .WillOnce([&](const std::vector<mojom::AccountIdPtr>&, const url::Origin&,
+                    BraveWalletProviderDelegate::RequestPermissionsCallback
+                        callback) {
+        EXPECT_TRUE(RemoveHardwareAccount(hw_account->account_id));
+        std::vector<mojom::AccountIdPtr> granted;
+        granted.push_back(hw_account->account_id.Clone());
+        std::move(callback).Run(mojom::RequestPermissionsError::kNone,
+                                std::move(granted));
+      });
+  InitProvider(std::move(delegate));
+
+  mojom::SolanaProviderError error;
+  std::string error_message;
+  EXPECT_TRUE(Connect(std::nullopt, &error, &error_message).empty());
+  EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
+  EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  EXPECT_FALSE(IsConnected());
 }
 
 TEST_F(SolanaProviderImplUnitTest, Disconnect) {

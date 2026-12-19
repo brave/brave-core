@@ -11,6 +11,7 @@ import android.view.View.OnLongClickListener;
 
 import androidx.annotation.ColorInt;
 
+import org.chromium.base.Callback;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.NullableObservableSupplier;
@@ -122,7 +123,7 @@ public class BraveTopToolbarCoordinator extends TopToolbarCoordinator {
             SnackbarManager snackbarManager,
             Runnable onSigninTapped,
             NonNullObservableSupplier<DownloadToolbarButtonState> downloadButtonStateSupplier,
-            Runnable onDownloadButtonClicked,
+            Callback<Boolean> onDownloadButtonClicked,
             boolean suppressTabStripAtStart,
             OmniboxResourceProvider omniboxResourceProvider) {
         super(

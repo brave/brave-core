@@ -29,6 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/brave_actions/brave_actions_container.h"
 #include "brave/browser/ui/views/frame/focus_mode_title_bar_view.h"
@@ -44,6 +45,8 @@
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
 #include "brave/browser/ui/window_closing_confirm/window_closing_confirm_controller.h"
+#include "brave/browser/workspaces/workspace_service.h"
+#include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commands/common/features.h"
@@ -122,9 +125,6 @@
 #endif
 
 namespace {
-
-// Exposed for testing.
-constexpr float kBraveMinimumContrastRatioForOutlines = 1.0816f;
 
 std::optional<bool> g_download_confirm_return_allow_for_testing;
 
@@ -286,7 +286,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
           &BraveBrowserView::OnPanelVisibilityChanged, base::Unretained(this)));
 
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
@@ -294,7 +294,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
   // Unlike Windows and Mac, Linux frame views don't observe this pref. The
   // frame lays out its title bar when the client view's layout is invalidated.
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      prefs::kVerticalTabsShowTitleOnWindow,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 #endif
@@ -377,13 +377,13 @@ void BraveBrowserView::OnCompactModePrefChanged() {
 }
 
 void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
-  if (pref_name == brave_tabs::kVerticalTabsEnabled) {
+  if (pref_name == prefs::kBraveVerticalTabsEnabled) {
     UpdateTabSearchBubbleHost();
     return;
   }
 
 #if BUILDFLAG(IS_LINUX)
-  if (pref_name == brave_tabs::kVerticalTabsShowTitleOnWindow) {
+  if (pref_name == prefs::kVerticalTabsShowTitleOnWindow) {
     InvalidateLayout();
     return;
   }
@@ -628,6 +628,20 @@ void BraveBrowserView::OnTabStripModelChanged(
     const TabStripSelectionChange& selection) {
   BrowserView::OnTabStripModelChanged(tab_strip_model, change, selection);
 
+  if (change.type() == TabStripModelChange::kReplaced) {
+    // TabStripModel::DiscardWebContents() reports a selection change - and so
+    // reaches BrowserView::OnActiveTabChanged(), which re-attaches the panes -
+    // only for the active tab. A pane showing a tab that is visible but not
+    // active (a split sibling, or either pane while the web panel's tab is
+    // active) is left attached to the old contents, which another window may
+    // now own. Two hosts for one native view misrender and then crash.
+    const auto* replace = change.GetReplace();
+    if (replace->index != tab_strip_model->active_index()) {
+      GetBraveMultiContentsView()->ReplaceDisplayedContents(
+          replace->old_contents, replace->new_contents);
+    }
+  }
+
   if (selection.active_tab_changed()) {
     if (focus_mode_title_bar_view_ &&
         focus_mode_title_bar_view_->GetVisible()) {
@@ -657,6 +671,14 @@ views::CloseRequestResult BraveBrowserView::OnWindowCloseRequested() {
   if (auto* controller = WindowClosingConfirmController::From(browser());
       controller && controller->MaybeAskBeforeClosing()) {
     return views::CloseRequestResult::kCannotClose;
+  }
+
+  // Recorded only once the close is going ahead. Workspaces needs to know a
+  // close came from the user rather than from the tab strip emptying, and
+  // the tabs are still here to tell them apart.
+  if (auto* service = WorkspaceServiceFactory::GetForProfileIfExists(
+          browser()->GetProfile())) {
+    service->NoteWindowCloseRequested(browser());
   }
 
   return BrowserView::OnWindowCloseRequested();
@@ -752,47 +774,19 @@ void BraveBrowserView::HideSplitView() {
   UpdateRoundedCornersUI();
 }
 
-void BraveBrowserView::ReparentTopContainerForEndOfImmersive() {
+void BraveBrowserView::ReparentTopContainerToBrowserView() {
   if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs() ||
       IsFocusModeEnabled(browser())) {
     return;
   }
 
-  BrowserView::ReparentTopContainerForEndOfImmersive();
+  BrowserView::ReparentTopContainerToBrowserView();
 }
 
 bool BraveBrowserView::ShouldDrawTabStrokes() const {
-  // TODO(simonhong): We can return false always here as horizontal tab design
-  // doesn't need additional stroke.
-  // Delete all below code when horizontal tab feature flag is removed.
-  if (tabs::HorizontalTabsUpdateEnabled()) {
-    // We never automatically draw strokes around tabs. For pinned tabs, we draw
-    // the stroke when generating the tab drawing path.
-    return false;
-  }
-
-  if (!BrowserView::ShouldDrawTabStrokes()) {
-    return false;
-  }
-
-  // Use a little bit lower minimum contrast ratio as our ratio is 1.08162
-  // between default tab background and frame color of light theme.
-  // With upstream's 1.3f minimum ratio, strokes are drawn and it causes weird
-  // border lines in the tab group.
-  // Set 1.0816f as a minimum ratio to prevent drawing stroke.
-  // We don't need the stroke for our default light theme.
-  // NOTE: We don't need to check features::kTabOutlinesInLowContrastThemes
-  // enabled state. Although TabStrip::ShouldDrawTabStrokes() has related code,
-  // that feature is already expired since cr82. See
-  // chrome/browser/flag-metadata.json.
-  const SkColor background_color = TabStyle::Get()->GetTabBackgroundColor(
-      TabStyle::TabSelectionState::kActive, /*hovered=*/false,
-      /*frame_active*/ true, GetColorProvider());
-  const SkColor frame_color =
-      GetFrameView()->GetFrameColor(BrowserFrameActiveState::kActive);
-  const float contrast_ratio =
-      color_utils::GetContrastRatio(background_color, frame_color);
-  return contrast_ratio < kBraveMinimumContrastRatioForOutlines;
+  // We never automatically draw strokes around tabs. For pinned tabs, we draw
+  // the stroke when generating the tab drawing path.
+  return false;
 }
 
 void BraveBrowserView::UpdateTabSearchBubbleHost() {
@@ -994,6 +988,13 @@ bool BraveBrowserView::UpdateToolbarSecurityState() {
 }
 
 bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
+  if (int command_id; FindCommandIdForAccelerator(accelerator, &command_id) &&
+                      command_id == IDC_CLOSE_TAB) {
+    auto* controller = PinnedTabResetController::From(browser());
+    if (controller && controller->ResetToRecordedUrl()) {
+      return true;
+    }
+  }
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
       browser()->GetProfile()->GetPrefs()->GetBoolean(
           brave_tabs::kSharedPinnedTab)) {

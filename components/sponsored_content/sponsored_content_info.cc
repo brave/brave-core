@@ -16,4 +16,18 @@ SponsoredContentInfo& SponsoredContentInfo::operator=(SponsoredContentInfo&&) =
 
 SponsoredContentInfo::~SponsoredContentInfo() = default;
 
+SponsoredContentInfo SponsoredContentInfo::Clone() const {
+  SponsoredContentInfo clone;
+  clone.new_tab_takeover_dict =
+      new_tab_takeover_dict ? std::make_optional(new_tab_takeover_dict->Clone())
+                            : std::nullopt;
+  clone.site_dict =
+      site_dict ? std::make_optional(site_dict->Clone()) : std::nullopt;
+  clone.conversion_config_dict =
+      conversion_config_dict
+          ? std::make_optional(conversion_config_dict->Clone())
+          : std::nullopt;
+  return clone;
+}
+
 }  // namespace sponsored_content

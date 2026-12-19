@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>
 หรือเปลี่ยนแปลงภายหลังที่ <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">เรียนรู้เพิ่มเติมเกี่ยวกับ Widevine</translation>
-<translation id="3318169548229684688">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (<ph name="DOWNLOAD_SIZE"/>) เพื่อประมวลผลเสียงพูดบนอุปกรณ์นี้</translation>
+<translation id="1492721339708236137">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (ประมาณ 700 MB) เพื่อประมวลผลเสียงพูดบนอุปกรณ์เครื่องนี้</translation>
+<translation id="3438207944895781728">แทนที่โมเดลการรู้จำเสียงพูดภาษาอังกฤษด้วยโมเดลสำหรับภาษาอังกฤษและภาษาอื่น ๆ (ประมาณ 700 MB) เพื่อประมวลผลเสียงพูดบนอุปกรณ์เครื่องนี้</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ขอให้คุณ</translation>
 <translation id="3218385319396786393">การเล่นอัตโนมัติถูกบล็อกในหน้านี้</translation>
 <translation id="4988333904713528597">ยินยอมให้ทำการเล่นแบบอัตโนมัติบน <ph name="HOST"/> เสมอ</translation>
@@ -91,6 +92,9 @@
 <translation id="2638041073279639246">เปิดลิงก์ในหน้าต่างส่วนตัวด้วย Tor</translation>
 <translation id="3425600262621021599">เปิดลิงก์ในหน้าต่างส่วนตัวของ Brave ด้วย Tor</translation>
 <translation id="474217410105706308">ปิดเสียงแท็บ</translation>
+<translation id="9157697743260533322">ไม่สามารถตั้งค่าการอัปเดตอัตโนมัติสำหรับผู้ใช้ทั้งหมดได้ (ข้อผิดพลาดในการเปิดใช้งานก่อนการดำเนินการ: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">ไม่สามารถตั้งค่าการอัปเดตอัตโนมัติสำหรับผู้ใช้ทั้งหมดได้ (ข้อผิดพลาดในการดำเนินการก่อนเริ่มต้น: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">รายละเอียดข้อผิดพลาด:</translation>
 <translation id="2804710924397009224">ซ่อนไอคอน Brave Rewards</translation>
 <translation id="5029193871181468990">ซ่อนไอคอน Brave Rewards</translation>
 <translation id="2808103541110899519">ซ่อนไอคอน Brave Wallet</translation>
@@ -160,11 +164,12 @@
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">ข้อมูลเพิ่มเติม</translation>
 <translation id="780301667611848630">ไม่ ขอบคุณ</translation>
-<translation id="1162706247109707219">ด้วยการกด "ตกลง" คุณได้รับทราบว่า Brave ที่ติดตั้งในเครื่องของคุณจะไม่ได้รับการแก้ไขความปลอดภัยสำคัญจนกว่าคุณจะอัปเดตเป็น Windows 10 หรือใหม่กว่า คำเตือนนี้จะไม่มีการแสดงอีก</translation>
+<translation id="8676825130735205504">ด้วยการกด "ตกลง" คุณได้รับทราบว่า Brave ที่ติดตั้งในเครื่องของคุณจะไม่ได้รับการแก้ไขความปลอดภัยสำคัญจนกว่าคุณจะอัปเดตเป็น Windows 10 เวอร์ชัน 1809 หรือใหม่กว่า คำเตือนนี้จะไม่มีการแสดงอีก</translation>
 <translation id="2971591422768125177">ด้วยการกด "ตกลง" คุณได้รับทราบว่า Brave ที่ติดตั้งในเครื่องของคุณจะไม่ได้รับการแก้ไขความปลอดภัยสำคัญจนกว่าคุณจะอัปเดตเป็น macOS 13 หรือใหม่กว่า คำเตือนนี้จะไม่มีการแสดงอีก</translation>
 <translation id="6020553119523541665">แท็บนี้จะทำงานในอีกหน้าต่าง</translation>
 <translation id="4987392683074136770">การคลิกแท็บนี้จะเป็นการนำเนื้อหาของแท็บมาที่หน้าต่างนี้</translation>
 <translation id="8355523213948477234">ปุ่มเมนูแบบแยก</translation>
+<translation id="5676222075684431564">ดูตัวอย่างลิงก์แบบ Peek</translation>
 <translation id="6040143037577758943">ปิด</translation>
 <translation id="6665472986740899785">การแจ้งเตือนโฆษณาของ Brave</translation>
 <translation id="5253166205743627564">ขอบคุณที่สนับสนุน Brave Search โดยการคลิกโฆษณาแบบส่วนตัว เราไม่เหมือนบริษัทยักษ์ใหญ่ด้านเทคโนโลยี เพราะเราวัดผลโฆษณาโดยไม่เปิดเผยตัวตน เพื่อรักษาความเป็นส่วนตัวของคุณ</translation>
@@ -176,9 +181,17 @@
 <translation id="4375473250631001683">ซ่อนไอคอนแถบด้านข้าง</translation>
 <translation id="2613033293035359003">ซ่อนแถบด้านข้าง</translation>
 <translation id="4233010476457917696">แสดงแถบด้านข้าง</translation>
+<translation id="2366861772984716643">แสดงเวอร์ชันมือถือ</translation>
+<translation id="2605900499867742421">แสดงเวอร์ชันเดสก์ท็อป</translation>
+<translation id="5096629228858841636">เปิดในแผง</translation>
+<translation id="6323406350879995440">เปิดในแท็บ</translation>
 <translation id="7829322605042304637">ซ่อนไอคอนแถบด้านข้าง</translation>
 <translation id="7349915168363514678">ซ่อนแถบด้านข้าง</translation>
 <translation id="5404213409401164238">แสดงแถบด้านข้าง</translation>
+<translation id="6132192266829502401">แสดงเวอร์ชันมือถือ</translation>
+<translation id="5216791116109025054">แสดงเวอร์ชันเดสก์ท็อป</translation>
+<translation id="7795485631246221742">เปิดในแผง</translation>
+<translation id="7431031462514584914">เปิดในแท็บ</translation>
 <translation id="9149866541089851383">แก้ไข...</translation>
 <translation id="1181037720776840403">นำออก</translation>
 <translation id="7513769021866698486">แก้ไขรายการ</translation>
@@ -221,8 +234,14 @@
 <translation id="208311458690012764">ไม่มีเวอร์ชันที่จัดเก็บถาวรไว้</translation>
 <translation id="4515057635283480525">Internet Archive จะบันทึกเวอร์ชันก่อนหน้าของหน้าเว็บจำนวนมาก คุณต้องการค้นหาหน้านี้ใน Archive หรือไม่?</translation>
 <translation id="8252977752585110703">ขออภัย เราได้ตรวจสอบ Internet Archive แล้วและไม่พบเวอร์ชันที่จัดเก็บถาวรของหน้านี้</translation>
+<translation id="8760033542299950706">Internet Archive มีเวอร์ชันที่จัดเก็บถาวรของหน้านี้</translation>
+<translation id="9058191570984399120">ไปยังเวอร์ชันที่จัดเก็บถาวร</translation>
 <translation id="8748778103033196270">ค้นหาใน Archive</translation>
 <translation id="7369915833843501413">กำลังค้นหาใน Archive</translation>
+<translation id="7624590129416334752">ไม่พบหน้านี้ แต่มีเวอร์ชันที่จัดเก็บถาวรให้ใช้งาน</translation>
+<translation id="8866449065844831005">กำลังนำคุณไปยังเวอร์ชันที่จัดเก็บถาวรจาก <ph name="DATE"/> (<ph name="TIME_AGO"/>)</translation>
+<translation id="5752586510244325098">กำลังนำคุณไปยังเวอร์ชันที่จัดเก็บถาวร</translation>
+<translation id="5705005007579711853">กำลังเปลี่ยนเส้นทางใน <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">การให้บริการ Brave อยู่ภายใต้ <ph name="BEGIN_LINK_MPL"/>ใบอนุญาต Mozilla Public License รุ่น 2.0<ph name="END_LINK_MPL"/> (MPL) และมี <ph name="BEGIN_LINK_OSS"/>ซอฟต์แวร์โอเพ่นซอร์ส<ph name="END_LINK_OSS"/> ซึ่งอยู่ภายใต้ใบอนุญาตอื่นๆ อีกมากมาย
         คุณสามารถอ่าน <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>คำแนะนำวิธีดาวน์โหลดและสร้าง<ph name="END_LINK_BUILD_INSTRUCTIONS"/> the specific <ph name="BEGIN_LINK_SOURCE_CODE"/>ซอร์ซโค้ดที่ใช้สร้างสำเนานี้<ph name="END_LINK_SOURCE_CODE"/>ด้วยตัวเองได้</translation>
 <translation id="4474155171896946103">บุ๊กมาร์กแท็บทั้งหมด...</translation>
@@ -297,6 +316,8 @@
 <translation id="480565261566115689">ย่อแท็บ</translation>
 <translation id="7194343495483122559">ขยายแท็บ</translation>
 <translation id="1199054713803577378">ย่อแท็บ</translation>
+<translation id="620063008506210600">ขยายแผนผังแท็บ</translation>
+<translation id="4208654390747064450">ยุบแผนผังแท็บ</translation>
 <translation id="1337946268962884806">คำสั่งซื้อที่กำหนดเอง</translation>
 <translation id="8373664339577369248">คำสั่งซื้อที่กำหนดเอง</translation>
 <translation id="8120600068258956006">เพิ่มไปยังเพลย์ลิสต์</translation>
@@ -376,6 +397,7 @@
 <translation id="7103144720752576727">เมื่อเปิด ระบบจะส่งชื่อเรื่องและ origin ของแท็บที่ไม่ใช่แท็บส่วนตัวทั้งหมดไปยัง Leo โดยอัตโนมัติเพื่อจัดหมวดหมู่ หากคุณเปิดการส่งเนื้อหาหน้าเว็บด้วย ข้อความบางส่วนสั้นๆ ของแต่ละแท็บก็จะถูกส่งไปด้วยเช่นกัน</translation>
 <translation id="3435896845095436175">เปิดการใช้งาน</translation>
 <translation id="9031526219709160683">Brave สามารถช่วยคุณปรับแต่งการตั้งค่าความเป็นส่วนตัวของไซต์นี้ได้ คุณต้องการตรวจสอบคำแนะนำของ Brave หรือไม่</translation>
+<translation id="8460673600067363558">Brave สามารถปรับการตั้งค่าความเป็นส่วนตัวบนเว็บไซต์ที่รองรับโดยอัตโนมัติเพื่อการปกป้องสูงสุด</translation>
 <translation id="5739953050957336013">คำแนะนำในการค้นหา</translation>
 <translation id="515462386448976244">เครื่องมือแนะนำการตั้งค่าความเป็นส่วนตัว</translation>
 <translation id="6911328085206170823">ไม่ต้องแสดงสำหรับเว็บไซต์นี้</translation>
@@ -385,6 +407,8 @@
 <translation id="6501807887341963552">ธีมและสี</translation>
 <translation id="6724227215236550330">รหัสที่บันทึกไว้จะปรากฏที่นี่ หากต้องการนำเข้ารหัสผ่านไปยัง<ph name="BRAND"/>บนอุปกรณ์นี้ <ph name="BEGIN_LINK"/>เลือกไฟล์ CSV <ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">หากต้องการนำเข้าข้อมูลรหัสผ่านไปยัง <ph name="BRAND"/> บนอุปกรณ์นี้ ให้เลือกไฟล์ CSV</translation>
+<translation id="6818157257618475668">กรอกรหัสผ่านอัตโนมัติโดยใช้ Brave</translation>
+<translation id="7501197127389963009">ปิดตัวเลือกนี้เพื่อหยุดไม่ให้ Brave กรอกและบันทึกรหัสผ่าน (เช่น เมื่อคุณใช้ตัวจัดการรหัสผ่านของบุคคลที่สาม)</translation>
 <translation id="8570228839666486945">AI บนอุปกรณ์</translation>
 <translation id="7447041379556102185">การรู้จำเสียงพูดบนอุปกรณ์</translation>
 <translation id="3456536577668402695">การค้นหาและเนื้อหาของหน้าเว็บของคุณจะถูกประมวลผลบนอุปกรณ์นี้ ไม่มีสิ่งใดถูกส่งไปยัง Brave หรือถูกตรวจสอบโดยมนุษย์</translation>
@@ -394,6 +418,7 @@
 <translation id="4250680216510889253">ไม่มี</translation>
 <translation id="2356070529366658676">ถาม</translation>
 <translation id="4472575034687746823">เริ่มต้น</translation>
+<translation id="142389341645668510">ปรับแต่ง Brave</translation>
 <translation id="8081858229109418493">ชื่อโปรไฟล์และไอคอน</translation>
 <translation id="6786747875388722282">ส่วนขยาย</translation>
 <translation id="984275831282074731">วิธีการชำระเงิน</translation>
@@ -406,6 +431,8 @@
 <translation id="1336940801687497203">เหมือน Windows</translation>
 <translation id="8721331068159819483">เหมือนกับ macOS</translation>
 <translation id="4171684937791228083">แสดงแถบเครื่องมือแบบเต็มหน้าจอเสมอ</translation>
+<translation id="3623948252408240879">โหมดกลางคืน</translation>
+<translation id="391604213407228713">บังคับใช้โหมดมืดกับเนื้อหาเว็บเมื่อคุณใช้โหมดมืดในเบราว์เซอร์</translation>
 <translation id="5840822070878669614">เปิดเว็บสโตร์</translation>
 <translation id="1692470335103807198">รับธีมเพิ่มเติม</translation>
 <translation id="2906510232093002459">ภาพเริ่มต้นของ Brave</translation>
@@ -416,6 +443,8 @@
 <translation id="3718176486689879621">คอนเทนเนอร์คือแท็บเบราว์เซอร์ที่มีรหัสสีซึ่งแยกข้อมูลการเรียกดูของคุณ เช่น คุกกี้ แคช และ storage ของไซต์ออกเป็นบริบทแยกต่างหาก <ph name="BEGIN_LINK"/>เรียนรู้เพิ่มเติม<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">เปิดใช้งานคอนเทนเนอร์</translation>
 <translation id="4858772568604670131">ใช้ไอคอนขนาดเล็กสำหรับคอนเทนเนอร์เสมอ</translation>
+<translation id="2150010384574112029">เปิดแท็บใหม่ใน</translation>
+<translation id="6240821072888636753">ถามทุกครั้ง</translation>
 <translation id="7773735778926921278">เพิ่มคอนเทนเนอร์ใหม่</translation>
 <translation id="8900907990448657776">แก้ไขคอนเทนเนอร์</translation>
 <translation id="7900511996284443779">ลบคอนเทนเนอร์</translation>
@@ -464,7 +493,8 @@
 <translation id="4209092469652827314">ใหญ่</translation>
 <translation id="2658845370685508484">ความกว้างเต็ม</translation>
 <translation id="1215972473274650670">ใช้แถบแท็บแนวนอนที่เลื่อนได้</translation>
-<translation id="5219886318310413094">แสดงแท็บที่ปักหมุดในหน้าต่างทั้งหมด</translation>
+<translation id="5405586650297060187">แท็บที่ปักหมุดร่วมกัน</translation>
+<translation id="3728057095856923016">แท็บที่ปักหมุดจะถูกใช้ร่วมกันในทุกหน้าต่างภายใต้โปรไฟล์เดียวกัน</translation>
 <translation id="2396127686705429331">แสดงปุ่มบุ๊กมาร์ก</translation>
 <translation id="443318149139185498">ใช้โลโก้เค้าร่างในปุ่มเมนูหลัก</translation>
 <translation id="2814998458708016836">ใช้แถบที่อยู่แบบกว้าง</translation>
@@ -600,7 +630,7 @@
 <translation id="863171915776379000">อนุญาตให้เข้าสู่ระบบผ่าน Facebook และโพสต์แบบฝัง</translation>
 <translation id="7791141927430186653">อนุญาตทวีตแบบฝังของ X (เดิมเรียกว่า Twitter)</translation>
 <translation id="958971637207126733">อนุญาตโพสต์แบบฝัง LinkedIn</translation>
-<translation id="1244912498725894944">การตั้งค่าคุกกี้บางอย่างถูกควบคุมโดย Brave Shields คุณสามารถดูได้ที่&lt;a href="/content/braveShields"&gt;ที่นี่&lt;/a&gt;</translation>
+<translation id="4429850881451192838">การตั้งค่าคุกกี้บางอย่างถูกควบคุมโดย Brave Shields คุณสามารถดูได้&lt;a href="chrome://settings/content/braveShields"&gt;ที่นี่&lt;/a&gt;</translation>
 <translation id="5352519841984162795">การตั้งค่านี้ถูกควบคุมโดย Brave Shields</translation>
 <translation id="352287031024189516">การตั้งค่านี้ถูกควบคุมโดยระบบลงชื่อเข้าใช้ของ Google</translation>
 <translation id="8792121506918889955">นโยบายการจัดการ WebRTC IP</translation>
@@ -612,7 +642,9 @@
 <translation id="2224032129673914306">การค้นหาประวัติเชิงความหมาย</translation>
 <translation id="6045998903985162478">จัดทำดัชนีหน้าเว็บที่คุณเข้าชม เพื่อให้คุณค้นหาได้ง่ายในประวัติ แท็บที่เปิดอยู่ และ Leo</translation>
 <translation id="3962946446120925966">การรู้จำเสียงพูดบนอุปกรณ์</translation>
-<translation id="6408242130028978631">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (<ph name="DOWNLOAD_SIZE"/>) เพื่อให้ไซต์ต่างๆ ประมวลผลเสียงพูดบนอุปกรณ์นี้ได้ ปิดตัวเลือกนี้เพื่อลบโมเดล</translation>
+<translation id="1496673868427056940">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (ประมาณ 700 MB) เพื่อให้เว็บไซต์ประมวลผลเสียงพูดบนอุปกรณ์นี้ได้ เลือก "ปิด" เพื่อลบโมเดล</translation>
+<translation id="8666678546361132282">ภาษาอังกฤษ</translation>
+<translation id="8740605753151105820">ภาษาอังกฤษและภาษาอื่นๆ</translation>
 <translation id="5813105074916486721">การเก็บรักษาประวัติในเครื่อง</translation>
 <translation id="5671611745062206644">ระยะเวลาที่ Brave จัดเก็บประวัติการเยี่ยมชมของคุณในเครื่อง</translation>
 <translation id="7184510058087008090">1 วัน</translation>
@@ -626,7 +658,7 @@
 <translation id="933652931229970927">ส่งรายงานข้อขัดข้องโดยอัตโนมัติ</translation>
 <translation id="8868426106596092089">ช่วยปรับปรุงความเสถียรของผลิตภัณฑ์ Brave โดยส่งรายงานการวินิจฉัยโดยอัตโนมัติเมื่อเบราว์เซอร์ Brave ขัดข้องหรือค้าง</translation>
 <translation id="4891600875049212418">ไปที่ Off-The-Record เมื่อเยี่ยมชมเว็บไซต์ที่สำคัญ</translation>
-<translation id="1022603984240541480">แสดงการแจ้งเตือนการปรับแต่งการตั้งค่าความเป็นส่วนตัวบนไซต์ที่รองรับ</translation>
+<translation id="377654578483958889">แสดงการแจ้งเตือนการปรับแต่งการตั้งค่าความเป็นส่วนตัวบนไซต์ที่รองรับ</translation>
 <translation id="3528176629974273019">อนุญาตให้ Brave แนะนำ (และปรับ) การตั้งค่าความเป็นส่วนตัวเฉพาะไซต์โดยอัตโนมัติ</translation>
 <translation id="2740687181110647855">เครื่องมือปรับการตั้งค่าความเป็นส่วนตัว</translation>
 <translation id="509873765238158442">บล็อก Microsoft Recall</translation>
@@ -664,6 +696,7 @@
 <translation id="814018970995616154">ตรวจสอบ URL ที่มีรายชื่อเว็บไซต์ที่ไม่ปลอดภัยเก็บไว้ใน Brave</translation>
 <translation id="1144810021918451336">ไม่ป้องกันคุณจากเว็บไซต์ การดาวน์โหลด และส่วนขยายที่เป็นอันตราย</translation>
 <translation id="4905744245455598930">ป้องกันเว็บไซต์ การดาวน์โหลด และส่วนขยายที่อันตราย</translation>
+<translation id="2662389865993375281">ยังบล็อกส่วนขยายที่ Socket ระบุว่าเป็นมัลแวร์ด้วย</translation>
 <translation id="5570470519803062774">การตั้งค่าเว็บไซต์และชิลด์</translation>
 <translation id="410351446219883937">เล่นอัตโนมัติ</translation>
 <translation id="3512883292907992390">อนุญาตให้เว็บไซต์เล่นวิดีโออัตโนมัติ</translation>
@@ -794,8 +827,6 @@
 <translation id="811745063252080651">แก้ไข CAPTCHA เพื่อขอสะพาน</translation>
 <translation id="6936835573742749135">ไม่สามารถขอ CAPTCHA ได้ โปรดลองอีกครั้งภายหลัง</translation>
 <translation id="2653659639078652383">ส่ง</translation>
-<translation id="1294350054292274934">แปลงเฉพาะที่อยู่ .onion ในหน้าต่าง Tor</translation>
-<translation id="4745128937437681681">บริการ Onion จะไม่สามารถใช้งานได้นอกหน้าต่าง Tor</translation>
 <translation id="6305528566126073902">ใช้องค์ประกอบการจัดการสิทธิ์ทางดิจิทัล Widevine (DRM) เพื่อดูสตรีมมิ่งวิดีโอที่มีการป้องกันและเนื้อหาอื่น ๆ ในเบราว์เซอร์</translation>
 <translation id="1314131187310290315">ส่วนขยาย Manifest V2</translation>
 <translation id="2488433650767270565">ส่วนขยาย Manifest V2 ต่อไปนี้จะถูกลบออกจาก Chrome เว็บสโตร์ แต่ยังคงรองรับใน Brave สลับเพื่อดาวน์โหลดและติดตั้งหรือถอนการติดตั้ง</translation>
@@ -819,7 +850,6 @@
 <translation id="6942354363301686374">ส่วนขยาย (ไม่มีการสำรองข้อมูล)</translation>
 <translation id="702381242110464396">ส่วนขยาย (สำรองข้อมูล Brave วอลเล็ท)</translation>
 <translation id="4718664830805652430">สกุลเงินพื้นฐานเริ่มต้น</translation>
-<translation id="7992507032049865603">สกุลเงินคริปโตพื้นฐานเริ่มต้น</translation>
 <translation id="3044369626313583722">แสดงปุ่ม Brave Wallet</translation>
 <translation id="7568430944629653319">เปิดใช้งาน NFT discovery</translation>
 <translation id="970496996377628529">เพิ่ม NFT ของคุณไปยังวอลเล็ทโดยอัตโนมัติด้วย API ของบุคคลที่สาม</translation>
@@ -1024,4 +1054,9 @@
 <translation id="6578040791557152233">อัปโหลดรูปภาพโปรไฟล์แบบกำหนดเอง</translation>
 <translation id="9222124079546967592">ลบรูปภาพโปรไฟล์แบบกำหนดเอง</translation>
 <translation id="6058660912941570282">Brave ไม่สามารถใช้ไฟล์นี้ได้ เลือกรูปภาพอื่นแล้วลองอีกครั้ง</translation>
+<translation id="378611282717571199">ผลลัพธ์ที่ตรงที่สุดสำหรับ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">กำลังค้นหา "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">นี่เป็นฟีเจอร์ทดลองและอาจไม่ถูกต้องเสมอไป</translation>
+<translation id="1755255740225670707">ผลลัพธ์ที่ตรงที่สุด</translation>
+<translation id="8445477278091207244">ผลลัพธ์ที่ตรงที่สุด</translation>
 </translationbundle>

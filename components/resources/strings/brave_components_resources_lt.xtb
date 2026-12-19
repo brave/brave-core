@@ -121,38 +121,27 @@
 <translation id="2702801445560668637">Skaitinių sąrašas</translation>
 <translation id="4590997608186539865">Grojaraštis</translation>
 <translation id="8027460023387054992">Pokalbių apibendrintuvas</translation>
-<translation id="8730621377337864115">Atlikta</translation>
-<translation id="730042046912793465">Tai yra</translation>
-<translation id="2055363275850890030">Privatus langas</translation>
-<translation id="9133213713928851646">„Brave“ neįsimena, ką veikiate privačiame lange. Svetainės, kuriose lankotės, nerodomos jūsų istorijoje, o baigus slapukai dingsta. Vis dėlto, privatūs langai visiškai nenuslepia jūsų tapatybės internete.</translation>
-<translation id="5280085559200511517">„Brave“ niekada neprisimena jūsų veiksmų privačiame lange. Svetainės, kuriose lankotės, nebus rodomos jūsų istorijoje. Slapukai, formų duomenys ir svetainės duomenys išnyksta, kai uždarote visus atidarytus privačius langus. Atminkite, kad jūsų veiksmus vis tiek gali matyti jūsų interneto paslaugų teikėjas, pasyvūs tinklo stebėtojai arba darbdavys (jei naudojatės darbo kompiuteriu ar tinklu).</translation>
-<translation id="2517912602053665378">Jei norite daugiau privatumo, galite atidaryti privatų langą naudodami „Tor“.</translation>
-<translation id="8759753423332885148">Sužinokite daugiau.</translation>
-<translation id="8611976753572844841">Privatus langas su „Tor“ prisijungimu</translation>
-<translation id="1645589858096839236">„Brave“ neišsaugo jūsų naršymo veiklos privačiuose languose. Prisijungus prie „Tor“ svetainėms taip pat sunkiau matyti jūsų tikrąjį IP adresą, o tinklo stebėtojams – matyti, kokiose svetainėse lankotės. Tačiau jei nuo anonimiškumo priklauso jūsų asmeninis saugumas, geriau naudokite „Tor“ naršyklę.</translation>
-<translation id="7919374705736538787">Ieškokite privačiai su</translation>
-<translation id="3135655280958284640">„DuckDuckGo“</translation>
-<translation id="218839872518145456">Pasirinkus privačią paiešką, „Brave“ naudos „DuckDuckGo“ paieškai privačiuose languose. „DuckDuckGo“ neseka jūsų paieškos istorijos, todėl galite ieškoti privačiai.</translation>
-<translation id="1925197199485958903">Naudojant privačius langus su „Tor“, „DuckDuckGo“ yra numatytasis paieškos modulis. Kai kuriuos kitus populiarius paieškos modulius su „Tor“ naudoti sunkiau. „DuckDuckGo“ neseka jūsų paieškos istorijos; su „Tor“ jis netgi nežino jūsų IP adreso.</translation>
-<translation id="4371533307685765155">Paieška su „DuckDuckGo“</translation>
-<translation id="548478195417408221">Padarykite privačius langus dar privatesnius</translation>
-<translation id="3294503279952534143">Šis privatus langas yra dar privatesnis</translation>
-<translation id="6126226144537295436">su „Tor“ prisijungimu</translation>
-<translation id="8541421872680304667">„Tor“ slepia jūsų IP adresą nuo svetainių, kuriose lankotės, nukreipdama jūsų naršymą per kelis „Tor“ serverius ir tik po to nuvesdama į paskirties vietą. Dėl „Tor“ naršymas gali sulėtėti, o kai kurios svetainės gali visai neveikti.</translation>
-<translation id="8897548669448660973">Naudojant privačius langus keičiasi tik tai, ką „Brave“ atlieka jūsų įrenginyje —, niekieno kito elgesys nepasikeičia. „Tor“ paslepia jūsų IP adresą nuo svetainių, kuriose lankotės, ir apsunkina (tačiau visiškai nepanaikina) galimybę jūsų interneto paslaugų teikėjui ar darbdaviui matyti svetaines, kuriose lankotės. Privatų langą galite atverti su „Tor“ per meniu arba naudodami [[ key ]].</translation>
-<translation id="6975708438781948564">Daugiau sužinokite apie „Tor“ naršyklėje „Brave“</translation>
-<translation id="4712050378540986986">„Tor“ būsena</translation>
-<translation id="1939334281379458295">Sėkmingai prisijungta prie „Tor“</translation>
+<translation id="1493864413507930903">Ryšys su „Tor“ užmegztas</translation>
 <translation id="8030169304546394654">Atsijungta</translation>
 <translation id="2701204441419443612">Jungiamasi...</translation>
 <translation id="8813986611396294203">„Tor“ tinklas šiek tiek sulėtėjo</translation>
 <translation id="2795840524629682765">Ryšio su „Tor“ užmegzti nepavyko</translation>
-<translation id="9102894004288640876">„Tor“ jungiasi... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Turite prisijungimo problemų? Nustatymuose <ph name="BEGIN_LINK"/>pabandykite išjungti ir vėl
-įjungti <ph name="END_LINK"/> privatų langą su „Tor“.</translation>
+<translation id="5156472750652749040">Inicijuojama „Tor“ paslauga <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Atidarykite <ph name="BEGIN_LINK"/>„Brave“ nustatymus<ph name="END_LINK"/>, išjunkite inkognito langą su „Tor“, tada įjunkite iš naujo.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Vis dar kyla problemų?<ph name="END_BOLD"/> Pabandykite naudoti <ph name="BEGIN_BRIDGES_LINK"/>tiltus<ph name="END_BRIDGES_LINK"/> arba <ph name="BEGIN_SUPPORT_LINK"/>susisiekite su palaikymo komanda<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Kreipkitės į palaikymo tarnybą</translation>
+<translation id="408336132633586393">Privatus langas</translation>
+<translation id="3536812033901548623">„Tor“ langas</translation>
+<translation id="4005777494997050678">Slėpti informaciją</translation>
+<translation id="6907033119777296762">Rodyti informaciją</translation>
+<translation id="944340256927461196">Nepalikite jokių pėdsakų savo įrenginyje</translation>
+<translation id="2063044449012253966">Svetainės, kuriose lankotės privačiuose languose, nebus rodomos istorijoje. Slapukai, formų duomenys ir svetainės duomenys išnyksta, kai uždaromi visi privatūs langai.</translation>
+<translation id="7395764193745523646">Naršymo matomumas</translation>
+<translation id="8435098045013317895">Atminkite, kad net privačiuose languose jūsų naršymo veikla vis tiek gali būti matoma jūsų IPT, tinklo stebėtojams arba jūsų darbdaviui (jei naudojate darbo įrenginį / tinklą).</translation>
+<translation id="809108739754887762">Saugumas ir anonimiškumas</translation>
+<translation id="2517912602053665378">Jei norite daugiau privatumo, galite atidaryti privatų langą naudodami „Tor“.</translation>
+<translation id="3084785415910541247">Apie „Tor“ langus</translation>
+<translation id="3834838357000243521">Naudojant „Tor“ ryšį, svetainėms tampa sunkiau pamatyti tikrąjį jūsų IP adresą, o tinklo stebėtojams – sužinoti, kokias svetaines lankotės.</translation>
+<translation id="198090922595821447">Jei jūsų asmeninis saugumas priklauso nuo anonimiškumo išsaugojimo, naudokite „Tor Browser“ naršyklę.</translation>
 <translation id="4272382368346338917">Papildomi filtrai</translation>
 <translation id="8949292968394988358">Įspėjimas. Įjungus per daug filtrų sumažėja efektyvumas</translation>
 <translation id="8686201964111147748">Iš viso užblokuotų reklamų ir sekiklių:</translation>
@@ -176,6 +165,7 @@
 <translation id="8740275226259417070">Tai klaidos puslapis. Apie jį negalima pranešti kaip apie neveikiančią interneto svetainę.</translation>
 <translation id="6367576083705149078">Jei pateiksite kontaktinę informaciją, ji bus išsaugota būsimiems pranešimams.</translation>
 <translation id="6806248680442980382">Dėkojame, kad padedate kurti geresnę „Brave“ naršyklę visiems. Šiame pranešime rasite tik tą informaciją, kuri reikalinga, kad galėtume sutvarkyti šią interneto svetainę.</translation>
+<translation id="8759753423332885148">Sužinokite daugiau.</translation>
 <translation id="8731661215617360873">Pasirinkti vieną parinktį</translation>
 <translation id="2805770823691782631">Papildoma informacija</translation>
 <translation id="8447940165862889275">(pasirinktinai)</translation>
@@ -351,6 +341,7 @@
 <translation id="3552003743293281224">Indėliai</translation>
 <translation id="3866249974567520381">Aprašas</translation>
 <translation id="8605272644314973683">„Brave Rewards“ yra</translation>
+<translation id="8730621377337864115">Atlikta</translation>
 <translation id="298067735430872465">Uždarbis iš reklamos</translation>
 <translation id="1418534671788496616">Peržiūrėti įnašų istoriją</translation>
 <translation id="3412655388715513818">Neįtraukti šios svetainės</translation>
@@ -906,7 +897,7 @@
 <translation id="1939235910515558387">Pradėkite naudotis „Brave“ pinigine per kelias minutes.</translation>
 <translation id="5844138175312846408">Jau turite piniginę?</translation>
 <translation id="772643556080081594">Man reikia piniginės, kurią galima tik peržiūrėti</translation>
-<translation id="5324869722853875525">© „Brave Software Inc.“, 2025 m. „Brave“ ir „Brave“ logotipas yra registruotieji „Brave Software, Inc.“ prekių ženklai. Kitų produktų pavadinimai ir logotipai gali būti atitinkamų bendrovių prekių ženklai. Visos teisės saugomos.</translation>
+<translation id="3294769437437719185">© „Brave Software Inc.“, 2026 m. „Brave“ ir „Brave“ logotipas yra registruotieji „Brave Software, Inc.“ prekių ženklai. Kitų produktų pavadinimai ir logotipai gali būti atitinkamų bendrovių prekių ženklai. Visos teisės saugomos.</translation>
 <translation id="7501957181231305652">arba</translation>
 <translation id="375882617301124395">Susikurkite atsarginę kriptovaliutos piniginės kopiją</translation>
 <translation id="5024543173656851695">Suprantu, kad praradęs atkūrimo žodžius neteksiu prieigos prie savo kriptopiniginės.</translation>
@@ -1054,6 +1045,8 @@
 <translation id="42126664696688958">Eksportuoti</translation>
 <translation id="1366855498335432549">Depozitas</translation>
 <translation id="3852653589653889099">Slėpti paskyrą</translation>
+<translation id="7894551779794125350">Rodyti paskyrą</translation>
+<translation id="4905092798795191201">Neslėpti</translation>
 <translation id="790104325876206743">Paskyros nuostatos</translation>
 <translation id="8856844353253421399">Paskutinį kartą atnaujinta <ph name="TIME_AGO"/> atgal</translation>
 <translation id="6322030314101903925">Nėra turto</translation>
@@ -1091,13 +1084,6 @@
 <translation id="3586931643579894722">Slėpti išsamią informaciją</translation>
 <translation id="7702907602086592255">Domenas</translation>
 <translation id="3586752056660754651">Prisijunkite</translation>
-<translation id="4217653732094303705">Viešasis šifravimo raktas</translation>
-<translation id="3484981968509595506">„DApp“ prašo jūsų viešojo šifravimo rakto</translation>
-<translation id="2300240008330189182"><ph name="URL"/> prašo jūsų piniginės viešojo šifravimo rakto. Jei sutiksite duoti šį raktą, svetainė galės jums kurti šifruotus pranešimus.</translation>
-<translation id="3340247553212049934">Pateikite</translation>
-<translation id="1619778919922494944">Ši „DApp“ norėtų perskaityti šį pranešimą, kad įvykdytų jūsų prašymą</translation>
-<translation id="714506544401754321">Iššifruoti pranešimą</translation>
-<translation id="5039804452771397117">Leisti</translation>
 <translation id="9032898664193335413">Suteikite programai leidimą išleisti jūsų <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Šiuo leidimu leidžiate šiai  programai atsiimti jūsų <ph name="VALUE"/> ir automatizuoti operacijas.</translation>
 <translation id="8786100550345425552">Redaguoti leidimus</translation>
@@ -1144,8 +1130,6 @@
 <translation id="1575262454612599115">Prijungta sąskaitų: <ph name="NUMBER_OF_ACCOUNTS"/></translation>
 <translation id="4804818685124855865">Atsijungti</translation>
 <translation id="4305817255990598646">Perjungti</translation>
-<translation id="3423275441470187644">Pasitikėti</translation>
-<translation id="2391762656119864333">Anuliuoti</translation>
 <translation id="9218424917282368512">Pakeisti tinklą</translation>
 <translation id="7526139040829362392">Keisti paskyrą</translation>
 <translation id="5565735124758917034">Aktyvus</translation>
@@ -1306,6 +1290,12 @@
 <translation id="4642769870132666012">Kita operacija</translation>
 <translation id="6917555475950364314">Ankstesnė operacija</translation>
 <translation id="5305367377612487857">Atmesti <ph name="QUEUE_LENGTH"/> operacijas</translation>
+<translation id="4710049353908799000">Nustatyti patvirtinimą visiems</translation>
+<translation id="2796975414977418832">Tai leidžia toliau nurodytam išlaidautojui perkelti visus jūsų šioje kolekcijoje esančius NFT. Tai apima ir vėliau gautus NFT.</translation>
+<translation id="1056898198331236512">Įspėjimas</translation>
+<translation id="5152736799984934236">Suteikti šiai svetainei prieigą prie visų jūsų NFT?</translation>
+<translation id="8574800409133185056">Ketinate leisti <ph name="ADDRESS"/> perkelti visus šioje piniginėje esančius NFT, įskaitant ir vėliau gautus.</translation>
+<translation id="6303123556343351243">Vis tiek patvirtinti</translation>
 <translation id="4378475168089649292">Blokų grandinė</translation>
 <translation id="1904295039023858291">Standartinis žetonas</translation>
 <translation id="9033453977881595182">Žetono iD</translation>
@@ -1748,7 +1738,6 @@
 <translation id="9136462955850040542">Suderinama su „Solana“ (SPL) ir eterio (ERC-721) NFT.</translation>
 <translation id="137671950541962857">Surinkta</translation>
 <translation id="8849001918648564819">Paslėpta</translation>
-<translation id="4905092798795191201">Neslėpti</translation>
 <translation id="6167809958646114660">Nerodyti piniginėje</translation>
 <translation id="6948667383954749033">Pažymėti kaip ne šlamštą</translation>
 <translation id="5810047320613496595">Šlamštas</translation>
@@ -1906,6 +1895,35 @@
 <translation id="1591562245178063882">Šį mėnesį</translation>
 <translation id="2781977263564899470">Gaukite fizinę kortelę</translation>
 <translation id="3388543273143324626">Naudokite parduotuvėse ir bankomatuose</translation>
+<translation id="1985213995572254005">Patvirtinti kortelę</translation>
+<translation id="2337014485668045971">Kad galėtumėte matyti kortelės numerius ar mokėti savo „Brave Rewards“ kortele, „Brave“ turi patvirtinti, kad tai jūs. Tai užtrunka apie 2 minutes.</translation>
+<translation id="2132090614799678284">Reikalinga kortelei išduoti</translation>
+<translation id="2354133342061642694">Tokia pati tapatybės patikra kaip ir bet kuriai debeto kortelei – kad tik jūs galėtumėte leisti savo „Brave Rewards“ likutį.</translation>
+<translation id="2340304584696196212">Asmens dokumentas su nuotrauka ir asmenukė</translation>
+<translation id="7719863206024859058">Įveskite keletą duomenų, nufotografuokite pasą ar vairuotojo pažymėjimą ir pasidarykite asmenukę.</translation>
+<translation id="7244819353903542664">Tęsiama naujame skirtuke</translation>
+<translation id="3250021779826199434">Užbaikite ten, tada iš naujo atidarykite „Brave Wallet“. Patvirtinus tapatybę, šioje kortelėje bus atrakinti kortelės numeriai.</translation>
+<translation id="2605643000790781969">Jūsų naršyklė. Jūsų piniginė. Jūsų pinigai.</translation>
+<translation id="1926189282107219647">„Brave Wallet“ laiko jūsų korteles, kriptovaliutas ir „Rewards“ vienoje vietoje. Jūsų „Brave Rewards“ kortele galima mokėti visur, kur priimama „Mastercard“. Savarankiškai valdoma piniginė palaiko „Ethereum“, EVM tinklus, „Solana“, „Filecoin“, bitcoin ir kt.</translation>
+<translation id="983684149370309991">Pradėkite naudotis nauja paskyra</translation>
+<translation id="4607493634052853691">Nustatykite „Brave“ piniginę per kelias minutes.</translation>
+<translation id="7030074826345647106">Importuokite atkūrimo frazę iš bet kurios piniginės.</translation>
+<translation id="6049908226336744328">Susipažinkite su savo <ph name="TEXT_BEFORE"/>„Brave“ kortele<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Pridėkite ją dabar, ir jūsų piniginė pradės uždirbti nuo pat pirmos dienos. Galite praleisti šį veiksmą ir įjungti ją piniginėje bet kada.</translation>
+<translation id="4392845893581178111">Jūsų kortelė, paruošta aktyvuoti</translation>
+<translation id="1343886829160211173">Gaukite 1–5 % BAT grąžos už pirkinius</translation>
+<translation id="137730856121789363">Uždirbkite iš „Brave“ skelbimų naršydami</translation>
+<translation id="9139933811754364594">Gaukite 4,5 % APY nuo savo likučio</translation>
+<translation id="8955879524711835843">Jokių mėnesinių ar metinių mokesčių</translation>
+<translation id="7366202283814391889">Pridėti „Brave“ kortelę</translation>
+<translation id="7852701490970071991">Jūsų piniginė paruošta</translation>
+<translation id="6898163064315484203">Viskas paruošta. Atidarykite piniginę, kad pradėtumėte siųsti, gauti ir mokėti naudodami „Brave“.</translation>
+<translation id="8643021005896311803">Atidaryti piniginę</translation>
+<translation id="9153261564927493725">Jūsų kortelės, kriptovaliuta ir apdovanojimai</translation>
+<translation id="7322924119179955724">Nustatykite savo piniginę, kad atrakintumėte „Brave Rewards“ kortelę. Importuokite įrašytas korteles ir uždirbkite BAT.</translation>
+<translation id="4472575034687746823">Pradėkite</translation>
+<translation id="5137902393144339192">Užtrunka apie minutę</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">„Tor“ paleidimo priemonė</translation>
 <translation id="3745016858329272300">Bendroji informacija</translation>
 <translation id="4045404575593562245">„Tor“ valdymo įvykiai</translation>
@@ -2128,6 +2146,9 @@
 <translation id="2158862020143233462">Perjungti skydus</translation>
 <translation id="3010280727642018218">Perjungti „JavaScript“</translation>
 <translation id="8324318899000695659">Blokuoti elementus</translation>
+<translation id="1431178128425877663">Padaryti pasirinktos srities ekrano kopiją</translation>
+<translation id="1996136784280719078">Padaryti matomos srities ekrano kopiją</translation>
+<translation id="8628246278890401031">Padaryti viso puslapio ekrano kopiją</translation>
 <translation id="188822869499214197">Rodyti grojaraščio burbulą</translation>
 <translation id="3202536111478033084">Grupuoti to paties domeno skirtukus</translation>
 <translation id="6002210667729577411">Perkelti grupę į naują langą</translation>
@@ -2173,6 +2194,15 @@
 <translation id="4711475997833555304">Sukurkite atsitiktinį el. paštą, kuris peradresuoja į jūsų pašto dėžutę.</translation>
 <translation id="5663901348199429994">Jūsų el. pašto slapyvardžiai</translation>
 <translation id="2796584247246518451">Naujas laikinas konteineris</translation>
+<translation id="3245820442044726291">Nauja kortelė 1 konteineryje</translation>
+<translation id="2334911887877544075">Nauja kortelė 2 konteineryje</translation>
+<translation id="1602946385055480380">Nauja kortelė 3 konteineryje</translation>
+<translation id="63388135083857943">Nauja kortelė 4 konteineryje</translation>
+<translation id="3315024844132513863">Nauja kortelė 5 konteineryje</translation>
+<translation id="7106865918745667398">Nauja kortelė 6 konteineryje</translation>
+<translation id="1013900941967500002">Nauja kortelė 7 konteineryje</translation>
+<translation id="6106988913692168608">Nauja kortelė 8 konteineryje</translation>
+<translation id="6193379559520495580">Nauja kortelė 9 konteineryje</translation>
 <translation id="8591883849678260674">Žiūrėti originalą</translation>
 <translation id="1969654232209826429">min. nuskaitymas</translation>
 <translation id="4101707289420716287">Išjungti „Speedreader“</translation>
@@ -2457,6 +2487,7 @@
 <translation id="6671495933530132209">Kopijuoti vaizdą</translation>
 <translation id="6864459304226931083">Atsisiųsti vaizdą</translation>
 <translation id="6323406350879995440">Atidaryti skirtuke</translation>
+<translation id="7937103756031239024">Atsisiųsti visus failus</translation>
 <translation id="6332876390231524389">Dabartinis kortelės turinys</translation>
 <translation id="6397861830483632092">Atidaryti skirtukai…</translation>
 <translation id="802080272588201037">Žymos…</translation>
@@ -2471,6 +2502,11 @@
 <translation id="821070843380699990">Pabandykite kitą paieškos užklausą</translation>
 <translation id="241415280196701326">Naujausios darbo sritys</translation>
 <translation id="5388053981690151266">Naujas pokalbis šioje darbo srityje</translation>
+<translation id="8859000010726406494">Generuojama</translation>
+<translation id="9092594036947304891">Atsakymas paruoštas</translation>
+<translation id="6099995078885859116">Laukiama jūsų patvirtinimo</translation>
+<translation id="408134486121818409">„Leo“ DI – <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Jūsų atsakymas paruoštas</translation>
 <translation id="7097822247923237815">Laikinas pokalbis</translation>
 <translation id="7481750859362986254">Šis pokalbis nebus išsaugotas jūsų istorijoje ir jame nebus naudojamas joks „Leo“ tinkinimas ar prisiminimai.</translation>
 <translation id="4238305333951712482">Atmintis atnaujinta: <ph name="MEMORY_CONTENT"/></translation>
@@ -2495,6 +2531,7 @@
 <translation id="8266605059880650542">Užsirašyti tam tikrą informaciją apie puslapį, kuri bus pateikta vėliau</translation>
 <translation id="5103625298494362646">AI naršymo režimas veikia su modeliais, palaikančiais įrankius. Nesuderinami modeliai nematomi šiame sąraše.</translation>
 <translation id="3397808797783614750">Leidžiant AI automatiškai naršyti už jus gali kilti nepageidaujamų padarinių jūsų privatumui, finansams ir internetinei komunikacijai.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">„Leo“ DI naršymas</translation>
 <translation id="4522025297473237294">Saugumo įspėjimas</translation>
 <translation id="717245811623757038">Įrankio leidimo užklausa</translation>
 <translation id="6077070599873946984">„Brave AI“ reikia jūsų leidimo: <ph name="TOOL_LABEL"/></translation>
@@ -2594,7 +2631,6 @@
 <translation id="1706715315466634757">El. pašto slapyvardžiai</translation>
 <translation id="7087933122203937032">Sukurkite unikalius, atsitiktinius adresus, kuriais laiškai būtų persiunčiami į jūsų „Brave“ paskyros el. paštą ir kuriuos bet kada galėsite ištrinti. Neleiskite, kad jūsų tikrasis el. pašto adresas būtų atskleistas arba naudojamas reklamuotojų.</translation>
 <translation id="8057865981284642090">Norėdami naudoti el. pašto slapyvardžius, turite būti prisijungę prie savo „Brave“ paskyros. Pradėkite spustelėdami toliau esantį mygtuką.</translation>
-<translation id="4472575034687746823">Pradėkite</translation>
 <translation id="3000160751117721864">Kas yra remiamos svetainės?</translation>
 <translation id="8370801182970639038">Automatinis (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Įjungtos paieškos sistemos</translation>
@@ -2629,6 +2665,8 @@
 <translation id="2910653812138226931">Naujos kortelės puslapio reklamos padeda išlaikyti „Brave“ nemokamą. Jei naudojate <ph name="SITE_NAME"/>, palaikote „Brave“ misiją. Bet kada galite jas išjungti. <ph name="LINK_BEGIN"/>Sužinokite daugiau<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Naujos kortelės puslapio reklamos padeda išlaikyti „Brave“ nemokamą. Jei jas naudojate, palaikote „Brave“ misiją. <ph name="LINK_BEGIN"/>Sužinokite daugiau<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKA</translation>
+<translation id="1368293912421988271">Remiama</translation>
+<translation id="149263073689134304">Padėkite palaikyti „Brave“ misiją kurti nepriklausomą, į naudotoją orientuotą žiniatinklį su remiamais skelbimais. Skelbimų efektyvumą matuojame privačiai, jūsų neidentifikuodami. <ph name="LINK_BEGIN"/>Sužinoti daugiau / atsisakymo pasirinkimai<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Užšifruoti vaizdo skambučiai su „Brave Talk“</translation>
 <translation id="2671474274417808910">Privatūs ir saugūs skambučiai</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2681,6 +2719,7 @@
 <translation id="1896472873031845605">Visuotiniai nustatymai</translation>
 <translation id="7205939464631857223">Išvalykite visus užblokuotus elementus</translation>
 <translation id="3440043456924990296">Organizacijos valdomi nustatymai</translation>
+<translation id="5039804452771397117">Leisti</translation>
 <translation id="7053983685419859001">Blokuoti</translation>
 <translation id="5716230673298034837">Leisti visus</translation>
 <translation id="5279600392753459966">Blokuoti visus</translation>
@@ -2846,6 +2885,8 @@
 <translation id="7805768142964895445">Būsena</translation>
 <translation id="5747552184818312860">Galioja iki</translation>
 <translation id="8421945428836418371">Automatiškai prisijungti iš naujo</translation>
+<translation id="803155888130637182">Leisti LAN srautą</translation>
+<translation id="312469806219696524">Leidžia pasiekti namų ar biuro tinklo įrenginius, pavyzdžiui, spausdintuvus ar bendrinamus aplankus.</translation>
 <translation id="1775187768313123375">Išmanusis tarpinio serverio maršruto parinkimas</translation>
 <translation id="1729266073247927443">Galimas išmanusis tarpinio serverio maršruto parinkimas</translation>
 <translation id="8416695199565594645">Užtikrina, kad srautas būtų nukreipiamas per tam skirtus tarpinius serverius, kad būtų galima pasiekti dažniausiai ribojamą turinį / svetaines arba trečiųjų šalių paslaugas.</translation>
@@ -2938,6 +2979,7 @@ Būkite prisijungę!</translation>
 <translation id="451189393813405346">Klausti „Leo“</translation>
 <translation id="1602850501393095406">Paspauskite ↑, kad paryškintumėte</translation>
 <translation id="8367705492654390392">Klauskite bet ko</translation>
+<translation id="7244061187185055290">Keliais žodžiais aprašykite, ko ieškote</translation>
 <translation id="8525248723479742219">Leisti vėliau</translation>
 <translation id="1751249301761991853">Asmeninis</translation>
 <translation id="1122068467107743258">Darbas</translation>
@@ -2963,6 +3005,121 @@ Būkite prisijungę!</translation>
 <translation id="7858444547014304753">Netinkamas pirkimo ID</translation>
 <translation id="2016076837307423164">Nepavyko gauti kredencialų</translation>
 <translation id="3890481923176188801">Pirkimas nerastas</translation>
+<translation id="1597517810257794849">„Brave Shields“ apžvalga</translation>
+<translation id="6527203443168158308">Jūsų „Brave Shields“ apžvalga jau čia!</translation>
+<translation id="7740269428140034641">Nuo <ph name="MONTH_YEAR"/> „Brave Shields“ saugo jus blokuodami trečiųjų šalių reklamas ir sekiklius</translation>
+<translation id="4435992432129519269">Tai <ph name="DAYS"/> ramaus naršymo!</translation>
+<translation id="2690057392846590355">„Brave Shields“ saugo jus blokuodami trečiųjų šalių reklamas ir sekiklius</translation>
+<translation id="4884981877882378842">Apie jūsų apžvalgos duomenis</translation>
+<translation id="5115525904151228340">užblokuota reklamų ir sekiklių</translation>
+<translation id="6324794422329272807">Kiekvienas jų norėjo jus stebėti, profiliuoti ar trukdyti jums, ir nė vienam tai nepavyko</translation>
+<translation id="8907201353862732694">laukimo sutaupyta</translation>
+<translation id="7185713382620185902">Laikas, skirtas tam, ko ieškojote, o ne tam, kas ieškojo jūsų</translation>
+<translation id="1751346303675532075">duomenų sutaupyta</translation>
+<translation id="2969277568375686523">Kiekviena reklama eikvoja duomenis, o jūsų duomenys buvo skirti tam, ko iš tiesų norėjote</translation>
+<translation id="607361999174882709">„Brave“ niekada nemato jūsų naršymo. Šie apytiksliai skaičiai lieka jūsų įrenginyje.</translation>
+<translation id="231099825924183065">Paskelbti „X“ platformoje</translation>
+<translation id="5917543368595659622">Paskelbti „Reddit“ svetainėje</translation>
+<translation id="7593571244416615643">Nukopijuosime jūsų paveikslėlį, kad galėtumėte jį įklijuoti į savo įrašą.</translation>
+<translation id="8539624905858785076">Nepavyko nukopijuoti paveikslėlio. Verčiau jį atsisiųskite.</translation>
+<translation id="6381093333392985514">„Brave“ man užblokavo <ph name="BLOCKED"/> skelbimų ir sekliklių, sutaupydama <ph name="TIME_SAVED"/> ir <ph name="DATA_SAVED"/> duomenų. <ph name="HASHTAG"/>. Išbandykite:</translation>
+<translation id="6826437818303194402">„Brave“ man užblokavo <ph name="BLOCKED"/> skelbimų ir sekliklių</translation>
+<translation id="3981082468100234281">Mano „Brave“ apžvalga</translation>
+<translation id="7469812725309524274">Nuo <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Gaukite „Brave“ adresu brave.com</translation>
+<translation id="2943400156390503548">Skaidrės</translation>
+<translation id="6839011575209473747"><ph name="NUMBER"/> skaidrė iš <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Dar nėra ką apžvelgti</translation>
+<translation id="8906328741446243630">„Brave“ dar daug neužblokavo. Naršykite kurį laiką ir sugrįžkite pažiūrėti, ką jums nuveikė „Shields“.</translation>
+<translation id="9045581292218513357">Tai daugiau skelbimų nei pianino klavišų</translation>
+<translation id="6974727000749313705">Tai visa pakuotė popieriaus, po vieną skelbimą kiekviename lape</translation>
+<translation id="7846498484251570687">Tai tūkstantis popierinių gervių – Japonijoje to pakanka vienam norui</translation>
+<translation id="2434726204808465716">Tai daugiau nei visų žvaigždžių, kurias galite matyti naktiniame danguje</translation>
+<translation id="8677873140826691243">Tai po vieną kiekvienai 68 metų gyvenimo dienai</translation>
+<translation id="6227348687076790638">Tai po vieną kiekvienam jūsų galvos plaukui</translation>
+<translation id="3287289684488655844">Tai beveik kiekviena vieta didžiausiame pasaulio stadione</translation>
+<translation id="1966147410421897923">Tai maždaug savaitės įkvėpimų skaičius</translation>
+<translation id="496758040773230218">Tai po vieną kiekvienai pastarųjų 20 metų valandai</translation>
+<translation id="4337152537854285085">Tai daugiau nei visų Suomijos ežerų (o Suomijoje jų tikrai daug)</translation>
+<translation id="4963019914165114841">Tai kiekvienas ryžių grūdelis 5 kg maiše</translation>
+<translation id="6348050699332696649">Tai daugiau nei visų Švedijos salų (o Švedijoje salų daugiau nei bet kurioje kitoje pasaulio šalyje)</translation>
+<translation id="3071610868903345321">Tai visa minia „Indy 500“ lenktynėse – didžiausiame vienos dienos sporto renginyje pasaulyje</translation>
+<translation id="3384736083564281908">Tai po vieną kiekvienai žinomai augalų rūšiai Žemėje</translation>
+<translation id="7743656085003222066">Tai kilometras kiekvienai reklamai (užtektų nukeliauti net iki Mėnulio)</translation>
+<translation id="7530730584118445417">Tai kilogramas kiekvienai reklamai – sunkiau nei Tarptautinė kosminė stotis</translation>
+<translation id="3939410155694318482">Tai beveik po vieną kiekvienam „Karo ir taikos“ žodžiui</translation>
+<translation id="8358697632864452273">Tai tiek pat, kiek žodžių yra Oksfordo anglų kalbos žodyne</translation>
+<translation id="5571305807913904637">Tai po vieną kiekvienam širdies dūžiui per savaitę</translation>
+<translation id="5579833340517085586">Tai kilometras kiekvienai reklamai (užtektų nukeliauti iki Mėnulio ir atgal)</translation>
+<translation id="7501366198939721328">Tai beveik po vieną kiekvienam Šekspyro kada nors parašytam žodžiui</translation>
+<translation id="1456594665581376412">Tai beveik po vieną kiekvienam HD ekrano taškui</translation>
+<translation id="2525716261810784860">Tai 11 dienų iš eilės skaičiavimo – po vieną reklamą per sekundę</translation>
+<translation id="602559126470298108">Tai daugiau, nei yra plytelių ant Sidnėjaus operos rūmų burių</translation>
+<translation id="3153639327269683085">Tai tiek, kiek kniedžių yra abiejuose Auksinių vartų tilto bokštuose</translation>
+<translation id="5932641238617513772">Tai tiek, kiek žodžių yra romane „Prarasto laiko beieškant“ – ilgiausiame kada nors parašytame romane</translation>
+<translation id="4718975759821064361">Tai tiek, kiek gnu dalyvauja Didžiojoje migracijoje per Serengetį</translation>
+<translation id="603654778693895576">Tai po vieną kiekvienam Barselonos gyventojui</translation>
+<translation id="5383502542328946675">Tai beveik tiek, kiek akmenų panaudota Didžiajai Gizos piramidei pastatyti</translation>
+<translation id="5005362119544844580">Tai lygiai viena TV reklama, kurios jums nereikėjo žiūrėti</translation>
+<translation id="1693337562644712684">Tai užtektų bent kartą tinkamai išsivalyti dantis</translation>
+<translation id="1763815414430408209">Tai kava prancūzišku spaustuvu, nuo pradžios iki galo</translation>
+<translation id="2407596578797740219">Tai trumpas pogulis – eikite pamiegoti</translation>
+<translation id="8217725244629244987">Tai visas Pomodoro susikaupimo ciklas</translation>
+<translation id="6977838567113347038">Tai valandos trukmės jogos užsiėmimas, namaste</translation>
+<translation id="4147038589415996449">Tai visos 90 minučių trukmės futbolo rungtynės</translation>
+<translation id="158321874624558225">Tai visas filmas, kartu su titrais</translation>
+<translation id="3171377253733315701">Tai trumpo skrydžio trukmė, nuo vartų iki vartų</translation>
+<translation id="2827741487657810958">Tai lėtai troškinamo patiekalo gaminimas, nuo pradžios iki galo</translation>
+<translation id="853295293393920685">Tiek užtrunka iškepti duoną nuo nulio, įskaitant kilimo laiką</translation>
+<translation id="1004485059175412945">Tiek užtrunka sužaisti visas 18 golfo duobučių</translation>
+<translation id="5719123152692630672">Tiek užtrunka įveikti maratoną vidutiniu tempu</translation>
+<translation id="1969185263998355368">Tai ilgiau nei ilgiausias Vimbldono finalas per visą istoriją</translation>
+<translation id="8684383984893273025">Tiek užtrunka užkopti į Fudžio kalno viršūnę</translation>
+<translation id="5924289301323663242">Tiek trunka skrydis iš Niujorko į Londoną</translation>
+<translation id="220362675409106521">Tai visas nakties miegas</translation>
+<translation id="3159531662395695204">Tiek trunka visa „Žiedų valdovo“ filmų trilogija</translation>
+<translation id="5655594403778275903">Tai visas 10 serijų sezonas, neperšokant intro</translation>
+<translation id="3388806602672635803">Tai visa 12 valandų pamaina</translation>
+<translation id="7830782014513518501">Tiek užtrunka „Ironman“ triatlonas vidutiniu tempu</translation>
+<translation id="8112693810624718176">Tiek per parą miega katė</translation>
+<translation id="4668588238427629225">Tiek trunka visos keturios Vagnerio „Nibelungo žiedo“ operos</translation>
+<translation id="3704545821610725721">Tiek trunka ilgiausias pasaulyje skrydis be tarpinių nusileidimų</translation>
+<translation id="8505035986259394626">Tiek laiko pakanka naujo įgūdžio pagrindams išmokti</translation>
+<translation id="498694198994218935">Tiek per parą miega koala</translation>
+<translation id="5856080379736729049">Tiek laiko radijo signalas keliauja iki „Voyager 1“</translation>
+<translation id="5320160216816356177">Tai visa para Marse</translation>
+<translation id="1483489262539510329">Tiek laiko pakanka nueiti 100 km, įskaitant pertraukas</translation>
+<translation id="6484843907796703401">Tiek trunka visas „Žiedų valdovas“ nuo pradžios iki pabaigos</translation>
+<translation id="4339304541896324729">Tai daugiau atminties nei turėjo kompiuteris, nuleidęs žmones Mėnulyje</translation>
+<translation id="8865135238581070775">Tai pilna diskelio talpa (paklauskite tėvų)</translation>
+<translation id="1249722515253086408">Tai ištisa daina</translation>
+<translation id="3514591532903666971">Tai visas albumas, nieko neperjungiant</translation>
+<translation id="4623094615984680179">Tai pilnas kompaktinis diskas – prisimenate, kaip juos įrašydavome?</translation>
+<translation id="4907102046711959728">Tai valanda srautinio vaizdo</translation>
+<translation id="3274662616564832703">Tiek užtektų „Windows XP“ įdiegti</translation>
+<translation id="3287527818550171426">Tai visa para Hablo kosminio teleskopo duomenų</translation>
+<translation id="4829397751264656861">Tai valandos trukmės HD vaizdo skambutis, kurį galėjo pakeisti el. laiškas</translation>
+<translation id="6655577269887585812">Tai visas jūsų genomas, išrašytas raidė po raidės</translation>
+<translation id="7945925231628802939">Tai apie 1 000 nuotraukų telefonu – viena labai kruopšti atostogų kelionė</translation>
+<translation id="1616594479194849858">Tai visas filmas, spragėsiai – už jūsų sąskaitą</translation>
+<translation id="6802033850537993825">Tai visas pirmasis „iPod“: 1 000 dainų jūsų kišenėje</translation>
+<translation id="620883899462257887">Tai visas „Linux“ diegimo atvaizdis</translation>
+<translation id="7054727553411890670">Tai valanda 4K srautinio vaizdo</translation>
+<translation id="5879182366165117173">Tai visa pirmojo „iPhone“ atmintis</translation>
+<translation id="2282875203981150280">Tai visas 10 serijų sezonas SD kokybe</translation>
+<translation id="7954562209409372211">Tai savaitė muzikos be jokio pasikartojimo</translation>
+<translation id="4205997318004479166">Tai dviejų valandų filmas 4K kokybe</translation>
+<translation id="5280088023831496157">Tiek telpa į nemokamą „Google“ paskyrą</translation>
+<translation id="5526068413468035748">Tai pilnas „Kindle“: tūkstančiai knygų</translation>
+<translation id="4237446067413104917">Tiek mobiliojo ryšio duomenų vidutinis išmanusis telefonas sunaudoja per mėnesį</translation>
+<translation id="3331754555276848252">Tai maždaug visas anglų kalbos „Vikipedijos“ tekstas</translation>
+<translation id="2433789487830518533">Tai visa „Žiedų valdovo“ filmų trilogija, transliuojama HD kokybe</translation>
+<translation id="4252804940910585434">Tai vos vienas šiuolaikinio vaizdo žaidimo atnaujinimas, rimtai</translation>
+<translation id="8345870985050303223">Tai visa pirmosios „Nintendo Switch“ atmintis</translation>
+<translation id="1301385220243628108">Tai 12 valandų HD maratonas – savaitgalis išspręstas</translation>
+<translation id="2887899798880693126">Tai apie 10 000 nuotraukų telefonu – kelerių metų galerija</translation>
+<translation id="1390316644084257473">Tai valanda 4K filmuotos medžiagos tiesiai iš veiksmo kameros</translation>
+<translation id="6694790227880525876">Tai beveik visa para Jameso Webbo kosminio teleskopo duomenų</translation>
 <translation id="5713644099811900409">„Brave“ paskyra</translation>
 <translation id="2906576968270573525">Prisijunkite arba sukurkite „Brave“ paskyrą</translation>
 <translation id="6972754398087986839">Pradėkite</translation>
@@ -2985,7 +3142,7 @@ Būkite prisijungę!</translation>
 <translation id="4424262960694990728">Reikalingas veiksmas</translation>
 <translation id="847260521336960132">Paskyros informacija</translation>
 <translation id="5399593843842221768">Asmeninė informacija apie jūsų Brave paskyrą.</translation>
-<translation id="5771731269320499905">Brave paskyros informacija</translation>
+<translation id="3423244189894451567">Darbo pradžia – paskyra</translation>
 <translation id="5538654494923870167">Pradėkite naudotis „Brave“ paskyra</translation>
 <translation id="1544145635547515689">Sukurti „Brave“ paskyrą</translation>
 <translation id="3828644479849256404">Jau turite paskyrą? Prisijunkite</translation>

@@ -298,9 +298,7 @@ BraveSessionCache::CreateWebGLFarbledExtensionHandler(const bool is_webgl2) {
   auto level = GetBraveFarblingLevel(
       is_webgl2 ? ContentSettingsType::BRAVE_WEBCOMPAT_WEBGL2
                 : ContentSettingsType::BRAVE_WEBCOMPAT_WEBGL);
-  DCHECK(base::FeatureList::IsEnabled(
-             blink::features::kWebGLBalancedFingerprintingProtection) &&
-         level == BraveFarblingLevel::BALANCED);
+  DCHECK_EQ(level, BraveFarblingLevel::BALANCED);
 
   // Check no handler was created before.
   if (is_webgl2) {

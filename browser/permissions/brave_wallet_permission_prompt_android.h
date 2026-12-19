@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_PERMISSIONS_BRAVE_WALLET_PERMISSION_PROMPT_ANDROID_H_
 
 #include <memory>
-#include <string>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
@@ -57,7 +56,7 @@ class BraveWalletPermissionPrompt
  protected:
   // BraveDappPermissionPromptDialogController::Delegate:
   void OnDialogDismissed() override;
-  void ConnectToSite(const std::vector<std::string>& accounts,
+  void ConnectToSite(std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
                      int permission_lifetime_option) override;
   void CancelConnectToSite() override;
 

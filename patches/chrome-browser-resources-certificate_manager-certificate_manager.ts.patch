@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/certificate_manager/certificate_manager.ts b/chrome/browser/resources/certificate_manager/certificate_manager.ts
-index 5488a0f999381f72de2b8b779ae23d57a6082d31..0854418c2f4de61f25714b97710c48728727ab68 100644
+index 6c74c4ca64fb412888f19c739c3cf0e512e3063a..64f1245aab611c9e896d8b9200ddea49bd949b94 100644
 --- a/chrome/browser/resources/certificate_manager/certificate_manager.ts
 +++ b/chrome/browser/resources/certificate_manager/certificate_manager.ts
-@@ -480,4 +480,3 @@ declare global {
+@@ -492,4 +492,3 @@ declare global {
    }
  }
  

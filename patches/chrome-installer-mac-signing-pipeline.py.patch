@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/mac/signing/pipeline.py b/chrome/installer/mac/signing/pipeline.py
-index f110da104113d781ca1f307e61d74845e722322b..f255f9cb304c75da8d5c3fda587fedf508e5aca1 100644
+index f110da104113d781ca1f307e61d74845e722322b..bf8e18b8ea0f36e4497c6eb092d1f68411cfdf18 100644
 --- a/chrome/installer/mac/signing/pipeline.py
 +++ b/chrome/installer/mac/signing/pipeline.py
 @@ -908,6 +908,9 @@ async def sign_all(
@@ -16,5 +16,5 @@ index f110da104113d781ca1f307e61d74845e722322b..f255f9cb304c75da8d5c3fda587fedf5
          for path in staple_paths:
              notarize.staple(path)
      _tag_pkg_distributions(pkgs_to_tag, tag_tool=tag_tool)
-+
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_file; inline_file("//brave/chromium_src/chrome/installer/mac/signing/pipeline.py", globals(), locals())

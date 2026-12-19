@@ -6,6 +6,7 @@
 #include "brave/browser/browser_context_keyed_service_factories.h"
 
 #include "base/feature_list.h"
+#include "brave/browser/brave_account/brave_account_dependent_services_factory.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/browser/brave_adaptive_captcha/brave_adaptive_captcha_service_factory.h"
 #include "brave/browser/brave_origin/brave_origin_service_factory.h"
@@ -255,6 +256,7 @@ void EnsureBrowserContextKeyedServiceFactoriesBuilt() {
 #endif
 
   if (brave_account::features::IsBraveAccountEnabled()) {
+    brave_account::BraveAccountDependentServicesFactory::GetInstance();
     brave_account::BraveAccountServiceFactory::GetInstance();
   }
 

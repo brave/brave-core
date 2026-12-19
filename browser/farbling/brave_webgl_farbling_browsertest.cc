@@ -4,13 +4,14 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include <algorithm>
-#include <optional>
 #include <vector>
 
 #include "base/path_service.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/token.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -25,7 +26,6 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
-#include "third_party/blink/public/common/features.h"
 
 using brave_shields::ControlType;
 
@@ -58,8 +58,7 @@ bool IsFakeExtensionName(std::string_view name) {
 }
 
 void VerifyBalancedFarblingExtensions(const std::string& actual_off,
-                                      const std::string& actual_balanced,
-                                      bool expect_farbling) {
+                                      const std::string& actual_balanced) {
   auto actual_extensions_list = base::SplitString(
       actual_off, ",", base::TRIM_WHITESPACE, base::SPLIT_WANT_ALL);
   std::sort(actual_extensions_list.begin(), actual_extensions_list.end());
@@ -73,13 +72,9 @@ void VerifyBalancedFarblingExtensions(const std::string& actual_off,
   std::ranges::set_difference(actual_balanced_extensions_list,
                               actual_extensions_list, std::back_inserter(diff));
 
-  if (expect_farbling) {
-    // This should contain one of the farbled values.
-    ASSERT_EQ(diff.size(), 1u);
-    EXPECT_TRUE(IsFakeExtensionName(diff[0])) << diff[0];
-  } else {
-    EXPECT_EQ(actual_balanced_extensions_list, actual_extensions_list);
-  }
+  // This should contain one of the farbled values.
+  ASSERT_EQ(diff.size(), 1u);
+  EXPECT_TRUE(IsFakeExtensionName(diff[0])) << diff[0];
 }
 
 }  // namespace
@@ -159,6 +154,10 @@ class BraveWebGLFarblingBrowserTest : public InProcessBrowserTest {
 
  protected:
   base::test::ScopedFeatureList scoped_feature_list_;
+
+ private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
 };
 
 IN_PROC_BROWSER_TEST_F(BraveWebGLFarblingBrowserTest,
@@ -215,55 +214,22 @@ IN_PROC_BROWSER_TEST_F(BraveWebGLFarblingBrowserTest, GetAttachedShaders) {
             "[object WebGLShader]");
 }
 
-class BraveWebGLExtensionFarblingTest
-    : public BraveWebGLFarblingBrowserTest,
-      public testing::WithParamInterface<bool> {
+class BraveWebGLExtensionFarblingTest : public BraveWebGLFarblingBrowserTest {
  public:
-  BraveWebGLExtensionFarblingTest() {
-    if (GetParam()) {
-      get_parameter_feature_list_.InitWithFeatures(
-          {blink::features::kWebGLBalancedFingerprintingProtection}, {});
-    } else {
-      get_parameter_feature_list_.InitWithFeatures(
-          {}, {blink::features::kWebGLBalancedFingerprintingProtection});
-    }
-  }
-
-  std::string GetExpectedString(
-      TestFarblingLevel level,
-      std::optional<std::string> expected_override = std::nullopt) {
-    if (expected_override.has_value()) {
-      return expected_override.value();
-    }
-    if (level == TestFarblingLevel::MAXIMUM) {
-      return "uAfPPuXL,aseXyZzC";
-    } else if (level == TestFarblingLevel::BALANCED) {
-      if (GetParam()) {
+  std::string GetExpectedString(TestFarblingLevel level) {
+    switch (level) {
+      case TestFarblingLevel::MAXIMUM:
+        return "uAfPPuXL,aseXyZzC";
+      case TestFarblingLevel::BALANCED:
         return "Brave,Brave";
-      } else {
-        ADD_FAILURE() << "Must provide a valid expected_override";
+      case TestFarblingLevel::OFF:
+        ADD_FAILURE() << "No fixed expectation for OFF";
         return "";
-      }
-    } else {
-      ADD_FAILURE() << "Must provide a valid expected_override";
-      return "";
     }
   }
-
- private:
-  base::test::ScopedFeatureList get_parameter_feature_list_;
 };
 
-INSTANTIATE_TEST_SUITE_P(
-    /* no prefix */,
-    BraveWebGLExtensionFarblingTest,
-    testing::Bool(),
-    [](const testing::TestParamInfo<bool>& info) {
-      return info.param ? "WebGLBalancedFingerprintingProtection_Enabled"
-                        : "WebGLBalancedFingerprintingProtection_Disabled";
-    });
-
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        FarbleVendorAndRendererDebugInfoWebGL) {
   std::string domain = "a.com";
   GURL url = embedded_test_server()->GetURL(domain, "/getParameter.html");
@@ -295,20 +261,17 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
   EXPECT_NE(actual_value_off, actual_value_maximum);
 
   // Farbling level: balanced (default)
-  // If feature flag was "on", we do farbling otherwise not.
   SetFingerprintingDefault(domain);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   std::string actual_value_balanced =
       EvalJs(contents(), kGetWebGL1).ExtractString();
-  auto expected_value_balanced = GetExpectedString(
-      TestFarblingLevel::BALANCED, /*expected_override= */
-      GetParam() ? std::nullopt : std::optional<std::string>(actual_value_off));
-  EXPECT_EQ(expected_value_balanced, actual_value_balanced);
+  EXPECT_EQ(GetExpectedString(TestFarblingLevel::BALANCED),
+            actual_value_balanced);
   // Check never the same as "maximum" state.
   EXPECT_NE(actual_value_balanced, actual_value_maximum);
 }
 
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        FarbleGetSupportedExtensions) {
   std::string domain = "a.com";
   GURL url =
@@ -335,11 +298,10 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   const auto actual_balanced_value =
       EvalJs(contents(), kGetWebGL1Extensions).ExtractString();
-  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value,
-                                   GetParam());
+  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value);
 }
 
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest, FarbleGetExtension) {
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest, FarbleGetExtension) {
   std::string domain = "a.com";
   GURL url = embedded_test_server()->GetURL(domain, "/getExtension.html");
   const std::string kExpectedExtensionListMax = "WEBGL_debug_renderer_info";
@@ -364,11 +326,10 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest, FarbleGetExtension) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   const auto actual_balanced_value =
       EvalJs(contents(), kTitleScript).ExtractString();
-  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value,
-                                   GetParam());
+  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value);
 }
 
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        GetExtensionWithInvalidName) {
   std::string domain = "a.com";
   GURL url = embedded_test_server()->GetURL(domain, "/getExtension.html");
@@ -398,7 +359,7 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
 // before calling getExtension(). Chromium matches case-insensitively; Brave's
 // farbling wrapper must do the same or createRegl fails and Plotly shows
 // "WebGL is not supported by your browser".
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        GetExtensionMatchesCaseInsensitivelyLikeRegl) {
   const std::string domain = "a.com";
   const GURL url = embedded_test_server()->GetURL(domain, "/getExtension.html");
@@ -429,7 +390,7 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
   run_checks("farbling balanced");
 }
 
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        FarbleGetSupportedExtensionsWebGL2) {
   std::string domain = "a.com";
   GURL url =
@@ -457,12 +418,11 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   const auto actual_balanced_value =
       EvalJs(contents(), kGetWebGL2Extensions).ExtractString();
-  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value,
-                                   GetParam());
+  VerifyBalancedFarblingExtensions(actual_value_off, actual_balanced_value);
 }
 
 // Regression test for https://github.com/brave/brave-browser/issues/57736
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        WebGL1ExtensionsNotContaminatedByWebGL2) {
   const std::string domain = "a.com";
   const GURL url =
@@ -499,7 +459,7 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
 }
 
 // Regression test for https://github.com/brave/brave-browser/issues/57736
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        WebGL2ExtensionsNotContaminatedByWebGL1) {
   const std::string domain = "a.com";
   const GURL url =
@@ -537,7 +497,7 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
 
 // BRAVE_WEBCOMPAT_WEBGL and BRAVE_WEBCOMPAT_WEBGL2 exceptions must apply only
 // to their respective API versions.
-IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
+IN_PROC_BROWSER_TEST_F(BraveWebGLExtensionFarblingTest,
                        WebcompatExceptionsAreIndependentPerWebGLVersion) {
   const std::string domain = "a.com";
   const GURL url =
@@ -592,14 +552,9 @@ IN_PROC_BROWSER_TEST_P(BraveWebGLExtensionFarblingTest,
 
 // BRAVE_WEBCOMPAT_WEBGL and BRAVE_WEBCOMPAT_WEBGL2 must independently control
 // UNMASKED_VENDOR_WEBGL / UNMASKED_RENDERER_WEBGL farbling.
-IN_PROC_BROWSER_TEST_P(
+IN_PROC_BROWSER_TEST_F(
     BraveWebGLExtensionFarblingTest,
     DebugInfoWebcompatExceptionsAreIndependentPerWebGLVersion) {
-  // Balanced "Brave" farbling only applies when the feature is enabled.
-  if (!GetParam()) {
-    GTEST_SKIP() << "Requires kWebGLBalancedFingerprintingProtection";
-  }
-
   const std::string domain = "a.com";
   const GURL url = embedded_test_server()->GetURL(domain, "/getParameter.html");
   const std::string kBraveDebugInfo = "Brave,Brave";

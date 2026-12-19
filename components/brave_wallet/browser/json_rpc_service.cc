@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -17,7 +18,6 @@
 #include "base/check.h"
 #include "base/containers/extend.h"
 #include "base/containers/fixed_flat_map.h"
-#include "base/containers/flat_set.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
 #include "base/no_destructor.h"
@@ -315,8 +315,12 @@ constexpr char kAccountNotCreatedError[] = "could not find account";
 
 bool HasDuplicateNftIds(
     const std::vector<mojom::NftIdentifierPtr>& nft_identifiers) {
-  return base::flat_set<mojom::NftIdentifierPtr>(CloneVector(nft_identifiers))
-             .size() != nft_identifiers.size();
+  // Detects duplicates by sorting references and checking adjacent elements.
+  std::vector<std::reference_wrapper<const mojom::NftIdentifierPtr>> sorted(
+      nft_identifiers.begin(), nft_identifiers.end());
+  std::ranges::sort(sorted, std::less<mojom::NftIdentifierPtr>());
+  return std::ranges::adjacent_find(
+             sorted, std::equal_to<mojom::NftIdentifierPtr>()) != sorted.end();
 }
 
 std::optional<std::string_view> GetEthBalanceScannerContractAddressForChain(

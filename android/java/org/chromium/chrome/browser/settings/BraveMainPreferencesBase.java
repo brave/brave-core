@@ -129,8 +129,15 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     private final HashMap<String, Preference> mRemovedPreferences = new HashMap<>();
     private @Nullable BraveAccountSectionController mAccountController;
+    private @Nullable BraveEmailAliasesSectionController mEmailAliasesController;
     private @Nullable VpnCalloutPreference mVpnCalloutPreference;
     private boolean mNotificationClicked;
+
+    // Whether Browser Lock was reachable (reauth feature available + device screen lock
+    // configured) as of the last time this fragment resumed. The settings search index is a
+    // session-long-cached singleton that isn't rebuilt just because this fragment resumed — see
+    // invalidateSearchIndexIfBrowserLockGatingChanged().
+    private @Nullable Boolean mLastKnownBrowserLockIndexable;
 
     // Observes the profile policy service so we can defer the policy-controlled feature rows
     // until Brave Origin policies are merged into the managed pref store. See
@@ -152,6 +159,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         CustomizeBraveMenu.propagateMenuItemExtras(findPreference(PREF_APPEARANCE), getArguments());
 
         mAccountController = BraveAccountSectionController.maybeCreate(this);
+        mEmailAliasesController = BraveEmailAliasesSectionController.maybeCreate(this);
 
         overrideChromiumPreferences();
         initRateBrave();
@@ -449,6 +457,13 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         int passwordsAndAutofillSectionOrder = displaySectionOrder;
         setPreferenceOrder(
                 MainSettings.PREF_AUTOFILL_AND_PASSWORDS, ++passwordsAndAutofillSectionOrder);
+        if (mEmailAliasesController != null) {
+            setPreferenceOrder(
+                    BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES,
+                    ++passwordsAndAutofillSectionOrder);
+        } else {
+            removePreferenceIfPresent(BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES);
+        }
 
         int supportSectionOrder = passwordsAndAutofillSectionOrder;
         setPreferenceOrder(PREF_SUPPORT_SECTION, ++supportSectionOrder);
@@ -533,6 +548,8 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     }
 
     private void updatePreferenceIcons() {
+        updatePreferenceIcon(
+                BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES, R.drawable.ic_email_shield);
         updatePreferenceIcon(PREF_CONTENT_SETTINGS, R.drawable.ic_tune);
         updatePreferenceIcon(PREF_DOWNLOADS, R.drawable.ic_download);
         updatePreferenceIcon(PREF_LANGUAGES, R.drawable.ic_product_translate);
@@ -576,7 +593,10 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
         Preference browserLockPref = findPreference(PREF_BROWSER_LOCK);
         if (browserLockPref != null && getActivity() != null) {
-            if (!IncognitoReauthSettingUtils.isDeviceScreenLockEnabled()) {
+            boolean deviceScreenLockEnabled =
+                    IncognitoReauthSettingUtils.isDeviceScreenLockEnabled();
+            invalidateSearchIndexIfBrowserLockGatingChanged(deviceScreenLockEnabled);
+            if (!deviceScreenLockEnabled) {
                 // No screen lock: show the upstream "Turn on screen lock in Android settings"
                 // link text as the summary and redirect the tap directly to OS security settings
                 // so the user isn't sent into a useless sub-screen.
@@ -595,10 +615,28 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                             return true;
                         });
             } else {
-                browserLockPref.setSummary(R.string.brave_browser_lock_screen_description);
+                // The description is shown inside the Browser lock screen itself.
+                browserLockPref.setSummary(null);
                 browserLockPref.setOnPreferenceClickListener(null);
             }
         }
+    }
+
+    // The search index (unlike browserLockPref's own summary/click-listener above, which this
+    // method already refreshes on every resume) isn't rebuilt just because this fragment
+    // resumed — it's a singleton cached for the lifetime of the Settings activity. Without this,
+    // a user who leaves Settings open, configures a device screen lock from OS settings, and
+    // comes back would keep getting stale Browser Lock search results until Settings is fully
+    // closed and reopened. Detect the transition and force a rebuild on the next search.
+    private void invalidateSearchIndexIfBrowserLockGatingChanged(boolean deviceScreenLockEnabled) {
+        boolean indexable =
+                IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
+                        && deviceScreenLockEnabled;
+        if (mLastKnownBrowserLockIndexable != null && mLastKnownBrowserLockIndexable != indexable) {
+            SettingsIndexData indexData = SettingsIndexData.getInstance();
+            if (indexData != null) indexData.setNeedsIndexing();
+        }
+        mLastKnownBrowserLockIndexable = indexable;
     }
 
     private void overrideChromiumPreferences() {
@@ -745,9 +783,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     }
 
     /**
-     * Hides the policy-controlled feature rows (VPN/Rewards-News/Wallet/Leo and the VPN promo
-     * callout) for Brave Origin subscribers until the profile policy service has finished applying
-     * Brave Origin policies, then evaluates their real policy state.
+     * Hides the policy-controlled feature rows (VPN/Rewards-News/Wallet/Leo/Email Aliases and the
+     * VPN promo callout) for Brave Origin subscribers until the profile policy service has finished
+     * applying Brave Origin policies, then evaluates their real policy state.
      *
      * <p>Brave Origin merges its feature policies into the managed pref store as part of profile
      * policy initialization. In the brief window before that completes -- most visibly when the
@@ -810,6 +848,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         checkNewsPolicyAndUpdatePreference();
         checkVpnPolicyAndUpdatePreference();
         checkWalletPolicyAndUpdatePreference();
+        if (mEmailAliasesController != null) {
+            mEmailAliasesController.updateVisibility();
+        }
     }
 
     /** Toggles visibility of every policy-controlled feature surface still on the screen. */
@@ -819,6 +860,15 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         setPreferenceVisibleIfPresent(PREF_BRAVE_VPN, visible);
         setPreferenceVisibleIfPresent(PREF_BRAVE_WALLET, visible);
         setPreferenceVisibleIfPresent(PREF_BRAVE_VPN_CALLOUT, visible);
+        if (mEmailAliasesController != null) {
+            if (visible) {
+                // Email Aliases is hidden rather than removed when disabled, so re-evaluate it.
+                mEmailAliasesController.updateVisibility();
+            } else {
+                setPreferenceVisibleIfPresent(
+                        BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES, false);
+            }
+        }
     }
 
     private void setPreferenceVisibleIfPresent(String key, boolean visible) {
@@ -863,6 +913,11 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
             }
             return false;
         }
+        if (BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES.equals(key)) {
+            // Email Aliases opens in its own activity rather than a settings sub-screen.
+            BraveEmailAliasesSectionController.open(ContextUtils.activityFromContext(context));
+            return false;
+        }
         return MainSettings.openSearchResult(
                 context, profile, key, extras, modalDialogManager, shownInTab);
     }
@@ -905,6 +960,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                 PREF_CONTENT_SETTINGS,
                 PREF_BRAVE_EXTENSIONS,
                 PREF_DOWNLOADS,
+                PREF_BROWSER_LOCK,
                 PREF_BRAVE_ORIGIN,
                 MainSettings.PREF_DEFAULT_BROWSER);
         setSearchIndexHeader(
@@ -991,6 +1047,10 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                         indexData.removeEntry(
                                 getUniqueId(BraveAccountSectionController.PREF_BRAVE_ACCOUNT));
                     }
+                    if (!BraveEmailAliasesSectionController.isEnabled(profile)) {
+                        indexData.removeEntry(
+                                getUniqueId(BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES));
+                    }
                     // Leaf switch with no sub-screen to navigate to from search results.
                     indexData.removeEntry(getUniqueId(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE));
                     // Leaf prefs from brave_main_preferences.xml that are conditionally hidden.
@@ -999,6 +1059,10 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                     }
                     if (!shouldShowExtensionsPreference()) {
                         indexData.removeEntry(getUniqueId(PREF_BRAVE_EXTENSIONS));
+                    }
+                    if (!IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
+                            || !IncognitoReauthSettingUtils.isDeviceScreenLockEnabled()) {
+                        indexData.removeEntry(getUniqueId(PREF_BROWSER_LOCK));
                     }
                     // Remove features disabled by Brave Origin or enterprise policy.
                     if (BraveLeoPrefUtils.isLeoDisabledByPolicy(profile)) {

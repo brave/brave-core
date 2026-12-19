@@ -114,3 +114,16 @@ source_set("new_tab_page") {
     ]
   }
 }
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "brave_new_tab_ui_unittest.cc" ]
+
+  deps = [
+    ":new_tab_page",
+    "//components/history/core/browser:features",
+    "//components/ntp_tiles",
+    "//testing/gtest",
+  ]
+}

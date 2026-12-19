@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.h b/chrome/browser/ui/views/translate/translate_bubble_view.h
-index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970afef134a 100644
+index 14ca2a0988201c9af1383da399a65fb98ee43bd2..ffdd10b4cd75aa5ee4ea67967faefbd73acd3330 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view.h
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view.h
-@@ -48,10 +48,10 @@ class View;
+@@ -47,10 +47,10 @@ class View;
  
  class TranslateLanguageSearchView;
  
@@ -15,7 +15,7 @@ index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970
  
   public:
    // Item IDs for the option button's menu.
-@@ -79,16 +79,16 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -78,16 +78,16 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
    DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kErrorMessage);
    DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kOpenLanguageSettings);
  
@@ -36,7 +36,7 @@ index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970
  
    void CloseTranslateBubble();
  
-@@ -120,6 +120,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -119,6 +119,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
    void CloseBubble() override;
  
   private:
@@ -44,7 +44,7 @@ index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970
    // IDs used by TranslateBubbleViewTest to simulate button presses.
    enum ButtonID {
      BUTTON_ID_DONE = 1,
-@@ -233,7 +234,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -232,7 +233,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
  
    // Creates a translate icon for when the bottom branding isn't showing. This
    // should only be used on non-Chrome-branded builds.
@@ -53,7 +53,7 @@ index 5f50f85d361dbaf1f3ed8f4bf833c3342f1f9a72..13ddb5d316b4ae59f7d85a40e4474970
  
    // Creates a three dot options menu button.
    std::unique_ptr<views::Button> CreateOptionsMenuButton();
-@@ -325,7 +326,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -324,7 +325,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
    translate::TranslateErrors error_type_;
  
    // Whether the window is an incognito window.

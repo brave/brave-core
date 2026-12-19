@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Compile the metrics reporting handler in Brave builds, which are not
+      GOOGLE_CHROME_BRANDING. Covers both the opening `#if` and the closing
+      `#endif` comment.
+    regex:
+      pattern: 'BUILDFLAG(GOOGLE_CHROME_BRANDING) &&'
+      replace: '(true) /*BUILDFLAG(GOOGLE_CHROME_BRANDING)*/ &&'
+    count: 2

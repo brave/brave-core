@@ -30,8 +30,13 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeUtils;
 import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
+import org.chromium.components.browser_ui.modaldialog.AppModalPresenter;
 import org.chromium.components.browser_ui.styles.SemanticColorUtils;
 import org.chromium.ui.edge_to_edge.EdgeToEdgeSystemBarColorHelper;
+import org.chromium.ui.modaldialog.ModalDialogManager;
+import org.chromium.ui.modaldialog.ModalDialogManager.ModalDialogPriority;
+import org.chromium.ui.modaldialog.ModalDialogManager.ModalDialogType;
+import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.ui.util.ColorUtils;
 
 import java.util.HashMap;
@@ -81,6 +86,27 @@ public class BraveSettingsActivity extends SettingsActivity {
     protected boolean shouldDrawEdgeToEdgeOnCreate() {
         // Settings applies its own navigation-bar inset, so it can always draw behind the bar.
         return true;
+    }
+
+    @Override
+    protected ModalDialogManager createModalDialogManager() {
+        return createAppModalDialogManager(new AppModalPresenter(this));
+    }
+
+    @VisibleForTesting
+    static ModalDialogManager createAppModalDialogManager(ModalDialogManager.Presenter presenter) {
+        // Native dialogs are tab modal, but there are no tabs here. Shown as app modal, they're
+        // dismissed as such on back or a tap outside.
+        return new ModalDialogManager(presenter, ModalDialogType.APP) {
+            @Override
+            public void showDialog(
+                    PropertyModel model,
+                    @ModalDialogType int dialogType,
+                    @ModalDialogPriority int dialogPriority,
+                    boolean showAsNext) {
+                super.showDialog(model, ModalDialogType.APP, dialogPriority, showAsNext);
+            }
+        };
     }
 
     @Override

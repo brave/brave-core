@@ -1,6 +1,6 @@
 [package]
 name = "find-msvc-tools"
-version = "0.1.15"
+version = "0.1.17"
 edition.workspace = true
 rust-version.workspace = true
 description = "Find windows-specific tools, read MSVC versions from the registry and from COM interfaces"

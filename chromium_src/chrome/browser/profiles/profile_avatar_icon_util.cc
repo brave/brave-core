@@ -32,62 +32,14 @@ const gfx::VectorIcon& GetBraveGuestAvatarIcon();
 
 struct IconResourceInfo;
 
-const IconResourceInfo* GetBraveDefaultAvatarIconResourceInfo(
-    size_t chromium_index);
+// Brave's entry for a default avatar index, or null for upstream's.
+const IconResourceInfo* GetBraveDefaultAvatarIconResourceInfo(size_t index);
 
 size_t GetBraveAvatarIconStartIndex();
 
-#define BRAVE_GET_DEFAULT_AVATAR_ICON_RESOURCE_INFO              \
-  size_t brave_start_index =                                     \
-      kDefaultAvatarIconsCount - kBraveDefaultAvatarIconsCount;  \
-  if (index >= brave_start_index) {                              \
-    size_t brave_icon_index = index - brave_start_index;         \
-    const IconResourceInfo* brave_icon =                         \
-        GetBraveDefaultAvatarIconResourceInfo(brave_icon_index); \
-    if (brave_icon)                                              \
-      return brave_icon;                                         \
-  }
-
-#define BRAVE_GET_MODERN_AVATAR_ICON_START_INDEX \
-  return GetBraveAvatarIconStartIndex();
-
-#define BRAVE_GET_ICONS_AND_LABELS_FOR_PROFILE_AVATAR_SELECTOR_NOT_SIGNED_IN \
-  avatars.erase(avatars.begin());                                            \
-  generic_avatar_info = GetDefaultProfileAvatarIconAndLabel_Brave(           \
-      colors.default_avatar_fill_color, colors.default_avatar_stroke_color,  \
-      selected_avatar_idx == GetPlaceholderAvatarIndex());                   \
-  avatars.Insert(avatars.begin(), base::Value(std::move(generic_avatar_info)));
-
-// It is necessary to match the declaration for this function to be referred to
-// by the translation unit, otherwise it cannot tell that the last argument can
-// have a default value.
-gfx::Image GetPlaceholderAvatarIconWithColors_ChromiumImpl(
-    SkColor fill_color,
-    SkColor stroke_color,
-    int size,
-    const PlaceholderAvatarIconParams& icon_params = {});
-
 }  // namespace profiles
 
-// Override some functions (see implementations for details).
-#define IsDefaultAvatarIconUrl IsDefaultAvatarIconUrl_ChromiumImpl
-#define GetGuestAvatar GetGuestAvatar_ChromiumImpl
-#define GetPlaceholderAvatarIconWithColors \
-  GetPlaceholderAvatarIconWithColors_ChromiumImpl
-#define GetDefaultProfileAvatarIconAndLabel \
-  GetDefaultProfileAvatarIconAndLabel_ChromiumImpl
-#define GetPlaceholderAvatarIconVisibleAgainstBackground \
-  GetPlaceholderAvatarIconVisibleAgainstBackground_ChromiumImpl
-
 #include <chrome/browser/profiles/profile_avatar_icon_util.cc>
-#undef GetPlaceholderAvatarIconVisibleAgainstBackground
-#undef GetDefaultProfileAvatarIconAndLabel
-#undef GetPlaceholderAvatarIconWithColors
-#undef GetGuestAvatar
-#undef IsDefaultAvatarIconUrl
-#undef BRAVE_GET_ICONS_AND_LABELS_FOR_PROFILE_AVATAR_SELECTOR_NOT_SIGNED_IN
-#undef BRAVE_GET_MODERN_AVATAR_ICON_START_INDEX
-#undef BRAVE_GET_DEFAULT_AVATAR_ICON_RESOURCE_INFO
 
 namespace profiles {
 
@@ -99,6 +51,10 @@ const IconResourceInfo* GetBraveDefaultAvatarIconResourceInfo(size_t index) {
 #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
   return nullptr;
 #else
+  if (index < GetBraveAvatarIconStartIndex()) {
+    return nullptr;
+  }
+  index -= GetBraveAvatarIconStartIndex();
   CHECK_LT(index, kBraveDefaultAvatarIconsCount);
   // Keep the chromium naming style for compatibility with format compare
   // methods, such as profile::IsDefaultAvatarIconUrl.
@@ -184,59 +140,6 @@ const IconResourceInfo* GetBraveDefaultAvatarIconResourceInfo(size_t index) {
                 "kBraveDefaultAvatarIconsCount but should be the same.");
   return &kResourceInfo[index];
 #endif
-}
-
-bool IsDefaultAvatarIconUrl(std::string_view url, size_t* icon_index) {
-  // Brave supports user choosing the placeholder avatar, Chromium does not.
-  if (url.compare(GetPlaceholderAvatarIconUrl()) == 0) {
-    *icon_index = GetPlaceholderAvatarIndex();
-    return true;
-  }
-  return IsDefaultAvatarIconUrl_ChromiumImpl(url, icon_index);
-}
-
-ui::ImageModel GetGuestAvatar(int size) {
-  return ui::ImageModel::FromVectorIcon(GetBraveGuestAvatarIcon(),
-                                        ui::kColorIcon, size);
-}
-
-gfx::Image GetPlaceholderAvatarIconWithColors(
-    SkColor fill_color,
-    SkColor stroke_color,
-    int size,
-    const PlaceholderAvatarIconParams& icon_params) {
-  return ui::ResourceBundle::GetSharedInstance().GetImageNamed(
-      GetPlaceholderAvatarIconResourceID());
-}
-
-gfx::Image GetPlaceholderAvatarIconVisibleAgainstBackground(
-    SkColor profile_color_seed,
-    int size,
-    AvatarVisibilityAgainstBackground visibility) {
-  return ui::ResourceBundle::GetSharedInstance().GetImageNamed(
-      GetPlaceholderAvatarIconResourceID());
-}
-
-// Have to redo implementation here because of the re-definition of the
-// GetPlaceholderAvatarIconWithColors function above which is used in this
-// function. Also, changes the label from "Default Avatar" to our placeholder
-// avatar name.
-base::DictValue GetDefaultProfileAvatarIconAndLabel(SkColor fill_color,
-                                                    SkColor stroke_color,
-                                                    bool selected) {
-  gfx::Image icon = profiles::GetPlaceholderAvatarIconWithColors(
-      fill_color, stroke_color, kAvatarIconSize);
-  size_t index = profiles::GetPlaceholderAvatarIndex();
-  return GetAvatarIconAndLabelDict(
-      webui::GetBitmapDataUrl(icon.AsBitmap()),
-      l10n_util::GetStringUTF16(IDS_BRAVE_AVATAR_LABEL_PLACEHOLDER), index,
-      selected, /*is_gaia_avatar=*/false);
-}
-base::DictValue GetDefaultProfileAvatarIconAndLabel_Brave(SkColor fill_color,
-                                                          SkColor stroke_color,
-                                                          bool selected) {
-  return GetDefaultProfileAvatarIconAndLabel(fill_color, stroke_color,
-                                             selected);
 }
 
 }  // namespace profiles

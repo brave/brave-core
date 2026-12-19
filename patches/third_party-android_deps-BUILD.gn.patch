@@ -1,5 +1,5 @@
 diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.gn
-index 6a3db5324762009deaf56813e6fd84b99299a845..28f37564f43e901e99f8d039e422a800a8e8ad16 100644
+index fa10fae0a47ffe18f5f54d7cec85be8ec4ddf7af..f66fb686e57d8b41394a5276c4a8f02a4cbd2972 100644
 --- a/third_party/android_deps/BUILD.gn
 +++ b/third_party/android_deps/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 6a3db5324762009deaf56813e6fd84b99299a845..28f37564f43e901e99f8d039e422a800
  import("//build/config/android/rules.gni")
  import("overrides.gni")
  
-@@ -1251,6 +1252,7 @@ if (!limit_android_deps) {
+@@ -1256,6 +1257,7 @@ if (!limit_android_deps) {
          ":*",
          "//third_party/androidx:*",
        ]
@@ -18,7 +18,7 @@ index 6a3db5324762009deaf56813e6fd84b99299a845..28f37564f43e901e99f8d039e422a800
        deps = [
          "$google_play_services_package:google_android_datatransport_transport_api_java",
          "$google_play_services_package:google_android_datatransport_transport_runtime_java",
-@@ -1275,6 +1277,7 @@ if (!limit_android_deps) {
+@@ -1280,6 +1282,7 @@ if (!limit_android_deps) {
          ":*",
          "//third_party/androidx:*",
        ]

@@ -118,6 +118,7 @@ test("brave_components_unittests") {
   if (enable_brave_vpn_v2_apps) {
     deps += [
       "//brave/components/brave_vpn/app/v2/agent:unit_tests",
+      "//brave/components/brave_vpn/app/v2/helper:unit_tests",
       "//brave/components/brave_vpn/app/v2/shared:unit_tests",
       "//brave/components/brave_vpn/browser/v2/agent:unit_tests",
     ]
@@ -136,6 +137,10 @@ test("brave_components_unittests") {
   }
 
   if (use_blink) {
+    if (!is_android) {
+      deps +=
+          [ "//brave/components/background_web_contents/content:unit_tests" ]
+    }
     if (enable_local_ai) {
       deps += [
         "//brave/components/history_embeddings:unit_tests",
@@ -150,6 +155,7 @@ test("brave_components_unittests") {
     if (enable_playlist) {
       deps += [ "//brave/components/playlist/content/browser:unit_tests" ]
     }
+    deps += [ "//brave/components/brave_shields/content/browser:unit_tests" ]
     deps += [ "//brave/components/ephemeral_storage:unit_tests" ]
     deps += [ "//brave/components/permissions:content_unit_tests" ]
     if (enable_brave_wallet) {
@@ -159,6 +165,16 @@ test("brave_components_unittests") {
         "//brave/components/decentralized_dns/content:unit_tests",
       ]
     }
+  }
+
+  if (is_android) {
+    # Brave's IsAccountStorageActive override only changes behavior on Android,
+    # and upstream runs the sync tests in //components:components_unittests,
+    # which is not built for Android.
+    deps += [
+      "//brave/chromium_src/components/password_manager/core/browser/features:unit_tests",
+      "//brave/components/password_manager/core/browser/sync:unit_tests",
+    ]
   }
 
   if (is_ios) {

@@ -1282,6 +1282,51 @@ feature's data and lifetime requirements. See
   declarations
 - Global features are rare; most features should be profile-scoped or narrower
 
+**Within a tab, scope data to the object whose lifetime matches it.** The tab
+itself is the `TabInterface`, which sits above the `WebContents`. On desktop, a
+tab can outlive its `WebContents`: discarding the tab replaces the `WebContents`
+(see [ARCH-075](#ARCH-075)), so tab-wide state stored in `WebContentsUserData`
+is lost while a tab feature owned through the `TabInterface` keeps it. A
+`WebContents` in turn typically outlives the `Page` and `RenderFrameHost` of
+each document it has replaced and each `NavigationHandle` that has finished.
+Storing per-navigation, per-page, or per-document state on the tab or the
+`WebContents` (in a tab feature member or `WebContentsUserData`) lets it outlive
+the navigation it describes. A later navigation, a page restored from the
+back/forward cache, or an activated prerender then sees state that belongs to a
+different page. Less often, concurrent navigations or subframes overwrite each
+other's state.
+
+A `WebContents` also doesn't outlive everything it starts. A `NavigationHandle`
+still in flight when the `WebContents` is destroyed ends without committing, and
+keepalive requests such as `fetchLater()` and `navigator.sendBeacon()` can be
+sent after their document and `WebContents` are gone. Code that handles them
+must not assume the `WebContents` or its user data still exists.
+
+| Data describes                           | Attach to                                                                    | Cleared when                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| The tab, across navigations and discards | `TabInterface` (a `BraveTabFeatures` member)                                 | The tab is closed                                                   |
+| The tab's current `WebContents`          | `WebContents` (`WebContentsUserData`, created in `BraveTabFeatures::Init()`) | The `WebContents` is destroyed, including when the tab is discarded |
+| One in-progress navigation               | `NavigationHandle` (`NavigationHandleUserData`)                              | The navigation finishes                                             |
+| One session history entry                | `NavigationEntry` (`SetUserData`)                                            | The entry is removed                                                |
+| The main-frame page                      | `Page` (`PageUserData`)                                                      | The page is destroyed (kept while in back/forward cache)            |
+| One document in any frame                | `RenderFrameHost` (`DocumentUserData`, or `DocumentService`)                 | The frame navigates to a new document or is destroyed               |
+
+```cpp
+// ❌ WRONG - per-page state on the WebContents survives later navigations
+void MyTabHelper::DidFinishNavigation(content::NavigationHandle* handle) {
+  if (ShouldBlock(handle->GetURL())) {
+    page_blocked_ = true;  // still true after navigating to another page
+  }
+}
+
+// ✅ CORRECT - state is destroyed with the page it describes
+void MyTabHelper::DidFinishNavigation(content::NavigationHandle* handle) {
+  if (ShouldBlock(handle->GetURL())) {
+    MyPageData::CreateForPage(handle->GetRenderFrameHost()->GetPage());
+  }
+}
+```
+
 <a id="ARCH-066"></a>
 
 ## ✅ Swap-and-Process for Reentrancy Protection
@@ -2199,3 +2244,73 @@ Extension code should use
 `extensions::util::GetURLForExtensionPermissionCheck(rfh)`, the permission-check
 URL helper that Chromium directs higher-level layers, such as extensions, to
 use. It takes a `RenderFrameHost`.
+
+---
+
+<a id="ARCH-079"></a>
+
+## ❌ Never Use String Matching to Check a URL's Host, Domain, or Origin
+
+**NEVER decide which host, domain, site, or origin a URL belongs to with
+substring, prefix, suffix, or regex matching on the URL spec, host, or origin
+string. Parse the URL and compare its components with the URL APIs instead. This
+is mandatory for any security, privacy, or permission check, where a string
+match lets an attacker-controlled URL pass.**
+
+String matching cannot tell the parts of a URL apart. Each of these checks
+accepts an attacker URL:
+
+| Check                                                | Passes for                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `url.spec().contains("brave.com")`                   | `https://evil.com/?brave.com`                                |
+| `base::StartsWith(url.spec(), "https://brave.com")`  | `https://brave.com.evil.com/`, `https://brave.com@evil.com/` |
+| `base::EndsWith(url.host(), "brave.com")`            | `https://evilbrave.com/`                                     |
+| `url.host().find("brave") != std::string_view::npos` | `https://brave.evil.com/`                                    |
+
+```cpp
+// ❌ WRONG - matches evilbrave.com and brave.com.evil.com
+if (base::EndsWith(url.host(), "brave.com") ||
+    base::StartsWith(url.spec(), "https://brave.com")) {
+  GrantAccess();
+}
+
+// ✅ CORRECT - brave.com or a subdomain of it, over https only
+if (url.SchemeIs(url::kHttpsScheme) && url.DomainIs("brave.com")) {
+  GrantAccess();
+}
+```
+
+Use the API that matches the decision:
+
+- Exact origin: `url::Origin::IsSameOriginWith()`, or `==` between `url::Origin`
+  objects.
+- Exact host: `url.host() == "brave.com"`.
+- Host or any subdomain: `GURL::DomainIs()` or `url::Origin::DomainIs()`. It
+  matches on label boundaries, so `DomainIs("brave.com")` accepts
+  `search.brave.com` but not `evilbrave.com`. It expects a canonical (lowercase)
+  domain, and it does not check the scheme or port, so check `SchemeIs()`
+  separately when it matters.
+- Same site (eTLD+1): `net::SchemefulSite::IsSameSite()` (includes the scheme),
+  or `net::registry_controlled_domains::SameDomainOrHost()` (ignores the scheme)
+  with an explicit `PrivateRegistryFilter`. NEVER compare
+  `GetDomainAndRegistry()` results with `==`: it returns an empty string for IP
+  addresses and hosts without a registrable domain, so unrelated hosts compare
+  equal.
+- Scheme: `GURL::SchemeIs()`, `SchemeIsHTTPOrHTTPS()`, or
+  `SchemeIsCryptographic()`.
+
+Exact membership tests are fine: `kAllowedHosts.contains(url.host())` (or
+`std::ranges::contains(kAllowedHosts, url.host())` for an array) looks up the
+whole host and is not a substring match. Matching on `url.path()` is also fine
+once the scheme and host or origin have been checked with the APIs above. Match
+whole path segments, because `base::StartsWith(url.path(), "/admin")` also
+matches `/administrator`.
+
+Parse strings into a `GURL` and check `is_valid()` before comparing. The same
+rule applies in other languages: in TypeScript, compare `new URL(s).hostname` or
+`.origin` instead of calling `includes()` or `startsWith()` on the string; in
+Java, use `GURL` or `org.chromium.url.Origin`; in Swift, compare `URL.host` and
+`URL.scheme` instead of calling `absoluteString.contains()`.
+
+For a security decision about a frame, check that frame's committed origin
+(`RenderFrameHost::GetLastCommittedOrigin()`), not a URL.

@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_AI_CHAT_AI_CHAT_NOTIFICATION_HELPER_H_
 
 #include <string>
+#include <string_view>
 
 #include "base/memory/raw_ptr.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
@@ -14,6 +15,8 @@
 class Profile;
 
 namespace ai_chat {
+
+inline constexpr std::string_view kAIChatNotificationIdPrefix = "ai_chat.";
 
 // Shows background notifications through the profile's
 // NotificationDisplayService.

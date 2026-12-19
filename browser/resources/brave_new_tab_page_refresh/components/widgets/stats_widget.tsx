@@ -8,6 +8,7 @@ import Icon from '@brave/nala/react/icon'
 
 import { useNewTabState, useNewTabActions } from '../../context/new_tab_context'
 import { getString } from '../../lib/strings'
+import { openLink } from '../common/link'
 import { WidgetMenu } from './widget_menu'
 
 import { style } from './stats_widget.style'
@@ -20,6 +21,7 @@ const adsBlockedFormatter = new Intl.NumberFormat(undefined, {
 export function StatsWidget() {
   const showStats = useNewTabState((s) => s.showShieldsStats)
   const stats = useNewTabState((s) => s.shieldsStats)
+  const recapFeatureEnabled = useNewTabState((s) => s.recapFeatureEnabled)
   const actions = useNewTabActions()
 
   function renderUnits(parts: Intl.NumberFormatPart[]) {
@@ -45,6 +47,11 @@ export function StatsWidget() {
   return (
     <div data-css-scope={style.scope}>
       <WidgetMenu>
+        {recapFeatureEnabled && (
+          <leo-menu-item onClick={() => openLink('chrome://recap')}>
+            <Icon name='history' /> {getString(S.NEW_TAB_STATS_SHOW_RECAP)}
+          </leo-menu-item>
+        )}
         <leo-menu-item onClick={() => actions.setShowShieldsStats(false)}>
           <Icon name='eye-off' /> {getString(S.NEW_TAB_HIDE_STATS_WIDGET_LABEL)}
         </leo-menu-item>

@@ -152,8 +152,8 @@ class QuickSearchItemTests: XCTestCase {
     )
   }
 
-  /// The default engine is pinned first and is never subject to the disabled list.
-  func testQuickSearchItemsPrependsDefaultEngineWhenDisabled() {
+  /// The default engine is pinned first, but the user can still toggle it off.
+  func testQuickSearchItemsExcludesDisabledDefaultEngine() {
     let dataSource = makeDataSource(
       engines: [
         makeEngine(engineID: "google.com", shortName: "Google"),
@@ -163,10 +163,18 @@ class QuickSearchItemTests: XCTestCase {
       disabledIDs: [.engine("google.com")]
     )
 
-    XCTAssertEqual(
-      dataSource.quickSearchItems.map(\.id),
-      [.engine("google.com"), .engine("bing.com")]
+    XCTAssertEqual(dataSource.quickSearchItems.map(\.id), [.engine("bing.com")])
+  }
+
+  func testQuickSearchItemsIsEmptyWhenDisabledDefaultEngineIsTheOnlyEngine() {
+    let dataSource = makeDataSource(
+      engines: [makeEngine(engineID: "google.com", shortName: "Google")],
+      defaultEngineName: "google.com",
+      disabledIDs: [.engine("google.com")]
     )
+
+    XCTAssertTrue(dataSource.quickSearchItems.isEmpty)
+    XCTAssertFalse(dataSource.hasQuickSearchEngines)
   }
 
   func testQuickSearchItemsAppliesStoredOrderAfterDefaultEngine() {

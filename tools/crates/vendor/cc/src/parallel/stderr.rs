@@ -88,5 +88,10 @@ pub fn bytes_available(stderr: &mut ChildStderr) -> Result<usize, Error> {
             ));
         }
     }
-    Ok(bytes_available.try_into().unwrap())
+    bytes_available.try_into().map_err(|_| {
+        Error::new(
+            ErrorKind::IOError,
+            format!("invalid number of bytes available: {bytes_available}"),
+        )
+    })
 }

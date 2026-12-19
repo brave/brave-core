@@ -6,20 +6,9 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_DELETE_ACCOUNT_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_FLOWS_DELETE_ACCOUNT_H_
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/accounts_delete.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -33,23 +22,13 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class DeleteAccount : public FlowBase {
  public:
-  DeleteAccount(
-      AccountStatePrefs& account_state_prefs,
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      const os_crypt_async::Encryptor& encryptor);
-
-  DeleteAccount(const DeleteAccount&) = delete;
-  DeleteAccount& operator=(const DeleteAccount&) = delete;
-
-  ~DeleteAccount();
+  using FlowBase::FlowBase;
 
   void operator()(mojom::Authentication::DeleteAccountCallback callback);
 
  private:
   void OnResponse(mojom::Authentication::DeleteAccountCallback callback,
                   endpoints::AccountsDelete::Response response);
-
-  base::WeakPtrFactory<DeleteAccount> weak_factory_{this};
 };
 
 }  // namespace brave_account

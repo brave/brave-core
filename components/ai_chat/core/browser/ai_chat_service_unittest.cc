@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "base/check.h"
@@ -65,6 +66,7 @@
 #include "components/sync/model/data_type_controller_delegate.h"
 #include "components/sync/model/type_entities_count.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "mojo/public/cpp/bindings/clone_traits.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "services/network/public/cpp/network_context_getter.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -173,6 +175,12 @@ class MockConversationHandlerClient : public mojom::ConversationUI {
   void Disconnect() {
     conversation_handler_remote_.reset();
     conversation_ui_receiver_.reset();
+  }
+
+  // Reports visibility as the WebUI does, waiting until it's handled.
+  void SetVisible(bool visible) {
+    conversation_handler_remote_->ReportConversationIsVisible(visible);
+    conversation_handler_remote_.FlushForTesting();
   }
 
   MOCK_METHOD(void,
@@ -291,10 +299,18 @@ class MockAIChatDatabase : public AIChatDatabase {
               (std::string_view, uint64_t, uint64_t),
               (override));
 
+  MOCK_METHOD(bool,
+              UpdateUploadedFiles,
+              (std::string_view, std::vector<mojom::UploadedFilePtr>),
+              (override));
+
   MOCK_METHOD(bool, DeleteConversationEntry, (std::string_view), (override));
   MOCK_METHOD(bool, DeleteConversation, (std::string_view), (override));
   MOCK_METHOD(bool, DeleteAllData, (), (override));
-  MOCK_METHOD((base::flat_set<GURL>), GetWorkspaceUrls, (), (override));
+  MOCK_METHOD((std::optional<base::flat_set<GURL>>),
+              GetWorkspaceUrls,
+              (),
+              (override));
   MOCK_METHOD((std::optional<std::vector<ClearedAssociatedContentEntry>>),
               DeleteAssociatedWebContent,
               (std::optional<base::Time>, std::optional<base::Time>),
@@ -319,17 +335,30 @@ class MockAIChatDatabase : public AIChatDatabase {
 // Records the workspaces whose data WorkspaceDataDeleter deletes.
 class FakeWorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
  public:
+  // Reports |stored_workspaces| as having stored data, and records in
+  // |deleted_workspaces| those whose data is deleted, which then have none.
   explicit FakeWorkspaceDataDeleterDelegate(
-      std::vector<GURL>& deleted_workspaces)
-      : deleted_workspaces_(deleted_workspaces) {}
+      std::vector<GURL>& deleted_workspaces,
+      base::flat_set<GURL> stored_workspaces = {})
+      : deleted_workspaces_(deleted_workspaces),
+        stored_workspaces_(std::move(stored_workspaces)) {}
 
   // WorkspaceDataDeleter::Delegate:
   void DeleteWorkspaceData(const GURL& workspace_url) override {
     deleted_workspaces_->push_back(workspace_url);
+    stored_workspaces_.erase(workspace_url);
+  }
+
+  // Replies asynchronously, as the real one does.
+  void GetStoredWorkspaceUrls(
+      base::OnceCallback<void(base::flat_set<GURL>)> callback) override {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(callback), stored_workspaces_));
   }
 
  private:
   const raw_ref<std::vector<GURL>> deleted_workspaces_;
+  base::flat_set<GURL> stored_workspaces_;
 };
 
 // Matches generation states in which |uuid| is in |state|.
@@ -426,6 +455,20 @@ void CompleteGeneration(EngineConsumer::GenerationCompletedCallback resolve) {
       mojom::ConversationEntryEvent::NewCompletionEvent(
           mojom::CompletionEvent::New("")),
       std::nullopt)));
+}
+
+// Response text, so a generation completes successfully rather than as an
+// empty response.
+mojom::ConversationEntryEventPtr Answer() {
+  return mojom::ConversationEntryEvent::NewCompletionEvent(
+      mojom::CompletionEvent::New("Answer"));
+}
+
+// A tool use request for "test_tool" with nothing for the user to answer yet.
+mojom::ConversationEntryEventPtr ToolUse() {
+  return mojom::ConversationEntryEvent::NewToolUseEvent(
+      mojom::ToolUseEvent::New("test_tool", "tool_id_1", "{}", std::nullopt,
+                               std::nullopt, nullptr, false));
 }
 
 // A tool use request that already carries a permission challenge, as one
@@ -550,24 +593,132 @@ class AIChatServiceUnitTest : public testing::Test,
   }
 
   // Gives the service a WorkspaceDataDeleter which records, in
-  // |deleted_workspaces|, the workspaces whose data it deletes.
-  void UseWorkspaceDataDeleter(std::vector<GURL>& deleted_workspaces) {
+  // |deleted_workspaces|, the workspaces whose data it deletes, and reports
+  // |stored_workspaces| as having stored data.
+  void UseWorkspaceDataDeleter(std::vector<GURL>& deleted_workspaces,
+                               base::flat_set<GURL> stored_workspaces = {}) {
     ai_chat_service_->SetWorkspaceDataDeleter(
         std::make_unique<WorkspaceDataDeleter>(
             *ai_chat_service_,
             std::make_unique<FakeWorkspaceDataDeleterDelegate>(
-                deleted_workspaces)));
+                deleted_workspaces, std::move(stored_workspaces))));
+  }
+
+  // Shuts the service down and creates it again, as restarting the browser
+  // does.
+  void RestartService() {
+    ai_chat_service_->Shutdown();
+    ResetService();
+  }
+
+  // Creates a conversation which owns a workspace at |workspace_url|, as it
+  // does in production, and has some history, so it is listed. The workspace
+  // is attached before the history so it's in the conversation's metadata
+  // (and, unless |temporary| or storage is off, persisted with it).
+  ConversationHandler* CreateConversationWithWorkspace(
+      const GURL& workspace_url,
+      bool temporary) {
+    ConversationHandler* handler = CreateConversation();
+    if (temporary) {
+      handler->SetTemporary(true);
+    }
+    auto workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+    workspace->SetContentType(mojom::ContentType::Workspace);
+    workspace->SetUrl(workspace_url);
+    ai_chat_service_->AssociateOwnedContent(std::move(workspace),
+                                            handler->get_conversation_uuid());
+    handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+    return handler;
+  }
+
+  // Turns chat history storage off, as the user can in settings, and waits for
+  // the stored data to have been deleted.
+  void DisableStorage() {
+    prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
+    ASSERT_FALSE(ai_chat_service_->IsAIChatHistoryEnabled());
+    // The database is dropped once its data has been deleted.
+    ASSERT_TRUE(base::test::RunUntil(
+        [&] { return !ai_chat_service_->HasDatabaseForTesting(); }));
+  }
+
+  // Waits for the deletion of the stored data of the workspaces nothing
+  // references, which giving the service a WorkspaceDataDeleter sets off once
+  // the persisted conversations can be read, to have been started. The fake
+  // delegate deletes synchronously, so the deletions are done by then.
+  void WaitForStartupWorkspaceCleanup() {
+    base::test::TestFuture<void> started;
+    ai_chat_service_
+        ->unreferenced_stored_workspaces_deletion_started_for_testing()
+        .Post(FROM_HERE, started.GetCallback());
+    ASSERT_TRUE(started.Wait());
+  }
+
+  // Deletes conversations which aren't persisted (as they're |temporary|, or
+  // storage is off) one at a time, by time range and all at once, checking
+  // each deletes the data of the workspaces no conversation references any
+  // more. The conversations are kept open, so none of them is unloaded (which
+  // would delete their workspaces too) in the meantime.
+  void TestDeletingUnpersistedConversationsDeletesWorkspaceData(
+      bool temporary) {
+    std::vector<GURL> deleted_workspaces;
+    UseWorkspaceDataDeleter(deleted_workspaces);
+
+    const GURL shared_url("workspace://11111111-1111-4111-8111-111111111111");
+    const GURL single_url("workspace://22222222-2222-4222-8222-222222222222");
+    const GURL range_url("workspace://33333333-3333-4333-8333-333333333333");
+    const GURL all_url("workspace://44444444-4444-4444-8444-444444444444");
+    std::vector<std::unique_ptr<MockConversationHandlerClient>> clients;
+    auto create = [&](const GURL& url) {
+      ConversationHandler* handler =
+          CreateConversationWithWorkspace(url, temporary);
+      clients.push_back(CreateConversationClient(handler));
+      return handler->get_conversation_uuid();
+    };
+    const std::string shared1 = create(shared_url);
+    create(shared_url);
+    const std::string single = create(single_url);
+    create(range_url);
+    ExpectConversationsSize(FROM_HERE, 4u);
+
+    // The shared workspace is still referenced by the other conversation.
+    ai_chat_service_->DeleteConversation(shared1);
+    WaitForWorkspaceDeletions();
+    EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+    ai_chat_service_->DeleteConversation(single);
+    WaitForWorkspaceDeletions();
+    EXPECT_THAT(deleted_workspaces, testing::ElementsAre(single_url));
+
+    // Deletes both conversations left.
+    ai_chat_service_->DeleteConversations(base::Time::Now() - base::Hours(1),
+                                          std::nullopt);
+    WaitForWorkspaceDeletions();
+    EXPECT_THAT(deleted_workspaces, testing::UnorderedElementsAre(
+                                        single_url, shared_url, range_url));
+    EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
+
+    create(all_url);
+    ai_chat_service_->DeleteConversations();
+    WaitForWorkspaceDeletions();
+    EXPECT_THAT(deleted_workspaces,
+                testing::UnorderedElementsAre(single_url, shared_url, range_url,
+                                              all_url));
+    EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
   }
 
   // Waits until the WorkspaceDataDeleter has acted on every workspace
   // disassociated so far. It decides in the reply to a read of the referenced
   // workspaces, and reads run in order on the database sequence, so a read
   // posted after it replies after it. The reply to deleting everything starts
-  // the deleter's read itself, hence the two reads. Doesn't wait for anything
-  // without a database, as nothing is asynchronous then.
+  // the deleter's read itself, hence the two reads. Workspaces removed from a
+  // conversation are only handed to the deleter in a posted task, so that is
+  // run first. Doesn't wait for anything else without a database, as nothing
+  // is asynchronous then.
   void WaitForWorkspaceDeletions() {
+    FlushSequence(*task_environment_.GetMainThreadTaskRunner());
     for (int i = 0; i < 2; ++i) {
-      base::test::TestFuture<base::flat_set<GURL>> referenced_workspace_urls;
+      base::test::TestFuture<std::optional<base::flat_set<GURL>>>
+          referenced_workspace_urls;
       ai_chat_service_->GetReferencedWorkspaceUrls(
           referenced_workspace_urls.GetCallback());
       ASSERT_TRUE(referenced_workspace_urls.Wait());
@@ -582,7 +733,7 @@ class AIChatServiceUnitTest : public testing::Test,
     auto saved =
         std::make_shared<base::flat_set<GURL>>(std::move(saved_workspace_urls));
     ON_CALL(mock_db, GetWorkspaceUrls()).WillByDefault([saved] {
-      return *saved;
+      return std::make_optional(*saved);
     });
     ON_CALL(mock_db, DeleteAllData())
         .WillByDefault([saved, delete_all_succeeds] {
@@ -602,6 +753,10 @@ class AIChatServiceUnitTest : public testing::Test,
     mock_db.PostTaskWithThisObject(base::BindLambdaForTesting(
         [&](NiceMock<MockAIChatDatabase>* db) { mock_db_ptr = db; }));
     CHECK(base::test::RunUntil([&] { return mock_db_ptr != nullptr; }));
+    // References no workspace, rather than failing to read them.
+    ON_CALL(*mock_db_ptr, GetWorkspaceUrls())
+        .WillByDefault(
+            testing::Return(std::make_optional(base::flat_set<GURL>())));
     ai_chat_service_->SetDatabaseForTesting(std::move(mock_db));
     return mock_db_ptr;
   }
@@ -633,6 +788,15 @@ class AIChatServiceUnitTest : public testing::Test,
         std::make_unique<NiceMock<MockConversationHandlerClient>>(
             conversation_handler);
     EXPECT_TRUE(connected_future.Wait());
+    return client;
+  }
+
+  // A client whose UI is on screen, so it views the conversation. Clients from
+  // CreateConversationClient() haven't reported visibility, so count as hidden.
+  std::unique_ptr<MockConversationHandlerClient>
+  CreateVisibleConversationClient(ConversationHandler* conversation_handler) {
+    auto client = CreateConversationClient(conversation_handler);
+    client->SetVisible(true);
     return client;
   }
 
@@ -1122,6 +1286,59 @@ TEST_P(AIChatServiceUnitTest, GetConversation_AfterRestart) {
   }
 }
 
+// Screenshots added to an entry once it was persisted, e.g. automatic ones,
+// are persisted with it.
+TEST_P(AIChatServiceUnitTest, ScreenshotsAddedAfterEntryArePersisted) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  NiceMock<MockAssociatedContent> associated_content;
+  associated_content.SetTextContent("");
+  auto history = CreateSampleChatHistory(1u);
+  std::string uuid;
+  {
+    ConversationHandler* conversation_handler = CreateConversation();
+    uuid = conversation_handler->get_conversation_uuid();
+    conversation_handler->associated_content_manager()->AddContent(
+        &associated_content);
+    auto client = CreateConversationClient(conversation_handler);
+    conversation_handler->SetChatHistoryForTesting(CloneHistory(history));
+    FlushDatabase();
+
+    history[0]->uploaded_files.emplace();
+    for (uint8_t i = 0; i < 2; ++i) {
+      history[0]->uploaded_files->push_back(mojom::UploadedFile::New(
+          "screenshot.png", 1, std::vector<uint8_t>{i},
+          mojom::UploadedFileType::kScreenshot, std::nullopt));
+    }
+    AssociatedContentManager::ContentScreenshots content_screenshots;
+    content_screenshots.emplace_back(associated_content.uuid(),
+                                     mojo::Clone(*history[0]->uploaded_files));
+    conversation_handler->OnAutoScreenshotsTakenForTesting(
+        std::move(content_screenshots));
+    ASSERT_TRUE(
+        conversation_handler->GetConversationHistory()[0]->uploaded_files);
+
+    conversation_handler->associated_content_manager()->ClearContent();
+    DisconnectConversationClient(client.get());
+    WaitForConversationUnload();
+  }
+
+  FlushDatabase();
+  ResetService();
+
+  base::test::TestFuture<ConversationHandler*> future;
+  ai_chat_service_->GetConversation(uuid, future.GetCallback());
+  ConversationHandler* conversation_handler = future.Get();
+  ASSERT_TRUE(conversation_handler);
+  const auto& restored = conversation_handler->GetConversationHistory();
+  ASSERT_FALSE(restored.empty());
+  ASSERT_TRUE(restored[0]->uploaded_files);
+  ASSERT_EQ(restored[0]->uploaded_files->size(), 2u);
+  EXPECT_EQ(restored[0]->uploaded_files->at(0)->type,
+            mojom::UploadedFileType::kScreenshot);
+}
+
 TEST_P(AIChatServiceUnitTest, MaybeInitStorage_DisableStoragePref) {
   // This test is only relevant when history feature is enabled initially
   if (!IsAIChatHistoryEnabled()) {
@@ -1383,6 +1600,46 @@ TEST_P(AIChatServiceUnitTest, DeleteConversations_TimeRange) {
   ExpectConversationsSize(FROM_HERE, IsAIChatHistoryEnabled() ? 1 : 0);
 }
 
+// "All time" (as browsing_data::CalculateBeginDeleteTime() and
+// CalculateEndDeleteTime() give it) deletes every persisted conversation, even
+// those not loaded into memory.
+TEST_P(AIChatServiceUnitTest, DeleteConversations_AllTimeDeletesUnloaded) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* conversation_handler = CreateConversation();
+  conversation_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+
+  // Restart, so the conversation is only in the database: conversations are
+  // loaded lazily, and nothing has asked for them yet.
+  ResetService();
+  WaitForSyncBridgeReady();
+
+  ai_chat_service_->DeleteConversations(base::Time(), base::Time::Max());
+  ExpectConversationsSize(FROM_HERE, 0);
+
+  // Verify deleted from database
+  ResetService();
+  ExpectConversationsSize(FROM_HERE, 0);
+}
+
+// "All time" also deletes the workspaces only the database referenced.
+TEST_P(AIChatServiceUnitTest, DeleteConversations_AllTimeDeletesWorkspaces) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL saved_url("workspace://11111111-1111-4111-8111-111111111111");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  SetSavedWorkspaces(*mock_db, {saved_url});
+
+  ai_chat_service_->DeleteConversations(base::Time(), base::Time::Max());
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(saved_url));
+}
+
 TEST_P(AIChatServiceUnitTest,
        DeleteConversation_DeletesWorkspaceDataWhenNoLongerReferenced) {
   std::vector<GURL> deleted_workspaces;
@@ -1615,6 +1872,313 @@ TEST_P(AIChatServiceUnitTest,
   WaitForConversationUnload();
   EXPECT_FALSE(ai_chat_service_->GetConversation(uuid));
   EXPECT_THAT(deleted_workspaces, testing::ElementsAre(saved_url, open_url));
+}
+
+// Removing a workspace from a conversation which stays loaded deletes the
+// workspace's data, unless another conversation still references it.
+TEST_P(AIChatServiceUnitTest,
+       DisassociateContent_DeletesWorkspaceDataWhenNoLongerReferenced) {
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL shared_url("workspace://11111111-1111-4111-8111-111111111111");
+  const GURL other_url("workspace://22222222-2222-4222-8222-222222222222");
+  NiceMock<MockAssociatedContent> shared_workspace1;
+  shared_workspace1.SetContentType(mojom::ContentType::Workspace);
+  shared_workspace1.SetUrl(shared_url);
+  NiceMock<MockAssociatedContent> shared_workspace2;
+  shared_workspace2.SetContentType(mojom::ContentType::Workspace);
+  shared_workspace2.SetUrl(shared_url);
+  NiceMock<MockAssociatedContent> other_workspace;
+  other_workspace.SetContentType(mojom::ContentType::Workspace);
+  other_workspace.SetUrl(other_url);
+  NiceMock<MockAssociatedContent> page;
+  page.SetUrl(GURL("https://example.com"));
+
+  ConversationHandler* handler1 = CreateConversation();
+  auto client1 = CreateConversationClient(handler1);
+  const std::string uuid1 = handler1->get_conversation_uuid();
+  ai_chat_service_->MaybeAssociateContent(&shared_workspace1, uuid1);
+  ConversationHandler* handler2 = CreateConversation();
+  auto client2 = CreateConversationClient(handler2);
+  ai_chat_service_->MaybeAssociateContent(&shared_workspace2,
+                                          handler2->get_conversation_uuid());
+  ConversationHandler* handler3 = CreateConversation();
+  auto client3 = CreateConversationClient(handler3);
+  const std::string uuid3 = handler3->get_conversation_uuid();
+  ai_chat_service_->MaybeAssociateContent(&other_workspace, uuid3);
+  ai_chat_service_->MaybeAssociateContent(&page, uuid3);
+
+  auto content_for = [](const MockAssociatedContent& content) {
+    auto result = mojom::AssociatedContent::New();
+    result->uuid = content.uuid();
+    result->content_id = content.content_id();
+    return result;
+  };
+
+  // The shared workspace is still referenced by the second conversation.
+  ai_chat_service_->DisassociateContent(content_for(shared_workspace1), uuid1);
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+  // Removing anything other than a workspace deletes nothing.
+  ai_chat_service_->DisassociateContent(content_for(page), uuid3);
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+  ai_chat_service_->DisassociateContent(content_for(other_workspace), uuid3);
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(other_url));
+  EXPECT_TRUE(ai_chat_service_->GetConversation(uuid3));
+}
+
+// Clearing a conversation's content deletes the data of its workspaces.
+TEST_P(AIChatServiceUnitTest, ClearContent_DeletesWorkspaceData) {
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  auto workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+  workspace->SetContentType(mojom::ContentType::Workspace);
+  workspace->SetUrl(workspace_url);
+  ConversationHandler* handler = CreateConversation();
+  auto client = CreateConversationClient(handler);
+  ai_chat_service_->AssociateOwnedContent(std::move(workspace),
+                                          handler->get_conversation_uuid());
+
+  handler->associated_content_manager()->ClearContent();
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(workspace_url));
+}
+
+// Removing the entries a workspace was attached with (e.g. regenerating the
+// answer whose tool attached it) deletes the workspace's data.
+TEST_P(AIChatServiceUnitTest,
+       RemoveContentAssociatedWithTurns_DeletesWorkspaceData) {
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  auto owned_workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+  owned_workspace->SetContentType(mojom::ContentType::Workspace);
+  owned_workspace->SetUrl(workspace_url);
+  const std::string workspace_uuid = owned_workspace->uuid();
+  ConversationHandler* handler = CreateConversation();
+  auto client = CreateConversationClient(handler);
+  ai_chat_service_->AssociateOwnedContent(std::move(owned_workspace),
+                                          handler->get_conversation_uuid());
+  auto* manager = handler->associated_content_manager();
+  ASSERT_TRUE(manager->AssociateContentWithTurn(workspace_uuid, "turn"));
+
+  // Removing other entries keeps the workspace.
+  manager->RemoveContentAssociatedWithTurns({"other-turn"});
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+  manager->RemoveContentAssociatedWithTurns({"turn"});
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(workspace_url));
+}
+
+// Entries are removed from the database after the content attached with them
+// is removed from the conversation, so the workspace is only checked for
+// references once that removal has been persisted.
+TEST_P(AIChatServiceUnitTest,
+       RemoveContentAssociatedWithTurns_DeletesWorkspaceOnceEntryIsDeleted) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  bool entry_deleted = false;
+  ON_CALL(*mock_db, GetWorkspaceUrls()).WillByDefault([&] {
+    return std::make_optional(entry_deleted
+                                  ? base::flat_set<GURL>()
+                                  : base::flat_set<GURL>({workspace_url}));
+  });
+  ON_CALL(*mock_db, DeleteConversationEntry("turn"))
+      .WillByDefault([&](std::string_view) {
+        entry_deleted = true;
+        return true;
+      });
+
+  auto owned_workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+  owned_workspace->SetContentType(mojom::ContentType::Workspace);
+  owned_workspace->SetUrl(workspace_url);
+  const std::string workspace_uuid = owned_workspace->uuid();
+  ConversationHandler* handler = CreateConversation();
+  auto client = CreateConversationClient(handler);
+  ai_chat_service_->AssociateOwnedContent(std::move(owned_workspace),
+                                          handler->get_conversation_uuid());
+  auto* manager = handler->associated_content_manager();
+  ASSERT_TRUE(manager->AssociateContentWithTurn(workspace_uuid, "turn"));
+
+  // As the conversation does when an entry is removed.
+  manager->RemoveContentAssociatedWithTurns({"turn"});
+  ai_chat_service_->OnConversationEntryRemoved(handler, "turn");
+  WaitForWorkspaceDeletions();
+  EXPECT_TRUE(entry_deleted);
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(workspace_url));
+}
+
+// A workspace removed from one conversation is kept while the database still
+// references it.
+TEST_P(AIChatServiceUnitTest,
+       DisassociateContent_KeepsWorkspacesTheDatabaseReferences) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  SetSavedWorkspaces(*mock_db, {workspace_url});
+
+  NiceMock<MockAssociatedContent> workspace;
+  workspace.SetContentType(mojom::ContentType::Workspace);
+  workspace.SetUrl(workspace_url);
+  ConversationHandler* handler = CreateConversation();
+  auto client = CreateConversationClient(handler);
+  const std::string uuid = handler->get_conversation_uuid();
+  ai_chat_service_->MaybeAssociateContent(&workspace, uuid);
+
+  auto content = mojom::AssociatedContent::New();
+  content->uuid = workspace.uuid();
+  content->content_id = workspace.content_id();
+  ai_chat_service_->DisassociateContent(content, uuid);
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+}
+
+TEST_P(AIChatServiceUnitTest,
+       DeleteTemporaryConversations_DeletesWorkspaceData) {
+  TestDeletingUnpersistedConversationsDeletesWorkspaceData(
+      /*temporary=*/true);
+}
+
+TEST_P(AIChatServiceUnitTest,
+       DeleteConversationsWithStorageDisabled_DeletesWorkspaceData) {
+  DisableStorage();
+  TestDeletingUnpersistedConversationsDeletesWorkspaceData(
+      /*temporary=*/false);
+}
+
+// A temporary conversation still loaded at shutdown leaves its workspace's
+// data behind, as it can't be relied on to be deleted while the profile shuts
+// down, so it's deleted at the next startup.
+TEST_P(AIChatServiceUnitTest,
+       TemporaryConversationAtShutdown_WorkspaceDeletedAtStartup) {
+  std::vector<GURL> deleted_at_shutdown;
+  UseWorkspaceDataDeleter(deleted_at_shutdown);
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  ConversationHandler* handler =
+      CreateConversationWithWorkspace(workspace_url, /*temporary=*/true);
+  // Kept open, so it's still loaded at shutdown.
+  auto client = CreateConversationClient(handler);
+  WaitForWorkspaceDeletions();
+
+  client.reset();
+  RestartService();
+  EXPECT_THAT(deleted_at_shutdown, testing::IsEmpty());
+
+  std::vector<GURL> deleted_at_startup;
+  UseWorkspaceDataDeleter(deleted_at_startup, {workspace_url});
+  if (!features::IsAIChatHistoryEnabled()) {
+    // Storage is on, but the database isn't opened while the history feature
+    // is off, so what it references isn't known. That's decided as the deleter
+    // is set, so nothing is pending.
+    EXPECT_FALSE(
+        ai_chat_service_
+            ->unreferenced_stored_workspaces_deletion_started_for_testing()
+            .is_signaled());
+    EXPECT_THAT(deleted_at_startup, testing::IsEmpty());
+    return;
+  }
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_at_startup, testing::ElementsAre(workspace_url));
+}
+
+// With history off, no conversation is persisted, so the workspaces with
+// stored data at startup are those of conversations still loaded at the last
+// shutdown, and are all deleted.
+TEST_P(AIChatServiceUnitTest,
+       ConversationAtShutdownWithStorageDisabled_WorkspaceDeletedAtStartup) {
+  DisableStorage();
+  std::vector<GURL> deleted_at_shutdown;
+  UseWorkspaceDataDeleter(deleted_at_shutdown);
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  ConversationHandler* handler =
+      CreateConversationWithWorkspace(workspace_url, /*temporary=*/false);
+  auto client = CreateConversationClient(handler);
+  WaitForWorkspaceDeletions();
+
+  client.reset();
+  RestartService();
+  EXPECT_THAT(deleted_at_shutdown, testing::IsEmpty());
+
+  const GURL other_url("workspace://22222222-2222-4222-8222-222222222222");
+  std::vector<GURL> deleted_at_startup;
+  UseWorkspaceDataDeleter(deleted_at_startup, {workspace_url, other_url});
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_at_startup,
+              testing::UnorderedElementsAre(workspace_url, other_url));
+}
+
+// The workspaces of persisted conversations keep their data at startup.
+TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesTheDatabaseReferences) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  const GURL saved_url("workspace://11111111-1111-4111-8111-111111111111");
+  const GURL unsaved_url("workspace://22222222-2222-4222-8222-222222222222");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  SetSavedWorkspaces(*mock_db, {saved_url});
+
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces, {saved_url, unsaved_url});
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(unsaved_url));
+}
+
+// Nothing is deleted at startup if the persisted conversations' workspaces
+// can't be read, as they may reference any of them.
+TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesIfDatabaseCantBeRead) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  ON_CALL(*mock_db, GetWorkspaceUrls())
+      .WillByDefault(testing::Return(std::optional<base::flat_set<GURL>>()));
+
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(
+      deleted_workspaces,
+      {GURL("workspace://11111111-1111-4111-8111-111111111111")});
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+}
+
+// Workspaces attached to a conversation of this session keep their data,
+// whether or not it can be persisted.
+TEST_P(AIChatServiceUnitTest, Startup_KeepsWorkspacesOfLoadedConversations) {
+  // Nothing is cleaned up at startup while the history feature is off and
+  // storage is on (see TemporaryConversationAtShutdown_*).
+  if (!features::IsAIChatHistoryEnabled()) {
+    return;
+  }
+  const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
+  ConversationHandler* handler =
+      CreateConversationWithWorkspace(workspace_url, /*temporary=*/true);
+  auto client = CreateConversationClient(handler);
+
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces, {workspace_url});
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
 }
 
 TEST_P(
@@ -2107,6 +2671,7 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
   EXPECT_CALL(*mock_db_ptr, UpdateThreadTokenInfo(_, _, _)).Times(0);
   EXPECT_CALL(*mock_db_ptr, DeleteConversationEntry(_)).Times(0);
   EXPECT_CALL(*mock_db_ptr, DeleteConversation(_)).Times(0);
+  EXPECT_CALL(*mock_db_ptr, UpdateUploadedFiles(_, _)).Times(0);
 
   // Replace the real database with our mock
   ai_chat_service_->SetDatabaseForTesting(std::move(mock_db));
@@ -2129,6 +2694,10 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
 
   // Test removing a message
   ai_chat_service_->OnConversationEntryRemoved(conversation, "uuid");
+
+  // Test screenshots added to an entry once it was sent
+  ai_chat_service_->OnConversationEntryUploadedFilesChanged(
+      conversation, *conversation->GetConversationHistory()[0]);
 
   DisconnectConversationClient(client.get());
 
@@ -2342,7 +2911,7 @@ TEST_P(AIChatServiceUnitTest,
 
 TEST_P(AIChatServiceUnitTest, GenerationState_CompletionWhileViewed_StaysIdle) {
   ConversationHandler* handler = CreateConversation();
-  auto client = CreateConversationClient(handler);
+  auto client = CreateVisibleConversationClient(handler);
   auto resolve = StartGeneration(handler, *client_);
   ExpectGenerationIdle(*client_, handler->get_conversation_uuid(),
                        base::BindOnce(&CompleteGeneration, std::move(resolve)));
@@ -2396,26 +2965,140 @@ TEST_P(AIChatServiceUnitTest,
   CompleteGeneration(std::move(resolve));
 }
 
-TEST_P(AIChatServiceUnitTest,
-       GenerationState_StaysGeneratingWhileHandlerContinues) {
+TEST_P(AIChatServiceUnitTest, GenerationState_StaysGeneratingThroughToolLoop) {
+  int show_count = 0;
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  EXPECT_CALL(*notifications, ShowCompletionNotification).WillRepeatedly([&] {
+    ++show_count;
+  });
+
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  auto resolve = StartGeneration(handler, *client_);
+  auto* provider =
+      handler->AddToolProviderForTesting(std::make_unique<MockToolProvider>());
+  auto* tool = provider->AddToolForTesting(
+      std::make_unique<testing::NiceMock<MockTool>>("test_tool"));
+  Tool::UseToolCallback tool_callback;
+  EXPECT_CALL(*tool, UseTool)
+      .WillOnce([&](const std::string&, Tool::UseToolCallback callback) {
+        tool_callback = std::move(callback);
+      });
 
-  // Tool use and queued requests report false while the handler carries on.
-  ai_chat_service_->OnRequestInProgressChanged(handler, false);
-  // The service decides in a task it posts to this sequence whether the
-  // handler really finished. Wait for everything posted so far, which includes
-  // that task, to have run.
-  FlushSequence(*task_environment_.GetMainThreadTaskRunner());
+  auto resolve = StartGeneration(handler, *client_, ToolUse());
+  base::test::TestFuture<EngineConsumer::GenerationCompletedCallback>
+      post_tool_generation;
+  EXPECT_CALL(*static_cast<MockEngineConsumer*>(handler->GetEngineForTesting()),
+              GenerateAssistantResponse)
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [](EngineConsumer::GenerationDataCallback callback) {
+                callback.Run(EngineConsumer::GenerationResultData(
+                    Answer(), std::nullopt));
+              }),
+          testing::WithArg<7>(
+              [&](EngineConsumer::GenerationCompletedCallback callback) {
+                post_tool_generation.SetValue(std::move(callback));
+              })));
 
-  EXPECT_THAT(GetGenerationStatesOnBind(ai_chat_service_.get()),
-              testing::ElementsAre(testing::Pair(
-                  uuid, mojom::ConversationGenerationState::kGenerating)));
+  // Neither the response handing over to the tool, nor the tool handing over
+  // to the post-tool generation, completes it.
+  EXPECT_CALL(*client_, OnConversationGenerationStateChanged).Times(0);
+  CompleteGeneration(std::move(resolve));
+  ASSERT_TRUE(handler->IsToolUseInProgress());
+  std::vector<mojom::ContentBlockPtr> result;
+  result.push_back(mojom::ContentBlock::NewTextContentBlock(
+      mojom::TextContentBlock::New("Result")));
+  std::move(tool_callback).Run(std::move(result), {});
+  auto resolve_post_tool = post_tool_generation.Take();
+  EXPECT_EQ(show_count, 0);
+
+  // Observer messages arrive in order, so once a later change arrives, any
+  // change for |handler| would already have been delivered.
+  ConversationHandler* other = CreateConversation();
+  ExpectGenerationState(
+      *client_, other->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kGenerating,
+      base::BindLambdaForTesting(
+          [&] { ai_chat_service_->OnRequestInProgressChanged(other, true); }));
+
+  // Completed as soon as the loop stops.
+  ExpectGenerationState(*client_, uuid,
+                        mojom::ConversationGenerationState::kCompletedNotViewed,
+                        base::BindLambdaForTesting([&] {
+                          CompleteGeneration(std::move(resolve_post_tool));
+                          EXPECT_EQ(show_count, 1);
+                        }));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_StaysGeneratingIntoQueuedRequest) {
+  int show_count = 0;
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  EXPECT_CALL(*notifications, ShowCompletionNotification).WillRepeatedly([&] {
+    ++show_count;
+  });
+
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_, Answer());
+  base::test::TestFuture<EngineConsumer::GenerationCompletedCallback>
+      queued_generation;
+  EXPECT_CALL(*static_cast<MockEngineConsumer*>(handler->GetEngineForTesting()),
+              GenerateAssistantResponse)
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [](EngineConsumer::GenerationDataCallback callback) {
+                callback.Run(EngineConsumer::GenerationResultData(
+                    Answer(), std::nullopt));
+              }),
+          testing::WithArg<7>(
+              [&](EngineConsumer::GenerationCompletedCallback callback) {
+                queued_generation.SetValue(std::move(callback));
+              })));
+  // Submitted while the first response generates, so it waits its turn.
+  handler->SubmitHumanConversationEntry(mojom::ConversationTurn::New());
+
+  // The first response handing over to the queued request doesn't complete it.
+  EXPECT_CALL(*client_, OnConversationGenerationStateChanged).Times(0);
+  CompleteGeneration(std::move(resolve));
+  auto resolve_queued = queued_generation.Take();
+  EXPECT_EQ(show_count, 0);
+
+  ConversationHandler* other = CreateConversation();
+  ExpectGenerationState(
+      *client_, other->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kGenerating,
+      base::BindLambdaForTesting(
+          [&] { ai_chat_service_->OnRequestInProgressChanged(other, true); }));
 
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve_queued)));
+  EXPECT_EQ(show_count, 1);
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_AwaitingUserInput_WhenToolAsksPermission) {
+  ConversationHandler* handler = CreateConversation();
+  auto* provider =
+      handler->AddToolProviderForTesting(std::make_unique<MockToolProvider>());
+  auto* tool = provider->AddToolForTesting(
+      std::make_unique<testing::NiceMock<MockTool>>("test_tool"));
+  ON_CALL(*tool, RequiresUserInteractionBeforeHandling)
+      .WillByDefault([](const mojom::ToolUseEvent&)
+                         -> std::variant<bool, mojom::PermissionChallengePtr> {
+        return mojom::PermissionChallenge::New(
+            std::nullopt, "plan", std::nullopt, std::nullopt, std::nullopt,
+            /*supports_allow_session=*/false);
+      });
+
+  // The loop is reported stopped once the Tool's challenge is in place.
+  auto resolve = StartGeneration(handler, *client_, ToolUse());
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kAwaitingUserInput,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
+  EXPECT_TRUE(handler->IsAwaitingUserInput());
 }
 
 TEST_P(AIChatServiceUnitTest,
@@ -2431,7 +3114,7 @@ TEST_P(AIChatServiceUnitTest,
   // bypasses AIChatService::BindConversation.
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 }
 
@@ -2456,7 +3139,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingUserInput) {
 
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 }
 
@@ -2464,7 +3147,7 @@ TEST_P(AIChatServiceUnitTest,
        GenerationState_LeavingUnansweredChallengeFlagsAwaitingUserInput) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  auto client = CreateConversationClient(handler);
+  auto client = CreateVisibleConversationClient(handler);
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
   // Stopping on the challenge while open needs no indicator.
   ExpectGenerationIdle(*client_, uuid,
@@ -2497,7 +3180,7 @@ TEST_P(AIChatServiceUnitTest,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 
   // The approved tool runs without a generation request in progress.
@@ -2520,12 +3203,57 @@ TEST_P(AIChatServiceUnitTest, GenerationState_StoppedChallengeIsNotAwaiting) {
 
   // Stopping happens from an open conversation. A stopped task won't
   // continue, so leaving it doesn't flag it and it can unload.
-  auto client = CreateConversationClient(handler);
+  auto client = CreateVisibleConversationClient(handler);
   handler->StopTask();
   EXPECT_FALSE(handler->IsAwaitingUserInput());
   client.reset();
   task_environment_.FastForwardBy(base::Seconds(10));
   EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_FailedLoopChallengeIsNotAwaiting) {
+  ConversationHandler* handler = CreateConversation();
+  auto* provider =
+      handler->AddToolProviderForTesting(std::make_unique<MockToolProvider>());
+  auto* tool = provider->AddToolForTesting(
+      std::make_unique<testing::NiceMock<MockTool>>("test_tool"));
+  EXPECT_CALL(*tool, UseTool)
+      .WillOnce([](const std::string&, Tool::UseToolCallback callback) {
+        std::vector<mojom::ContentBlockPtr> result;
+        result.push_back(mojom::ContentBlock::NewTextContentBlock(
+            mojom::TextContentBlock::New("Result")));
+        std::move(callback).Run(std::move(result), {});
+      });
+
+  auto resolve = StartGeneration(handler, *client_, ToolUse());
+  base::test::TestFuture<EngineConsumer::GenerationCompletedCallback>
+      post_tool_generation;
+  EXPECT_CALL(*static_cast<MockEngineConsumer*>(handler->GetEngineForTesting()),
+              GenerateAssistantResponse)
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [](EngineConsumer::GenerationDataCallback callback) {
+                callback.Run(EngineConsumer::GenerationResultData(
+                    ToolUseNeedingPermission(), std::nullopt));
+              }),
+          testing::WithArg<7>(
+              [&](EngineConsumer::GenerationCompletedCallback callback) {
+                post_tool_generation.SetValue(std::move(callback));
+              })));
+  CompleteGeneration(std::move(resolve));
+  auto resolve_post_tool = post_tool_generation.Take();
+
+  // The failure stops the task, so the challenge it streamed has nothing left
+  // to approve.
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve_post_tool)
+            .Run(base::unexpected(mojom::APIError::InternalError));
+      }));
+  EXPECT_FALSE(handler->IsAwaitingUserInput());
 }
 
 TEST_P(AIChatServiceUnitTest,
@@ -2589,7 +3317,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_AwaitingUserInputIsNotUnloaded) {
   EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 1u);
 }
 
-TEST_P(AIChatServiceUnitTest, GenerationState_BindClearsNotViewed) {
+TEST_P(AIChatServiceUnitTest, GenerationState_VisibleBindClearsNotViewed) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
@@ -2597,12 +3325,14 @@ TEST_P(AIChatServiceUnitTest, GenerationState_BindClearsNotViewed) {
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 
+  // The WebUI reports its visibility straight after binding.
   mojo::Remote<mojom::ConversationHandler> handler_remote;
   mojo::PendingReceiver<mojom::ConversationUI> ui_receiver;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
     ai_chat_service_->BindConversation(
         uuid, handler_remote.BindNewPipeAndPassReceiver(),
         ui_receiver.InitWithNewPipeAndPassRemote());
+    handler_remote->ReportConversationIsVisible(true);
   }));
   // Binding finishes asynchronously; wait so it doesn't outlive the test.
   ASSERT_TRUE(
@@ -2620,11 +3350,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_ToolUseKeepsConversationLoaded) {
       .WillOnce([&](const std::string&, Tool::UseToolCallback callback) {
         tool_callback = std::move(callback);
       });
-  auto resolve = StartGeneration(
-      handler, *client_,
-      mojom::ConversationEntryEvent::NewToolUseEvent(
-          mojom::ToolUseEvent::New("test_tool", "tool_id_1", "{}", std::nullopt,
-                                   std::nullopt, nullptr, false)));
+  auto resolve = StartGeneration(handler, *client_, ToolUse());
 
   // No client is connected, so only the running tool keeps it loaded. An
   // unloaded handler would never report the response finishing.
@@ -2711,7 +3437,7 @@ TEST_P(AIChatServiceUnitTest, Notification_NeedsApprovalOnToolRequest) {
   base::test::TestFuture<void> closed;
   EXPECT_CALL(*notifications, CloseCompletionNotification(uuid))
       .WillOnce(base::test::RunOnceClosure(closed.GetCallback()));
-  auto client = CreateConversationClient(handler);
+  auto client = CreateVisibleConversationClient(handler);
   ASSERT_TRUE(closed.Wait());
 }
 
@@ -2720,7 +3446,7 @@ TEST_P(AIChatServiceUnitTest, Notification_NotTriggeredWhenViewed) {
   EXPECT_CALL(*notifications, ShowCompletionNotification).Times(0);
 
   ConversationHandler* handler = CreateConversation();
-  auto client = CreateConversationClient(handler);
+  auto client = CreateVisibleConversationClient(handler);
   auto resolve = StartGeneration(handler, *client_);
   ExpectGenerationIdle(*client_, handler->get_conversation_uuid(),
                        base::BindOnce(&CompleteGeneration, std::move(resolve)));
@@ -2750,7 +3476,7 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseWhenDisablingStorageDropsIt) {
   }));
 }
 
-TEST_P(AIChatServiceUnitTest, Notification_CloseOnBind) {
+TEST_P(AIChatServiceUnitTest, Notification_CloseOnVisibleBind) {
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
@@ -2767,31 +3493,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnBind) {
     ai_chat_service_->BindConversation(
         uuid, handler_remote.BindNewPipeAndPassReceiver(),
         ui_receiver.InitWithNewPipeAndPassRemote());
+    handler_remote->ReportConversationIsVisible(true);
   }));
   ASSERT_TRUE(
       base::test::RunUntil([&] { return handler->IsAnyClientConnected(); }));
-}
-
-TEST_P(AIChatServiceUnitTest, Notification_NotShownWhileHandlerContinues) {
-  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification).Times(0);
-
-  ConversationHandler* handler = CreateConversation();
-  auto resolve = StartGeneration(handler, *client_);
-
-  // Tool use and queued requests report false while the handler carries on.
-  ai_chat_service_->OnRequestInProgressChanged(handler, false);
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-  testing::Mock::VerifyAndClearExpectations(notifications);
-
-  EXPECT_CALL(*notifications, ShowCompletionNotification);
-  ExpectGenerationState(
-      *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kCompletedNotViewed,
-      base::BindOnce(&CompleteGeneration, std::move(resolve)));
 }
 
 TEST_P(AIChatServiceUnitTest, Notification_CloseOnDirectHandlerBind) {
@@ -2808,7 +3513,7 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnDirectHandlerBind) {
   // Binding straight to the handler, as the tab-associated route does.
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 }
 
@@ -2846,6 +3551,105 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseWhenGenerationRestarts) {
       base::BindLambdaForTesting([&] {
         ai_chat_service_->OnRequestInProgressChanged(handler, true);
       }));
+}
+
+TEST_P(AIChatServiceUnitTest, GenerationState_HiddenClientDoesNotView) {
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  auto client = CreateVisibleConversationClient(handler);
+  auto resolve = StartGeneration(handler, *client_);
+
+  // e.g. the full page's tab is switched away from while it generates.
+  client->SetVisible(false);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  // The hidden client still keeps the conversation loaded.
+  task_environment_.FastForwardBy(base::Seconds(10));
+  EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 1u);
+}
+
+TEST_P(AIChatServiceUnitTest, GenerationState_HiddenBindKeepsNotViewed) {
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(*notifications, CloseCompletionNotification).Times(0);
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  // e.g. the conversation is opened straight into a background tab. A client
+  // counts as hidden from binding until it reports otherwise.
+  EXPECT_CALL(*client_, OnConversationGenerationStateChanged).Times(0);
+  auto client = CreateConversationClient(handler);
+  client->SetVisible(false);
+
+  // Observer messages arrive in order, so once a later change arrives, any
+  // change for |uuid| would already have been delivered.
+  ConversationHandler* other = CreateConversation();
+  ExpectGenerationState(
+      *client_, other->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kGenerating,
+      base::BindLambdaForTesting(
+          [&] { ai_chat_service_->OnRequestInProgressChanged(other, true); }));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_ShowingHiddenClientClearsNotViewed) {
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
+  auto client = CreateConversationClient(handler);
+  client->SetVisible(false);
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client->SetVisible(true);
+  }));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_AwaitingUserInput_WhenHiddenClientToolNeedsPermission) {
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  EXPECT_CALL(*notifications,
+              ShowCompletionNotification(_, _, /*needs_approval=*/true));
+
+  // e.g. a tab's side panel while another tab is active.
+  ConversationHandler* handler = CreateConversation();
+  auto client = CreateConversationClient(handler);
+  client->SetVisible(false);
+  auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
+  ExpectGenerationState(
+      *client_, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kAwaitingUserInput,
+      base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_HidingUnansweredChallengeFlagsAwaitingUserInput) {
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto client = CreateVisibleConversationClient(handler);
+  auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
+  ExpectGenerationIdle(*client_, uuid,
+                       base::BindOnce(&CompleteGeneration, std::move(resolve)));
+
+  // Hiding it without answering the challenge, while it stays connected,
+  // flags it like leaving does.
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kAwaitingUserInput,
+      base::BindLambdaForTesting([&] { client->SetVisible(false); }));
+  EXPECT_TRUE(handler->IsAnyClientConnected());
 }
 
 }  // namespace ai_chat

@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/linux/common/rpmrepo.cron b/chrome/installer/linux/common/rpmrepo.cron
-index 90ff896ea5ede32b380e1b576c6e587badacfb6f..df5ac599fc59b41ab1602427002d48633e9597fe 100755
+index 7cb076f0cee91e0f88845f27c8294d3e36884d81..09170f5cda1aedaa338412dbbd4be9a8e4bb44bb 100755
 --- a/chrome/installer/linux/common/rpmrepo.cron
 +++ b/chrome/installer/linux/common/rpmrepo.cron
 @@ -14,6 +14,9 @@

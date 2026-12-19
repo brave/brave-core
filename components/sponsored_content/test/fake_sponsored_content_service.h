@@ -50,6 +50,10 @@ class FakeSponsoredContentService final : public SponsoredContentService {
   // files.
   void LoadAndNotifyContent(const base::FilePath& installed_dir) override;
 
+  // Notifies observers of the merged last-notified content for every type,
+  // through the same cache update as a real load.
+  void NotifyContent(const base::FilePath& installed_dir);
+
   size_t register_call_count_ = 0;
   size_t unregister_call_count_ = 0;
 

@@ -27,6 +27,21 @@ bool BraveIsInVerticalTabHotCorner(const gfx::PointF& point_in_screen,
                                    BrowserView* browser_view,
                                    bool is_on_right);
 
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+namespace tabs::utils {
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
+}  // namespace tabs::utils
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+base::CallbackListSubscription BraveObserveVerticalTabFloatingMode(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure);
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+base::CallbackListSubscription BraveObserveVerticalTabFullscreen(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure);
+
 namespace {
 
 // Hides the whole region when it's collapsed in "hide completely" mode, and
@@ -58,9 +73,48 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
   ObserveHideCompletelyPref();
   ObserveVerticalTabOnRightPref();
   ObserveShowToggleButtonPref();
+  ObserveFloatingMode();
 }
 
-VerticalTabStripRegionView::~VerticalTabStripRegionView() {}
+VerticalTabStripRegionView::~VerticalTabStripRegionView() = default;
+
+void VerticalTabStripRegionView::ObserveFloatingMode() {
+  BrowserWindowInterface* browser = browser_view()->browser();
+  focus_mode_subscription_ = BraveObserveVerticalTabFloatingMode(
+      browser,
+      base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
+                          base::Unretained(this)));
+  // The fullscreen controller doesn't exist yet at this point, so observe the
+  // relay that's connected once the window is constructed.
+  fullscreen_subscription_ = BraveObserveVerticalTabFullscreen(
+      browser,
+      base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
+                          base::Unretained(this)));
+  UpdateForcedFloatingMode();
+}
+
+// In focus mode and browser fullscreen the strip floats: it's collapsed and
+// hidden completely, and revealed on hover. The state controller doesn't
+// persist the collapsed state meanwhile, so other windows aren't affected.
+void VerticalTabStripRegionView::UpdateForcedFloatingMode() {
+  const bool floating = tabs::utils::BraveIsVerticalTabFloatingModeForced(
+      browser_view()->browser());
+  if (floating == collapsed_before_floating_.has_value()) {
+    return;
+  }
+  if (floating) {
+    collapsed_before_floating_ = state_controller_->IsCollapsed();
+    RequestCollapse(true);
+  } else {
+    const bool collapsed = *collapsed_before_floating_;
+    collapsed_before_floating_.reset();
+    RequestCollapse(collapsed);
+  }
+  OnExpandOnHoverEnabledChanged(state_controller_->IsExpandOnHoverEnabled());
+  MaybeUpdateVisibility(state_controller_, this);
+  InvalidateLayout();
+  PreferredSizeChanged();
+}
 
 int VerticalTabStripRegionView_ChromiumImpl::GetCollapsedWidth() const {
   return state_controller_->ShouldHideCompletelyWhenCollapsed()
@@ -86,6 +140,8 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
 }
 
 void VerticalTabStripRegionView::Layout(PassKey pass_key) {
+  // Collapsed state could have changed without an animation callback.
+  MaybeUpdateVisibility(state_controller_, this);
   LayoutSuperclass<VerticalTabStripRegionView_ChromiumImpl>(this);
 
   // Put resize area leading position when the vertical tab strip is not
@@ -129,7 +185,7 @@ void VerticalTabStripRegionView::ObserveHideCompletelyPref() {
   PrefService* prefs = browser_view()->GetProfile()->GetPrefs();
   hide_completely_pref_registrar_.Init(prefs);
   hide_completely_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+      prefs::kVerticalTabsHideCompletelyWhenCollapsed,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnHideCompletelyPrefChanged,
           base::Unretained(this)));
@@ -179,7 +235,7 @@ void VerticalTabStripRegionView::ObserveVerticalTabOnRightPref() {
   vertical_tab_on_right_pref_registrar_.Init(
       browser_view()->GetProfile()->GetPrefs());
   vertical_tab_on_right_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsOnRight,
+      prefs::kVerticalTabsOnRight,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnVerticalTabOnRightPrefChanged,
           base::Unretained(this)));
@@ -199,7 +255,7 @@ void VerticalTabStripRegionView::ObserveShowToggleButtonPref() {
   show_toggle_button_pref_registrar_.Init(
       browser_view()->GetProfile()->GetPrefs());
   show_toggle_button_pref_registrar_.Add(
-      brave_tabs::kVerticalTabsShowToggleButton,
+      prefs::kVerticalTabsShowToggleButton,
       base::BindRepeating(
           &VerticalTabStripRegionView::OnShowToggleButtonPrefChanged,
           base::Unretained(this)));
@@ -209,7 +265,7 @@ void VerticalTabStripRegionView::ObserveShowToggleButtonPref() {
 void VerticalTabStripRegionView::OnShowToggleButtonPrefChanged() {
   const bool show_toggle_button =
       browser_view()->GetProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsShowToggleButton);
+          prefs::kVerticalTabsShowToggleButton);
   if (auto* collapse_action = actions::ActionManager::Get().FindAction(
           kActionToggleCollapseVertical, root_action_item())) {
     collapse_action->SetVisible(show_toggle_button);

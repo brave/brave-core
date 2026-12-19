@@ -46,6 +46,11 @@ void FocusModeController::RemoveObserver(Observer* observer) {
   observers_.RemoveObserver(observer);
 }
 
+base::CallbackListSubscription FocusModeController::RegisterOnFocusModeToggled(
+    base::RepeatingClosure callback) {
+  return focus_mode_toggled_callbacks_.Add(std::move(callback));
+}
+
 bool FocusModeController::IsEnabled() const {
   return prefs_->GetBoolean(focus_mode::kFocusModeEnabled) &&
          suppress_count_ == 0;
@@ -83,4 +88,5 @@ void FocusModeController::NotifyIfChanged() {
   }
   last_notified_enabled_ = enabled;
   observers_.Notify(&Observer::OnFocusModeToggled, enabled);
+  focus_mode_toggled_callbacks_.Notify();
 }

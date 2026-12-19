@@ -1,0 +1,18 @@
+diff --git a/chrome/browser/ui/startup/startup_browser_creator.h b/chrome/browser/ui/startup/startup_browser_creator.h
+index d12ecdf6351228a0961abf32d6d29b0d8fcdc10a..7f29b4126b948785f87f941ec3797884e9916fe0 100644
+--- a/chrome/browser/ui/startup/startup_browser_creator.h
++++ b/chrome/browser/ui/startup/startup_browser_creator.h
+@@ -174,6 +174,13 @@ class StartupBrowserCreator {
+   static bool ShouldLoadProfileWithoutWindow(
+       const base::CommandLine& command_line);
+ 
++  void set_continuing_startup_after_dialog() {
++    continuing_startup_after_dialog_ = true;
++  }
++
++ protected:
++  bool continuing_startup_after_dialog_ = false;
++
+  private:
+   friend class StartupBrowserCreatorActivationTest;
+   friend class StartupBrowserCreatorImpl;

@@ -55,8 +55,7 @@ class GeneratedBuilderTest(unittest.TestCase):
         output = self._read()
         self.assertEqual(output.gn_args, testing_support.GN_ARGS)
         self.assertEqual(output.builder_spec, testing_support.BUILDER_SPEC)
-        self.assertEqual(output.sync, testing_support.SYNC)
-        self.assertEqual(output.targets, testing_support.TARGETS)
+        self.assertEqual(output.targets_spec, testing_support.TARGETS_SPEC)
         self.assertEqual(self._problems(), [])
 
     def test_unknown_builder_lists_available_ones(self):
@@ -73,20 +72,20 @@ class GeneratedBuilderTest(unittest.TestCase):
             self.output_dir,
             'b',
             gn_args={'gn_args': {}},
-            targets={'compile': 'brave:all', 'tests': []},
+            targets_spec={'gtest_tests': 'a_test'},
         )
         problems = self._problems()
         self.assertEqual(len(problems), 2)
         self.assertIn(
             "gn-args.json: \"gn_args\" is missing 'target_os'; ", problems[0]
         )
-        self.assertIn("targets.json: 'compile' is not a list", problems[1])
+        self.assertIn('"gtest_tests" is not a list', problems[1])
         with self.assertRaisesRegex(generated_output.BotsError, 'gn-args'):
             self._read()
 
     def test_missing_file(self):
-        write_builder(self.output_dir, 'b', omit=('targets.json',))
-        self.assertRegex(self._problems()[0], 'targets.json: missing$')
+        write_builder(self.output_dir, 'b', omit=('gn-args.json',))
+        self.assertRegex(self._problems()[0], 'gn-args.json: missing$')
 
     def test_invalid_json(self):
         write_builder(self.output_dir, 'b')
@@ -94,7 +93,7 @@ class GeneratedBuilderTest(unittest.TestCase):
         self.assertIn('gn-args.json: invalid JSON', self._problems()[0])
 
     def test_not_a_json_object(self):
-        write_builder(self.output_dir, 'b', sync=[])
+        write_builder(self.output_dir, 'b', gn_args=[])
         self.assertIn('expected a JSON object, got list', self._problems()[0])
 
     def test_gn_args_not_an_object(self):
@@ -247,13 +246,54 @@ class GeneratedBuilderTest(unittest.TestCase):
         )
         self.assertIn('gclient_config" is not an object', self._problems()[0])
 
-    def test_sync_lists_are_checked(self):
+    def test_brave_config_is_checked(self):
+        spec = dict(
+            testing_support.BUILDER_SPEC,
+            brave_config={'is_brave_release_build': 'yes'},
+        )
         write_builder(
-            self.output_dir, 'b', sync={'target_os': 'linux', 'target_cpu': [1]}
+            self.output_dir,
+            'b',
+            properties_json=testing_support.properties('b', spec),
         )
         problem = self._problems()[0]
-        self.assertIn("'target_os' is not a list of strings", problem)
-        self.assertIn("'target_cpu' is not a list of strings", problem)
+        self.assertIn(
+            'brave_config.is_brave_release_build" is not a bool', problem
+        )
+        self.assertIn(
+            'brave_config.use_brave_hermetic_toolchain" is not', problem
+        )
+
+    def test_spec_without_brave_config(self):
+        spec = dict(testing_support.BUILDER_SPEC)
+        del spec['brave_config']
+        write_builder(
+            self.output_dir,
+            'b',
+            properties_json=testing_support.properties('b', spec),
+        )
+        self.assertIn('brave_config" is not an object', self._problems()[0])
+
+    def test_sync_lists_are_checked(self):
+        builder_spec = testing_support.BUILDER_SPEC
+        write_builder(
+            self.output_dir,
+            'b',
+            properties_json=testing_support.properties(
+                'b',
+                {
+                    **builder_spec,
+                    'gclient_config': {
+                        **builder_spec['gclient_config'],
+                        'target_os': 'linux',
+                        'target_cpu': [1],
+                    },
+                },
+            ),
+        )
+        problem = self._problems()[0]
+        self.assertIn('gclient_config.target_os" is not a list', problem)
+        self.assertIn('gclient_config.target_cpu" is not a list', problem)
 
 
 if __name__ == '__main__':

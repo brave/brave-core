@@ -235,7 +235,7 @@
          This app cannot be installed.
       </message>
       <message name="IDS_PWA_UNI_INSTALL_OPTION_SHORTCUT" desc="The label for adding a shortcut in the Universal Install sheet.">
-         Create shortcut
+         Add to Home screen
       </message>
       <message name="IDS_PWA_UNI_INSTALL_OPTION_SHORTCUT_EXPLANATION" desc="The label describing how shortcuts, created in the Universal Install sheet, open.">
          Shortcuts open in Brave

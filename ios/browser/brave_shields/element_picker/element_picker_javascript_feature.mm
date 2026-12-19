@@ -93,10 +93,6 @@ ElementPickerJavaScriptFeature::GetScriptMessageHandlerName() const {
   return handler_name_.GetScriptMessageHandlerName();
 }
 
-bool ElementPickerJavaScriptFeature::GetFeatureRepliesToPrompts() const {
-  return true;
-}
-
 bool ElementPickerJavaScriptFeature::GetFeatureRepliesToMessages() const {
   return true;
 }

@@ -3,6 +3,7 @@
 <translationbundle lang="hu">
 <translation id="1008557486741366299">Ne most</translation>
 <translation id="100957008357583611">Engedélyezi a helyadatok használatát?</translation>
+<translation id="4219442846556500284">Előfordulhat, hogy a böngészési előzmények más formái még megtalálhatók Brave-fiókjában a <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> webhelyen, például a <ph name="BEGIN_LINK_GAA"/>Gemini-előzmények<ph name="END_LINK_GAA"/>.</translation>
 <translation id="1010200102790553230">Oldal betöltése később</translation>
 <translation id="1010225406377140704">Új link kéréséhez felveheti a kapcsolatot a küldővel</translation>
 <translation id="1011206368273183593">Fájlok előkészítése…</translation>
@@ -10,6 +11,7 @@
 <translation id="1015730422737071372">További részletek megadása</translation>
 <translation id="1016671033299705843">Vezetői engedély biztonságos hozzáadása</translation>
 <translation id="1019413721762100891">Ki</translation>
+<translation id="3898257577441589237">A probléma oka az Ön vagy valaki más által az eszközre telepített egyik tanúsítvány. Erről a tanúsítványról tudni lehet, hogy hálózati forgalom megfigyelésére és elfogására használják, és a Brave szerint nem megbízható. Bár a megfigyelésnek létezik néhány jogszerű formája (például iskolai vagy vállalati hálózatokon), a Brave biztosra szeretne menni abban, hogy Ön ezzel tisztában van – még akkor is, ha Ön nem tud tenni ellene. A megfigyelés az internethez hozzáférő bármely böngészőben vagy alkalmazásban megtörténhet.</translation>
 <translation id="1024111578869940408">A támadók néha úgy próbálnak meg webhelyeket utánozni, hogy alig észrevehető változtatásokat végeznek a webhely címében.</translation>
 <translation id="102916930470544692">Azonosítókulcs</translation>
 <translation id="1030706264415084469">A(z) <ph name="URL"/> webhely állandó jelleggel nagy méretű adatokat szeretne tárolni az eszközön</translation>
@@ -60,7 +62,6 @@
 <translation id="1095093219235104018">Keresés és kitöltés a Geminivel</translation>
 <translation id="1096545575934602868">Ebben a mezőben legfeljebb <ph name="MAX_ITEMS_LIMIT"/> bejegyzés szerepelhet. A rendszer az összes további bejegyzést elveti.</translation>
 <translation id="1099928364755383720">automatikus kép a képben mód</translation>
-<translation id="7584468665743195331">Utazás folytatása gomb. Nyomja le az Enter billentyűt, ha folytatni szeretné az utazást, és meg szeretné tekinteni a releváns tevékenységet Brave-előzményei között.</translation>
 <translation id="1101672080107056897">Hibaművelet</translation>
 <translation id="1104409666019087579">Néhány kötelező mező üres. A mentés előtt töltse ki őket.</translation>
 <translation id="8424280348953443220">Jelszavak kezelése gomb. A gombot megnyomva megtekintheti és kezelheti jelszavait a Brave beállításai között.</translation>
@@ -69,7 +70,6 @@
 <translation id="1110994991967754504">Engedély kiválasztása a következőhöz: <ph name="PERMISSION_NAME"/></translation>
 <translation id="1113000785583998331">Menti az IBAN-számot?</translation>
 <translation id="1113869188872983271">&amp;Átrendezés visszavonása</translation>
-<translation id="111897705806685148">Másik eszközről származó azonosítókulcs használata</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, nyomja le a Tab, majd az Enter billentyűt a Brave-fiókba menteni kívánt Brave-adatok kezeléséhez</translation>
 <translation id="1121990216147052230">Készíts nekem egy teendőlistát</translation>
 <translation id="1123753900084781868">Az élő feliratozás jelenleg nem áll rendelkezésre</translation>
@@ -77,6 +77,9 @@
 <translation id="112840717907525620">Irányelv-gyorsítótár OK</translation>
 <translation id="1131264053432022307">Vágólapra másolt kép</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – A teljes képernyős nézetből való kilépéshez húzza lefelé az ujját a képernyő tetejétől, majd érintse meg a Vissza gombot</translation>
+<translation id="1132789342529761192">A feltöltés nem javasolt</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, bejelölve, menüelem. Válassza ki a megosztás kikapcsolásához.</translation>
+<translation id="11370190534773372">Kártya adatai kitöltve</translation>
 <translation id="1138458427267715730">Értesítéseket kaphat, ha valamelyik webhelyen csökken az ár</translation>
 <translation id="1142713751288681188">Papírtípus</translation>
 <translation id="1142965388643537393">Utazási információk</translation>
@@ -116,7 +119,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1195558154361252544">Az Ön által engedélyezett webhelyek kivételével a böngésző automatikusan letiltja az értesítéseket</translation>
 <translation id="1197088940767939838">Narancssárga</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> eltávolította a(z) „<ph name="WEBSITE_TITLE"/>” lapot</translation>
-<translation id="119944043368869598">Összes törlése</translation>
 <translation id="1201402288615127009">Tovább</translation>
 <translation id="1201895884277373915">Továbbiak erről a webhelyről</translation>
 <translation id="1204184165594298176">{0,plural, =1{A fájl másolása le van tiltva}other{<ph name="FILE_COUNT"/> fájl másolása le van tiltva}}</translation>
@@ -149,7 +151,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1247030632403369975">Alumínium</translation>
 <translation id="1249643768796040660">Az információ eltávolítása</translation>
 <translation id="1253846494229886276">Képernyőkép mentése…</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (szinkronizálva)</translation>
 <translation id="1255931290436977164">Útlevél</translation>
 <translation id="1256368399071562588">&lt;p&gt;Ha nem nyílik meg a felkeresni kívánt webhely, először próbálja meg kijavítani a hibát a következő problémamegoldó lépések végrehajtásával:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1353546633704510580">Kiválasztott terület</translation>
 <translation id="1357195169723583938">Ki és mikor használta az eszközt a közelmúltban?</translation>
 <translation id="1358187717814494928">Táblázat létrehozása</translation>
+<translation id="5035989418943891979">Az Ön keresőmotorja a Braveban</translation>
 <translation id="1361528602584216624">Pix-korlát <ph name="TRANSACTION_LIMIT"/> BRL</translation>
 <translation id="1363015776076529485">A fizetés folytatásához kiválasztható fizetési módok teljes magasságban megnyitva</translation>
 <translation id="1363028406613469049">Szám</translation>
@@ -285,12 +287,12 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1462951478840426066">A számítógépen lévő betűtípusok használata nagy pontosságú tartalmak készítéséhez</translation>
 <translation id="4855177403643365941">IBAN-kód mentve a Brave-fiókjába</translation>
 <translation id="1467432559032391204">Balra</translation>
+<translation id="1468664791493211953">Ajánlatok</translation>
 <translation id="1472675084647422956">Továbbiak megjelenítése</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">Ha segítségre van szüksége az írással kapcsolatban, írjon be legalább három szót</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">Módosítsa jelszavát</translation>
-<translation id="1481450969185702334">Keresés és kitöltés</translation>
 <translation id="1482372785911828880">Nagyon vékony</translation>
 <translation id="1483493594462132177">Küldés</translation>
 <translation id="1484449009683144042">Ez egy kísérleti, AI által támogatott írási segédlet, amely nem mindig működik megfelelően.
@@ -372,6 +374,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> eltávolított egy lapot</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1623104350909869708">Akadályozza meg, hogy ez az oldal további párbeszédablakokat hozzon létre.</translation>
+<translation id="1624535934412288769">Oszlopok</translation>
 <translation id="1629390138158333592">Keresés az interneten</translation>
 <translation id="1633137413609266904">{0,plural, =1{A fájl megnyitását rendszergazdai házirend tiltja}other{# fájl megnyitását rendszergazdai házirend tiltja}}</translation>
 <translation id="1634828734222219955">Végösszeg</translation>
@@ -454,6 +457,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1746531169546376413">0 fok</translation>
 <translation id="1747777564644667857">Járat</translation>
 <translation id="1748225549612934682">Rövidítse le a szöveget, hogy segítséget kaphasson az íráshoz</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> – <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">8. postaláda</translation>
 <translation id="1753706481035618306">Oldalszám</translation>
 <translation id="1756026472674246267">Link megnyitása új lapon</translation>
@@ -556,6 +560,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1940441167050915935">Mentett biztonsági kódok törlése</translation>
 <translation id="1940937679128415504">Vannak szabad asztalok a közeli éttermekben ma este?</translation>
 <translation id="194174710521904357">Átmenetileg engedélyezte a webhely számára a harmadik féltől származó cookie-k használatát, ami azt jelenti, hogy kisebb védelemben van része böngészés közben, de a webhelyfunkciók nagyobb valószínűséggel működnek majd a várt módon.</translation>
+<translation id="8515152881111950319">Elveszítheti a hozzáférést szervezete fiókjához, vagy visszaélhetnek személyes adataival. A Brave azt javasolja, hogy azonnal módosítsa jelszavát.</translation>
 <translation id="1946849748901605102">12 × 15 hüvelyk</translation>
 <translation id="1947454675006758438">Kapocs jobbra fent</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -576,10 +581,10 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="1978555033938440688">Firmware verziószáma</translation>
 <translation id="1979156660928743046">Médiainformációk</translation>
 <translation id="1980625250417123895">Ötletelj velem</translation>
-<translation id="8152900367508796729">A rendszer elküldi a kereséseket, a legjobb egyezéseket és az oldalak tartalmát a Brave-nak. A felülvizsgálatot végző emberek nem használják fel őket az AI továbbfejlesztésére. Szervezete bármikor módosíthatja ezeket a beállításokat.</translation>
 <translation id="1988881251331415125">Ha helyesen írta, <ph name="BEGIN_LINK"/>próbálkozzon a kapcsolódási diagnosztika futtatásával<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Próbálja meg engedélyezni a harmadik felektől származó cookie-kat, ami kisebb böngészési védelmet jelent, de a webhelyfunkciók nagyobb valószínűséggel működnek majd megfelelően.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">Tartalom beolvasása...</translation>
 <translation id="1996557034791506430">Eltávolítja az engedélyt?</translation>
 <translation id="1997484222658892567">A(z) <ph name="URL"/> webhely állandó jelleggel nagy méretű adatokat szeretne tárolni a helyi számítógépen</translation>
 <translation id="1997774360448418989">Papír (könnyűsúlyú)</translation>
@@ -599,6 +604,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2025891858974379949">Nem biztonságos tartalom</translation>
 <translation id="2027465737841872819">Műanyag</translation>
 <translation id="2027707238798802149">A kártya nem áll rendelkezésre</translation>
+<translation id="2028329426302356196">A letöltés nem javasolt</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>A proxy és a tűzfal ellenőrzése<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">A Brave ezen példánya manuálisan beállított parancssori kapcsolókkal fut. Vegye figyelembe, hogy a parancssori kapcsolók bármikor változhatnak, és nem támogatottak.</translation>
 <translation id="2033900728810589426">A gyorsparancs nem egyezhet meg a(z) <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/> által meghatározott alapértelmezett keresési szolgáltató kulcszavával: <ph name="SHORTCUT_NAME"/>.</translation>
@@ -613,6 +619,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2048261947532620704">Oldal fordítása</translation>
 <translation id="2055016614992422886">Beszélgetés</translation>
 <translation id="2057654338925604102">Futárszolgálat domainje</translation>
+<translation id="4272901805803707638">Keresőmotorját bármikor módosíthatja a Brave beállításai között Ha nem látja az Ön által preferált keresőmotort, akkor végezhet egy keresést az adott szolgáltató webhelyén. A Brave beállításaiban, a nemrég felkeresett keresőmotorok között fogja látni, és beállíthatja alapértelmezettként.</translation>
 <translation id="2059166748188874810">Törvényhatósági terület</translation>
 <translation id="2059202684901022309">22 × 34 hüvelyk</translation>
 <translation id="2063929825539050431">Ha gyorsan szeretné elküldeni ezt az oldalt egy másik eszközre, tartsa lenyomva a címsávot</translation>
@@ -644,7 +651,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2102134110707549001">Erős jelszó ajánlása…</translation>
 <translation id="2102495993840063010">Android-alkalmazások</translation>
 <translation id="2103210856015238101">Az érintéssel kitölthető hűségkártyák listája teljes magasságban van megnyitva.</translation>
-<translation id="2104739941682874393">A továbbfejlesztett automatikus kitöltés pontosabban megérti az űrlapokat, és gyorsabban tudja automatikusan kitölteni őket.</translation>
 <translation id="2105237910269166838">Tegyen fel kérdést az oldalról</translation>
 <translation id="2107021941795971877">Nyomtató támogatásai</translation>
 <translation id="2108755909498034140">Indítsa újra a számítógépet</translation>
@@ -663,7 +669,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2126374524350484896">PDF-konvertáló:</translation>
 <translation id="2127090458081644412">Jelszó mentve erre az eszközre</translation>
 <translation id="2127747486437921899">Dőlt</translation>
-<translation id="2129163794581571479">A Gemini Személyre szabott intelligencia funkciójával. A továbbfejlesztett automatikus kitöltés javítása érdekében ellenőrizhetjük a kéréseket, az oldalcímeket és az URL-eket. <ph name="BEGIN_LINK"/>Beállítások kezelése<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">A megadott sablonok nem alkalmazhatók, mert nincs beállítva a DnsOverHttpsMode házirend.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">A Fizetési adatok automatikus kitöltésének engedélyezése teljes magasságban megnyitva.</translation>
@@ -686,7 +691,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2155260325161282517">5 × 7 hüvelyk</translation>
 <translation id="8044375818484186220">A mentett címeket használhatja a Brave-termékekben. Ez nem módosítja a meglévő munkahelyi címét. A rendszer a címet a Brave-fiókjába (<ph name="ACCOUNT"/>) menti.</translation>
 <translation id="2157640075051554492">Árkövetési értesítések</translation>
-<translation id="2158964559178498011">Az automatikus kitöltés több helyen működik – nyomja le kétszer a Ctrl billentyűt az adatok kereséséhez és kitöltéséhez</translation>
 <translation id="2161656808144014275">Szöveg</translation>
 <translation id="2162435186600002085">Elsődleges fejléclogó</translation>
 <translation id="2162535140284745414">Valós idejű javaslatokat kaphat, amelyek segítségével új módokon böngészhet az AI használatával.</translation>
@@ -722,7 +726,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="22081806969704220">3. tálca</translation>
 <translation id="2210794033760923560">Jelentés feltöltése</translation>
 <translation id="2212735316055980242">Nem találhatók irányelvek</translation>
-<translation id="2213606439339815911">Bejegyzések lekérése...</translation>
 <translation id="2213612003795704869">Oldal kinyomtatva</translation>
 <translation id="4680299265942129298">Ha tovább szeretné használni a megosztott lapcsoportjait, frissítse a Brave-ot</translation>
 <translation id="2214453882118345682">Vásárlás, fordítás és a látott dolgok azonosítása a kamera segítségével.</translation>
@@ -742,6 +745,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2236949375853147973">Saját tevékenységek</translation>
 <translation id="2239100178324503013">Küldés most</translation>
 <translation id="223921069122391343">A mentett ajánlat az automatikus kitöltés használatával áll rendelkezésre a fizetéskor. <ph name="BEGIN_LINK"/>Általános Szerződési Feltételek megtekintése<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">Kijelentkezés a google.com webhelyről</translation>
 <translation id="224130779555573777">Helyesbítési ügy számának megadása</translation>
 <translation id="2241693394036365668">Letöltés történt</translation>
 <translation id="2242389809734574253">Az IBAN-kód mentése panel be van zárva.</translation>
@@ -793,6 +797,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2318594867107319532">Irányelv legutóbbi időbélyege:</translation>
 <translation id="2321291402658100099">Információk kezelése</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 ablak}other{# ablak}}</translation>
+<translation id="8100082401435090746">Automatikusan kitöltheti ezt a kártyát a Brave-ban végzett vásárlások során, ha elmenti a Google Pay szolgáltatással való használatra</translation>
 <translation id="2325722389016720813">Az automatikus kiegészítéshez a lefelé és a felfelé nyilakkal férhet hozzá. Kezdjen el gépelni az automatikus kiegészítéshez.</translation>
 <translation id="2326283484705860548">Mostantól több információt tölthet ki automatikusan a Google Walletből</translation>
 <translation id="2326747055382936979">A továbbfejlesztett automatikus kitöltés kezelése</translation>
@@ -808,12 +813,14 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2348509731468399833">Árfigyelés leállítva.</translation>
 <translation id="2348836501965732644">A Beállításokban kezelheti az adatait, illetve kapcsolhatja ki ezeket a javaslatokat</translation>
 <translation id="2350796302381711542">Engedélyezi az összes <ph name="PROTOCOL"/> link megnyitását a(z) <ph name="HANDLER_HOSTNAME"/> számára a(z) <ph name="REPLACED_HANDLER_TITLE"/> helyett?</translation>
+<translation id="6484547507342500969">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domain, mert olyan biztonsági tanúsítványt használ, amelyet a Brave vagy a rendszerkonfiguráció nem tart megbízhatónak a webes forgalom titkosításához. Ezt okozhatja konfigurációs hiba, vagy az, hogy egy támadó eltérítette az Ön kapcsolatát.</translation>
 <translation id="2353297238722298836">Kamera és mikrofon engedélyezve</translation>
 <translation id="2354001756790975382">További könyvjelzők</translation>
 <translation id="2355395290879513365">A felhasználók esetleg láthatják a webhelyen éppen megtekintett képeit, és a képeket módosítva félrevezethetik Önt.</translation>
 <translation id="2356941001189392209">A felkeresett oldalak URL-jeinek korlátozott listája, ahol régi technológiai események történnek</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{1 lapot fog megosztani}other{{NUM_TABS} lapot fog megosztani}}</translation>
 <translation id="2357481397660644965">Eszközét a(z) <ph name="DEVICE_MANAGER"/>, fiókját pedig a(z) <ph name="ACCOUNT_MANAGER"/> kezeli.</translation>
+<translation id="3873386935291974050">A Brave AI-alapú keresési válasz megtekintése ezen a lapon</translation>
 <translation id="2359629602545592467">Több</translation>
 <translation id="2359808026110333948">Tovább</translation>
 <translation id="236000571258713023">Járművek</translation>
@@ -825,9 +832,9 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2367025302166767427">Probléma adódott az adatok kitöltésekor</translation>
 <translation id="2367567093518048410">Szint</translation>
 <translation id="2370368710215137370">Fájlok feltöltése</translation>
-<translation id="2370739752330685659">Talán később</translation>
 <translation id="2371084566192454134">Lapok és lapcsoportok</translation>
 <translation id="237379235388498999">A videó mentve a OneDrive-ra</translation>
+<translation id="776356972507701422">A Brave a régiójában hatályos jogszabályok alapján arra kéri Önt, hogy válassza ki az alapértelmezett keresőmotort. Ezek a keresőmotorok népszerűek az Ön régiójában, és véletlenszerű sorrendben jelennek meg.</translation>
 <translation id="2378084239755710604">Kártya mentése bezárva.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Személyre szabhatja a kisegítő lehetőségeket a Brave beállításaiban.</translation>
@@ -839,6 +846,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="239429038616798445">Ez a szállítási mód nem áll rendelkezésre. Próbálkozzon másik móddal.</translation>
 <translation id="2396249848217231973">&amp;Törlés visszavonása</translation>
 <translation id="4124760202519850347">Az IBAN-szám el lett mentve a Brave-fiókjába, így használhatja a Brave-szolgáltatásokban.</translation>
+<translation id="336808635693308470">A Brave szerkeszteni próbálja a fizetési módokat.</translation>
 <translation id="2400263725572336749">Útlevél hozzáadása</translation>
 <translation id="2400271059665846158">Kezelheti hűségkártyáit a Google Walletben</translation>
 <translation id="2400600116338235695">Engedélyt kérhet a soros portokhoz való csatlakozásra</translation>
@@ -856,6 +864,12 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="4819123264415400027">Nem sikerült elmenteni a kártyát a Brave-fiókjába. Csak az eszköz Brave alkalmazásába mentette a rendszer.</translation>
 <translation id="2438874542388153331">Négy lyuk a jobb oldalon</translation>
 <translation id="2442033148418774391">Az „Okosabb automatikus kitöltés, privát módon” értesítés bezárva</translation>
+<translation id="8517215617486022589">A Brave <ph name="BEGIN_EMPHASIS"/>nem menti<ph name="END_EMPHASIS"/> a következőket:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>Böngészési előzmények
+            <ph name="LIST_ITEM"/>Cookie-k és webhelyadatok
+            <ph name="LIST_ITEM"/>Űrlapokon megadott információk
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">Az eszközhöz csatlakozó perifériák a bejelentkezett állapot ideje alatt</translation>
 <translation id="2450019289047528273">Fizetési módok és egyéb információk a Google Walletből</translation>
 <translation id="2451201933352935301">A(z) <ph name="URL"/> kezelni akarja az ablakokat az összes képernyőn</translation>
@@ -903,7 +917,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="251033673027346551">A <ph name="BEGIN_LINK"/>adatok és az adatvédelmi beállítások<ph name="END_LINK"/> kezeléséhez nyissa meg a Google Walletet.</translation>
 <translation id="2512101340618156538">Nem engedélyezett (alapértelmezett)</translation>
 <translation id="3233967599412104589">A Brave beállítása alapértelmezett böngészőként gomb. Nyomja le az Entert, ha a Brave-ot szeretné beállítani a rendszer alapértelmezett böngészőjeként az iOS beállításaiban</translation>
-<translation id="4720335700993112610">Előfordulhat, hogy a böngészési előzmények más formái még megtalálhatók Brave-fiókjában a <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> webhelyen – például az automatikus böngészési látogatások a <ph name="BEGIN_LINK_GAA"/>Gemini-appokban végzett tevékenységek<ph name="END_LINK_GAA"/> között.</translation>
 <translation id="2515629240566999685">A térerő ellenőrzése tartózkodási helyén</translation>
 <translation id="2518584823165598232">Ez a kártya nem áll rendelkezésre. Forduljon a kártyát biztosító szolgáltatóhoz.</translation>
 <translation id="2521385132275182522">Kapocs jobbra lent</translation>
@@ -913,10 +926,12 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2526062290525841862">Az alkalmazás futtatásához engedélyezze újra az izolált internetes alkalmazások fejlesztői módját</translation>
 <translation id="5151177152796946073">A mentett címeket használhatja a Brave-termékekben. Ezt a címet az Ön Brave-fiókjába (<ph name="ACCOUNT"/>) menti a rendszer.</translation>
 <translation id="2527451058878391043">A CVC-kód a kártyája elején található. Ez egy négyjegyű kód a kártyaszám jobb felső sarkában.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, bejelölve</translation>
 <translation id="2529899080962247600">Ebben a mezőben legfeljebb <ph name="MAX_ITEMS_LIMIT"/> bejegyzés szerepelhet. A további bejegyzéseket figyelmen kívül hagyja a rendszer.</translation>
 <translation id="2530042584066815841">Egér zárolása és használata</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{és 1 további}other{és # további}}</translation>
 <translation id="2536110899380797252">Cím hozzáadása</translation>
+<translation id="2536852576044236667">Előző nézeten kívüli</translation>
 <translation id="3140033400151786080">Az ezt az eszközt használó többi személy nem láthatja az Ön tevékenységeit, így Ön privát módon böngészhet. Az inkognitó mód használata nincs hatással az Ön által felkeresett webhelyek és az általuk használt szolgáltatások (például a Brave) által végzett adatgyűjtésre. A letöltéseket és a könyvjelzőket menti a böngésző.</translation>
 <translation id="775913688704272900">Ha a többi eszközén lévő előzményeihez is szeretne hozzáférni, igazolja személyazonosságát. A beállítások között bármikor leállíthatja a szinkronizálást. A Brave az Ön előzményei alapján személyre szabhatja a Keresőt és más szolgáltatásokat.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> – A teljes képernyős nézetből való kilépéshez tartsa lenyomva a következőt: |<ph name="ACCELERATOR"/>|</translation>
@@ -954,8 +969,8 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2593272815202181319">Monospace</translation>
 <translation id="2594318783181750337">Gyors webnézet:</translation>
 <translation id="2595719060046994702">Ezt az eszközt és fiókot nem kezeli cég vagy más szervezet.</translation>
+<translation id="6326805297893828864">Biztonságos kapcsolat létrehozásához az órát pontosan be kell állítani.Ez azért szükséges, mert a webhelyek által az azonosításukra használt tanúsítványok csak adott ideig érvényesek. Mivel az eszköz órája nem pontos, a Brave nem tudja ellenőrizni ezeket a tanúsítványokat.</translation>
 <translation id="2597378329261239068">Ez a dokumentum jelszóval védett. Kérjük, adja meg a jelszót.</translation>
-<translation id="8100082401435090746">Automatikusan kitöltheti ezt a kártyát a Braveban végzett vásárlások során, ha elmenti a Google Pay szolgáltatással való használatra</translation>
 <translation id="2602283642570832995">Ez a művelet sértheti a(z) <ph name="DOMAIN"/> irányelveit</translation>
 <translation id="2605979593348332811">Név fonetikusan</translation>
 <translation id="2606760465469169465">Automatikus igazolás</translation>
@@ -971,7 +986,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2625385379895617796">Az órája siet</translation>
 <translation id="262745152991669301">Engedélyt kérhet az USB-eszközökhöz való csatlakozásra</translation>
 <translation id="2627847595568876492">Szöveg kinyerése PDF-ből…</translation>
-<translation id="6484547507342500969">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domain, mert olyan biztonsági tanúsítványt használ, amelyet a Brave vagy a rendszerkonfiguráció nem tart megbízhatónak a webes forgalom titkosításához. Ezt okozhatja konfigurációs hiba, vagy az, hogy egy támadó eltérítette az Ön kapcsolatát.</translation>
 <translation id="2628224721443278970">Bejelentkezés a Microsoft OneDrive szolgáltatásba</translation>
 <translation id="2631059741268498165">Az adminisztrátor megtalálta ezt az eszközt, miközben le volt tiltva. Az eszköz ismét engedélyezve lett, és használatra kész.</translation>
 <translation id="2634124572758952069">A(z) <ph name="HOST_NAME"/> szerver IP-címe nem található.</translation>
@@ -993,6 +1007,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2666092431469916601">Felülre</translation>
 <translation id="2666117266261740852">Zárja be a többi lapot vagy alkalmazást</translation>
 <translation id="266935134738038806">Webhely felkeresése</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, menüelem. Válassza ki a megosztás bekapcsolásához.</translation>
 <translation id="2672201172023654893">A böngésző nem áll felügyelet alatt.</translation>
 <translation id="2674170444375937751">Biztosan törölni szeretné ezeket az oldalakat az előzmények közül?</translation>
 <translation id="2675716371350192683">Az Ön tartalmait nem használjuk fel az AI fejlesztésére. Szervezete bármikor módosíthatja ezeket a beállításokat.</translation>
@@ -1005,7 +1020,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2687555958734450033">Legjobb illeszkedés</translation>
 <translation id="2688186765492306706">500 × 760 mm</translation>
 <translation id="2688969097326701645">Igen, folytatás</translation>
-<translation id="2690699652723742414">Legutóbbi 30 nap</translation>
 <translation id="2691385045260836588">Modell</translation>
 <translation id="2691924980723297736">Biztonsági figyelmeztetés</translation>
 <translation id="8451337154958182027">A Brave Enterprise Core segítségével a felhőből kezelheti a böngésző házirendjeit, alkalmazásait és bővítményeit</translation>
@@ -1036,6 +1050,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2728127805433021124">A szerver tanúsítványa gyenge aláírási algoritmussal van aláírva.</translation>
 <translation id="272937284275742856">Fizetési adatok biztonságos ellenőrzése…</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>Kapcsolódási diagnosztika futtatása<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">További információ a Braveban használt keresőmotorról</translation>
 <translation id="2731382536835015353">44 × 68 hüvelyk</translation>
 <translation id="2734797989819862638">Nem másolom át</translation>
 <translation id="2738771556149464852">Ezután nem:</translation>
@@ -1051,6 +1066,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="277133753123645258">Szállítási mód</translation>
 <translation id="277499241957683684">Hiányzó eszközrekord</translation>
 <translation id="2775884851269838147">Első nyomtatási oldal</translation>
+<translation id="3173824377856109157">A Brave automatikusan ki tudja tölteni azokat a nehéz mezőket, amelyeket a normál automatikus kitöltés adott esetben nem tud kitölteni</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">Felkészülés a fizetésre</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1063,18 +1079,21 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2803320044666896137">A rendszer figyelmen kívül hagyja ezt a házirendértéket, mert a felhasználó nem köthető a szervezethez.</translation>
 <translation id="2807052079800581569">Kép Y-pozíciója</translation>
 <translation id="2808278141522721006">A Windows Hello funkciót itt kapcsolhatja be vagy ki: <ph name="SETTINGS"/></translation>
+<translation id="2820159698793041599">A proxyszerver nem tudott biztonságos kapcsolatot létesíteni.</translation>
 <translation id="2820957248982571256">Keresés…</translation>
 <translation id="282457273878278063">Kapcsolatfelvételi adatok kezelése</translation>
 <translation id="2824775600643448204">Cím- és keresősáv</translation>
 <translation id="2826760142808435982">A kapcsolat <ph name="KX"/> algoritmust használ kulcscserélő mechanizmusként, kódolása pedig <ph name="CIPHER"/> használatával történt.</translation>
 <translation id="2828797285817981634">A mozgásérzékelők használata jelenleg engedélyezve van</translation>
 <translation id="2835907903001172712">Böngésző áttekintése</translation>
+<translation id="2836653778330912701">Következő nézeten kívüli</translation>
 <translation id="2837891525090413132">Kérheti a billentyűzet zárolását és használatát</translation>
 <translation id="2839032553903800133">Értesítések letiltva</translation>
 <translation id="2839501879576190149">Hamis webhely megnyitására készül</translation>
 <translation id="844810198869599189">A fizetési oldal tartalmát megosztjuk a Brave-lal, hogy felkínálhassuk ezeket a lehetőségeket. A fizetési konstrukciók a jogosultságtól függnek. Ha el szeretné rejteni a későbbi fizetési lehetőségeket az automatikus kitöltésnél, lépjen ide: <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/>.</translation>
 <translation id="2843623755398178332">Görgeti és nagyítja a megosztott lapot?</translation>
 <translation id="2849936225196189499">Fontos</translation>
+<translation id="2850376380414956858">Kijelentkezés az összes fiókból</translation>
 <translation id="2851291081585704741">Offline állapotban van</translation>
 <translation id="7250620099767663516">Kezelheti, hogy milyen Brave-adatokat mentsen a rendszer az Ön Brave-fiókjába</translation>
 <translation id="2858134430383535011">200 × 300 mm</translation>
@@ -1091,6 +1110,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2881276955470682203">Menti a kártyát?</translation>
 <translation id="2882280148032777436">Ismert utazói szám (known traveler number, KTN) törlése</translation>
 <translation id="2882949212241984732">Oltárhajtás</translation>
+<translation id="5539282829066374332">Az Ön keresőmotorja a Brave-ban</translation>
 <translation id="2893773853358652045">4. tekercs</translation>
 <translation id="2894137550885451583">Ezek a következő termék árai <ph name="CURRENCY"/> pénznemben: <ph name="PRODUCT"/></translation>
 <translation id="2895244606836384727">Emlékeztető: Az Ön lapcsoportjai</translation>
@@ -1106,6 +1126,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2910062169995917863">A munkamenet időtúllépés miatt megszakadt</translation>
 <translation id="7165817952874613339">A Google Wallet beállításai a Brave-ból mentett adatokra vonatkoznak</translation>
 <translation id="2911973620368911614">Munkafiók felhasználói azonosítója</translation>
+<translation id="6373940988468425649">A(z) <ph name="SITE"/> webhely rendes esetben titkosítást alkalmaz az Ön adatainak védelme érdekében. Amikor a Brave most csatlakozni próbált, a(z) <ph name="SITE"/> webhely szokatlan és helytelen hitelesítési adatokat küldött vissza. Ez olyankor fordulhat elő, amikor egy támadó megpróbálja magát kiadni a(z) <ph name="SITE"/> webhelynek, vagy valamilyen Wi-Fi-bejelentkezési képernyő megszakította a kapcsolatot. Adatai továbbra is biztonságban vannak, mivel a Brave még azt megelőzően megszakította a kapcsolatot, hogy bármiféle adatcserére sor kerülhetett volna.</translation>
 <translation id="2915068235268646559">Összeomlás – <ph name="CRASH_TIME"/></translation>
 <translation id="291568339791418558">Minden eszköz</translation>
 <translation id="2916038427272391327">Zárja be a többi programot</translation>
@@ -1115,6 +1136,7 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2925032407415783182">Belépőjegy mentése a Walletbe</translation>
 <translation id="2039679058572892861">Dokumentum létrehozása gomb. A gombot megnyomva gyorsan létrehozhat új Brave-dokumentumot.</translation>
 <translation id="2925673989565098301">Kézbesítési mód</translation>
+<translation id="2927328994673424423">2 hete</translation>
 <translation id="2928426578619531300">Felhasználó társítva</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> és további <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> és további <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}}</translation>
 <translation id="2930531075747147366">A másik eszközéről küldött lap</translation>
@@ -1148,12 +1170,14 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="2977665033722899841"><ph name="ROW_NAME"/> van jelenleg kiválasztva. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">A rendszer titkosítja, és az Ön Brave-fiókjába menti a kártya CVC-kódját a gyorsabb fizetés érdekében</translation>
 <translation id="2985398929374701810">Érvényes címet adjon meg</translation>
+<translation id="2985848978986605722">A balra vagy jobbra nyílbillentyűvel navigálhat a forráslinkek között.</translation>
 <translation id="2986485254770343131">Kamerafájlok mentése</translation>
 <translation id="2987034854559945715">Nem található ilyen funkció</translation>
 <translation id="2989742184762224133">Két kapocs felül</translation>
 <translation id="2991174974383378012">Megosztás webhelyekkel</translation>
 <translation id="299122504639061328">Kezelheti az alapértelmezett keresőmotort és a webhelyen való keresést</translation>
 <translation id="2991571918955627853">A(z) <ph name="SITE"/> webhelyet pillanatnyilag nem tudja felkeresni, mert a webhely HSTS-t használ. A hálózati hibák és támadások rendszerint átmenetiek, ezért az említett oldal működése később valószínűleg helyreáll.</translation>
+<translation id="288933326661929857">Igazolja személyazonosságát, hogy a Brave kitölthesse a fizetési adatait.</translation>
 <translation id="2995121550202354573">Használat az összes vendégprofilnál</translation>
 <translation id="2995517112308048736">Fájlméret:</translation>
 <translation id="3001783404098700732">A mentett fizetési mód használatával történő automatikus kitöltéshez válassza a Fizetés automatikus kitöltése gombot.</translation>
@@ -1185,7 +1209,6 @@ Ezt egyéb esetben letiltják az Ön adatvédelmi beállításai. Az engedélyez
 <translation id="3041584414879052436">A Késleltetett fizetés fizetési módot biztosító szolgáltatók listája be van zárva</translation>
 <translation id="3041612393474885105">Tanúsítvány adatai</translation>
 <translation id="5109572183258601052">A Brave mostantól több űrlapot tud észlelni és kitölteni az űrlapok okosabb értelmezésével. Ehhez az oldalak tartalmát és URL-jeit feldolgozhatjuk a felhőben lévő privát területen. Ezt a beállítások között kezelheti.</translation>
-<translation id="9014065296419901407">Mentse el adatait a(z) <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/> szolgáltatásban, és végezze el gyorsabban a feladatait, például az űrlapok kitöltését a Brave-termékekben. A(z) <ph name="ACCOUNT"/> fiókhoz tartozó <ph name="BEGIN_LINK"/>adatait<ph name="END_LINK"/> a(z) <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> szolgáltatásban kezelheti.</translation>
 <translation id="8418829431154568330">A Brave távoliasztal-szolgáltatás előzményei, beleértve az időbélyegeket, a gazdagépeket és az ügyfelek munkamenet-azonosítóit is</translation>
 <translation id="2396578282884469363">Ön általában biztonságosan csatlakozik a webhelyekhez, de a Brave ez alkalommal nem tudott biztonságos kapcsolatot használni. Előfordulhat, hogy egy támadó megpróbálja lehallgatni vagy módosítani az Ön hálózati kapcsolatát. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ erről a figyelmeztetésről<ph name="END_LEARN_MORE_LINK"/>.</translation>
 <translation id="3052964831964880138"><ph name="PRICE_DROP"/> értékű árcsökkenés a következő terméknél: <ph name="PRODUCT_NAME"/></translation>
@@ -1233,8 +1256,8 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>Próbálkozzon a kapcsolódási diagnosztika futtatásával<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">Boríték (könnyűsúlyú)</translation>
 <translation id="3121994479408824897">Ugrás ide: <ph name="DOMAIN"/></translation>
-<translation id="3122696783148405307">Az elmúlt 30 napból származó találatok megjelenítése</translation>
 <translation id="3126023634486644099">Címkék (állandó)</translation>
+<translation id="3128081114752791872">A proxyszerver biztonsági tanúsítványa érvénytelen.</translation>
 <translation id="3131746543143948171">Úgy tűnik, ez a webhely adathalászattal, rosszindulatú programokkal és átverésekkel kapcsolatos más webhelyekre hasonlít. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ<ph name="END_LEARN_MORE_LINK"/>.</translation>
 <translation id="3132345256151444894">Helyesbítési ügy számának mentése</translation>
 <translation id="3133565499688974786">Mostantól a(z) <ph name="SEARCH_ENGINE_NAME"/> az alapértelmezett keresőmotor</translation>
@@ -1251,6 +1274,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3154506275960390542">Az oldal olyan űrlapot tartalmaz, amely esetében előfordulhat, hogy küldése nem biztonságosan történik. Az elküldött adatokat továbbítás közben mások is megtekinthetik, illetve támadók módosíthatják, hogy a szerver mást kapjon helyettük.</translation>
 <translation id="3154987252551138431">Hiba történt a Közeli megosztás funkció használata közben</translation>
 <translation id="315504272643575312">Az Ön fiókkezelője: <ph name="MANAGER"/>.</translation>
+<translation id="4805806622840861220">A Brave újraindítása</translation>
 <translation id="3156511682997763015">Előre 10 másodpercet</translation>
 <translation id="3157931365184549694">Helyreállítás</translation>
 <translation id="3158539265159265653">Lemez</translation>
@@ -1275,6 +1299,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3196374699162453920">Foglalási kód</translation>
 <translation id="3196902089458890316">Mindig megosztja a releváns lapokat, hogy jobb válaszokat kaphasson?</translation>
 <translation id="3197136577151645743">Engedélyt kérhet annak észlelésére, hogy Ön mikor használja aktívan az eszközt</translation>
+<translation id="3201749168732432347">Ajánlatok és hűségkártyák</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Nyomja le a Tab, majd az Enter billentyűt az adatok szinkronizálásának Brave-beállítások közötti kezeléséhez.</translation>
 <translation id="3203025201812691413">Az URL mezője nem maradhat üresen.</translation>
 <translation id="320323717674993345">Fizetés visszavonása</translation>
@@ -1313,6 +1338,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3248329428895535435">Ne jelenjen meg ezen a webhelyen</translation>
 <translation id="3249102948665905108">A fájl feltöltése a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásba hibával zárult</translation>
 <translation id="3254301855501243548">18 × 22 hüvelyk</translation>
+<translation id="907470742420136113">A Brave módosítani próbálja a fizetési módok kitöltési beállításait.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tartsa lenyomva a Tab billentyűt, majd nyomja meg az Enter billentyűt új esemény gyors létrehozásához a Brave Naptár szolgáltatással</translation>
 <translation id="3261180263071638338">A Gmailből és más szolgáltatásokból származó automatikus kitöltésre vonatkozó értesítés be van zárva</translation>
 <translation id="3261488570342242926">További információ a virtuális kártyákról</translation>
@@ -1350,6 +1376,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="33073482541490531">Kiderült, hogy a most használt jelszava adatvédelmi incidensben volt érintett. A Jelszókezelő a jelszó haladéktalan módosítását javasolja.</translation>
 <translation id="4731386748664539266">A Brave személyre szabása gomb. A gombot megnyomva személyre szabhatja a böngésző megjelenését.</translation>
 <translation id="3308006649705061278">Szervezeti egység (OU)</translation>
+<translation id="2679746641101586196">A Brave megpróbálja kitölteni az Ön bizalmas információit a(z) <ph name="APP_NAME"/> alkalmazásban.</translation>
 <translation id="3312952471765023168">Sikeres feltöltés</translation>
 <translation id="3323135197619890621">Kapcsolja be az automatikus kitöltést a vásárlás megkönnyítéséhez</translation>
 <translation id="3324687287337751929">4 × 6 hüvelyk</translation>
@@ -1406,6 +1433,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3423742043356668186">Rendszer által meghatározott</translation>
 <translation id="3426672782316020729">Útlevél frissítése a Google Walletben</translation>
 <translation id="3427342743765426898">&amp;Szerkesztés újra</translation>
+<translation id="3006790309890592320">A Brave azt javasolja, hogy adjon meg új jelszót a régi helyett, ha azt más webhelyeken is használta.</translation>
 <translation id="3428151540071562330">A DnsOverHttpsTemplates szerversablon-URI-k közül legalább egy érvénytelen, és nem használható.</translation>
 <translation id="3432601291244612633">Oldal bezárása</translation>
 <translation id="3044702330949941099">A Brave Jelszókezelőnek további hozzáférésre van szüksége</translation>
@@ -1419,6 +1447,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3443504041532578451">Optikai lemez (szatén)</translation>
 <translation id="3447661539832366887">Az eszköz tulajdonosa kikapcsolta a dinoszauruszos játékot.</translation>
 <translation id="3447884698081792621">Tanúsítvány megjelenítése (kibocsátó: <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">A nyomtatás nem javasolt</translation>
 <translation id="3450323514459570273">Engedélyt kérhet a MIDI-eszközök vezérlésére és átprogramozására</translation>
 <translation id="3452404311384756672">Lekérési intervallum:</translation>
 <translation id="345268527248907593">A webhely nem érhető el</translation>
@@ -1434,6 +1463,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3478033058537426179">Csoport szerint</translation>
 <translation id="3479552764303398839">Ne most</translation>
 <translation id="3481315707647070701">Vizualizálás és szerkesztés</translation>
+<translation id="7486559383537872796">Elveszítheti a hozzáférést Brave-fiókjához. A Brave azt javasolja, hogy azonnal módosítsa jelszavát. Be kell majd jelentkeznie.</translation>
 <translation id="3569096371291033687">Ha továbbra is szeretné használni a Brave-fiókjában mentett jelszavakat és egyebeket, igazolja személyazonosságát</translation>
 <translation id="3487845404393360112">4. tálca</translation>
 <translation id="3493881266323043047">Érvényesség</translation>
@@ -1458,6 +1488,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3525435918300186947">Szeretné vezérelni és átprogramozni a MIDI-eszközöket?</translation>
 <translation id="3527624163937328588">Melléklet eltávolítása</translation>
 <translation id="3528171143076753409">A szervezet tanúsítványa nem megbízható.</translation>
+<translation id="3530523231174451299">Olyan információkat tartalmaz, mint a promóciós kódok és a hűségkártyák</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{Legalább 1 elem van a szinkronizált eszközökön}=1{1 elem (és még több a szinkronizált eszközökön)}other{# elem (és még több a szinkronizált eszközökön)}}</translation>
 <translation id="3531366304259615706">Képernyőzár használata</translation>
 <translation id="3531780078352352885">Munkalapok</translation>
@@ -1482,7 +1513,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3558335486599406178">IBAN-kód mentve a Google Walletbe</translation>
 <translation id="3558573058928565255">Nappal</translation>
 <translation id="3559897352860026926">Kérje meg a rendszergazdát, hogy ellenőrizze a(z) <ph name="CLOUD_PROVIDER"/> konfigurációs beállításait.</translation>
-<translation id="3560824484345057728">Kapcsolódó webhelyek megtekintése</translation>
 <translation id="3566021033012934673">Az Ön kapcsolata nem privát</translation>
 <translation id="3566336457819493938">215 × 315 mm</translation>
 <translation id="3566681680543111735">Változatok karakterláncának vágólapra másolása</translation>
@@ -1519,7 +1549,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Nyomja le a Tab, majd az Enter billentyűt a biztonsági ellenőrzés futtatásához a Brave beállításaiban.</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Nem sikerült elmenteni az IBAN-t a Google Walletbe. Csak az eszköz Brave alkalmazásába mentette a rendszer. A Brave újra rákérdez, amikor Ön legközelebb ezt az IBAN-t használja.</translation>
-<translation id="3621401353678567613">Ha értesítést szeretne kapni a nyomon követett termékek árcsökkenéséről, kapcsolja be az értesítéseket a beállításokban.</translation>
 <translation id="362276910939193118">Az összes előzmény</translation>
 <translation id="5043591794632164789">A kamera használatához adjon hozzáférést a Brave-nak itt: <ph name="LINK"/></translation>
 <translation id="3624292976554877583">Címkék (matt)</translation>
@@ -1532,6 +1561,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3632503704576938756">Képernyőmegosztás folytatva</translation>
 <translation id="3632892046558972264">Képernyőmegosztás szüneteltetve</translation>
 <translation id="3634530185120165534">5. tálca</translation>
+<translation id="1015173303159845845">Megtévesztő webhelyen adta meg jelszavát. Fiókjai védelmében a Brave azt javasolja, hogy ellenőrizze mentett jelszavait.</translation>
 <translation id="3638102297696182302">Folytatás: Segítség az íráshoz. Nyomja meg a Tab billentyűt, majd az Entert a megnyitáshoz</translation>
 <translation id="5164471176749888807">Az IBAN el lett mentve a Google Walletbe, így használhatja a Brave-termékekben.</translation>
 <translation id="3642196846309122856">Próbálja meg ismét letölteni a fájlokat</translation>
@@ -1546,7 +1576,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3655670868607891010">Ha gyakran látja ezt, próbálja ki a következőt: <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">Ellenőrzés</translation>
 <translation id="3659521826520353662">Mely, rendszergazda által meghatározott webhelyek lettek felkeresve, és mikor: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">A Gemini Személyre szabott intelligencia funkciójával. <ph name="BEGIN_LINK"/>Beállítások kezelése<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">További vásárlási lehetőségek keresése más, ezt a terméket értékesítő üzleteknél.</translation>
 <translation id="3664782872746246217">Kulcsszavak:</translation>
 <translation id="3670030362669914947">Szám</translation>
@@ -1555,6 +1584,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3671540257457995106">Engedélyezi az újraméretezést?</translation>
 <translation id="3672568546897166916">Hiba: <ph name="ERROR_PATH"/>: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">3. tekercs</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, az oldalsó panelen nyílik meg</translation>
 <translation id="3676592649209844519">Eszközazonosító:</translation>
 <translation id="3677008721441257057">Erre gondolt: &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;?</translation>
 <translation id="3678029195006412963">A kérést nem lehetett aláírni</translation>
@@ -1596,19 +1626,21 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="8077319455765501118">Ha a Brave Jelszókezelőt a macOS Keychain szolgáltatásával szeretné használni, indítsa újra a Brave-ot, és engedélyezze a Keychain-hozzáférést. Megnyitott lapjai az újraindítás után újra meg fognak nyílni.</translation>
 <translation id="2967969024210491578">A Brave böngésző a továbbiakban nem fogja előírni az ujjlenyomat használatát a jelszavak automatikus kitöltéséhez</translation>
 <translation id="3729811201279509483">Lapok manuális hozzáadása</translation>
-<translation id="3732370487905329239">Becsült szállítási idő</translation>
 <translation id="8656776619448807468">A Brave böngésző megpróbálja kitölteni az Ön bizalmas információit a(z) <ph name="APP_NAME"/> alkalmazásban.</translation>
 <translation id="3738166223076830879">Böngészőjét a rendszergazdája kezeli.</translation>
 <translation id="3739842843727261045">A „Tetszik” értékeléssel azt a visszajelzést küldi, hogy tetszenek Önnek ezek a találatok.</translation>
 <translation id="3740447166056383374">Másolás előtt ellenőrzés szükséges</translation>
+<translation id="6357650538613458024">Segíthet a Bravenak az összetett űrlapok jobb megértésében és kitöltésében az adatainak a Brave szerverein való biztonságos feldolgozásával. Adatai bizalmasak maradnak, és senki sem ellenőrzi őket.</translation>
 <translation id="3744111561329211289">Szinkronizálás a háttérben</translation>
 <translation id="3744212718085287312">Szeretné legközelebb növelni a biztonságot egy virtuális kártyával?</translation>
+<translation id="8896585555528145662">Most nem keresheti fel a(z) <ph name="SITE"/> webhelyet, mert az zavaros, a Brave által nem feldolgozható hitelesítő adatokat küldött. A hálózati hibák és támadások általában ideiglenesek, úgyhogy az oldal később valószínűleg megfelelően fog működni.</translation>
 <translation id="8500803517201014627">A szöveget, valamint annak az oldalnak a tartalmát és URL-jét, amelyen ír, elküldjük a Brave-nak, és ember általi felülvizsgálat után felhasználjuk őket a funkció javításához. Ne adjon meg személyes adatokat (például egészségügyi vagy pénzügyi információkat), és ne használja az eszközt olyan webhelyeken, amelyek privát vagy bizalmas információkat tartalmaznak.</translation>
 <translation id="3748009735914587286">Fém (magasfényű)</translation>
 <translation id="3748647055058832337">Ennél a kereskedőnél nem áll rendelkezésre</translation>
 <translation id="4084353961109487742">Az Ön mentett automatikus fizetési módja használható ennél a fizetésnél. Az elektronikus pénztárcák vagy a fizetési alkalmazás Brave-ban való kikapcsolásához lépjen a <ph name="BEGIN_LINK1"/>fizetési beállításokhoz<ph name="END_LINK1"/>.</translation>
 <translation id="3752181611900535304">Menti a címet a fiókba?</translation>
 <translation id="3752543821772132562">Figyelmen kívül hagyva, mert a következő házirend nincs beállítva: <ph name="POLICY_NAME"/>.</translation>
+<translation id="3753412199586870466">Oldalsó panel megnyitása</translation>
 <translation id="3754210790023674521">Kilépés a kép a képben módból</translation>
 <translation id="3757511311058373406">Automatikus böngészési szűrők</translation>
 <translation id="3759461132968374835">Nincs a közelmúltban bejelentett rendszerösszeomlás. A kikapcsolt jelentésküldés során történt összeomlások nem jelennek meg itt.</translation>
@@ -1626,7 +1658,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">Bluetooth-eszközök</translation>
 <translation id="3243782951628874989">Ön általában biztonságosan csatlakozik a webhelyekhez, de a Brave ez alkalommal nem tudott biztonságos kapcsolatot használni. Előfordulhat, hogy támadó próbálja meg lehallgatni vagy módosítani az Ön hálózati kapcsolatát. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">A legjobb találatok a következőre: „<ph name="SEARCH_QUERY"/>”</translation>
 <translation id="3787429331139352881">Írd át a következő szöveget úgy, hogy professzionális, udvarias és egyértelmű legyen munkahelyi környezetben. Tartsd meg az eredeti üzenet lényegét, de emeld a hangvételt, hogy megfeleljen a vezetői közönségnek: [Ide illessze be a szöveget]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> vagy <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">Telepítés</translation>
@@ -1639,7 +1670,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3800436529451849929">A(z) <ph name="SITE"/> webhelyről</translation>
 <translation id="3801297763951514916">Ön által gyakran felkeresett</translation>
 <translation id="380329542618494757">Név</translation>
-<translation id="3309359684969494714">Amikor a Brave-ban vásárol, megjelenik lehetőségként az elektronikus pénztárca</translation>
 <translation id="3803801106042434208">Ezek a keresőmotorok népszerűek az Ön régiójában</translation>
 <translation id="3804112825000113857">Automatikus kitöltési beállítások megtekintése</translation>
 <translation id="9139904989334087578">Mentsen el egy fizetési módot a Brave-fiókjába, így a böngésző automatikusan ki tudja tölteni a Brave-ban végzett vásárlásoknál</translation>
@@ -1668,8 +1698,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3831915413245941253">A(z) <ph name="ENROLLMENT_DOMAIN"/> bővítményeket telepített további funkciók használata céljából. A bővítmények hozzáférhetnek az Ön bizonyos adataihoz.</translation>
 <translation id="3832522519263485449">Több lyuk a bal oldalon</translation>
 <translation id="3835233591525155343">Aktív eszközhasználat</translation>
-<translation id="383710924053593293">Több mező gyorsabb kitöltése</translation>
-<translation id="3841356782900714251">Intelligenskártya-olvasók</translation>
 <translation id="3843447501960446468">Hűségkártyák kezelése…</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tartsa lenyomva a Tab billentyűt, majd nyomja meg az Enter billentyűt új Brave-dokumentum gyors létrehozásához</translation>
@@ -1775,7 +1803,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4047351652147966654">18 × 24 hüvelyk</translation>
 <translation id="404831776305217138">A(z) „<ph name="EXTENSION_ID"/>” azonosítójú bővítmény frissítési URL-je érvénytelen, vagy nem támogatott sémát használ. Támogatott sémák: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> és <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">Használhatja majd a Brave-termékekben</translation>
-<translation id="336808635693308470">A Brave szerkeszteni próbálja a fizetési módokat.</translation>
 <translation id="4051369790469504434">Automatikus kitöltés mentett fizetési móddal</translation>
 <translation id="4052683751389375539">Szerkesztés, új ablakban nyílik meg</translation>
 <translation id="4056223980640387499">Szépia</translation>
@@ -1819,15 +1846,12 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4107047499377819067">Elkezdődött a VPN-háttérszolgáltatások telepítése. Ez eltarthat néhány percig.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay-logó</translation>
 <translation id="4110652170750985508">Befizetés áttekintése</translation>
-<translation id="411071007970303441">Minden szereplő</translation>
 <translation id="4112140312785995938">Ugrás visszafelé</translation>
 <translation id="270198531912208609">Szeretné menteni a kártyát Brave-fiókjába és az eszközre?</translation>
 <translation id="4114146879518089587">Tovább a webhelyre</translation>
-<translation id="4115378294792113321">Magenta</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Az irányelv hatásköre nem támogatott.</translation>
-<translation id="411918202192379658">Még jobb lett az automatikus kitöltés</translation>
 <translation id="4121428309786185360">Lejár:</translation>
 <translation id="4123572138124678573">Három lyuk alul</translation>
 <translation id="412601465078863288">Időtúllépés történt a feltöltés során</translation>
@@ -1935,7 +1959,9 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4297502707443874121">A(z) <ph name="THUMBNAIL_PAGE"/> oldal indexképe</translation>
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> frissítve</translation>
 <translation id="4298148761711700950">Azonnali fizetés QR-kód feltöltése nélkül</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">A webhely cookie-jai szinkronizálódnak az Ön ChromeOS-eszközein. A szinkronizálandó adatok kezeléséhez lépjen ide: <ph name="SYNC_SETTINGS"/>.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/> forrás <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">A gyorsparancs neve meghaladja a maximálisan engedélyezett <ph name="MAX_LENGTH"/> karaktert.</translation>
 <translation id="4300272766492248925">Alkalmazás megnyitása</translation>
 <translation id="4300675098767811073">Több lyuk a jobb oldalon</translation>
@@ -1980,6 +2006,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4357577888320640139">Automatikusan megosztja a releváns lapokat minden üzenetszálban?</translation>
 <translation id="4358059973562876591">A DnsOverHttpsMode házirenddel kapcsolatos hiba miatt előfordulhat, hogy a megadott sablonok nem alkalmazhatók.</translation>
 <translation id="4358461427845829800">Fizetési módok kezelése…</translation>
+<translation id="5442778523450464826">Megtévesztő webhelyen adta meg jelszavát. A Brave segíthet. Ha módosítani szeretné jelszavát, és értesíteni szeretné a Brave-t arról, hogy fiókja veszélyben lehet, kattintson a Fiók védelme gombra.</translation>
 <translation id="4366943895537458493">Lemez</translation>
 <translation id="4369179505195332608">Vezetői engedély szerkesztése</translation>
 <translation id="437040971055499437">Biztonsági esemény történik</translation>
@@ -1995,6 +2022,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4387362115623213806">Segíts megfogalmazni egy udvarias választ, amelyben elutasítom a találkozót</translation>
 <translation id="4387692837058041921">A Microsoft OneDrive szolgáltatásba való fájlfeltöltés szünetel</translation>
 <translation id="4390472908992056574">Perem</translation>
+<translation id="4394980935660306080">Korábban ezen a héten</translation>
 <translation id="4395550503472021297">Ez a házirend a következő házirendek alapértelmezett viselkedését szabályozza: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">Vezetői engedély</translation>
 <translation id="4397978002248035985">Megnyílik egy előugró ablak a bank webhelyén történő igazoláshoz</translation>
@@ -2009,10 +2037,12 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4412377069090572315">Mit mondanak mások?</translation>
 <translation id="4414515549596849729">cookie-k és webhelyadatok</translation>
 <translation id="4415156962929755728">Műanyag (magas fényű)</translation>
+<translation id="5749788945734786627">Brave-fiók kezelése</translation>
 <translation id="4415426530740016218">Átvételi cím</translation>
 <translation id="4415748029120993980">SECG elliptikus görbe secp384r1 (vagyis NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">A jelszavak a kezelési beállításokban törölhetők.</translation>
+<translation id="4906192414477726331">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domainbe tartozik; biztonsági tanúsítványa a Brave szerint nem megbízható. Ennek oka lehet konfigurációs hiba, vagy hogy egy támadó eltérítette az Ön kapcsolódását.</translation>
 <translation id="4425137053900958839">Élvezze a Pix által nyújtott kényelmet és biztonságot, amelyre mindig számíthat</translation>
 <translation id="443121186588148776">Soros port</translation>
 <translation id="6820946380501615505">Eltávolítja a Brave-ból?</translation>
@@ -2025,10 +2055,8 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4439665841041786039">Ötletelnél velem, hogy segíts megoldani a problémámat?</translation>
 <translation id="4441832193888514600">Figyelmen kívül hagyva, mert a szabályzatot csak felhőalapú felhasználói szabályzatként lehet beállítani.</translation>
 <translation id="3741072729587003870">Már elküldve a Brave-ba a(z) <ph name="DEVICE_NAME"/> eszközön</translation>
-<translation id="4445964943162061557">Ez egy kísérleti funkció, amely nem mindig működik megfelelően.</translation>
 <translation id="7615139038297294584">Webhelybeállítások kezelése gomb. A gombot megnyomva kezelheti a webhelyeken tárolt engedélyeket és adatokat a Brave-beállításai között.</translation>
 <translation id="4451135742916150903">Engedélyt kérhet a HID-eszközökhöz való csatlakozásra</translation>
-<translation id="8416018650396907203">Kiderült, hogy a most használt jelszava adatvédelmi incidensben volt érintett. Fiókjai biztonságának megőrzése érdekében a Brave Jelszókezelő a mentett jelszavak ellenőrzését javasolja.</translation>
 <translation id="4454620051637646665">Üzenetszalag bezárása</translation>
 <translation id="4458013283022578512">Adjon meg egy kérdést</translation>
 <translation id="4458516738555515761">Házirend lekérése</translation>
@@ -2040,6 +2068,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">Következő szám</translation>
 <translation id="4480760608050410381">MP4-videó</translation>
+<translation id="4487815908577379452">Ajánlatok és hűségkártyák kitöltése</translation>
 <translation id="4489023393592172404">Kaku 4 boríték</translation>
 <translation id="4489977488133295402">A fizetési módok automatikus kitöltéséhez igazolja személyazonosságát</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2048,6 +2077,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4497843134750481377">Ajánlatok kezelése</translation>
 <translation id="4500587658229086076">nem biztonságos tartalmak</translation>
 <translation id="4501939680615452918">Foglalható helyek keresése a felkapott éttermekben</translation>
+<translation id="4503437956670248875">Munkahelyhez csatlakoztatva</translation>
 <translation id="4503459574136856756">Írd át a bemutatkozásomat, hogy hivatalosabban hangozzon</translation>
 <translation id="4504850595255879616"><ph name="ENGINE"/> személy</translation>
 <translation id="4506176782989081258">Érvényesítési hiba: <ph name="VALIDATION_ERROR"/></translation>
@@ -2069,6 +2099,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4528888973346221791">Munkaprofil adatai (például a felhasználóneve)</translation>
 <translation id="4530347922939905757">SMS</translation>
 <translation id="4531477351494678589">Virtuális kártya száma:</translation>
+<translation id="5917968343741192617">A funkció segítségével a Brave pontosabban megérti az űrlapokat, és gyorsabban tudja kitölteni őket.</translation>
 <translation id="4535523368173457420">Ezek a keresőmotorok népszerűek az Ön régiójában, és véletlenszerű sorrendben jelennek meg.</translation>
 <translation id="4535602490975885745">Nem sikerült menteni a fotót a OneDrive-ra</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{1 éve létrehozva}other{{NUM_YEARS} éve létrehozva}}</translation>
@@ -2089,6 +2120,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4582595824823167856">SMS kérése</translation>
 <translation id="376109232905238597">Eltávolítja ezeket az adatokat a Brave automatikus kitöltés funkciójából?</translation>
 <translation id="4586607503179159908">Fizetési mód ellenőrizve</translation>
+<translation id="8385639954311581596">Eltávolítja a címet a Brave-ból?</translation>
 <translation id="459089498662672729">A rendszergazda által beállított házirend nem javasolja, hogy tartalmat illesszen be ide a következő helyről: <ph name="ORIGIN_NAME"/></translation>
 <translation id="4592951414987517459">A(z) <ph name="DOMAIN"/> domainnel való kapcsolata modern kriptográfiával van titkosítva.</translation>
 <translation id="4594403342090139922">&amp;Törlés visszavonása</translation>
@@ -2097,10 +2129,10 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4603727370377253901">Repülőjegy-foglalások</translation>
 <translation id="8338928872956435647">Brave-tippek megjelenítése</translation>
 <translation id="460848736049414407">Rendszergazda által letiltva</translation>
-<translation id="4610279718074907952">Ez a webhely egy olyan, a(z) <ph name="SET_OWNER"/> által meghatározott csoportban található, amely láthatja az Ön tevékenységeit</translation>
 <translation id="4612631413844865947">Hiba történt a megrendelés feldolgozása során a(z) <ph name="MERCHANT_ORIGIN"/> webhelyen a következőn keresztül: <ph name="PAYMENT_APP_ORIGIN"/>.</translation>
 <translation id="4612904677925722054">Ez a webhely felnőtteknek szóló tartalommal rendelkezhet. A szülődnek vagy a gondviselődnek jóvá kell hagynia a webhely felkeresését.</translation>
 <translation id="4613873770449493819">Az URL-nek egy <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/>-domainre kell mutatnia.</translation>
+<translation id="4615154194248230658">Úgy tűnik, ez a minta nem egyezik érvényes e-mail-domainnel. Előfordulhat, hogy a felhasználók nem tudnak bejelentkezni, vagy a meglévő profilok eltávolításra kerülnek.</translation>
 <translation id="4619564267100705184">Igazolja személyazonosságát</translation>
 <translation id="4619669610757527494">Vezetői engedély mentése a Google Walletbe</translation>
 <translation id="4622292761762557753">Átvitel mégis</translation>
@@ -2112,7 +2144,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="462989688138616749">A fájlok feltöltése a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásba <ph name="HOURS"/> óra múlva kezdődik</translation>
 <translation id="4635278307999235413">Adatok küldése a Felügyeleti Konzolba</translation>
 <translation id="4636930964841734540">Információ</translation>
-<translation id="4640225694041297329">Az elmúlt 7 napból származó találatok megjelenítése</translation>
 <translation id="1603927605650766014">A lapcsoporthoz való csatlakozáshoz frissítse a Brave-ot</translation>
 <translation id="464342062220857295">Funkciók keresése</translation>
 <translation id="4644567637638438744">Csak akkor tölthet fel fájlokat, ha be van jelentkezve a Microsoft OneDrive szolgáltatásba</translation>
@@ -2138,8 +2169,8 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>További információ<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Lefordítja az oldalt?</translation>
 <translation id="468314109939257734">Virtuális kártyaszám megtekintése</translation>
-<translation id="4684818564800397688">Az automatikus kitöltés több helyen működik – nyomja le kétszer a ⌘ billentyűt az adatok kereséséhez és kitöltéséhez</translation>
 <translation id="4686942373615810936">Épp most létrehozva</translation>
+<translation id="468826602575103388">Válassza ki a megosztás kikapcsolásához.</translation>
 <translation id="4690205240253392065">Későbbi fizetési lehetőséget kínáló szolgáltató kiválasztása</translation>
 <translation id="4692623383562244444">Keresők</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> – <ph name="KEYWORD_SHORT_NAME"/> megkérdezése</translation>
@@ -2169,7 +2200,9 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4732860731866514038">A(z) <ph name="LANGUAGE"/> nyelvi csomag letöltése folyamatban van… <ph name="PERCENT"/>%</translation>
 <translation id="4733082559415072992">A(z) <ph name="URL"/> az eszköz helyadatait szeretné használni</translation>
 <translation id="473414950835101501">Kamerák használata</translation>
+<translation id="4735688073239574197">Ugrás alulra</translation>
 <translation id="4736089601076994090">Lejárat: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Indítsa újra a Braveot</translation>
 <translation id="4736934858538408121">Virtuális kártya</translation>
 <translation id="473775607612524610">Frissítés</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/> keresési javaslat</translation>
@@ -2187,7 +2220,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">Válassza ki a promóciós kód mezőt a mentett ajánlatok megtekintéséhez és kitöltéséhez</translation>
 <translation id="4757740693289347881">A kód érvénytelen</translation>
-<translation id="1015173303159845845">Megtévesztő webhelyen adta meg jelszavát. Fiókjai védelmében a Brave azt javasolja, hogy ellenőrizze mentett jelszavait.</translation>
 <translation id="4758311279753947758">Névjegyadatok hozzáadása</translation>
 <translation id="4761326898079498987">További részleteket itt találhat</translation>
 <translation id="1980929286541331105">A Brave biztonsági ellenőrzésének futtatása</translation>
@@ -2203,10 +2235,10 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4775456404799771098">A fájl véglegesen elveszik</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{Előugró ablak letiltva}other{# előugró ablak letiltva}}</translation>
 <translation id="4780366598804516005">1. postaláda</translation>
+<translation id="4784349455504343791">A(z) <ph name="WEBSITE_ORIGIN"/> használni szeretné az Ön digitális pénztárcájából származó személyes adatokat.</translation>
 <translation id="4785273477715803444">Naplók szűrése</translation>
 <translation id="752757955979594126">Brave-fiók kezelése</translation>
 <translation id="4785689107224900852">Váltás erre a lapra</translation>
-<translation id="4785998536350006000">Keresés a következőre „<ph name="SEARCH_QUERY"/>”</translation>
 <translation id="4787182171088676626">Boríték (tiszta)</translation>
 <translation id="4791134497475588553">A telepített Linux-alkalmazások és legutóbbi használatuk ideje</translation>
 <translation id="4792686369684665359">Az elküldeni kívánt adatok nem biztonságosak</translation>
@@ -2242,10 +2274,10 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="484462545196658690">Automatikus</translation>
 <translation id="4844937814014739139">Megosztott lapok görgetése és nagyítása</translation>
 <translation id="484988093836683706">Eszközfeloldási módszer használata</translation>
-<translation id="4850669014075537160">Görgetés</translation>
 <translation id="4850886885716139402">Nézet</translation>
 <translation id="3418609161696289726">Új jegyzet gyors létrehozása a Brave Keep szolgáltatással</translation>
 <translation id="4855395119669662878">A rendszergazda a következő időpontban megkezdi a fájlok feltöltését a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásba: <ph name="DATE_TIME"/>. A fájlfeltöltés befejeződéséig tartsa csatlakoztatva az eszközt. A feltöltés során csak a helyi fájlokat fogja tudni olvasni.</translation>
+<translation id="3197352265731042725">Mentse adatait a <ph name="GOOGLE_WALLET_TITLE"/> szolgáltatásba, és végezze el gyorsabban a feladatait, például az űrlapok kitöltését a Brave-termékekben. A(z) <ph name="ACCOUNT"/> privát kártyabeállításaiban szabályozhatja, <ph name="HOW_INFO_IS_USED_LINK"/>.</translation>
 <translation id="485902285759009870">Kód ellenőrzése…</translation>
 <translation id="4860260582253463350">Mielőtt továbbléphetnél a YouTube-ra, meg kell győződnünk arról, hogy valóban te vagy az. Alkalmazni fogjuk a szülőd vagy gondviselőd által a Family Linkben megadott beállításokat.</translation>
 <translation id="4861514638281352187">Panaszkezelési azonosító biztonságos hozzáadása</translation>
@@ -2254,6 +2286,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="486459320933704969">A szülődnek vagy a gondviselődnek jóvá kell hagynia a webhely felkeresését</translation>
 <translation id="4865063548323785458">Jelszavai mentésével és automatikus kitöltésével egyszerűen bejelentkezhet a webhelyekre és az alkalmazásokba.</translation>
 <translation id="4866506163384898554">A kurzor megjelenítéséhez nyomja le a következő billentyűkombinációt: |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>|</translation>
+<translation id="4867297348137739678">Múlt héten</translation>
 <translation id="705866218143904293">A megosztott lapcsoportok használatának folytatásához frissítse a Brave-ot</translation>
 <translation id="4873312501243535625">Médiafájl-ellenőrző</translation>
 <translation id="4873807733347502026">Az egér zárolása és használata</translation>
@@ -2365,6 +2398,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5026121202864677765">Írd meg a kísérőlevelemet</translation>
 <translation id="5030338702439866405">Kiállította:</translation>
 <translation id="503069730517007720">A(z) „<ph name="SOFTWARE_NAME"/>” szoftverhez főtanúsítványra van szükség, amely azonban nincs telepítve. A rendszergazda a(z) „<ph name="SOFTWARE_NAME"/>” beállítási útmutatójában találhat segítséget a probléma megoldásához. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890">A(z) <ph name="ACTOR_NAME"/> használhatja a Brave Jelszókezelőt az Ön nevében történő bejelentkezéshez. <ph name="BEGIN_LINK"/>További információ arról, hogy a(z) <ph name="ACTOR_NAME"/> hogyan kezeli az Ön adatait<ph name="END_LINK"/>.</translation>
 <translation id="5034488401832901795">Ismert utazói szám (KTN) biztonságos mentése a Google Walletbe</translation>
 <translation id="503498442187459473">A(z) <ph name="HOST"/> webhely használni szeretné a kamerát és a mikrofont</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2379,8 +2413,8 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5053116470141135293">A tényleges adatok védelme érdekében a rendszer egy virtuális kártyaszámot ír be, amikor ezzel a kártyával fizet. Ezt a Google Walletben kezelheti. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Ha a Közeli megosztás funkcióval szeretné elküldeni a fájlt, szabadítson fel legalább <ph name="DISK_SPACE_SIZE"/> tárhelyet eszközén}other{Ha a Közeli megosztás funkcióval szeretné elküldeni a fájlokat, szabadítson fel legalább <ph name="DISK_SPACE_SIZE"/> tárhelyet eszközén}}</translation>
 <translation id="5056587122125565772">Kép létrehozása</translation>
+<translation id="5056908537436373373">A(z) <ph name="WINDOW_INDEX"/>. ablak (1 lap) megnyitása új ablakban</translation>
 <translation id="505757197798929356">Adja meg a megnyitás okát (kötelező)</translation>
-<translation id="5058282932481719070">További információ a továbbfejlesztett automatikus kitöltésről a beállításokban</translation>
 <translation id="5061227663725596739">Erre gondolt: <ph name="LOOKALIKE_DOMAIN"/>?</translation>
 <translation id="5066056036849835175">Nyomtatási előzmények</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2398,7 +2432,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5089810972385038852">Állam</translation>
 <translation id="5093232627742069661">Z-hajtás</translation>
 <translation id="5093417502834168387">Gond van a bejelentkezéssel? Próbálkozás máshogy</translation>
-<translation id="4906192414477726331">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domainbe tartozik; biztonsági tanúsítványa a Brave szerint nem megbízható. Ennek oka lehet konfigurációs hiba, vagy hogy egy támadó eltérítette az Ön kapcsolódását.</translation>
 <translation id="5096066272198024688">Adatok mentése…</translation>
 <translation id="5097099694988056070">Eszközstatisztikák, például processzor- és memóriahasználat</translation>
 <translation id="5097468150760963273">27 × 39 hüvelyk</translation>
@@ -2439,7 +2472,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5147633291963801297">Árcsökkenések megtekintése az oldalsó panelen</translation>
 <translation id="5148809049217731050">Felfelé fordítva</translation>
 <translation id="5148889558173091794">Szervezete letiltotta a(z) <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> webhelyet, mert irányelvet sért. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ erről a figyelmeztetésről<ph name="END_LEARN_MORE_LINK"/>.</translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">Tárgy</translation>
 <translation id="5156995531130738884">Készíts egy óravázlatot, amely egy érdekes órát vázol fel az osztályom számára</translation>
 <translation id="5158275234811857234">Borító</translation>
@@ -2450,7 +2482,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5164798890604758545">Szövegbevitel történt</translation>
 <translation id="5507530832404660443">Ez a kísérleti AI-eszköz nem mindig ad helyes választ. A szolgáltatás javítása érdekében a tartalmat elküldjük a Brave-nak.
     <ph name="BEGIN_LINK"/>További információ<ph name="END_LINK"/>.</translation>
-<translation id="8515152881111950319">Elveszítheti a hozzáférést szervezete fiókjához, vagy visszaélhetnek személyes adataival. A Brave azt javasolja, hogy azonnal módosítsa jelszavát.</translation>
 <translation id="5171045022955879922">Keressen vagy írjon be egy URL-t</translation>
 <translation id="5172758083709347301">Számítógép</translation>
 <translation id="5177076414499237632">További információ az oldal forrásáról és témájáról</translation>
@@ -2474,6 +2505,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5216942107514965959">Utolsó látogatás: ma</translation>
 <translation id="5217759126664161410">Érvénytelen protokollformátum.</translation>
 <translation id="5221377878828867877">A jelszavak újrafelhasználását figyeli a szervezete</translation>
+<translation id="5222676887888702881">Kijelentkezés</translation>
 <translation id="5222812217790122047">Az e-mail-cím megadása kötelező</translation>
 <translation id="5226979307236834587">Hogyan utasíthatom el udvariasan a terveket?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2535,6 +2567,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5316812925700871227">Forgatás balra</translation>
 <translation id="5317780077021120954">Mentés</translation>
 <translation id="5318654747230250818">Kód: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Az alapértelmezett keresőmotor lehetővé teszi az internetes keresést, és támogatja a Brave-funkciókat<ph name="END_BOLD"/>, például a címsávból és a weboldalakon található képek alapján történő keresést. Előfordulhat, hogy egy funkció nem áll rendelkezésre, ha a keresőmotor nem támogatja.</translation>
 <translation id="5323043727018853753">Beágyazott tartalmak engedélyezve</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="NUM_MATCHES"/> elemből a következő pozícióban: <ph name="MATCH_POSITION"/>.</translation>
 <translation id="2334093076041322971">Kezelés a Brave-fiókban</translation>
@@ -2598,12 +2631,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5431318178759467895">Színes</translation>
 <translation id="5433756542371550806">Parancssorváltozatok</translation>
 <translation id="5434065355175441495">PKCS #1 RSA titkosítás</translation>
-<translation id="8517215617486022589">A Brave <ph name="BEGIN_EMPHASIS"/>nem menti<ph name="END_EMPHASIS"/> a következőket:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>Böngészési előzmények
-            <ph name="LIST_ITEM"/>Cookie-k és webhelyadatok
-            <ph name="LIST_ITEM"/>Űrlapokon megadott információk
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">A gyorsabb fizetés érdekében mentheti ezt a CVC-kódot a Google Walletbe (<ph name="ACCOUNT_EMAIL"/>).</translation>
 <translation id="5436307623797390637">Alkalmazások az eszközön</translation>
 <translation id="543656192084990644">A mozgásérzékelők használata nincs engedélyezve</translation>
@@ -2613,7 +2640,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5447235695608032700">A(z) <ph name="SITE"/> felhasználhatja az Önről mentett adatait</translation>
 <translation id="5447973833955560753">Helyreállítási jelszó</translation>
 <translation id="5452270690849572955">Ez a(z) <ph name="HOST_NAME"/> oldal nem található</translation>
-<translation id="5452923259299906094">Fizetés elektronikus pénztárca és Pix használatával</translation>
 <translation id="5455374756549232013">Hibás az irányelv időbélyege</translation>
 <translation id="5456428544444655325">Soha nem látszik</translation>
 <translation id="5457082343331641453">Hozzáadás a kereséshez</translation>
@@ -2645,6 +2671,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
     Javasoljuk, hogy forduljon a rendszergazdához.</translation>
 <translation id="5496804587179176046">Biztonsági kódok mentése. Jelenleg nincsenek mentve biztonsági kódok.</translation>
 <translation id="5499229993630251170">Folytatja ezt a témaszálat?</translation>
+<translation id="5500759546320582211">Ellenőrző kód: <ph name="OTP"/>, feladó: <ph name="EMAIL"/></translation>
 <translation id="5506286895894263601">A lista nem tartalmaz érvényes gyorsparancsokat.</translation>
 <translation id="5507756662695126555">Letagadhatatlanság</translation>
 <translation id="5508515366054931524">Az e-mail-cím igazolására vonatkozó üzenet teljes magasságban megnyitva</translation>
@@ -2672,7 +2699,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5540224163453853">A kért cikk nem található.</translation>
 <translation id="5541086400771735334">7. postaláda</translation>
 <translation id="5541546772353173584">E-mail-cím hozzáadása</translation>
-<translation id="5541735141423273733">Érkezés dátuma</translation>
 <translation id="1985854928719036429">Az Ön által beírt szöveget, valamint annak az oldalnak a tartalmát és URL-jét, amelyen ír, elküldjük a Brave-nak. Az Ön tartalmait nem használják fel felülvizsgálatot végző emberi ellenőrök az AI fejlesztésére. Szervezete bármikor módosíthatja ezeket a beállításokat.</translation>
 <translation id="5543722831081909240">180 fok</translation>
 <translation id="5546252337258681768">Eszköz feloldva</translation>
@@ -2681,6 +2707,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="555037537507405574">speciális nyomtatófunkciók</translation>
 <translation id="555146886889455303">JPEG-kép</translation>
 <translation id="5551890439174915351">100 × 200 mm</translation>
+<translation id="4362225295386962644">Amikor Ön jelszavakat használ, a Brave figyelmezteti, ha közzé lettek téve az interneten. Az eljárás során jelszavai és felhasználónevei titkosítva vannak, így senki nem láthatja őket, még a Brave sem.</translation>
 <translation id="5556459405103347317">Újratöltés</translation>
 <translation id="5559311991468302423">Cím törlése</translation>
 <translation id="5561747310506483298">Személyazonosító okmányok</translation>
@@ -2725,7 +2752,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5619721953841297650">Beállításkészlet</translation>
 <translation id="5624120631404540903">Jelszavak kezelése</translation>
 <translation id="5627344039351500898">Váltás pontosra</translation>
-<translation id="5109810772708173100">Mentse el adatait, hogy gyorsabban elvégezhesse a feladatait a Brave-termékekben. Az adatokat a <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> szolgáltatásba mentette a rendszer a következő fiókhoz: <ph name="ACCOUNT"/>.</translation>
 <translation id="5629630648637658800">Az irányelv-beállítások betöltése sikertelen</translation>
 <translation id="3863024219771184526">Kérdés feltevése a Brave-nak Az oldalról gombbal kapcsolatban. A gombot megnyomva kérdést tehet fel a Brave-nak az oldalról.</translation>
 <translation id="5631439013527180824">Érvénytelen eszközkezelési token</translation>
@@ -2740,7 +2766,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5644128326840674462">Promóciós üzenetszalag</translation>
 <translation id="5645132789250840550">Műanyag (félig fényes)</translation>
 <translation id="5645854190134202180">Második műszak</translation>
-<translation id="5648166631817621825">Az elmúlt 7 napból</translation>
 <translation id="5649053991847567735">Automatikus letöltések</translation>
 <translation id="5651323159439184939">Papírtovábbító feed</translation>
 <translation id="5653681867130739344">Személyazonosító okmány biztonságos frissítése a Google Walletben</translation>
@@ -2751,7 +2776,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5663955426505430495">Az eszköz rendszergazdája bővítményeket telepített további funkciók használata céljából. A bővítmények hozzáférhetnek az Ön bizonyos adataihoz.</translation>
 <translation id="5664075349639500330">További információ az izolált módban történő böngészésről.</translation>
 <translation id="5675650730144413517">Az oldal nem működik</translation>
-<translation id="5675959228867414813">Megjelenítés dátum szerint</translation>
 <translation id="567604591393105935">A kereskedelmi alsó lap félmagasságban megnyitva</translation>
 <translation id="5676124785522323481">Összekapcsolt alkalmazások kezelése</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2764,7 +2788,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="569000877158168851">A DnsOverHttpsTemplates érték nem releváns, és a rendszer nem fogja használni, kivéve ha a DnsOverHttpsMode házirend <ph name="SECURE_DNS_MODE_AUTOMATIC"/> vagy <ph name="SECURE_DNS_MODE_SECURE"/> értékre van állítva.</translation>
 <translation id="5691848789297492617">A „Kártya mentése” utasítás teljes magasságban van megnyitva.</translation>
 <translation id="5701381305118179107">Középre</translation>
-<translation id="5707154300732650394">Utazás folytatása</translation>
 <translation id="57094364128775171">Erős jelszó ajánlása…</translation>
 <translation id="570953204696852961">Piros 3</translation>
 <translation id="5072319759819261375">Kérdezés a Geminitől a Brave-ban</translation>
@@ -2776,7 +2799,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5718326209176373202">Szöveges jelölések hozzáadása</translation>
 <translation id="5718601519531438273">Olyan információkat tartalmaz, mint az útlevelek és a vezetői engedélyek</translation>
 <translation id="5720705177508910913">Jelenlegi felhasználó</translation>
-<translation id="5721147290164931316">Olvassa be a telefonnal való bejelentkezéshez</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} és további 1}other{{website_1}, {website_2} és további {more_count}}}</translation>
 <translation id="5722778418591961221">Tervezz egy otthoni fitneszrutint, amely segít elérni a céljaimat</translation>
 <translation id="572328651809341494">Nemrég megnyitott lapok</translation>
@@ -2784,7 +2806,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5725297205162868298">A billentyűparancs nem kezdődhet a @ karakterrel: „<ph name="SHORTCUT_NAME"/>”</translation>
 <translation id="5725797473946373607">Legközelebb ne jelenjen meg ez a párbeszédpanel</translation>
 <translation id="5728246486828755318">Kérheti a speciális nyomtatófunkciók használatát</translation>
-<translation id="3006790309890592320">A Brave azt javasolja, hogy adjon meg új jelszót a régi helyett, ha azt más webhelyeken is használta.</translation>
 <translation id="5731983613206445054">Segít a továbbfejlesztett automatikus kitöltés javításában</translation>
 <translation id="5735174108294025227">Itt jelennek majd meg az ellenőrzött e-mail-címek</translation>
 <translation id="5110141686029759199">Űrlap létrehozása gomb. A gombot megnyomva gyorsan létrehozhat új űrlapot a Brave Űrlapok szolgáltatással.</translation>
@@ -2793,7 +2814,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="573974402615125334">Ha meg szeretne osztani lapcsoportokat, csatlakozni szeretne hozzájuk, illetve együtt szeretne dolgozni másokkal bennük, szinkronizálja az előzményeket és a lapokat</translation>
 <translation id="5740911612628596808">C9 boríték</translation>
 <translation id="574392208103952083">Közepes</translation>
-<translation id="5744350700955456407">A továbbfejlesztett automatikus kitöltés mostantól megkereshet és kitölthet információkat (például rendelésszámokat és járatok visszaigazoló kódjait) olyan alkalmazásokból, mint a Gmail és a Fotók.</translation>
 <translation id="932970570458196494">A Brave a felhőben dolgozza fel az oldalcímeket és az URL-eket</translation>
 <translation id="5745733273847572235">Engedélyt kérhet a helyadataihoz való hozzáférésre</translation>
 <translation id="5750869797196646528">Kézmozgás követése</translation>
@@ -2821,7 +2841,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5787146423283493983">Kulcsmegegyezés</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">Ez a fizetési mód törölve lesz erről az eszközről.</translation>
-<translation id="5794065675298686371">Az árfigyelési értesítések bekapcsolása</translation>
 <translation id="5794093550048860249">Azonosító szám</translation>
 <translation id="7504725958983465699">Kapcsolja be az „<ph name="BEGIN_LINK"/>Okos funkciók más Brave-termékekben<ph name="LINK_END"/>” beállítást</translation>
 <translation id="5797916798049571144">A kártyaadatokkal együtt mentésre került, így a rendszer automatikusan kitölti a fizetéskor</translation>
@@ -2839,7 +2858,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5826507051599432481">Név (CN)</translation>
 <translation id="5830698870816298009">kamera használata és mozgatása</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">Zárolva</translation>
 <translation id="5837220895135257862">Az újrapróbálkozás előtt szabadítson fel tárhelyet a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásban</translation>
 <translation id="5838278095973806738">Ne írjon be semmilyen bizalmas adatot (például jelszót vagy hitelkártyaadatot) a webhelyen, mivel a támadók ellophatják.</translation>
 <translation id="5838732667866024867">A balra/jobbra nyíllal áttekintheti a diagramon ábrázolt árváltozásokat</translation>
@@ -2852,6 +2870,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5851548754964597211">Laplista</translation>
 <translation id="5851868085455377790">Kiállító</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">A másolás nem javasolt</translation>
 <translation id="5860491529813859533">Bekapcsolás</translation>
 <translation id="5862579898803147654">8. kötegelő</translation>
 <translation id="5863515189965725638">IBAN szerkesztése</translation>
@@ -2880,7 +2899,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="5902204772823742902">Vezetői engedély biztonságos hozzáadása a Google Wallethez</translation>
 <translation id="5903264686717710770">Megszólítás:</translation>
 <translation id="3704860399319731107">A munkahelyi cím segítségével hatékonyabban végezheti el feladatait a Brave-szolgáltatásokban, például relevánsabb keresési találatokat és útvonalterveket kaphat a Brave Térképben. Címét <ph name="BEGIN_LINK"/>Brave-fiókjában (<ph name="ACCOUNT"/>)<ph name="END_LINK"/> szerkesztheti vagy törölheti.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (szinkronizálva)</translation>
 <translation id="5910140988253729859">Automatikus kitöltés visszavonása</translation>
 <translation id="5911110632211230665">Megnyitás letiltva</translation>
 <translation id="5912796581727968237">A Google Wallet megnyitása</translation>
@@ -2950,7 +2968,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="818107217016701700">A böngészési előzmények, a cookie-k, a gyorsítótár és egyebek törlése a Brave-beállítások között</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">Nem sikerült menteni a videót a OneDrive-ra</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (szinkronizálva)</translation>
 <translation id="6025471531651464742">Fájlok hozzáadása</translation>
 <translation id="6028591542479806248">Mobilos és e-mailes értesítések kezelése</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>, nyomja le a Tab, majd az Enter billentyűt új izolált ablak megnyitásához, ahol privát módon böngészhet</translation>
@@ -3002,6 +3019,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6097297436119286254">A fizetési adatok kitöltéséhez igazolja személyazonosságát</translation>
 <translation id="6099269767116481177">22 × 29,5 hüvelyk</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">Ezt a házirendet a gép szintjén kell alkalmazni. A felhasználói házirendként való alkalmazásakor tapasztalható viselkedése hivatalosan nem támogatott, és meg fog szűnni.</translation>
 <translation id="6105460996796456817">Webhely létrehozása</translation>
 <translation id="8265004733555123045">Legközelebb fizethet a Pix szolgáltatással közvetlenül a Brave-ban</translation>
 <translation id="6105745639559695088">Oldalsáv be- és kikapcsolása</translation>
@@ -3010,8 +3028,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> módosította a csoport nevét</translation>
 <translation id="6107924765192360631">Kezdje el néhány szóval vagy az első piszkozattal, hogy írási javaslatokat kaphasson.</translation>
 <translation id="6108580855199168381">Tanúsítványadatok</translation>
-<translation id="5539282829066374332">Az Ön keresőmotorja a Braveban</translation>
-<translation id="1715537866439612181">A rendszer elküldi a kereséseket, a legjobb egyezéseket és az oldalak tartalmát a Brave-nak, és a funkció továbbfejlesztése érdekében előfordulhat, hogy ellenőrök is átnézik őket.</translation>
 <translation id="6111759749003439722">Engedélyt kérhet arra, hogy hozzáférjen az eszközön lévő más alkalmazásokhoz és szolgáltatásokhoz</translation>
 <translation id="6116338172782435947">Megtekinteni a vágólapra másolt szövegeket és képeket</translation>
 <translation id="3877711530717370768">A fiókban lévő adatok kezelése gomb, ezt megnyomva kezelheti, hogy milyen Brave-adatokat mentsen a rendszer az Ön Brave-fiókjába</translation>
@@ -3068,7 +3084,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6213685130162740188">Ismert utazói számok</translation>
 <translation id="6215936431492593050">Fém (szatén)</translation>
 <translation id="6218305986815100395">Nem sikerült bekapcsolni a virtuális kártyát</translation>
-<translation id="8385639954311581596">Eltávolítja a címet a Braveból?</translation>
 <translation id="622039917539443112">Paralel hajtás</translation>
 <translation id="6221286101741304627">A teljes képernyős nézetből való kilépéshez nyomja le a következőt: |<ph name="ACCELERATOR"/>|</translation>
 <translation id="5286511760116495417">Menti ezt a kártyát Brave-fiókjába?</translation>
@@ -3088,6 +3103,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6246316216123107851"><ph name="NUM_DAYS"/> nappal ezelőtt</translation>
 <translation id="6246382863801034910">Jármű</translation>
 <translation id="6246868321321344665">Szervezete láthatja a munka- és a személyes profilok böngészési adatait is (például a jelszavakat és az előzményeket).</translation>
+<translation id="6247135136978128662">Eszköz csatlakoztatva</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> módosította ezt a lapot, <ph name="TAB_TITLE"/></translation>
 <translation id="6248988683584659830">Keresés a beállításokban</translation>
 <translation id="6251906504834538140">{0,plural, =1{A fájl áthelyezése le van tiltva}other{<ph name="FILE_COUNT"/> fájl áthelyezése le van tiltva}}</translation>
@@ -3105,7 +3121,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6264636978858465832">A Jelszókezelőnek további hozzáférésre van szüksége</translation>
 <translation id="6265794661083428563">A(z) <ph name="POLICY_NAME"/> házirend értékének másolása</translation>
 <translation id="6271264012613848937">A szervezete házirendjei miatt nem keresheti fel a következő webhelyet: <ph name="URL"/>. Ha ez váratlanul éri, forduljon a rendszergazdához.</translation>
-<translation id="1300170712564922349">Utazás folytatása a Brave-előzmények között található releváns tevékenységek megtekintéséhez</translation>
 <translation id="9136010393039243713">Brave Frissítés</translation>
 <translation id="6278015583149890680">Google Drive és OneDrive</translation>
 <translation id="6279228081537458128">Fizetés később</translation>
@@ -3113,9 +3128,9 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6284292079994426700">26 × 38 hüvelyk</translation>
 <translation id="6284517535531159884">Változatok forrástípusa</translation>
 <translation id="6287197303017372967">A navigációs funkció használatával részletes útvonaltervet kaphat úti céljához.</translation>
+<translation id="6287497864845330943"><ph name="WINDOW_NUMBER"/>. ablak – <ph name="NUM_TABS"/> lap</translation>
 <translation id="628877850550444614">Kedvezményt találtunk</translation>
 <translation id="6289939620939689042">Oldalszín</translation>
-<translation id="5035989418943891979">Az Ön keresőmotorja a Brave-ban</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">Fiók</translation>
@@ -3129,7 +3144,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6311410654831092784">Kartonlapok</translation>
 <translation id="6311642842034740437">Elnevezett hely</translation>
 <translation id="6312113039770857350">A weboldal nem érhető el</translation>
-<translation id="6313189007657889655">Rendelési azonosító</translation>
 <translation id="6316110367871394043">A(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásba való fájlfeltöltés szünetel</translation>
 <translation id="63172326633386613">Kisegítő lehetőségek beállításainak kezelése</translation>
 <translation id="7867333304076398451">Ez a webhely továbbra is le lesz tiltva, mert Ön részt vesz a Brave Speciális védelem programjában. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ erről a figyelmeztetésről<ph name="END_LEARN_MORE_LINK"/>.</translation>
@@ -3137,6 +3151,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6322182122604171028">Hiba történt a Windows Hello használata során</translation>
 <translation id="5267531627648004734">Eltávolítás a Brave-ból</translation>
 <translation id="7962450223988560278">A Brave beállítása a rendszer alapértelmezett böngészőjeként az iOS beállításaiban</translation>
+<translation id="2003659438159182882">hogyan használjuk fel ezeket az adatokat a Brave felületein</translation>
 <translation id="6328639280570009161">Próbálkozzon a hálózati előrejelzések kikapcsolásával</translation>
 <translation id="2992154309947281535">Az adatok automatikus kitöltéséhez kapcsolja be a „Kártyák használata a Brave-on” beállítást a Wallet beállításaiban.</translation>
 <translation id="6329815962353376655">&lt;Írja be a kérdését&gt;</translation>
@@ -3159,6 +3174,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="635394585025793320">Szeretnék lenyűgözni valakit. Keress szabad asztalokat 2 főre olyan éttermekben, amelyekről most mindenki beszél.</translation>
 <translation id="6354918092619878358">SECG elliptikus görbe secp256r1 (vagyis ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>, nyomja le a Tab, majd az Enter billentyűt a más eszközökről származó további lapok megtekintéséhez</translation>
+<translation id="3582535072753734287">Ezt a böngészőt nem kezeli cég vagy más szervezet. Lehetséges, hogy az eszközön végzett tevékenységeket a Braveon kívülről felügyelik. <ph name="BEGIN_LINK"/>További információ<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">A(z) „<ph name="GROUP_TITLE_1"/>” és a(z) „<ph name="GROUP_TITLE_2"/>” lapcsoportok már nem állnak rendelkezésre</translation>
 <translation id="6358088212770985041">szerkeszteni próbálja a fizetési módokat</translation>
 <translation id="6358450015545214790">Mit jelent ez?</translation>
@@ -3197,6 +3213,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6410264514553301377">Írja be a(z) <ph name="CREDIT_CARD"/> kártyán szereplő lejárati dátumot és CVC-t</translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">Szülői jóváhagyási párbeszédpanel</translation>
+<translation id="1426902392270366682">A Brave segíthet a Brave-fiók védelmében és a jelszó módosításában.</translation>
 <translation id="6416877227920300343">„EDP” méret</translation>
 <translation id="6418199314628742460">Ügyeljen arra, hogy a fontos üzleti és személyes adatokat külső tárhelyen tárolja.</translation>
 <translation id="6422648598133086441">Jármű biztonságos frissítése a Google Walletben</translation>
@@ -3250,7 +3267,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6506936645890046535">Engedélyt kérhet a cookie-khoz való hozzáférésre</translation>
 <translation id="6506959208958864820">Boríték</translation>
 <translation id="6507117483253822672">Megbízhatóbb írás bárhol az interneten</translation>
-<translation id="3960299545138990065">Indítsa újra a Brave-ot</translation>
 <translation id="6513005815064132016">Engedélyt kérhet a kamera pozíciójának nyomon követésére</translation>
 <translation id="8939259472484379612">Fizethet a Brave-ban a banki alkalmazása használata nélkül</translation>
 <translation id="6517596291481585650">Figyelem: Ezt a házirendet nem egyesítette a rendszer listaként a házirend előírásainak megfelelően, mert nem lista.</translation>
@@ -3260,6 +3276,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> csatlakozott a(z) „<ph name="GROUP_NAME"/>” lapcsoporthoz</translation>
 <translation id="6521745193039995384">Nem aktív</translation>
 <translation id="7379829935006425840">Kisegítő lehetőségek beállításainak kezelése gomb. Nyomja meg a gombot, ha személyre szeretné szabni a kisegítő eszközöket a Brave beállításaiban.</translation>
+<translation id="652643331002043144">Úgy tűnik, ez a webhely adathalászattal, rosszindulatú programokkal és átverésekkel kapcsolatos más webhelyekre hasonlít.</translation>
 <translation id="6529173248185917884">7. tekercs</translation>
 <translation id="6529602333819889595">&amp;Törlés újra</translation>
 <translation id="6532101170117367231">Mentés a Google Drive-ba</translation>
@@ -3284,7 +3301,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="3720758671413152948">Fizetési módok kezelése gomb. A gombot megnyomva kezelheti fizetési és hitelkártyaadatait a Brave-beállítások között.</translation>
 <translation id="6569060085658103619">Jelenleg bővítményoldalt tekint meg</translation>
 <translation id="6573200754375280815">Kettő lyuk a jobb oldalon</translation>
-<translation id="2679746641101586196">A Brave megpróbálja kitölteni az Ön bizalmas információit a(z) <ph name="APP_NAME"/> alkalmazásban.</translation>
 <translation id="6578434528542148658">Érvénytelen bővítményazonosító.</translation>
 <translation id="3157702622633401823">Előfordulhat, hogy az Ön által felkeresni próbált webhelyen a támadók olyan kártékony szoftvereket telepítenek, amelyek ellopják vagy törlik például az Ön jelszavait, fotóit, üzeneteit és bankkártyaszámait. A Brave kifejezetten javasolja, hogy térjen vissza biztonságos webhelyre. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ erről a figyelmeztetésről<ph name="END_LEARN_MORE_LINK"/>.</translation>
 <translation id="6583309742916093092">A Google Walletben tárolva</translation>
@@ -3293,12 +3309,10 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6587923378399804057">Vágólapra másolt link</translation>
 <translation id="6591833882275308647"><ph name="DEVICE_TYPE"/> eszköze nem áll felügyelet alatt</translation>
 <translation id="1981901003428052480">Ha törölni szeretné a Brave cookie-jait erről az eszközről, <ph name="BEGIN_LINK"/>jelentkezzen ki a Brave-ból<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">Tegnapi találatok megjelenítése</translation>
 <translation id="6596816719288285829">IP-cím</translation>
 <translation id="6597665340361269064">90 fok</translation>
 <translation id="6599642189720630047">Nyomon követett termékek</translation>
 <translation id="6613742613135780554">kézmozgás követése</translation>
-<translation id="5887670611153282204">További információ a Brave-ban használt keresőmotorról</translation>
 <translation id="6615297766614333076">2. kötegelő</translation>
 <translation id="6619496928666593220">Az IBAN-szám nincs kitöltve</translation>
 <translation id="662009501953240458">Jármű biztonságos hozzáadása a Google Wallethez</translation>
@@ -3332,6 +3346,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6668389483194953109">Az észlelt papírméret neve „custom” (egyéni), de a „custom_size” tulajdonság üres vagy érvénytelen.</translation>
 <translation id="667044980437620424">Automatikus kitöltés bekapcsolva</translation>
 <translation id="6670729408462528018">Galéria</translation>
+<translation id="4670564340385807132">Eltávolítja az űrlapjavaslatot a Braveból?</translation>
 <translation id="6675846980676550611">AR nincs engedélyezve</translation>
 <translation id="6677738644213083042">Váltás erre a lapra</translation>
 <translation id="7691784300114873847">A Brave böngésző megpróbálja kitölteni a jelszavát itt: <ph name="APP_NAME"/>.</translation>
@@ -3352,6 +3367,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6698381487523150993">Létrehozva:</translation>
 <translation id="2705279181653063410">A Pix Brave-ban való kikapcsolásához lépjen a <ph name="BEGIN_LINK1"/>fizetési beállításokhoz<ph name="END_LINK1"/>.</translation>
 <translation id="67007264085648978">Idővezérlő csúszka</translation>
+<translation id="67008498521868073">Kijelentkezés az összes google.com-fiókból</translation>
 <translation id="6702919718839027939">Prezentáció</translation>
 <translation id="6704458454638854812">A „custom_size” tulajdonság be van állítva, a várt név pedig „custom” (egyéni).</translation>
 <translation id="670477556876354552">Újraindítás szükséges</translation>
@@ -3373,6 +3389,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">Bejelentkezve a fiókjával</translation>
 <translation id="6732087373923685049">kamera</translation>
+<translation id="6736243959894955139">Cím</translation>
 <translation id="6738516213925468394">Adatai titkosítva lettek <ph name="BEGIN_LINK"/>összetett szinkronizálási jelszavával<ph name="END_LINK"/> a következő időpontban: <ph name="TIME"/>. Adja meg a jelszót a szinkronizálás megkezdéséhez.</translation>
 <translation id="6740851646645036700">Egyelőre elérte az írással kapcsolatos segítség korlátját. Próbálkozzon újra később.</translation>
 <translation id="674375294223700098">Ismeretlen szervertanúsítvány-hiba.</translation>
@@ -3395,6 +3412,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="4302311572898487420">A Brave Jelszókezelő hozzáférést igényel a macOS Keychain szolgáltatásához</translation>
 <translation id="4781898271970570523">Ön általában biztonságosan csatlakozik ehhez a webhelyhez, de a Brave ez alkalommal nem tudott biztonságos kapcsolatot használni. Előfordulhat, hogy támadó próbálja meg lehallgatni vagy módosítani az Ön hálózati kapcsolatát. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676">A(z) <ph name="HANDLER_HOSTNAME"/> mindig megnyithatja a(z) <ph name="PROTOCOL"/> linkeket</translation>
+<translation id="8425450156395369987">Keresőmotorját bármikor módosíthatja a Brave beállításai között</translation>
 <translation id="6786145470008421571">6 × 9 hüvelykes boríték</translation>
 <translation id="6786747875388722282">Bővítmények</translation>
 <translation id="6789062271869667677">Folyamatos (hosszú)</translation>
@@ -3472,7 +3490,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="691046363691324218">Helyesbítési ügy száma</translation>
 <translation id="6915804003454593391">Felhasználó:</translation>
 <translation id="6916193791494646625">Adja meg a letöltés okát (kötelező)</translation>
-<translation id="6917795328362592458">Kiderült, hogy a most használt jelszava adatvédelmi incidensben volt érintett. Fiókjai biztonságának megőrzése érdekében a Jelszókezelő a mentett jelszavak ellenőrzését javasolja.</translation>
 <translation id="8995127535539248248">Ha meg szeretne osztani lapcsoportokat, csatlakozni szeretne hozzájuk, illetve együtt szeretne dolgozni másokkal bennük, nyissa meg a beállításokat, és kapcsolja be a Brave-bejelentkezés engedélyezése beállítást</translation>
 <translation id="6921197121276419421">Internetes alkalmazások telepítése engedélyezve</translation>
 <translation id="6922905531092220751">Képmelléklet eltávolítása</translation>
@@ -3481,7 +3498,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6924933062125062950">Személyazonosító okmány törlése</translation>
 <translation id="6925267999184670015">„Észak-amerikai B+” méret</translation>
 <translation id="6927878187051807444">kamerafájlok és képernyőképek</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Az alapértelmezett keresőmotor lehetővé teszi az internetes keresést, és biztosítja a Brave-funkciókat<ph name="END_BOLD"/>, például a címsávból és a weboldalakon található képek alapján történő keresést. Előfordulhat, hogy egy funkció nem áll rendelkezésre, ha a keresőmotor nem támogatja.</translation>
 <translation id="6722453239914327220">Ez a név a Brave-fiókjából származik</translation>
 <translation id="6935077351544118151">Mostantól automatikusan kitöltheti a hűségkártyák adatait a Google Walletből</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. Előfordulhat, hogy egyes webhelyek lassabban töltődnek be, amikor legközelebb felkeresi őket.</translation>
@@ -3498,7 +3514,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="695140971690006676">Az összes visszaállítása</translation>
 <translation id="6954269228996542693">Nyelvi csomagok letöltése… <ph name="PERCENT"/>%</translation>
 <translation id="695582302419398462">Karton (kettős falú)</translation>
-<translation id="6957153644870901611">Kapcsolja be a továbbfejlesztett automatikus kitöltést, hogy még több mezőt tölthessen ki automatikusan.</translation>
 <translation id="6957887021205513506">A szerver tanúsítványa hamisítványnak tűnik.</translation>
 <translation id="774679539085757206">A Brave-lal kapcsolatos adatvédelmi beállítások kezelése a Brave-fiókban</translation>
 <translation id="3446213142631997348">A Brave Jelszókezelő lekérheti ezeket a kódokat az Ön Gmail-fiókjából (<ph name="EMAIL"/>). Bármikor meggondolhatja magát, és <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3521,6 +3536,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="6978236010531171013">Megosztás mindenképp</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">Némítás (alapértelmezett)</translation>
+<translation id="6979737339423435258">Mindenkori</translation>
 <translation id="6983783921975806247">Regisztrált OID</translation>
 <translation id="6984095691972094111">Új nyelvet próbálok tanulni. Készíts egy kvízt, amely segít gyakorolni a szókincset és a nyelvtant.</translation>
 <translation id="698450079873764780">Segíts felkészülni egy nehéz beszélgetésre úgy, hogy eljátszod velem, hogy gyakorolhassam a válaszaimat</translation>
@@ -3539,6 +3555,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="7013835112918108252">Kérheti az egér zárolását és használatát</translation>
 <translation id="2871736177221289934">A Brave naplózza a funkció használatát, például az Ön kéréseit és a viselkedését a javaslatok elfogadásakor vagy figyelmen kívül hagyásakor.</translation>
 <translation id="7014741021609395734">Nagyítás/kicsinyítés szintje</translation>
+<translation id="7016016144157344115"><ph name="WINDOW_NUMBER"/>. ablak – 1 lap</translation>
 <translation id="7016992613359344582">Ezek egyszeri vagy ismétlődő díjak lehetnek, és nem feltétlenül nyilvánvalóak.</translation>
 <translation id="7020464868401003526">A gyorsparancs URL-je meghaladja a maximálisan engedélyezett <ph name="MAX_LENGTH"/> karaktert.</translation>
 <translation id="7020581144940000377">Hozzávetőleges hely használata</translation>
@@ -3559,7 +3576,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="7053983685419859001">Letiltás</translation>
 <translation id="7054563057916451424"><ph name="DESTINATION"/>, új lapon nyílik meg</translation>
 <translation id="7054717457611655239">Mostantól mentse a fájlokat ide: <ph name="CLOUD_PROVIDER"/></translation>
-<translation id="7057567173736333354">Írja le a képet</translation>
 <translation id="7058163556978339998">A <ph name="BROWSER"/> ellenőrizte, hogy a(z) <ph name="ISSUER"/> adta ki ezt a webhelytanúsítványt.</translation>
 <translation id="7058774143982824355">Jelszavakat tartalmazó CSV-fájlt elemző szolgáltatás</translation>
 <translation id="7059913660448028407">Jelenleg nem áll rendelkezésre</translation>
@@ -3631,7 +3647,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="7173338713290252554">Árelőzmények az interneten</translation>
 <translation id="7174545416324379297">Egyesítve</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> és további <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> és további <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">Frissítés</translation>
 <translation id="7182878459783632708">Nincsenek beállított házirendek</translation>
 <translation id="7186833457841277072">Boríték (tintasugaras)</translation>
 <translation id="7186840261985974511">12. boríték</translation>
@@ -3641,6 +3656,7 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="7195432682252510959">Használja ezt a kódot a fizetésnél. A következő napig érvényes: <ph name="DATE"/>.</translation>
 <translation id="7195852673246414183">A beállítás bekapcsolása után térjen vissza erre a lapra az írás elkezdéséhez</translation>
 <translation id="5870336551899264245">A Brave automatikusan elküldi a Brave-nak a kérdés szempontjából releváns megnyitott lapok tartalmát és URL-jét, hogy személyre szabottabb válaszokat adjon. A Brave csak abból az ablakból osztja meg a lapokat, amelyben Ön dolgozik.</translation>
+<translation id="5858078029174489466">Automatikusan kitöltheti ezt a kártyát a Brave-ban végzett vásárlások során, ha elmenti ezen az eszközön</translation>
 <translation id="7199278868241956094">„Oficio” méret</translation>
 <translation id="2540471381262404386">A Brave beállítása a rendszer alapértelmezett böngészőjeként</translation>
 <translation id="7210863904660874423">A(z) <ph name="HOST_NAME"/> nem felel meg a biztonsági szabványoknak.</translation>
@@ -3663,7 +3679,6 @@ A későbbi fizetési lehetőségek elrejtéséhez lépjen a <ph name="BEGIN_LIN
 <translation id="7240120331469437312">Tanúsítványtulajdonos egyéb neve</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">Írja le néhány szóban, hogy mit keres</translation>
 <translation id="7247459554233215758">Koppintson a kártyaadataira a fizetésnél való használathoz.</translation>
 <translation id="7250174481516136841"><ph name="BEGIN_LINK"/>További információ<ph name="END_LINK"/> a kártyák által nyújtott előnyökről</translation>
 <translation id="7251437084390964440">A hálózati konfiguráció nem felel meg az ONC szabványnak. A konfiguráció egyes részeit nem lehet importálni.
@@ -3732,7 +3747,6 @@ További részletek:
 <translation id="7372526636730851647">Fotó (fényes)</translation>
 <translation id="7372973238305370288">keresési találat</translation>
 <translation id="7374461526650987610">Protokollkezelők</translation>
-<translation id="3898257577441589237">A probléma oka az Ön vagy valaki más által az eszközre telepített egyik tanúsítvány. Erről a tanúsítványról tudni lehet, hogy hálózati forgalom megfigyelésére és elfogására használják, és a Brave szerint nem megbízható. Bár a megfigyelésnek létezik néhány jogszerű formája (például iskolai vagy vállalati hálózatokon), a Brave biztosra szeretne menni abban, hogy Ön ezzel tisztában van – még akkor is, ha Ön nem tud tenni ellene. A megfigyelés az internethez hozzáférő bármely böngészőben vagy alkalmazásban megtörténhet.</translation>
 <translation id="73750335798090836">A nagyobb biztonság érdekében mindig használja ujjlenyomatát, arcát vagy más képernyőzárat, amikor bizalmas információkat (például utazási és személyazonosító okmányokat) használ</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{Nincs engedélyezett webhely}=1{1 engedélyezett webhely}other{# engedélyezett webhely}}</translation>
 <translation id="7375818412732305729">Fájlcsatolás történt</translation>
@@ -3740,7 +3754,6 @@ További részletek:
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">Médiavezérlők</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">A Brave automatikusan ki tudja tölteni azokat a nehéz mezőket, amelyeket a normál automatikus kitöltés adott esetben nem tud kitölteni</translation>
 <translation id="7380398842872229465">10 × 15 hüvelyk</translation>
 <translation id="7381551826960739226">Az automatikus fizetési módok kitöltése le van tiltva, mivel ez az űrlap nem biztonságos kapcsolatot használ.</translation>
 <translation id="7382980704744807223">Gyanús</translation>
@@ -3782,7 +3795,6 @@ További részletek:
 <translation id="7426745633088095666">Megosztott lapok</translation>
 <translation id="7429429656042611765">„Executive” méret</translation>
 <translation id="7430649113830485349">A fontos műveletek áttekintése</translation>
-<translation id="288933326661929857">Igazolja személyazonosságát, hogy a Brave kitölthesse a fizetési adatait.</translation>
 <translation id="7437289804838430631">Kapcsolatfelvételi adatok hozzáadása</translation>
 <translation id="7441627299479586546">Az irányelv tárgya nem megfelelő</translation>
 <translation id="7442389976360981500">Engedélyezi a kézmozgás követését?</translation>
@@ -3794,6 +3806,7 @@ További részletek:
 <translation id="7451311239929941790"><ph name="BEGIN_LINK"/>További információk megtekintése<ph name="END_LINK"/> a problémával kapcsolatban.</translation>
 <translation id="745208957946308667">Dinós játék. Nyomja le a szóközt a játékhoz</translation>
 <translation id="7453032093368223821">Egyéb adatok kezelése</translation>
+<translation id="4065553278464642148">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domain, mert olyan biztonsági tanúsítványt használ, amelyet a Brave vagy a rendszerkonfiguráció nem tart megbízhatónak a webes forgalom titkosításához. Ezt okozhatja konfigurációs hiba, vagy az, hogy egy támadó eltérítette az Ön kapcsolatát. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Tanúsítvány megtekintése<ph name="END_VIEW_CERTIFICATE_LINK"/>.</translation>
 <translation id="7454377933424667109">Cloud-fiók</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">Ez a művelet nem ajánlott</translation>
@@ -3818,8 +3831,7 @@ További részletek:
 <translation id="7489919936111034362">Megtelt a Google Drive-tárhelye</translation>
 <translation id="7490622939531327327">Az űrlapok okosabb értelmezése</translation>
 <translation id="7495528107193238112">Ez a tartalom le van tiltva. Vegye fel a kapcsolatot a webhely tulajdonosával a probléma elhárításához.</translation>
-<translation id="1314010941893038514">Amikor a Brave-ban vásárol, megjelennek lehetőségként az elektronikus pénztárca és a Pix</translation>
-<translation id="7500917112031739411">Megjelenítés csoport szerint</translation>
+<translation id="7499684925421947861">Engedélyezi a(z) <ph name="ACTOR_NAME"/> számára, hogy bejelentkezzen az Ön nevében a(z) <ph name="DOMAIN"/> szolgáltatásba?</translation>
 <translation id="7501663406926337752">A megnyitni kívánt webhelyet megjelölte az Ön szervezete</translation>
 <translation id="7502044688973049724">Kezelheti az adatait</translation>
 <translation id="7506748477220312995">A javaslat forrásai</translation>
@@ -3860,9 +3872,11 @@ További részletek:
 <translation id="7559278538486662777">Ezt az alkalmazást nem lehet átméretezni.</translation>
 <translation id="7561202748196702434">böngészés izolált módban</translation>
 <translation id="7561784249784255101">Digitális sokoldalú lemez</translation>
+<translation id="5304100303568917877">Elveszítheti hozzáférést <ph name="ORG_NAME"/>-fiókjához, vagy visszaélhetnek személyes adataival. A Brave azt javasolja, hogy azonnal módosítsa jelszavát.</translation>
 <translation id="7567204685887185387">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domainbe tartozik; biztonsági tanúsítványát csalással állíthatták ki. Ennek oka lehet konfigurációs hiba, vagy hogy egy támadó eltérítette az Ön kapcsolódását.</translation>
 <translation id="8661288256654172117">A Brave megpróbálja kitölteni a jelszavát itt: <ph name="APP_NAME"/>.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{Nincs}=1{1 lap ezen az eszközön}other{# lap ezen az eszközön}}</translation>
+<translation id="6386821459680628976">Eltávolítja a hitelkártyát a Brave-ból?</translation>
 <translation id="7569983096843329377">Fekete</translation>
 <translation id="7570524564113479209">Igazolvány frissítése a Google Walletben</translation>
 <translation id="7570862164055912832">Helyesbítési ügy száma</translation>
@@ -3877,7 +3891,6 @@ További részletek:
 <translation id="7584287158780898016">Árfigyelési értesítések engedélyezése</translation>
 <translation id="7586676035079382730">Értesítések nem engedélyezettek</translation>
 <translation id="7588707273764747927">Transzfer</translation>
-<translation id="8492508688553753267">Előfordulhat, hogy Brave-fiókjában megtalálhatók a <ph name="BEGIN_LINK_GAA"/>Gemini-appokban végzett tevékenységek<ph name="END_LINK_GAA"/></translation>
 <translation id="7591288787774558753">Biztosan megosztja a bizalmas tartalmat?</translation>
 <translation id="7591636454931265313">A(z) <ph name="EMBEDDED_URL"/> cookie-kat és webhelyadatokat szeretne használni a következő webhelyen: <ph name="TOP_LEVEL_URL"/></translation>
 <translation id="7592362899630581445">A szervertanúsítvány sérti a névre vonatkozó megkötéseket.</translation>
@@ -3906,7 +3919,6 @@ További részletek:
 <translation id="7631072086707140121">Az URL-nek https-nek kell lennie.</translation>
 <translation id="7633909222644580952">Teljesítményre vonatkozó adatok és hibajelentések</translation>
 <translation id="7634963626477752453">Mentve a következő mappába: <ph name="FOLDER_NAME"/></translation>
-<translation id="6386821459680628976">Eltávolítja a hitelkártyát a Braveból?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{Nincs}=1{1 jelszó található a fiókban (a következőhöz: <ph name="DOMAIN_LIST"/>)}other{# jelszó található a fiókban (a következőhöz: <ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">Soros portok</translation>
 <translation id="7644100755247241229">Elküldheti a Pix szolgáltatást ismerősöknek és cégeknek a Google Wallet használatával</translation>
@@ -3941,7 +3953,6 @@ További részletek:
 <translation id="7676840398262504532">A szervezete figyeli a másolást</translation>
 <translation id="767806704757698045">Csak a támogatott webhelyeken működik</translation>
 <translation id="7678730592635586336">Videó újrafelvétele</translation>
-<translation id="7679287273775285018">Fizetés elektronikus pénztárca használatával</translation>
 <translation id="4628681623692678085">Megtekintheti és kezelheti böngészési előzményeit a Brave beállításaiban.</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, lejárat dátuma: <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">Szállítási cím</translation>
@@ -3971,6 +3982,7 @@ További részletek:
 <translation id="7716147886133743102">Rendszergazda tiltja</translation>
 <translation id="7716375162095500223">Még nincs feltöltve, vagy ki lett hagyva</translation>
 <translation id="7716424297397655342">A webhely nem tölthető be a gyorsítótárból</translation>
+<translation id="7717821180424994530">Nincs csatlakoztatva</translation>
 <translation id="7718626066800460799">Nem sikerült menteni a szkennelést</translation>
 <translation id="772128550427553158">A CVC-kód a kártya elején található.</translation>
 <translation id="7724603315864178912">Kivágás</translation>
@@ -3988,6 +4000,7 @@ További részletek:
 <translation id="921286857694606205">Személyre szabhatja a Brave-ban megjelenő betűméreteket és betűképeket.</translation>
 <translation id="7752995774971033316">Nem kezelt</translation>
 <translation id="7755624218968747854">Elsődleges tekercs</translation>
+<translation id="3027500266970040515">Automatikusan kitöltheti ezt a kártyát a Brave-ban végzett vásárlások során, ha elmenti a Google Walletbe</translation>
 <translation id="7758069387465995638">Előfordulhat, hogy a tűzfal vagy a vírusirtó szoftver tiltotta le a kapcsolatot.</translation>
 <translation id="7759147511335618829">MIDI-eszköz vezérlése/átprogramozása</translation>
 <translation id="7759809451544302770">Nem kötelező</translation>
@@ -4014,7 +4027,6 @@ További részletek:
 <translation id="7791543448312431591">Hozzáadás</translation>
 <translation id="7798389633136518089">Figyelmen kívül hagyva, mert a házirendet nem felhőbeli forrás állította be.</translation>
 <translation id="7800304661137206267">A kapcsolat a(z) <ph name="CIPHER"/> használatával lett kódolva, <ph name="MAC"/> algoritmussal az üzenethitelesítéshez és <ph name="KX"/> algoritmussal a kulcscserélő folyamathoz.</translation>
-<translation id="780228007282527248">Lap vagy kép hozzáadása a keresés javításához</translation>
 <translation id="7802523362929240268">A webhely valódi</translation>
 <translation id="7802989406998618639">Adja meg <ph name="SIDE_OF_CARD"/> található, <ph name="NUMBER_OF_DIGITS"/> számjegyből álló biztonsági kódot, hogy a bank ellenőrizni tudja a személyazonosságát</translation>
 <translation id="780301667611848630">Köszönöm, nem</translation>
@@ -4024,7 +4036,6 @@ További részletek:
 <translation id="780756914888723112">Ez a házirend szabályonként legfeljebb <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> fejlécet engedélyez. A rendszer csak az első <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> fejlécet használja szabályonként.</translation>
 <translation id="7810410097247356677">A következő alkalommal gyorsabban fizethet, ha kártyáját és titkosított biztonsági kódját az eszközre menti.</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Eltávolítja a javaslatot a Brave-ból?</translation>
 <translation id="781440967107097262">Engedélyezi a vágólap megosztását?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">Papír (sima)</translation>
@@ -4040,7 +4051,6 @@ További részletek:
 <translation id="7844689747373518809">{COUNT,plural, =0{Nincs}=1{1 alkalmazás (<ph name="EXAMPLE_APP_1"/>)}=2{2 alkalmazás (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}other{# alkalmazás (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/> <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">Valami hiba történt. Próbálja újra.</translation>
 <translation id="784623644169604270">Nincs tevékenység a közelmúltból</translation>
-<translation id="7848926355794727168">Automatikus böngészés</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">A későbbi fizetés nem áll rendelkezésre ennél a pénznemnél</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/>: <ph name="FORMATTED_TOTAL_AMOUNT"/> <ph name="CURRENCY_CODE"/></translation>
@@ -4070,7 +4080,6 @@ További részletek:
 <translation id="7892865709991296481">fizetési beállítások</translation>
 <translation id="7894280532028510793">Ha helyesen írta, <ph name="BEGIN_LINK"/>próbálkozzon a hálózati diagnosztika futtatásával<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">7 × 9 hüvelykes boríték</translation>
-<translation id="4362225295386962644">Amikor Ön jelszavakat használ, a Brave figyelmezteti, ha közzé lettek téve az interneten. Az eljárás során jelszavai és felhasználónevei titkosítva vannak, így senki nem láthatja őket, még a Brave sem.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{1 órája létrehozva}other{{NUM_HOURS} órája létrehozva}}</translation>
 <translation id="7908648876066812348">A virtuális kártya bekapcsolása folyamatban van</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, nyomja le a Tab, majd az Enter billentyűt a Brave biztonsági ellenőrzés oldalának megnyitásához a beállításokban.</translation>
@@ -4078,7 +4087,9 @@ További részletek:
 <translation id="7911651285409665023">Bezárás és visszatérés ide: „<ph name="TAB_TITLE"/>”</translation>
 <translation id="7912924955815015552">A Safariból importálva</translation>
 <translation id="7916162853251942238">Flexo alap</translation>
+<translation id="7916802424606434188">A(z) <ph name="WINDOW_INDEX"/>. ablak (<ph name="NUM_TABS"/> lap) megnyitása új ablakban</translation>
 <translation id="791698251820376781">Szervezete nem engedélyezi a bejelentkezést</translation>
+<translation id="7918936720558783139">A mentett ajánlat az automatikus kitöltés használatával áll rendelkezésre a fizetéskor. <ph name="BEGIN_LINK"/>Ajánlatok kezelése<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">A megtekintett oldalakról is menthet jegyeket, eseményeket és egyéb információkat – nem csak a kitöltött űrlapokról. A mentést követően gyorsan hozzáférhet a kártyáihoz, például a belépőjegyekhez és a hűségkártyákhoz. A mentett adatai megjelenhetnek az eszközein és a Brave-termékekben.</translation>
 <translation id="7930282586031445870">A Késleltetett fizetés Általános Szerződési Feltételek képernyője be van zárva.</translation>
 <translation id="7932035970207573919">Munkahelyi cím, <ph name="ADDRESS"/></translation>
@@ -4086,7 +4097,6 @@ További részletek:
 <translation id="7932579305932748336">Bevonat</translation>
 <translation id="79338296614623784">Érvényes telefonszámot adjon meg</translation>
 <translation id="8329449853370113380">A(z) <ph name="URL"/> védett tartalmat szeretne lejátszani. A Brave ellenőrzi az eszköz azonosító adatait.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">Mozgásérzékelők engedélyezve</translation>
 <translation id="7937163678541954811">A rendszer titkosítja, és az eszközre menti a kártya CVC-kódját a gyorsabb fizetés érdekében</translation>
 <translation id="7937554595067888181">Lejárat dátuma: <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4095,6 +4105,7 @@ További részletek:
 <translation id="7942349550061667556">Piros</translation>
 <translation id="7943397946612013052">Letiltott letöltés</translation>
 <translation id="7943893128817522649">Engedélyt kérhet arra, hogy több fájlt is letöltsön automatikusan</translation>
+<translation id="7947144323420971076">Válassza ki a megosztás bekapcsolásához.</translation>
 <translation id="7947285636476623132">Ellenőrizze a lejárati évet, majd próbálja újra</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tartsa lenyomva a Tab billentyűt, majd nyomja meg az Enter billentyűt a Brave funkcióival kapcsolatos további információkért</translation>
 <translation id="7947964969544524438">Ismert utazói szám (Known Traveler Number, KTN) biztonságos mentése</translation>
@@ -4122,7 +4133,6 @@ További részletek:
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{<ph name="TIME_COUNT"/> perce}=1{<ph name="TIME_COUNT"/> órája}other{<ph name="TIME_COUNT"/> napja}}</translation>
 <translation id="798134797138789862">Hozzáférést kérhet a virtuálisvalóság-eszközökhöz és -adatokhoz</translation>
 <translation id="7983569303268727247">Az adatok kitöltése…</translation>
-<translation id="8896585555528145662">Pillanatnyilag nem tudja felkeresni a(z) <ph name="SITE"/> webhelyet, mivel a webhely olyan titkosított hitelesítő adatokat küldött, amelyeket a Brave nem tud feldolgozni. A hálózati hibák és támadások rendszerint átmenetiek, ezért az említett oldal később valószínűleg már működni fog.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">A következő ablak teljes magasságban meg van nyitva: A Késleltetett fizetés fizetési módot biztosító azon szolgáltatók, amelyeknél rendelkezésre áll a részletfizetés.</translation>
 <translation id="7990290316254726169">Azért látja ezt a figyelmeztetést, mert ez a webhely nem támogatja a HTTPS-t, és Ön izolált módban van. <ph name="BEGIN_LEARN_MORE_LINK"/>További információ erről a figyelmeztetésről<ph name="END_LEARN_MORE_LINK"/>.</translation>
@@ -4132,9 +4142,7 @@ További részletek:
 <translation id="7995512525968007366">Nincs megadva</translation>
 <translation id="7997855386298213183">megosztott lapok</translation>
 <translation id="7999482381722829925">Készíts egy prioritás szerinti, szobáról szobára haladó, alapos takarítási ellenőrző listát, amely a gyakran kihagyott helyekre összpontosít</translation>
-<translation id="4065553278464642148">A szerver nem tudta bizonyítani, hogy valóban a(z) <ph name="DOMAIN"/> domain, mert olyan biztonsági tanúsítványt használ, amelyet a Brave vagy a rendszerkonfiguráció nem tart megbízhatónak a webes forgalom titkosításához. Ezt okozhatja konfigurációs hiba, vagy az, hogy egy támadó eltérítette az Ön kapcsolatát. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Tanúsítvány megtekintése<ph name="END_VIEW_CERTIFICATE_LINK"/>.</translation>
 <translation id="800218591365569300">Próbáljon meg bezárni más lapokat vagy programokat memória felszabadítása céljából.</translation>
-<translation id="8002230960325005199">A kapcsolódó webhelyek megtekintése új lapon</translation>
 <translation id="8003046808285812021">„<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">Böngésző</translation>
 <translation id="8009225694047762179">Jelszó kezelése</translation>
@@ -4150,6 +4158,7 @@ További részletek:
 <translation id="8029829038322015001">Piros 1</translation>
 <translation id="8032546467100845887">Átláthatóság</translation>
 <translation id="8035152190676905274">Toll</translation>
+<translation id="803703704549420287">Szűrők törlése</translation>
 <translation id="8037117624646282037">Ki használta az eszközt a közelmúltban?</translation>
 <translation id="803771048473350947">Fájl</translation>
 <translation id="8038182528865038593">Piros 2</translation>
@@ -4161,13 +4170,11 @@ További részletek:
 <translation id="8063875539456488183">Ár mentése és nyomon követése</translation>
 <translation id="8065767681506419412">Ez a házirend azokat az adattípusokat határozza meg, amelyek nem támogatottak a jelenlegi platformon: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">A cookie-beállítások kezelik</translation>
-<translation id="5442778523450464826">Megtévesztő webhelyen adta meg jelszavát. A Brave segíthet. Ha módosítani szeretné jelszavát, és értesíteni szeretné a Brave-t arról, hogy fiókja veszélyben lehet, kattintson a Fiók védelme gombra.</translation>
 <translation id="8070439594494267500">Alkalmazásikon</translation>
 <translation id="8075588646978457437">Öntapadós papír</translation>
 <translation id="7738019368151747786">Új Brave-táblázat létrehozása gyorsan</translation>
 <translation id="8075898834294118863">Webhelybeállítások kezelése</translation>
 <translation id="8076492880354921740">Lapok</translation>
-<translation id="546884209099464360">Előfordulhat, hogy a böngészési előzmények más formái még megtalálhatók Brave-fiókjában a <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> webhelyen, például a <ph name="BEGIN_LINK_GAA"/>Gemini-appokban végzett tevékenységek<ph name="END_LINK_GAA"/>.</translation>
 <translation id="8077465698530018904">Kiválasztott régió eltávolítása</translation>
 <translation id="8077669823243888800">8. kínai boríték</translation>
 <translation id="8078006011486731853">{0,plural, =1{Feltölti a bizalmas fájlt?}other{Feltölti a bizalmas fájlokat?}}</translation>
@@ -4176,7 +4183,6 @@ További részletek:
 <translation id="8079976827192572403">Veszélyes webhely</translation>
 <translation id="8086971161893892807">Piszkozat</translation>
 <translation id="8087558780672230449">A(z) <ph name="APP_ORIGIN"/> betöltése a(z) <ph name="MERCHANT_ORIGIN"/> napján esedékes fizetés kezeléséhez.</translation>
-<translation id="8088680233425245692">Nem sikerült megtekinteni a cikket.</translation>
 <translation id="808894953321890993">Jelszó módosítása</translation>
 <translation id="8091372947890762290">Az aktiválás függőben van a szerveren</translation>
 <translation id="8092254339843485299">6 × 8 hüvelyk</translation>
@@ -4219,14 +4225,15 @@ További részletek:
 <translation id="8163468049564974856">Kapcsolja be az automatikus kitöltést a biztonságos online fizetéshez. A kártyaadatok titkosítva vannak a Google Walletben.</translation>
 <translation id="8163866351304776260">Négy lyuk a bal oldalon</translation>
 <translation id="8164078261547504572">Szeretne e-mailt kapni az árcsökkenésekről?</translation>
+<translation id="8421788092011022584">Előfordulhat, hogy Brave-fiókjában megtalálhatók a <ph name="BEGIN_LINK_GAA"/>Gemini-előzmények<ph name="END_LINK_GAA"/></translation>
 <translation id="8169175551046720804">A(z) „<ph name="DATA_CONTROLS_KEYS"/>” kulcsok nem állíthatók be ugyanabban a szótárban</translation>
 <translation id="8172809706700703589">Készíts csomagolási listát az utazásomhoz</translation>
 <translation id="8174047975335711832">Eszközadatok</translation>
 <translation id="8175053171643471349">Hűségkártyák kezelése</translation>
+<translation id="817536628389054635">Kapcsolatfelvételi adatok kitöltve: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">A Brave felajánlja a kártyák mentését az Ön Brave-fiókjába, mert be van jelentkezve. A beállítások között ezt bármikor módosíthatja.</translation>
 <translation id="8176440868214972690">Az eszköz rendszergazdája elküldött bizonyos információkat (pl. a beállításokat és a házirendeket) a következő webhelyeknek.</translation>
 <translation id="818254048113802060">{0,plural, =1{A(z) <ph name="FILE_NAME"/> le van tiltva a tartalma miatt}other{<ph name="FILE_COUNT"/> fájl le van tiltva a tartalmuk miatt}}</translation>
-<translation id="4272901805803707638">Keresőmotorját bármikor módosíthatja a Brave beállításai között Ha nem látja az Ön által preferált keresőmotort, akkor végezhet egy keresést az adott szolgáltató webhelyén. A Brave beállításaiban, a nemrég felkeresett keresőmotorok között fogja látni, és beállíthatja alapértelmezettként.</translation>
 <translation id="8188830160449823068">IBAN-szám csak az eszközre mentve</translation>
 <translation id="8189557652711717875">A kiválasztott keresőmotort a rendszer olyan funkciókhoz használja majd, mint amilyen a címsávból és a weboldalakon található képekből történő keresés.</translation>
 <translation id="8190193880870196235">Bővítmény kezeli</translation>
@@ -4314,7 +4321,6 @@ További részletek:
 <translation id="8316555157357957253">Jelenleg használatban</translation>
 <translation id="8319414634934645341">Bővített kulcshasználat</translation>
 <translation id="831997045666694187">Este</translation>
-<translation id="8425450156395369987">Keresőmotorját bármikor módosíthatja a Brave beállításai között</translation>
 <translation id="8321476692217554900">értesítések</translation>
 <translation id="8323505966575306467">Fokozhatja jelszavai védelmét</translation>
 <translation id="832547548543012337">Útlevél törlése</translation>
@@ -4326,6 +4332,7 @@ További részletek:
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/>, kötelező</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">Csatlakoztatva, a részletek nem állnak rendelkezésre</translation>
 <translation id="8344776605855290140">A Virtuális kártya regisztrációja párbeszédpanel teljes magasságban van megnyitva</translation>
 <translation id="834805203690963649">A támadók láthatják és módosíthatják az adatokat, amelyeket a webhelyről küld, vagy ott fogad.</translation>
 <translation id="8349305172487531364">Könyvjelzősáv</translation>
@@ -4337,6 +4344,7 @@ További részletek:
 <translation id="8363502534493474904">Repülős üzemmód kikapcsolása</translation>
 <translation id="8363929499301563123">Webhelycookie-k (a nemrégiben felkeresett webhelyeken való bejelentkezett állapot megmarad)</translation>
 <translation id="8364627913115013041">Nincs beállítva.</translation>
+<translation id="8364664414979300296">Lapok, fotók és egyebek hozzáadása a keresés javításához</translation>
 <translation id="836616551641291797">További információ a felügyelt böngészőkről</translation>
 <translation id="8367705492654390392">Kérdezzen bármit</translation>
 <translation id="8368001212524806591">Ár nyomon követése</translation>
@@ -4366,6 +4374,7 @@ További részletek:
 <translation id="15931837016421186">A különféle adattípusok kezelése a Brave-beállítások között</translation>
 <translation id="8405621913275228683">A szkennelés ismeretlen hiba miatt elveszett</translation>
 <translation id="8406071103346257942">leállítani a képernyőzár jelszavak kitöltéséhez való használatát</translation>
+<translation id="8407618705357144341">Microsoft Entra-csatlakozás:</translation>
 <translation id="8409413588194360210">fizetéskezelők</translation>
 <translation id="8410956920192583322">Havonta vagy 4 részletben</translation>
 <translation id="8412145213513410671">Rendszerösszeomlások ( <ph name="CRASH_COUNT"/> )</translation>
@@ -4424,7 +4433,6 @@ További részletek:
 <translation id="8513580896341796021">A letöltés megkezdődött. A megtekintéséhez nyomja meg a következő gombot: |<ph name="ACCELERATOR"/>|.</translation>
 <translation id="8515544520486085367">Fizetés automatikus kitöltése</translation>
 <translation id="8519753333133776369">Rendszergazda által engedélyezett HID-eszköz</translation>
-<translation id="1426902392270366682">A Brave segíthet a Brave-fiók védelmében és a jelszó módosításában.</translation>
 <translation id="8523574453888018351">Taníts meg egy új nyelvre</translation>
 <translation id="852450791482410042">Fizetés most</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4438,7 +4446,6 @@ További részletek:
 <translation id="8541579497401304453">Telefonhívás indításával kapcsolatba léphet a kívánt vállalkozással.</translation>
 <translation id="8542014550340843547">Három kapocs alul</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">A Brave módosítani próbálja a fizetési módok kitöltési beállításait.</translation>
 <translation id="8544303911974837265">Poliészter</translation>
 <translation id="8545237556624168656">A funkció használatához be kell jelentkeznie az e-mail-fiókjába</translation>
 <translation id="854548366864113872">Magas árú lehetőség</translation>
@@ -4454,12 +4461,13 @@ További részletek:
 <translation id="8559762987265718583">Nem hozható létre privát kapcsolat a következővel: <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/>, mert az eszköz dátum- és időbeállítása helytelen (<ph name="DATE_AND_TIME"/>).</translation>
 <translation id="8564182942834072828">Különálló dokumentumok/Nem szétválogatott másolatok</translation>
 <translation id="8564466070529550495">A virtuális kártya jelenleg nem áll rendelkezésre, próbálja újra később.</translation>
-<translation id="6357650538613458024">Segíthet a Brave-nak az összetett űrlapok jobb megértésében és kitöltésében az adatainak a Brave szerverein való biztonságos feldolgozásával. Adatai bizalmasak maradnak, és senki sem ellenőrzi őket.</translation>
+<translation id="4764754838347156633">A Brave azt javasolja, hogy adjon meg új <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>-jelszót a régi helyett, ha azt más webhelyeken is használta.</translation>
 <translation id="8574570240981266561">Elem törölve</translation>
 <translation id="8577192028579836704">Az összes lehetőség általában: <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">A virtuális kártya nem áll rendelkezésre</translation>
 <translation id="8579000896558714521">Billentyűzet felülbírálása</translation>
 <translation id="531351359448899534">Bejelentkezve egy Brave-szolgáltatás (például a Jelszókezelő) használatával</translation>
+<translation id="8580478010934016252">Ugrás a fizetési módokhoz</translation>
 <translation id="8581064022803799721">Az oldal ide van mentve: <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">Szám hozzáadása
 </translation>
@@ -4495,6 +4503,7 @@ További részletek:
 <translation id="8663226718884576429">Rendelés-összefoglaló, <ph name="TOTAL_LABEL"/>, További részletek</translation>
 <translation id="8663909737634214500">Optikai lemez</translation>
 <translation id="8664326323360157684">Böngészési adatok törlése…</translation>
+<translation id="8671317591140346153">Minden böngészési tevékenység</translation>
 <translation id="8671519637524426245">A(z) <ph name="SECURE_DNS_SALT"/> értéke nem felel meg a méretre vonatkozó követelményeknek.</translation>
 <translation id="867224526087042813">Aláírás</translation>
 <translation id="8675446170353411473">Fájljai feltöltése folyamtban ide: <ph name="CLOUD_PROVIDER"/></translation>
@@ -4536,7 +4545,6 @@ További részletek:
 <translation id="8734529307927223492"><ph name="DEVICE_TYPE"/> eszközét a(z) <ph name="MANAGER"/> kezeli</translation>
 <translation id="8736059027199600831">30 × 40 hüvelyk</translation>
 <translation id="8737685506611670901"><ph name="PROTOCOL"/> linkek megnyitása a(z) <ph name="REPLACED_HANDLER_TITLE"/> helyett</translation>
-<translation id="6326805297893828864">Biztonságos kapcsolat létrehozásához az órát pontosan be kell állítani. Ez azért szükséges, mert a webhelyek által az azonosításukra használt tanúsítványok csak adott ideig érvényesek. Mivel az eszköz órája nem pontos, a Brave nem tudja ellenőrizni ezeket a tanúsítványokat.</translation>
 <translation id="8740359287975076522">A(z) <ph name="HOST_NAME"/> &lt;abbr id="dnsDefinition"&gt;DNS-címe&lt;/abbr&gt; nem található. A probléma diagnosztizálása folyamatban van.</translation>
 <translation id="874918643257405732">Lap hozzáadása a könyvjelzőkhöz</translation>
 <translation id="8749274696886550762">Ez a webhely nem tűnik megfelelőnek</translation>
@@ -4568,7 +4576,6 @@ További részletek:
 <translation id="8790007591277257123">&amp;Törlés újra</translation>
 <translation id="8790668801880409584">Utazási adatok mentése és kitöltése</translation>
 <translation id="8792272652220298572">Műanyag (fényes)</translation>
-<translation id="5304100303568917877">Elveszítheti a hozzáférést <ph name="ORG_NAME"/>-fiókjához, vagy visszaélhetnek személyes adataival. A Brave azt javasolja, hogy azonnal módosítsa jelszavát.</translation>
 <translation id="8792626944327216835">mikrofon</translation>
 <translation id="9156291179464624174">A(z) <ph name="ENROLLMENT_DOMAIN"/> bekapcsolta a Brave Enterprise Connectors integrációs eszközöket az Ön böngészőjében. Az eszközök hozzáférnek bizonyos adatokhoz.</translation>
 <translation id="8796062699363039080"><ph name="OPERATING_SYSTEM"/>-beállítások</translation>
@@ -4576,6 +4583,7 @@ További részletek:
 <translation id="8800034312320686233">Nem működik a webhely?</translation>
 <translation id="8803251172194676606">Készíts személyre szabott edzéstervet</translation>
 <translation id="8803526663383843427">Amikor be van kapcsolva</translation>
+<translation id="8804164990146287819">Adatvédelmi irányelvek</translation>
 <translation id="8805819170075074995">„<ph name="LANGUAGE_ID"/>” listabejegyzés: A bejegyzést figyelmen kívül hagyja a rendszer, mert szerepel a SpellcheckLanguage házirendben is.</translation>
 <translation id="8806696968588872703">Műanyag (szatén)</translation>
 <translation id="8807160976559152894">Vágás minden oldal után</translation>
@@ -4597,14 +4605,12 @@ További részletek:
 <translation id="883848425547221593">További könyvjelzők</translation>
 <translation id="8842351563145134519">Az érintéssel kitölthető fizetési módok listája félmagasságban van megnyitva.</translation>
 <translation id="884264119367021077">Szállítási cím</translation>
-<translation id="5917968343741192617">A funkció segítségével a Brave pontosabban megérti az űrlapokat, és gyorsabban tudja kitölteni őket.</translation>
 <translation id="8845586173202501576">Készíts egy 7 napos tanulási ütemtervet a következő vizsgámhoz a pomodoro technika és az időközönkénti ismétlés használatával. Nem szeretnék a vizsga előtti napon magolni, ezért gondoskodj arról, hogy azon a napon csak könnyű áttekintés és alvás legyen.</translation>
 <translation id="8849032795302265570">Egyszerűen kezelheti, hogy alkalmazottai hogyan böngészhetnek az interneten</translation>
 <translation id="8849231003559822746">130 × 180 mm</translation>
 <translation id="884923133447025588">Nem található visszavonási mechanizmus.</translation>
 <translation id="8849262850971482943">Használja virtuális kártyáját a plusz biztonság érdekében</translation>
 <translation id="7487066225574140895">Megosztás a Brave-lal</translation>
-<translation id="4764754838347156633">A Brave azt javasolja, hogy adjon meg új <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>-jelszót a régi helyett, ha azt más webhelyeken is használta.</translation>
 <translation id="885906927438988819">Ha helyesen írta, <ph name="BEGIN_LINK"/>próbálkozzon a Windows hálózati diagnosztikájának futtatásával<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">Nem sikerült elmenteni ezt az információt a Google Walletbe. Csak az eszköz Brave alkalmazásába mentette a rendszer. A következő használatakor a Brave felkínálja a Walletbe való mentését.</translation>
 <translation id="8863218129525348270">A következő alkalommal gyorsabban fizethet, ha kártyáját az eszközre menti</translation>
@@ -4637,7 +4643,7 @@ További részletek:
 <translation id="8903998444169664879">A fizetési beállítások módosításához igazolja személyazonosságát</translation>
 <translation id="890493561996401738">Javaslat eltávolítása gomb. Nyomja meg az Entert a következő eltávolításához: <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8 × 10 hüvelyk</translation>
-<translation id="4805806622840861220">A Brave újraindítása</translation>
+<translation id="2684652081942622950">Brave Fiókjába</translation>
 <translation id="8918062451146297192">CVC virtuális kártyához</translation>
 <translation id="8919895429178014996">Összes elem elrejtése</translation>
 <translation id="8919989290032064330">Igazolja a személyazonosságát, hogy a fizetési módok kitöltése automatikus legyen?</translation>
@@ -4668,6 +4674,7 @@ További részletek:
 <translation id="8975263830901772334">A kinyomtatott fájlok nevei</translation>
 <translation id="8982884016487650216">A PDF betöltése befejeződött</translation>
 <translation id="8983369100812962543">Most már újraméretezheti az alkalmazást</translation>
+<translation id="8984453891367472218">Rendezés csoportok szerint</translation>
 <translation id="8984785270737450103">A megosztás jelenleg ki van kapcsolva</translation>
 <translation id="8985112471026018799">Kártya mentése a gyorsabb fizetéshez</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Nyomja le a Tab, majd az Enter gombot a Brave böngészési előzményeinek megtekintéséhez</translation>
@@ -4728,28 +4735,23 @@ További részletek:
 <translation id="9073799351042754113">Ön kikapcsolta a biztonsági figyelmeztetéseket ezen a webhelyen.</translation>
 <translation id="907426083053157749"><ph name="MANUFACTURER"/>-telefon</translation>
 <translation id="9075717835386447447">Barna 1</translation>
-<translation id="8582968438435503394">Javaslatok biztosítása és a funkció továbbfejlesztése érdekében az oldal URL-je és tartalma meg lesz osztva a Brave-lal. Bármikor meggondolhatja magát. <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">Több információra van szükség</translation>
 <translation id="9080712759204168376">Megrendelés összegzése</translation>
 <translation id="908365381820697818">Mostantól megtalálhatja és kitöltheti a Gmailből és más szolgáltatásokból származó információkat</translation>
 <translation id="9084304544887760521">E-mailt küldünk a(z) <ph name="EMAIL"/> e-mail-címre, ha valamelyik webhelyen csökken az Ön által nyomon követett árucikkek ára.</translation>
 <translation id="9089260154716455634">Házirend figyelmen kívül hagyása:</translation>
 <translation id="9090243919347147717">Mellékletek</translation>
-<translation id="9090548458280093580">Keresés az előzmények között az AI segítségével</translation>
 <translation id="9094424186948667194">Hozzáférés az eszközön található egyéb alkalmazásokhoz és szolgáltatásokhoz</translation>
 <translation id="9094544726794842788">A „Nem tetszik” értékelésre kattintva megnyit egy űrlapot, amelyen részletes visszajelzést adhat arról, hogy miért nem tetszenek Önnek ezek a találatok.</translation>
 <translation id="9094809883254050729">Automatikus kitöltés legközelebb. A kártya titkosításra kerül mentéskor.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Nyomja le a Tab, majd az Enter gombot, ha a Brave-ot szeretné beállítani a rendszer alapértelmezett böngészőjeként az iOS beállításaiban</translation>
 <translation id="9101450247048146228">Kamera használata és mozgatása (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">1. tálca</translation>
-<translation id="6373940988468425649">A(z) <ph name="SITE"/> webhely rendes esetben titkosítást alkalmaz az Ön adatainak védelme érdekében. Amikor a Brave most csatlakozni próbált, a(z) <ph name="SITE"/> webhely szokatlan és helytelen hitelesítési adatokat küldött vissza.Ez olyankor fordulhat elő, amikor egy támadó megpróbálja magát kiadni a(z) <ph name="SITE"/> webhelynek, vagy valamilyen Wi-Fi-bejelentkezési képernyő megszakította a kapcsolatot. Adatai továbbra is biztonságban vannak, mivel a Brave még azt megelőzően megszakította a kapcsolatot, hogy bármiféle adatcserére sor kerülhetett volna.</translation>
 <translation id="9107199998619088551">A(z) <ph name="MANAGER"/> kezeli az Ön profilját</translation>
 <translation id="9107467864910557787">Böngészőjét a(z) <ph name="MANAGER"/> kezeli</translation>
 <translation id="91108059142052966">Rendszergazdai házirend tiltja a(z) <ph name="APPLICATION_TITLE"/> alkalmazással való képernyőmegosztást, ha bizalmas tartalom látható a képernyőn.</translation>
 <translation id="9114101423898634479">Ismert utazói szám (known traveler number, KTN) hozzáadása</translation>
 <translation id="9114524666733003316">Kártya ellenőrzése…</translation>
-<translation id="3582535072753734287">Ezt a böngészőt nem kezeli cég vagy más szervezet. Lehetséges, hogy az eszközön végzett tevékenységeket a Brave-on kívülről felügyelik. <ph name="BEGIN_LINK"/>További információ<ph name="END_LINK"/>.</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, nyomja le a Tab, majd az Enter billentyűt, ha folytatni szeretné a keresést, és meg szeretné tekinteni a releváns tevékenységet Brave-előzményei között</translation>
 <translation id="9119042192571987207">Feltöltve</translation>
 <translation id="9119764377203471454">Nem sikerült hozzáadni a mellékleteket</translation>
 <translation id="9120593907434185157">Cím mentése</translation>
@@ -4775,6 +4777,7 @@ További részletek:
 <translation id="9155211586651734179">Csatlakoztatott hangperifériák</translation>
 <translation id="9157595877708044936">Előkészítés...</translation>
 <translation id="9158491153040481956">Nemrég módosított egy olyan jelszót, amely egy nyilvános adatvédelmi incidensben volt érintett. Probléma esetén a Jelszókezelő segíthet a bejelentkezésben.</translation>
+<translation id="9161172953291434881">Rábízza a webhelyre az adatait?</translation>
 <translation id="9161794544616754735">{0,plural, =1{A(z) <ph name="FILE_NAME"/> bizalmas adatokat tartalmazhat}other{<ph name="FILE_COUNT"/> fájl bizalmas adatokat tartalmazhat}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> – A teljes képernyős nézetből való kilépéshez nyomja le a következőt: |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">Slack-üzenet</translation>
@@ -4803,12 +4806,10 @@ További részletek:
 <translation id="9192361865877479444">Fém (matt)</translation>
 <translation id="9193018794001479794">Kifejtés</translation>
 <translation id="9194783551575429711">Kérdezés a következőtől: <ph name="AI_ENGINE_NAME"/></translation>
-<translation id="6436745840109002184">Ha a szervezete korlátozza a Brave-fiókba történő mentést, akkor nem oszthat meg lapcsoportokat, valamint nem csatlakozhat hozzájuk</translation>
 <translation id="1909245870069628406">Előfordulhat, hogy a böngészési előzmények más formái még megtalálhatók Brave-fiókjában a <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> webhelyen</translation>
 <translation id="9199905725844810519">A nyomtatás le van tiltva</translation>
 <translation id="9204089334327209740">A feltöltés végeztével a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásban módosíthatja a fájlokat. A helyi tárhely, beleértve a kukában lévő fájlokat is, automatikusan eltávolításra kerül.</translation>
 <translation id="9205078245616868884">Adatai az összetett szinkronizálási jelszavával vannak titkosítva. Adja meg a jelszót a szinkronizálás megkezdéséhez.</translation>
-<translation id="9207861905230894330">A cikk hozzáadása sikertelen.</translation>
 <translation id="9209339767782560829">Hiba történt a bejelentkezési tanúsítvány használata során.</translation>
 <translation id="9210152531668884481">Benne vagyok</translation>
 <translation id="9213433120051936369">Megjelenés személyre szabása</translation>
@@ -4824,13 +4825,11 @@ További részletek:
 <translation id="931598121743515856">A vásárlásnak legalább <ph name="CHECKOUT_AMOUNT_MINIMUM"/> összegűnek kell lennie</translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385">Engedélyezi, hogy a(z) <ph name="APP_NAME"/> alkalmazás Wi-Fi-hálózatokat állítson be?</translation>
-<translation id="7486559383537872796">Elveszítheti a hozzáférést Brave-fiókjához. A Brave azt javasolja, hogy azonnal módosítsa jelszavát. Be kell majd jelentkeznie.</translation>
 <translation id="937885410143139026">Adatok elküldve a Felügyeleti Konzolba</translation>
 <translation id="939736085109172342">Új mappa</translation>
 <translation id="940524522703752213">A fájlok feltöltése a(z) <ph name="CLOUD_PROVIDER"/> szolgáltatásba <ph name="MINUTES"/> perc múlva kezdődik</translation>
 <translation id="943185096918807504">Maximális vásárlás: <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">Fizetéskor mutassa meg, hogy milyen jutalmak és előnyök állnak rendelkezésre a kártyáihoz. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>További információ a kártya által nyújtott előnyökről<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">Automatikusan kitöltheti ezt a kártyát a Braveban végzett vásárlások során, ha elmenti ezen az eszközön</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tartsa lenyomva a Tab billentyűt, majd nyomja meg az Enter billentyűt új webhely gyors létrehozásához a Brave Webhelyek szolgáltatással</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/> tag csatlakozott a(z) „<ph name="GROUP_NAME"/>” lapcsoporthoz</translation>
 <translation id="949314938206378263">A webhely felkeresését kérelmezted. Szülőd a Family Linkben reagálhat rá.</translation>
@@ -4848,7 +4847,6 @@ További részletek:
 <translation id="961856697154696964">Böngészési adatok törlése</translation>
 <translation id="961930410699694996">A helyadatok erre az alkalomra engedélyezve vannak</translation>
 <translation id="962484866189421427">Ez a tartalom megtévesztő alkalmazásokat telepíthet, amelyek más alkalmazásnak tettethetik magukat, illetve az Ön nyomon követésére alkalmas adatokat gyűjthetnek. <ph name="BEGIN_LINK"/>Megjelenítés mindenképpen<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">A Brave a régiójában hatályos jogszabályok alapján arra kéri Önt, hogy válassza ki az alapértelmezett keresőmotort. Ezek a keresőmotorok népszerűek az Ön régiójában, és véletlenszerű sorrendben jelennek meg.</translation>
 <translation id="963988220224168636">Panaszkezelési azonosító biztonságos hozzáadása a Google Wallethez</translation>
 <translation id="964050462028070434">Jelszavak és azonosítókulcsok kezelése…</translation>
 <translation id="964681140808832181">Igen, meg szeretném szakítani</translation>
@@ -4857,7 +4855,6 @@ További részletek:
 <translation id="973788791897303708">Ez a lapcsoport megtelt</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{Nincs}=1{1 elem}other{# elem}}</translation>
 <translation id="976522784004777030">5 × 8 hüvelyk</translation>
-<translation id="3027500266970040515">Automatikusan kitöltheti ezt a kártyát a Braveban végzett vásárlások során, ha elmenti a Google Walletbe</translation>
 <translation id="979107176848483472">Profilját és böngészőjét a következő kezeli: <ph name="DOMAIN"/></translation>
 <translation id="981121421437150478">Offline</translation>
 <translation id="98237783946365638">Személyazonosító okmány biztonságos mentése a Google Walletbe</translation>
@@ -4879,6 +4876,7 @@ További részletek:
     &lt;li&gt;Próbálkozzon a(z) „<ph name="SOFTWARE_NAME"/>” eltávolításával vagy letiltásával.&lt;/li&gt;
     &lt;li&gt;Próbáljon másik hálózathoz csatlakozni.&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">Előfordulhat, hogy a böngészési előzmények más formái még megtalálhatók Brave-fiókjában a <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> webhelyen – például az automatikus böngészési látogatások a <ph name="BEGIN_LINK_GAA"/>Gemini-előzmények<ph name="END_LINK_GAA"/> között.</translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">IBAN hozzáadása</translation>
 <translation id="995782501881226248">YouTube</translation>

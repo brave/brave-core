@@ -34,6 +34,7 @@
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/os_crypt/async/browser/test_utils.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
@@ -1637,6 +1638,44 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_ServerErrorResponse) {
   testing::Mock::VerifyAndClearExpectations(client_.get());
   testing::Mock::VerifyAndClearExpectations(mock_request_helper);
   testing::Mock::VerifyAndClearExpectations(credential_manager_.get());
+}
+
+// A response over the size limit keeps its HTTP status, and fails with an error
+// that isn't retried. The server accepted the request, so its credential isn't
+// put back.
+TEST_F(ConversationAPIClientUnitTest, PerformRequest_StreamOverSizeLimitFails) {
+  credential_ =
+      CredentialCacheEntry{"credential", base::Time::Now() + base::Hours(1)};
+  EXPECT_CALL(*credential_manager_, PutCredentialInCache(_)).Times(0);
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              RequestSSE(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   DataReceivedCallback data_received_callback,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options) {
+        EXPECT_EQ(options.max_body_size, kMaxStreamedResponseBytes);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                net::HTTP_OK, base::Value(), {},
+                net::ERR_INSUFFICIENT_RESOURCES, GURL()));
+        return Ticket();
+      });
+
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
+  // With a data callback, the response is streamed.
+  client_->PerformRequest(GetMockMessagesAndExpectedMessagesJson().first,
+                          std::nullopt, /* oai_tool_definitions */
+                          std::nullopt, /* preferred_tool_name */
+                          {}, base::DoNothing(), future.GetCallback());
+
+  EngineConsumer::GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::APIError::InternalError);
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(result.error().details->status_code,
+            net::ERR_INSUFFICIENT_RESOURCES);
 }
 
 TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {

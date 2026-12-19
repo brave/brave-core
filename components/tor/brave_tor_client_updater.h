@@ -44,6 +44,7 @@ class BraveTorClientUpdater : public BraveComponent {
   void Register();
   void Unregister();
   void Cleanup();
+  bool IsRegisteredForTesting() const { return registered_; }
   scoped_refptr<base::SequencedTaskRunner> GetTaskRunner() {
     return task_runner_;
   }

@@ -275,6 +275,10 @@
       "--builder-group=brave.sanitisers",
       "--test-type=brave_unit_tests",
       "--parse-gtest-output",
+      "--test-results-output",
+      "/path/to/tmp/json",
+      "--sanitizer-reports-output",
+      "/path/to/tmp/json",
       "brave_unit_tests"
     ],
     "cwd": "[WORKSPACE]/b/src/brave",
@@ -300,6 +304,10 @@
       "--builder-group=brave.sanitisers",
       "--test-type=brave_browser_tests",
       "--parse-gtest-output",
+      "--test-results-output",
+      "/path/to/tmp/json",
+      "--sanitizer-reports-output",
+      "/path/to/tmp/json",
       "brave_browser_tests"
     ],
     "cwd": "[WORKSPACE]/b/src/brave",
@@ -312,6 +320,37 @@
       ]
     },
     "name": "brave_browser_tests"
+  },
+  {
+    "cmd": [],
+    "name": "sanitizer findings",
+    "output_properties": {
+      "sanitizer_findings": {
+        "findings": [],
+        "unreliable_suites": []
+      }
+    }
+  },
+  {
+    "cmd": [],
+    "name": "file issues"
+  },
+  {
+    "cmd": [],
+    "name": "file issues.filed",
+    "output_properties": {
+      "ci_issues": {
+        "filed": [],
+        "withheld": []
+      }
+    }
+  },
+  {
+    "cmd": [],
+    "name": "notifications",
+    "output_properties": {
+      "notifications": []
+    }
   },
   {
     "name": "$result"

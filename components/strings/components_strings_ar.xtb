@@ -3,6 +3,7 @@
 <translationbundle lang="ar">
 <translation id="1008557486741366299">ليس الآن</translation>
 <translation id="100957008357583611">هل تريد استخدام موقعك الجغرافي؟</translation>
+<translation id="4219442846556500284">‏قد يتضمّن حسابك على Brave نماذج أخرى من سجلّ التصفّح على <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>، مثل <ph name="BEGIN_LINK_GAA"/>سجلّ Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="1010200102790553230">تحميل الصفحة لاحقًا</translation>
 <translation id="1010225406377140704">يُرجى التواصل مع المُرسِل لطلب رابط جديد</translation>
 <translation id="1011206368273183593">جارٍ تحضير الملفات</translation>
@@ -10,6 +11,7 @@
 <translation id="1015730422737071372">تقديم تفاصيل إضافية</translation>
 <translation id="1016671033299705843">إضافة رخصة القيادة بأمان</translation>
 <translation id="1019413721762100891">غير مفعّل</translation>
+<translation id="3898257577441589237">‏تحدث هذه المشكلة بسبب شهادة ثبّتها أنت أو ثبّتها مستخدم آخر على جهازك. من المعروف أن الشهادة تُستخدم لمراقبة الشبكات واعتراضها، ولا يثق Brave بها. وعلى الرغم من وجود بعض الحالات المشروعة للمراقبة، كما هو الحال في شبكة المدرسة أو الشركة، يريد Brave التأكد من أنك تدرك حدوث ذلك، حتى لو لم يكن بإمكانك إيقافه. يمكن أن تحدث عملية المراقبة في أي متصفّح أو تطبيق يصل إلى الويب.</translation>
 <translation id="1024111578869940408">يحاكي المخترِقون أحيانًا المواقع الإلكترونية من خلال إجراء تغييرات يصعب رؤيتها على عنوان الويب.</translation>
 <translation id="102916930470544692">مفتاح المرور</translation>
 <translation id="1030706264415084469">يريد <ph name="URL"/> تخزين حجم كبير من البيانات بشكل دائم على جهازك.</translation>
@@ -60,7 +62,6 @@
 <translation id="1095093219235104018">‏البحث والملء باستخدام Gemini</translation>
 <translation id="1096545575934602868">يجب ألا يحتوي هذا الحقل على أكثر من <ph name="MAX_ITEMS_LIMIT"/> إدخال. سيتم تجاهل جميع الإدخالات الأخرى.</translation>
 <translation id="1099928364755383720">فتح النوافذ في وضع "نافذة ضمن النافذة" تلقائيًا</translation>
-<translation id="7584468665743195331">‏زر استئناف سجلّ أنشطة البحث والتصفُّح: اضغط على مفتاح Enter لاستئناف سجلّ أنشطة البحث والتصفُّح والاطّلاع على النشاط ذي الصلة في سجلّ Brave.</translation>
 <translation id="1101672080107056897">خطأ في الإجراء</translation>
 <translation id="1104409666019087579">بعض الحقول المطلوبة فارغة. يُرجى ملء هذه الحقول قبل الحفظ.</translation>
 <translation id="8424280348953443220">‏زر إدارة كلمات المرور: انقر على هذا الزر لعرض كلمات المرور وإدارتها في إعدادات Brave.</translation>
@@ -69,7 +70,6 @@
 <translation id="1110994991967754504">اختيار إذن لـ <ph name="PERMISSION_NAME"/></translation>
 <translation id="1113000785583998331">‏هل تريد حفظ رقم الحساب بصيغة IBAN؟</translation>
 <translation id="1113869188872983271">تراجع عن إعادة الت&amp;رتيب</translation>
-<translation id="111897705806685148">استخدام مفتاح مرور من جهاز آخر</translation>
 <translation id="1375173438929018886">‏‫<ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح Tab ثم مفتاح Enter لإدارة معلومات Brave التي يتم حفظها في حسابك على Brave</translation>
 <translation id="1121990216147052230">أريد إنشاء قائمة مهام</translation>
 <translation id="1123753900084781868">لا تتوفّر ميزة "النسخ النصي التلقائي" في الوقت الحالي.</translation>
@@ -77,6 +77,9 @@
 <translation id="112840717907525620">ذاكرة التخزين المؤقت للسياسة بحالة جيدة</translation>
 <translation id="1131264053432022307">الصورة التي نسختها</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> - للخروج من وضع ملء الشاشة، يمكنك السحب من أعلى الشاشة والنقر على زرّ الرجوع</translation>
+<translation id="1132789342529761192">لا يُنصح بتحميل المحتوى</translation>
+<translation id="1136582904187541177">‫"<ph name="ITEM_LABEL"/>"، تم وضع علامة في المربّع، عنصر في قائمة. يؤدي النقر إلى إيقاف المشاركة</translation>
+<translation id="11370190534773372">تم ملء معلومات بطاقة الدفع</translation>
 <translation id="1138458427267715730">تلقَّ تنبيهات عند انخفاض السعر على أي موقع إلكتروني على الويب</translation>
 <translation id="1142713751288681188">نوع الورق</translation>
 <translation id="1142965388643537393">معلومات السفر</translation>
@@ -116,7 +119,6 @@
 <translation id="1195558154361252544">يتم حظر الإشعارات تلقائيًا لجميع المواقع الإلكترونية باستثناء المواقع التي تسمح بها.</translation>
 <translation id="1197088940767939838">برتقالي</translation>
 <translation id="1198412233443148072">تمّت إزالة علامة التبويب "<ph name="WEBSITE_TITLE"/>" من قِبل "<ph name="MEMBER_FIRST_NAME"/>"</translation>
-<translation id="119944043368869598">محو الكل</translation>
 <translation id="1201402288615127009">التالي</translation>
 <translation id="1201895884277373915">المزيد من هذا الموقع</translation>
 <translation id="1204184165594298176">{0,plural, =1{تم حظر نسخ الملف}zero{تم حظر نسخ <ph name="FILE_COUNT"/> ملف}two{تم حظر نسخ ملفَين (<ph name="FILE_COUNT"/>)}few{تم حظر نسخ <ph name="FILE_COUNT"/> ملفات}many{تم حظر نسخ <ph name="FILE_COUNT"/> ملفًا}other{تم حظر نسخ <ph name="FILE_COUNT"/> ملف}}</translation>
@@ -149,7 +151,6 @@
 <translation id="1247030632403369975">ألومنيوم</translation>
 <translation id="1249643768796040660">إزالة هذه المعلومات</translation>
 <translation id="1253846494229886276">جارٍ حفظ لقطة الشاشة</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>، <ph name="TYPE_2"/> (تمت المزامنة)</translation>
 <translation id="1255931290436977164">جواز سفر</translation>
 <translation id="1256368399071562588">‏&lt;p&gt;إذا تعذّر فتح أحد المواقع الإلكترونية التي تحاول زيارتها، يمكنك تحرّي الخطأ وإصلاحه باتّباع الخطوات التالية:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@
 <translation id="1353546633704510580">المنطقة المحددة</translation>
 <translation id="1357195169723583938">الأشخاص الذين استخدموا الجهاز مؤخرًا ووقت استخدمه</translation>
 <translation id="1358187717814494928">إنشاء جدول بيانات</translation>
+<translation id="5035989418943891979">‏محرك البحث الخاص بك في Brave</translation>
 <translation id="1361528602584216624">‏الحدّ الأقصى للدفعة الواحدة عبر Pix: <ph name="TRANSACTION_LIMIT"/> ريال برازيلي</translation>
 <translation id="1363015776076529485">تمّ فتح قائمة طرق الدفع التي يمكن اختيارها للمتابعة بطول الشاشة.</translation>
 <translation id="1363028406613469049">تتبّع</translation>
@@ -285,12 +287,12 @@
 <translation id="1462951478840426066">استخدام الخطوط المثبَّتة على جهاز الكمبيوتر حتى تتمكّن من إنشاء محتوى عالي الدقة</translation>
 <translation id="4855177403643365941">‏تم حفظ رقم الحساب بصيغة IBAN في حسابك على Brave</translation>
 <translation id="1467432559032391204">اليسار</translation>
+<translation id="1468664791493211953">العروض</translation>
 <translation id="1472675084647422956">عرض المزيد</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">يجب إدخال 3 كلمات أو أكثر للحصول على مساعدة في الكتابة.</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">عليك تغيير كلمة مرورك</translation>
-<translation id="1481450969185702334">البحث عن المعلومات وتعبئتها</translation>
 <translation id="1482372785911828880">رقيق للغاية</translation>
 <translation id="1483493594462132177">إرسال</translation>
 <translation id="1484449009683144042">‏هذه أداة تجريبية للمساعدة في الكتابة باستخدام الذكاء الاصطناعي (AI) وقد توفّر اقتراحات غير دقيقة في بعض الأحيان.
@@ -372,6 +374,7 @@
 <translation id="1619648179761984213">تمت إزالة علامة تبويب من قِبل "<ph name="USER_DISPLAY_NAME"/>"</translation>
 <translation id="1620510694547887537">الكاميرا</translation>
 <translation id="1623104350909869708">منع هذه الصفحة من إنشاء مربعات حوار إضافية.</translation>
+<translation id="1624535934412288769">الأعمدة</translation>
 <translation id="1629390138158333592">بحث في الويب</translation>
 <translation id="1633137413609266904">{0,plural, =1{تحظر سياسة المشرف إمكانية فتح هذا الملف.}zero{تحظر سياسة المشرف إمكانية فتح # ملف.}two{تحظر سياسة المشرف إمكانية فتح ملفَّين.}few{تحظر سياسة المشرف إمكانية فتح # ملفات.}many{تحظر سياسة المشرف إمكانية فتح # ملفًا.}other{تحظر سياسة المشرف إمكانية فتح # ملف.}}</translation>
 <translation id="1634828734222219955">الإجمالي</translation>
@@ -454,6 +457,7 @@
 <translation id="1746531169546376413">0 درجة</translation>
 <translation id="1747777564644667857">الرحلة الجوية</translation>
 <translation id="1748225549612934682">يجب تقصير النص للحصول على مساعدة في الكتابة.</translation>
+<translation id="1748985883817578907">‫<ph name="FULL_NAME"/> ‏- <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">صندوق البريد الإلكتروني 8</translation>
 <translation id="1753706481035618306">رقم الصفحة</translation>
 <translation id="1756026472674246267">فتح الرابط في علامة تبويب جديدة</translation>
@@ -556,6 +560,7 @@
 <translation id="1940441167050915935">حذف رموز الأمان المحفوظة</translation>
 <translation id="1940937679128415504">هل هناك أي طاولات متاحة في مطاعم قريبة الليلة؟</translation>
 <translation id="194174710521904357">لقد سمحت مؤقتًا لهذا الموقع الإلكتروني باستخدام ملفات تعريف الارتباط التابعة لجهات خارجية، ما يعني أنك ستحظى بمستوى حماية أقل خلال التصفّح، ولكن من المرجّح أكثر أن تعمل ميزات الموقع الإلكتروني على النحو المتوقّع.</translation>
+<translation id="8515152881111950319">‏هناك خطر فقدان الوصول إلى حساب مؤسستك أو التعرّض لسرقة الهوية. يوصي Brave بتغيير كلمة المرور الآن.</translation>
 <translation id="1946849748901605102">12 × 15 بوصة</translation>
 <translation id="1947454675006758438">وضع دبوس أعلى اليمين</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -576,10 +581,10 @@
 <translation id="1978555033938440688">إصدار البرامج الثابتة</translation>
 <translation id="1979156660928743046">معلومات الوسائط</translation>
 <translation id="1980625250417123895">أريد تبادل الأفكار معي</translation>
-<translation id="8152900367508796729">‏يتم إرسال عمليات البحث وأفضل النتائج ومحتوى الصفحات إلى Brave. ولن يستخدم المراجعون هذه المعلومات لتحسين الذكاء الاصطناعي. وقد تغيّر مؤسستك هذه الإعدادات في أي وقت.</translation>
 <translation id="1988881251331415125">إذا تم التأكُد من عدم ورود أخطاء إملائية، يُرجى <ph name="BEGIN_LINK"/>محاولة تشغيل بيانات التشخيص لمشاكل الاتصال<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">ننصحك بالسماح باستخدام ملفات تعريف الارتباط الخارجية. هذا يعني حصولك على مستوى حماية أقل خلال التصفّح، غير أن ميزات الموقع الإلكتروني ستعمل غالبًا على النحو المتوقّع.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">جارٍ فحص المحتوى...</translation>
 <translation id="1996557034791506430">إزالة الإذن؟</translation>
 <translation id="1997484222658892567">يريد <ph name="URL"/> تخزين حجم كبير من البيانات على جهاز الكمبيوتر المحلي بشكل دائم.</translation>
 <translation id="1997774360448418989">ورق (خفيف الوزن)</translation>
@@ -599,6 +604,7 @@
 <translation id="2025891858974379949">محتوى غير آمن</translation>
 <translation id="2027465737841872819">بلاستيك</translation>
 <translation id="2027707238798802149">البطاقة غير متوفّرة</translation>
+<translation id="2028329426302356196">لا يُنصح بتنزيل المحتوى</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>التحقق من الخادم الوكيل والجدار الناري<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">‏يتم تنفيذ هذه العملية في Brave باستخدام علامات سطر الأوامر التي تم ضبطها يدويًا. ويُرجى العِلم أنّ علامات سطر الأوامر قد تتغيّر في أي وقت ولا يُقدَّم دعم بخصوصها.</translation>
 <translation id="2033900728810589426">لا يمكن أن يكون الاختصار مطابقًا للكلمة الرئيسية لمزوِّد البحث التلقائي المحددة من قِبل <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>‏: <ph name="SHORTCUT_NAME"/></translation>
@@ -613,6 +619,7 @@
 <translation id="2048261947532620704">جارٍ ترجمة الصفحة</translation>
 <translation id="2055016614992422886">المحادثة</translation>
 <translation id="2057654338925604102">نطاق شركة النقل</translation>
+<translation id="4272901805803707638">‏يمكنك تغيير محرك البحث في أي وقت من خلال "إعدادات Brave". إذا لم يظهر لك محرك البحث المفضّل لديك، فبإمكانك إجراء بحث من موقعه الإلكتروني. وسيظهر محرك البحث هذا في قائمة محركات البحث التي تمت زيارتها مؤخرًا في إعدادات Brave، ويمكنك ضبطه كمحرك البحث التلقائي.</translation>
 <translation id="2059166748188874810">بلدية</translation>
 <translation id="2059202684901022309">22 × 34 بوصة</translation>
 <translation id="2063929825539050431">يمكنك إرسال هذه الصفحة بسرعة إلى جهاز آخر عن طريق النقر مع الاستمرار على شريط العناوين</translation>
@@ -644,7 +651,6 @@
 <translation id="2102134110707549001">اقتراح كلمة مرور قوية…</translation>
 <translation id="2102495993840063010">‏تطبيقات Android</translation>
 <translation id="2103210856015238101">تم فتح قائمة بطاقات الولاء التي يمكن ملء بياناتها باللمس بطول الشاشة.</translation>
-<translation id="2104739941682874393">تفهم ميزة "الملء التلقائي المحسّن" النماذج بشكل أفضل ويمكنها ملء بياناتها تلقائيًا بشكل أسرع</translation>
 <translation id="2105237910269166838">طرح سؤال حول هذه الصفحة</translation>
 <translation id="2107021941795971877">دعم الطباعة</translation>
 <translation id="2108755909498034140">إعادة تشغيل جهاز الكمبيوتر</translation>
@@ -663,7 +669,6 @@
 <translation id="2126374524350484896">‏التطبيق الذي أنشأ مستند PDF:</translation>
 <translation id="2127090458081644412">تم حفظ كلمة المرور على هذا الجهاز</translation>
 <translation id="2127747486437921899">مائل</translation>
-<translation id="2129163794581571479">‏تستنِد هذه الميزة إلى Gemini مع ميزة "الذكاء المخصّص". قد تتم مراجعة طلباتك وعناوين الصفحات وعناوين URL لتحسين ميزة "الملء التلقائي المحسّن". <ph name="BEGIN_LINK"/>إدارة الإعدادات<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">‏قد لا يتم تطبيق النماذج التي حدّدتها بسبب عدم ضبط سياسة DnsOverHttpsMode.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">تم فتح نافذة "تفعيل الملء التلقائي لبيانات الدفع" بطول الشاشة.</translation>
@@ -686,7 +691,6 @@
 <translation id="2155260325161282517">5 × 7 بوصة</translation>
 <translation id="8044375818484186220">‏يمكنك استخدام العناوين المحفوظة مع جميع منتجات Brave. لن يؤدي هذا الإجراء إلى تغيير عنوان عملك الحالي. وسيتم حفظه في حسابك على Brave‏ (<ph name="ACCOUNT"/>).</translation>
 <translation id="2157640075051554492">إشعارات تتبُّع الأسعار</translation>
-<translation id="2158964559178498011">‏أتحنا "الملء التلقائي" في أماكن أكثر. ما عليك سوى الضغط على Ctrl مرتين للعثور على المعلومات وملئها</translation>
 <translation id="2161656808144014275">نص</translation>
 <translation id="2162435186600002085">الشعار الأساسي للعنوان</translation>
 <translation id="2162535140284745414">يمكنك الحصول على اقتراحات في الوقت الفعلي تساعدك في العثور على طرق جديدة للتصفّح باستخدام الذكاء الاصطناعي.</translation>
@@ -722,7 +726,6 @@
 <translation id="22081806969704220">الدُرج 3</translation>
 <translation id="2210794033760923560">تحميل التقرير</translation>
 <translation id="2212735316055980242">تعذر العثور على السياسة</translation>
-<translation id="2213606439339815911">جارٍ جلب الإدخالات...</translation>
 <translation id="2213612003795704869">تمت طباعة الصفحة.</translation>
 <translation id="4680299265942129298">‏يجب تحديث Brave لمواصلة استخدام مجموعات علامات التبويب المشترَكة</translation>
 <translation id="2214453882118345682">يمكنك تسوّق ما يظهر أمامك أو ترجمته أو التعرّف عليه باستخدام الكاميرا.</translation>
@@ -742,6 +745,7 @@
 <translation id="2236949375853147973">نشاطي</translation>
 <translation id="2239100178324503013">إرسال الآن</translation>
 <translation id="223921069122391343">سيتوفّر العرض المحفوظ عند الدفع باستخدام ميزة "الملء التلقائي". <ph name="BEGIN_LINK"/>عرض الأحكام والشروط<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">‏تسجيل الخروج من google.com</translation>
 <translation id="224130779555573777">إضافة رقم التعويض</translation>
 <translation id="2241693394036365668">تم تنزيل ملف</translation>
 <translation id="2242389809734574253">‏تمّ إغلاق نافذة "حفظ رقم الحساب بصيغة IBAN".</translation>
@@ -793,6 +797,7 @@
 <translation id="2318594867107319532">الطابع الزمني لآخر تعديل لهذه السياسة:</translation>
 <translation id="2321291402658100099">إدارة المعلومات</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{نافذة واحدة}zero{‫# نافذة}two{نافذتان}few{‫# نوافذ}many{‫# نافذة}other{‫# نافذة}}</translation>
+<translation id="8100082401435090746">‏في حال حفظ هذه البطاقة لاستخدامها مع Google Pay، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="2325722389016720813">يُرجى الضغط على السهم المتجه للأعلى أو للأسفل لعرض قائمة الإكمال التلقائي، أو بدء الكتابة لإكمال النص تلقائيًا.</translation>
 <translation id="2326283484705860548">‏يمكنك الآن ملء المزيد من المعلومات تلقائيًا من "محفظة Brave"</translation>
 <translation id="2326747055382936979">إدارة ميزة "الملء التلقائي المحسّن"</translation>
@@ -808,12 +813,14 @@
 <translation id="2348509731468399833">توقّفت عملية تتبُّع السعر.</translation>
 <translation id="2348836501965732644">بإمكانك إدارة معلوماتك أو إيقاف هذه الاقتراحات في "الإعدادات"</translation>
 <translation id="2350796302381711542">هل تريد السماح لـ <ph name="HANDLER_HOSTNAME"/> بفتح كل روابط <ph name="PROTOCOL"/> بدلاً من <ph name="REPLACED_HANDLER_TITLE"/>؟</translation>
+<translation id="6484547507342500969">‏لا يستطيع هذا الخادم إثبات أنّه <ph name="DOMAIN"/> لأنّه يستخدم شهادة أمان غير موثوقة من قِبل Brave أو إعدادات النظام لتشفير بيانات الزيارات على الويب. وقد يعود ذلك إلى خطأ في الضبط أو مهاجم يحاول اعتراض اتصالك.</translation>
 <translation id="2353297238722298836">تم السماح باستخدام الكاميرا والميكروفون</translation>
 <translation id="2354001756790975382">الإشارات المرجعية الأخرى</translation>
 <translation id="2355395290879513365">قد يتمكن المهاجمون من رؤية الصور التي تتطلع عليها على هذا الموقع وخداعك من خلال تعديلها.</translation>
 <translation id="2356941001189392209">‏قائمة تضم فقط عناوين URL للصفحات التي استخدمت تكنولوجيا قديمة عند زيارتك لها</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{ستتم مشاركة علامة تبويب واحدة}zero{ستتم مشاركة {NUM_TABS} علامة تبويب}two{ستتم مشاركة علامتَي تبويب ({NUM_TABS})}few{ستتم مشاركة {NUM_TABS} علامات تبويب}many{ستتم مشاركة {NUM_TABS} علامة تبويب}other{ستتم مشاركة {NUM_TABS} علامة تبويب}}</translation>
 <translation id="2357481397660644965">يدير <ph name="DEVICE_MANAGER"/> جهازك، ويدير <ph name="ACCOUNT_MANAGER"/> حسابك.</translation>
+<translation id="3873386935291974050">‏يمكنك الاطّلاع على إجابة "بحث Brave" بالذكاء الاصطناعي في علامة التبويب هذه</translation>
 <translation id="2359629602545592467">متعددة</translation>
 <translation id="2359808026110333948">متابعة</translation>
 <translation id="236000571258713023">مركبات</translation>
@@ -825,9 +832,9 @@
 <translation id="2367025302166767427">حدثت مشكلة أثناء ملء معلوماتك</translation>
 <translation id="2367567093518048410">المستوى</translation>
 <translation id="2370368710215137370">تحميل الملفات</translation>
-<translation id="2370739752330685659">ربما لاحقًا</translation>
 <translation id="2371084566192454134">علامات التبويب ومجموعات علامات التبويب</translation>
 <translation id="237379235388498999">‏تم حفظ الفيديو في OneDrive</translation>
+<translation id="776356972507701422">‏بموجب القانون الساري في منطقتك، يطلب منك Brave اختيار محرك البحث التلقائي. يشيع استخدام محركات البحث هذه في منطقتك وتظهر بترتيب عشوائي.</translation>
 <translation id="2378084239755710604">تم إغلاق نافذة حفظ البطاقة.</translation>
 <translation id="2380886658946992094">قانوني</translation>
 <translation id="5475992123321966556">‏تخصيص أدوات تسهيل الاستخدام في إعدادات Brave</translation>
@@ -839,6 +846,7 @@
 <translation id="239429038616798445">طريقة الشحن هذه غير متاحة، جرِّب طريقة أخرى.</translation>
 <translation id="2396249848217231973">تراجع عن الحذ&amp;ف</translation>
 <translation id="4124760202519850347">‏تم حفظ رقم الحساب بصيغة IBAN هذا في حسابك على Brave لتتمكّن من استخدامه على مختلف خدمات Brave.</translation>
+<translation id="336808635693308470">‏يحاول Brave تعديل طُرق الدفع.</translation>
 <translation id="2400263725572336749">إضافة جواز سفر</translation>
 <translation id="2400271059665846158">‏إدارة بطاقات الولاء في "محفظة Brave"</translation>
 <translation id="2400600116338235695">السماح للموقع الإلكتروني بطلب الاتصال بمنافذ تسلسلية</translation>
@@ -856,6 +864,12 @@
 <translation id="4819123264415400027">‏تعذَّر حفظ هذه البطاقة في حسابك على Brave، وتم حفظها في Brave على هذا الجهاز بدلاً من ذلك.</translation>
 <translation id="2438874542388153331">عمل أربعة ثقوب يمينًا</translation>
 <translation id="2442033148418774391">تم إغلاق إشعار "ملء تلقائي أكثر ذكاءً مع الحفاظ على خصوصيتك"</translation>
+<translation id="8517215617486022589">‏<ph name="BEGIN_EMPHASIS"/>لن يحفظ<ph name="END_EMPHASIS"/> Brave ما يلي:
+        <ph name="BEGIN_LIST"/>
+          <ph name="LIST_ITEM"/>سجلّ التصفُّح
+          <ph name="LIST_ITEM"/>ملفات تعريف الارتباط وبيانات المواقع الإلكترونية
+          <ph name="LIST_ITEM"/>المعلومات التي أدخلتها في النماذج
+        <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">الأجهزة الملحقة المُرفقة بهذا الجهاز عند تسجيل الدخول</translation>
 <translation id="2450019289047528273">‏طُرق الدفع ومعلومات أخرى من "محفظة Brave"</translation>
 <translation id="2451201933352935301">يريد <ph name="URL"/> إدارة النوافذ على جميع شاشات أجهزتك</translation>
@@ -903,7 +917,6 @@
 <translation id="251033673027346551">‏يُرجى الانتقال إلى "محفظة Brave" لإدارة <ph name="BEGIN_LINK"/>الإعدادات المفضَّلة للبيانات والخصوصية<ph name="END_LINK"/>.</translation>
 <translation id="2512101340618156538">غير مسموح به (الإعداد التلقائي)</translation>
 <translation id="3233967599412104589">‏زر ضبط Brave كمتصفِّح تلقائي، انقر على مفتاح Enter لضبط Brave كمتصفِّح تلقائي للنظام في إعدادات iOS</translation>
-<translation id="4720335700993112610">‏قد يتضمّن حسابك على Brave نماذج أخرى من سجلّ التصفّح على <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>، مثل زيارات التصفّح التلقائي في <ph name="BEGIN_LINK_GAA"/>نشاطك على تطبيقات Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="2515629240566999685">التحقّق من اتصال الإنترنت في منطقتك</translation>
 <translation id="2518584823165598232">هذه البطاقة غير متوفّرة. يُرجى التواصل مع مقدِّم البطاقة.</translation>
 <translation id="2521385132275182522">وضع دبوس أسفل اليمين</translation>
@@ -913,10 +926,12 @@
 <translation id="2526062290525841862">لتشغيل هذا التطبيق، يجب إعادة تفعيل "وضع مطوّر تطبيقات الويب المعزولة"</translation>
 <translation id="5151177152796946073">‏يمكنك استخدام العناوين المحفوظة مع جميع منتجات Brave. سيتم حفظ هذا العنوان في حسابك على Brave‏، <ph name="ACCOUNT"/>.</translation>
 <translation id="2527451058878391043">‏يظهر رمز التحقّق من البطاقة (CVC) في الجهة الأمامية من بطاقتك. إنّه الرمز المكوّن من 4 أرقام في أعلى يمين رقم البطاقة.</translation>
+<translation id="2527614414460013324">‫"<ph name="ITEM_LABEL"/>"، تم وضع علامة في المربّع</translation>
 <translation id="2529899080962247600">يجب ألا يحتوي هذا الحقل على أكثر من <ph name="MAX_ITEMS_LIMIT"/> إدخال. وسيتم تجاهل جميع الإدخالات الأخرى.</translation>
 <translation id="2530042584066815841">قفل الماوس واستخدامه</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{وكلمة مرور واحدة أخرى}zero{و# كلمة مرور أخرى}two{وكلمتا مرور أخريان}few{و# كلمات مرور أخرى}many{و# كلمة مرور أخرى}other{و# كلمة مرور أخرى}}</translation>
 <translation id="2536110899380797252">إضافة عنوان</translation>
+<translation id="2536852576044236667">النتيجة السابقة خارج نطاق العرض</translation>
 <translation id="3140033400151786080">‏لن يتمكّن مستخدمو هذا الجهاز الآخرون من الاطّلاع على نشاطك، لذا يمكنك التصفُّح بخصوصية تامة. ولن يؤدي ذلك إلى تغيير طريقة جمع البيانات من قِبل المواقع الإلكترونية التي تزورها والخدمات التي تستخدمها، بما في ذلك Brave. وسيتم حفظ الإشارات المرجعية وعمليات التنزيل.</translation>
 <translation id="775913688704272900">‏للحصول على السجلّ من أجهزتك الأخرى، يُرجى إثبات هويتك. ويمكنك إيقاف المزامنة في أي وقت من خلال الإعدادات. وقد تستخدم Brave السجلّ لتخصيص "بحث Brave" والخدمات الأخرى.</translation>
 <translation id="2543236854123609690">‫<ph name="ORIGIN"/> – للخروج من وضع "ملء الشاشة"، اضغط مع الاستمرار على |<ph name="ACCELERATOR"/>|</translation>
@@ -954,8 +969,8 @@
 <translation id="2593272815202181319">أحادي المسافة</translation>
 <translation id="2594318783181750337">العرض السريع على الويب:</translation>
 <translation id="2595719060046994702">لا تتم إدارة جهازك وحسابك من خلال شركة أو مؤسسة أخرى.</translation>
+<translation id="6326805297893828864">‏لإنشاء اتصال آمن، فإنك بحاجة إلى ضبط ساعتك بشكل صحيح. وذلك لأن الشهادات التي تستخدمها المواقع الإلكترونية لتعريف نفسها تكون صالحة فقط لفترات محددة من الوقت. فإذا كانت ساعة جهازك غير صحيحة، فلن يتمكن Brave من التحقق من هذه الشهادات.</translation>
 <translation id="2597378329261239068">هذا المستند محمي بكلمة المرور.  يُرجى إدخال كلمة مرور.</translation>
-<translation id="8100082401435090746">‏في حال حفظ هذه البطاقة لاستخدامها مع Google Pay، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="2602283642570832995">قد ينتهك هذا الإجراء سياسات <ph name="DOMAIN"/></translation>
 <translation id="2605979593348332811">الاسم صوتيًا</translation>
 <translation id="2606760465469169465">التحقّق التلقائي</translation>
@@ -971,7 +986,6 @@
 <translation id="2625385379895617796">توقيت ساعتك متقدم عن الوقت الحالي</translation>
 <translation id="262745152991669301">‏السماح للموقع الإلكتروني بطلب الاتصال بأجهزة USB</translation>
 <translation id="2627847595568876492">‏جارٍ استخراج النص من ملف PDF…</translation>
-<translation id="6484547507342500969">‏لا يستطيع هذا الخادم إثبات أنّه <ph name="DOMAIN"/> لأنّه يستخدم شهادة أمان غير موثوق بها من قِبل Brave أو إعدادات النظام لتشفير بيانات الزيارات على الويب. وقد يعود ذلك إلى خطأ في الضبط أو مهاجم يحاول اعتراض اتصالك.</translation>
 <translation id="2628224721443278970">‏تسجيل الدخول إلى Microsoft OneDrive</translation>
 <translation id="2631059741268498165">تمكّن المشرف من تحديد موقع هذا الجهاز عندما كان غير مفعّل. وقد أعاد تفعيله وأصبح جاهزًا للاستخدام.</translation>
 <translation id="2634124572758952069">‏تعذّر العثور على عنوان IP لخادم <ph name="HOST_NAME"/>.</translation>
@@ -993,6 +1007,7 @@
 <translation id="2666092431469916601">في الأعلى</translation>
 <translation id="2666117266261740852">إغلاق علامات التبويب والتطبيقات الأخرى</translation>
 <translation id="266935134738038806">زيارة الموقع الإلكتروني</translation>
+<translation id="2670682833829583790">‫"<ph name="ITEM_LABEL"/>"، عنصر في قائمة. يؤدي النقر إلى تفعيل المشاركة</translation>
 <translation id="2672201172023654893">لا تتم إدارة متصفّحك.</translation>
 <translation id="2674170444375937751">هل تريد فعلًا حذف هذه الصفحات من السجل؟</translation>
 <translation id="2675716371350192683">لن يتم استخدام المحتوى الخاص بك لتحسين الذكاء الاصطناعي. وقد تغيّر مؤسستك هذه الإعدادات في أي وقت.</translation>
@@ -1005,7 +1020,6 @@
 <translation id="2687555958734450033">أفضل حجم</translation>
 <translation id="2688186765492306706">500 × 760 ملم</translation>
 <translation id="2688969097326701645">نعم، متابعة</translation>
-<translation id="2690699652723742414">آخر 30 يومًا</translation>
 <translation id="2691385045260836588">الطراز</translation>
 <translation id="2691924980723297736">تحذير متعلق بالأمان</translation>
 <translation id="8451337154958182027">‏يتيح لك إصدار Brave Enterprise Core إدارة سياسات المتصفّح والتطبيقات والإضافات من السحابة الإلكترونية</translation>
@@ -1036,6 +1050,7 @@
 <translation id="2728127805433021124">شهادة الخادم موقّعة باستخدام خوارزمية توقيع ضعيفة.</translation>
 <translation id="272937284275742856">جارٍ التحقق بشكل آمن من صحة تفاصيل الدفع...</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>تشغيل بيانات تشخيص الاتصال<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">‏مزيد من المعلومات عن محرك البحث في Brave</translation>
 <translation id="2731382536835015353">44 × 68 بوصة</translation>
 <translation id="2734797989819862638">عدم النسخ</translation>
 <translation id="2738771556149464852">آخر يوم للصلاحية</translation>
@@ -1051,6 +1066,7 @@
 <translation id="277133753123645258">طريقة الشحن</translation>
 <translation id="277499241957683684">سجِلّ الجهاز مفقود</translation>
 <translation id="2775884851269838147">طباعة الصفحة الأولى</translation>
+<translation id="3173824377856109157">‏يمكن لمتصفِّح Brave ملء الحقول الصعبة التي قد لا ترصدها ميزة "الملء التلقائي" العادية</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">جارٍ الاستعداد للدفع</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1063,18 +1079,21 @@
 <translation id="2803320044666896137">يتم تجاهل قيمة هذه السياسة لأنّ المستخدِم ليس تابعًا للمؤسسة.</translation>
 <translation id="2807052079800581569">الإحداثي الصادي للصورة</translation>
 <translation id="2808278141522721006">‏يمكنك تفعيل ميزة Windows Hello أو إيقافها في <ph name="SETTINGS"/>.</translation>
+<translation id="2820159698793041599">تعذّر على الخادم الوكيل إنشاء اتصال آمن.</translation>
 <translation id="2820957248982571256">جارٍ الفحص...</translation>
 <translation id="282457273878278063">إدارة معلومات الاتصال</translation>
 <translation id="2824775600643448204">شريط العناوين والبحث</translation>
 <translation id="2826760142808435982">تم ترميز الاتصال ومصادقته باستخدام <ph name="CIPHER"/>، ويستخدم <ph name="KX"/> كآلية التبادل الرئيسية.</translation>
 <translation id="2828797285817981634">تم السماح باستخدام أدوات استشعار الحركة في الوقت الحالي</translation>
 <translation id="2835907903001172712">نظرة عامة على المتصفِّح</translation>
+<translation id="2836653778330912701">النتيجة التالية خارج نطاق العرض</translation>
 <translation id="2837891525090413132">بإمكان الموقع الإلكتروني طلب قفل لوحة المفاتيح واستخدامها</translation>
 <translation id="2839032553903800133">تم حظر الإشعارات.</translation>
 <translation id="2839501879576190149">الموقع الذي تطلب الدخول إليه مزيّف</translation>
 <translation id="844810198869599189">‏تتم مشاركة محتوى صفحة الدفع مع Brave لتقديم هذه الخيارات. تخضع خطط الدفع لمتطلبات الأهلية. لإخفاء خيارات "الدفع لاحقًا" ضِمن ميزة "الملء التلقائي"، يُرجى الانتقال إلى "<ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/>".</translation>
 <translation id="2843623755398178332">هل تسمح بالانتقال للأعلى أو للأسفل في محتوى علامة التبويب التي تمّت مشاركتها وتكبيره أو تصغيره؟</translation>
 <translation id="2849936225196189499">مهمة</translation>
+<translation id="2850376380414956858">تسجيل الخروج من جميع الحسابات</translation>
 <translation id="2851291081585704741">لا يتوفر اتصال بالإنترنت</translation>
 <translation id="7250620099767663516">‏إدارة معلومات Brave التي يتم حفظها في حسابك على Brave</translation>
 <translation id="2858134430383535011">200 × 300 ملم</translation>
@@ -1091,6 +1110,7 @@
 <translation id="2881276955470682203">هل تريد حفظ البطاقة؟</translation>
 <translation id="2882280148032777436">حذف رقم المسافر المعروف</translation>
 <translation id="2882949212241984732">الطي على شكل بوابة مزدوجة</translation>
+<translation id="5539282829066374332">‏محرك البحث الخاص بك في Brave</translation>
 <translation id="2893773853358652045">اللفافة الرابعة</translation>
 <translation id="2894137550885451583">هذه الأسعار بعملة <ph name="CURRENCY"/> للمنتج <ph name="PRODUCT"/></translation>
 <translation id="2895244606836384727">تذكير: مجموعات علامات التبويب</translation>
@@ -1106,6 +1126,7 @@
 <translation id="2910062169995917863">انتهت مهلة الجلسة</translation>
 <translation id="7165817952874613339">‏تنطبق إعدادات "محفظة Brave" على المعلومات المحفوظة من Brave</translation>
 <translation id="2911973620368911614">رقم تعريف حساب العمل للمستخدم</translation>
+<translation id="6373940988468425649">‏يستخدِم الموقع الإلكتروني <ph name="SITE"/> التشفير عادة لحماية معلوماتك. عندما حاول Brave الاتصال بالموقع الإلكتروني <ph name="SITE"/> هذه المرة، أرجَع الموقع الإلكتروني بيانات اعتماد غير عادية وغير صحيحة. وقد يحدث هذا عندما يحاول أحد المهاجمين التظاهر بأنّه <ph name="SITE"/>، أو إذا قاطعت شاشة تسجيل دخول Wi-Fi الاتصال، مع العلم بأنّ معلوماتك لا تزال آمنة لأنّ Brave أوقَفَ الاتصال قبل تبادل أي بيانات.</translation>
 <translation id="2915068235268646559">مُعطّل منذ <ph name="CRASH_TIME"/></translation>
 <translation id="291568339791418558">جميع الأجهزة</translation>
 <translation id="2916038427272391327">إغلاق البرامج الأخرى</translation>
@@ -1115,6 +1136,7 @@
 <translation id="2925032407415783182">‏حفظ تذكرة حضور الفعالية في "محفظة Brave"</translation>
 <translation id="2039679058572892861">‏زر إنشاء مستند: انقر على هذا الزر لإنشاء مستند Brave جديد بسرعة.</translation>
 <translation id="2925673989565098301">طريقة التسليم</translation>
+<translation id="2927328994673424423">قبل أسبوعين</translation>
 <translation id="2928426578619531300">مستخدم تابع</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> وعنوان <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> آخر}two{<ph name="SHIPPING_ADDRESS_PREVIEW"/> وعنوانان (<ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>) آخران}few{<ph name="SHIPPING_ADDRESS_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> عناوين أخرى}many{<ph name="SHIPPING_ADDRESS_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> عنوانًا آخر}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> عنوان آخر}}</translation>
 <translation id="2930531075747147366">علامة تبويب من جهازك الآخر</translation>
@@ -1148,12 +1170,14 @@
 <translation id="2977665033722899841"><ph name="ROW_NAME"/>، تم اختياره حاليًا. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">‏سيتم تشفير رمز التحقق من هذه البطاقة (CVC) وحفظه في حسابك على Brave للدفع بشكل أسرع.</translation>
 <translation id="2985398929374701810">أدخِل عنوانًا صحيحًا</translation>
+<translation id="2985848978986605722">يمكنك استخدام مفتاحَي السهمين المتّجهين لليسار أو لليمين للتنقّل بين روابط المصادر.</translation>
 <translation id="2986485254770343131">جارٍ حفظ ملفات الكاميرا</translation>
 <translation id="2987034854559945715">لا تتوفر ميزات متطابقة.</translation>
 <translation id="2989742184762224133">وضع دبوسَين بالأعلى</translation>
 <translation id="2991174974383378012">المشاركة مع المواقع الإلكترونية</translation>
 <translation id="299122504639061328">يمكنك إدارة محرك البحث التلقائي وبحث الموقع التلقائي.</translation>
 <translation id="2991571918955627853">‏لا يمكنك زيارة <ph name="SITE"/> في الوقت الحالي لأن الموقع الإلكتروني يستخدم HSTS. أخطاء الشبكة والهجمات عليها عادةً ما تكون مؤقتة، لذا ستعمل هذه الصفحة في وقت لاحق على الأرجح.</translation>
+<translation id="288933326661929857">‏يجب إثبات هويتك حتى يتمكّن Brave من ملء معلومات الدفع.</translation>
 <translation id="2995121550202354573">استخدام هذا الخيار لجميع الملفات الشخصية للضيوف</translation>
 <translation id="2995517112308048736">حجم الملف:</translation>
 <translation id="3001783404098700732">للملء التلقائي باستخدام طريقة دفع محفوظة، يمكنك النقر على زر "الملء التلقائي لبيانات الدفع".</translation>
@@ -1185,7 +1209,6 @@
 <translation id="3041584414879052436">‏تم إغلاق قائمة مقدّمي خدمة "الدفع الآجل" (BNPL).</translation>
 <translation id="3041612393474885105">معلومات الشهادة</translation>
 <translation id="5109572183258601052">‏بإمكان متصفِّح Brave الآن رصد المزيد من النماذج وملؤها بفضل ميزة "فهم النماذج بشكل أفضل". لإجراء ذلك، يمكن معالجة محتوى الصفحات وعناوين URL الخاصة بها في مساحة خاصّة في السحابة الإلكترونية. ويمكنك إدارة ذلك في الإعدادات.</translation>
-<translation id="9014065296419901407">‏يمكنك حفظ معلوماتك في "<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>" لإنجاز المهام بشكل أسرع، مثل ملء النماذج في جميع منتجات Brave، ويمكنك أيضًا <ph name="BEGIN_LINK"/>إدارة معلوماتك<ph name="END_LINK"/> في حساب <ph name="ACCOUNT"/> على "<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/>"</translation>
 <translation id="8418829431154568330">‏سجلّ الوصول إلى الكمبيوتر المكتبي عن بُعد من Brave، بما في ذلك الطوابع الزمنية والمضيفين وأرقام تعريف جلسات العملاء</translation>
 <translation id="2396578282884469363">‏يمكنك عادةً الاتصال بالمواقع الإلكترونية بشكل آمن، ولكن تعذَّر على Brave استخدام اتصال آمن في الوقت الحالي. قد يحاول أحد المهاجمين التجسس على اتصالك بالشبكة أو تعديله. <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات حول هذا التحذير<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138">انخفاض في سعر <ph name="PRODUCT_NAME"/> بقيمة <ph name="PRICE_DROP"/></translation>
@@ -1233,8 +1256,8 @@
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>تجربة تشغيل بيانات تشخيص الاتصال<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">ظرف (خفيف الوزن)</translation>
 <translation id="3121994479408824897">الانتقال إلى <ph name="DOMAIN"/></translation>
-<translation id="3122696783148405307">عرض النتائج من آخر 30 يومًا</translation>
 <translation id="3126023634486644099">تصنيفات (دائمة)</translation>
+<translation id="3128081114752791872">شهادة أمان الخادم الوكيل غير صالحة.</translation>
 <translation id="3131746543143948171">يبدو أنّ هذا الموقع الإلكتروني مشابه لمواقع إلكترونية أخرى مرتبطة بالتصيّد الاحتيالي والبرامج الضارة وعمليات الخداع. <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">حفظ رقم التعويض</translation>
 <translation id="3133565499688974786">تم ضبط <ph name="SEARCH_ENGINE_NAME"/> على أنّه محرك البحث التلقائي.</translation>
@@ -1251,6 +1274,7 @@
 <translation id="3154506275960390542">تتضمّن هذه الصفحة نموذجًا قد لا يتم إرساله بصورة آمنة، ويستطيع الآخرون مشاهدة البيانات التي ترسلها أثناء نقلها، كما يستطيع أي مهاجم تعديلها لتغيير ما يتلقاه الخادم.</translation>
 <translation id="3154987252551138431">حدث خطأ أثناء استخدام ميزة "المشاركة عن قرب".</translation>
 <translation id="315504272643575312">يدير <ph name="MANAGER"/> حسابك.</translation>
+<translation id="4805806622840861220">‏إعادة تشغيل Brave</translation>
 <translation id="3156511682997763015">التقديم بمقدار 10 ثوانٍ</translation>
 <translation id="3157931365184549694">استعادة</translation>
 <translation id="3158539265159265653">القرص</translation>
@@ -1277,6 +1301,7 @@
 <translation id="3196374699162453920">رمز الحجز</translation>
 <translation id="3196902089458890316">مشاركة علامات التبويب ذات الصلة دائمًا للحصول على ردود أفضل؟</translation>
 <translation id="3197136577151645743">السماح للموقع الإلكتروني بطلب إذن لمعرفة الأوقات التي تستخدم فيها هذا الجهاز بشكل نشط</translation>
+<translation id="3201749168732432347">العروض الترويجية وبطاقات الولاء</translation>
 <translation id="6629751330289763215">‏<ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح التبويب (Tab) ثم مفتاح Enter لإدارة نوع المعلومات التي تريد مزامنتها من خلال إعدادات متصفّح Brave.</translation>
 <translation id="3203025201812691413">‏لا يمكن ترك عنوان URL فارغًا.</translation>
 <translation id="320323717674993345">إلغاء الدفع</translation>
@@ -1315,6 +1340,7 @@
 <translation id="3248329428895535435">عدم العرض على هذا الموقع الإلكتروني</translation>
 <translation id="3249102948665905108">اكتملت عملية تحميل الملف إلى <ph name="CLOUD_PROVIDER"/> مع حدوث أخطاء</translation>
 <translation id="3254301855501243548">18 × 22 بوصة</translation>
+<translation id="907470742420136113">‏يحاول Brave تعديل إعدادات ميزة "الملء التلقائي" لبيانات طُرق الدفع.</translation>
 <translation id="6900454207575412115">‏<ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>: اضغط على مفتاح التبويب (Tab) ثم Enter لإنشاء حدث جديد في "تقويم Brave" بسرعة.</translation>
 <translation id="3261180263071638338">‏تم إغلاق إشعار "الملء التلقائي من Gmail والمزيد"</translation>
 <translation id="3261488570342242926">تعرّف على البطاقات الافتراضية.</translation>
@@ -1352,6 +1378,7 @@
 <translation id="33073482541490531">‏استُخدمت كلمة المرور التي أدخلتها للتو في عملية اختراق للبيانات، لذلك ينصح "مدير كلمات المرور" في Brave بتغيير كلمة المرور هذه الآن.</translation>
 <translation id="4731386748664539266">‏زر تخصيص Brave: انقر على هذا الزر لتخصيص مظهر المتصفِّح.</translation>
 <translation id="3308006649705061278">‏الوحدة التنظيمية (OU)</translation>
+<translation id="2679746641101586196">‏يحاول Brave تعبئة معلوماتك الحساسة على "<ph name="APP_NAME"/>".</translation>
 <translation id="3312952471765023168">تم تحميل الملف بنجاح</translation>
 <translation id="3323135197619890621">يُرجى تفعيل ميزة "الملء التلقائي" لتسهيل عملية التسوّق</translation>
 <translation id="3324687287337751929">4 × 6 بوصة</translation>
@@ -1408,6 +1435,7 @@
 <translation id="3423742043356668186">النظام محدّد</translation>
 <translation id="3426672782316020729">‏ما رأيك في تعديل بيانات جواز السفر في "محفظة Brave"؟</translation>
 <translation id="3427342743765426898">إعادة الت&amp;حرير</translation>
+<translation id="3006790309890592320">‏يُوصي Brave بإعادة تحديد كلمة المرور في حال إعادة استخدامها في مواقع إلكترونية أخرى.</translation>
 <translation id="3428151540071562330">‏إنّ معرّف واحد أو أكثر من معرّفات الموارد المنتظمة (URI) لنموذج خادم DnsOverHttpsTemplates غير صالح وبالتالي لن يتم استخدامه.</translation>
 <translation id="3432601291244612633">إغلاق الصفحة</translation>
 <translation id="3044702330949941099">‏يحتاج "مدير كلمات المرور في Brave" إلى مزيد من أذونات الوصول</translation>
@@ -1421,6 +1449,7 @@
 <translation id="3443504041532578451">قرص ضوئي (برّاق)</translation>
 <translation id="3447661539832366887">أوقف مالك هذا الجهاز تشغيل لعبة الديناصور.</translation>
 <translation id="3447884698081792621">عرض الشهادة (من إصدار <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">لا يُنصح بالطباعة</translation>
 <translation id="3450323514459570273">‏السماح للموقع الإلكتروني بطلب التحكُّم في أجهزة MIDI وإعادة برمجتها</translation>
 <translation id="3452404311384756672">الفاصل الزمني للجلب:</translation>
 <translation id="345268527248907593">تعذَّر الوصول إلى الموقع الإلكتروني هذا</translation>
@@ -1436,6 +1465,7 @@
 <translation id="3478033058537426179">حسب المجموعة</translation>
 <translation id="3479552764303398839">ليس الآن</translation>
 <translation id="3481315707647070701">إنشاء الصور وتعديلها</translation>
+<translation id="7486559383537872796">‏قد لا تتمكّن من الوصول إلى حسابك على Brave. لذا ينصح Brave بتغيير كلمة مرورك الآن. وسيُطلَب منك تسجيل الدخول.</translation>
 <translation id="3569096371291033687">‏لاستخدام كلمات المرور وغيرها من المعلومات المحفوظة في حسابك على Brave، يجب إثبات هويتك</translation>
 <translation id="3487845404393360112">الدُرج 4</translation>
 <translation id="3493881266323043047">الصلاحية</translation>
@@ -1460,6 +1490,7 @@
 <translation id="3525435918300186947">‏هل تريد السماح للموقع الإلكتروني بالتحكُّم في أجهزة MIDI وإعادة برمجتها؟</translation>
 <translation id="3527624163937328588">إزالة المرفق</translation>
 <translation id="3528171143076753409">شهادة الخادم غير موثوق فيها.</translation>
+<translation id="3530523231174451299">يتضمن معلومات، مثل الرموز الترويجية وبطاقات الولاء</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{عنصر واحد على الأقل على الأجهزة المتزامنة}=1{عنصر واحد (1) (وأكثر على الأجهزة المتزامنة)}two{عنصران (#) (وأكثر على الأجهزة المتزامنة)}few{# عناصر (وأكثر على الأجهزة المتزامنة)}many{# عنصرًا (وأكثر على الأجهزة المتزامنة)}other{# عنصر (وأكثر على الأجهزة المتزامنة)}}</translation>
 <translation id="3531366304259615706">استخدام قفل الشاشة</translation>
 <translation id="3531780078352352885">أوراق المهمة</translation>
@@ -1484,7 +1515,6 @@
 <translation id="3558335486599406178">‏تم حفظ رقم الحساب بصيغة IBAN في "محفظة Brave"</translation>
 <translation id="3558573058928565255">خلال النهار</translation>
 <translation id="3559897352860026926">يجب أن تطلب من المشرف التأكّد من صحة ضبط إعدادات <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="3560824484345057728">عرض المواقع الإلكترونية ذات الصلة</translation>
 <translation id="3566021033012934673">اتّصالك غير خاصّ</translation>
 <translation id="3566336457819493938">215 × 315 ملم</translation>
 <translation id="3566681680543111735">نسخ سلسلة الإصدارات المُعدَّلة</translation>
@@ -1521,7 +1551,6 @@
 <translation id="3274500070896023877">‏<ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح Tab ثم مفتاح Enter لتفعيل ميزة "التحقّق من الأمان" في إعدادات Brave</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>، <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">‏تعذَّر حفظ رقم الحساب بصيغة IBAN هذا في "محفظة Brave". بدلاً من ذلك، تم حفظه في Brave على هذا الجهاز. سيطلب منك Brave الإذن مجددًا في المرة المقبلة التي يتم فيها استخدام هذا الرقم.</translation>
-<translation id="3621401353678567613">لتلقّي تنبيهات بشأن انخفاض أسعار المنتجات التي تتتبّعها، فعِّل الإشعارات في الإعدادات.</translation>
 <translation id="362276910939193118">عرض السجلّ بكامله</translation>
 <translation id="5043591794632164789">‏لاستخدام الكاميرا، يجب منح Brave إذن الوصول في <ph name="LINK"/>.</translation>
 <translation id="3624292976554877583">تصنيفات (غير لامعة)</translation>
@@ -1534,6 +1563,7 @@
 <translation id="3632503704576938756">تم تفعيل ميزة "مشاركة الشاشة" مجددًا</translation>
 <translation id="3632892046558972264">تم إيقاف ميزة "مشاركة الشاشة" مؤقتًا</translation>
 <translation id="3634530185120165534">الدُرج 5</translation>
+<translation id="1015173303159845845">‏لقد أدخلت للتو كلمة مرورك في موقع إلكتروني مريب. لحماية حساباتك، يقترح متصفِّح Brave التحقّق من كلمات المرور المحفوظة.</translation>
 <translation id="3638102297696182302">‏تتم إعادة فتح نافذة الميزة "مساعدة في الكتابة". اضغط على مفتاح التبويب (Tab) ثم مفتاح Enter للفتح.</translation>
 <translation id="5164471176749888807">‏تم حفظ رقم الحساب بصيغة IBAN هذا في "محفظة Brave" لتسهيل استخدامه على مختلف منتجات Brave.</translation>
 <translation id="3642196846309122856">حاوِل تنزيل ملفاتك مرة أخرى.</translation>
@@ -1548,7 +1578,6 @@
 <translation id="3655670868607891010">إذا تكرّر هذا الأمر، ننصحك بالاطّلاع على هذه <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">التعديل</translation>
 <translation id="3659521826520353662">قائمة المواقع الإلكترونية المحدّدة بواسطة المشرف التي تمت زيارتها ووقت زيارتها: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">‏تستنِد هذه الميزة إلى Gemini مع ميزة "الذكاء المخصّص". <ph name="BEGIN_LINK"/>إدارة الإعدادات<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">يمكنك البحث عن المزيد من خيارات الشراء من المتاجر الأخرى التي تبيع هذا المنتج.</translation>
 <translation id="3664782872746246217">الكلمات الرئيسية:</translation>
 <translation id="3670030362669914947">الرقم</translation>
@@ -1557,6 +1586,7 @@
 <translation id="3671540257457995106">هل تريد السماح بتغيير الحجم؟</translation>
 <translation id="3672568546897166916">حدث خطأ في <ph name="ERROR_PATH"/>: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">اللفافة الثالثة</translation>
+<translation id="3675778643732456976">‫<ph name="SUGGESTION_TEXT"/>، يؤدي النقر إلى فتح النتائج في اللوحة الجانبية</translation>
 <translation id="3676592649209844519">معرِّف الجهاز:</translation>
 <translation id="3677008721441257057">‏هل كنت تقصد &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;؟</translation>
 <translation id="3678029195006412963">تعذر توقيع الطلب</translation>
@@ -1598,19 +1628,21 @@
 <translation id="8077319455765501118">‏لاستخدام "مدير كلمات المرور في Brave" في تطبيق macOS Keychain، يجب إعادة تشغيل Brave ومنحه إذن الوصول إلى التطبيق. وستتم إعادة فتح علامات التبويب بعد إعادة التشغيل.</translation>
 <translation id="2967969024210491578">‏لن يطلب متصفِّح Brave بصمة إصبعك لملء كلمات المرور تلقائيًا</translation>
 <translation id="3729811201279509483">إضافة علامات تبويب يدويًا</translation>
-<translation id="3732370487905329239">تاريخ التسليم المقدَّر</translation>
 <translation id="8656776619448807468">‏يحاول متصفِّح Brave تعبئة معلوماتك الحسّاسة على "<ph name="APP_NAME"/>".</translation>
 <translation id="3738166223076830879">يتولّى مشرفك إدارة متصفِّحك.</translation>
 <translation id="3739842843727261045">يمكنك النقر على زر "أعجبني" إذا أعجبتك هذه النتائج</translation>
 <translation id="3740447166056383374">يجب مراجعة الملفات قبل نسخها</translation>
+<translation id="6357650538613458024">‏يمكنك مساعدة Brave في فهم النماذج المعقّدة وملئها بشكل أفضل من خلال معالجة البيانات بأمان على خوادم Brave. وللعلم، ستظل معلوماتك خاصة ولا يراجعها أي شخص.</translation>
 <translation id="3744111561329211289">المزامنة في الخلفية</translation>
 <translation id="3744212718085287312">هل تريد تعزيز أمان حسابك باستخدام بطاقة افتراضية في المرة القادمة؟</translation>
+<translation id="8896585555528145662">‏لا يمكنك زيارة <ph name="SITE"/> في الوقت الحالي لأن الموقع أرسل اعتمادات مختلطة حيث لا يستطيع Brave المعالجة. أخطاء الشبكة وهجماتها عادةً ما تكون مؤقتة، لذلك من المحتمل أن تعمل هذه الصفحة في وقت لاحق.</translation>
 <translation id="8500803517201014627">‏سيتم إرسال النص والمحتوى وعنوان URL للصفحة موضوع الكتابة إلى Brave لمراجعتها من قِبل المختصين، حيث تُستخدم تلك المعلومات لتحسين هذه الميزة. ويجب تجنُّب إدخال معلومات شخصية (مثل التفاصيل الطبية أو المالية) أو استخدام هذه الأداة على مواقع إلكترونية تحتوي على معلومات خاصة أو حسّاسة.</translation>
 <translation id="3748009735914587286">معدن (شديد اللمعان)</translation>
 <translation id="3748647055058832337">الخيار غير متوفر لهذا التاجر</translation>
 <translation id="4084353961109487742">‏قد يتم استخدام طريقة الدفع التلقائي المحفوظة في إجراء عملية الدفع هذه. لإيقاف الدفع باستخدام المَحافظ الإلكترونية أو تطبيق الدفع في Brave، يُرجى الانتقال إلى <ph name="BEGIN_LINK1"/>إعدادات الدفع<ph name="END_LINK1"/></translation>
 <translation id="3752181611900535304">هل تريد حفظ العنوان في الحساب؟</translation>
 <translation id="3752543821772132562">تم تجاهل السياسة بسبب عدم ضبط <ph name="POLICY_NAME"/>.</translation>
+<translation id="3753412199586870466">فتح اللوحة الجانبية</translation>
 <translation id="3754210790023674521">الخروج من وضع "نافذة ضمن نافذة"</translation>
 <translation id="3757511311058373406">فلاتر التصفّح التلقائي</translation>
 <translation id="3759461132968374835">ليس لديك أي أعطال تم الإبلاغ عنها مؤخرًا. الأعطال التي حدثت عندما تم إيقاف الإبلاغ عن الأعطال لن تظهر هنا.</translation>
@@ -1628,7 +1660,6 @@
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">أجهزة بلوتوث</translation>
 <translation id="3243782951628874989">‏يمكنك عادةً الاتصال بالمواقع الإلكترونية بشكل آمن، ولكن تعذَّر على Brave استخدام اتصال آمن في الوقت الحالي، وقد يحاول أحد المهاجمين التجسس على اتصالك بالشبكة أو تعديله. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">أفضل نتيجة مطابِقة لعبارة البحث "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="3787429331139352881">أعِد كتابة النص التالي بأسلوب احترافي ومهذب وواضح ومناسب لبيئة العمل. حافِظ على جوهر الرسالة الأصلية مع تحسين الأسلوب ليكون مناسبًا للجمهور التنفيذي: [يُرجى إدخال النص هنا]</translation>
 <translation id="3787887386289385215">‫"<ph name="ISSUER_1_NAME"/>" أو "<ph name="ISSUER_2_NAME"/>" أو "<ph name="ISSUER_3_NAME"/>"</translation>
 <translation id="3789841737615482174">تثبيت</translation>
@@ -1641,7 +1672,6 @@
 <translation id="3800436529451849929">من <ph name="SITE"/></translation>
 <translation id="3801297763951514916">تزور هذا الموقع الإلكتروني كثيرًا</translation>
 <translation id="380329542618494757">الاسم</translation>
-<translation id="3309359684969494714">‏عند إجراء عمليات شراء على Brave، يمكنك استخدام المحفظة الإلكترونية كخيار للدفع</translation>
 <translation id="3803801106042434208">محركات البحث هذه رائجة في منطقتك</translation>
 <translation id="3804112825000113857">عرض إعدادات ميزة "الملء التلقائي"</translation>
 <translation id="9139904989334087578">‏يمكنك حفظ طريقة دفع في حسابك على Brave لملء بيانات البطاقة تلقائيًا عند إجراء عمليات شراء في Brave</translation>
@@ -1670,8 +1700,6 @@
 <translation id="3831915413245941253">ثبّت <ph name="ENROLLMENT_DOMAIN"/> الإضافات للوظائف الإضافية. يمكن للإضافات الوصول إلى بعض بياناتك.</translation>
 <translation id="3832522519263485449">عمل عدة ثقوب يسارًا</translation>
 <translation id="3835233591525155343">استخدامك للجهاز</translation>
-<translation id="383710924053593293">يمكنك ملء المزيد من الحقول بشكل أسرع</translation>
-<translation id="3841356782900714251">أجهزة قراءة البطاقات الذكية</translation>
 <translation id="3843447501960446468">إدارة بطاقات الولاء…</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146">‏<ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>: اضغط على مفتاح التبويب (Tab) ثم Enter لإنشاء "مستند Brave" جديد بسرعة.</translation>
@@ -1778,7 +1806,6 @@
 <translation id="4047351652147966654">18 × 24 بوصة</translation>
 <translation id="404831776305217138">‏عنوان URL الخاص بتحديث الإضافة التي تتضمّن رقم التعريف <ph name="EXTENSION_ID"/> إما أنّه عنوان غير صالح أو يستخدم مخططًا غير متوافق. المخطَّطات المتوافقة هي: <ph name="HTTP_SCHEME"/> و<ph name="HTTPS_SCHEME"/> و<ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">‏سيكون بإمكانك استخدامه في جميع منتجات Brave.</translation>
-<translation id="336808635693308470">‏يحاول Brave تعديل طُرق الدفع.</translation>
 <translation id="4051369790469504434">الملء التلقائي باستخدام طريقة دفع محفوظة</translation>
 <translation id="4052683751389375539">تعديل (يفتح هذا الزر نافذة جديدة)</translation>
 <translation id="4056223980640387499">بني داكن</translation>
@@ -1822,15 +1849,12 @@
 <translation id="4107047499377819067">‏بدأ تثبيت خدمات VPN التي تُشغَّل في الخلفية، وقد يستغرق هذا الإجراء بضع دقائق.</translation>
 <translation id="4110642094637545339">‏شعارَي Google Pay وAfterPay</translation>
 <translation id="4110652170750985508">مراجعة الدفعة</translation>
-<translation id="411071007970303441">جميع الأطراف المعنية</translation>
 <translation id="4112140312785995938">الانتقال إلى الخلف</translation>
 <translation id="270198531912208609">‏هل تريد حفظ هذه البطاقة في حسابك على Brave وعلى هذا الجهاز؟</translation>
 <translation id="4114146879518089587">المتابعة إلى الموقع الإلكتروني</translation>
-<translation id="4115378294792113321">أرجواني</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">نطاق السياسة غير متوافق.</translation>
-<translation id="411918202192379658">تحسينات على ميزة "الملء التلقائي"</translation>
 <translation id="4121428309786185360">تاريخ انتهاء الصلاحية</translation>
 <translation id="4123572138124678573">عمل ثلاثة ثقوب بالأسفل</translation>
 <translation id="412601465078863288">انتهت مهلة التحميل</translation>
@@ -1938,7 +1962,9 @@
 <translation id="4297502707443874121">صورة مصغّرة لصفحة <ph name="THUMBNAIL_PAGE"/></translation>
 <translation id="4297937944457164390">تم تعديل <ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">الدفع على الفور بدون تحميل رمز الاستجابة السريعة</translation>
+<translation id="4298297436255194165">‫<ph name="WEEKDAY"/> • ‎<ph name="DATE"/></translation>
 <translation id="4298925811540301889">‏تتم مزامنة ملفات تعريف الارتباط الخاصة بهذا الموقع الإلكتروني على أجهزة ChromeOS. ولإدارة البيانات المتزامنة، يُرجى الانتقال إلى "<ph name="SYNC_SETTINGS"/>".</translation>
+<translation id="4299360487321267760">المصدر "<ph name="APP_NAME"/>" رقم <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">يتجاوز اسم الاختصار الحدّ الأقصى المسموح به لعدد الأحرف، وهو <ph name="MAX_LENGTH"/> حرف.</translation>
 <translation id="4300272766492248925">فتح التطبيق</translation>
 <translation id="4300675098767811073">عمل عدة ثقوب يمينًا</translation>
@@ -1983,6 +2009,7 @@
 <translation id="4357577888320640139">مشاركة علامات التبويب ذات الصلة تلقائيًا في كل سلسلة محادثات؟</translation>
 <translation id="4358059973562876591">‏قد لا يتم تطبيق النماذج التي حدّدتها بسبب حدوث خطأ في سياسة DnsOverHttpsMode.</translation>
 <translation id="4358461427845829800">إدارة طرق الدفع...</translation>
+<translation id="5442778523450464826">‏لقد أدخلت للتو كلمة مرورك في موقع إلكتروني مريب. يمكن لـ Brave مساعدتك. لتغيير كلمة مرورك وإشعار Brave أن حسابك قد يكون معرّضًا للخطر، انقر على "حماية الحساب".</translation>
 <translation id="4366943895537458493">صحن</translation>
 <translation id="4369179505195332608">تعديل رخصة القيادة</translation>
 <translation id="437040971055499437">وقوع حدث أمني</translation>
@@ -1998,6 +2025,7 @@
 <translation id="4387362115623213806">ساعِدني في صياغة ردّ مهذّب للاعتذار عن ترتيبات لقاء</translation>
 <translation id="4387692837058041921">‏تم مؤقتًا إيقاف عملية تحميل الملفات إلى Microsoft OneDrive</translation>
 <translation id="4390472908992056574">حافّة</translation>
+<translation id="4394980935660306080">في وقت سابق من هذا الأسبوع</translation>
 <translation id="4395550503472021297">تتحكّم هذه السياسة في الإعداد التلقائي للسياسات التالية: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">رخصة قيادة</translation>
 <translation id="4397978002248035985">يفتح هذا الخيار نافذة منبثقة لإثبات الهوية على الموقع الإلكتروني للمصرف الذي تتعامل معه.</translation>
@@ -2012,10 +2040,12 @@
 <translation id="4412377069090572315">آراء الأشخاص</translation>
 <translation id="4414515549596849729">ملفات تعريف الارتباط وبيانات الموقع الإلكتروني</translation>
 <translation id="4415156962929755728">بلاستيك (شديد اللمعان)</translation>
+<translation id="5749788945734786627">‏إدارة حسابك على Brave</translation>
 <translation id="4415426530740016218">عنوان الاستلام</translation>
 <translation id="4415748029120993980">‏منحنى SECG ناقص المقطع secp384r1‏ (aka NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">يمكنك حذف كلمات المرور من خلال إعدادات إدارتها</translation>
+<translation id="4906192414477726331">‏هذا الخادم لم يتمكن من إثبات أن ذلك <ph name="DOMAIN"/>؛ بل إنه شهادة أمان غير موثوقة من قبل Brave. وربما يكون السبب في ذلك خطأ في التكوين أو مهاجمًا يعترض الاتصال.</translation>
 <translation id="4425137053900958839">‏كل وسائل الراحة والأمان التي تقدّمها Pix بين يديك</translation>
 <translation id="443121186588148776">منفذ تسلسلي</translation>
 <translation id="6820946380501615505">‏إزالة الاقتراح من Brave؟</translation>
@@ -2028,10 +2058,8 @@
 <translation id="4439665841041786039">هل يمكنك مساعدتي في تبادل الأفكار لحلّ مشكلتي؟</translation>
 <translation id="4441832193888514600">تم التجاهل لأنّ هذه السياسة لا يمكن ضبطها كسياسة مستخدم على السحابة الإلكترونية.</translation>
 <translation id="3741072729587003870">‏تم إرسال علامة التبويب إلى Brave على "<ph name="DEVICE_NAME"/>"</translation>
-<translation id="4445964943162061557">هذه ميزة تجريبية وقد توفِّر نتائج غير دقيقة أحيانًا.</translation>
 <translation id="7615139038297294584">‏زر إدارة إعدادات المواقع الإلكترونية: انقر على هذا الزر لإدارة الأذونات والبيانات المُخزَّنة في جميع المواقع الإلكترونية من خلال إعدادات Brave.</translation>
 <translation id="4451135742916150903">‏السماح للموقع الإلكتروني بطلب الاتصال بأجهزة HID</translation>
-<translation id="8416018650396907203">‏كلمة المرور التي استخدمتها للتو تم رصدها ضمن عملية اختراق للبيانات. ولتأمين حساباتك، ينصح "مدير كلمات المرور" من Brave بالتحقّق من كلمات المرور المحفوظة.</translation>
 <translation id="4454620051637646665">إغلاق البانر</translation>
 <translation id="4458013283022578512">إدخال سؤال</translation>
 <translation id="4458516738555515761">استرجاع السياسات</translation>
@@ -2043,14 +2071,16 @@
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">المقطع الصوتي التالي</translation>
 <translation id="4480760608050410381">‏فيديو MP4</translation>
+<translation id="4487815908577379452">تعبئة العروض الترويجية وبطاقات الولاء</translation>
 <translation id="4489023393592172404">‏ظرف Kaku 4</translation>
 <translation id="4489977488133295402">إثبات هويتك لملء بيانات طرق الدفع تلقائيًا</translation>
 <translation id="4490717597759821841">A7</translation>
-<translation id="3966104135245031874">‏ترميز كلمات المرور التي تمت مزامنتها باستخدام حسابك على Brave</translation>
+<translation id="3966104135245031874">‏تشفير كلمات المرور المتزامنة باستخدام حسابك على Brave</translation>
 <translation id="4493480324863638523">‏عنوان URL غير صحيح. يجب أن يحتوي عنوان URL على نظام عادي، مثل http://example.com أو https://example.com.</translation>
 <translation id="4497843134750481377">إدارة العروض</translation>
 <translation id="4500587658229086076">المحتوى غير الآمن</translation>
 <translation id="4501939680615452918">أريد البحث عن طاولات متاحة في مطاعم رائجة</translation>
+<translation id="4503437956670248875">تم الانضمام إلى مكان العمل</translation>
 <translation id="4503459574136856756">أعِد كتابة سيرتي الذاتية لتصبح أكثر احترافية</translation>
 <translation id="4504850595255879616">اقتراحات تتضمّن أشخاصًا من <ph name="ENGINE"/></translation>
 <translation id="4506176782989081258">خطأ في عملية التحقق: <ph name="VALIDATION_ERROR"/>.</translation>
@@ -2072,6 +2102,7 @@
 <translation id="4528888973346221791">معلومات ملف العمل (مثل اسم المستخدم)</translation>
 <translation id="4530347922939905757">رسالة نصية</translation>
 <translation id="4531477351494678589">رقم البطاقة الافتراضية:</translation>
+<translation id="5917968343741192617">‏يفهم متصفِّح Brave النماذج بشكل أفضل ويمكنه ملء بياناتها تلقائيًا بشكل أسرع</translation>
 <translation id="4535523368173457420">إنّ محركات البحث هذه رائجة في منطقتك ويتم عرضها بترتيب عشوائي.</translation>
 <translation id="4535602490975885745">‏يتعذَّر حفظ الصورة في OneDrive</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{تم إنشاء المجموعة قبل سنة واحدة}zero{تم إنشاء المجموعة قبل {NUM_YEARS} سنة}two{تم إنشاء المجموعة قبل سنتَين ({NUM_YEARS})}few{تم إنشاء المجموعة قبل {NUM_YEARS} سنوات}many{تم إنشاء المجموعة قبل {NUM_YEARS} سنة}other{تم إنشاء المجموعة قبل {NUM_YEARS} سنة}}</translation>
@@ -2092,6 +2123,7 @@
 <translation id="4582595824823167856">تلقي رسالة نصية</translation>
 <translation id="376109232905238597">‏هل أردت إزالة هذه المعلومات من ميزة "الملء التلقائي" في Brave؟</translation>
 <translation id="4586607503179159908">تم التحقق من طريقة الدفع</translation>
+<translation id="8385639954311581596">‏هل تريد إزالة العنوان من Brave؟</translation>
 <translation id="459089498662672729">لصق المحتوى من <ph name="ORIGIN_NAME"/> إلى هذا المكان هو إجراء لا تنصح به سياسة المشرف.</translation>
 <translation id="4592951414987517459">يتم ترميز اتصالك بالنطاق <ph name="DOMAIN"/> باستخدام مجموعة ترميز حديثة.</translation>
 <translation id="4594403342090139922">تراجع عن الحذ&amp;ف</translation>
@@ -2100,10 +2132,10 @@
 <translation id="4603727370377253901">حجوزات رحلات الطيران</translation>
 <translation id="8338928872956435647">‏الاطّلاع على معلومات بشأن استخدام متصفّح Brave</translation>
 <translation id="460848736049414407">‏حظَر المشرف عنوان URL هذا</translation>
-<translation id="4610279718074907952">يندرج هذا الموقع الإلكتروني ضمن مجموعة حدّدها <ph name="SET_OWNER"/> ويمكنها الاطّلاع على نشاطك.</translation>
 <translation id="4612631413844865947">حدث خطأ أثناء معالجة طلبك على <ph name="MERCHANT_ORIGIN"/> من خلال <ph name="PAYMENT_APP_ORIGIN"/>.</translation>
 <translation id="4612904677925722054">قد يتضمّن هذا الموقع الإلكتروني محتوى للكبار. يجب أن يوافق وصيّك أو أحد والدَيك على طلبك بزيارة هذا الموقع الإلكتروني.</translation>
 <translation id="4613873770449493819">‏يجب أن يشير عنوان URL إلى نطاق في <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/>.</translation>
+<translation id="4615154194248230658">يبدو أنّ هذا النمط لا يتطابق مع نطاق عنوان بريد إلكتروني صالح. لذا، قد يتعذَّر على المستخدمين تسجيل الدخول أو تتم إزالة الملفات الشخصية الحالية.</translation>
 <translation id="4619564267100705184">إثبات هويّتك</translation>
 <translation id="4619669610757527494">‏حفظ رخصة القيادة في "محفظة Brave"</translation>
 <translation id="4622292761762557753">النقل على أي حال</translation>
@@ -2115,7 +2147,6 @@
 <translation id="462989688138616749">سيبدأ تحميل الملف إلى <ph name="CLOUD_PROVIDER"/> بعد <ph name="HOURS"/> ساعة</translation>
 <translation id="4635278307999235413">جارٍ إرسال البيانات إلى وحدة تحكّم المشرف</translation>
 <translation id="4636930964841734540">معلومات</translation>
-<translation id="4640225694041297329">عرض النتائج من آخر 7 أيام</translation>
 <translation id="1603927605650766014">‏للانضمام إلى مجموعة علامات التبويب هذه، يجب تحديث Brave</translation>
 <translation id="464342062220857295">ميزات البحث</translation>
 <translation id="4644567637638438744">‏لا يمكن تحميل الملفات إلا إذا كنت مسجِّلاً الدخول إلى Microsoft OneDrive</translation>
@@ -2141,8 +2172,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>معرفة المزيد<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">هل تريد ترجمة الصفحة؟</translation>
 <translation id="468314109939257734">عرض رقم بطاقتك الافتراضية</translation>
-<translation id="4684818564800397688">أتحنا "الملء التلقائي" في أماكن أكثر. ما عليك سوى الضغط على ⌘ مرّتين للعثور على المعلومات وملئها</translation>
 <translation id="4686942373615810936">تم إنشاء المجموعة للتو</translation>
+<translation id="468826602575103388">يؤدي النقر إلى إيقاف المشاركة</translation>
 <translation id="4690205240253392065">اختيار مقدّم خدمة "الدفع الآجل"</translation>
 <translation id="4692623383562244444">محرّكات البحث</translation>
 <translation id="4695702626068620848">‫<ph name="KEYWORD"/> - طرح سؤال على <ph name="KEYWORD_SHORT_NAME"/></translation>
@@ -2172,7 +2203,9 @@
 <translation id="4732860731866514038">جارٍ تنزيل حزمة اللغة <ph name="LANGUAGE"/>… %<ph name="PERCENT"/></translation>
 <translation id="4733082559415072992">يريد <ph name="URL"/> استخدام الموقع الجغرافي لجهازك</translation>
 <translation id="473414950835101501">استخدام الكاميرات</translation>
+<translation id="4735688073239574197">الانتقال للأسفل</translation>
 <translation id="4736089601076994090">‏تاريخ انتهاء الصلاحية: ‎<ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">‏إعادة تشغيل Brave</translation>
 <translation id="4736934858538408121">البطاقة الافتراضية</translation>
 <translation id="473775607612524610">تعديل</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/> اقتراحات البحث</translation>
@@ -2190,7 +2223,6 @@
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">يُرجى اختيار حقل الرمز الترويجي لإظهار العروض المحفوظة وملئها</translation>
 <translation id="4757740693289347881">الرمز غير صالح</translation>
-<translation id="1015173303159845845">‏لقد أدخلت للتو كلمة مرورك في موقع إلكتروني مريب. لحماية حساباتك، يقترح متصفِّح Brave التحقّق من كلمات المرور المحفوظة.</translation>
 <translation id="4758311279753947758">إضافة معلومات الاتصال</translation>
 <translation id="4761326898079498987">يمكنك المراجعة للاطّلاع على مزيد من التفاصيل.</translation>
 <translation id="1980929286541331105">‏تفعيل ميزة "التحقّق من الأمان" في Brave</translation>
@@ -2206,10 +2238,10 @@
 <translation id="4775456404799771098">سيتم فقدان الملف نهائيًا</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{تم حظر نافذة منبثقة}zero{تم حظر # نافذة منبثقة}two{تم حظر نافذتين منبثقتين (#)}few{تم حظر # نوافذ منبثقة}many{تم حظر # نافذةً منبثقةً}other{تم حظر # نافذة منبثقة}}</translation>
 <translation id="4780366598804516005">صندوق البريد الإلكتروني 1</translation>
+<translation id="4784349455504343791">يريد <ph name="WEBSITE_ORIGIN"/> استخدام معلومات شخصية من محفظتك الرقمية.</translation>
 <translation id="4785273477715803444">فلترة السجلّات</translation>
 <translation id="752757955979594126">‏إدارة حساب Brave</translation>
 <translation id="4785689107224900852">التبديل إلى علامة التبويب هذه</translation>
-<translation id="4785998536350006000">جارٍ البحث عن "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="4787182171088676626">ظرف (جودة عالية)</translation>
 <translation id="4791134497475588553">‏تطبيقات Linux المثبتة ومواعيد آخر استخدام لها.</translation>
 <translation id="4792686369684665359">المعلومات التي تريد إرسالها غير محمية</translation>
@@ -2245,10 +2277,10 @@
 <translation id="484462545196658690">تلقائي</translation>
 <translation id="4844937814014739139">الانتقال للأعلى أو للأسفل في محتوى علامات التبويب المشترَكة وتكبيره أو تصغيره</translation>
 <translation id="484988093836683706">استخدام فتح قفل الجهاز</translation>
-<translation id="4850669014075537160">التمرير</translation>
 <translation id="4850886885716139402">عرض</translation>
 <translation id="3418609161696289726">‏إنشاء ملاحظة جديدة في Brave Keep بسرعة</translation>
 <translation id="4855395119669662878">‏سيبدأ المشرف تحميل ملفاتك إلى <ph name="CLOUD_PROVIDER"/> في ‎<ph name="DATE_TIME"/>. لذا يُرجى إبقاء جهازك متصلاً حتى تكتمل عملية تحميل الملف. وأثناء عملية التحميل، ستتمكّن من قراءة الملفات المخزَّنة على الجهاز فقط.</translation>
+<translation id="3197352265731042725">‏يمكنك حفظ معلوماتك في "<ph name="GOOGLE_WALLET_TITLE"/>" لإنجاز المهام بشكل أسرع، مثل ملء النماذج في جميع منتجات Brave. يُتاح لك أيضًا التحكّم في <ph name="HOW_INFO_IS_USED_LINK"/> من خلال إعدادات بطاقاتك الخاصة في <ph name="ACCOUNT"/>.</translation>
 <translation id="485902285759009870">جارٍ التحقّق من الرمز…</translation>
 <translation id="4860260582253463350">‏للمتابعة إلى YouTube، نحتاج إلى تأكيد هويتك. ستحصل على الإعدادات التي ضبطها أحد والدَيك أو الوصي عليك في Family Link.</translation>
 <translation id="4861514638281352187">‏إضافة رقم الإنصاف (Redress number) بأمان</translation>
@@ -2257,6 +2289,7 @@
 <translation id="486459320933704969">يجب أن يوافق الوصي عليك أو أحد والديَك على طلبك بزيارة هذا الموقع الإلكتروني.</translation>
 <translation id="4865063548323785458">بإمكانك الآن حفظ كلمات المرور وملؤها تلقائيًا لتسجيل الدخول بسهولة إلى المواقع الإلكترونية والتطبيقات</translation>
 <translation id="4866506163384898554">اضغط على |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| لعرض المؤشر.</translation>
+<translation id="4867297348137739678">الأسبوع الماضي</translation>
 <translation id="705866218143904293">‏لمواصلة استخدام مجموعات علامات التبويب المشترَكة، يجب تحديث Brave</translation>
 <translation id="4873312501243535625">مدقق ملف الوسائط</translation>
 <translation id="4873807733347502026">قفل الماوس واستخدامه</translation>
@@ -2368,6 +2401,7 @@
 <translation id="5026121202864677765">أريد كتابة رسالة طلب عمل</translation>
 <translation id="5030338702439866405">جهة الإصدار</translation>
 <translation id="503069730517007720">يلزم شهادة جذر لـ "<ph name="SOFTWARE_NAME"/>" ولكن لم يتم تثبيتها. ينبغي على مشرف تقنية المعلومات أن يلقي نظرة على تعليمات الإعداد لـ "<ph name="SOFTWARE_NAME"/>" لإصلاح تلك المشكلة. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890">‏بإمكان "<ph name="ACTOR_NAME"/>" استخدام "مدير كلمات المرور في Brave" لتسجيل الدخول نيابةً عنك. <ph name="BEGIN_LINK"/>كيفية معالجة "<ph name="ACTOR_NAME"/>" لبياناتك<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">‏حفظ "رقم المسافر المعروف" بأمان في "محفظة Brave"</translation>
 <translation id="503498442187459473">يريد <ph name="HOST"/> استخدام الكاميرا والميكروفون.</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2382,8 +2416,8 @@
 <translation id="5053116470141135293">‏سيتم ملء رقم بطاقة افتراضية عند إتمام الدفع باستخدام هذه البطاقة لحماية تفاصيل بطاقتك الفعلية. ويمكنك إدارة البطاقة في "محفظة Brave". <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{لإرسال هذا الملف باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}zero{لإرسال هذه الملفات باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}two{لإرسال هذين الملفَين باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}few{لإرسال هذه الملفات باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}many{لإرسال هذه الملفات باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}other{لإرسال هذه الملفات باستخدام ميزة "المشاركة عن قرب"، عليك إخلاء مساحة قدرها (<ph name="DISK_SPACE_SIZE"/>) على جهازك.}}</translation>
 <translation id="5056587122125565772">إنشاء صورة</translation>
+<translation id="5056908537436373373">فتح النافذة <ph name="WINDOW_INDEX"/> (علامة تبويب واحدة) في نافذة جديدة</translation>
 <translation id="505757197798929356">أدخِل سببًا للفتح (مطلوب).</translation>
-<translation id="5058282932481719070">مزيد من المعلومات عن ميزة "الملء التلقائي المحسّن" في الإعدادات</translation>
 <translation id="5061227663725596739">هل كنت تقصد <ph name="LOOKALIKE_DOMAIN"/>؟</translation>
 <translation id="5066056036849835175">سجلّ الطباعة</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2401,7 +2435,6 @@
 <translation id="5089810972385038852">الولاية</translation>
 <translation id="5093232627742069661">‏الطي على شكل حرف Z</translation>
 <translation id="5093417502834168387">هل هناك مشكلة في تسجيل الدخول؟ يُرجى تجربة طريقة أخرى</translation>
-<translation id="4906192414477726331">‏هذا الخادم لم يتمكن من إثبات أن ذلك <ph name="DOMAIN"/>؛ بل إنه شهادة أمان غير موثوقة من قبل Brave. وربما يكون السبب في ذلك خطأ في التكوين أو مهاجمًا يعترض الاتصال.</translation>
 <translation id="5096066272198024688">جارٍ حفظ معلوماتك...</translation>
 <translation id="5097099694988056070">‏إحصاءات الأجهزة، مثل استخدام وحدة المعالجة المركزية (CPU)/ذاكرة الوصول العشوائي (RAM)</translation>
 <translation id="5097468150760963273">27 × 39 بوصة</translation>
@@ -2442,7 +2475,6 @@
 <translation id="5147633291963801297">الاطّلاع على انخفاض الأسعار في اللوحة الجانبية</translation>
 <translation id="5148809049217731050">الوجه للأعلى</translation>
 <translation id="5148889558173091794">حظرت مؤسستك النطاق <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> بسبب انتهاكه إحدى السياسات. <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات حول هذا التحذير<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">الموضوع</translation>
 <translation id="5156995531130738884">صِغ خطة درس تتضمّن جلسة تفاعلية لصفّي</translation>
 <translation id="5158275234811857234">غلاف</translation>
@@ -2453,7 +2485,6 @@
 <translation id="5164798890604758545">تم إدخال نص</translation>
 <translation id="5507530832404660443">‏قد تكون هذه الأداة التجريبية المستندة إلى الذكاء الاصطناعي غير دقيقة في بعض الأحيان. وللمساعدة في تحسينها، يتم إرسال محتواك إلى Brave.
     <ph name="BEGIN_LINK"/>مزيد من المعلومات<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">‏قد تفقد إمكانية الوصول إلى حساب مؤسستك أو تتعرَّض لسرقة هويتك. لذا، يوصي Brave بتغيير كلمة مرورك الآن.</translation>
 <translation id="5171045022955879922">‏البحث أو إدخال عنوان URL</translation>
 <translation id="5172758083709347301">الجهاز</translation>
 <translation id="5177076414499237632">الاطّلاع على مصدر هذه الصفحة وموضوعها</translation>
@@ -2477,6 +2508,7 @@
 <translation id="5216942107514965959">تمّت زيارة الموقع الإلكتروني آخر مرّة اليوم</translation>
 <translation id="5217759126664161410">تنسيق البروتوكول غير صالح.</translation>
 <translation id="5221377878828867877">ترصد مؤسستك إعادة استخدام كلمة المرور</translation>
+<translation id="5222676887888702881">تسجيل الخروج</translation>
 <translation id="5222812217790122047">البريد الإلكتروني مطلوب</translation>
 <translation id="5226979307236834587">كيف يمكنني رفض الخطط بطريقة مهذبة؟</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2538,6 +2570,7 @@
 <translation id="5316812925700871227">تدوير عكس اتجاه عقارب الساعة</translation>
 <translation id="5317780077021120954">حفظ</translation>
 <translation id="5318654747230250818">الرمز: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325">‏<ph name="BEGIN_BOLD"/>يتيح لك محرك البحث التلقائي البحث على الإنترنت والاستفادة من ميزات Brave<ph name="END_BOLD"/>، مثل البحث من شريط العناوين ومن الصور على صفحات الويب. وقد لا تتوفّر إحدى الميزات إذا لم تكن متاحة في محرك البحث الخاص بك.</translation>
 <translation id="5323043727018853753">تم السماح بالمحتوى المُضمَّن.</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>، <ph name="MATCH_POSITION"/> من <ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">‏يمكنك إدارة هذه البيانات في حسابك على Brave</translation>
@@ -2601,12 +2634,6 @@
 <translation id="5431318178759467895">بالألوان</translation>
 <translation id="5433756542371550806">الإصدارات المُعدَّلة لسطر الأوامر</translation>
 <translation id="5434065355175441495">‏ترميز PKCS #1 RSA</translation>
-<translation id="8517215617486022589">‏<ph name="BEGIN_EMPHASIS"/>لن يحفظ<ph name="END_EMPHASIS"/> Brave ما يلي:
-        <ph name="BEGIN_LIST"/>
-          <ph name="LIST_ITEM"/>سجلّ التصفُّح
-          <ph name="LIST_ITEM"/>ملفات تعريف الارتباط وبيانات المواقع الإلكترونية
-          <ph name="LIST_ITEM"/>المعلومات التي تم إدخالها في النماذج
-        <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">‏لإتمام عملية الدفع بشكل أسرع، يمكنك حفظ رمز التحقق من البطاقة (CVC) هذا في "محفظة Brave" (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5436307623797390637">التطبيقات على الجهاز</translation>
 <translation id="543656192084990644">غير مسموح باستخدام أدوات استشعار الحركة</translation>
@@ -2616,7 +2643,6 @@
 <translation id="5447235695608032700">السماح للموقع الإلكتروني <ph name="SITE"/> باستخدام معلوماتك المحفوظة عليه</translation>
 <translation id="5447973833955560753">كلمة مرور الاسترداد</translation>
 <translation id="5452270690849572955">لا يمكن العثور على صفحة <ph name="HOST_NAME"/> هذه.</translation>
-<translation id="5452923259299906094">‏الدفع باستخدام المحفظة الإلكترونية وPix</translation>
 <translation id="5455374756549232013">الطابع الزمني للسياسة سيئ</translation>
 <translation id="5456428544444655325">عدم الإظهار مطلقًا</translation>
 <translation id="5457082343331641453">إضافة نص إلى طلب البحث</translation>
@@ -2648,6 +2674,7 @@
     حاول الاتصال بمشرف النظام.</translation>
 <translation id="5496804587179176046">يجب حفظ رموز الأمان، إذ إنّه ما مِن رموز أمان محفوظة حاليًا</translation>
 <translation id="5499229993630251170">مواصلة سلسلة المحادثات هذه؟</translation>
+<translation id="5500759546320582211">رمز التحقّق: <ph name="OTP"/> من <ph name="EMAIL"/></translation>
 <translation id="5506286895894263601">لا تحتوي القائمة على أي اختصارات صالحة.</translation>
 <translation id="5507756662695126555">عدم الإنكار</translation>
 <translation id="5508515366054931524">تم فتح البطاقة السفلية لطلب تأكيد عنوان البريد الإلكتروني بطول الشاشة</translation>
@@ -2675,7 +2702,6 @@
 <translation id="5540224163453853">تعذر العثور على المقالة المطلوبة</translation>
 <translation id="5541086400771735334">صندوق البريد الإلكتروني 7</translation>
 <translation id="5541546772353173584">إضافة البريد الإلكتروني</translation>
-<translation id="5541735141423273733">تاريخ الوصول</translation>
 <translation id="1985854928719036429">‏سيُرسَل إلى Brave النص والمحتوى وعنوان URL للصفحة التي كتبت عليها النص، ولكن لن يستخدم المراجعون ذلك المحتوى لتحسين ميزات الذكاء الاصطناعي. وقد تغيّر مؤسستك هذه الإعدادات في أي وقت.</translation>
 <translation id="5543722831081909240">180 درجة</translation>
 <translation id="5546252337258681768">تم فتح قفل الجهاز</translation>
@@ -2684,6 +2710,7 @@
 <translation id="555037537507405574">الميزات المتقدمة للطابعة</translation>
 <translation id="555146886889455303">‏صورة JPEG</translation>
 <translation id="5551890439174915351">100 × 200 ملم</translation>
+<translation id="4362225295386962644">‏عندما تستخدم كلمة مرور، يحذّرك Brave مما إذا كان قد تم نشرها على الإنترنت. وأثناء هذه العملية، يتم تشفير كلمات المرور وأسماء المستخدمين حتى لا يتمكّن أي طرف آخر من الاطّلاع عليها، بما في ذلك Brave.</translation>
 <translation id="5556459405103347317">إعادة التحميل</translation>
 <translation id="5559311991468302423">حذف العنوان</translation>
 <translation id="5561747310506483298">بطاقات الهوية</translation>
@@ -2728,7 +2755,6 @@
 <translation id="5619721953841297650">الإعدادات المسبقة</translation>
 <translation id="5624120631404540903">إدارة كلمات المرور</translation>
 <translation id="5627344039351500898">التغيير إلى "دقيق"</translation>
-<translation id="5109810772708173100">‏يمكنك حفظ معلوماتك في "<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/>" للحساب <ph name="ACCOUNT"/> لإنجاز المهام بشكل أسرع في جميع منتجات Brave.</translation>
 <translation id="5629630648637658800">تعذّر تحميل إعدادات السياسة</translation>
 <translation id="3863024219771184526">‏زر طرح سؤال على Brave حول هذه الصفحة: يمكنك تفعيله لطرح سؤال على Brave حول هذه الصفحة</translation>
 <translation id="5631439013527180824">الرمز المميز لإدارة الجهاز غير صالح</translation>
@@ -2743,7 +2769,6 @@
 <translation id="5644128326840674462">إعلان بانر ترويجي</translation>
 <translation id="5645132789250840550">بلاستيك (شبه لامع)</translation>
 <translation id="5645854190134202180">مناوبة العمل الثانية</translation>
-<translation id="5648166631817621825">آخر 7 أيام</translation>
 <translation id="5649053991847567735">عمليات التنزيل التلقائية</translation>
 <translation id="5651323159439184939">إدخال الورق عن طريق جرّار</translation>
 <translation id="5653681867130739344">‏تعديل معلومات بطاقة الهوية بأمان في "محفظة Brave"</translation>
@@ -2754,7 +2779,6 @@
 <translation id="5663955426505430495">ثبَّت مشرف هذا الجهاز الإضافات للوظائف الإضافية. يمكن للإضافات الوصول إلى بعض بياناتك.</translation>
 <translation id="5664075349639500330">مزيد من المعلومات حول التصفّح في "الوضع المعزول"</translation>
 <translation id="5675650730144413517">يتعذّر على هذه الصفحة العمل</translation>
-<translation id="5675959228867414813">العرض حسب التاريخ</translation>
 <translation id="567604591393105935">تم فتح بطاقة التجارة السفلية في نصف الشاشة</translation>
 <translation id="5676124785522323481">إدارة التطبيقات المرتبطة</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2767,7 +2791,6 @@
 <translation id="569000877158168851">‏قيمة DnsOverHttpsTemplates ليست مناسبة ولن يتم استخدامها ما لم يتم ضبط سياسة DnsOverHttpsMode على <ph name="SECURE_DNS_MODE_AUTOMATIC"/> أو <ph name="SECURE_DNS_MODE_SECURE"/>.</translation>
 <translation id="5691848789297492617">تم فتح نافذة بطول الشاشة لحفظ البطاقة</translation>
 <translation id="5701381305118179107">توسيط</translation>
-<translation id="5707154300732650394">استئناف سجلّ أنشطة البحث والتصفُّح</translation>
 <translation id="57094364128775171">اقتراح كلمة مرور قوية…</translation>
 <translation id="570953204696852961">أحمر 3</translation>
 <translation id="5072319759819261375">‏يمكنك سؤال "Gemini في Brave" بدلاً من ذلك</translation>
@@ -2779,7 +2802,6 @@
 <translation id="5718326209176373202">إضافة تعليقات توضيحية نصية</translation>
 <translation id="5718601519531438273">يتم تضمين معلومات مثل جوازات السفر ورخص القيادة</translation>
 <translation id="5720705177508910913">المستخدم الحالي</translation>
-<translation id="5721147290164931316">يمكنك مسح الرمز ضوئيًا لتسجيل الدخول باستخدام هاتفك</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{‫{website_1} و{website_2}}=3{‫{website_1} و{website_2} وموقع إلكتروني آخر}zero{‫{website_1} و{website_2} و{more_count} موقع إلكتروني آخر}few{‫{website_1} و{website_2} و{more_count} مواقع إلكترونية أخرى}many{‫{website_1} و{website_2} و{more_count} موقعًا إلكترونيًا آخر}other{‫{website_1} و{website_2} و{more_count} موقع إلكتروني آخر}}</translation>
 <translation id="5722778418591961221">أريد التخطيط لروتين لياقة بدنية في المنزل يساعدني في تحقيق أهدافي</translation>
 <translation id="572328651809341494">علامات التبويب الأخيرة</translation>
@@ -2787,7 +2809,6 @@
 <translation id="5725297205162868298">لا يمكن أن يبدأ الاختصار بالرمز @: "<ph name="SHORTCUT_NAME"/>".</translation>
 <translation id="5725797473946373607">عدم عرض مربّع الحوار هذا في المرة القادمة</translation>
 <translation id="5728246486828755318">يمكن لهذا الموقع الإلكتروني طلب استخدام الميزات المتقدّمة الخاصة بالطابعة</translation>
-<translation id="3006790309890592320">‏يُوصي Brave بإعادة تحديد كلمة المرور في حال إعادة استخدامها في مواقع إلكترونية أخرى.</translation>
 <translation id="5731983613206445054">نتلقّى مساعدة منك في تطوير ميزة "الملء التلقائي المحسّن"</translation>
 <translation id="5735174108294025227">ستظهر هنا عناوين البريد الإلكتروني التي تم تأكيدها</translation>
 <translation id="5110141686029759199">‏زر إنشاء نموذج: انقر على هذا الزر لإنشاء نموذج جديد في "نماذج Brave" بسرعة.</translation>
@@ -2796,7 +2817,6 @@
 <translation id="573974402615125334">لمشاركة مجموعات علامات التبويب والانضمام إليها والتعاون فيها، يجب مزامنة السجلّ وعلامات التبويب</translation>
 <translation id="5740911612628596808">‏ظرف C9</translation>
 <translation id="574392208103952083">متوسط</translation>
-<translation id="5744350700955456407">‏يمكن لميزة "الملء التلقائي المحسّن" الآن العثور على المعلومات وإدخالها، مثل أرقام الطلبات ورموز تأكيد الرحلات الجوية، من تطبيقات مثل Gmail و"صور Brave"</translation>
 <translation id="932970570458196494">‏يعالج Brave عناوين الصفحات وعناوين URL في السحابة الإلكترونية</translation>
 <translation id="5745733273847572235">السماح للموقع الإلكتروني بطلب معرفة موقعك الجغرافي</translation>
 <translation id="5750869797196646528">تتبُّع اليد</translation>
@@ -2824,7 +2844,6 @@
 <translation id="5787146423283493983">توافق المفاتيح</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">سيتم حذف طريقة الدفع هذه من هذا الجهاز.</translation>
-<translation id="5794065675298686371">تفعيل الإشعارات الخاصة بتتبُّع الأسعار</translation>
 <translation id="5794093550048860249">رقم التتبّع</translation>
 <translation id="7504725958983465699">‏فعِّل <ph name="BEGIN_LINK"/>"الميزات الذكية" في منتجات Brave الأخرى<ph name="LINK_END"/></translation>
 <translation id="5797916798049571144">تم حفظ الاسم مع معلومات بطاقتك، لذا سيتم ملؤه تلقائيًا عند الدفع</translation>
@@ -2842,7 +2861,6 @@
 <translation id="5826507051599432481">‏الاسم الشائع (CN)</translation>
 <translation id="5830698870816298009">استخدام الكاميرا وتحريكها</translation>
 <translation id="5831217499016131155">‏محفظة Brave</translation>
-<translation id="5832976493438355584">تم قفلها</translation>
 <translation id="5837220895135257862">يُرجى إخلاء بعض المساحة في <ph name="CLOUD_PROVIDER"/> قبل إعادة المحاولة</translation>
 <translation id="5838278095973806738">يجب عدم إدخال معلومات حسّاسة على هذا الموقع (مثل كلمات المرور أو بطاقات الائتمان) لأنه قد تتم سرقتها من قِبل المهاجمين.</translation>
 <translation id="5838732667866024867">يمكنك استخدام السهم المتّجه لليسار أو لليمين لمراجعة تغييرات السعر على الرسم البياني.</translation>
@@ -2855,6 +2873,7 @@
 <translation id="5851548754964597211">قائمة علامات التبويب</translation>
 <translation id="5851868085455377790">جهة الإصدار</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">لا يُنصح بنسخ المحتوى</translation>
 <translation id="5860491529813859533">تفعيل</translation>
 <translation id="5862579898803147654">المكدِّس 8</translation>
 <translation id="5863515189965725638">‏تعديل رقم الحساب بصيغة IBAN</translation>
@@ -2883,7 +2902,6 @@
 <translation id="5902204772823742902">‏إضافة رخصة القيادة بأمان إلى "محفظة Brave"</translation>
 <translation id="5903264686717710770">العنوان:</translation>
 <translation id="3704860399319731107">‏يمكن أن يساعدك عنوان عملك في إنجاز المزيد على مختلف خدمات Brave، كالحصول على نتائج بحث واتجاهات في "خرائط Brave" أكثر صلة باهتماماتك. ويمكنك تعديل عنوانك أو حذفه<ph name="BEGIN_LINK"/> في حسابك على Brave ‏(<ph name="ACCOUNT"/>)‏<ph name="END_LINK"/>.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (تمت المزامنة)</translation>
 <translation id="5910140988253729859">التراجع عن الملء التلقائي</translation>
 <translation id="5911110632211230665">فتح الملفات محظور</translation>
 <translation id="5912796581727968237">‏فتح "محفظة Brave"</translation>
@@ -2953,7 +2971,6 @@
 <translation id="818107217016701700">‏حذف سجلّ التصفّح وملفات تعريف الارتباط وذاكرة التخزين المؤقت وغير ذلك من خلال إعدادات Brave</translation>
 <translation id="4738711932360196351">‏برمجة تطبيقات Brave</translation>
 <translation id="6023960830218262456">‏يتعذَّر حفظ الفيديو في OneDrive</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>، <ph name="TYPE_2"/>، <ph name="TYPE_3"/> (تمت المزامنة)</translation>
 <translation id="6025471531651464742">إضافة ملفات</translation>
 <translation id="6028591542479806248">يمكنك إدارة الإشعارات التي تصلك عبر البريد الإلكتروني أو الأجهزة الجوّالة.</translation>
 <translation id="6029805223627823735">‏‫<ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>، يجب الضغط على مفتاح Tab ثم مفتاح Enter لفتح نافذة تصفُّح معزول جديدة للتصفُّح بخصوصية تامّة</translation>
@@ -3005,6 +3022,7 @@
 <translation id="6097297436119286254">يجب إثبات هويتك لملء معلومات الدفع</translation>
 <translation id="6099269767116481177">22 × 29.5 بوصة</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">هذه السياسة مخصّصة للتطبيق على مستوى الجهاز. وسلوكها عند تطبيقها كسياسة مستخدم غير مدعوم رسميًا وسيتم إيقافه نهائيًا.</translation>
 <translation id="6105460996796456817">إنشاء موقع إلكتروني</translation>
 <translation id="8265004733555123045">‏الدفع عبر Pix مباشرةً في Brave في المرة القادمة</translation>
 <translation id="6105745639559695088">تفعيل الشريط الجانبي أو إيقافه</translation>
@@ -3013,8 +3031,6 @@
 <translation id="6107864469867367783">تم تغيير اسم المجموعة من قِبل "<ph name="USER_DISPLAY_NAME"/>"</translation>
 <translation id="6107924765192360631">ابدأ بكتابة بضع كلمات أو مسودة أولية للحصول على اقتراحات الكتابة.</translation>
 <translation id="6108580855199168381">تفاصيل الشهادة</translation>
-<translation id="5539282829066374332">‏محرك البحث الخاص بك في Brave</translation>
-<translation id="1715537866439612181">‏يتم إرسال عمليات البحث وأفضل النتائج المطابِقة ومحتوى الصفحات إلى Brave، وقد يطّلع عليها فريق من المراجعين لتحسين هذه الميزة.</translation>
 <translation id="6111759749003439722">السماح بطلب الوصول إلى التطبيقات والخدمات الأخرى على هذا الجهاز</translation>
 <translation id="6116338172782435947">الاطلاع على النصوص والصور التي تم نسخها إلى الحافظة</translation>
 <translation id="3877711530717370768">‏زر إدارة البيانات في حسابك: يمكنك النقر عليه لإدارة معلومات Brave التي يتم حفظها في حسابك على Brave</translation>
@@ -3071,7 +3087,6 @@
 <translation id="6213685130162740188">أرقام المسافرين المعروفين</translation>
 <translation id="6215936431492593050">معدن (برّاق)</translation>
 <translation id="6218305986815100395">لا يمكن تفعيل البطاقة الافتراضية</translation>
-<translation id="8385639954311581596">‏هل تريد إزالة العنوان من Brave؟</translation>
 <translation id="622039917539443112">الطي بشكلٍ متوازٍ</translation>
 <translation id="6221286101741304627">للخروج من وضع "ملء الشاشة"، اضغط على |<ph name="ACCELERATOR"/>|</translation>
 <translation id="5286511760116495417">‏هل تريد حفظ بيانات هذه البطاقة في حسابك على Brave؟</translation>
@@ -3091,6 +3106,7 @@
 <translation id="6246316216123107851">قبل <ph name="NUM_DAYS"/> يوم</translation>
 <translation id="6246382863801034910">مركَبة</translation>
 <translation id="6246868321321344665">يمكن لمؤسستك الاطّلاع على بيانات التصفُّح، مثل كلمات المرور والسجلّ، في كل من ملف العمل والملف الشخصي</translation>
+<translation id="6247135136978128662">تم ربط الجهاز</translation>
 <translation id="6248479108671123143">تم تغيير علامة التبويب "<ph name="TAB_TITLE"/>" من قِبل "<ph name="MEMBER_FIRST_NAME"/>"</translation>
 <translation id="6248988683584659830">البحث في الإعدادات</translation>
 <translation id="6251906504834538140">{0,plural, =1{تم حظر نقل الملف}zero{تم حظر نقل <ph name="FILE_COUNT"/> ملف}two{تم حظر نقل ملفَين (<ph name="FILE_COUNT"/>)}few{تم حظر نقل <ph name="FILE_COUNT"/> ملفات}many{تم حظر نقل <ph name="FILE_COUNT"/> ملفًا}other{تم حظر نقل <ph name="FILE_COUNT"/> ملف}}</translation>
@@ -3108,7 +3124,6 @@
 <translation id="6264636978858465832">يحتاج "مدير كلمات المرور" إلى مزيد من أذونات الوصول</translation>
 <translation id="6265794661083428563">نسخ قيمة السياسة <ph name="POLICY_NAME"/></translation>
 <translation id="6271264012613848937">تم حظر الانتقال إلى <ph name="URL"/> بسبب سياسات مؤسستك. إذا كان هذا غير متوقع، يُرجى التواصل مع المشرف.</translation>
-<translation id="1300170712564922349">‏يمكنك استئناف سجلّ أنشطة البحث والتصفُّح للاطّلاع على النشاط ذي الصلة في سجلّ Brave.</translation>
 <translation id="9136010393039243713">‏تحديث Brave</translation>
 <translation id="6278015583149890680">‏Google Drive وOneDrive</translation>
 <translation id="6279228081537458128">الدفع لاحقًا</translation>
@@ -3116,9 +3131,9 @@
 <translation id="6284292079994426700">26 × 38 بوصة</translation>
 <translation id="6284517535531159884">نوع المحتوى الأساسي للإصدارات المُعدَّلة</translation>
 <translation id="6287197303017372967">احصل على الاتجاهات إلى وجهتك مع إرشادات مفصّلة باستخدام ميزة التنقُّل.</translation>
+<translation id="6287497864845330943">النافذة <ph name="WINDOW_NUMBER"/> · <ph name="NUM_TABS"/> علامة تبويب</translation>
 <translation id="628877850550444614">يتوفّر خصم على المنتج.</translation>
 <translation id="6289939620939689042">لون الصفحة</translation>
-<translation id="5035989418943891979">‏محرك البحث الخاص بك في Brave</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">الحساب</translation>
@@ -3132,7 +3147,6 @@
 <translation id="6311410654831092784">بطاقات من الورق المقوّى</translation>
 <translation id="6311642842034740437">موقع جغرافي باسم محدَّد</translation>
 <translation id="6312113039770857350">صفحة الويب غير متاحة</translation>
-<translation id="6313189007657889655">مُعرّف الطلب</translation>
 <translation id="6316110367871394043">تم إيقاف تحميل الملف إلى <ph name="CLOUD_PROVIDER"/> مؤقتًا</translation>
 <translation id="63172326633386613">إدارة إعدادات تسهيل الاستخدام</translation>
 <translation id="7867333304076398451">‏سيظل هذا الموقع الإلكتروني محظورًا بسبب اشتراكك في "برنامج الحماية المتقدّمة" من Brave. <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات حول هذا التحذير<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3140,6 +3154,7 @@
 <translation id="6322182122604171028">‏تعذّر استخدام Windows Hello</translation>
 <translation id="5267531627648004734">‏إزالة من Brave</translation>
 <translation id="7962450223988560278">‏ضبط Brave كمتصفِّح تلقائي للنظام في إعدادات iOS</translation>
+<translation id="2003659438159182882">‏كيفية استخدام هذه المعلومات في مختلف خدمات Brave</translation>
 <translation id="6328639280570009161">تجربة إيقاف التنبؤ بإجراءات الشبكة</translation>
 <translation id="2992154309947281535">‏لملء معلوماتك تلقائيًا، عليك تفعيل الإعداد "استخدام البطاقات في خدمات Brave المختلفة" عبر إعدادات "محفظة Brave"</translation>
 <translation id="6329815962353376655">&lt;طرح سؤال&gt;</translation>
@@ -3162,6 +3177,7 @@
 <translation id="635394585025793320">أريد أن أُبهر شخصاً ما. ابحث عن طاولات متاحة لشخصَين في المطاعم الرائجة الآن</translation>
 <translation id="6354918092619878358">‏منحنى SECG ناقص المقطع secp256r1‏ (aka ANSI X9.62 prime256v1‏، NIST P-256)</translation>
 <translation id="6355224247005550277">‏‫<ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>، يمكن الضغط على مفتاح Tab ثم مفتاح Enter للاطّلاع على المزيد من علامات التبويب من أجهزة أخرى</translation>
+<translation id="3582535072753734287">‏لا تتم إدارة هذا المتصفِّح من خلال شركة أو مؤسسة أخرى. وقد تتم إدارة النشاط على هذا الجهاز خارج Brave. <ph name="BEGIN_LINK"/>مزيد من المعلومات<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">لم تعُد مجموعتَا علامات التبويب "<ph name="GROUP_TITLE_1"/>" و"<ph name="GROUP_TITLE_2"/>" متوفّرتَين</translation>
 <translation id="6358088212770985041">تعديل طُرق الدفع.</translation>
 <translation id="6358450015545214790">ماذا تعني هذه الأقسام؟</translation>
@@ -3200,6 +3216,7 @@
 <translation id="6410264514553301377">‏أدخِل تاريخ انتهاء الصلاحية ورمز التحقّق (CVC) لبطاقة <ph name="CREDIT_CARD"/></translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">مربّع حوار موافقة أحد الوالدَين</translation>
+<translation id="1426902392270366682">‏يمكن أن يساعدك Brave على حماية حسابك على Brave وتغيير كلمة المرور.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">يُرجى التأكّد من أنّ البيانات الشخصية أو المتعلّقة بالعمل تم تخزينها خارج الجهاز.</translation>
 <translation id="6422648598133086441">‏تعديل معلومات المركبة بأمان في "محفظة Brave"</translation>
@@ -3253,7 +3270,6 @@
 <translation id="6506936645890046535">يمكن للموقع الإلكتروني طلب الوصول إلى ملفات تعريف الارتباط</translation>
 <translation id="6506959208958864820">ظرف</translation>
 <translation id="6507117483253822672">اكتب بمزيد من الثقة على أي موقع إلكتروني</translation>
-<translation id="3960299545138990065">‏إعادة تشغيل Brave</translation>
 <translation id="6513005815064132016">السماح للموقع الإلكتروني بطلب تتبُّع موضع الكاميرا</translation>
 <translation id="8939259472484379612">‏لا حاجة إلى استخدام تطبيق مصرفك للدفع في Brave</translation>
 <translation id="6517596291481585650">تحذير: لم يتم دمج هذه السياسة كقائمة كما هو موضح بموجب السياسة؛ لأنها ليست قائمة.</translation>
@@ -3263,6 +3279,7 @@
 <translation id="6520509611422418552">تم الانضمام إلى مجموعة علامات التبويب "<ph name="GROUP_NAME"/>" من قِبل "<ph name="MEMBER_FIRST_NAME"/>"</translation>
 <translation id="6521745193039995384">غير مفعلة</translation>
 <translation id="7379829935006425840">‏زر إدارة إعدادات تسهيل الاستخدام: انقر على هذا الزر لتخصيص أدوات تسهيل الاستخدام في إعدادات Brave.</translation>
+<translation id="652643331002043144">يبدو أنّ هذا الموقع الإلكتروني مشابه لمواقع إلكترونية أخرى مرتبطة بالتصيّد الاحتيالي والبرامج الضارة وعمليات الخداع.</translation>
 <translation id="6529173248185917884">اللفافة السابعة</translation>
 <translation id="6529602333819889595">إعادة الح&amp;ذف</translation>
 <translation id="6532101170117367231">‏حفظ في Google Drive</translation>
@@ -3287,7 +3304,6 @@
 <translation id="3720758671413152948">‏زر إدارة طرق الدفع: انقر على هذا الزر لإدارة الدفعات ومعلومات بطاقة الائتمان في إعدادات Brave.</translation>
 <translation id="6569060085658103619">أنت تعرض صفحة إضافة</translation>
 <translation id="6573200754375280815">عمل ثقبَين يمينًا</translation>
-<translation id="2679746641101586196">‏يحاول Brave تعبئة معلوماتك الحساسة على "<ph name="APP_NAME"/>".</translation>
 <translation id="6578434528542148658">رقم تعريف الإضافة غير صالح.</translation>
 <translation id="3157702622633401823">‏يتضمّن هذا الموقع الإلكتروني مهاجمِين قد يتمكّنون من تثبيت برامج ضارة تسرق أو تحذف بيانات، مثل كلمات المرور أو الصور أو الرسائل أو أرقام بطاقات الائتمان. وينصح Brave بشدّة بالرجوع إلى وضع الأمان. <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات حول هذا التحذير<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">‏بيانات البطاقات المحفوظة في "محفظة Brave"</translation>
@@ -3296,12 +3312,10 @@
 <translation id="6587923378399804057">الرابط الذي نسخته</translation>
 <translation id="6591833882275308647">لا تتم إدارة <ph name="DEVICE_TYPE"/></translation>
 <translation id="1981901003428052480">‏لحذف ملفات تعريف الارتباط من Brave على هذا الجهاز، يُرجى <ph name="BEGIN_LINK"/>تسجيل الخروج من Brave<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">عرض النتائج من الأمس</translation>
 <translation id="6596816719288285829">‏عنوان IP</translation>
 <translation id="6597665340361269064">90 درجة</translation>
 <translation id="6599642189720630047">المنتجات التي يتمّ تتبّع سعرها</translation>
 <translation id="6613742613135780554">تتبُّع اليد</translation>
-<translation id="5887670611153282204">‏مزيد من المعلومات عن محرك البحث في Brave</translation>
 <translation id="6615297766614333076">المكدِّس 2</translation>
 <translation id="6619496928666593220">‏لم يتم إدخال رقم الحساب بصيغة IBAN</translation>
 <translation id="662009501953240458">‏إضافة معلومات المركبة بأمان إلى "محفظة Brave"</translation>
@@ -3335,6 +3349,7 @@
 <translation id="6668389483194953109">‏تم العثور على اسم حجم الورقة "custom"، إلا أنّ السمة "custom_size" فارغة أو غير صالحة.</translation>
 <translation id="667044980437620424">تم تفعيل ميزة "الملء التلقائي"</translation>
 <translation id="6670729408462528018">معرض الصور</translation>
+<translation id="4670564340385807132">‏هل تريد إزالة اقتراح النموذج من Brave؟</translation>
 <translation id="6675846980676550611">غير مسموح باستخدام الواقع المعزَّز</translation>
 <translation id="6677738644213083042">الانتقال إلى علامة التبويب هذه</translation>
 <translation id="7691784300114873847">‏يحاول متصفِّح Brave إدخال كلمة مرورك على <ph name="APP_NAME"/>.</translation>
@@ -3355,6 +3370,7 @@
 <translation id="6698381487523150993">تاريخ الإنشاء:</translation>
 <translation id="2705279181653063410">‏لإيقاف الدفع باستخدام حساب Pix في Brave، انتقِل إلى <ph name="BEGIN_LINK1"/>إعدادات الدفع<ph name="END_LINK1"/></translation>
 <translation id="67007264085648978">نقطة تقديم الوقت أو ترجيعه</translation>
+<translation id="67008498521868073">‏تسجيل الخروج من جميع حسابات google.com</translation>
 <translation id="6702919718839027939">وضع العرض التقديمي</translation>
 <translation id="6704458454638854812">‏تم ضبط السمة "custom_size"، واسمها المتوقع هو "custom".</translation>
 <translation id="670477556876354552">يجب إعادة تشغيل الجهاز</translation>
@@ -3376,6 +3392,7 @@
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">تم تسجيل الدخول باستخدام الحساب</translation>
 <translation id="6732087373923685049">الكاميرا</translation>
+<translation id="6736243959894955139">العنوان</translation>
 <translation id="6738516213925468394">تم ترميز بياناتك باستخدام <ph name="BEGIN_LINK"/>عبارة مرور المزامنة<ph name="END_LINK"/> في <ph name="TIME"/>. يُرجى إدخالها لبدء المزامنة.</translation>
 <translation id="6740851646645036700">لقد وصلت إلى الحد الأقصى لاستخدام ميزة "مساعدة في الكتابة". يُرجى إعادة المحاولة لاحقًا.</translation>
 <translation id="674375294223700098">حدث خطأ غير معروف في شهادة الخادم.</translation>
@@ -3398,6 +3415,7 @@
 <translation id="4302311572898487420">‏يحتاج "مدير كلمات المرور في Brave" إلى الإذن بالوصول إلى تطبيق MacOS Keychain.</translation>
 <translation id="4781898271970570523">‏يمكنك عادةً الاتصال بهذا الموقع الإلكتروني بشكل آمن، ولكن تعذَّر على Brave استخدام اتصال آمن في الوقت الحالي، وقد يحاول أحد المهاجمين التجسس على اتصالك بالشبكة أو تعديله. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676">السماح دائمًا لـ <ph name="HANDLER_HOSTNAME"/> بفتح روابط <ph name="PROTOCOL"/></translation>
+<translation id="8425450156395369987">‏يمكنك تغيير محرك البحث في أي وقت من خلال إعدادات Brave.</translation>
 <translation id="6786145470008421571">ظرف مقاس 15 × 23 سم</translation>
 <translation id="6786747875388722282">الإضافات</translation>
 <translation id="6789062271869667677">غير متقطع (طويل)</translation>
@@ -3475,7 +3493,6 @@
 <translation id="691046363691324218">رقم التعويض</translation>
 <translation id="6915804003454593391">المستخدم:</translation>
 <translation id="6916193791494646625">أدخِل سببًا للتنزيل (مطلوب).</translation>
-<translation id="6917795328362592458">‏استُخدمت كلمة المرور التي أدخلتها للتو في عملية اختراق للبيانات. لتأمين حساباتك، ينصح "مدير كلمات المرور" في Brave بالتحقّق من كلمات المرور المحفوظة.</translation>
 <translation id="8995127535539248248">‏لمشاركة مجموعات علامات التبويب والانضمام إليها والتعاون فيها، افتح الإعدادات وفعِّل خيار "السماح بتسجيل الدخول إلى Brave"</translation>
 <translation id="6921197121276419421">يُسمح بتثبيت تطبيقات الويب</translation>
 <translation id="6922905531092220751">إزالة الصورة المُرفقة</translation>
@@ -3484,7 +3501,6 @@
 <translation id="6924933062125062950">حذف بطاقة الهوية</translation>
 <translation id="6925267999184670015">‏‫B+‎ شمال أمريكا</translation>
 <translation id="6927878187051807444">ملفات الكاميرا ولقطات الشاشة</translation>
-<translation id="6090573860187511325">‏<ph name="BEGIN_BOLD"/>يتيح لك محرك البحث التلقائي البحث على الإنترنت ويفعِّل ميزات Brave<ph name="END_BOLD"/>، مثل البحث من شريط العناوين ومن الصور على صفحات الويب. قد لا تتوفر إحدى الميزات إذا لم يكن محرك البحث الخاص بك يتيحها.</translation>
 <translation id="6722453239914327220">‏هذا الاسم من حسابك على Brave</translation>
 <translation id="6935077351544118151">‏يمكنك الآن ملء بطاقات الولاء تلقائيًا من "محفظة Brave"</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/> قد يتم تحميل بعض المواقع بشكل أبطأ عند زيارتها في المرة القادمة.</translation>
@@ -3501,7 +3517,6 @@
 <translation id="695140971690006676">إعادة ضبط الكل</translation>
 <translation id="6954269228996542693">جارٍ تنزيل حزم اللغات… ‫%<ph name="PERCENT"/></translation>
 <translation id="695582302419398462">ورق مقوّى (طبقتان)</translation>
-<translation id="6957153644870901611">يمكنك تفعيل ميزة "الملء التلقائي المحسّن" لملء المزيد من الحقول تلقائيًا</translation>
 <translation id="6957887021205513506">يبدو أن شهادة الخادم مزيفة.</translation>
 <translation id="774679539085757206">‏إدارة إعدادات الخصوصية في حسابك على Brave</translation>
 <translation id="3446213142631997348">‏بإمكان "مدير كلمات المرور في Brave" الحصول على هذه الرموز من حسابك على Gmail‏ (<ph name="EMAIL"/>). ويمكنك متى شئت تغيير رأيك و<ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3524,6 +3539,7 @@
 <translation id="6978236010531171013">المشاركة على أي حال</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">كتم الصوت (تلقائي)</translation>
+<translation id="6979737339423435258">جميع الأوقات</translation>
 <translation id="6983783921975806247">‏معرّف الكائنات (OID) المسجل</translation>
 <translation id="6984095691972094111">أحاول تعلُّم لغة جديدة. أنشِئ اختبارًا لمساعدتي في التدرُّب على المفردات والقواعد النحوية</translation>
 <translation id="698450079873764780">ساعِدني في الاستعداد لمحادثة صعبة من خلال تقمُّص الأدوار معي، حتى أتمكّن من التدرّب على ردودي</translation>
@@ -3542,6 +3558,7 @@
 <translation id="7013835112918108252">بإمكان الموقع الإلكتروني طلب قفل الماوس واستخدامه</translation>
 <translation id="2871736177221289934">‏يسجّل Brave طريقة استخدامك للميزة، بما في ذلك طلباتك وسلوكك عند قبول الاقتراحات أو تجاهلها</translation>
 <translation id="7014741021609395734">مستوى التكبير أو التصغير</translation>
+<translation id="7016016144157344115">النافذة <ph name="WINDOW_NUMBER"/> · علامة تبويب واحدة</translation>
 <translation id="7016992613359344582">قد يتمّ تحصيل هذه الرسوم لمرة واحدة أو بشكل متكرر، وقد تكون غير واضحة.</translation>
 <translation id="7020464868401003526">‏يتجاوز طول عنوان URL للاختصار الحدّ الأقصى المسموح به، وهو <ph name="MAX_LENGTH"/> حرف.</translation>
 <translation id="7020581144940000377">استخدام الموقع الجغرافي التقريبي</translation>
@@ -3562,7 +3579,6 @@
 <translation id="7053983685419859001">حظر</translation>
 <translation id="7054563057916451424">يتم فتح الزر "<ph name="DESTINATION"/>" في علامة تبويب جديدة</translation>
 <translation id="7054717457611655239">من الآن فصاعدًا، يمكنك حفظ ملفاتك في <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="7057567173736333354">وصف الصورة</translation>
 <translation id="7058163556978339998">لقد تحقّق متصفّح <ph name="BROWSER"/> من أن <ph name="ISSUER"/> أصدر شهادة الموقع الإلكتروني هذه.</translation>
 <translation id="7058774143982824355">‏خدمة التحليل اللغوي لكلمات المرور في ملف CSV</translation>
 <translation id="7059913660448028407">الخيار غير متوفّر حاليًا</translation>
@@ -3634,7 +3650,6 @@
 <translation id="7173338713290252554">سجلّ سعر المنتج على الويب</translation>
 <translation id="7174545416324379297">تم الدمج</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> وخيار <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> آخر}two{<ph name="SHIPPING_OPTION_PREVIEW"/> وخياران (<ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>) آخران}few{<ph name="SHIPPING_OPTION_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> خيارات أخرى}many{<ph name="SHIPPING_OPTION_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> خيارًا آخر}other{<ph name="SHIPPING_OPTION_PREVIEW"/> و<ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> خيار آخر}}</translation>
-<translation id="7180611975245234373">إعادة التحميل</translation>
 <translation id="7182878459783632708">لم يتم ضبط أي سياسات</translation>
 <translation id="7186833457841277072">ظرف (نفث الحبر)</translation>
 <translation id="7186840261985974511">ظرف رقم 12</translation>
@@ -3644,6 +3659,7 @@
 <translation id="7195432682252510959">‏يمكنك استخدام هذا الرمز عند الدفع. العرض سارٍ حتى ‎<ph name="DATE"/>.</translation>
 <translation id="7195852673246414183">بعد تفعيل هذا الإعداد، عليك الرجوع إلى علامة التبويب هذه لبدء الكتابة.</translation>
 <translation id="5870336551899264245">‏للحصول على ردود أكثر تخصيصًا، سيرسل Brave تلقائيًا محتوى الصفحة وعناوين URL لعلامات التبويب المفتوحة التي قد تكون ذات صلة بسؤالك إلى Brave. ولن يشارك Brave إلّا علامات التبويب من النافذة التي تستخدمها حاليًا.</translation>
+<translation id="5858078029174489466">‏في حال حفظ هذه البطاقة على هذا الجهاز، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">‏ضبط Brave كمتصفِّح تلقائي للنظام</translation>
 <translation id="7210863904660874423">لا يلتزم <ph name="HOST_NAME"/> بمعايير الأمان.</translation>
@@ -3666,7 +3682,6 @@
 <translation id="7240120331469437312">الاسم البديل لصاحب الشهادة</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>، <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">يُرجى وصف ما تبحث عنه في بضع كلمات</translation>
 <translation id="7247459554233215758">عليك النقر على معلومات بطاقة الدفع لإضافتها أثناء عملية الدفع.</translation>
 <translation id="7250174481516136841"><ph name="BEGIN_LINK"/>مزيد من المعلومات<ph name="END_LINK"/> عن مزايا البطاقات</translation>
 <translation id="7251437084390964440">‏لا يتوافق إعداد الشبكة مع معيار ONC. وقد لا تُستورَد أجزاء من الإعداد.
@@ -3735,7 +3750,6 @@
 <translation id="7372526636730851647">تصوير (لامع)</translation>
 <translation id="7372973238305370288">نتيجة البحث</translation>
 <translation id="7374461526650987610">معالجات البروتوكول</translation>
-<translation id="3898257577441589237">‏تحدث هذه المشكلة بسبب شهادة ثبّتها أنت أو ثبّتها مستخدم آخر على جهازك. من المعروف أن الشهادة تُستخدم لمراقبة الشبكات واعتراضها، ولا يثق Brave بها. وعلى الرغم من وجود بعض الحالات المشروعة للمراقبة، كما هو الحال في شبكة المدرسة أو الشركة، يريد Brave التأكد من أنك تدرك حدوث ذلك، حتى لو لم يكن بإمكانك إيقافه. يمكن أن تحدث عملية المراقبة في أي متصفّح أو تطبيق يصل إلى الويب.</translation>
 <translation id="73750335798090836">لتوفير حماية إضافية، ننصحك دائمًا باستخدام بصمة إصبعك أو وجهك أو قفل شاشة آخر عند استخدام معلومات حساسة مثل مستندات السفر والهوية</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{ما مِن مواقع إلكترونية مسموح بها}=1{موقع إلكتروني واحد مسموح به}two{موقعان إلكترونيان مسموح بهما}few{# مواقع إلكترونية مسموح بها}many{# موقعًا إلكترونيًا مسموحًا به}other{# موقع إلكتروني مسموح به}}</translation>
 <translation id="7375818412732305729">تم إرفاق ملف</translation>
@@ -3743,7 +3757,6 @@
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/>‏ - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">عناصر التحكم في الوسائط</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">‏يمكن لمتصفّح Brave ملء الحقول الصعبة التي قد لا ترصدها ميزة "الملء التلقائي" العادية</translation>
 <translation id="7380398842872229465">10 × 15 بوصة</translation>
 <translation id="7381551826960739226">تم إيقاف الملء التلقائي لطرق الدفع لأنّ هذا النموذج لا يستخدم اتصالاً آمنًا.</translation>
 <translation id="7382980704744807223">الملف مريب</translation>
@@ -3785,7 +3798,6 @@
 <translation id="7426745633088095666">علامات التبويب المشترَكة</translation>
 <translation id="7429429656042611765">Executive</translation>
 <translation id="7430649113830485349">مراجعة الإجراءات الرئيسية</translation>
-<translation id="288933326661929857">‏يجب إثبات هويتك حتى يتمكّن Brave من ملء معلومات الدفع.</translation>
 <translation id="7437289804838430631">إضافة معلومات الاتصال</translation>
 <translation id="7441627299479586546">موضوع السياسة غير صحيح</translation>
 <translation id="7442389976360981500">هل تريد السماح بتتبُّع اليد؟</translation>
@@ -3797,6 +3809,7 @@
 <translation id="7451311239929941790"><ph name="BEGIN_LINK"/>مزيد من المعلومات<ph name="END_LINK"/> حول هذه المشكلة.</translation>
 <translation id="745208957946308667">اضغط على مفتاح المسافة لبدء لعبة الديناصور</translation>
 <translation id="7453032093368223821">إدارة البيانات الأخرى</translation>
+<translation id="4065553278464642148">‏لا يستطيع هذا الخادم إثبات أنّه <ph name="DOMAIN"/> لأنّه يستخدم شهادة أمان غير موثوق بها من قِبل Brave أو إعدادات النظام لتشفير بيانات الزيارات على الويب. وقد يعود ذلك إلى خطأ في الضبط أو مهاجم يحاول اعتراض اتصالك. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>عرض الشهادة<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">حساب على السحابة الإلكترونية</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">لا يُنصح بتنفيذ هذا الإجراء</translation>
@@ -3821,8 +3834,7 @@
 <translation id="7489919936111034362">‏مساحة التخزين في Google Drive ممتلئة</translation>
 <translation id="7490622939531327327">فهم النماذج بشكل أفضل</translation>
 <translation id="7495528107193238112">هذا المحتوى محظور. يمكنك التواصل مع مالك الموقع الإلكتروني لحلّ المشكلة.</translation>
-<translation id="1314010941893038514">‏عند إجراء عمليات شراء على Brave، يمكنك استخدام المحفظة الإلكترونية وPix كخيارين للدفع</translation>
-<translation id="7500917112031739411">العرض حسب المجموعة</translation>
+<translation id="7499684925421947861">هل المطلوب السماح لـ "<ph name="ACTOR_NAME"/>" بتسجيل الدخول إلى "<ph name="DOMAIN"/>" نيابةً عنك؟</translation>
 <translation id="7501663406926337752">أبلغت مؤسستك عن الموقع الإلكتروني الذي تحاول زيارته</translation>
 <translation id="7502044688973049724">إدارة معلوماتك</translation>
 <translation id="7506748477220312995">مصادر الاقتراحات</translation>
@@ -3863,9 +3875,11 @@
 <translation id="7559278538486662777">لا يمكن تغيير حجم نافذة هذا التطبيق.</translation>
 <translation id="7561202748196702434">التصفّح في "الوضع المعزول"</translation>
 <translation id="7561784249784255101">قرص رقمي متعدد الاستخدامات</translation>
+<translation id="5304100303568917877">‏قد تفقد إمكانية الوصول إلى حسابك على <ph name="ORG_NAME"/> أو تتعرض لسرقة هويتك. لذا يوصي Brave بتغيير كلمة مرورك الآن.</translation>
 <translation id="7567204685887185387">هذا الخادم لم يتمكن من إثبات أن ذلك <ph name="DOMAIN"/>؛ بل إنه شهادة أمان تم إصدارها عن طريق الاحتيال. وربما يكون سبب ذلك خطأ في التكوين أو مهاجمًا يعترض اتصالك.</translation>
 <translation id="8661288256654172117">‏يحاول Brave إدخال كلمة مرورك في "<ph name="APP_NAME"/>".</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{ما مِن علامات تبويب على هذا الجهاز}=1{علامة تبويب واحدة على هذا الجهاز}two{علامتا تبويب على هذا الجهاز}few{‫# علامات تبويب على هذا الجهاز}many{‫# علامة تبويب على هذا الجهاز}other{‫# علامة تبويب على هذا الجهاز}}</translation>
+<translation id="6386821459680628976">‏هل تريد إزالة بطاقة الائتمان من Brave؟</translation>
 <translation id="7569983096843329377">أسود</translation>
 <translation id="7570524564113479209">‏ما رأيك في تعديل بيانات بطاقة التعريف في "محفظة Brave"؟</translation>
 <translation id="7570862164055912832">أرقام التعويض</translation>
@@ -3880,7 +3894,6 @@
 <translation id="7584287158780898016">ننصحك بتفعيل تنبيهات ميزة "تتبُّع الأسعار"</translation>
 <translation id="7586676035079382730">تم رفض طلب إرسال الإشعارات.</translation>
 <translation id="7588707273764747927">نقل</translation>
-<translation id="8492508688553753267">‏قد يتضمّن حسابك على Brave <ph name="BEGIN_LINK_GAA"/>نشاطك على تطبيقات Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="7591288787774558753">هل تريد مشاركة المحتوى السرّي؟</translation>
 <translation id="7591636454931265313">يحاول <ph name="EMBEDDED_URL"/> استخدام بيانات الموقع الإلكتروني وملفات تعريف الارتباط على <ph name="TOP_LEVEL_URL"/>.</translation>
 <translation id="7592362899630581445">تنتهك شهادة الخادم القيود المفروضة على الاسم.</translation>
@@ -3909,7 +3922,6 @@
 <translation id="7631072086707140121">‏يجب أن يستخدم عنوان URL مخطط HTTPS</translation>
 <translation id="7633909222644580952">تقارير الأعطال وبيانات الأداء</translation>
 <translation id="7634963626477752453">تم الحفظ في مجلد "<ph name="FOLDER_NAME"/>"</translation>
-<translation id="6386821459680628976">‏هل تريد إزالة بطاقة الائتمان من Brave؟</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{ما مِن كلمات مرور}=1{لديك كلمة مرور واحدة في حسابك (ضمن <ph name="DOMAIN_LIST"/>)}two{لديك كلمتا مرور في حسابك (ضمن <ph name="DOMAIN_LIST"/>)}few{لديك # كلمات مرور في حسابك (ضمن <ph name="DOMAIN_LIST"/>)}many{لديك # كلمة مرور في حسابك (ضمن <ph name="DOMAIN_LIST"/>)}other{لديك # كلمة مرور في حسابك (ضمن <ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">المنافذ التسلسلية</translation>
 <translation id="7644100755247241229">‏يمكنك إرسال الدفعات عبر Pix إلى الشركات والأصدقاء الذين يستخدمون "محفظة Brave"</translation>
@@ -3944,7 +3956,6 @@
 <translation id="7676840398262504532">تراقب مؤسستك عملية النسخ</translation>
 <translation id="767806704757698045">تعمل هذه الميزة على المواقع الإلكترونية المتوافقة فقط</translation>
 <translation id="7678730592635586336">إعادة تسجيل الفيديو</translation>
-<translation id="7679287273775285018">الدفع باستخدام المحفظة الإلكترونية</translation>
 <translation id="4628681623692678085">‏عرض سجلّ التصفُّح وإدارته في إعدادات Brave</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>، <ph name="CARD_LAST_FOUR_DIGITS"/>، تاريخ انتهاء الصلاحية <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">الشحن</translation>
@@ -3974,6 +3985,7 @@
 <translation id="7716147886133743102">تم الحظر من قبل المشرف</translation>
 <translation id="7716375162095500223">لم يتم التحميل أو التجاهل بعد.</translation>
 <translation id="7716424297397655342">لا يمكن تحميل الموقع الإلكتروني هذا من ذاكرة التخزين المؤقت</translation>
+<translation id="7717821180424994530">لم يتم الانضمام</translation>
 <translation id="7718626066800460799">تعذَّر حفظ الصورة الممسوحة ضوئيًا</translation>
 <translation id="772128550427553158">‏يظهر رمز التحقق من البطاقة (CVC) في الجزء الأمامي من بطاقتك.</translation>
 <translation id="7724603315864178912">قص</translation>
@@ -3991,6 +4003,7 @@
 <translation id="921286857694606205">‏تخصيص أحجام الخطوط وأنماطها في Brave</translation>
 <translation id="7752995774971033316">غير مُدار</translation>
 <translation id="7755624218968747854">اللفافة الأساسية</translation>
+<translation id="3027500266970040515">‏في حال حفظ هذه البطاقة في "محفظة Brave"، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="7758069387465995638">ربما حظر جدار الحماية أو برامج مكافحة الفيروسات الاتصال.</translation>
 <translation id="7759147511335618829">‏التحكّم في أجهزة MIDI وإعادة برمجتها</translation>
 <translation id="7759809451544302770">اختياري</translation>
@@ -4017,7 +4030,6 @@
 <translation id="7791543448312431591">إضافة</translation>
 <translation id="7798389633136518089">تم التجاهل لعدم إعداد السياسة من خلال أحد مصادر السحابة الإلكترونية.</translation>
 <translation id="7800304661137206267">تم ترميز الاتصال باستخدام <ph name="CIPHER"/>، مع <ph name="MAC"/> لمصادقة الرسالة و<ph name="KX"/> كآلية التبادل الرئيسية.</translation>
-<translation id="780228007282527248">يمكنك إضافة علامة تبويب أو صورة لتحسين بحثك</translation>
 <translation id="7802523362929240268">الموقع الإلكتروني مشروع</translation>
 <translation id="7802989406998618639">يُرجى إدخال رمز الأمان المكوّن من ‏<ph name="NUMBER_OF_DIGITS"/> أرقام المكتوب على <ph name="SIDE_OF_CARD"/> ليتمكّن المصرف من إثبات هويتك.</translation>
 <translation id="780301667611848630">لا، شكرًا</translation>
@@ -4027,7 +4039,6 @@
 <translation id="780756914888723112">تسمح هذه السياسة بإضافة ما يصل إلى <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> من العناوين في كل قاعدة. وسيتم استخدام أول <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> منها فقط في كل قاعدة.</translation>
 <translation id="7810410097247356677">للدفع بشكلٍ أسرع في المرة المقبلة، احفظ بطاقتك ورمز الأمان المشفَّر على جهازك.</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">‏هل تريد إزالة اقتراح النموذج من Brave؟</translation>
 <translation id="781440967107097262">هل تريد مشاركة الحافظة؟</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">ورق (عادي)</translation>
@@ -4043,7 +4054,6 @@
 <translation id="7844689747373518809">{COUNT,plural, =0{لا تتوفَّر تطبيقات}=1{تطبيق واحد (<ph name="EXAMPLE_APP_1"/>)}=2{تطبيقان (<ph name="EXAMPLE_APP_1"/>، و<ph name="EXAMPLE_APP_2"/>)}few{# تطبيقات (<ph name="EXAMPLE_APP_1"/>، و<ph name="EXAMPLE_APP_2"/>، و<ph name="AND_MORE"/> من التطبيقات الأخرى)}many{# تطبيقات (<ph name="EXAMPLE_APP_1"/>، و<ph name="EXAMPLE_APP_2"/>، و<ph name="AND_MORE"/> من التطبيقات الأخرى)}other{# تطبيقات (<ph name="EXAMPLE_APP_1"/>، و<ph name="EXAMPLE_APP_2"/>، و<ph name="AND_MORE"/> من التطبيقات الأخرى)}}</translation>
 <translation id="7846161022626028328">حدث خطأ. يُرجى إعادة المحاولة.</translation>
 <translation id="784623644169604270">ما من أنشطة حديثة</translation>
-<translation id="7848926355794727168">التصفّح التلقائي</translation>
 <translation id="7851768487828137624">الكاناري</translation>
 <translation id="7853222852810008596">خيارات "الدفع لاحقًا" غير متاحة بهذه العملة</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4073,7 +4083,6 @@
 <translation id="7892865709991296481">إعدادات الدفع</translation>
 <translation id="7894280532028510793">إذا تم التأكُد من عدم ورود أخطاء إملائية، يُرجى <ph name="BEGIN_LINK"/>محاولة تشغيل بيانات تشخيص الشبكة<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">ظرف مقاس 18 × 23 سم</translation>
-<translation id="4362225295386962644">‏عندما تستخدم كلمة مرور، يحذّرك Brave إذا كان قد تم نشرها على الإنترنت. وأثناء هذه العملية، يتم تشفير كلمات المرور وأسماء المستخدمين حتى لا يتمكّن أي طرف آخر من الاطّلاع عليها، بما في ذلك Brave.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{تم إنشاء المجموعة قبل ساعة واحدة}zero{تم إنشاء المجموعة قبل {NUM_HOURS} ساعة}two{تم إنشاء المجموعة قبل ساعتَين ({NUM_HOURS})}few{تم إنشاء المجموعة قبل {NUM_HOURS} ساعات}many{تم إنشاء المجموعة قبل {NUM_HOURS} ساعة}other{تم إنشاء المجموعة قبل {NUM_HOURS} ساعة}}</translation>
 <translation id="7908648876066812348">جارٍ تفعيل البطاقة الافتراضية</translation>
 <translation id="3733419689526948053">‏<ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح التبويب (Tab) ثم مفتاح Enter للانتقال إلى صفحة ميزة "التحقّق من الأمان" في الإعدادات.</translation>
@@ -4081,7 +4090,9 @@
 <translation id="7911651285409665023">الإغلاق والرجوع إلى "<ph name="TAB_TITLE"/>"</translation>
 <translation id="7912924955815015552">‏تم الاستيراد من Safari</translation>
 <translation id="7916162853251942238">قاعدة الطباعة الفلكسغرافية</translation>
+<translation id="7916802424606434188">فتح النافذة <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> علامة تبويب) في نافذة جديدة</translation>
 <translation id="791698251820376781">لا تسمح لك مؤسستك بتسجيل الدخول</translation>
+<translation id="7918936720558783139">سيتوفّر العرض المحفوظ عند الدفع باستخدام ميزة "الملء التلقائي". <ph name="BEGIN_LINK"/>إدارة العروض<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">‏للوصول بسرعة إلى تذاكرك وبياناتك، مثل تذاكِر الفعاليات وبطاقات الولاء، يمكنك حفظها هي وغير ذلك من الفعاليات والمعلومات من الصفحات التي تتم زيارتها، وليس فقط من النماذج التي يتم ملؤها. ويمكن أن تظهر معلوماتك المحفوظة على أجهزتك وفي منتجات Brave.</translation>
 <translation id="7930282586031445870">‏تم إغلاق شاشة بنود خدمة "الدفع الآجل" (BNPL).</translation>
 <translation id="7932035970207573919">عنوان العمل: <ph name="ADDRESS"/></translation>
@@ -4089,7 +4100,6 @@
 <translation id="7932579305932748336">الطبقة الخارجية</translation>
 <translation id="79338296614623784">أدخِل رقم هاتف صحيحًا</translation>
 <translation id="8329449853370113380">‏يريد عنوان <ph name="URL"/> تشغيل محتوى محمٍ، لذلك ستتحقَّق Brave من هوية جهازك.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">تم السماح باستخدام أدوات استشعار الحركة</translation>
 <translation id="7937163678541954811">‏سيتم تشفير رمز التحقق من هذه البطاقة (CVC) وحفظه في جهازك للدفع بشكل أسرع.</translation>
 <translation id="7937554595067888181">تنتهي الصلاحية في <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4098,6 +4108,7 @@
 <translation id="7942349550061667556">أحمر</translation>
 <translation id="7943397946612013052">تنزيل الملفات محظور</translation>
 <translation id="7943893128817522649">السماح للموقع الإلكتروني بطلب تنزيل ملفات متعدّدة تلقائيًا</translation>
+<translation id="7947144323420971076">يؤدي النقر إلى تفعيل المشاركة</translation>
 <translation id="7947285636476623132">تحقق من عام انتهاء الصلاحية وأعِد المحاولة مرة أخرى</translation>
 <translation id="3227327027957060968">‏<ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>: اضغط على مفتاح التبويب (Tab) ثم Enter للتعرّف على ميزات Brave.</translation>
 <translation id="7947964969544524438">حفظ "رقم المسافر المعروف" بأمان</translation>
@@ -4125,7 +4136,6 @@
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{قبل <ph name="TIME_COUNT"/> دقيقة}=1{قبل ساعة واحدة (<ph name="TIME_COUNT"/>)}two{قبل يوميَن (<ph name="TIME_COUNT"/>)}few{قبل <ph name="TIME_COUNT"/> أيام}many{قبل <ph name="TIME_COUNT"/> يومًا}other{قبل <ph name="TIME_COUNT"/> يوم}}</translation>
 <translation id="798134797138789862">السماح للموقع الإلكتروني بطلب استخدام أجهزة الواقع الافتراضي وبياناتها</translation>
 <translation id="7983569303268727247">جارٍ ملء معلوماتك</translation>
-<translation id="8896585555528145662">‏لا يمكنك زيارة <ph name="SITE"/> الآن لأن الموقع الإلكتروني أرسل بيانات اعتماد مختلطة يتعذر على Brave معالجتها. أخطاء الشبكة والهجمات عليها عادةً ما تكون مؤقتة، لذا ستعمل هذه الصفحة لاحقًا على الأرجح.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">‏تم فتح قائمة مقدّمي خدمة "الدفع الآجل" (BNPL) المتاح لديهم خيار التقسيط بطول الشاشة.</translation>
 <translation id="7990290316254726169">‏يظهر لك هذا التحذير لأنّ هذا الموقع لا يتوافق مع بروتوكول HTTPS ولأنّك في "الوضع المعزول". <ph name="BEGIN_LEARN_MORE_LINK"/>مزيد من المعلومات حول هذا التحذير<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4135,9 +4145,7 @@
 <translation id="7995512525968007366">غير محدد</translation>
 <translation id="7997855386298213183">علامات التبويب المشترَكة</translation>
 <translation id="7999482381722829925">أنشِئ قائمة تحقّق مرتّبة حسب الأولوية لتنظيف غرف المنزل بعمق، مع التركيز على الأماكن التي لا يتم الانتباه إليها غالبًا</translation>
-<translation id="4065553278464642148">‏لا يستطيع هذا الخادم إثبات أنّه <ph name="DOMAIN"/> لأنّه يستخدم شهادة أمان غير موثوقة من قِبل Brave أو إعدادات النظام لتشفير بيانات الزيارات على الويب. وقد يعود ذلك إلى خطأ في الضبط أو مهاجم يحاول اعتراض اتصالك. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>عرض الشهادة<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">جرّب إغلاق علامات التبويب أو البرامج الأخرى لتفريغ مساحة من الذاكرة.</translation>
-<translation id="8002230960325005199">عرض المواقع الإلكترونية ذات الصلة في علامة تبويب جديدة</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
 <translation id="8004582292198964060">المتصفّح</translation>
 <translation id="8009225694047762179">إدارة كلمات المرور</translation>
@@ -4153,6 +4161,7 @@
 <translation id="8029829038322015001">أحمر 1</translation>
 <translation id="8032546467100845887">شفافية</translation>
 <translation id="8035152190676905274">قلم</translation>
+<translation id="803703704549420287">محو الفلاتر</translation>
 <translation id="8037117624646282037">الأشخاص الذين استخدموا الجهاز مؤخرًا</translation>
 <translation id="803771048473350947">ملف</translation>
 <translation id="8038182528865038593">أحمر 2</translation>
@@ -4164,13 +4173,11 @@
 <translation id="8063875539456488183">حفظ السعر وتتبُّعه</translation>
 <translation id="8065767681506419412">تحدّد هذه السياسة أنواع البيانات غير المتوافقة مع نظامك الأساسي الحالي: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">مُدارة بواسطة إعدادات ملفات تعريف الارتباط</translation>
-<translation id="5442778523450464826">‏لقد أدخلت للتو كلمة مرورك في موقع إلكتروني مريب. يمكن لـ Brave مساعدتك. لتغيير كلمة مرورك وإشعار Brave أن حسابك قد يكون معرّضًا للخطر، انقر على "حماية الحساب".</translation>
 <translation id="8070439594494267500">رمز التطبيق</translation>
 <translation id="8075588646978457437">ورق لاصق ذاتي</translation>
 <translation id="7738019368151747786">‏إنشاء "جدول بيانات Brave" جديد بسرعة</translation>
 <translation id="8075898834294118863">إدارة إعدادات المواقع الإلكترونية</translation>
 <translation id="8076492880354921740">علامات التبويب</translation>
-<translation id="546884209099464360">‏قد يتضمّن حسابك على Brave نماذج أخرى من سجلّ التصفّح على <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>، مثل <ph name="BEGIN_LINK_GAA"/>نشاطك على تطبيقات Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8077465698530018904">إزالة المنطقة المحدّدة</translation>
 <translation id="8077669823243888800">ظرف صيني رقم 8</translation>
 <translation id="8078006011486731853">{0,plural, =1{هل تريد تحميل الملف السرّي؟}zero{هل تريد تحميل الملفات السرّية؟}two{هل تريد تحميل الملفَين السرّيَين؟}few{هل تريد تحميل الملفات السرّية؟}many{هل تريد تحميل الملفات السرّية؟}other{هل تريد تحميل الملفات السرّية؟}}</translation>
@@ -4179,7 +4186,6 @@
 <translation id="8079976827192572403">موقع خطير</translation>
 <translation id="8086971161893892807">مسودّة</translation>
 <translation id="8087558780672230449">جارٍ تحميل "<ph name="APP_ORIGIN"/>" لمعالجة دفعتك على "<ph name="MERCHANT_ORIGIN"/>".</translation>
-<translation id="8088680233425245692">تعذّر عرض المقالة.</translation>
 <translation id="808894953321890993">تغيير كلمة المرور</translation>
 <translation id="8091372947890762290">التفعيل قيد الانتظار في الخادم</translation>
 <translation id="8092254339843485299">6 × 8 بوصة</translation>
@@ -4222,14 +4228,15 @@
 <translation id="8163468049564974856">‏يمكنك تفعيل ميزة "الملء التلقائي" لإكمال عمليات الدفع على الإنترنت بأمان. وللعلم، يتم تشفير معلومات بطاقة الدفع في "محفظة Brave".</translation>
 <translation id="8163866351304776260">عمل أربعة ثقوب يسارًا</translation>
 <translation id="8164078261547504572">هل تريد تلقّي رسائل إلكترونية عند انخفاض الأسعار؟</translation>
+<translation id="8421788092011022584">‏قد يتضمّن حسابك على Brave <ph name="BEGIN_LINK_GAA"/>سجلّ Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8169175551046720804">لا يمكن ضبط المفاتيح "<ph name="DATA_CONTROLS_KEYS"/>" في القاموس ذاته.</translation>
 <translation id="8172809706700703589">أريد إنشاء قائمة بمستلزمات رحلتي</translation>
 <translation id="8174047975335711832">معلومات عن الجهاز</translation>
 <translation id="8175053171643471349">إدارة بطاقات الولاء</translation>
+<translation id="817536628389054635">تم ملء معلومات الاتصال: "<ph name="FILLED_TYPES"/>"</translation>
 <translation id="4351627595884993315">‏يتيح لك Brave حفظ بطاقاتك في حسابك على Brave لأنك سجَّلت الدخول. يمكنك تغيير هذا السلوك في الإعدادات.</translation>
 <translation id="8176440868214972690">أرسل مشرف هذا الجهاز بعض المعلومات، مثل الإعدادات أو السياسات، إلى المواقع الإلكترونية التالية.</translation>
 <translation id="818254048113802060">{0,plural, =1{تم حظر <ph name="FILE_NAME"/> بسبب المحتوى.}zero{تم حظر <ph name="FILE_COUNT"/> ملف بسبب المحتوى.}two{تم حظر ملفَين (<ph name="FILE_COUNT"/>) بسبب المحتوى.}few{تم حظر <ph name="FILE_COUNT"/> ملفات بسبب المحتوى.}many{تم حظر <ph name="FILE_COUNT"/> ملفًا بسبب المحتوى.}other{تم حظر <ph name="FILE_COUNT"/> ملف بسبب المحتوى.}}</translation>
-<translation id="4272901805803707638">‏يمكنك متى شئت تغيير محرك البحث من خلال إعدادات Brave. إذا لم يظهر لك محرك البحث المفضّل لديك، فبإمكانك إجراء بحث من موقعه الإلكتروني. وسيظهر محرك البحث هذا في قائمة محركات البحث التي تمت زيارتها مؤخرًا في إعدادات Brave، ويمكنك ضبطه كمحرك البحث التلقائي.</translation>
 <translation id="8188830160449823068">‏تم حفظ رقم الحساب بصيغة IBAN على الجهاز فقط</translation>
 <translation id="8189557652711717875">سيتم استخدام محرك البحث الذي تختاره لتفعيل ميزات مثل البحث عبر شريط العناوين والبحث باستخدام الصور على صفحات الويب.</translation>
 <translation id="8190193880870196235">إذن تديره إحدى الإضافات</translation>
@@ -4318,7 +4325,6 @@
 <translation id="8316555157357957253">يتم استخدامه الآن</translation>
 <translation id="8319414634934645341">استخدام المفتاح الموسع</translation>
 <translation id="831997045666694187">مساءً</translation>
-<translation id="8425450156395369987">‏يمكنك متى شئت تغيير محرك البحث من خلال إعدادات Brave.</translation>
 <translation id="8321476692217554900">الإشعارات</translation>
 <translation id="8323505966575306467">إضافة المزيد من الحماية لكلمات المرور</translation>
 <translation id="832547548543012337">حذف جواز السفر</translation>
@@ -4330,6 +4336,7 @@
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/>، مطلوب</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">تم الانضمام، والتفاصيل غير متوفّرة</translation>
 <translation id="8344776605855290140">تم فتح تسجيل البطاقة الافتراضية بطول الشاشة.</translation>
 <translation id="834805203690963649">يمكن للمهاجمين قراءة أو تغيير المعلومات التي يتم إرسالها أو تلقّيها من الموقع الإلكتروني.</translation>
 <translation id="8349305172487531364">شريط الإشارات</translation>
@@ -4342,6 +4349,7 @@
 <translation id="8363929499301563123">ملفات تعريف الارتباط الخاصة بالمواقع الإلكترونية (سيتم الاحتفاظ بحالة تسجيل الدخول على المواقع الإلكترونية التي تمت زيارتها مؤخرًا)</translation>
 <translation id="8364627913115013041">لم يتم ضبطها.
 </translation>
+<translation id="8364664414979300296">يمكنك إضافة علامات تبويب وصور والمزيد لتحسين بحثك</translation>
 <translation id="836616551641291797">مزيد من المعلومات حول كيفية إدارة المتصفِّح</translation>
 <translation id="8367705492654390392">يمكنك طرح أي سؤال</translation>
 <translation id="8368001212524806591">تتبُّع السعر</translation>
@@ -4354,7 +4362,7 @@
 <translation id="2790916299775928255">‏اللوحة الجانبية لمحرك بحث Brave</translation>
 <translation id="8377507422902936905">الطلبات</translation>
 <translation id="837840316697671463">إذا لم تتمكن من العثور على ملف على جهازك، ابحث عنه في <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="8378714024927312812">بإدارة مؤسستك</translation>
+<translation id="8378714024927312812">تحت إدارة مؤسستك</translation>
 <translation id="8380941800586852976">خطير</translation>
 <translation id="8381674639488873545">قد يتم تحصيل هذه الرسوم لمرة واحدة أو بشكل متكرِّر، وقد تكون غير واضحة. <ph name="BEGIN_LINK"/>عرض على أي حال<ph name="END_LINK"/></translation>
 <translation id="8382097126743287270">وضع ملء الشاشة تلقائيًا</translation>
@@ -4371,6 +4379,7 @@
 <translation id="15931837016421186">‏إدارة نوع المعلومات التي تريد مزامنتها في إعدادات متصفّح Brave</translation>
 <translation id="8405621913275228683">تم فقدان الصورة الممسوحة ضوئيًا بسبب خطأ غير معروف</translation>
 <translation id="8406071103346257942">إيقاف استخدام ميزة "قفل الشاشة" لملء كلمات المرور.</translation>
+<translation id="8407618705357144341">‏الانضمام إلى Microsoft Entra:</translation>
 <translation id="8409413588194360210">معالجات الدفع</translation>
 <translation id="8410956920192583322">يمكنك الدفع شهريًا أو على 4 أقساط</translation>
 <translation id="8412145213513410671">الأعطال (<ph name="CRASH_COUNT"/>)</translation>
@@ -4429,7 +4438,6 @@
 <translation id="8513580896341796021">بدأت عملية التنزيل. للاطّلاع عليها، اضغط على |<ph name="ACCELERATOR"/>|.</translation>
 <translation id="8515544520486085367">الملء التلقائي لبيانات الدفع</translation>
 <translation id="8519753333133776369">‏جهاز HID سمحَ به مشرفك</translation>
-<translation id="1426902392270366682">‏يمكن أن يساعدك Brave على حماية حسابك على Brave وتغيير كلمة المرور.</translation>
 <translation id="8523574453888018351">أريد تعلُّم لغة جديدة</translation>
 <translation id="852450791482410042">الدفع الآن</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4443,7 +4451,6 @@
 <translation id="8541579497401304453">تواصَل مع نشاط تجاري من خلال بدء مكالمة هاتفية.</translation>
 <translation id="8542014550340843547">وضع ثلاثة دبابيس في الأسفل</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">‏يحاول Brave تعديل إعدادات ميزة "الملء التلقائي" لبيانات طُرق الدفع.</translation>
 <translation id="8544303911974837265">بوليستر</translation>
 <translation id="8545237556624168656">لاستخدام هذه الميزة، يجب تسجيل الدخول إلى حساب بريدك الإلكتروني</translation>
 <translation id="854548366864113872">خيار السعر العالي</translation>
@@ -4459,12 +4466,13 @@
 <translation id="8559762987265718583">تعذر إنشاء اتصال خاص بـ <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> نظرًا لأن التاريخ والوقت للجهاز (<ph name="DATE_AND_TIME"/>) غير صحيحين.</translation>
 <translation id="8564182942834072828">مستندات مفصولة/نُسخ مفصولة</translation>
 <translation id="8564466070529550495">البطاقة الافتراضية غير متوفّرة حاليًا، لذا يُرجى إعادة المحاولة لاحقًا.</translation>
-<translation id="6357650538613458024">‏يمكنك مساعدة Brave في فهم النماذج المعقّدة وملئها بشكل أفضل من خلال معالجة البيانات بأمان على خوادم Brave. وللعلم، ستظل معلوماتك خاصة ولا يراجعها أي شخص.</translation>
+<translation id="4764754838347156633">‏يُوصي Brave بإعادة تحديد كلمة المرور <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> في حال إعادة استخدامها في مواقع إلكترونية أخرى.</translation>
 <translation id="8574570240981266561">تم حذف العنصر</translation>
 <translation id="8577192028579836704">كل خيارات السعر العادي هي ‫<ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">البطاقة الافتراضية غير متوفّرة</translation>
 <translation id="8579000896558714521">تجاوُز لوحة المفاتيح</translation>
 <translation id="531351359448899534">‏تم تسجيل الدخول باستخدام خدمة من Brave مثل "مدير كلمات المرور في Brave"</translation>
+<translation id="8580478010934016252">الانتقال إلى طرق الدفع</translation>
 <translation id="8581064022803799721">تم حفظ هذه الصفحة في مجلد "<ph name="LAST_BOOKMARKS_FOLDER"/>".</translation>
 <translation id="858637041960032120">إضافة رقم هاتف
 </translation>
@@ -4500,6 +4508,7 @@
 <translation id="8663226718884576429">ملخّص الطلب و<ph name="TOTAL_LABEL"/> وتفاصيل إضافية</translation>
 <translation id="8663909737634214500">قرص ضوئي</translation>
 <translation id="8664326323360157684">حذف بيانات التصفّح…</translation>
+<translation id="8671317591140346153">كل أنشطة التصفّح</translation>
 <translation id="8671519637524426245">قيمة <ph name="SECURE_DNS_SALT"/> لا تستوفي متطلبات الحجم.</translation>
 <translation id="867224526087042813">التوقيع</translation>
 <translation id="8675446170353411473">جارٍ الآن تحميل ملفاتك إلى <ph name="CLOUD_PROVIDER"/></translation>
@@ -4541,7 +4550,6 @@
 <translation id="8734529307927223492">يدير <ph name="MANAGER"/> الجهاز <ph name="DEVICE_TYPE"/>.</translation>
 <translation id="8736059027199600831">30 × 40 بوصة</translation>
 <translation id="8737685506611670901">فتح روابط <ph name="PROTOCOL"/> بدلاً من <ph name="REPLACED_HANDLER_TITLE"/></translation>
-<translation id="6326805297893828864">‏لإنشاء اتصال آمن، فإنك بحاجة إلى ضبط ساعتك بشكل صحيح. وذلك لأن الشهادات التي تستخدمها المواقع الإلكترونية لتعريف نفسها تكون صالحة فقط لفترات محددة من الوقت. فإذا كانت ساعة جهازك غير صحيحة، فلن يتمكن Brave من التحقق من هذه الشهادات.</translation>
 <translation id="8740359287975076522">‏تعذر العثور على &lt;/abbr&gt;عنوان نظام أسماء النطاقات (DNS)‏&lt;abbr id="dnsDefinition"&gt; لـ <ph name="HOST_NAME"/>. جارٍ تشخيص المشكلة.</translation>
 <translation id="874918643257405732">وضع إشارة مرجعية لعلامة التبويب هذه</translation>
 <translation id="8749274696886550762">يبدو أنّ هذا الموقع الإلكتروني غير مناسب</translation>
@@ -4573,7 +4581,6 @@
 <translation id="8790007591277257123">إعادة الح&amp;ذف</translation>
 <translation id="8790668801880409584">حفظ معلومات السفر وملؤها</translation>
 <translation id="8792272652220298572">بلاستيك (لامع)</translation>
-<translation id="5304100303568917877">‏قد تفقد إمكانية الوصول إلى حسابك على <ph name="ORG_NAME"/> أو تتعرض لسرقة هويتك. لذا يوصي Brave بتغيير كلمة مرورك الآن.</translation>
 <translation id="8792626944327216835">الميكروفون</translation>
 <translation id="9156291179464624174">‏تم تفعيل "وصلات Brave Enterprise" على متصفّحك من قِبل <ph name="ENROLLMENT_DOMAIN"/>. لدى هذه الوصلات إذن بالوصول إلى بعض بياناتك.</translation>
 <translation id="8796062699363039080">إعدادات <ph name="OPERATING_SYSTEM"/></translation>
@@ -4581,6 +4588,7 @@
 <translation id="8800034312320686233">هل الموقع الإلكتروني لا يعمل؟</translation>
 <translation id="8803251172194676606">أريد تصميم برنامج لياقة بدنية مخصّصًا</translation>
 <translation id="8803526663383843427">عندما يكون الإعداد مفعَّلاً</translation>
+<translation id="8804164990146287819">سياسة الخصوصية</translation>
 <translation id="8805819170075074995">‏إدخال في القائمة "<ph name="LANGUAGE_ID"/>": تم تجاهل الإدخال لأنه مضمّن في سياسة SpellcheckLanguage أيضًا.</translation>
 <translation id="8806696968588872703">بلاستيك (برّاق)</translation>
 <translation id="8807160976559152894">القطع بعد كل صفحة</translation>
@@ -4602,14 +4610,12 @@
 <translation id="883848425547221593">إشارات مرجعية أخرى</translation>
 <translation id="8842351563145134519">تم فتح قائمة طرق الدفع في النصف السفلي من الشاشة والتي يمكن ملء بياناتها باللمس.</translation>
 <translation id="884264119367021077">عنوان الشحن</translation>
-<translation id="5917968343741192617">‏يفهم Brave النماذج بشكل أفضل ويمكنه ملء بياناتها تلقائيًا بشكل أسرع</translation>
 <translation id="8845586173202501576">أريد إنشاء جدول زمني للدراسة لمدة 7 أيام للاستعداد لامتحاني القادم باستخدام تقنية "بومودورو" والتكرار المتباعد، علمًا بأنّني لا أريد الدراسة بشكل مكثّف في اليوم السابق للاختبار، لذا احرِص على أن يتضمّن اليوم السابق مراجعة خفيفة وقسطًا كافيًا من النوم</translation>
 <translation id="8849032795302265570">خطوات سهلة لإدارة طريقة تصفُّح موظفيك للويب</translation>
 <translation id="8849231003559822746">130 × 180 ملم</translation>
 <translation id="884923133447025588">لم يتمّ العثور على أي آلبة إبطال.</translation>
 <translation id="8849262850971482943">يمكنك استخدام بطاقتك الافتراضية للحصول على مستوى أعلى من الأمان.</translation>
 <translation id="7487066225574140895">‏مشاركة مع Brave</translation>
-<translation id="4764754838347156633">‏يُوصي Brave بإعادة تحديد كلمة المرور <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> في حال إعادة استخدامها في مواقع إلكترونية أخرى.</translation>
 <translation id="885906927438988819">‏إذا تم التأكُد من عدم ورود أخطاء إملائية، يُرجى <ph name="BEGIN_LINK"/>محاولة تشغيل بيانات التشخيص لشبكة Windows<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">‏تعذَّر حفظ هذه المعلومات في "محفظة Brave". وبدلاً من ذلك، تم حفظها في Brave على هذا الجهاز. وسيعرض Brave خيار حفظها في "محفظة Brave" عند استخدامها المرة القادمة.</translation>
 <translation id="8863218129525348270">للدفع بشكلٍ أسرع في المرة القادمة، احفظ تفاصيل بطاقتك في جهازك</translation>
@@ -4642,7 +4648,7 @@
 <translation id="8903998444169664879">يجب إثبات هويتك لتغيير إعدادات الدفع</translation>
 <translation id="890493561996401738">‏إزالة زر "الاقتراحات"، اضغط على مفتاح Enter لإزالة، <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">‫8 × 10 بوصة</translation>
-<translation id="4805806622840861220">‏إعادة تشغيل Brave</translation>
+<translation id="2684652081942622950">‏حساب Brave‏</translation>
 <translation id="8918062451146297192">‏رمز التحقق من البطاقة (CVC) للبطاقة الافتراضية</translation>
 <translation id="8919895429178014996">إخفاء جميع العناصر</translation>
 <translation id="8919989290032064330">هل نبدأ بإثبات هويتك لاستخدام ميزة "الملء التلقائي" لإدخال بيانات طريقة الدفع؟</translation>
@@ -4673,6 +4679,7 @@
 <translation id="8975263830901772334">أسماء الملفات التي طبعتها</translation>
 <translation id="8982884016487650216">‏تمّ تحميل ملف PDF</translation>
 <translation id="8983369100812962543">يمكنك الآن تغيير حجم التطبيق.</translation>
+<translation id="8984453891367472218">الترتيب حسب المجموعات</translation>
 <translation id="8984785270737450103">ميزة المشاركة غير مفعَّلة حاليًا</translation>
 <translation id="8985112471026018799">حفظ البطاقة لإتمام عمليات الدفع بشكل أسرع</translation>
 <translation id="447219378802101672">‏<ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح Tab ثم مفتاح Enter لعرض سجلّ التصفُّح في Brave.</translation>
@@ -4733,28 +4740,23 @@
 <translation id="9073799351042754113">لقد اخترت إيقاف تحذيرات الأمان لهذا الموقع الإلكتروني.</translation>
 <translation id="907426083053157749">هاتف <ph name="MANUFACTURER"/></translation>
 <translation id="9075717835386447447">بنّي فاتح 1</translation>
-<translation id="8582968438435503394">‏لتقديم اقتراحات وتحسين هذه الميزة، تتم مشاركة عنوان URL للصفحة ومحتواها مع Brave. يمكنك متى شئت تغيير رأيك والتعرُّف على <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">مطلوب مزيد من المعلومات</translation>
 <translation id="9080712759204168376">ملخص الطلبات</translation>
 <translation id="908365381820697818">‏يمكنك الآن العثور على المعلومات وملؤها من Gmail والمزيد</translation>
 <translation id="9084304544887760521">يمكنك تلقّي رسائل إلكترونية على <ph name="EMAIL"/> عند انخفاض أسعار العناصر التي تتّبعها على أي موقع إلكتروني.</translation>
 <translation id="9089260154716455634">سياسة "التوقف عن العمل":</translation>
 <translation id="9090243919347147717">المرفقات</translation>
-<translation id="9090548458280093580">البحث في السجلّ باستخدام الذكاء الاصطناعي</translation>
 <translation id="9094424186948667194">الوصول إلى التطبيقات والخدمات الأخرى على هذا الجهاز</translation>
 <translation id="9094544726794842788">عند النقر على زر "لا يعجبني"، يتم فتح نموذج لإرسال ملاحظات مفصّلة حول سبب عدم إعجابك بهذه النتائج.</translation>
 <translation id="9094809883254050729">يؤدي هذا الإجراء إلى ملء النموذج تلقائيًا في المرة القادمة. ويتم تشفير البطاقة عند حفظها.</translation>
 <translation id="7650489975492745604">‏<ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح Tab ثم مفتاح Enter لضبط Brave كمتصفِّح تلقائي للنظام في إعدادات iOS</translation>
 <translation id="9101450247048146228">استخدام الكاميرا وتحريكها (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">الدُرج 1</translation>
-<translation id="6373940988468425649">‏يستخدم <ph name="SITE"/> التشفير عادة لحماية معلوماتك. عندما حاول Brave الاتصال بموقع <ph name="SITE"/> هذه المرة، أرجَع الموقع الإلكتروني بيانات اعتماد غير عادية وغير صحيحة. وقد يحدث هذا عندما يحاول أحد المهاجمين التظاهر بأنه موقع <ph name="SITE"/>، أو إذا قاطعت شاشة تسجيل دخول Wi-Fi الاتصال. ولكن لا تزال معلوماتك آمنة نظرًا لأن Brave أوقَفَ الاتصال قبل تبادل أي بيانات.</translation>
 <translation id="9107199998619088551">تدير "<ph name="MANAGER"/>" ملفك الشخصي</translation>
 <translation id="9107467864910557787">تتم إدارة متصفِّحك من خلال <ph name="MANAGER"/></translation>
 <translation id="91108059142052966">تحظر سياسة المشرف إمكانية مشاركة الشاشة مع <ph name="APPLICATION_TITLE"/> عند عرض محتوى سري.</translation>
 <translation id="9114101423898634479">إضافة رقم المسافر المعروف</translation>
 <translation id="9114524666733003316">جارٍ التحقق من البطاقة...</translation>
-<translation id="3582535072753734287">‏لا تتم إدارة هذا المتصفِّح من خلال شركة أو مؤسسة أخرى. وقد تتم إدارة النشاط على هذا الجهاز خارج Brave. <ph name="BEGIN_LINK"/>مزيد من المعلومات<ph name="END_LINK"/></translation>
-<translation id="2628864952962474930">‏<ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>، اضغط على مفتاح التبويب (Tab)، ثم Enter لاستئناف عملية البحث والاطّلاع على النشاط ذي الصلة في سجلّ Brave.</translation>
 <translation id="9119042192571987207">تم التحميل</translation>
 <translation id="9119764377203471454">تتعذَّر إضافة المرفقات</translation>
 <translation id="9120593907434185157">حفظ العنوان</translation>
@@ -4780,6 +4782,7 @@
 <translation id="9155211586651734179">تم ربط أجهزة صوتية ملحقة.</translation>
 <translation id="9157595877708044936">جارٍ الإعداد...</translation>
 <translation id="9158491153040481956">‏لقد غيّرْت مؤخرًا كلمة مرور تم رصدها في عملية اختراق علنية للبيانات. إذا واجهتك مشكلة، سيساعدك "مدير كلمات المرور في Brave" في تسجيل الدخول.</translation>
+<translation id="9161172953291434881">هل تثق بهذا الموقع الإلكتروني لمشاركة بياناتك معه؟</translation>
 <translation id="9161794544616754735">{0,plural, =1{قد يتضمّن الملف "<ph name="FILE_NAME"/>" محتوى حسّاسًا.}zero{قد يتضمّن <ph name="FILE_COUNT"/> ملف محتوى حسّاسًا.}two{قد يتضمّن ملفان (<ph name="FILE_COUNT"/>) محتوى حسّاسًا.}few{قد تتضمّن <ph name="FILE_COUNT"/> ملفات محتوى حسّاسًا.}many{قد يتضمّن <ph name="FILE_COUNT"/> ملفًا محتوى حسّاسًا.}other{قد يتضمّن <ph name="FILE_COUNT"/> ملف محتوى حسّاسًا.}}</translation>
 <translation id="9162097962559874470">‫<ph name="ORIGIN"/> – للخروج من وضع "ملء الشاشة"، اضغط على |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">‏رسالة Slack</translation>
@@ -4808,12 +4811,10 @@
 <translation id="9192361865877479444">معدن (غير لامع)</translation>
 <translation id="9193018794001479794">أسلوب مفصَّل</translation>
 <translation id="9194783551575429711">طرح سؤال في "<ph name="AI_ENGINE_NAME"/>"</translation>
-<translation id="6436745840109002184">‏عندما تفرض مؤسستك قيودًا على حفظ المعلومات في حسابك على Brave، لن تتمكّن من مشاركة مجموعات علامات التبويب أو الانضمام إليها</translation>
 <translation id="1909245870069628406">‏قد يتضمّن حسابك على Brave نماذج أخرى من سجلّ التصفّح على <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/></translation>
 <translation id="9199905725844810519">تم حظر الطباعة</translation>
 <translation id="9204089334327209740">بعد اكتمال عملية التحميل، يمكنك تعديل ملفاتك في <ph name="CLOUD_PROVIDER"/>. وستتم إزالة مساحة التخزين المحلية تلقائيًا، بما في ذلك أي ملفات في "المهملات".</translation>
 <translation id="9205078245616868884">يتم ترميز بياناتك باستخدام عبارة مرور المزامنة. أدخلها لبدء المزامنة.</translation>
-<translation id="9207861905230894330">تعذّرت إضافة مقالة.</translation>
 <translation id="9209339767782560829">حدثت مشكلة أثناء استخدام شهادة تسجيل الدخول.</translation>
 <translation id="9210152531668884481">أوافق</translation>
 <translation id="9213433120051936369">تخصيص المظهر</translation>
@@ -4829,13 +4830,11 @@
 <translation id="931598121743515856">‏يجب أن تكون قيمة الشراء أكثر من ‎<ph name="CHECKOUT_AMOUNT_MINIMUM"/></translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385">‏هل تريد منح "<ph name="APP_NAME"/>" إذنًا بإعداد شبكات Wi-Fi؟</translation>
-<translation id="7486559383537872796">‏قد لا تتمكّن من الوصول إلى حسابك على Brave. لذا ينصح Brave بتغيير كلمة مرورك الآن. وسيُطلَب منك تسجيل الدخول.</translation>
 <translation id="937885410143139026">تم إرسال البيانات إلى وحدة تحكّم المشرف.</translation>
 <translation id="939736085109172342">مجلد جديد</translation>
 <translation id="940524522703752213">سيبدأ تحميل الملف إلى <ph name="CLOUD_PROVIDER"/> بعد <ph name="MINUTES"/> دقيقة</translation>
 <translation id="943185096918807504">‏الحد الأقصى لمبلغ الشراء: ‎<ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">يتيح هذا الإعداد عرض المكافآت والمزايا المتاحة لبطاقاتك عند الدفع. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>مزيد من المعلومات عن مزايا البطاقات<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">‏في حال حفظ هذه البطاقة على هذا الجهاز، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="1283739678317676574">‏<ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>: اضغط على مفتاح التبويب (Tab) ثم Enter لإنشاء موقع إلكتروني جديد في "مواقع Brave" بسرعة.</translation>
 <translation id="949026252328034572">انضمَ أعضاء يبلغ عددهم <ph name="MEMBER_COUNT"/> إلى مجموعة علامات التبويب "<ph name="GROUP_NAME"/>"</translation>
 <translation id="949314938206378263">‏لقد طلبت زيارة هذا الموقع الإلكتروني. يمكن لأحد والدَيك الرد على هذا الطلب في تطبيق Family Link.</translation>
@@ -4853,7 +4852,6 @@
 <translation id="961856697154696964">حذف بيانات التصفّح</translation>
 <translation id="961930410699694996">تم السماح بتحديد الموقع الجغرافي هذه المرّة.</translation>
 <translation id="962484866189421427">قد يحاول هذا المحتوى تثبيت تطبيقات مضللة تظهر كبرامج أخرى أو تجمع بيانات قد تُستخدم لتتبعك. <ph name="BEGIN_LINK"/>العرض على أي حال<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">‏بموجب القانون الساري في منطقتك، يطلب منك Brave اختيار محرك البحث التلقائي. إنّ محركات البحث هذه رائجة في منطقتك ويتم عرضها بترتيب عشوائي.</translation>
 <translation id="963988220224168636">‏إضافة رقم الإنصاف (Redress number) بأمان إلى "محفظة Brave"</translation>
 <translation id="964050462028070434">إدارة كلمات المرور ومفاتيح المرور…</translation>
 <translation id="964681140808832181">نعم، أريد الإلغاء</translation>
@@ -4862,7 +4860,6 @@
 <translation id="973788791897303708">مجموعة علامات التبويب هذه ممتلئة</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{بدون}=1{عنصر واحد}two{عنصران (#)}few{# عناصر}many{# عنصرًا}other{# عنصر}}</translation>
 <translation id="976522784004777030">5 × 8 بوصة</translation>
-<translation id="3027500266970040515">‏في حال حفظ هذه البطاقة في "محفظة Brave"، سيتم ملء بياناتها تلقائيًا لإجراء عمليات الشراء من خلال Brave</translation>
 <translation id="979107176848483472">تتم إدارة متصفِّحك وملفك الشخصي من خلال <ph name="DOMAIN"/>.</translation>
 <translation id="981121421437150478">بلا اتصال</translation>
 <translation id="98237783946365638">‏حفظ معلومات بطاقة الهوية بأمان في "محفظة Brave"</translation>
@@ -4884,6 +4881,7 @@
     &lt;li&gt;حاوِل إلغاء تثبيت "<ph name="SOFTWARE_NAME"/>" أو إيقاف&lt;/li&gt;
     &lt;li&gt;حاوِل الاتصال بشبكة أخرى&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">‏قد يتضمّن حسابك على Brave نماذج أخرى من سجلّ التصفّح على <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>، مثل زيارات التصفّح التلقائي في <ph name="BEGIN_LINK_GAA"/>سجلّ Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">‏إضافة رقم الحساب بصيغة IBAN</translation>
 <translation id="995782501881226248">YouTube</translation>

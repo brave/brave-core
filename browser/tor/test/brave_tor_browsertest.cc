@@ -25,12 +25,12 @@
 #include "base/test/thread_test_helper.h"
 #include "base/time/time.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/tor/test/tor_test_utils.h"
 #include "brave/browser/tor/tor_profile_manager.h"
 #include "brave/browser/tor/tor_profile_service_factory.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/components/brave_component_updater/browser/brave_component.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
-#include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/tor/brave_tor_client_updater.h"
 #include "brave/components/tor/brave_tor_pluggable_transport_updater.h"
@@ -44,7 +44,6 @@
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/prefs/incognito_mode_prefs.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/autofill/chrome_autofill_client.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/common/chrome_paths.h"
@@ -52,6 +51,7 @@
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_client.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
 #include "components/autofill/core/browser/foundations/browser_autofill_manager.h"
 #include "components/crx_file/id_util.h"
@@ -73,9 +73,8 @@ void TestAutofillInWindow(content::WebContents* active_contents,
                           const GURL& fake_url,
                           bool enabled) {
   // Logins.
-  autofill::ChromeAutofillClient* autofill_client =
-      autofill::ChromeAutofillClient::FromWebContentsForTesting(
-          active_contents);
+  autofill::ContentAutofillClient* autofill_client =
+      autofill::ContentAutofillClient::FromWebContents(active_contents);
   EXPECT_EQ(autofill_client->IsAutocompleteEnabled(), enabled);
   // Passwords.
   ChromePasswordManagerClient* client =
@@ -104,33 +103,6 @@ struct MockTorLauncherObserver : public TorLauncherObserver {
   MOCK_METHOD(void, OnTorControlEvent, (const std::string& event), (override));
   MOCK_METHOD(void, OnTorLogUpdated, (), (override));
 };
-
-void DownloadTorComponent(const std::string& component_id) {
-  base::ScopedAllowBlockingForTesting allow_blocking;
-
-  base::FilePath test_data_dir;
-  base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
-
-#if BUILDFLAG(IS_WIN)
-  const char platform[] = "win";
-#elif BUILDFLAG(IS_MAC)
-  const char platform[] = "mac";
-#elif BUILDFLAG(IS_LINUX)
-  const char platform[] = "linux";
-#endif
-
-  const auto component_dir = test_data_dir.AppendASCII("tor")
-                                 .AppendASCII("components")
-                                 .AppendASCII(platform)
-                                 .AppendASCII(component_id);
-  ASSERT_TRUE(base::PathExists(component_dir)) << component_dir;
-
-  base::FilePath user_data_dir;
-  base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir);
-
-  ASSERT_TRUE(base::CopyDirectory(
-      component_dir, user_data_dir.AppendASCII(component_id), true));
-}
 
 bool CheckComponentExists(const std::string& component_id) {
   base::ScopedAllowBlockingForTesting allow_blocking;
@@ -165,12 +137,12 @@ class BraveTorBrowserTest : public InProcessBrowserTest {
   }
 
   void DownloadTorClient() const {
-    DownloadTorComponent(crx_file::id_util::GenerateIdFromHash(
+    tor::test::DownloadTorComponent(crx_file::id_util::GenerateIdFromHash(
         tor::kTorClientComponentPublicKeySHA256));
   }
 
   void DownloadTorPluggableTransports() const {
-    DownloadTorComponent(crx_file::id_util::GenerateIdFromHash(
+    tor::test::DownloadTorComponent(crx_file::id_util::GenerateIdFromHash(
         tor::kTorPluggableTransportComponentPublicKeySHA256));
   }
 

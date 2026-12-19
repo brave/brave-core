@@ -310,6 +310,30 @@ export default defineConfig([
     },
   },
   {
+    // The isolate runner is copied out of the checkout and run on test hosts
+    // without node_modules, so it may only import Node.js built-ins and files
+    // of build/isolate/runner/.
+    files: [
+      'build/isolate/run.mts',
+      'build/isolate/runner/**/*.{js,cjs,mjs,ts,cts,mts}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!node:|\\./(?:runner/)?[^/]+$)',
+              message:
+                'The isolate runner may only import node: built-ins and '
+                + 'files of build/isolate/runner/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Test data files; skips some non-important rules.
     files: ['test/data/**/*.js'],
     rules: {

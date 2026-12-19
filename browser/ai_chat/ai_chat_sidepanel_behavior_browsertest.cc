@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -11,6 +12,8 @@
 #include <vector>
 
 #include "base/containers/span.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
@@ -36,6 +39,7 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -50,7 +54,9 @@
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/media_stream_request.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "content/public/browser/web_ui.h"
@@ -64,6 +70,8 @@
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/common/mediastream/media_stream_request.h"
+#include "third_party/blink/public/mojom/mediastream/media_stream.mojom.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/gfx/animation/animation_container.h"
 #include "ui/gfx/animation/animation_test_api.h"
@@ -646,6 +654,52 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   EXPECT_TRUE(status_bubble_url().is_empty());
 }
 
+// Dictation asks the panel's WebContents delegate for the microphone.
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       MovableSidePanelGrantsMicrophone) {
+  if (!IsMoveToSidePanelEnabled()) {
+    GTEST_SKIP() << "Only the movable side panel handles media access.";
+  }
+  // `OK` needs a microphone.
+  MediaCaptureDevicesDispatcher::GetInstance()->SetTestAudioCaptureDevices(
+      {blink::MediaStreamDevice(
+          blink::mojom::MediaStreamType::DEVICE_AUDIO_CAPTURE, "mic", "Mic")});
+
+  SidePanelCoordinator::From(browser())->Show(SidePanelEntry::Id::kChatUI);
+  content::WebContents* contents = ai_chat::GetSidePanelWebContents(browser());
+  ASSERT_TRUE(contents);
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+
+  // The request that `SpeechRecognitionManagerImpl` makes.
+  content::RenderFrameHost* frame = contents->GetPrimaryMainFrame();
+  const content::MediaStreamRequest request(
+      frame->GetProcess()->GetDeprecatedID(), frame->GetRoutingID(),
+      /*page_request_id=*/0, frame->GetLastCommittedOrigin(),
+      /*user_gesture=*/false, blink::MEDIA_DEVICE_ACCESS,
+      /*requested_audio_device_ids=*/{},
+      /*requested_video_device_ids=*/{},
+      blink::mojom::MediaStreamType::DEVICE_AUDIO_CAPTURE,
+      blink::mojom::MediaStreamType::NO_SERVICE,
+      /*disable_local_echo=*/false,
+      /*request_pan_tilt_zoom_permission=*/false,
+      /*captured_surface_control_active=*/false);
+
+  ASSERT_TRUE(contents->GetDelegate());
+  base::test::TestFuture<blink::mojom::MediaStreamRequestResult> result;
+  contents->GetDelegate()->RequestMediaAccessPermission(
+      contents, request,
+      base::BindOnce(
+          [](base::OnceCallback<void(blink::mojom::MediaStreamRequestResult)>
+                 done,
+             const blink::mojom::StreamDevicesSet&,
+             blink::mojom::MediaStreamRequestResult result,
+             std::unique_ptr<content::MediaStreamUI>) {
+            std::move(done).Run(result);
+          },
+          result.GetCallback()));
+  EXPECT_EQ(blink::mojom::MediaStreamRequestResult::OK, result.Get());
+}
+
 // The reverse move takes the live AI Chat conversation hosted in the (global)
 // side panel and moves it into a full-page tab (preserving state), then closes
 // the panel. It only engages with the move feature and the global side panel
@@ -1090,7 +1144,7 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
         browser(),
         ai_chat::ConversationUrl(
             conversation_handler_->get_conversation_uuid()),
-        WindowOpenDisposition::kNewForegroundTab,
+        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
     return WaitForEntriesFrame(
         browser()->tab_strip_model()->GetActiveWebContents());

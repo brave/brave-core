@@ -163,13 +163,6 @@ where
         /// The DIE to use.
         offset: DieReference<Offset>,
     },
-    /// Compute the value of a variable and push it on the stack.
-    ///
-    /// Represents `DW_OP_GNU_variable_value`.
-    VariableValue {
-        /// The `.debug_info` offset of the variable.
-        offset: DebugInfoOffset<Offset>,
-    },
     /// Compute the address of a thread-local variable and push it on
     /// the stack.
     TLS,
@@ -273,10 +266,6 @@ where
         /// The DIE of the base type.
         base_type: UnitOffset<Offset>,
     },
-    /// Indicates that the value in the computed location is uninitialized.
-    ///
-    /// Represents `DW_OP_GNU_uninit`.
-    Uninitialized,
     /// The index of a local in the currently executing function.
     ///
     /// Represents `DW_OP_WASM_location 0x00`.
@@ -357,7 +346,10 @@ where
 {
     /// Return true if the piece is empty.
     pub fn is_empty(&self) -> bool {
-        matches!(*self, Location::Empty)
+        match *self {
+            Location::Empty => true,
+            _ => false,
+        }
     }
 }
 
@@ -655,9 +647,8 @@ where
             }
             constants::DW_OP_piece => {
                 let size = bytes.read_uleb128()?;
-                let size_in_bits = size.checked_mul(8).ok_or(Error::InvalidPieceSize(size))?;
                 Ok(Operation::Piece {
-                    size_in_bits,
+                    size_in_bits: 8 * size,
                     bit_offset: None,
                 })
             }
@@ -695,12 +686,6 @@ where
                 let value = bytes.read_offset(encoding.format)?;
                 Ok(Operation::Call {
                     offset: DieReference::DebugInfoRef(DebugInfoOffset(value)),
-                })
-            }
-            constants::DW_OP_GNU_variable_value => {
-                let value = bytes.read_offset(encoding.format)?;
-                Ok(Operation::VariableValue {
-                    offset: DebugInfoOffset(value),
                 })
             }
             constants::DW_OP_form_tls_address | constants::DW_OP_GNU_push_tls_address => {
@@ -806,7 +791,6 @@ where
                     base_type: UnitOffset(base_type),
                 })
             }
-            constants::DW_OP_GNU_uninit => Ok(Operation::Uninitialized),
             constants::DW_OP_WASM_location => match bytes.read_u8()? {
                 0x0 => {
                     let index = bytes.read_uleb128_u32()?;
@@ -855,7 +839,6 @@ enum EvaluationWaiting<R: Reader> {
     TypedLiteral { value: R },
     Convert,
     Reinterpret,
-    WasmValue,
 }
 
 /// The state of an `Evaluation` after evaluating a DWARF expression.
@@ -887,27 +870,6 @@ pub enum EvaluationResult<R: Reader> {
         register: Register,
         /// The DIE of the base type or 0 to indicate the generic type
         base_type: UnitOffset<R::Offset>,
-    },
-    /// The `Evaluation` needs the value of a WebAssembly local. Once the caller
-    /// determines what value to provide it should resume the `Evaluation` by
-    /// calling `Evaluation::resume_with_wasm_value`.
-    RequiresWasmLocal {
-        /// The index of a local.
-        index: u32,
-    },
-    /// The `Evaluation` needs the value of a WebAssembly global. Once the caller
-    /// determines what value to provide it should resume the `Evaluation` by
-    /// calling `Evaluation::resume_with_wasm_value`.
-    RequiresWasmGlobal {
-        /// The index of a global.
-        index: u32,
-    },
-    /// The `Evaluation` needs the value of a WebAssembly operand-stack item.
-    /// Once the caller determines what value to provide it should resume the
-    /// `Evaluation` by calling `Evaluation::resume_with_wasm_value`.
-    RequiresWasmStack {
-        /// The index of the stack item. 0 is the bottom of the operand stack.
-        index: u32,
     },
     /// The `Evaluation` needs the frame base address to proceed further.  Once
     /// the caller determines what value to provide it should resume the
@@ -1026,24 +988,6 @@ impl<R: Reader> OperationIter<R> {
     }
 }
 
-#[cfg(feature = "fallible-iterator")]
-impl<R: Reader> fallible_iterator::FallibleIterator for OperationIter<R> {
-    type Item = Operation<R>;
-    type Error = Error;
-
-    fn next(&mut self) -> ::core::result::Result<Option<Self::Item>, Self::Error> {
-        OperationIter::next(self)
-    }
-}
-
-impl<R: Reader> Iterator for OperationIter<R> {
-    type Item = Result<Operation<R>>;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        OperationIter::next(self).transpose()
-    }
-}
-
 /// Specification of what storage should be used for [`Evaluation`].
 ///
 #[cfg_attr(
@@ -1126,10 +1070,10 @@ impl<R: Reader> EvaluationStorage<R> for StoreOnHeap {
 ///
 /// # Examples
 /// ```rust,no_run
-/// use gimli::{Evaluation, EvaluationResult, Expression};
-/// # let bytecode = gimli::EndianSlice::new(&[], gimli::LittleEndian);
+/// use gimli::{EndianSlice, Evaluation, EvaluationResult, Format, LittleEndian, Value};
+/// # let bytecode = EndianSlice::new(&[], LittleEndian);
 /// # let encoding = unimplemented!();
-/// # let get_register_value = |_, _| gimli::Value::Generic(42);
+/// # let get_register_value = |_, _| Value::Generic(42);
 /// # let get_frame_base = || 0xdeadbeef;
 ///
 /// let mut eval = Evaluation::new(bytecode, encoding);
@@ -1175,7 +1119,6 @@ pub struct Evaluation<R: Reader, S: EvaluationStorage<R> = StoreOnHeap> {
     // is stored here while evaluating the subroutine.
     expression_stack: ArrayVec<S::ExpressionStack>,
 
-    value_result: Option<Value>,
     result: ArrayVec<S::Result>,
 }
 
@@ -1225,7 +1168,6 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
             stack: Default::default(),
             expression_stack: Default::default(),
             pc,
-            value_result: None,
             result: Default::default(),
         }
     }
@@ -1283,6 +1225,7 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
         self.stack.try_push(value).map_err(|_| Error::StackFull)
     }
 
+    #[allow(clippy::cyclomatic_complexity)]
     fn evaluate_one_operation(&mut self) -> Result<OperationEvaluationResult<R>> {
         let operation = Operation::parse(&mut self.pc, self.encoding)?;
 
@@ -1292,9 +1235,6 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
                 size,
                 space,
             } => {
-                if size > self.encoding.address_size {
-                    return Err(Error::InvalidDerefSize(size));
-                }
                 let entry = self.pop()?;
                 let addr = entry.to_u64(self.addr_mask)?;
                 let addr_space = if space {
@@ -1644,48 +1584,14 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
                     EvaluationResult::RequiresBaseType(base_type),
                 ));
             }
-            Operation::WasmLocal { index } => {
-                return Ok(OperationEvaluationResult::Waiting(
-                    EvaluationWaiting::WasmValue,
-                    EvaluationResult::RequiresWasmLocal { index },
-                ));
-            }
-            Operation::WasmGlobal { index } => {
-                return Ok(OperationEvaluationResult::Waiting(
-                    EvaluationWaiting::WasmValue,
-                    EvaluationResult::RequiresWasmGlobal { index },
-                ));
-            }
-            Operation::WasmStack { index } => {
-                return Ok(OperationEvaluationResult::Waiting(
-                    EvaluationWaiting::WasmValue,
-                    EvaluationResult::RequiresWasmStack { index },
-                ));
-            }
-            Operation::VariableValue { .. } | Operation::Uninitialized => {
+            Operation::WasmLocal { .. }
+            | Operation::WasmGlobal { .. }
+            | Operation::WasmStack { .. } => {
                 return Err(Error::UnsupportedEvaluation);
             }
         }
 
         Ok(OperationEvaluationResult::Incomplete)
-    }
-
-    /// Get the result if this is an evaluation for a value.
-    ///
-    /// Returns `None` if the evaluation contained operations that are only
-    /// valid for location descriptions.
-    ///
-    /// # Panics
-    /// Panics if this `Evaluation` has not been driven to completion.
-    pub fn value_result(&self) -> Option<Value> {
-        match self.state {
-            EvaluationState::Complete => self.value_result,
-            _ => {
-                panic!(
-                    "Called `Evaluation::value_result` on an `Evaluation` that has not been completed"
-                )
-            }
-        }
     }
 
     /// Get the result of this `Evaluation`.
@@ -1696,9 +1602,7 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
         match self.state {
             EvaluationState::Complete => &self.result,
             _ => {
-                panic!(
-                    "Called `Evaluation::as_result` on an `Evaluation` that has not been completed"
-                )
+                panic!("Called `Evaluation::result` on an `Evaluation` that has not been completed")
             }
         }
     }
@@ -1769,29 +1673,6 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
             }
             _ => panic!(
                 "Called `Evaluation::resume_with_register` without a preceding `EvaluationResult::RequiresRegister`"
-            ),
-        };
-
-        self.evaluate_internal()
-    }
-
-    /// Resume the `Evaluation` with the provided WebAssembly `value`. This will
-    /// apply the value to the evaluation and continue evaluating opcodes until
-    /// the evaluation is completed, reaches an error, or needs more information
-    /// again.
-    ///
-    /// # Panics
-    /// Panics if this `Evaluation` did not previously stop with
-    /// `EvaluationResult::RequiresWasmLocal`, `RequiresWasmGlobal`, or
-    /// `RequiresWasmStack`.
-    pub fn resume_with_wasm_value(&mut self, value: Value) -> Result<EvaluationResult<R>> {
-        match self.state {
-            EvaluationState::Error(err) => return Err(err),
-            EvaluationState::Waiting(EvaluationWaiting::WasmValue) => {
-                self.push(value)?;
-            }
-            _ => panic!(
-                "Called `Evaluation::resume_with_wasm_value` without a preceding `EvaluationResult::RequiresWasmLocal`, `RequiresWasmGlobal`, or `RequiresWasmStack`"
             ),
         };
 
@@ -1876,9 +1757,7 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
                     let mut pc = bytes.clone();
                     mem::swap(&mut pc, &mut self.pc);
                     mem::swap(&mut bytes, &mut self.bytecode);
-                    self.expression_stack
-                        .try_push((pc, bytes))
-                        .map_err(|_| Error::StackFull)?;
+                    self.expression_stack.try_push((pc, bytes)).map_err(|_| Error::StackFull)?;
                 }
             }
             _ => panic!(
@@ -2023,10 +1902,10 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
     fn evaluate_internal(&mut self) -> Result<EvaluationResult<R>> {
         while !self.end_of_expression() {
             self.iteration += 1;
-            if let Some(max_iterations) = self.max_iterations
-                && self.iteration > max_iterations
-            {
-                return Err(Error::TooManyIterations);
+            if let Some(max_iterations) = self.max_iterations {
+                if self.iteration > max_iterations {
+                    return Err(Error::TooManyIterations);
+                }
             }
 
             let op_result = self.evaluate_one_operation()?;
@@ -2083,14 +1962,13 @@ impl<R: Reader, S: EvaluationStorage<R>> Evaluation<R, S> {
                     self.state = EvaluationState::Waiting(waiting);
                     return Ok(result);
                 }
-            }
+            };
         }
 
         // If no pieces have been seen, use the stack top as the
         // result.
         if self.result.is_empty() {
             let entry = self.pop()?;
-            self.value_result = Some(entry);
             let addr = entry.to_u64(self.addr_mask)?;
             self.result
                 .try_push(Piece {
@@ -2117,6 +1995,7 @@ mod tests {
     use crate::leb128;
     use crate::read::{EndianSlice, Error, Result, UnitOffset};
     use crate::test_util::GimliSectionMethods;
+    use core::usize;
     use test_assembler::{Endian, Section};
 
     fn encoding4() -> Encoding {
@@ -2189,7 +2068,7 @@ mod tests {
 
     fn check_op_parse<F>(
         input: F,
-        expect: &Operation<EndianSlice<'_, LittleEndian>>,
+        expect: &Operation<EndianSlice<LittleEndian>>,
         encoding: Encoding,
     ) where
         F: Fn(Section) -> Section,
@@ -2322,7 +2201,6 @@ mod tests {
             (constants::DW_OP_GNU_push_tls_address, Operation::TLS),
             (constants::DW_OP_call_frame_cfa, Operation::CallFrameCFA),
             (constants::DW_OP_stack_value, Operation::StackValue),
-            (constants::DW_OP_GNU_uninit, Operation::Uninitialized),
         ];
 
         let input = [];
@@ -2457,13 +2335,6 @@ mod tests {
                     offset: DieReference::DebugInfoRef(DebugInfoOffset(0x1234_5678)),
                 },
             ),
-            (
-                constants::DW_OP_GNU_variable_value,
-                0x1234_5678,
-                Operation::VariableValue {
-                    offset: DebugInfoOffset(0x1234_5678),
-                },
-            ),
         ];
 
         for item in inputs.iter() {
@@ -2503,13 +2374,6 @@ mod tests {
                 0x1234_5678_1234_5678,
                 Operation::Call {
                     offset: DieReference::DebugInfoRef(DebugInfoOffset(0x1234_5678_1234_5678)),
-                },
-            ),
-            (
-                constants::DW_OP_GNU_variable_value,
-                0x1234_5678_1234_5678,
-                Operation::VariableValue {
-                    offset: DebugInfoOffset(0x1234_5678_1234_5678),
                 },
             ),
         ];
@@ -2618,11 +2482,12 @@ mod tests {
                 ]);
             }
 
-            if let Some(size_in_bits) = value.checked_mul(8) {
+            // FIXME
+            if *value < !0u64 / 8 {
                 inputs.push((
                     constants::DW_OP_piece,
                     Operation::Piece {
-                        size_in_bits,
+                        size_in_bits: 8 * value,
                         bit_offset: None,
                     },
                 ));
@@ -2638,27 +2503,6 @@ mod tests {
                 check_op_parse_simple(&input, expect, encoding);
             }
         }
-    }
-
-    #[test]
-    fn test_op_parse_piece_overflow() {
-        // Doesn't matter for this test.
-        let encoding = encoding4();
-
-        // A `DW_OP_piece` size is given in bytes and converted to bits.
-        // A byte size whose bit size does not fit in a `u64` must be rejected
-        // rather than overflowing the multiplication.
-        let size = !0u64 / 8 + 1;
-        let input = Section::with_endian(Endian::Little)
-            .D8(constants::DW_OP_piece.0)
-            .uleb(size)
-            .get_contents()
-            .unwrap();
-        let mut pc = EndianSlice::new(&input, LittleEndian);
-        assert_eq!(
-            Operation::parse(&mut pc, encoding),
-            Err(Error::InvalidPieceSize(size))
-        );
     }
 
     #[test]
@@ -2993,7 +2837,7 @@ mod tests {
             markers.push(Marker(None, Vec::new()));
         }
 
-        fn write(stack: &mut [u8], index: usize, mut num: u64, nbytes: u8) {
+        fn write(stack: &mut Vec<u8>, index: usize, mut num: u64, nbytes: u8) {
             for i in 0..nbytes as usize {
                 stack[index + i] = (num & 0xff) as u8;
                 num >>= 8;
@@ -3024,10 +2868,10 @@ mod tests {
                 AssemblerEntry::U32(num) => push(&mut result, u64::from(num), 4),
                 AssemblerEntry::U64(num) => push(&mut result, num, 8),
                 AssemblerEntry::Uleb(num) => {
-                    result.extend(leb128::write::Leb128::unsigned(num).bytes());
+                    leb128::write::unsigned(&mut result, num).unwrap();
                 }
                 AssemblerEntry::Sleb(num) => {
-                    result.extend(leb128::write::Leb128::signed(num as i64).bytes());
+                    leb128::write::signed(&mut result, num as i64).unwrap();
                 }
             }
         }
@@ -3045,9 +2889,10 @@ mod tests {
         result
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn check_eval_with_args<F>(
         program: &[AssemblerEntry],
-        expect: Result<&[Piece<EndianSlice<'_, LittleEndian>>]>,
+        expect: Result<&[Piece<EndianSlice<LittleEndian>>]>,
         encoding: Encoding,
         object_address: Option<u64>,
         initial_value: Option<u64>,
@@ -3096,7 +2941,7 @@ mod tests {
 
     fn check_eval(
         program: &[AssemblerEntry],
-        expect: Result<&[Piece<EndianSlice<'_, LittleEndian>>]>,
+        expect: Result<&[Piece<EndianSlice<LittleEndian>>]>,
         encoding: Encoding,
     ) {
         check_eval_with_args(program, expect, encoding, None, None, None, |_, result| {
@@ -3631,46 +3476,6 @@ mod tests {
                             }
                         }
                         _ => panic!(),
-                    };
-                }
-
-                Ok(result)
-            },
-        );
-
-        #[rustfmt::skip]
-        let program = [
-            Op(DW_OP_addr), U32(0x7fff_ffff),
-            Op(DW_OP_deref_size), U8(8),
-        ];
-        check_eval_with_args(
-            &program,
-            Err(Error::InvalidDerefSize(8)),
-            encoding4(),
-            None,
-            None,
-            None,
-            |eval, mut result| {
-                while result != EvaluationResult::Complete {
-                    result = match result {
-                        EvaluationResult::RequiresMemory {
-                            address,
-                            size,
-                            space,
-                            base_type,
-                        } => {
-                            assert_eq!(base_type, UnitOffset(0));
-                            let mut v = address << 2;
-                            if let Some(value) = space {
-                                v += value;
-                            }
-                            v &= (1u64 << (8 * size)) - 1;
-                            eval.resume_with_memory(Value::Generic(v))?
-                        }
-                        EvaluationResult::RequiresRelocatedAddress(address) => {
-                            eval.resume_with_relocated_address(address)?
-                        }
-                        _ => panic!("Unexpected result: {:?}", result),
                     };
                 }
 
@@ -4305,84 +4110,5 @@ mod tests {
                 },
             );
         }
-    }
-
-    #[test]
-    fn test_eval_wasm() {
-        use self::AssemblerEntry::*;
-        use crate::constants::*;
-
-        #[rustfmt::skip]
-        let tests = [
-            (
-                &[
-                    Op(DW_OP_WASM_location), U8(0), Uleb(0x11),
-                    Op(DW_OP_stack_value),
-                ][..],
-                Value::Generic(0x111),
-            ),
-            (
-                &[
-                    Op(DW_OP_WASM_location), U8(1), Uleb(0x22),
-                    Op(DW_OP_stack_value),
-                ][..],
-                Value::Generic(0x222),
-            ),
-            (
-                &[
-                    Op(DW_OP_WASM_location), U8(2), Uleb(0x33),
-                    Op(DW_OP_stack_value),
-                ][..],
-                Value::Generic(0x333),
-            ),
-            (
-                &[
-                    Op(DW_OP_WASM_location), U8(3), U32(0x44),
-                    Op(DW_OP_stack_value),
-                ][..],
-                Value::Generic(0x244),
-            ),
-        ];
-        for &(program, value) in &tests {
-            let result = [Piece {
-                size_in_bits: None,
-                bit_offset: None,
-                location: Location::Value { value },
-            }];
-
-            check_eval_with_args(
-                program,
-                Ok(&result),
-                encoding4(),
-                None,
-                None,
-                None,
-                |eval, mut result| {
-                    while result != EvaluationResult::Complete {
-                        result = match result {
-                            EvaluationResult::RequiresWasmLocal { index } => eval
-                                .resume_with_wasm_value(Value::Generic(0x100 + u64::from(index)))?,
-                            EvaluationResult::RequiresWasmGlobal { index } => eval
-                                .resume_with_wasm_value(Value::Generic(0x200 + u64::from(index)))?,
-                            EvaluationResult::RequiresWasmStack { index } => eval
-                                .resume_with_wasm_value(Value::Generic(0x300 + u64::from(index)))?,
-                            _ => panic!("Unexpected result {:?}", result),
-                        }
-                    }
-                    Ok(result)
-                },
-            );
-        }
-
-        check_eval(
-            &[
-                Op(DW_OP_WASM_location),
-                U8(4),
-                Uleb(0x11),
-                Op(DW_OP_stack_value),
-            ],
-            Err(Error::InvalidExpression(DW_OP_WASM_location)),
-            encoding4(),
-        );
     }
 }

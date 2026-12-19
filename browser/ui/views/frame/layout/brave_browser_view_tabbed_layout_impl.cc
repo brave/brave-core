@@ -22,8 +22,6 @@
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "chrome/browser/ui/tabs/features.h"
-#include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
@@ -38,7 +36,6 @@
 #include "ui/views/controls/separator.h"
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/layout/proposed_layout.h"
-#include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
 
 BraveBrowserViewTabbedLayoutImpl::BraveBrowserViewTabbedLayoutImpl(
@@ -511,21 +508,6 @@ void BraveBrowserViewTabbedLayoutImpl::UpdateVerticalTabStripCorners(
   }
 }
 
-int BraveBrowserViewTabbedLayoutImpl::GetHorizontalTabStripLeadingMargin(
-    const BrowserLayoutParams& params) const {
-  // Compact, with no leading exclusion padding (i.e. not an alternate
-  // tab-strip layout like split-view): tuck the first tab pill against the
-  // caption-button cluster by halving the corner radius. All other cases
-  // (non-compact, split-view, etc.) get the upstream margin.
-  if (tabs::UseCompactHorizontalTabs() &&
-      !views().horizontal_tab_strip_region_view->GetProperty(
-          views::kInternalPaddingKey)) {
-    return TabStyle::Get()->GetBottomCornerRadius() / 2;
-  }
-  return BrowserViewTabbedLayoutImpl::GetHorizontalTabStripLeadingMargin(
-      params);
-}
-
 void BraveBrowserViewTabbedLayoutImpl::CalculateBraveVerticalTabStripLayout(
     ProposedLayout& layout,
     const BrowserLayoutParams& params) const {
@@ -787,7 +769,7 @@ gfx::Insets BraveBrowserViewTabbedLayoutImpl::GetContentsMargins() const {
     return {};
   }
 
-  if (delegate().IsFullscreenForTab()) {
+  if (delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 
@@ -978,10 +960,35 @@ BraveBrowserViewTabbedLayoutImpl::GetUiAtContentsEdges() const {
   return adjacent_ui;
 }
 
+// There is no window frame to round against in real browser fullscreen - main
+// contents fill the physical screen - so when nothing else is on screen either,
+// they get the same flat, edge-to-edge treatment as tab fullscreen.
+bool BraveBrowserViewTabbedLayoutImpl::IsContentsAloneInBrowserFullscreen()
+    const {
+  if (!delegate().IsFullscreenForBrowser()) {
+    return false;
+  }
+
+  // When contents view shows split tabs or web panel, we should have
+  // roundings around contents view.
+  if (delegate().IsActiveTabSplit() || delegate().IsWebPanelVisible()) {
+    return false;
+  }
+
+  // Check vertical tabs, side panel or sidebar UI.
+  const AdjacentUi adjacent_ui = GetUiAtContentsEdges();
+  if (adjacent_ui.left || adjacent_ui.right) {
+    return false;
+  }
+
+  // `kFullscreen` is the browser-fullscreen state that keeps no top chrome.
+  return delegate().GetBrowserWindowState() == WindowState::kFullscreen;
+}
+
 gfx::RoundedCornersF
 BraveBrowserViewTabbedLayoutImpl::CalculateContentsCornerRadii() const {
   if (!delegate().ShouldUseBraveWebViewRoundedCornersForContents() ||
-      delegate().IsFullscreenForTab()) {
+      delegate().IsFullscreenForTab() || IsContentsAloneInBrowserFullscreen()) {
     return {};
   }
 

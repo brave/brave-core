@@ -313,15 +313,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWebTypeItems, WebTypePanelTest) {
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item
-// opens as a side panel instead of navigating a tab.
+// Wallet sidebar tests with kBraveWalletSidePanel enabled: wallet item opens
+// as a side panel instead of navigating a tab. Pin the flag so these tests do
+// not depend on the compiled-in default.
 class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
- public:
-  SidebarBrowserTestWalletSidePanel() {
-    wallet_feature_.InitAndEnableFeature(
-        brave_wallet::features::kBraveWalletSidePanel);
-  }
-
  protected:
   // Activates the wallet side panel via SidePanelUI (not OnItemPressed, which
   // also toggles the panel). Returns the item index.
@@ -343,7 +338,8 @@ class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
   }
 
  private:
-  base::test::ScopedFeatureList wallet_feature_;
+  base::test::ScopedFeatureList wallet_feature_{
+      brave_wallet::features::kBraveWalletSidePanel};
 };
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel, WalletSidePanel) {
@@ -667,7 +663,7 @@ class SidebarBrowserTestWithVerticalTabs : public SidebarBrowserTest {
   }
 
   void SetVerticalTabOnRight(bool on_right) {
-    GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsOnRight, on_right);
+    GetPrefs()->SetBoolean(prefs::kVerticalTabsOnRight, on_right);
     RunScheduledLayouts();
   }
 
@@ -771,9 +767,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
   SetVerticalTabOnRight(false);
   SetSidebarOnRight(false);
 
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
-                         true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   RunScheduledLayouts();
   ASSERT_EQ(0, GetVerticalTabStripWidth());
 
@@ -784,10 +779,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
 // width from them, so it covers where the sidebar's hot corner sits at rest.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
                        HotCornerYieldsToFloatedOpenVerticalTabStripTest) {
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsFloatingEnabled, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed,
                          false);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
 
   for (const bool on_right : {false, true}) {
     SCOPED_TRACE(on_right ? "both on right" : "both on left");
@@ -1164,26 +1159,31 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PrefsMigrationTest) {
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, DisabledItemsTest) {
+  using BuiltInItemType = SidebarItem::BuiltInItemType;
+
+  const auto has_item = [](BrowserWindowInterface* browser,
+                           BuiltInItemType type) {
+    const auto items = sidebar::SidebarController::From(browser)
+                           ->model()
+                           ->GetAllSidebarItems();
+    return std::ranges::contains(items, type, &SidebarItem::built_in_item_type);
+  };
+
+  // Ids a build doesn't ship are absent anyway, so no buildflags are needed.
   auto* guest_browser = CreateGuestBrowser();
-  auto* controller = sidebar::SidebarController::From(guest_browser);
-  auto* model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in guest browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForGuest(item.built_in_item_type));
-    }
+  for (const auto type :
+       {BuiltInItemType::kBookmarks, BuiltInItemType::kReadingList,
+        BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+        BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(guest_browser, type))
+        << "guest window offers built-in item " << static_cast<int>(type);
   }
 
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
-  controller = sidebar::SidebarController::From(private_browser);
-  model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in private browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForPrivate(item.built_in_item_type));
-    }
+  for (const auto type : {BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+                          BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(private_browser, type))
+        << "private window offers built-in item " << static_cast<int>(type);
   }
 }
 
@@ -1724,7 +1724,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelPositionTest) {
 
   // --- VT and sidebar on the same right side (VT right, sidebar right).
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
   RunScheduledLayouts();
 
@@ -2227,6 +2227,7 @@ class MockSidePanelUI : public SidePanelUI {
   MOCK_METHOD(int, GetCurrentEntryDefaultContentWidth, (), (const, override));
   MOCK_METHOD(void, OverrideContentsWidth, (int), (override));
   MOCK_METHOD(void, ResetContentsWidthOverride, (), (override));
+  MOCK_METHOD(bool, CanShow, (), (const, override));
   MOCK_METHOD(bool, IsSidePanelShowing, (), (const, override));
   MOCK_METHOD(bool,
               IsSidePanelEntryShowing,
@@ -2635,7 +2636,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, SidebarButtonsStayWithinClipBounds) {
                                    sidebar_on_left, vtab_on_right));
 
       prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, !sidebar_on_left);
-      prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, vtab_on_right);
+      prefs->SetBoolean(prefs::kVerticalTabsOnRight, vtab_on_right);
       RunScheduledLayouts();
       ASSERT_EQ(sidebar_on_left, IsSidebarUIOnLeft());
       ASSERT_TRUE(GetSidebarContainerView()->IsSidebarVisible());

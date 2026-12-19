@@ -15,21 +15,21 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 import config_types
-from PB.recipe_modules.brave.brave_core_checkout.properties import (
+from PB.recipe_modules.browser.brave_core_checkout.properties import (
     InputProperties,
 )
 from recipe_api import RecipeApi
-from recipe_modules.git.api import RefKind
+from recipe_modules.base.git.api import RefKind
 
 from .config import validate_config
 
 if TYPE_CHECKING:
-    from recipe_modules import brave_core_checkout
-    from recipe_modules.brave_tests_builder_config import (
+    from recipe_modules.browser import brave_core_checkout
+    from recipe_modules.browser.brave_tests_builder_config import (
         BuilderConfig,
         BuilderId,
     )
-    from recipe_modules.git.api import GitRef
+    from recipe_modules.base.git.api import GitRef
 
 # Default SSH remote for the brave-core repository.
 REPO_URL = 'git@github.com:brave/brave-core.git'
@@ -303,7 +303,7 @@ class BraveCoreCheckoutApi(RecipeApi):
         )
 
     def ensure_checkout(
-        self, *, chromium_src: str | Path | None = None
+        self, *, chromium_src: str | Path | None = None, sync: bool = True
     ) -> Path:
         """Check out brave-core on `brave_core_ref` and Chromium, then sync.
 
@@ -316,6 +316,8 @@ class BraveCoreCheckoutApi(RecipeApi):
         Args:
             chromium_src: Chromium `src/` directory. Defaults to the `path`
                 module's `chromium_src`.
+            sync: Whether to run `pnpm run sync`, which a recipe that moves
+                Chromium to another version itself can skip.
 
         Returns:
             The absolute `Path` to the brave-core checkout root.
@@ -329,7 +331,8 @@ class BraveCoreCheckoutApi(RecipeApi):
         # Before `pnpm run sync`, which already needs the RBE settings.
         self._write_dotenv()
         self._install_secrets()
-        self._pnpm_sync()
+        if sync:
+            self._pnpm_sync()
         return self._root
 
     def _install_secrets(self) -> None:

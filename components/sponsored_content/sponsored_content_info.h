@@ -25,6 +25,10 @@ struct SponsoredContentInfo final {
 
   ~SponsoredContentInfo();
 
+  // Explicit deep copy, since the copy constructor is deleted to avoid an
+  // accidental copy of potentially large JSON content elsewhere.
+  SponsoredContentInfo Clone() const;
+
   std::optional<base::DictValue> new_tab_takeover_dict;
   std::optional<base::DictValue> site_dict;
   std::optional<base::DictValue> conversion_config_dict;

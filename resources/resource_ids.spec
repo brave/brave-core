@@ -205,12 +205,12 @@
     "META": {"sizes": {"includes": [30]}},
     "includes": [53960],
   },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases/email_aliases.grd": {
-    "META": {"sizes": {"includes": [40]}},
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases_popups/email_aliases_popups.grd": {
+    "META": {"sizes": {"includes": [20]}},
     "includes": [53980],
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/components/brave_account/resources/resources.grd": {
-    "META": {"sizes": {"includes": [70]}},
+    "META": {"sizes": {"includes": [80]}},
     "includes": [54000],
   },
   "brave/ios/web/test/test_resources.grd": {

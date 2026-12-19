@@ -29,15 +29,39 @@ public class BrowserMenuController: UIHostingController<BrowserMenu> {
     )
     rootView.onShowAllActions = { [weak self] in
       guard let self else { return }
-      if let controller = sheetPresentationController
-        ?? popoverPresentationController?.adaptiveSheetPresentationController
-      {
-        controller.animateChanges {
-          controller.selectedDetentIdentifier = .large
+      if let sheetController {
+        sheetController.animateChanges {
+          sheetController.selectedDetentIdentifier = .large
         }
       }
       preferredContentSize.height = view.intrinsicContentSize.height
     }
+
+    // Presented as a popover in regular width environments, adapting to a sheet in compact width.
+    // The adaptive sheet must be configured prior to presentation for its detents to be respected.
+    modalPresentationStyle = .popover
+    if let popover = popoverPresentationController {
+      popover.popoverLayoutMargins = .init(equalInset: 4)
+      popover.permittedArrowDirections = [.up, .down]
+
+      let sheet = popover.adaptiveSheetPresentationController
+      sheet.detents = [
+        .custom { [weak self] context in
+          guard let height = self?.viewIfLoaded?.intrinsicContentSize.height, height > 0 else {
+            return context.maximumDetentValue * 0.7
+          }
+          return min(context.maximumDetentValue * 0.7, height)
+        },
+        .large(),
+      ]
+      sheet.prefersGrabberVisible = true
+      sheet.prefersEdgeAttachedInCompactHeight = true
+    }
+  }
+
+  private var sheetController: UISheetPresentationController? {
+    sheetPresentationController
+      ?? popoverPresentationController?.adaptiveSheetPresentationController
   }
 
   required init?(coder: NSCoder) {
@@ -54,19 +78,7 @@ public class BrowserMenuController: UIHostingController<BrowserMenu> {
   public override func viewIsAppearing(_ animated: Bool) {
     super.viewIsAppearing(animated)
 
-    let size = view.intrinsicContentSize
-    if let controller = sheetPresentationController
-      ?? popoverPresentationController?.adaptiveSheetPresentationController
-    {
-      controller.detents = [
-        .custom(resolver: { context in
-          return min(context.maximumDetentValue * 0.7, size.height)
-        }), .large(),
-      ]
-      controller.prefersGrabberVisible = true
-      controller.prefersEdgeAttachedInCompactHeight = true
-    }
-
-    preferredContentSize = CGSize(width: 375, height: size.height)
+    preferredContentSize = CGSize(width: 375, height: view.intrinsicContentSize.height)
+    sheetController?.invalidateDetents()
   }
 }

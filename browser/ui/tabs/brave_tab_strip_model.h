@@ -34,9 +34,9 @@ class BraveTabStripModel : public TabStripModel {
   BraveTabStripModel(const BraveTabStripModel&) = delete;
   BraveTabStripModel operator=(const BraveTabStripModel&) = delete;
 
-  // Walks the MRU order by one step. The first call snapshots the order and
-  // starts a cycling session; later calls rotate within that frozen snapshot
-  // until StopMRUCycling(). Callers are responsible for checking
+  // Activates the tab one step away in the MRU order, as decided by the
+  // window's TabCyclingController, which owns the cycling session. Does
+  // nothing in windows without one. Callers are responsible for checking
   // prefs::kCtrlTabMru first.
   void CycleToNextMRUTab(
       TabStripUserGestureDetails detail = TabStripUserGestureDetails(
@@ -44,9 +44,6 @@ class BraveTabStripModel : public TabStripModel {
   void CycleToPreviousMRUTab(
       TabStripUserGestureDetails detail = TabStripUserGestureDetails(
           TabStripUserGestureDetails::GestureType::kOther));
-
-  // Stop MRU cycling, called when releasing the Ctrl key
-  void StopMRUCycling();
 
   // Exposes a |TabStripModel| api to |BraveTabMenuModel|.
   std::vector<int> GetTabIndicesForCommandAt(int tab_index);
@@ -107,6 +104,7 @@ class BraveTabStripModel : public TabStripModel {
   std::optional<tabs::TabHandle> TakeTreeTabSubtreeSelectedOnPress();
 
   // TabStripModel:
+  using TabStripModel::DetachTabsAndCollectionsForInsertion;
   std::vector<std::variant<std::unique_ptr<DetachedTab>,
                            std::unique_ptr<DetachedTabCollection>>>
   DetachTabsAndCollectionsForInsertion(
@@ -115,9 +113,6 @@ class BraveTabStripModel : public TabStripModel {
  private:
   friend class TreeTabsBrowserTest;
   friend class TreeTabSessionManager;
-
-  void SelectMRUTab(TabRelativeDirection direction,
-                    TabStripUserGestureDetails detail);
 
   void OnTreeTabRelatedPrefChanged();
   void BuildTreeTabs();
@@ -135,9 +130,6 @@ class BraveTabStripModel : public TabStripModel {
   tabs::TabStripCollection& GetTabStripCollectionForTesting();
 
   void SetSplitPinnedImplForTesting(split_tabs::SplitTabId split, bool pinned);
-
-  // List of tab indexes sorted by most recently used
-  std::vector<int> mru_cycle_list_;
 
   std::optional<tabs::TabHandle> tree_tab_subtree_selected_on_press_;
 

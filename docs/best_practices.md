@@ -16,6 +16,9 @@ section links to a detailed document.
 - **[Network Interception](./best-practices/network-interception.md)** -
   Choosing Chromium hooks, throttles, and rulesets instead of Brave proxying
   classes
+- **[Security](./best-practices/security.md)** - Security-sensitive code: trust
+  boundaries, untrusted input and IPC, privileged operations, blocking
+  connections
 - **[C++ Coding Standards](./best-practices/coding-standards.md)** - IWYU,
   naming conventions, CHECK vs DCHECK, style, comments, logging
 - **[C++ Memory, Lifetime & Threading](./best-practices/coding-standards-memory.md)** -
@@ -41,7 +44,7 @@ section links to a detailed document.
 - **[chromium_src Overrides](./best-practices/chromium-src-overrides.md)** -
   Overrides vs patches, minimizing duplication, ChromiumImpl fallback
 - **[Build System](./best-practices/build-system.md)** - BUILD.gn organization,
-  buildflags, DEPS, GRD resources
+  buildflags, DEPS, GRD resources, excluding browser tests from Android
 - **[C++ Buildflag Guards](./best-practices/coding-standards-buildflags.md)** -
   `#if BUILDFLAG(...)` in C++ sources and headers: guarding includes, `#endif`
   comments, forward declarations, `static_assert`

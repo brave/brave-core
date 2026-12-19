@@ -19,7 +19,7 @@ Holds everything needed to run a recipe with zero real side effects:
     module's request for a step's simulated data -- production with a
     `DisabledTestData`, so placeholders know they are running for real.
   * expectation helpers: `stabilize` (the one remaining real machine path,
-    `RECIPES_ROOT`, -> `[RECIPES_ROOT]`), `build_steps`, and
+    a repository's root, -> `[RECIPES_ROOT]`), `build_steps`, and
     `apply_post_process`. `[WORKSPACE]`/`[HOME]` need no such rewriting: the
     `path` recipe module builds them as literal `config_types.Path` tokens
     from the start (see `recipe_modules/path/api.py`), so they never appear as
@@ -49,6 +49,7 @@ import config_types
 from check import Check, Checker, PostProcessError, VerifySubset
 from engine_env import merge_envs
 import post_process as pp
+import recipes_repo
 from recipe_test_api import (
     DisabledTestData,
     PostprocessHookContext,
@@ -73,17 +74,19 @@ SIM_ARCH = 'intel'
 SIM_CPU_COUNT = 8
 SIM_TOTAL_MEMORY = 16 * 1024
 
-# This engine's own root (`tools/recipes/`), for stabilizing commands that
-# reference a resource file living next to a recipe module (e.g. `file`'s
-# `resources/fileutil.py`) via a real `Path(__file__).resolve()`-derived
-# path -- unlike `WORKSPACE_TOKEN`/`HOME_TOKEN`, this is a real machine path
-# even in test mode, so it varies by checkout location unless stabilized here.
-# Computed independently of (but always equal to) `engine.RECIPES_ROOT`,
-# since both are `Path(__file__).resolve().parent` of a sibling file in this
-# same directory; this module deliberately never imports `engine` (see the
-# module docstring).
-RECIPES_ROOT = Path(__file__).resolve().parent
+# The token a repository's root is stabilized to, for commands that reference a
+# resource file living next to a recipe module (e.g. `file`'s
+# `resources/fileutil.py`) via a real `Path(__file__).resolve()`-derived path --
+# unlike `WORKSPACE_TOKEN`/`HOME_TOKEN`, this is a real machine path even in
+# test mode, so it varies by checkout location unless stabilized here. The main
+# repository's is `[RECIPES_ROOT]`; any other's names it.
 RECIPES_ROOT_TOKEN = '[RECIPES_ROOT]'
+
+
+def _root_token(repo: recipes_repo.RecipesRepo) -> str:
+    if repo is recipes_repo.BROWSER:
+        return RECIPES_ROOT_TOKEN
+    return f'[RECIPES_ROOT:{repo.name}]'
 
 
 def _norm(path: str | Path | config_types.Path) -> str:
@@ -382,7 +385,13 @@ def stabilize(value: str) -> str:
     builds them as literal `config_types.Path` tokens from construction, so
     they never appear as real machine paths in a step's recorded strings.
     """
-    return value.replace(str(RECIPES_ROOT), RECIPES_ROOT_TOKEN)
+    # Longest first, so a repository inside another's directory keeps its own
+    # token.
+    for repo in sorted(
+        recipes_repo.repos(), key=lambda r: len(str(r.root)), reverse=True
+    ):
+        value = value.replace(str(repo.root), _root_token(repo))
+    return value
 
 
 def build_steps(

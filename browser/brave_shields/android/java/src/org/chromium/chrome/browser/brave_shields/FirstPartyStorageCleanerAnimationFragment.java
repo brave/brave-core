@@ -113,6 +113,20 @@ public class FirstPartyStorageCleanerAnimationFragment extends DialogFragment {
         mAnimationView.playAnimation();
     }
 
+    @Override
+    public void onDestroyView() {
+        // Animators outlive the view; stop them so they can't dismiss a removed fragment.
+        // Listeners go first because cancel() also fires onAnimationEnd.
+        if (mAnimationView != null) {
+            mAnimationView.removeAllAnimatorListeners();
+            mAnimationView.cancelAnimation();
+        }
+        if (mBlackFadeOverlay != null) {
+            mBlackFadeOverlay.animate().setListener(null).cancel();
+        }
+        super.onDestroyView();
+    }
+
     private void hideAnimationAndStartFadeOut() {
         if (mAnimationView != null) {
             // Hide the animation view since it's finished

@@ -40,7 +40,7 @@ class BraveRewardsViewController: UIViewController, PopoverContentComponent {
         )!.withRenderingMode(.alwaysOriginal)
         rewardsView.publisherView.faviconImageView.contentMode = .center
       } else {
-        if let url = browserTab.visibleURL {
+        if let url = browserTab.lastCommittedURL {
           rewardsView.publisherView.faviconImageView.contentMode = .scaleAspectFit
           rewardsView.publisherView.faviconImageView.loadFavicon(
             for: url,
@@ -82,7 +82,7 @@ class BraveRewardsViewController: UIViewController, PopoverContentComponent {
       self.rewardsView.statusView.setVisibleStatus(status: .rewardsOff, animated: false)
       self.rewardsView.publisherView.isHidden = true
     } else {
-      if let url = self.browserTab.visibleURL, !url.isLocal, !InternalURL.isValid(url: url),
+      if let url = self.browserTab.lastCommittedURL, !url.isLocal, !InternalURL.isValid(url: url),
         !url.isNewTabURL
       {
         self.rewardsView.publisherView.isHidden = false
@@ -107,7 +107,7 @@ class BraveRewardsViewController: UIViewController, PopoverContentComponent {
     ) {
       rewardsView.publisherView.hostLabel.attributedText = displayName
     } else {
-      rewardsView.publisherView.hostLabel.text = browserTab.visibleURL?.baseDomain
+      rewardsView.publisherView.hostLabel.text = browserTab.lastCommittedURL?.baseDomain
     }
   }
 

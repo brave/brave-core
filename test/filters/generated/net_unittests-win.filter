@@ -7,36 +7,18 @@
 
 # 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -BbrSenderTest.ShallowDrain
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
 -CubicBytesTest.AboveOrigin
+-HttpStreamFactoryJobControllerTest.ResumeMainJobImmediatelyOnStreamFailed
+-NetworkQualityEstimatorTest.TestTCPSocketRTT
+-OgHttp2AdapterTest.ClientHandlesInvalidTrailers
+-QpackDecodedHeadersAccumulatorTest.ExceedLimitBlocked
+-QuicSentPacketManagerTest.RetransmitTwiceThenAckPreviousBeforeSend
+-Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/RFCv1
+-Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/RFCv2
+-Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/draft29
 
 # 8.3% flake rate over 30 days per LUCI Analysis (22 passed, 0 failed, 2 flaky).
 -DiskCacheBackendTest.SimpleCachePrioritizedEntryOrder
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--HttpStreamFactoryJobControllerTest.ResumeMainJobImmediatelyOnStreamFailed
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--NetworkQualityEstimatorTest.TestTCPSocketRTT
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--OgHttp2AdapterTest.ClientHandlesInvalidTrailers
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--QpackDecodedHeadersAccumulatorTest.ExceedLimitBlocked
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--QuicSentPacketManagerTest.RetransmitTwiceThenAckPreviousBeforeSend
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/RFCv1
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/RFCv2
-
-# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 24 failed, 0 flaky).
--Tests/QuicSpdyStreamTest.HeadersAccumulatorNullptr/draft29
 
 # 1.3% flake rate over 30 days per LUCI Analysis (10410 passed, 0 failed, 139 flaky).
 -URLFetcherTest.Non2xxResponse

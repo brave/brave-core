@@ -5,7 +5,10 @@
 
 #include "brave/components/local_ai/core/utils.h"
 
+#include <algorithm>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "base/containers/span.h"
 #include "base/feature_list.h"
@@ -72,6 +75,25 @@ std::optional<OnDeviceSpeechModel> GetInstalledOnDeviceSpeechModelForLocale(
     return std::nullopt;
   }
   return model;
+}
+
+std::vector<std::string> GetInstalledOnDeviceSpeechLocales() {
+  std::vector<std::string> tags;
+  for (const OnDeviceSpeechLocale& locale : GetOnDeviceSpeechLocales()) {
+    if (GetInstalledOnDeviceSpeechModelForLocale(locale)) {
+      tags.emplace_back(locale.tag);
+    }
+  }
+  return tags;
+}
+
+bool CanDownloadMoreOnDeviceSpeechLocales(const PrefService* local_state) {
+  return std::ranges::any_of(
+      GetOnDeviceSpeechLocales(),
+      [local_state](const OnDeviceSpeechLocale& locale) {
+        return !GetInstalledOnDeviceSpeechModelForLocale(locale) &&
+               CanOfferOnDeviceSpeechModel(local_state, locale.model);
+      });
 }
 
 std::optional<mojo_base::BigBuffer> ReadFileToBigBuffer(

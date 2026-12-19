@@ -16,7 +16,9 @@
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_context.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT_TAB_MANAGEMENT_TOOL)
@@ -40,7 +42,11 @@ BrowserToolProvider::~BrowserToolProvider() = default;
 
 std::vector<base::WeakPtr<Tool>> BrowserToolProvider::GetTools() {
   std::vector<base::WeakPtr<Tool>> tool_ptrs;
-  if (attach_workspace_tool_) {
+  // Checked here rather than at creation so that changing the setting applies
+  // to existing conversations from their next request.
+  if (attach_workspace_tool_ &&
+      profile_->GetPrefs()->GetBoolean(
+          prefs::kBraveAIChatWorkspaceCreationEnabled)) {
     tool_ptrs.push_back(attach_workspace_tool_->GetWeakPtr());
   }
   if (code_execution_tool_) {

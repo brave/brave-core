@@ -6,6 +6,8 @@
 #ifndef BRAVE_BROWSER_UI_FOCUS_MODE_FOCUS_MODE_CONTROLLER_H_
 #define BRAVE_BROWSER_UI_FOCUS_MODE_FOCUS_MODE_CONTROLLER_H_
 
+#include "base/callback_list.h"
+#include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
@@ -42,6 +44,15 @@ class FocusModeController {
   void AddObserver(Observer* observer);
   void RemoveObserver(Observer* observer);
 
+  // Subscribe to be notified when Focus Mode is toggled. Unlike the Observer,
+  // the callback subscription can be held by object that doesn't depend on
+  // the controller directly. i.e. When upstream code can't depend on Brave
+  // target, and only indirectly interacts with Focus Mode via link time
+  // dependency, this subscription mechanism allows such code to react to Focus
+  // Mode changes.
+  base::CallbackListSubscription RegisterOnFocusModeToggled(
+      base::RepeatingClosure callback);
+
   bool IsEnabled() const;
   void SetEnabled(bool enabled);
   void ToggleEnabled();
@@ -56,6 +67,7 @@ class FocusModeController {
   void NotifyIfChanged();
 
   base::ObserverList<Observer> observers_;
+  base::RepeatingClosureList focus_mode_toggled_callbacks_;
   PrefChangeRegistrar pref_change_registrar_;
   int suppress_count_ = 0;
   bool last_notified_enabled_ = false;

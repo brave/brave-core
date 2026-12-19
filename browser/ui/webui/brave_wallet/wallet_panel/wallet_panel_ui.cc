@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "brave/browser/brave_wallet/blockchain_images_source.h"
@@ -244,6 +245,49 @@ void WalletPanelUI::BindLedgerBridge(
     mojo::PendingRemote<brave_wallet::mojom::LedgerBridge> bridge) {
   ledger_bridge_remote_ = std::move(bridge);
   MaybeFuseLedgerBridge();
+}
+
+void WalletPanelUI::BindPolkadotBridge(
+    mojo::PendingRemote<brave_wallet::mojom::PolkadotBridge> bridge) {
+  polkadot_bridge_remote_.reset();
+  polkadot_bridge_remote_.Bind(std::move(bridge));
+
+  polkadot_bridge_bind_timer_.Stop();
+  FlushPolkadotBridgeWaiters(true);
+}
+
+void WalletPanelUI::WaitForPolkadotBridge(
+    base::OnceCallback<void(bool)> callback) {
+  if (GetPolkadotBridge()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(callback), true));
+    return;
+  }
+
+  polkadot_bridge_waiters_.push_back(std::move(callback));
+  if (!polkadot_bridge_bind_timer_.IsRunning()) {
+    polkadot_bridge_bind_timer_.Start(
+        FROM_HERE, kPolkadotBridgeBindTimeout,
+        base::BindOnce(&WalletPanelUI::FlushPolkadotBridgeWaiters,
+                       base::Unretained(this), false));
+  }
+}
+
+void WalletPanelUI::FlushPolkadotBridgeWaiters(bool ready) {
+  auto waiters = std::move(polkadot_bridge_waiters_);
+  polkadot_bridge_waiters_.clear();
+  for (auto& waiter : waiters) {
+    std::move(waiter).Run(ready);
+  }
+}
+
+brave_wallet::mojom::PolkadotBridge* WalletPanelUI::GetPolkadotBridge() {
+  if (!polkadot_bridge_remote_.is_bound() ||
+      !polkadot_bridge_remote_.is_connected()) {
+    return nullptr;
+  }
+
+  return polkadot_bridge_remote_.get();
 }
 
 void WalletPanelUI::BindLedgerBridge(

@@ -60,6 +60,7 @@ pub(crate) const ALL: &[Platform] = &[
     AARCH64_UNKNOWN_TRUSTY,
     AARCH64_UNKNOWN_UEFI,
     AARCH64_UWP_WINDOWS_MSVC,
+    AARCH64_VEGA_LINUX_GNU,
     AARCH64_WRS_VXWORKS,
     AARCH64_BE_UNKNOWN_HERMIT,
     AARCH64_BE_UNKNOWN_LINUX_GNU,
@@ -79,6 +80,7 @@ pub(crate) const ALL: &[Platform] = &[
     ARM64E_APPLE_DARWIN,
     ARM64E_APPLE_IOS,
     ARM64E_APPLE_TVOS,
+    ARM64EC_PC_WINDOWS_GNULLVM,
     ARM64EC_PC_WINDOWS_MSVC,
     ARMEB_UNKNOWN_LINUX_GNUEABI,
     ARMEBV7R_NONE_EABI,
@@ -108,6 +110,7 @@ pub(crate) const ALL: &[Platform] = &[
     ARMV7_UNKNOWN_LINUX_UCLIBCEABIHF,
     ARMV7_UNKNOWN_NETBSD_EABIHF,
     ARMV7_UNKNOWN_TRUSTY,
+    ARMV7_VEGA_LINUX_GNUEABIHF,
     ARMV7_WRS_VXWORKS_EABIHF,
     ARMV7A_KMC_SOLID_ASP3_EABI,
     ARMV7A_KMC_SOLID_ASP3_EABIHF,
@@ -198,6 +201,7 @@ pub(crate) const ALL: &[Platform] = &[
     POWERPC_WRS_VXWORKS,
     POWERPC_WRS_VXWORKS_SPE,
     POWERPC64_IBM_AIX,
+    POWERPC64_OE_LINUX_GNU,
     POWERPC64_SONY_PS3,
     POWERPC64_UNKNOWN_FREEBSD,
     POWERPC64_UNKNOWN_LINUX_GNU,
@@ -205,6 +209,7 @@ pub(crate) const ALL: &[Platform] = &[
     POWERPC64_UNKNOWN_LINUX_MUSL,
     POWERPC64_UNKNOWN_OPENBSD,
     POWERPC64_WRS_VXWORKS,
+    POWERPC64LE_OE_LINUX_GNU,
     POWERPC64LE_UNKNOWN_FREEBSD,
     POWERPC64LE_UNKNOWN_LINUX_GNU,
     POWERPC64LE_UNKNOWN_LINUX_MUSL,
@@ -345,6 +350,7 @@ pub(crate) const ALL: &[Platform] = &[
     X86_64_UNKNOWN_UEFI,
     X86_64_UWP_WINDOWS_GNU,
     X86_64_UWP_WINDOWS_MSVC,
+    X86_64_VEGA_LINUX_GNU,
     X86_64_WIN7_WINDOWS_GNU,
     X86_64_WIN7_WINDOWS_MSVC,
     X86_64_WRS_VXWORKS,
@@ -849,6 +855,17 @@ pub(crate) const AARCH64_UWP_WINDOWS_MSVC: Platform = Platform {
     tier: Tier::Three,
 };
 
+/// ARM64 Vega OS (glibc 2.35)
+pub(crate) const AARCH64_VEGA_LINUX_GNU: Platform = Platform {
+    target_triple: "aarch64-vega-linux-gnu",
+    target_arch: Arch::AArch64,
+    target_os: Os::Linux,
+    target_env: Env::Gnu,
+    target_endian: Endian::Little,
+    target_pointer_width: PointerWidth::U64,
+    tier: Tier::Three,
+};
+
 /// ARM64 VxWorks OS
 pub(crate) const AARCH64_WRS_VXWORKS: Platform = Platform {
     target_triple: "aarch64-wrs-vxworks",
@@ -1056,6 +1073,17 @@ pub(crate) const ARM64E_APPLE_TVOS: Platform = Platform {
     target_endian: Endian::Little,
     target_pointer_width: PointerWidth::U64,
     tier: Tier::Three,
+};
+
+/// ARM64EC MinGW (Windows 11+)
+pub(crate) const ARM64EC_PC_WINDOWS_GNULLVM: Platform = Platform {
+    target_triple: "arm64ec-pc-windows-gnullvm",
+    target_arch: Arch::Arm64ec,
+    target_os: Os::Windows,
+    target_env: Env::Gnu,
+    target_endian: Endian::Little,
+    target_pointer_width: PointerWidth::U64,
+    tier: Tier::Two,
 };
 
 /// Arm64EC Windows MSVC
@@ -1371,6 +1399,17 @@ pub(crate) const ARMV7_UNKNOWN_TRUSTY: Platform = Platform {
     target_arch: Arch::Arm,
     target_os: Os::Trusty,
     target_env: Env::None,
+    target_endian: Endian::Little,
+    target_pointer_width: PointerWidth::U32,
+    tier: Tier::Three,
+};
+
+/// Armv7-A Vega OS, hardfloat, Cortex-A7 with NEON (glibc 2.35)
+pub(crate) const ARMV7_VEGA_LINUX_GNUEABIHF: Platform = Platform {
+    target_triple: "armv7-vega-linux-gnueabihf",
+    target_arch: Arch::Arm,
+    target_os: Os::Linux,
+    target_env: Env::Gnu,
     target_endian: Endian::Little,
     target_pointer_width: PointerWidth::U32,
     tier: Tier::Three,
@@ -2360,6 +2399,17 @@ pub(crate) const POWERPC64_IBM_AIX: Platform = Platform {
     tier: Tier::Three,
 };
 
+/// PowerPC64 (BE) OpenEmbedded/Yocto Linux (GNU)
+pub(crate) const POWERPC64_OE_LINUX_GNU: Platform = Platform {
+    target_triple: "powerpc64-oe-linux-gnu",
+    target_arch: Arch::PowerPc64,
+    target_os: Os::Linux,
+    target_env: Env::Gnu,
+    target_endian: Endian::Big,
+    target_pointer_width: PointerWidth::U64,
+    tier: Tier::Three,
+};
+
 /// PowerPC64 (BE) Sony PlayStation 3 (PS3)
 pub(crate) const POWERPC64_SONY_PS3: Platform = Platform {
     target_triple: "powerpc64-sony-ps3",
@@ -2432,6 +2482,17 @@ pub(crate) const POWERPC64_WRS_VXWORKS: Platform = Platform {
     target_os: Os::VxWorks,
     target_env: Env::Gnu,
     target_endian: Endian::Big,
+    target_pointer_width: PointerWidth::U64,
+    tier: Tier::Three,
+};
+
+/// PowerPC64 (LE) OpenEmbedded/Yocto Linux (GNU)
+pub(crate) const POWERPC64LE_OE_LINUX_GNU: Platform = Platform {
+    target_triple: "powerpc64le-oe-linux-gnu",
+    target_arch: Arch::PowerPc64,
+    target_os: Os::Linux,
+    target_env: Env::Gnu,
+    target_endian: Endian::Little,
     target_pointer_width: PointerWidth::U64,
     tier: Tier::Three,
 };
@@ -3962,6 +4023,17 @@ pub(crate) const X86_64_UWP_WINDOWS_MSVC: Platform = Platform {
     target_arch: Arch::X86_64,
     target_os: Os::Windows,
     target_env: Env::Msvc,
+    target_endian: Endian::Little,
+    target_pointer_width: PointerWidth::U64,
+    tier: Tier::Three,
+};
+
+/// 64-bit Vega OS (glibc 2.35)
+pub(crate) const X86_64_VEGA_LINUX_GNU: Platform = Platform {
+    target_triple: "x86_64-vega-linux-gnu",
+    target_arch: Arch::X86_64,
+    target_os: Os::Linux,
+    target_env: Env::Gnu,
     target_endian: Endian::Little,
     target_pointer_width: PointerWidth::U64,
     tier: Tier::Three,

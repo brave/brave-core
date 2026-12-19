@@ -6,13 +6,16 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_BLOCKCHAIN_REGISTRY_H_
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_BLOCKCHAIN_REGISTRY_H_
 
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/sequence_checker.h"
 #include "brave/components/brave_wallet/browser/blockchain_list_parser.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/encoding_utils.h"
 #include "build/build_config.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
@@ -74,6 +77,13 @@ class BlockchainRegistry : public mojom::BlockchainRegistry {
                       const std::string& contract_address,
                       GetCoingeckoIdCallback callback) override;
   bool IsRestrictedAddress(const std::string& address);
+
+  // Substrate addresses are ss58-encoded which means the same public key can be
+  // encoded using an arbitrary amount of prefixes. It's most reliable to
+  // instead compare against raw decoded public keys.
+  bool IsRestrictedSubstratePublicKey(
+      base::span<const uint8_t, kSs58PublicKeySize> public_key) const;
+
   void ParseLists(const base::FilePath& dir, base::OnceClosure callback);
 
   class ScopedRestrictedAddressesForTesting {
@@ -89,6 +99,8 @@ class BlockchainRegistry : public mojom::BlockchainRegistry {
 
    private:
     base::flat_set<std::string> previous_addresses_;
+    base::flat_set<std::array<uint8_t, kSs58PublicKeySize>>
+        previous_substrate_public_keys_;
   };
 
   class ScopedPolkadotRpcUrlsForTesting {
@@ -121,6 +133,8 @@ class BlockchainRegistry : public mojom::BlockchainRegistry {
   TokenListMap token_list_map_;
   ChainList chain_list_;
   base::flat_set<std::string> restricted_addresses_;
+  base::flat_set<std::array<uint8_t, kSs58PublicKeySize>>
+      restricted_substrate_public_keys_;
   PolkadotRpcUrlsMap polkadot_rpc_urls_;
 
   SEQUENCE_CHECKER(sequence_checker_);

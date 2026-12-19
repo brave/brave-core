@@ -16,6 +16,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/ui/containers/container_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
@@ -235,6 +236,13 @@ bool BraveTab::IsHovering() const {
   return mouse_hovered_;
 }
 
+bool BraveTab::OnMousePressed(const ui::MouseEvent& event) {
+  if (pinned_tab_reset::MaybeResetOnMousePressed(tab_handle().Get(), event)) {
+    return true;
+  }
+  return Tab::OnMousePressed(event);
+}
+
 #if BUILDFLAG(ENABLE_CONTAINERS)
 void BraveTab::MaybeStartObservingFullscreenChanges() {
   if (!small_accent_icon_view_ || fullscreen_subscription_) {
@@ -359,10 +367,6 @@ std::optional<SkColor> BraveTab::GetGroupColor() const {
           controller()->GetBrowserWindowInterface());
       vtc && vtc->ShouldShowBraveVerticalTabs()) {
     return {};
-  }
-
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return Tab::GetGroupColor();
   }
 
   // Unlike upstream, tabs that are within a group are not given a border color.
@@ -658,13 +662,6 @@ void BraveTab::Layout(PassKey) {
 
 void BraveTab::CenterIconsInPinnedSplitTab() {
   if (!data().pinned || !split().has_value() || ShouldRenderAsNormalTab()) {
-    return;
-  }
-
-  auto* vtc =
-      VerticalTabController::From(controller()->GetBrowserWindowInterface());
-  if (!tabs::HorizontalTabsUpdateEnabled() &&
-      (!vtc || !vtc->ShouldShowBraveVerticalTabs())) {
     return;
   }
 

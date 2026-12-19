@@ -42,6 +42,8 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toasts/api/toast_id.h"
 #include "chrome/browser/ui/toasts/toast_controller.h"
 #include "chrome/browser/ui/ui_features.h"
@@ -60,6 +62,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 
@@ -861,6 +864,45 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 }
 
+// Muting a tab only notifies an audio change, not a tab change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsAudioChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
+
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  contents->SetAudioMuted(false);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return !command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+}
+
+// Closing the only muted tab is a tab strip change, with no audio change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsTabStripChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  chrome::AddTabAt(browser(), GURL("about:blank"), 1, false);
+  TabStripModel* tab_strip_model = browser()->tab_strip_model();
+  content::WebContents* contents = tab_strip_model->GetWebContentsAt(1);
+  // A mute with no reason is undone when the tab's navigation finishes.
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  tab_strip_model->CloseWebContentsAt(1, TabCloseTypes::CLOSE_NONE);
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
+}
+
 #if BUILDFLAG(IS_MAC)
 // On macOS, vertical tabs can't be switched in place while the window is
 // fullscreen. IDC_TOGGLE_VERTICAL_TABS stays enabled there and is deferred
@@ -921,7 +963,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_TRUE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedVertical));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
   // Toggling again repeats the same request rather than cancelling it, as
@@ -929,11 +971,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_EQ(ToastId::kTabStripSwitchDelayedVertical,
             toast_controller->GetCurrentToastId());
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The pending switch is applied when the window leaves fullscreen.
   set_fullscreen(false);
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
 
   // Same the other way around. Immersive fullscreen isn't used with vertical
@@ -942,10 +984,10 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_FALSE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedHorizontal));
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
   set_fullscreen(false);
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 }
 
@@ -977,13 +1019,13 @@ IN_PROC_BROWSER_TEST_F(BraveAppearanceTabsFullscreenWebUITest,
     return toast_controller->GetCurrentToastId() ==
            ToastId::kTabStripSwitchDelayedVertical;
   }));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The switch is applied once the window leaves fullscreen.
   ui_test_utils::ToggleFullscreenModeAndWait(browser());
   ASSERT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
   EXPECT_TRUE(base::test::RunUntil(
-      [&] { return prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled); }));
+      [&] { return prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled); }));
 }
 #endif
 

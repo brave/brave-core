@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_wayback_machine/brave_wayback_machine_utils.h"
 
+#include <algorithm>
+#include <array>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -15,7 +17,7 @@
 #include "brave/components/brave_wayback_machine/pref_names.h"
 #include "brave/components/brave_wayback_machine/url_constants.h"
 #include "components/prefs/pref_service.h"
-#include "content/public/common/url_constants.h"
+#include "net/base/ip_address.h"
 #include "net/base/url_util.h"
 #include "net/http/http_status_code.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -23,22 +25,42 @@
 #include "url/url_util.h"
 
 bool IsWaybackMachineEnabledFor(const GURL& url) {
-  if (net::IsLocalhost(url))
-    return false;
-
-  if (url.host().ends_with(".local")) {
+  if (!url.SchemeIsHTTPOrHTTPS()) {
     return false;
   }
 
-  if (url.host().ends_with(".onion")) {
+  if (net::IsLocalhost(url)) {
+    return false;
+  }
+
+  const std::string_view host = url.host();
+  net::IPAddress ip_address;
+  if (net::ParseURLHostnameToAddress(host, &ip_address)) {
+    return ip_address.IsPubliclyRoutable();
+  }
+
+  const std::string_view normalized_host =
+      base::TrimString(host, ".", base::TRIM_TRAILING);
+  if (normalized_host.empty() ||
+      normalized_host.find('.') == std::string_view::npos) {
+    return false;
+  }
+
+  static constexpr std::array<std::string_view, 13> kDisallowedHostSuffixes = {
+      ".local",   ".internal", ".home.arpa",   ".onion",    ".lan",
+      ".corp",    ".home",     ".localdomain", ".intranet", ".test",
+      ".invalid", ".example",  ".i2p",
+  };
+  if (normalized_host == "home.arpa" ||
+      std::ranges::any_of(kDisallowedHostSuffixes,
+                          [&](std::string_view suffix) {
+                            return normalized_host.ends_with(suffix);
+                          })) {
     return false;
   }
 
   // Disable on web.archive.org
-  if (url.host() == kWaybackHost)
-    return false;
-
-  if (url.SchemeIs(content::kViewSourceScheme)) {
+  if (normalized_host == kWaybackHost) {
     return false;
   }
 
@@ -69,6 +91,11 @@ bool ShouldCheckWaybackMachine(int response_code) {
   });
 
   return responses.contains(response_code);
+}
+
+bool ShouldAutoCheckWaybackMachine(int response_code) {
+  return response_code == net::HTTP_NOT_FOUND ||
+         response_code == net::HTTP_GONE;
 }
 
 GURL FixupWaybackQueryURL(const GURL& url) {

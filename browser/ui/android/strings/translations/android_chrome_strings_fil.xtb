@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="fil">
+<translation id="1003917207516838287">Kamakailang history ng pag-download</translation>
 <translation id="1010283278930414892">Walang naka-save na password sa device na ito</translation>
 <translation id="1011749477052068769">Ilipat dito</translation>
 <translation id="1014083013111769343">Binuksan nang buo ang mga preference sa Reading mode</translation>
@@ -38,6 +39,7 @@
 <translation id="1142732900304639782">Huwag mag-alok na isalin ang mga site na ito</translation>
 <translation id="1143193470214071120">Magsara ng window o pamahalaan ang mga window</translation>
 <translation id="1143486892058798649">I-save ang link bilang…</translation>
+<translation id="738393714577080438">Mag-save ng mga password sa Brave</translation>
 <translation id="1149725087019908252">Sina-scan ang <ph name="FILE_NAME"/></translation>
 <translation id="7083341910267693582">Bubukas ang <ph name="APP_NAME"/> sa Brave. Sa pamamagitan ng pagpapatuloy, sumasang-ayon ka sa <ph name="BEGIN_LINK1"/>Mga Tuntunin ng Serbisyo ng Brave<ph name="END_LINK1"/>, at sa <ph name="BEGIN_LINK2"/>Mga Karagdagang Tuntunin ng Serbisyo ng Brave at ChromeOS<ph name="END_LINK2"/>.</translation>
 <translation id="7443574521624544928">Wala kang naka-save na password sa Brave Password Manager.</translation>
@@ -54,13 +56,13 @@
 <translation id="4606796610935634842">Para matiyak na magagamit mo sa anumang oras ang mga password sa iyong Brave sync chain, i-verify na ikaw ito</translation>
 <translation id="1187810343066461819">Mag-delete din ng mga bookmark, history, at higit pa sa kotseng ito</translation>
 <translation id="1191987227666124897">Request sa pag-opt out</translation>
+<translation id="119220636935771414">Mga hindi aktibong tab, grupo mula sa ibang device</translation>
 <translation id="1193729455103054076">Gumamit ng malakas na password?</translation>
 <translation id="11947597112837849">email address</translation>
 <translation id="1197267115302279827">Ilipat ang mga bookmark</translation>
 <translation id="1197761954713363183">Isinara ang sheet ng pagkumpirma sa passkey</translation>
 <translation id="1197933394627598677">Ipakita ang Reading mode</translation>
 <translation id="1197935538609051549">I-deactivate</translation>
-<translation id="119944043368869598">I-clear lahat</translation>
 <translation id="1201402288615127009">Susunod</translation>
 <translation id="1202892408424955784">Mga sinusubaybayang produkto</translation>
 <translation id="1204037785786432551">Link sa pag-download</translation>
@@ -111,6 +113,7 @@
 Para sa higit pang setting na gumagamit ng data para pahusayin ang iyong experience sa Brave, pumunta sa <ph name="BEGIN_LINK2"/>Mga Serbisyo ng Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Madilim na tema</translation>
 <translation id="1407135791313364759">Buksan lahat</translation>
+<translation id="1408135466133328510">Default na pag-zoom, mga caption</translation>
 <translation id="1409879593029778104">Pinigilan ang pag-download sa <ph name="FILE_NAME"/> dahil may ganitong file na sa kasalukuyan.</translation>
 <translation id="3219606989239049572">Mag-save ng data sa iyong Brave sync chain</translation>
 <translation id="1414919006379339073">Isara ang kasalukuyang window</translation>
@@ -125,6 +128,7 @@ Para sa higit pang setting na gumagamit ng data para pahusayin ang iyong experie
 <translation id="1460751212339734034">Makatipid ng oras, mag-type ng mas kaunti</translation>
 <translation id="146522654774760805">Mga password at autofill</translation>
 <translation id="5598889255595678761">Piliin ang wika ng Brave</translation>
+<translation id="1473344277210704336">Ang Gemini at ang iyong mga essential sa bagong toolbar sa ibaba</translation>
 <translation id="1477626028522505441">Hindi na-download ang <ph name="FILE_NAME"/> dahil sa mga isyu sa server.</translation>
 <translation id="147982357559798527">Binago</translation>
 <translation id="5970766554644855317">Posibleng hindi lumabas dito ang ilan sa iyong history. Buksan ang buong history sa Brave para makita ang lahat ng iyong history sa Brave.</translation>
@@ -144,7 +148,6 @@ Para sa higit pang setting na gumagamit ng data para pahusayin ang iyong experie
 <translation id="1543035591122163372">Mag-sign in para makuha ang iyong mga password at higit pa mula sa <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Hindi mae-encrypt ang mga paraan ng pagbabayad at address. Hindi masi-sync ang history ng pag-browse mula sa Brave.
 Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. Hindi ipinapadala sa o hindi sino-store ng Brave ang passphrase. Kung makalimutan mo ang iyong passphrase o gusto mong baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-clear ang data sa Brave sa iyong account<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Para pamahalaan ang iyong Brave account, i-tap ang button na "Pamahalaan ang account"</translation>
 <translation id="1549000191223877751">Lumipat sa ibang window</translation>
 <translation id="1705567146636171298">I-update ang Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> para sa "<ph name="SEARCH_TERMS"/>"</translation>
@@ -172,6 +175,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="1672586136351118594">Huwag ipakitang muli</translation>
 <translation id="1683774088349393383">\u0020at isinasara pagkalipas ng <ph name="MONTHS_ARCHIVED"/> (na) buwan</translation>
 <translation id="1689333818294560261">Nickname</translation>
+<translation id="1692712537475336402">Data ng pag-browse, pag-check sa kaligtasan</translation>
 <translation id="1696555181932908973">Puwede kang sumubok ng iba pang paraan para magpatuloy sa <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Baguhin ang mga setting ng iyong madilim na tema?</translation>
 <translation id="1702907158640575240">Pinapamahalaang browser</translation>
@@ -182,6 +186,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="1749561566933687563">I-sync ang iyong mga bookmark</translation>
 <translation id="12433225238423439">Patuloy na gamitin ang mga password sa iyong Brave sync chain</translation>
 <translation id="1753744496844366747">Aa</translation>
+<translation id="1760139219747062315">I-restore ang window na <ph name="TITLE_OF_WINDOW"/>.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Mga Page, may 1 page sa listahan}one{Mga Page, may # page sa listahan}other{Mga Page, may # na page sa listahan}}</translation>
 <translation id="9142246815232811613">Magpapadala ng impormasyon sa Brave tungkol sa paggamit mo ng Brave, pero hindi ito iuugnay sa iyo\n\nKung magka-crash ang Brave, posibleng may kasamang ilang personal na impormasyon sa mga detalye tungkol sa crash\n\nKung isi-sync mo ang iyong history sa Brave sync chain mo, posibleng may kasama rin sa mga sukatan na impormasyon tungkol sa mga URL na binibisita mo</translation>
 <translation id="1778457539567749232">Markahan bilang hindi pa nababasa</translation>
@@ -197,9 +202,11 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="1807709131360304325">Magbukas ng bagong window</translation>
 <translation id="1812027881030482584">Hindi makapagpatuloy ang <ph name="SITE_ETLD_PLUS_ONE"/> gamit ang <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/>, Nagre-record na Tab</translation>
+<translation id="1817594121551034302">Shortcut sa address bar</translation>
 <translation id="1820408774134375111">Bottom sheet sa pag-sign in</translation>
 <translation id="1824902652744048041">I-tap ang I-delete ang data mula sa pag-browse</translation>
 <translation id="1829244130665387512">Hanapin sa page</translation>
+<translation id="1831587114257679402">Ginawa para sa kaligtasan para makapag-browse ka nang may kumpiyansa</translation>
 <translation id="1832459821645506983">Oo, payag ako</translation>
 <translation id="4544426875066706571">Para protektahan ang iyong data, hayaan ang Brave na alisin ang mga pahintulot sa mga site na hindi mo binisita kamakailan</translation>
 <translation id="1851551847729706116">Shine-share ang <ph name="TAB_NAME"/> sa tab na ito</translation>
@@ -269,6 +276,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2122601567107267586">Hindi mabuksan ang app</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, Naka-multiselect na Naka-pin at Nagshe-share na Tab</translation>
 <translation id="213279576345780926">Isinarang <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Subukan ulit ang <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Icon ng pamamahala</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, Piniling Nagre-record na Tab</translation>
 <translation id="2141396931810938595">Batay sa iyong paggamit</translation>
@@ -290,6 +298,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2190355936436201913">(walang laman)</translation>
 <translation id="219283042927675668">Mga tab sa grupo</translation>
 <translation id="2194856509914051091">Mga bagay na dapat isaalang-alang</translation>
+<translation id="3842811252050200766">Kunin ang pinakamahusay na seguridad ng Brave</translation>
 <translation id="2196695604589508993">Buksan ang history</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/>, Naka-pin at Nagshe-share na Tab</translation>
 <translation id="22091350895006575">Magdagdag ng username</translation>
@@ -328,6 +337,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2332515770639153015">Naka-on ang Pinahusay na Ligtas na Pag-browse</translation>
 <translation id="233375395665273385">I-delete at mag-sign out</translation>
 <translation id="1241732115914452718">Nakakatulong ang AI-powered na seguridad ng Brave na protektahan ka laban sa mga banta online, na nagbibigay sa iyo ng kumpiyansa habang nagba-browse ka</translation>
+<translation id="2335758110242123814">Buksan ang grupo</translation>
 <translation id="2341410551640223969">Hindi ma-install ang <ph name="WEBAPK_NAME"/>.</translation>
 <translation id="3587672679800759167">Kabuuang data na ginagamit ng Brave, kabilang ang mga account, bookmark at naka-save na setting</translation>
 <translation id="2354001756790975382">Iba pang mga bookmark</translation>
@@ -366,6 +376,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2496180316473517155">History ng Pag-browse</translation>
 <translation id="7229462727772664332">Makikita mo sa Brave ang iyong status ng pag-sign in sa <ph name="SITE_NAME"/>, data mula sa pag-browse, at data ng site</translation>
 <translation id="2501278716633472235">Bumalik</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# download ang isinasagawa}one{# download ang isinasagawa}other{# na download ang isinasagawa}}</translation>
 <translation id="2510106555128151389">Ini-install ang <ph name="WEBAPK_NAME"/>...</translation>
 <translation id="2512234228327349533">Maghanap ng mga opsyon sa pagbili</translation>
 <translation id="7222718784508482526">Para sa higit pang setting na nauugnay sa privacy, seguridad, at pangongolekta ng data, tingnan ang <ph name="BEGIN_LINK"/>Pag-sync at mga serbisyo ng Brave<ph name="END_LINK"/></translation>
@@ -379,7 +390,6 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2532336938189706096">View ng Web</translation>
 <translation id="2535807170289627159">Lahat ng tab</translation>
 <translation id="2536728043171574184">Tinitingnan ang isang offline na kopya ng page na ito</translation>
-<translation id="2537574774089209541">Inilipat ang ilang tool para mabigyan ka ng madaling access sa Gemini habang nagba-browse ka</translation>
 <translation id="2539002604555291451">Sans serif</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>, Tab</translation>
 <translation id="2546283357679194313">Cookies at data ng site</translation>
@@ -408,7 +418,6 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2650348088770008516">Nakasara ang paliwanag sa gabay sa privacy</translation>
 <translation id="2650751991977523696">I-download ulit ang file?</translation>
 <translation id="265156376773362237">Karaniwang pag-preload</translation>
-<translation id="2651797114528729973">Ang Gemini at ang iyong mga essential sa bagong toolbar</translation>
 <translation id="2656405586795711023">Mga web app</translation>
 <translation id="2664252182805397291">Tingnan ang mga site</translation>
 <translation id="2666092431469916601">Tuktok</translation>
@@ -429,6 +438,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2762000892062317888">ngayon lang</translation>
 <translation id="276378135349383280">Ipakita ang Gemini sa ibabang toolbar</translation>
 <translation id="276969039800130567">Naka-sign in bilang <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">I-pause ang <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> (na) segundo na lang ang natitira</translation>
 <translation id="2779651927720337254">nabigo</translation>
 <translation id="2781151931089541271">1 segundo na lang ang natitira</translation>
@@ -505,6 +515,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Humingi ng tulong<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Sinusubaybayan ang presyo</translation>
 <translation id="3251012123600267109">Nagpapakita ng mga prompt na mag-sign in sa Brave</translation>
+<translation id="3038505649933066250">I-filter ayon sa petsa</translation>
 <translation id="3044436568790455247">Binuksan nang buo ang "Pumili ng device."</translation>
 <translation id="3057938290530993634">I-tap at i-hold para i-pin ang mga website na pinakamadalas mong bisitahin para sa madaling pag-access sa susunod</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> bookmark}one{<ph name="BOOKMARKS_COUNT_MANY"/> bookmark}other{<ph name="BOOKMARKS_COUNT_MANY"/> na bookmark}}</translation>
@@ -550,6 +561,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="3243650379537999343">Draw</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Kung nagbabahagi ka rin ng mga ulat ng paggamit sa Brave, isasama sa mga ulat na iyon ang mga URL na binibisita mo</translation>
+<translation id="3248185426436836442">Nakabinbin</translation>
 <translation id="3250563604907490871">Magpapatuloy ang mga paglalarawan ng larawan kapag kumonekta ka sa Wi-Fi</translation>
 <translation id="3254409185687681395">I-bookmark ang page na ito</translation>
 <translation id="3265093782546847662">Lahat ng page ng <ph name="DOMAIN"/></translation>
@@ -648,6 +660,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{Mase-save ang 1 bookmark sa device lang na ito. Para magamit ito sa iba mo pang device, i-save ito sa iyong Brave sync chain.}one{Mase-save ang # bookmark sa device lang na ito. Para magamit ang mga ito sa iba mo pang device, i-save ang mga ito sa iyong Brave sync chain.}other{Mase-save ang # na bookmark sa device lang na ito. Para magamit ang mga ito sa iba mo pang device, i-save ang mga ito sa iyong Brave sync chain.}}</translation>
 <translation id="3692944402865947621">Hindi na-download ang <ph name="FILE_NAME"/> dahil hindi maabot ang lokasyon ng storage.</translation>
 <translation id="3699022356773522638">I-download ang file?</translation>
+<translation id="3701167022068948696">Ayusin ngayon</translation>
 <translation id="3701515417135397388">Balaan ka kung nakompromiso ang isang password sa paglabag sa data</translation>
 <translation id="3703166520839776970">Kung patuloy na nangyayari ang isyung ito, piliin ang "Higit pang detalye" sa ibaba para kumuha ng higit pang impormasyon mula sa <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>.</translation>
 <translation id="3708100450779900829">Kapag naka-fold ang iyong device, magagawa mong pumili ng opsyon o pindutin nang matagal ang address bar para baguhin ang posisyon</translation>
@@ -666,6 +679,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="3740290940447881599">Tiyaking pinagkakatiwalaan mo ang site na ito</translation>
 <translation id="3740525748616366977">Hindi available ang Paghahanap gamit ang boses sa device na ito</translation>
 <translation id="3749289110408117711">File name</translation>
+<translation id="3751708358601675711">I-edit ang pagsubaybay sa presyo</translation>
 <translation id="3756823472711156529">I-restore ang grupo</translation>
 <translation id="3759306015475526475">Pamahalaan ang mga setting ng data ng paggamit at pag-crash</translation>
 <translation id="3763110477555836428">May numero ng virtual card na ilalagay kapag nag-check out ka gamit ang card na ito para maprotektahan ang iyong mga aktwal na detalye. Pamahalaan sa Google Wallet. <ph name="BEGIN_LINK1"/>Matuto pa tungkol sa mga virtual card<ph name="END_LINK1"/></translation>
@@ -752,6 +766,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="4116038641877404294">I-download ang mga page para magamit ang mga ito offline</translation>
 <translation id="37459938731864814">Hindi mo kailangang tandaan ang password na ito. Mase-save ito sa Brave Password Manager para sa <ph name="USERNAME"/></translation>
 <translation id="4132137475637520539">Hayaang sumali ang sinumang may link</translation>
+<translation id="4132969033912447558">Ipagpatuloy ang <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, Naka-multiselect na Naka-pin at Nagre-record na Tab</translation>
 <translation id="4137746084635924146">Kasalukuyang wika ng device</translation>
 <translation id="414128724510021958">Hinihiling bilang default ang mga pang-desktop na site</translation>
@@ -795,6 +810,7 @@ Ang taong may passphrase mo lang ang makakabasa ng iyong naka-encrypt na data. H
 <translation id="6553929648301062677">Pinapamahalaan ng iyong organisasyong <ph name="MANAGED_DOMAIN"/> ang account kung saan ka nagsa-sign in at kung paano magagamit ang Brave. Puwedeng i-set up o paghigpitan ng iyong administrator ang ilang partikular na feature.</translation>
 <translation id="4285498937028063278">I-unpin</translation>
 <translation id="4285846616383034558">Cookies, cache, at iba pang data ng site</translation>
+<translation id="1221676301856788957">Gagamitin ang pinili mong search engine bilang default sa Brave</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>I-on ang lock ng screen sa mga setting ng Android<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">iyong telepono</translation>
 <translation id="6832281010376434074">Sine-save sa iyong Brave sync chain ang mga extension mo, pero posibleng ma-delete ang anumang data na na-save lang ng mga ito sa device na ito</translation>
@@ -865,6 +881,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4537137366307982887">Binuksan nang buo ang pag-opt in sa mga notification sa Mga Tip</translation>
 <translation id="4537987892902330164">Nanatili kang naka-sign in bilang <ph name="NAME_OR_EMAIL"/>.</translation>
 <translation id="4558311620361989323">Mga shortcut ng webpage</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Membership sa <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="4572422548854449519">Mag-sign in sa pinamamahalaang account</translation>
 <translation id="4577115723294378384">Isaayos: A hanggang Z</translation>
 <translation id="4578289292431526768">Tara na</translation>
@@ -872,6 +889,8 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4585751637295612750">Magbukas ng bagong tab para idagdag ito sa iyong tanong</translation>
 <translation id="4585793705637313973">I-edit ang page</translation>
 <translation id="4587589328781138893">Mga Site</translation>
+<translation id="248909535888660225">May bagong toolbar sa ibaba ang Brave, na binuo para sa kaginhawaan. Puwede kang bumalik anumang oras sa <ph name="BEGIN_LINK"/>mga setting<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Magtanong sa Brave tungkol sa larawang ito</translation>
 <translation id="4594952190837476234">Naka-offline ang page na ito mula noong <ph name="CREATION_TIME"/> at maaaring iba ito sa online na bersyon.</translation>
 <translation id="4595237294768457124">Magbukas ng page ng Bagong tab.</translation>
 <translation id="4595276580892809760">Mag-attach ng mga larawan mula sa gallery</translation>
@@ -929,7 +948,6 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4777866634702576038">I-delete ang grupo ng tab?</translation>
 <translation id="4778653490315793244">Wala pang maipapakita</translation>
 <translation id="4782929588435725897">Ang <ph name="SEARCH_ENGINE"/> ang iyong default na search engine</translation>
-<translation id="4784349455504343791">Gustong gamitin ng <ph name="WEBSITE_ORIGIN"/> ang personal na impormasyon mula sa iyong digital wallet.</translation>
 <translation id="4787736314074622408">Gusto mo bang i-delete ang <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Alamin kung paano ka pinapanatiling ligtas ng Brave</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -942,6 +960,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4822710610088666676">Isinara at na-save ang grupo ng tab na <ph name="TAB_GROUP_TITLE"/></translation>
 <translation id="2593289874938379417">Walang access ang Brave sa hiniling na mapagkukunan.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{I-restore ang grupo ng tab na may <ph name="TAB_COUNT_ONE"/> tab, na kulay <ph name="COLOR_NAME"/>, bilang bagong background na grupo ng tab.}one{I-restore ang grupo ng tab na may <ph name="TAB_COUNT_MANY"/> tab, na kulay <ph name="COLOR_NAME"/>, bilang bagong background na grupo ng tab.}other{I-restore ang grupo ng tab na may <ph name="TAB_COUNT_MANY"/> na tab, na kulay <ph name="COLOR_NAME"/>, bilang bagong background na grupo ng tab.}}</translation>
+<translation id="48431900345921167">Hindi available ang ilang serbisyo para sa <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="4849731766219625109">Gamitin ang iyong <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> account</translation>
 <translation id="4850886885716139402">View</translation>
 <translation id="4860895144060829044">Tawagan</translation>
@@ -964,6 +983,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4925120120285606924">Screenshot <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Puwede kang mag-save ng mga larawan at file na titingnan offline o ishe-share sa iba pang app</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{Mase-save ang 1 bookmark at iba pang item sa device lang na ito. Para magamit ang mga ito sa iba mo pang device, i-save ang mga ito sa iyong Brave sync chain.}one{Mase-save ang # bookmark at iba pang item sa device lang na ito. Para magamit ang mga ito sa iba mo pang device, i-save ang mga ito sa iyong Brave sync chain.}other{Mase-save ang # na bookmark at iba pang item sa device lang na ito. Para magamit ang mga ito sa iba mo pang device, i-save ang mga ito sa iyong Brave sync chain.}}</translation>
+<translation id="4932733599132424254">Petsa</translation>
 <translation id="4943703118917034429">Virtual Reality</translation>
 <translation id="4943872375798546930">Walang mga resulta</translation>
 <translation id="4957722034734105353">Matuto pa...</translation>
@@ -998,6 +1018,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{<ph name="WINDOW_COUNT_ONE"/> Window ang Napili}one{<ph name="WINDOW_COUNT_NORMAL"/> Window ang Napili}other{<ph name="WINDOW_COUNT_NORMAL"/> na Window ang Napili}}</translation>
 <translation id="5058506215037547387">I-preview ang page</translation>
 <translation id="506254248375231072">Walang tab</translation>
+<translation id="5065494736868031814">Sa toolbar</translation>
 <translation id="5075939510584558547">I-save nang walang pag-encrypt</translation>
 <translation id="5078638979202084724">I-bookmark ang lahat ng mga tab</translation>
 <translation id="6518666204737985156">Mag-sign in sa site na ito at sa Brave para makuha ang iyong mga bookmark at higit pa sa lahat ng device mo</translation>
@@ -1005,6 +1026,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5096775069898886423">Para sa mga site na hindi sinusuportahan ang mga secure na koneksyon, mabigyan ng babala bago bisitahin ang site</translation>
 <translation id="510275257476243843">1 oras na lang ang natitira</translation>
 <translation id="1006701764546698765">Pamahalaan ang iba pang data sa Brave</translation>
+<translation id="5111326646107464148">Buksan ang grupo sa bagong window</translation>
 <translation id="5114895953710637392">Nakasara ang sheet para sa filter ng app.</translation>
 <translation id="5115811374190515607">sa <ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Magagamit mo ang Brave sa tuwing magta-tap ka ng mga link sa mga mensahe, dokumento, at iba pang app</translation>
@@ -1015,6 +1037,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5142281402488957685">Para sa mga bagong kuwento, i-slide pababa para mag-refresh</translation>
 <translation id="8164849572238219995">Na-preload ang ilan sa mga page na binibisita mo. Posibleng i-preload ang mga page sa pamamagitan ng mga server ng Brave kapag na-link mula sa site o app ng Brave.</translation>
 <translation id="5152843274749979095">Walang naka-install na sinusuportahang app</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Kailangan ng pamagat</translation>
 <translation id="5161262286013276579">Binuksan ang sheet ng pagkumpirma sa passkey</translation>
 <translation id="5163361352003913350">Kasalukuyang pinili ang <ph name="NAME"/>. Pumili ng account.</translation>
@@ -1043,6 +1066,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5257142004843671642">I-resize ang panel sa gilid</translation>
 <translation id="5264813352784073502">nakalipas na 24 na oras</translation>
 <translation id="5267572070504076962">I-on ang Ligtas na Pag-browse para magkaroon ng proteksyon laban sa mga mapanganib na site</translation>
+<translation id="526760395289305534">I-expand o i-collapse ang mga vertical na tab</translation>
 <translation id="5273031377282080577">Pinapamahalaan ng iyong administrator ang setting na ito.</translation>
 <translation id="5284295735376057059">Mga katangian ng dokumento</translation>
 <translation id="5286907366254680517">Na-detect</translation>
@@ -1064,7 +1088,6 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5355191726083956201">Naka-on ang Enhanced Protection</translation>
 <translation id="5375374982898812658">Mawawalan ka kaagad ng access sa grupo ng tab na “<ph name="GROUP_NAME"/>,” at ide-delete ito sa lahat ng device mo</translation>
 <translation id="537865165090710757">I-save at i-share</translation>
-<translation id="5390367025924544771">Gustong gamitin ng <ph name="WEBSITE_ORIGIN"/> ang personal na impormasyon mula sa iyong digital wallet. Magpatuloy lang kung pinagkakatiwalaan mo ang site na ito. Posibleng linlangin ka ng mga mapanganib na site na magbunyag ng mga bagay tulad ng iyong legal na pangalan o numero ng ID.</translation>
 <translation id="4799771635362945886">Tiyaking magagamit mo sa anumang oras ang data ng Brave sa iyong Brave sync chain</translation>
 <translation id="5397794290049113714">Ikaw</translation>
 <translation id="539881862970320163">Iminumungkahi ang malakas na password. Naka-hide ang keyboard.</translation>
@@ -1076,6 +1099,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5415871492522952905">Kakailanganin mo ang iyong history at mga tab sa lahat ng device mo para maipagpatuloy mo ang iyong ginagawa</translation>
 <translation id="542073632571549028">Mawawalan kaagad ng access si <ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) sa grupo ng tab na “<ph name="GROUP_NAME"/>”</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB ang available</translation>
+<translation id="5430861625274552852">Magtanong tungkol sa content ng isang page o maghambing ng mga tab</translation>
 <translation id="5436928407363358055">Para madaling magpatuloy sa kung saan ka huminto, i-sync ang iyong history at mga tab</translation>
 <translation id="5438292632479953702">I-download ulit</translation>
 <translation id="2766925507720001104">Babalaan ka tungkol sa mga mapanganib na site, kahit iyong mga hindi alam ng Brave noon, sa pamamagitan ng pagsusuri sa higit pang data mula sa mga site kaysa sa karaniwang proteksyon. Puwede mong piliing laktawan ang mga babala ng Brave.</translation>
@@ -1094,6 +1118,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="5494920125229734069">Piliin ang lahat</translation>
 <translation id="549660026907543296">Sumali bilang si <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Bottom sheet ng kamakailang aktibidad</translation>
+<translation id="5519516356611866228">Kasama ang iyong mga pagbabago</translation>
 <translation id="5526281268548144413">Hindi maisasara sa maraming window</translation>
 <translation id="5532536403031755365">Magkaroon ng dagdag na layer ng proteksyon laban sa mga online na banta gamit ang pinaigting na proteksyon</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Buksan ang bookmark}one{Buksan lahat (#)}other{Buksan lahat (#)}}</translation>
@@ -1110,6 +1135,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="557018954714092179">Gumawa ng bagong folder</translation>
 <translation id="5578795271662203820">Hanapin sa <ph name="SEARCH_ENGINE"/> ang larawan</translation>
 <translation id="558563010977877295">Magbukas ng partikular na page o hanay ng mga page</translation>
+<translation id="5594132774273121146">User at account</translation>
 <translation id="5596627076506792578">Higit pang opsyon</translation>
 <translation id="6894318537270274409">Para sa higit pang setting na gumagamit ng data para pahusayin ang iyong experience sa Brave, pumunta sa <ph name="BEGIN_LINK"/>Mga Serbisyo ng Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Makuha ang iyong mga tab at higit pa sa lahat ng device mo</translation>
@@ -1164,6 +1190,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="583281660410589416">Hindi-alam</translation>
 <translation id="5833984609253377421">Ibahagi ang link</translation>
 <translation id="2225291765389142805">Brave Dino</translation>
+<translation id="5839059463554891940">Kaligtasan at proteksyon</translation>
 <translation id="5841444063256914865">Gusto mo bang i-download pa rin ang "<ph name="FILE_NAME"/>"?</translation>
 <translation id="4783542788057285695">Pinahinto ng Brave ang mga mapang-abuso at hindi ginagamit na site sa pagpapadala ng mga notification</translation>
 <translation id="5848257610304005265">Buksan ang PDF gamit ang <ph name="APP_NAME"/>?</translation>
@@ -1179,6 +1206,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="6538479075382111079">Awtomatikong nagpapadala sa Brave ng mga istatistika ng paggamit at ulat ng pag-crash</translation>
 <translation id="5869522115854928033">Mga naka-save na password</translation>
 <translation id="5870416898561279542">Ililipat dito ang mga duplicate na tab at grupo o ang mga hindi ginamit sa loob ng <ph name="DAYS_INACTIVE"/> (na) araw<ph name="AUTODELETE_SECTION"/>. Puwede mo itong baguhin anumang oras sa <ph name="DECLUTTER_SETTINGS_TITLE"/>.</translation>
+<translation id="5882488054564514114">Mag-sign in para makuha ang iyong data sa lahat ng device mo at i-personalize ang iyong experience.</translation>
 <translation id="2496394743292988533">Mga Notification <ph name="SEPARATOR"/> Inalis ng Brave ang mga pahintulot na ito dahil mapanganib ang site na ito</translation>
 <translation id="5895138241574237353">I-restart</translation>
 <translation id="5896944002928653773">Isinara ang bottom sheet ng disclaimer ng mga signal ng enterprise</translation>
@@ -1200,12 +1228,14 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Inalis ng Brave ang mga pahintulot na ito dahil hindi ka bumisita kamakailan</translation>
 <translation id="5995726099713306770">I-download ulit ang page?</translation>
 <translation id="6456271171669383967">Panatilihin ang Brave</translation>
+<translation id="6000860861660592745">Na-save ang pinili</translation>
 <translation id="6002122790816966947">Ang iyong mga device</translation>
 <translation id="6011308810877101166">Pahusayin ang mga suhestyon sa paghahanap</translation>
 <translation id="6013305291643746595">Ibinubukod-bukod ayon sa pinakaluma</translation>
 <translation id="296137235951584143">Gawing iyo ang Brave</translation>
 <translation id="6023820583797130428">Buksan ang menu para bumalik</translation>
 <translation id="6026538407078977628">I-expand sa full screen</translation>
+<translation id="6027619584715411062">Mag-sign in para makuha ang iyong mga bookmark, password, at higit pa sa lahat ng device mo.</translation>
 <translation id="6039379616847168523">Pumunta sa susunod na tab</translation>
 <translation id="6040143037577758943">Isara</translation>
 <translation id="604124094241169006">Awtomatiko</translation>
@@ -1225,6 +1255,7 @@ Maaaring may ibang uri ng history ng pag-browse ang iyong Brave account tulad ng
 <translation id="4726571606794511368">Kung Brave din ang iyong default na search engine, makakakita ka ng mga suhestyong mas maganda at nauugnay sa konteksto</translation>
 <translation id="6104768972315313991">Nabuong QR Code</translation>
 <translation id="610630277578876674">Mabilis na magbukas ng mga link sa mga mensahe at higit pa</translation>
+<translation id="1938645193923819024">Batay sa isang batas sa iyong rehiyon, kailangan mong piliin ang iyong search engine para sa Brave</translation>
 <translation id="6112702117600201073">Nire-refresh ang page</translation>
 <translation id="612221930823678863">URL na may <ph name="QUERY"/> sa halip na query</translation>
 <translation id="6122831415929794347">I-off ang Ligtas na Pag-browse?</translation>
@@ -1270,10 +1301,8 @@ Halimbawa, puwedeng tumugon ang ilang website sa kahilingang ito sa pamamagitan 
 <translation id="6254139308321626268">Tumitingin ka ng PDF file</translation>
 <translation id="725280687245147974">Gamit ang mga tool mula sa Brave, makakapag-browse ka nang ligtas at mananatili kang may kontrol</translation>
 <translation id="6259107733340311168">Binuksan nang buo ang bottom sheet ng disclaimer ng mga signal ng enterprise</translation>
-<translation id="6259539576554609209">Ang iyong mga essential, nasa toolbar mismo. Puwede kang bumalik anumang oras sa <ph name="BEGIN_LINK"/>mga setting<ph name="END_LINK"/></translation>
 <translation id="6260260490042862943">Mga kontrol ng site</translation>
 <translation id="6264376385120300461">I-download pa rin</translation>
-<translation id="6264485186158353794">Bumalik sa safety</translation>
 <translation id="1239706734048905478">Mga Notification <ph name="SEPARATOR"/> Inalis ng Brave ang mga pahintulot na ito dahil sa spam o mga mapanlinlang na content</translation>
 <translation id="6276708887952587684">Tingnan ang source ng page</translation>
 <translation id="62768169905160414">Kopyahin ang video frame</translation>
@@ -1344,6 +1373,7 @@ Halimbawa, puwedeng tumugon ang ilang website sa kahilingang ito sa pamamagitan 
 <translation id="6482749332252372425">Hindi na-download ang <ph name="FILE_NAME"/> dahil kulang ang espasyo sa storage.</translation>
 <translation id="6486420406192123355">Ang PDF file na ito ay mula sa site na gumagamit ng hindi secure na koneksyon</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Na-download ang file}one{Tapos na ang # pag-download}other{Tapos na ang # na pag-download}}</translation>
+<translation id="6502991525169604759">Hindi kasama ang iyong mga pagbabago</translation>
 <translation id="3960299545138990065">I-restart ang Brave</translation>
 <translation id="6513924416597632811">Kopyahin ang link sa page ng mga resulta ng search para sa: <ph name="SEARCH_QUERY"/>. Source: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">I-verify</translation>
@@ -1367,6 +1397,7 @@ Halimbawa, puwedeng tumugon ang ilang website sa kahilingang ito sa pamamagitan 
 <translation id="1571495184426713852">May available na bagong bersyon ng Brave</translation>
 <translation id="658099107946526506">Protektahan ang iyong pribadong pagba-browse gamit ang isang pin para maiwasan ang hindi gustong pag-access</translation>
 <translation id="6583199322650523874">I-bookmark ang kasalukuyang page</translation>
+<translation id="6583902294974160967">Suporta</translation>
 <translation id="6588043302623806746">Gamitin ang secure na DNS</translation>
 <translation id="6590471736817333463">Magtipid ng hanggang 60% data</translation>
 <translation id="6593061639179217415">Desktop site</translation>
@@ -1374,11 +1405,11 @@ Halimbawa, puwedeng tumugon ang ilang website sa kahilingang ito sa pamamagitan 
 <translation id="2466982615210189224">Ipinapadala sa Brave ang mga larawan para mapahusay ang mga paglalarawan para sa iyo.</translation>
 <translation id="6602173570135186741">Autofill at mga password</translation>
 <translation id="661266467055912436">Pinapahusay ang seguridad para sa iyo at sa lahat ng tao sa web.</translation>
-<translation id="6615455863669487791">Ipakita sa akin</translation>
 <translation id="8127050479140582768">Para ipadala ang tab na ito sa ibang device, mag-sign in sa Brave sa dalawang device</translation>
 <translation id="6627583120233659107">I-edit ang folder</translation>
 <translation id="6636623428211296678">Mag-explore pa ng mga setting sa ibaba o tapusin ngayon</translation>
 <translation id="7939692063031538305">Para makatulong na mapaganda ang app, nagpapadala ang Brave ng data ng paggamit at pag-crash sa Brave. <ph name="BEGIN_UMA_LINK"/>Pamahalaan<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">Ang iyong mga essential, nasa toolbar sa ibaba mismo. Puwede kang bumalik anumang oras sa <ph name="BEGIN_LINK"/>mga setting<ph name="END_LINK"/>.</translation>
 <translation id="6642299196749785472">Mag-attach ng mga tab</translation>
 <translation id="7556503430569358637">Ipinapadala sa Brave ang mga URL na binibisita mo para mahulaan kung anong mga site ang posibleng susunod mong bibisitahin</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 at <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> iba pa}one{<ph name="CONTACT_PREVIEW"/>\u2026 at <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> iba pa}other{<ph name="CONTACT_PREVIEW"/>\u2026 at <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> na iba pa}}</translation>
@@ -1508,6 +1539,7 @@ Halimbawa, puwedeng tumugon ang ilang website sa kahilingang ito sa pamamagitan 
 <translation id="7119984597597798764">Isara ang <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Mag-sign in sa Brave</translation>
 <translation id="7130633106249192408">I-delete ang data ng pagba-browse sa device na ito</translation>
+<translation id="7134511521562699550">Sa address bar</translation>
 <translation id="7136694880210472378">Gawing default</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{Sinuri ang mga pahintulot para sa 1 site}one{Sinuri ang mga pahintulot para sa # site}other{Sinuri ang mga pahintulot para sa # na site}}</translation>
 <translation id="7138678301420049075">Iba pa</translation>
@@ -1535,10 +1567,12 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7190921792980745354">I-block si <ph name="MEMBER_FULL_NAME"/>?</translation>
 <translation id="7191430249889272776">Binuksan ang tab sa background.</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Dapat mo nang palitan ito ngayon}one{Dapat mo nang palitan ang mga ito ngayon}other{Dapat mo nang palitan ang mga ito ngayon}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{I-restore ang window ng <ph name="TAB_COUNT_ONE"/> tab.}one{I-restore ang window ng <ph name="TAB_COUNT_MANY"/> tab.}other{I-restore ang window ng <ph name="TAB_COUNT_MANY"/> na tab.}}</translation>
 <translation id="7196215469483532480">Nakabukas nang buo ang paliwanag sa gabay sa privacy</translation>
 <translation id="7196455519852483601">Puwede mong i-delete ang ilan sa o lahat ng iyong history, cookies, data ng site, at higit pa</translation>
 <translation id="7197682514647286393">Agad na i-delete, browsing data</translation>
 <translation id="719791532916917144">Keyboard shortcut</translation>
+<translation id="7198747540865146057">Piliin ang iyong default na search engine</translation>
 <translation id="7203150201908454328">Pinalawak</translation>
 <translation id="7207760545532569765">I-restore ang <ph name="TAB_COUNT"/> (na) tab bilang mga bagong background na tab.</translation>
 <translation id="7221869452894271364">I-reload ang page na ito</translation>
@@ -1562,9 +1596,9 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7291910923717764901">Nagdagdag ng mga paglalarawan ng larawan para sa page na ito</translation>
 <translation id="7293429513719260019">Pumili ng wika</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>, Piniling Naka-pin at Nagshe-share na Tab</translation>
-<translation id="7304003340539141201">Magpatulong sa Gemini sa iyong mga tab at gawain</translation>
 <translation id="7311244614769792472">Walang nakitang resulta</translation>
 <translation id="7314734791127433392">Hindi masuri ang mga password</translation>
+<translation id="4772371993855445159">May bagong hitsura ang Brave, na binuo para sa kaginhawaan. Puwede kang bumalik anumang oras sa <ph name="BEGIN_LINK"/>mga setting<ph name="END_LINK"/>.</translation>
 <translation id="7324354302972299151">Magpadala ng request na “Do Not Track”</translation>
 <translation id="7333041109965360609">Na-unsubscribe sa mga notification</translation>
 <translation id="7335766481146072567">Pindutin ang magpatuloy</translation>
@@ -1613,8 +1647,8 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7493994139787901920"><ph name="VERSION"/> (Na-update <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Mangyaring maghintay…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Naka-pin at Naka-mute na Tab</translation>
-<translation id="7500851014030446046">Dina-download ang PDF</translation>
 <translation id="7501135638693251872">Lahat ng bookmark</translation>
+<translation id="7504076214066136798">Hindi ma-save ang mga pag-edit</translation>
 <translation id="7507207699631365376">Tingnan ang <ph name="BEGIN_LINK"/>patakaran sa privacy<ph name="END_LINK"/> ng provider na ito</translation>
 <translation id="750886945254958667">Panatilihin ang grupong ito para magdagdag ng mga tab dito sa ibang pagkakataon, o umalis sa grupo kung ayaw mo na itong ma-access</translation>
 <translation id="7514365320538308">I-download</translation>
@@ -1637,6 +1671,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> karaniwang tab}one{<ph name="TABS_COUNT_MANY"/> karaniwang tab}other{<ph name="TABS_COUNT_MANY"/> na karaniwang tab}}</translation>
 <translation id="7603168929588204083">Invalid na petsa</translation>
 <translation id="7605594153474022051">Hindi gumagana ang pag-sync</translation>
+<translation id="7607002721634913082">I-pause</translation>
 <translation id="3521275212779698128">Binuksan nang buo ang pag-opt in sa mga nahanap ng Brave</translation>
 <translation id="649070405679044769">Naka-sign in sa Brave bilang</translation>
 <translation id="7612989789287281429">Sina-sign in ka…</translation>
@@ -1653,6 +1688,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7656721520530864426">Walang site</translation>
 <translation id="7658239707568436148">Kanselahin</translation>
 <translation id="7663320421139257046">Para magpatuloy, ishe-share ng <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ang iyong <ph name="FIELDS_STRING"/> sa site na ito. Tingnan ang <ph name="BEGIN_LINK1"/>patakaran sa privacy<ph name="END_LINK1"/> ng site na ito.</translation>
+<translation id="7665445336029073980">Buong history ng pag-download</translation>
 <translation id="766587987807204883">Lalabas dito ang mga artikulong mababasa mo kahit offline ka</translation>
 <translation id="7666185984446444960">Isinara ang <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Mag-sign in sa site na ito at sa Brave para makuha ang iyong mga password at higit pa sa lahat ng device mo</translation>
@@ -1664,6 +1700,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7697383401610880082">Handle sa pag-drag</translation>
 <translation id="7698359219371678927">Gumawa ng email sa <ph name="APP_NAME"/></translation>
 <translation id="7702420606070050505">Binuksan nang buo ang bottom sheet ng kamakailang aktibidad</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. Membership sa <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="7707922173985738739">Gumamit ng mobile data</translation>
 <translation id="7708994397325774423">Kunin ang lahat ng password mo</translation>
 <translation id="1864444014110998467">Buksan ang menu ng Brave</translation>
@@ -1725,6 +1762,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="7956713633345437162">Mga bookmark sa mobile</translation>
 <translation id="7957413488482743710">Itinatago ng virtual card ang iyong aktwal na card para makatulong na protektahan ka laban sa potensyal na panloloko. <ph name="BEGIN_LINK1"/>Matuto pa tungkol sa mga virtual na card<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Mga tab sa device na ito</translation>
+<translation id="7959802829514004148">Hindi ma-download ang PDF</translation>
 <translation id="7961926449547174351">Na-disable mo ang access sa Storage, pumunta sa Mga Setting para i-enable ito.</translation>
 <translation id="2939504940637874963">Puwede mong gamitin ang mga naka-save na password sa anumang device. Sine-save ang mga ito sa Brave Password Manager para sa <ph name="ACCOUNT"/>.</translation>
 <translation id="7968014550143838305">Idinagdag sa list ng babasahin</translation>
@@ -1740,11 +1778,13 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="800155843932969169">Secure na gawin at i-store ang iyong mga password, mas mabilis na mag-sign in, at tukuyin ang mga isyu sa seguridad ng password para mapanatili kang ligtas</translation>
 <translation id="8004582292198964060">Browser</translation>
 <translation id="8006630792898017994">Space o Tab</translation>
+<translation id="802154636333426148">Hindi na-download</translation>
 <translation id="8025972204417227828">Magdagdag ng bago</translation>
 <translation id="8027863900915310177">Piliin kung saan ida-download</translation>
 <translation id="8030852056903932865">Aprubahan</translation>
 <translation id="8032569120109842252">Sinusubaybayan</translation>
 <translation id="637056629897848211">Puwedeng magdagdag ang ilang extension ng mga search engine sa Brave.</translation>
+<translation id="803703704549420287">I-clear ang mga filter</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> (na) araw na lang ang natitira</translation>
 <translation id="8037801708772278989">Kakasuri lang</translation>
 <translation id="804335162455518893">Hindi nakita ang SD card</translation>
@@ -1765,7 +1805,6 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="6213630783726251371">Posibleng hindi lumabas dito ang ilan sa iyong history. Buksan ang buong history sa Brave para makita ang lahat ng iyong history sa Brave. Gayundin, posibleng may iba pang uri ng history ng pag-browse ang iyong Brave sync chain sa <ph name="BEGIN_LINK"/>myactivity.google.com<ph name="END_LINK"/>.</translation>
 <translation id="8088176524274673045">Para magbahagi sa mga taong nasa malapit, ipa-scan sa kanila ang QR Code na ito</translation>
 <translation id="8090732854597034573">Kung kailangan mo ng tulong, magpatulong sa iyong magulang</translation>
-<translation id="5662817446273085598">May bagong toolbar ang Brave, na binuo para sa kaginhawaan. Puwede kang lumipat pabalik anumang oras sa <ph name="BEGIN_LINK"/>mga setting<ph name="END_LINK"/>.</translation>
 <translation id="8101414242770404289">Walang tab mula sa <ph name="TIME_PERIOD"/></translation>
 <translation id="810433609302852">Bottom sheet ng feature na promo na mga notification tungkol sa mga tip at mga hakbang sa paggamit</translation>
 <translation id="8105893657415066307"><ph name="DESCRIPTION"/> <ph name="SEPARATOR"/> <ph name="FILE_SIZE"/></translation>
@@ -1785,6 +1824,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8152331954420209374">Pumunta sa Lens</translation>
 <translation id="8153206878708357851">I-toggle ang caret browsing</translation>
 <translation id="8154784523622173959">I-personalize ang background ng page na ito</translation>
+<translation id="8161480780962562636">Tiyaking ligtas ang iyong mga password, alamin kung nakompromiso ang mga ito, at makakuha ng payo para matulungang protektahan ang sarili mo online</translation>
 <translation id="6779735068647643024">Para magamit at ma-save ang mga password sa iyong Brave sync chain, i-verify na ikaw ito</translation>
 <translation id="8174047975335711832">Impormasyon ng device</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) hindi aktibong item}one{(#) hindi aktibong item}other{(#) na hindi aktibong item}}</translation>
@@ -1799,7 +1839,6 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8210770465353466621">Makikita mo rito ang iyong mga tab</translation>
 <translation id="8212799748012101103">Buksan ang paghahanap sa tab</translation>
 <translation id="8215740705341534369">Side sheet</translation>
-<translation id="8218622182176210845">Pamahalaan ang iyong account</translation>
 <translation id="8221985041778490865">Dine-delete ang data mula sa pag-browse</translation>
 <translation id="8223642481677794647">Menu ng feed card</translation>
 <translation id="82296173028782770">I-edit ang query sa paghahanap: <ph name="SEARCH_QUERY"/></translation>
@@ -1809,6 +1848,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8244387390464017490">I-customize ang bagong tab</translation>
 <translation id="8244444485683708655">Mag-attach ng larawan mula sa camera</translation>
 <translation id="8250920743982581267">Mga Dokumento</translation>
+<translation id="8254205582828322729">I-tap ang I-save para madaling magamit ang password na ito sa susunod na mag-sign in ka</translation>
 <translation id="8257429805444572809">Nag-unsubscribe sa <ph name="DOMAIN"/></translation>
 <translation id="8258999165172757081">Naidagdag</translation>
 <translation id="2876689296031086375">Dahil naka-encrypt ang mga na-preload na page, walang malalaman ang Brave tungkol sa na-preload na content ng page. Malalaman ng mga server ng Brave kung aling mga site ang pribadong pini-preload. Ginagamit lang ang impormasyong ito para i-preload ang mga page, at hindi ito naka-link sa iba pang impormasyon mula sa iyong Brave sync chain.</translation>
@@ -1838,6 +1878,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8368001212524806591">Subaybayan ang presyo</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> grupo ng tab}one{<ph name="TAB_GROUPS_MANY"/> grupo ng tab}other{<ph name="TAB_GROUPS_MANY"/> na grupo ng tab}}</translation>
 <translation id="8387617938027387193">I-verify na ikaw ito</translation>
+<translation id="8392241619862061825">Ipakita ang shortcut ng Gemini</translation>
 <translation id="8393700583063109961">Ipadala ang mensahe</translation>
 <translation id="8401904657382223224">I-filter ayon sa host</translation>
 <translation id="3629742817163747481">Para ma-secure ang iyong trabaho sa Brave, makikita o mapapamahalaan ng organisasyon mo ang ilang partikular na impormasyon kapag naka-sign in ka sa Brave. <ph name="BEGIN_LINK"/>Matuto pa<ph name="END_LINK"/></translation>
@@ -1894,9 +1935,11 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8560602726703398413">Makita ang iyong listahan ng babasahin sa Mga Bookmark</translation>
 <translation id="85618473456579127">I-tap ang profile sa kanang bahagi sa itaas</translation>
 <translation id="8565021320663436446">Alisin si <ph name="MEMBER_FULL_NAME"/>?</translation>
+<translation id="8567433453247478023">I-tap ang Privacy at seguridad</translation>
 <translation id="8570677896027847510">Hindi secure na mada-download ang mga file</translation>
 <translation id="8571213806525832805">Huling 4 na linggo</translation>
 <translation id="8580435650274205305">Nire-require ang petsa ng pag-expire</translation>
+<translation id="4225342398716799895">Dalhin mo ang Brave</translation>
 <translation id="8585103689515290060">Mga serbisyo ng autofill</translation>
 <translation id="3154071202318585486">I-tap para i-delete ang data ng pag-browse sa Brave</translation>
 <translation id="859046281437143747">Subaybayan ang presyo mula sa button na Higit pang opsyon</translation>
@@ -1914,17 +1957,18 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8636825310635137004">Upang makuha ang iyong mga tab mula sa iba mo pang mga device, i-on ang pag-sync.</translation>
 <translation id="8639963783467694461">Mga setting ng autofill</translation>
 <translation id="49676264367716663">Kailangan ng Gemini ng pahintulot para magamit ang Brave</translation>
+<translation id="8653883575875371543">Ipakita ang Gemini sa toolbar</translation>
 <translation id="8662474268934425487">Mag-sign in sa <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">May ganito nang pangalan ng file</translation>
 <translation id="8676276370198826499">Mag-sign up sa <ph name="SITE_ETLD_PLUS_ONE"/> gamit ang <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="8676789164135894283">Mga pag-verify sa pag-sign in</translation>
 <translation id="867914734596684889">Ipakita o i-hide ang Bookmarks bar</translation>
 <translation id="8683039184091909753">larawan</translation>
+<translation id="8687103160920393343">Kanselahin ang <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, Napiling Tab</translation>
 <translation id="8694622119922491927">Kailangan ng <ph name="APP_NAME"/> ng pahintulot na i-access ang mga human interface device (mga HID) para sa site na ito. Puwede mong baguhin ang setting na ito sa ibang pagkakataon sa Mga Setting &gt; Mga App &gt; Espesyal na access sa app.</translation>
 <translation id="8696297579102085705">Ipadala sa iyong device</translation>
 <translation id="8699120352855309748">Huwag mag-alok na isalin ang mga wikang ito</translation>
-<translation id="5476013012452516872">Ipinapakilala ang Gemini sa Brave</translation>
 <translation id="8712637175834984815">Nakuha ko</translation>
 <translation id="6146670726156522332">Palakasin ang mga password mo sa iyong Brave sync chain</translation>
 <translation id="8715300232952757586">Isasara ang <ph name="TAB_TITLE"/></translation>
@@ -1932,6 +1976,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8725066075913043281">Subukan ulit</translation>
 <translation id="6614332522102257453">Sulitin ang Brave</translation>
 <translation id="8728810647305130936">Magbukas ng mga bagong tab</translation>
+<translation id="8730621377337864115">Tapos na</translation>
 <translation id="8731268612289859741">Panseguridad na code</translation>
 <translation id="8738163682604285902">Tingnan ang Reading mode?</translation>
 <translation id="8746155870861185046">Ibahagi ang naka-highlight</translation>
@@ -1949,6 +1994,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8803526663383843427">Kapag naka-on</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Na-save ang item sa iyong Brave sync chain na <ph name="ACCOUNT_EMAIL"/>.}one{Na-save ang mga item sa iyong Brave sync chain na <ph name="ACCOUNT_EMAIL"/>.}other{Na-save ang mga item sa iyong Brave sync chain na <ph name="ACCOUNT_EMAIL"/>.}}</translation>
 <translation id="8804742093141782941">Panatilihin ang grupo</translation>
+<translation id="6178101000321348499">Pumunta sa Mga Setting ng Brave</translation>
 <translation id="8812260976093120287">Sa ilang website, maaari kang magbayad sa iyong device gamit ang mga sinusuportahang app sa pagbabayad sa itaas.</translation>
 <translation id="8816556050903368450">Kasama ang link na: <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">Hindi puwedeng tingnan ang content ng tab na preview.</translation>
@@ -1964,14 +2010,17 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="8863714995118816041">Pinayagan ulit ang mga pahintulot para sa <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Ibinabahagi ang <ph name="TAB_NAME"/> sa <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Data ng Brave sa iyong account</translation>
+<translation id="8866771569205959287">Mga gustong wika, pagsasalin</translation>
 <translation id="886968456388055613">I-filter ayon sa kung sino ang nag-browse</translation>
 <translation id="8872506776304248286">Buksan sa app</translation>
+<translation id="8876112961028111440">Mag-sign in para makuha ang iyong mga bookmark, password, impormasyon sa Autofill, at higit pa sa lahat ng device mo.</translation>
 <translation id="8880275451109933094">Dalawang page na view</translation>
 <translation id="8892234476517513962">Naka-sign in ka na</translation>
 <translation id="1984646864943401749">Nagpapadala ng mga URL ng ilang page na binibisita mo, limitadong impormasyon ng system, at ilang content ng page sa Brave, para makatulong na tumuklas ng mga bagong banta at protektahan ang lahat ng nasa web.</translation>
 <translation id="8903921497873541725">Mag-zoom in</translation>
 <translation id="8909135823018751308">Ibahagi…</translation>
 <translation id="8918299437379122615">I-share ang link sa page ng mga resulta ng search para sa: <ph name="SEARCH_QUERY"/>. Source: <ph name="PAGE_URL"/></translation>
+<translation id="8919911527569629802">Mag-sign in sa anumang website</translation>
 <translation id="8922289737868596582">I-download ang mga page mula sa button na Higit pang opsyon para magamit ang mga ito offline</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Matuto Pa<ph name="END_LINK"/></translation>
 <translation id="892496902842311796">Handa na ang <ph name="LANG"/></translation>
@@ -2030,6 +2079,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="9106148373857059373">Nakasara ang proseso ng pag-save ng bookmark</translation>
 <translation id="9108808586816295166">Posibleng hindi available sa lahat ng oras ang secure na DNS</translation>
 <translation id="9112483451228487295">I-delete agad ang browsing data</translation>
+<translation id="9114157328827328761">Tema, homepage, shortcut ng toolbar</translation>
 <translation id="9124978074365039456">Bilhin, isalin, at tukuyin ang nakikita mo gamit ang iyong camera at gallery ng larawan</translation>
 <translation id="9130135798965366513">Para magpatuloy, ishe-share ng <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ang iyong <ph name="FIELDS_STRING"/> sa site na ito. Tingnan ang <ph name="BEGIN_LINK1"/>patakaran sa privacy<ph name="END_LINK1"/> at <ph name="BEGIN_LINK2"/>mga tuntunin ng serbisyo<ph name="END_LINK2"/> ng site na ito.</translation>
 <translation id="9133397713400217035">I-explore Offline</translation>
@@ -2039,7 +2089,6 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="9153056436992761257">Piliin ang gusto mong posisyon</translation>
 <translation id="9157212632995922070">Pumili ng account para magpatuloy sa <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Ibahagi lang ang content</translation>
-<translation id="9161172953291434881">Pinagkakatiwalaan mo ba ang site na ito sa iyong data?</translation>
 <translation id="916607977885256133">Picture in Picture</translation>
 <translation id="9168847423516963845">Ilipat ang address bar sa ibaba</translation>
 <translation id="9169507124922466868">Nakabukas nang kalahati ang history ng pag-navigate</translation>
@@ -2055,6 +2104,7 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="9205933215779845960">Hindi makita ang page na iyon. Suriin ang iyong spelling o subukang maghanap sa <ph name="SEARCH_ENGINE"/>.</translation>
 <translation id="9206873250291191720">A</translation>
 <translation id="9212845824145208577">Hindi na maibababa pa. Subukang magsimula sa mas mababang bahagi ng page.</translation>
+<translation id="9213433120051936369">I-customize ang hitsura</translation>
 <translation id="9218430445555521422">Itakda bilang default</translation>
 <translation id="9219103736887031265">Mga Larawan</translation>
 <translation id="142389341645668510">I-customize ang Brave</translation>
@@ -2109,6 +2159,8 @@ Para baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Bra
 <translation id="6302653771627628530">Ila-lock ang mga private tab kapag umalis ka sa Brave</translation>
 <translation id="4387073100687705486">Naka-lock na Private mode</translation>
 <translation id="8224394968561330811">I-lock ang iyong mga Pribadong tab</translation>
+<translation id="424731118689975449">Pangalagaan ang iyong mga Pribadong tab</translation>
+<translation id="7835353451378309821">I-on ang Mag-lock ng mga Pribadong tab kapag aalis ka sa Brave</translation>
 <translation id="4167670741834902166">Bagong Pribadong tab</translation>
 <translation id="5760418762676108038">Bagong Pribadong window</translation>
 <translation id="8120164982795455341">Bagong Pribadong tab</translation>

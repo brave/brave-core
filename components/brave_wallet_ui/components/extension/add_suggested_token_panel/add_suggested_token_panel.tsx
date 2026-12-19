@@ -22,6 +22,7 @@ import { getLocale } from '../../../../common/locale'
 
 // Hooks
 import useExplorer from '../../../common/hooks/explorer'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useApproveOrDeclineTokenSuggestionMutation,
   useGetNetworkQuery,
@@ -66,10 +67,13 @@ export function AddSuggestedTokenPanel(props: Props) {
   // Mutations
   const [approveOrDeclineSuggestion] =
     useApproveOrDeclineTokenSuggestionMutation()
+  const isConfirmDelayed = useDisabledDelay(
+    `${suggestToken.dappOriginInfo.originSpec}:${token.contractAddress}`,
+  )
 
   // Methods
   const onAddToken = React.useCallback(async () => {
-    if (!token.contractAddress) {
+    if (isConfirmDelayed || !token.contractAddress) {
       return
     }
     await approveOrDeclineSuggestion({
@@ -77,7 +81,12 @@ export function AddSuggestedTokenPanel(props: Props) {
       contractAddress: token.contractAddress,
       closePanel,
     })
-  }, [approveOrDeclineSuggestion, token.contractAddress, closePanel])
+  }, [
+    isConfirmDelayed,
+    approveOrDeclineSuggestion,
+    token.contractAddress,
+    closePanel,
+  ])
 
   const onCancel = React.useCallback(async () => {
     if (!token.contractAddress) {
@@ -195,7 +204,8 @@ export function AddSuggestedTokenPanel(props: Props) {
                 onClick={onAddToken}
                 size='medium'
                 kind='filled'
-                disabled={isFetching}
+                disabled={isFetching || isConfirmDelayed}
+                isDisabled={isFetching || isConfirmDelayed}
               >
                 <Icon
                   slot='icon-before'

@@ -72,13 +72,14 @@ use std::{
     path::Path,
     sync::{
         mpsc::{self, Receiver, Sender},
-        Mutex, PoisonError,
+        Mutex,
     },
 };
 
 use crate::{
-    logger::Logger, utilities::from_fn, BuildMessage, BuildMessageKind, BuildMessageLogger,
-    CompileCommand,
+    logger::Logger,
+    utilities::{from_fn, MutexExt},
+    BuildMessage, BuildMessageKind, BuildMessageLogger, CompileCommand,
 };
 
 /// A [`BuildMessageLogger`] that passes the [`CompileCommand`] of every
@@ -131,11 +132,7 @@ impl BuildMessageLogger for CompileCommandCollector {
                 let command = command.clone();
                 // Sending only fails once the `CompileCommands` is dropped, and
                 // then nothing reads the command anyway.
-                let _ = self
-                    .sender
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .send(command);
+                let _ = self.sender.unpoisoned_lock().send(command);
             }
         }
         if let Some(logger) = &self.forward_to {
@@ -188,6 +185,7 @@ pub fn json_compilation_database(
 ) -> impl fmt::Display {
     let commands = Cell::new(Some(commands.into_iter()));
     from_fn(move |f| {
+        #[allow(clippy::expect_used)]
         let mut commands = commands
             .take()
             .expect("a `json_compilation_database` can only be formatted once");

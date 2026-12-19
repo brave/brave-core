@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.65.0"
 name = "cc"
-version = "1.11.3"
+version = "1.13.0"
 build = false
 exclude = [
     "/.github",
@@ -54,7 +54,7 @@ name = "cc"
 path = "src/lib.rs"
 
 [dependencies.find-msvc-tools]
-version = "0.1.15"
+version = "0.1.17"
 
 [dependencies.jobserver]
 version = "0.1.32"

@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Daftar Bacaan</translation>
 <translation id="4590997608186539865">Daftar Putar</translation>
 <translation id="8027460023387054992">Peringkas Obrolan</translation>
-<translation id="8730621377337864115">Selesai</translation>
-<translation id="730042046912793465">Ini adalah</translation>
-<translation id="2055363275850890030">Jendela Pribadi</translation>
-<translation id="9133213713928851646">Brave tidak mengingat apa yang Anda lakukan di Jendela Pribadi. Situs-situs yang Anda kunjungi tidak akan muncul di riwayat, dan kuki menghilang saat Anda selesai. Namun Jendela Pribadi tidak menjadikan Anda sepenuhnya anonim saat daring.</translation>
-<translation id="5280085559200511517">Brave tidak pernah mengingat apa yang Anda lakukan di Jendela Pribadi. Situs yang dikunjungi tidak akan muncul dalam riwayat browser. Cookie, data formulir, dan data situs akan hilang setelah semua jendela pribadi ditutup. Ingat, aktivitas Anda masih dapat dilihat oleh penyedia layanan internet, pengamat jaringan pasif, atau atasan Anda (jika menggunakan perangkat atau jaringan kantor).</translation>
-<translation id="2517912602053665378">Untuk privasi yang lebih baik, buka jendela pribadi dengan Tor.</translation>
-<translation id="8759753423332885148">Pelajari lebih lanjut.</translation>
-<translation id="8611976753572844841">Jendela Privat dengan konektivitas Tor</translation>
-<translation id="1645589858096839236">Brave tidak menyimpan aktivitas penelusuran dari Jendela Privat. Dengan konektivitas Tor,  lebih sulit bagi situs-situs untuk melihat alamat IP asli Anda dan bagi pengamat jaringan untuk melihat situs yang Anda kunjungi. Namun, jika keselamatan pribadi menuntut Anda agar tetap anonim, lebih baik gunakan Peramban Tor.</translation>
-<translation id="7919374705736538787">Pencarian Pribadi dengan</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Dengan pencarian pribadi, Brave akan menggunakan DuckDuckGo untuk pencarian di Jendela Pribadi. DuckDuckGo tidak melacak riwayat pencarian Anda, sehingga Anda dapat melakukan pencarian secara pribadi.</translation>
-<translation id="1925197199485958903">DuckDuckGo adalah mesin pencari baku untuk Jendela Pribadi dengan Tor. Beberapa mesin pencari populer lainnya cukup sulit untuk digunakan dengan Tor. DuckDuckGo tidak melacak riwayat pencarian Anda; dengan Tor, mereka bahkan tidak tahu alamat IP Anda.</translation>
-<translation id="4371533307685765155">Pencarian dengan DuckDuckGo</translation>
-<translation id="548478195417408221">Buat Jendela Pribadi makin privat</translation>
-<translation id="3294503279952534143">Jendela Pribadi ini lebih pribadi</translation>
-<translation id="6126226144537295436">dengan konektivitas Tor</translation>
-<translation id="8541421872680304667">Tor menyembunyikan alamat IP Anda dari situs yang Anda kunjungi, dengan memutar rute penelusuran Anda melalui beberapa server Tor sebelum mencapai tujuan Anda. Tor dapat memperlambat penelusuran web dan beberapa situs mungkin sama sekali tak dapat berfungsi.</translation>
-<translation id="8897548669448660973">Menggunakan Jendela Privat hanya mengubah tindakan yang dilakukan oleh Brave pada perangkat Anda — namun tidak mengubah perilaku pihak lain. Tor menyembunyikan alamat IP Anda dari situs yang Anda kunjungi dan mempersulit, namun tidak memustahilkan, ISP atau kantor Anda untuk mengetahui situs mana yang Anda kunjungi. Buka Jendela Privat dengan Tor dari menu, atau dengan [[ key ]]</translation>
-<translation id="6975708438781948564">Pelajari lebih lanjut tentang Tor di Brave</translation>
-<translation id="4712050378540986986">Status Tor</translation>
-<translation id="1939334281379458295">Tor telah berhasil tersambung</translation>
+<translation id="1493864413507930903">Koneksi Tor berhasil dibuat</translation>
 <translation id="8030169304546394654">Terputus</translation>
 <translation id="2701204441419443612">Masih menghubungkan...</translation>
 <translation id="8813986611396294203">Jaringan Tor sedang lamban</translation>
 <translation id="2795840524629682765">Koneksi Tor gagal</translation>
-<translation id="9102894004288640876">Tor sedang menghubungkan... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Bermasalah dengan koneksi? Silakan <ph name="BEGIN_LINK"/>nonaktifkan <ph name="END_LINK"/> Jendela Privat dengan Tor dan kemudian aktifkan kembali di pengaturan.</translation>
+<translation id="5156472750652749040">Menginisialisasi layanan Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Buka <ph name="BEGIN_LINK"/>Pengaturan Brave<ph name="END_LINK"/>, nonaktifkan Jendela Privat dengan Tor, lalu aktifkan kembali.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Masih mengalami masalah?<ph name="END_BOLD"/> Coba gunakan<ph name="BEGIN_BRIDGES_LINK"/>jembatan<ph name="END_BRIDGES_LINK"/> atau <ph name="BEGIN_SUPPORT_LINK"/>hubungi dukungan pelanggan<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Hubungi dukungan pelanggan.</translation>
+<translation id="408336132633586393">Jendela Pribadi</translation>
+<translation id="3536812033901548623">Jendela Tor</translation>
+<translation id="4005777494997050678">Sembunyikan info</translation>
+<translation id="6907033119777296762">Tampilkan info</translation>
+<translation id="944340256927461196">Tidak meninggalkan jejak pada perangkat Anda</translation>
+<translation id="2063044449012253966">Situs yang Anda kunjungi di jendela pribadi tidak akan muncul di riwayat Anda. Kuki, data formulir, dan data situs akan hilang setelah semua jendela pribadi ditutup.</translation>
+<translation id="7395764193745523646">Visibilitas penelusuran</translation>
+<translation id="8435098045013317895">Ingat, meskipun di jendela pribadi, aktivitas penelusuran Anda mungkin masih dapat dilihat oleh ISP, pengamat jaringan, atau atasan Anda (jika Anda menggunakan perangkat/jaringan di tempat kerja).</translation>
+<translation id="809108739754887762">Keamanan dan anonimitas</translation>
+<translation id="2517912602053665378">Untuk privasi yang lebih baik, buka jendela pribadi dengan Tor.</translation>
+<translation id="3084785415910541247">Tentang jendela Tor</translation>
+<translation id="3834838357000243521">Dengan konektivitas Tor, situs menjadi lebih sulit melihat alamat IP asli Anda, dan pengamat jaringan menjadi lebih sulit melihat situs apa saja yang Anda kunjungi.</translation>
+<translation id="198090922595821447">Jika keselamatan pribadi Anda bergantung pada anonimitas, gunakan Tor Browser.</translation>
 <translation id="4272382368346338917">Filter Tambahan</translation>
 <translation id="8949292968394988358">Peringatan: Mengaktifkan terlalu banyak filter dapat menurunkan kinerja</translation>
 <translation id="8686201964111147748">Total iklan dan pelacak yang diblokir:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Ini adalah halaman kesalahan. Ini tidak dapat dilaporkan sebagai situs yang rusak.</translation>
 <translation id="6367576083705149078">Jika Anda memberikan info kontak, maka info akan disimpan untuk laporan di masa mendatang.</translation>
 <translation id="6806248680442980382">Terima kasih telah membantu menjadikan Brave lebih baik untuk semua. Laporan ini hanya akan berisi informasi yang diperlukan bagi kami untuk memperbaiki situs ini.</translation>
+<translation id="8759753423332885148">Pelajari lebih lanjut.</translation>
 <translation id="8731661215617360873">Pilih satu opsi</translation>
 <translation id="2805770823691782631">Detail tambahan</translation>
 <translation id="8447940165862889275">(opsional)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Deposit</translation>
 <translation id="3866249974567520381">Deskripsi</translation>
 <translation id="8605272644314973683">Brave Rewards adalah</translation>
+<translation id="8730621377337864115">Selesai</translation>
 <translation id="298067735430872465">Pendapatan dari Iklan</translation>
 <translation id="1418534671788496616">Tampilkan riwayat penyimpanan</translation>
 <translation id="3412655388715513818">Kecualikan situs ini</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Mulailah dengan Dompet Brave dalam beberapa menit.</translation>
 <translation id="5844138175312846408">Sudah punya dompet?</translation>
 <translation id="772643556080081594">Saya memerlukan dompet yang hanya dapat dilihat</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave dan logo Brave merupakan merek dagang terdaftar dari Brave Software, Inc. Nama dan logo dapat merupakan merek dagang dari perusahaan mereka masing-masing. Hak cipta dilindungi undang-undang.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave dan logo Brave merupakan merek dagang terdaftar dari Brave Software, Inc. Nama dan logo dapat merupakan merek dagang dari perusahaan mereka masing-masing. Hak cipta dilindungi undang-undang.</translation>
 <translation id="7501957181231305652">atau</translation>
 <translation id="375882617301124395">Cadangkan dompet kripto Anda</translation>
 <translation id="5024543173656851695">Saya memahami bahwa jika saya kehilangan kata pemulihan, saya tidak akan dapat mengakses dompet kripto saya.</translation>
@@ -1052,6 +1044,8 @@
 <translation id="42126664696688958">Ekspor</translation>
 <translation id="1366855498335432549">Deposit</translation>
 <translation id="3852653589653889099">Sembunyikan akun</translation>
+<translation id="7894551779794125350">Tampilkan akun</translation>
+<translation id="4905092798795191201">Batal disembunyikan</translation>
 <translation id="790104325876206743">Pengaturan akun</translation>
 <translation id="8856844353253421399">Terakhir diperbarui <ph name="TIME_AGO"/> yang lalu</translation>
 <translation id="6322030314101903925">Tidak ada aset yang tersedia</translation>
@@ -1089,13 +1083,6 @@
 <translation id="3586931643579894722">Sembunyikan detail</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">Tanda tangani</translation>
-<translation id="4217653732094303705">Kunci enkripsi publik</translation>
-<translation id="3484981968509595506">Ada DApp yang meminta kunci enkripsi publik Anda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> meminta kunci enkripsi publik dompet Anda. Jika Anda mengizinkan pemberian kunci ini, situs ini akan dapat menyusun pesan terenkripsi bagi Anda.</translation>
-<translation id="3340247553212049934">Sediakan</translation>
-<translation id="1619778919922494944">DApp ini ingin membaca pesan ini sebelum menyelesaikan permintaan Anda</translation>
-<translation id="714506544401754321">Dekripsi pesan</translation>
-<translation id="5039804452771397117">Izinkan</translation>
 <translation id="9032898664193335413">Izinkan aplikasi ini untuk menggunakan <ph name="TOKEN_SYMBOL"/> Anda?</translation>
 <translation id="854606191596163710">Dengan memberikan izin ini, Anda mengizinkan aplikasi ini untuk menarik <ph name="VALUE"/> Anda dan mengotomatiskan transaksi untuk Anda.</translation>
 <translation id="8786100550345425552">Sunting izin</translation>
@@ -1142,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> akun terhubung</translation>
 <translation id="4804818685124855865">Putuskan</translation>
 <translation id="4305817255990598646">Tukar</translation>
-<translation id="3423275441470187644">Percayai</translation>
-<translation id="2391762656119864333">Cabut</translation>
 <translation id="9218424917282368512">Ubah jaringan</translation>
 <translation id="7526139040829362392">Ubah akun</translation>
 <translation id="5565735124758917034">Aktif</translation>
@@ -1304,6 +1289,12 @@
 <translation id="4642769870132666012">Transaksi berikutnya</translation>
 <translation id="6917555475950364314">Transaksi sebelumnya</translation>
 <translation id="5305367377612487857">Tolak transaksi <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">Atur persetujuan untuk semua</translation>
+<translation id="2796975414977418832">Ini memungkinkan pihak pengeluar di bawah untuk mentransfer setiap NFT yang Anda miliki dalam koleksi ini, termasuk NFT yang Anda terima di kemudian hari.</translation>
+<translation id="1056898198331236512">Peringatan</translation>
+<translation id="5152736799984934236">Beri situs ini akses ke semua NFT Anda?</translation>
+<translation id="8574800409133185056">Anda akan mengizinkan <ph name="ADDRESS"/> untuk mentransfer setiap NFT di dompet ini, termasuk yang Anda terima di kemudian hari.</translation>
+<translation id="6303123556343351243">Tetap konfirmasi</translation>
 <translation id="4378475168089649292">Rantai blok</translation>
 <translation id="1904295039023858291">Standar Token</translation>
 <translation id="9033453977881595182">ID Token</translation>
@@ -1744,7 +1735,6 @@
 <translation id="9136462955850040542">Kompatibel dengan NFT di Solana (SPL) dan Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Dikumpulkan</translation>
 <translation id="8849001918648564819">Tersembunyi</translation>
-<translation id="4905092798795191201">Batal disembunyikan</translation>
 <translation id="6167809958646114660">Jangan tampilkan di dompet</translation>
 <translation id="6948667383954749033">Tandai sebagai bukan sampah</translation>
 <translation id="5810047320613496595">Sampah</translation>
@@ -1902,6 +1892,35 @@
 <translation id="1591562245178063882">Bulan ini</translation>
 <translation id="2781977263564899470">Dapatkan kartu fisik</translation>
 <translation id="3388543273143324626">Gunakan di toko dan ATM</translation>
+<translation id="1985213995572254005">Verifikasi kartu</translation>
+<translation id="2337014485668045971">Sebelum Anda dapat melihat nomor kartu atau berbelanja dengan Brave Rewards Card, Brave perlu memastikan bahwa ini benar-benar Anda. Prosesnya sekitar 2 menit.</translation>
+<translation id="2132090614799678284">Diperlukan untuk menerbitkan kartu</translation>
+<translation id="2354133342061642694">Pemeriksaan identitas yang sama seperti kartu debit lainnya, sehingga hanya Anda yang dapat menggunakan saldo Brave Rewards Anda.</translation>
+<translation id="2340304584696196212">Foto kartu identitas dan swafoto</translation>
+<translation id="7719863206024859058">Masukkan beberapa detail, foto paspor atau SIM Anda, lalu ambil swafoto.</translation>
+<translation id="7244819353903542664">Dilanjutkan di tab baru</translation>
+<translation id="3250021779826199434">Selesaikan di sana, lalu buka kembali Brave Dompet. Verifikasi yang disetujui akan membuka nomor kartu pada kartu ini.</translation>
+<translation id="2605643000790781969">Browser Anda. Dompet Anda. Uang Anda.</translation>
+<translation id="1926189282107219647">Brave Dompet menyatukan kartu, kripto, dan Rewards Anda. Brave Rewards Card Anda dapat digunakan di mana pun Mastercard diterima. Dompet self-custody mendukung Ethereum, rantai EVM, Solana, Filecoin, bitcoin, dan lainnya.</translation>
+<translation id="983684149370309991">Mulai dengan akun baru</translation>
+<translation id="4607493634052853691">Siapkan Brave Dompet dalam hitungan menit.</translation>
+<translation id="7030074826345647106">Impor frasa pemulihan dari dompet mana pun.</translation>
+<translation id="6049908226336744328">Kenali <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/> Anda</translation>
+<translation id="2657721429706157462">Tambahkan sekarang dan dompet Anda mulai menghasilkan sejak hari pertama. Anda bisa melewati langkah ini dan mengaktifkannya dari dompet kapan saja.</translation>
+<translation id="4392845893581178111">Kartu Anda, siap diaktifkan</translation>
+<translation id="1343886829160211173">Dapatkan kembali 1–5% BAT dari pembelian</translation>
+<translation id="137730856121789363">Dapatkan penghasilan dari Brave Iklan saat Anda menjelajah</translation>
+<translation id="9139933811754364594">Dapatkan 4,5% APY atas saldo Anda</translation>
+<translation id="8955879524711835843">Tanpa biaya bulanan atau tahunan</translation>
+<translation id="7366202283814391889">Tambahkan Brave Card</translation>
+<translation id="7852701490970071991">Dompet Anda sudah siap</translation>
+<translation id="6898163064315484203">Semua sudah siap. Buka Dompet untuk mulai mengirim, menerima, dan membayar dengan Brave.</translation>
+<translation id="8643021005896311803">Buka dompet</translation>
+<translation id="9153261564927493725">Kartu, kripto, dan Rewards Anda</translation>
+<translation id="7322924119179955724">Siapkan dompet Anda untuk membuka Kartu Brave Rewards. Impor kartu tersimpan dan dapatkan BAT.</translation>
+<translation id="4472575034687746823">Memulai</translation>
+<translation id="5137902393144339192">Hanya sekitar satu menit</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Peluncur Tor</translation>
 <translation id="3745016858329272300">Info Umum</translation>
 <translation id="4045404575593562245">Peristiwa Kendali Tor</translation>
@@ -2124,6 +2143,9 @@
 <translation id="2158862020143233462">Pilihan perisai</translation>
 <translation id="3010280727642018218">Pilihan JavaScript</translation>
 <translation id="8324318899000695659">Blokir elemen</translation>
+<translation id="1431178128425877663">Tangkapan layar area yang dipilih</translation>
+<translation id="1996136784280719078">Tangkapan layar area yang terlihat</translation>
+<translation id="8628246278890401031">Tangkapan layar halaman penuh</translation>
 <translation id="188822869499214197">Tampilkan gelembung daftar putar</translation>
 <translation id="3202536111478033084">Kelompokkan tab berdasarkan asalnya saat ini</translation>
 <translation id="6002210667729577411">Pindahkan grup ke jendela baru</translation>
@@ -2169,6 +2191,15 @@
 <translation id="4711475997833555304">Buat email acak yang meneruskan ke kotak masuk Anda.</translation>
 <translation id="5663901348199429994">Alias Email Anda</translation>
 <translation id="2796584247246518451">Kontainer sementara baru</translation>
+<translation id="3245820442044726291">Tab baru di kontainer 1</translation>
+<translation id="2334911887877544075">Tab baru di kontainer 2</translation>
+<translation id="1602946385055480380">Tab baru di kontainer 3</translation>
+<translation id="63388135083857943">Tab baru di kontainer 4</translation>
+<translation id="3315024844132513863">Tab baru di kontainer 5</translation>
+<translation id="7106865918745667398">Tab baru di kontainer 6</translation>
+<translation id="1013900941967500002">Tab baru di kontainer 7</translation>
+<translation id="6106988913692168608">Tab baru di kontainer 8</translation>
+<translation id="6193379559520495580">Tab baru di kontainer 9</translation>
 <translation id="8591883849678260674">Lihat halaman asli</translation>
 <translation id="1969654232209826429">menit membaca</translation>
 <translation id="4101707289420716287">Nonaktifkan Pembaca Cepat</translation>
@@ -2453,6 +2484,7 @@
 <translation id="6671495933530132209">Salin gambar</translation>
 <translation id="6864459304226931083">Unduh gambar</translation>
 <translation id="6323406350879995440">Buka di tab</translation>
+<translation id="7937103756031239024">Unduh semua file</translation>
 <translation id="6332876390231524389">Isi tab saat ini</translation>
 <translation id="6397861830483632092">Buka tab…</translation>
 <translation id="802080272588201037">Bookmark…</translation>
@@ -2467,6 +2499,11 @@
 <translation id="821070843380699990">Coba pencarian lain</translation>
 <translation id="241415280196701326">Workspace terbaru</translation>
 <translation id="5388053981690151266">Percakapan baru di workspace ini</translation>
+<translation id="8859000010726406494">Sedang membuat</translation>
+<translation id="9092594036947304891">Respons siap</translation>
+<translation id="6099995078885859116">Menunggu persetujuan Anda</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Respons Anda sudah siap</translation>
 <translation id="7097822247923237815">Obrolan sementara</translation>
 <translation id="7481750859362986254">Obrolan ini tidak akan disimpan ke riwayat Anda atau menggunakan kustomisasi atau memori Leo.</translation>
 <translation id="4238305333951712482">Memori diperbarui: <ph name="MEMORY_CONTENT"/></translation>
@@ -2491,6 +2528,7 @@
 <translation id="8266605059880650542">Mencatat beberapa informasi untuk nanti tentang halaman tersebut</translation>
 <translation id="5103625298494362646">Mode agen AI berfungsi dengan model yang mendukung alat. Model yang tidak kompatibel disembunyikan dari daftar ini.</translation>
 <translation id="3397808797783614750">Mengaktifkan AI untuk menjelajah secara otomatis demi Anda dapat menimbulkan konsekuensi berbahaya dan tidak diinginkan bagi privasi, keuangan, dan komunikasi online Anda. <ph name="LINK_BEFORE"/>Pelajari selengkapnya<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Penjelajahan Leo AI</translation>
 <translation id="4522025297473237294">Peringatan keamanan</translation>
 <translation id="717245811623757038">Permintaan izin alat</translation>
 <translation id="6077070599873946984">Brave AI memerlukan izin Anda untuk: <ph name="TOOL_LABEL"/></translation>
@@ -2590,7 +2628,6 @@
 <translation id="1706715315466634757">Nama alias email</translation>
 <translation id="7087933122203937032">Buat alamat yang unik dan acak, yang meneruskan pesan ke email akun Brave Anda dan dapat dihapus kapan saja. Ini untuk mencegah alamat email asli Anda diungkapkan atau digunakan oleh pengiklan.</translation>
 <translation id="8057865981284642090">Untuk menggunakan Alias email, Anda perlu masuk ke akun Brave Anda. Mulailah dengan mengeklik tombol di bawah ini.</translation>
-<translation id="4472575034687746823">Memulai</translation>
 <translation id="3000160751117721864">Apa itu situs bersponsor?</translation>
 <translation id="8370801182970639038">Otomatis (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Mesin penelusuran diaktifkan</translation>
@@ -2625,6 +2662,8 @@
 <translation id="2910653812138226931">Iklan halaman tab baru membantu menjaga Brave tetap gratis. Jika Anda menggunakan <ph name="SITE_NAME"/>, Anda mendukung misi Brave. Nonaktifkan kapan saja. <ph name="LINK_BEGIN"/>Pelajari selengkapnya<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Iklan halaman tab baru membantu menjaga Brave tetap gratis. Jika Anda menggunakannya, Anda mendukung misi Brave. <ph name="LINK_BEGIN"/>Pelajari selengkapnya<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STAT</translation>
+<translation id="1368293912421988271">Bersponsor</translation>
+<translation id="149263073689134304">Bantu dukung misi Brave untuk membangun Web yang independen dan mengutamakan pengguna dengan Iklan Bersponsor. Kami mengukur performa iklan secara privat, tanpa mengidentifikasi Anda. <ph name="LINK_BEGIN"/>Pelajari lebih lanjut/Pilihan opt-out<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Panggilan video terenkripsi dengan Brave Bicara</translation>
 <translation id="2671474274417808910">Panggilan Yang Utamakan Privasi</translation>
 <translation id="2100665198270190500">BICARA</translation>
@@ -2677,6 +2716,7 @@
 <translation id="1896472873031845605">Pengaturan Global</translation>
 <translation id="7205939464631857223">Hapus semua elemen yang diblokir</translation>
 <translation id="3440043456924990296">Pengaturan yang dikelola organisasi</translation>
+<translation id="5039804452771397117">Izinkan</translation>
 <translation id="7053983685419859001">Blokir</translation>
 <translation id="5716230673298034837">Izinkan semua</translation>
 <translation id="5279600392753459966">Blokir semua</translation>
@@ -2842,6 +2882,8 @@
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Kedaluwarsa</translation>
 <translation id="8421945428836418371">Sambungkan ulang secara otomatis</translation>
+<translation id="803155888130637182">Izinkan lalu lintas LAN</translation>
+<translation id="312469806219696524">Memungkinkan Anda menjangkau perangkat di jaringan rumah atau kantor Anda, seperti printer atau folder bersama.</translation>
 <translation id="1775187768313123375">Smart Proxy Routing</translation>
 <translation id="1729266073247927443">Smart Proxy Routing tersedia</translation>
 <translation id="8416695199565594645">Memastikan trafik dirutekan melalui server proksi khusus yang memungkinkan akses ke konten/situs atau layanan pihak ketiga yang umumnya dibatasi.</translation>
@@ -2934,6 +2976,7 @@ Mari kita buat Anda terhubung!</translation>
 <translation id="451189393813405346">Tanyakan pada Leo</translation>
 <translation id="1602850501393095406">Tekan ↑ untuk menyoroti</translation>
 <translation id="8367705492654390392">Tanya apa saja</translation>
+<translation id="7244061187185055290">Dalam beberapa kata, jelaskan apa yang Anda cari</translation>
 <translation id="8525248723479742219">Putar Nanti</translation>
 <translation id="1751249301761991853">Personal</translation>
 <translation id="1122068467107743258">Pekerjaan</translation>
@@ -2959,6 +3002,121 @@ Mari kita buat Anda terhubung!</translation>
 <translation id="7858444547014304753">ID pembelian tidak valid</translation>
 <translation id="2016076837307423164">Gagal mengambil kredensial</translation>
 <translation id="3890481923176188801">Pembelian tidak ditemukan</translation>
+<translation id="1597517810257794849">Rekap Brave Perisai</translation>
+<translation id="6527203443168158308">Rekap Brave Perisai Anda sudah tiba!</translation>
+<translation id="7740269428140034641">Sejak <ph name="MONTH_YEAR"/>, Brave Perisai menjaga keamanan Anda dengan memblokir iklan dan pelacak pihak ketiga</translation>
+<translation id="4435992432129519269">Itu berarti <ph name="DAYS"/> menjelajah dengan tenang!</translation>
+<translation id="2690057392846590355">Brave Perisai menjaga keamanan Anda dengan memblokir iklan dan pelacak pihak ketiga</translation>
+<translation id="4884981877882378842">Seputar data rekap Anda</translation>
+<translation id="5115525904151228340">ads &amp; pelacak telah diblokir</translation>
+<translation id="6324794422329272807">Semuanya ingin mengawasi, memprofil, atau mengganggu Anda, dan tak satu pun berhasil</translation>
+<translation id="8907201353862732694">waktu tunggu dihemat</translation>
+<translation id="7185713382620185902">Waktu digunakan untuk apa yang Anda cari, bukan untuk apa yang mengejar Anda</translation>
+<translation id="1751346303675532075">data dihemat</translation>
+<translation id="2969277568375686523">Setiap iklan memakan data, dan data Anda dipakai untuk apa yang benar-benar Anda inginkan</translation>
+<translation id="607361999174882709">Brave tidak pernah melihat aktivitas penjelajahan Anda. Perkiraan jumlah ini tetap berada di perangkat Anda.</translation>
+<translation id="231099825924183065">Posting di X</translation>
+<translation id="5917543368595659622">Posting di Reddit</translation>
+<translation id="7593571244416615643">Kami akan menyalin gambar Anda agar dapat ditempelkan ke postingan Anda.</translation>
+<translation id="8539624905858785076">Gagal menyalin gambar. Unduh saja gambarnya.</translation>
+<translation id="6381093333392985514">Brave telah memblokir <ph name="BLOCKED"/> iklan dan pelacak untuk saya, menghemat <ph name="TIME_SAVED"/> dan <ph name="DATA_SAVED"/> data. <ph name="HASHTAG"/>. Cobalah:</translation>
+<translation id="6826437818303194402">Brave telah memblokir <ph name="BLOCKED"/> iklan dan pelacak untuk saya</translation>
+<translation id="3981082468100234281">Rekap Brave saya</translation>
+<translation id="7469812725309524274">Sejak <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Dapatkan Brave di brave.com</translation>
+<translation id="2943400156390503548">Slide</translation>
+<translation id="6839011575209473747">Slide <ph name="NUMBER"/> dari <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Belum ada yang direkap</translation>
+<translation id="8906328741446243630">Brave belum memblokir banyak hal. Jelajahi web beberapa saat, lalu kembali untuk melihat apa yang telah dilakukan Perisai untuk Anda.</translation>
+<translation id="9045581292218513357">Jumlah iklannya lebih banyak daripada tuts piano</translation>
+<translation id="6974727000749313705">Setara satu rim kertas penuh, satu iklan per lembar</translation>
+<translation id="7846498484251570687">Setara seribu bangau kertas, cukup untuk satu permohonan di Jepang</translation>
+<translation id="2434726204808465716">Jumlahnya lebih banyak daripada semua bintang yang bisa Anda lihat di langit malam</translation>
+<translation id="8677873140826691243">Setara satu untuk setiap hari dalam hidup selama 68 tahun</translation>
+<translation id="6227348687076790638">Setara satu untuk setiap helai rambut di kepala Anda</translation>
+<translation id="3287289684488655844">Hampir memenuhi setiap kursi di stadion terbesar di dunia</translation>
+<translation id="1966147410421897923">Setara dengan jumlah napas Anda selama sekitar seminggu</translation>
+<translation id="496758040773230218">Setara satu untuk setiap jam selama 20 tahun terakhir</translation>
+<translation id="4337152537854285085">Jumlahnya lebih banyak daripada seluruh danau di Finlandia (dan Finlandia punya banyak sekali danau)</translation>
+<translation id="4963019914165114841">Setara dengan setiap butir beras dalam sekarung beras 5 kg</translation>
+<translation id="6348050699332696649">Jumlahnya lebih banyak daripada seluruh pulau di Swedia (dan Swedia memiliki lebih banyak pulau daripada negara mana pun di Bumi)</translation>
+<translation id="3071610868903345321">Setara dengan seluruh penonton Indy 500, acara olahraga satu hari terbesar di dunia</translation>
+<translation id="3384736083564281908">Setara satu untuk setiap spesies tumbuhan yang dikenal di Bumi</translation>
+<translation id="7743656085003222066">Setara satu kilometer per iklan (cukup untuk sampai ke Bulan)</translation>
+<translation id="7530730584118445417">Itu satu kilogram per iklan, lebih berat daripada Stasiun Luar Angkasa Internasional</translation>
+<translation id="3939410155694318482">Itu hampir satu untuk setiap kata dalam "War and Peace"</translation>
+<translation id="8358697632864452273">Itu sebanyak jumlah kata dalam Oxford English Dictionary</translation>
+<translation id="5571305807913904637">Itu satu untuk setiap detak jantung dalam seminggu</translation>
+<translation id="5579833340517085586">Itu satu kilometer per iklan (cukup untuk pergi ke Bulan dan kembali)</translation>
+<translation id="7501366198939721328">Itu hampir satu untuk setiap kata yang pernah ditulis Shakespeare</translation>
+<translation id="1456594665581376412">Itu hampir satu untuk setiap piksel pada layar HD</translation>
+<translation id="2525716261810784860">Itu setara 11 hari berturut-turut menghitung, satu iklan per detik</translation>
+<translation id="602559126470298108">Itu lebih banyak daripada jumlah ubin pada atap layar Sydney Opera House</translation>
+<translation id="3153639327269683085">Itu setara semua paku keling di kedua menara Jembatan Golden Gate</translation>
+<translation id="5932641238617513772">Itu setara setiap kata dalam "In Search of Lost Time", novel terpanjang yang pernah ditulis</translation>
+<translation id="4718975759821064361">Itu setara semua wildebeest dalam Migrasi Besar melintasi Serengeti</translation>
+<translation id="603654778693895576">Itu satu untuk setiap orang yang tinggal di Barcelona</translation>
+<translation id="5383502542328946675">Itu hampir sebanyak batu yang digunakan pada Piramida Agung di Giza</translation>
+<translation id="5005362119544844580">Itu persis satu iklan TV yang tidak perlu Anda tonton</translation>
+<translation id="1693337562644712684">Itu cukup untuk menyikat gigi dengan benar, sekali-sekali</translation>
+<translation id="1763815414430408209">Itu satu seduhan French press, dari awal sampai akhir</translation>
+<translation id="2407596578797740219">Itu cukup untuk tidur sejenak, ayo manfaatkan</translation>
+<translation id="8217725244629244987">Itu satu sesi Pomodoro penuh untuk fokus</translation>
+<translation id="6977838567113347038">Itu satu kelas yoga berdurasi satu jam, namaste</translation>
+<translation id="4147038589415996449">Itu satu pertandingan sepak bola penuh selama 90 menit</translation>
+<translation id="158321874624558225">Itu satu film utuh, termasuk kredit penutupnya</translation>
+<translation id="3171377253733315701">Itu satu penerbangan jarak pendek, dari gerbang ke gerbang</translation>
+<translation id="2827741487657810958">Itu semur yang dimasak perlahan, dari awal sampai akhir</translation>
+<translation id="853295293393920685">Itu roti buatan sendiri dari nol, termasuk waktu pengembangan adonan</translation>
+<translation id="1004485059175412945">Itu setara dengan 18 hole golf penuh</translation>
+<translation id="5719123152692630672">Itu setara dengan satu maraton dengan kecepatan rata-rata</translation>
+<translation id="1969185263998355368">Itu lebih lama daripada final Wimbledon terpanjang sepanjang masa</translation>
+<translation id="8684383984893273025">Itu setara dengan mendaki hingga puncak Gunung Fuji</translation>
+<translation id="5924289301323663242">Itu setara dengan penerbangan dari New York ke London</translation>
+<translation id="220362675409106521">Itu setara dengan tidur semalam penuh</translation>
+<translation id="3159531662395695204">Itu setara dengan seluruh trilogi film The Lord of the Rings</translation>
+<translation id="5655594403778275903">Itu setara dengan satu musim penuh 10 episode, tanpa melewati intro</translation>
+<translation id="3388806602672635803">Itu setara dengan satu shift kerja penuh 12 jam</translation>
+<translation id="7830782014513518501">Itu setara dengan triatlon Ironman dengan kecepatan rata-rata</translation>
+<translation id="8112693810624718176">Itu setara dengan jadwal tidur harian seekor kucing</translation>
+<translation id="4668588238427629225">Itu setara dengan keempat opera dalam Ring Cycle karya Wagner</translation>
+<translation id="3704545821610725721">Itu setara dengan penerbangan nonstop terpanjang di dunia</translation>
+<translation id="8505035986259394626">Itu cukup untuk mempelajari dasar-dasar keterampilan baru</translation>
+<translation id="498694198994218935">Segitu lamanya seekor koala tidur dalam sehari</translation>
+<translation id="5856080379736729049">Segitu lamanya sinyal radio sampai ke Voyager 1</translation>
+<translation id="5320160216816356177">Itu setara dengan satu hari penuh di Mars</translation>
+<translation id="1483489262539510329">Itu cukup untuk berjalan kaki 100 km, sudah termasuk istirahat</translation>
+<translation id="6484843907796703401">Itu setara dengan seluruh The Lord of the Rings, dari halaman pertama hingga terakhir</translation>
+<translation id="4339304541896324729">Itu lebih besar dari memori komputer yang mendaratkan manusia di Bulan</translation>
+<translation id="8865135238581070775">Itu setara dengan satu disket penuh (tanya orang tuamu)</translation>
+<translation id="1249722515253086408">Itu setara dengan satu lagu utuh</translation>
+<translation id="3514591532903666971">Itu setara dengan satu album penuh, tanpa melewati lagu</translation>
+<translation id="4623094615984680179">Itu setara dengan satu CD-ROM penuh, ingat zaman membakar CD?</translation>
+<translation id="4907102046711959728">Itu setara dengan satu jam streaming video</translation>
+<translation id="3274662616564832703">Itu cukup untuk menginstal Windows XP</translation>
+<translation id="3287527818550171426">Itu setara data Teleskop Luar Angkasa Hubble selama sehari penuh</translation>
+<translation id="4829397751264656861">Itu setara panggilan video HD selama satu jam yang sebenarnya cukup lewat email</translation>
+<translation id="6655577269887585812">Itu seluruh genom Anda, dieja huruf demi huruf</translation>
+<translation id="7945925231628802939">Itu sekitar 1.000 foto ponsel, satu liburan yang sangat lengkap</translation>
+<translation id="1616594479194849858">Itu satu film utuh, popcorn-nya Anda yang traktir</translation>
+<translation id="6802033850537993825">Itu setara iPod generasi pertama: 1.000 lagu di saku Anda</translation>
+<translation id="620883899462257887">Itu setara satu image instalasi Linux utuh</translation>
+<translation id="7054727553411890670">Setara dengan streaming 4K selama satu jam</translation>
+<translation id="5879182366165117173">Setara dengan seluruh penyimpanan di iPhone generasi pertama</translation>
+<translation id="2282875203981150280">Setara dengan satu musim penuh 10 episode dalam resolusi SD</translation>
+<translation id="7954562209409372211">Setara dengan musik selama seminggu tanpa satu lagu pun terulang</translation>
+<translation id="4205997318004479166">Setara dengan film berdurasi dua jam dalam 4K</translation>
+<translation id="5280088023831496157">Setara dengan seluruh kapasitas akun Google gratis</translation>
+<translation id="5526068413468035748">Setara dengan satu Kindle penuh: ribuan buku</translation>
+<translation id="4237446067413104917">Setara dengan kuota data seluler sebulan untuk rata-rata pengguna ponsel pintar</translation>
+<translation id="3331754555276848252">Kurang lebih setara dengan seluruh teks Wikipedia bahasa Inggris</translation>
+<translation id="2433789487830518533">Setara dengan seluruh trilogi film Lord of the Rings, di-streaming dalam HD</translation>
+<translation id="4252804940910585434">Setara dengan satu pembaruan gim video modern, serius</translation>
+<translation id="8345870985050303223">Setara dengan seluruh penyimpanan di Nintendo Switch generasi pertama</translation>
+<translation id="1301385220243628108">Setara dengan maraton tontonan HD 12 jam, akhir pekan aman</translation>
+<translation id="2887899798880693126">Setara dengan sekitar 10.000 foto ponsel, bertahun-tahun isi galeri</translation>
+<translation id="1390316644084257473">Setara dengan rekaman 4K berdurasi satu jam langsung dari kamera aksi</translation>
+<translation id="6694790227880525876">Hampir setara dengan data satu hari penuh dari Teleskop Luar Angkasa James Webb</translation>
 <translation id="5713644099811900409">Akun Brave</translation>
 <translation id="2906576968270573525">Masuk atau buat akun Brave</translation>
 <translation id="6972754398087986839">Memulai</translation>
@@ -2981,7 +3139,7 @@ Mari kita buat Anda terhubung!</translation>
 <translation id="4424262960694990728">Tindakan diperlukan</translation>
 <translation id="847260521336960132">Detail akun</translation>
 <translation id="5399593843842221768">Informasi pribadi tentang akun Brave Anda.</translation>
-<translation id="5771731269320499905">Detail akun Brave</translation>
+<translation id="3423244189894451567">Mulai - Akun</translation>
 <translation id="5538654494923870167">Mulai dengan akun Brave Anda</translation>
 <translation id="1544145635547515689">Buat akun Brave</translation>
 <translation id="3828644479849256404">Sudah memiliki akun? Masuk</translation>

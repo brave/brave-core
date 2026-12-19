@@ -5,3 +5,5 @@ disallowed-methods = [
     { path = "std::env::remove_var", reason = "use `GlobalEnv::lock().remove`" },
 ]
 doc-valid-idents = ["AppleClang", "OpenBSD", ".."]
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

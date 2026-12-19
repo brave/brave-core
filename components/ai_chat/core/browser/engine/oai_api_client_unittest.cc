@@ -11,13 +11,16 @@
 
 #include "base/containers/flat_map.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/run_loop.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/types/expected.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
@@ -30,6 +33,7 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "services/network/public/cpp/simple_url_loader.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -318,6 +322,86 @@ TEST_F(OAIAPIUnitTest, PerformRequest_WithEmptyStopSequences) {
       empty_stop_sequences);
 
   run_loop.Run();
+}
+
+// A response over the size limit keeps its HTTP status, and fails with an error
+// that isn't retried.
+TEST_F(OAIAPIUnitTest, PerformRequest_StreamOverSizeLimitFails) {
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              RequestSSE(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   DataReceivedCallback data_received_callback,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options) {
+        EXPECT_EQ(options.max_body_size, kMaxStreamedResponseBytes);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                200, base::Value(), {}, net::ERR_INSUFFICIENT_RESOURCES,
+                GURL()));
+        return Ticket();
+      });
+
+  std::vector<OAIMessage> messages;
+  OAIMessage user_msg;
+  user_msg.role = "user";
+  user_msg.content.push_back(mojom::ContentBlock::NewTextContentBlock(
+      mojom::TextContentBlock::New("Test message")));
+  messages.push_back(std::move(user_msg));
+  auto model_options =
+      mojom::ModelOptions::NewCustomModelOptions(mojom::CustomModelOptions::New(
+          "test_api_key", 0, 0, 0, "test_system_prompt",
+          GURL("https://test.com"), "test_model"));
+  base::test::TestFuture<GenerationResult> future;
+  // With a data callback, the response is streamed.
+  client_->PerformRequest(*model_options, std::move(messages), std::nullopt,
+                          base::DoNothing(), future.GetCallback());
+
+  GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error().api_error, mojom::APIError::InternalError);
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(result.error().details->status_code,
+            net::ERR_INSUFFICIENT_RESOURCES);
+}
+
+TEST_F(OAIAPIUnitTest, PerformRequest_ResponseOverSizeLimitFails) {
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              Request(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options,
+                   MockAPIRequestHelper::ResponseConversionCallback) {
+        EXPECT_EQ(options.max_body_size,
+                  network::SimpleURLLoader::kMaxBoundedStringDownloadSize);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                200, base::Value(), {}, net::ERR_INSUFFICIENT_RESOURCES,
+                GURL()));
+        return Ticket();
+      });
+
+  std::vector<OAIMessage> messages;
+  OAIMessage user_msg;
+  user_msg.role = "user";
+  user_msg.content.push_back(mojom::ContentBlock::NewTextContentBlock(
+      mojom::TextContentBlock::New("Test message")));
+  messages.push_back(std::move(user_msg));
+  auto model_options =
+      mojom::ModelOptions::NewCustomModelOptions(mojom::CustomModelOptions::New(
+          "test_api_key", 0, 0, 0, "test_system_prompt",
+          GURL("https://test.com"), "test_model"));
+  base::test::TestFuture<GenerationResult> future;
+  // Without a data callback, the response isn't streamed.
+  client_->PerformRequest(*model_options, std::move(messages), std::nullopt,
+                          base::NullCallback(), future.GetCallback());
+
+  GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error().api_error, mojom::APIError::InternalError);
 }
 
 TEST_F(OAIAPIUnitTest, SerializeOAIMessages) {

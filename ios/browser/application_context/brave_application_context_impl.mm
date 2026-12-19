@@ -128,7 +128,8 @@ BraveApplicationContextImpl::sponsored_content_service() {
   if (!sponsored_content_service_) {
     sponsored_content_service_ =
         std::make_unique<sponsored_content::SponsoredContentService>(
-            GetVariationsService(), GetComponentUpdateService());
+            GetVariationsService(), GetComponentUpdateService(),
+            *GetLocalState());
   }
   return sponsored_content_service_.get();
 }

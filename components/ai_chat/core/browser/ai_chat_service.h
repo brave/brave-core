@@ -25,6 +25,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/one_shot_event.h"
 #include "base/scoped_multi_source_observation.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/threading/sequence_bound.h"
@@ -153,7 +154,11 @@ class AIChatService : public KeyedService,
                             const std::string& entry_uuid,
                             size_t event_order,
                             mojom::ToolUseEventPtr tool_use) override;
+  void OnConversationEntryUploadedFilesChanged(
+      ConversationHandler* handler,
+      const mojom::ConversationTurn& entry) override;
   void OnClientConnectionChanged(ConversationHandler* handler) override;
+  void OnClientVisibilityChanged(ConversationHandler* handler) override;
   void OnConversationTitleChanged(const std::string& conversation_uuid,
                                   const std::string& title) override;
   void OnConversationTokenInfoChanged(
@@ -162,6 +167,8 @@ class AIChatService : public KeyedService,
       uint64_t total_tokens,
       uint64_t trimmed_tokens) override;
   void OnAssociatedContentUpdated(ConversationHandler* handler) override;
+  void OnWorkspacesRemoved(ConversationHandler* handler,
+                           const base::flat_set<GURL>& workspace_urls) override;
 
   // mojom::TabDataObserver
   void TabDataChanged(std::vector<mojom::TabDataPtr> tab_data) override;
@@ -195,7 +202,10 @@ class AIChatService : public KeyedService,
       int associated_content_id,
       base::WeakPtr<AssociatedContentDelegate> associated_content);
 
-  // Removes all in-memory and persisted data for all conversations
+  // Removes all in-memory and persisted data for the conversations updated
+  // between |begin_time| and |end_time|. A missing or null |begin_time|, and a
+  // missing, null or max |end_time|, leave that side of the range open, so
+  // with neither bounded every conversation is removed.
   void DeleteConversations(std::optional<base::Time> begin_time = std::nullopt,
                            std::optional<base::Time> end_time = std::nullopt);
 
@@ -353,15 +363,26 @@ class AIChatService : public KeyedService,
   }
 
   // Takes ownership of the deleter of workspaces' stored data, which is told
-  // whenever conversations stop referencing workspaces.
+  // whenever conversations stop referencing workspaces. Once the persisted
+  // conversations can be read, it also deletes the stored data of the
+  // workspaces nothing references, e.g. those of conversations that couldn't
+  // be persisted and were still loaded at the last shutdown.
   void SetWorkspaceDataDeleter(std::unique_ptr<WorkspaceDataDeleter> deleter);
 
   // Runs |callback| with the workspace URLs referenced by any conversation:
   // those persisted, read after every database write already requested, and
   // those in memory when the read completes. Without a database, it runs
-  // straight away with the in-memory ones.
+  // straight away with the in-memory ones. Runs it with std::nullopt if the
+  // persisted ones couldn't be read.
   void GetReferencedWorkspaceUrls(
-      base::OnceCallback<void(base::flat_set<GURL>)> callback);
+      base::OnceCallback<void(std::optional<base::flat_set<GURL>>)> callback);
+
+  // Signaled once the deletion of the stored data of the workspaces nothing
+  // references, which SetWorkspaceDataDeleter() sets off, has been started.
+  const base::OneShotEvent&
+  unreferenced_stored_workspaces_deletion_started_for_testing() const {
+    return unreferenced_stored_workspaces_deletion_started_;
+  }
 
  private:
   // Key is uuid
@@ -479,14 +500,11 @@ class AIChatService : public KeyedService,
   // Sends |conversation_generation_state_| to all |observer_remotes_| and
   // closes out-of-date notifications.
   void NotifyConversationGenerationStateChanged();
-  // Whether |uuid| has a loaded ConversationHandler with a connected client.
-  // This doesn't mean the conversation is on screen.
-  bool IsConversationClientConnected(const std::string& uuid) const;
-  // Marks |conversation_uuid| as no longer generating once its handler is
-  // neither generating nor running tools: idle if a client is connected,
+  // Marks |handler|'s conversation as no longer generating now that it is
+  // neither generating nor running tools: idle if a client is visible,
   // otherwise kAwaitingUserInput if it stopped on a permission challenge, or
   // else kCompletedNotViewed.
-  void MaybeMarkGenerationComplete(const std::string& conversation_uuid);
+  void MaybeMarkGenerationComplete(ConversationHandler* handler);
   // DeleteConversation() without OnConversationListChanged(), for callers that
   // delete several conversations and then send the list once. Returns the
   // workspace URLs the deleted conversation referenced.
@@ -505,6 +523,10 @@ class AIChatService : public KeyedService,
   // that referenced them needs has been requested.
   void DeleteWorkspacesIfUnreferenced(
       base::flat_set<GURL> disassociated_workspace_urls);
+  // Has the WorkspaceDataDeleter delete the stored data of every workspace
+  // nothing references, once, when the deleter is set and the persisted
+  // conversations can be read.
+  void MaybeDeleteUnreferencedStoredWorkspaces();
   // Called once every persisted conversation was deleted.
   // |disassociated_workspace_urls| are those of the in-memory conversations
   // deleted along with them, and |deleted_workspace_urls| those the deleted
@@ -635,6 +657,11 @@ class AIChatService : public KeyedService,
   base::flat_set<std::string> notified_conversations_;
 
   std::unique_ptr<WorkspaceDataDeleter> workspace_data_deleter_;
+  // Whether MaybeDeleteUnreferencedStoredWorkspaces() has asked the deleter to
+  // delete the stored data nothing references, and signaled once it has
+  // started to.
+  bool unreferenced_stored_workspaces_deletion_requested_ = false;
+  base::OneShotEvent unreferenced_stored_workspaces_deletion_started_;
 
   base::WeakPtrFactory<AIChatService> weak_ptr_factory_{this};
 };

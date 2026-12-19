@@ -105,7 +105,6 @@ substitutions:
         \1
             case permissions::RequestType::kWidevine:
               return "widevine";
-        #if BUILDFLAG(ENABLE_BRAVE_WALLET)
             case permissions::RequestType::kBraveEthereum:
               return "brave_ethereum";
             case permissions::RequestType::kBraveSolana:
@@ -114,13 +113,6 @@ substitutions:
               return "brave_cardano";
             case permissions::RequestType::kBravePolkadot:
               return "brave_polkadot";
-        #else
-            case permissions::RequestType::kBraveEthereum:
-            case permissions::RequestType::kBraveSolana:
-            case permissions::RequestType::kBraveCardano:
-            case permissions::RequestType::kBravePolkadot:
-              NOTREACHED();
-        #endif
             case permissions::RequestType::kBraveGoogleSignInPermission:
               return "brave_google_sign_in";
             case permissions::RequestType::kBraveOnDeviceSpeechModel:

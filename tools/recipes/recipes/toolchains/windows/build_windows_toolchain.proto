@@ -5,7 +5,7 @@
 
 syntax = "proto3";
 
-package recipes.brave.toolchains.windows.build_windows_toolchain;
+package recipes.browser.toolchains.windows.build_windows_toolchain;
 
 message InputProperties {
   // Chromium release tag ref (e.g. `refs/tags/150.0.7841.1`) whose pinned

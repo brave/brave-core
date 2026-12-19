@@ -22,6 +22,7 @@
 <translation id="2017237562285586622">Consenti a Brave di accedere alla rete nelle impostazioni del firewall o del software
          antivirus.</translation>
 <translation id="4949828774841497663">Vai a Applicazioni &gt; Impostazioni di sistema &gt; Rete, seleziona la rete attiva, fai clic sul pulsante Dettagli… e deseleziona eventuali proxy che potrebbero essere stati selezionati.</translation>
+<translation id="8478154085901340543">Promemoria: le migliori funzionalità di sicurezza di Brave sempre in tasca</translation>
 <translation id="3269554930871094325">Vai al
           menu Brave &gt;
           <ph name="SETTINGS_TITLE"/>
@@ -36,6 +37,7 @@
 <translation id="2765022094254723779">La realizzazione di Brave è stata possibile anche grazie ad altri <ph name="BEGIN_LINK_OSS"/>software open source<ph name="END_LINK_OSS"/>.</translation>
 <translation id="9156965752763025780">Le modifiche verranno applicate al prossimo riavvio di Brave.</translation>
 <translation id="8828443087767259398">Brave richiede l'accesso al Bluetooth per continuare l'accoppiamento. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Usa l'app Brave per portare con te la sicurezza di Brave ovunque ti trovi</translation>
 <translation id="6477625882876869143">La realizzazione di Brave è stata possibile grazie al progetto open source <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Seleziona il menu Brave &gt; <ph name="SETTINGS_TITLE"/> &gt; <ph name="ADVANCED_TITLE"/> e deseleziona "<ph name="NO_PREFETCH_DESCRIPTION"/>".
 Se il problema non si risolve, dovresti riselezionare questa opzione per ottenere prestazioni migliori.</translation>

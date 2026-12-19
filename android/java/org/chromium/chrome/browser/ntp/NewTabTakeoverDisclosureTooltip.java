@@ -65,6 +65,8 @@ class NewTabTakeoverDisclosureTooltip {
         int arrowHeight =
                 resources.getDimensionPixelSize(
                         R.dimen.new_tab_takeover_disclosure_tooltip_arrow_height);
+        float borderWidth =
+                resources.getDimension(R.dimen.new_tab_takeover_disclosure_tooltip_border_width);
 
         View tooltipView =
                 LayoutInflater.from(context)
@@ -87,6 +89,9 @@ class NewTabTakeoverDisclosureTooltip {
                         .contentView(tooltipView)
                         .gravity(showAboveDisclosureLabel ? Gravity.TOP : Gravity.BOTTOM)
                         .arrowColor(ContextCompat.getColor(context, R.color.container_background))
+                        .arrowBorder(
+                                ContextCompat.getColor(context, R.color.divider_subtle),
+                                borderWidth)
                         .dismissOnInsideTouch(false)
                         .dismissOnOutsideTouch(true)
                         .backgroundDimDisabled(true)

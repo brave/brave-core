@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view_unittest.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view_unittest.cc
-index 9b191dfdc8a1c3229dbb11b344c1aa29361dcba1..ba1e368131ac26601043bc53fbe4e3a6b3113f10 100644
+index b1c85a930ba952c8d2cf9e73d1a3a63a93db116f..55e0eac6f944e7ab6ba80cc91e8d3042c448bc10 100644
 --- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view_unittest.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view_unittest.cc
-@@ -74,6 +74,9 @@ class DownloadBubbleRowViewTest : public ChromeViewsTestBase {
+@@ -113,6 +113,9 @@ class DownloadBubbleRowViewTest : public ChromeViewsTestBase {
        delete;
  
    void SetUp() override {
@@ -12,7 +12,7 @@ index 9b191dfdc8a1c3229dbb11b344c1aa29361dcba1..ba1e368131ac26601043bc53fbe4e3a6
      ChromeViewsTestBase::SetUp();
      ASSERT_TRUE(testing_profile_manager_.SetUp());
      profile_ = testing_profile_manager_.CreateTestingProfile("testing_profile");
-@@ -191,7 +194,9 @@ TEST_F(DownloadBubbleRowViewTest, OnlyEnabledQuickActionsVisible) {
+@@ -319,7 +322,9 @@ TEST_F(DownloadBubbleRowViewTest, OnlyEnabledQuickActionsVisible) {
          &(features::IsRoundedIconsEnabled() ? vector_icons::kFolderFilledIcon
                                              : vector_icons::kFolderOldIcon)}});
    download_item()->NotifyObserversDownloadUpdated();

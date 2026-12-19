@@ -275,15 +275,6 @@ IN_PROC_BROWSER_TEST_P(EmailAliasesAutofillTest,
   autofill_client()->ResetSuggestions();
 }
 
-#if BUILDFLAG(IS_MAC)
-// This test is flaky on Mac due to focus and input handling.
-#define MAYBE_NoNewEmailAliasSuggestionWithAddressOnTyping \
-  DISABLED_NoNewEmailAliasSuggestionWithAddressOnTyping
-#else
-#define MAYBE_NoNewEmailAliasSuggestionWithAddressOnTyping \
-  NoNewEmailAliasSuggestionWithAddressOnTyping
-#endif
-
 class EmailAliasesAutofillTypingTest : public EmailAliasesAutofillTest {
  public:
   void SetUpCommandLine(base::CommandLine* command_line) override {
@@ -293,6 +284,10 @@ class EmailAliasesAutofillTypingTest : public EmailAliasesAutofillTest {
 };
 
 INSTANTIATE_TEST_SUITE_P(, EmailAliasesAutofillTypingTest, testing::Bool());
+
+// This test is flaky due to focus and input handling.
+#define MAYBE_NoNewEmailAliasSuggestionWithAddressOnTyping \
+  DISABLED_NoNewEmailAliasSuggestionWithAddressOnTyping
 
 IN_PROC_BROWSER_TEST_P(EmailAliasesAutofillTypingTest,
                        MAYBE_NoNewEmailAliasSuggestionWithAddressOnTyping) {

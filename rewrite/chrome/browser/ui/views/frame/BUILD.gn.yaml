@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Depend on the split tab menu model the mini toolbar declares.
+    insert_into_list:
+      target: multi_contents_view_mini_toolbar
+      list_name: public_deps
+      values:
+        - //chrome/browser/ui/tabs:tab_model
+
+  - description: Depend on the Brave vertical tab controller.
+    insert_into_list:
+      target: browser_frame_view_win_impl
+      list_name: deps
+      values:
+        - //brave/browser/ui/tabs:tabs_public
+
+  - description: Depend on the Brave tabbed layout the browser view creates.
+    insert_into_list:
+      target: browser_view_layout_core_impl
+      list_name: deps
+      values:
+        - //brave/browser/ui/views/frame

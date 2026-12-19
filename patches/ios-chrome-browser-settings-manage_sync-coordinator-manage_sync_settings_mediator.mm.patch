@@ -1,12 +1,13 @@
 diff --git a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
-index fcc8e06ecbc6000537348bea7d0651199b37d33a..970166695596e8fb48058439e45b472749f7d519 100644
+index fcc8e06ecbc6000537348bea7d0651199b37d33a..a6f94531270d7880d74e71fe78018a0d76081e4d 100644
 --- a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
 +++ b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
-@@ -839,6 +839,7 @@ constexpr CGFloat kBatchUploadSymbolPointSize = 22.;
+@@ -839,6 +839,8 @@ constexpr CGFloat kBatchUploadSymbolPointSize = 22.;
      case syncer::UserSelectableType::kSavedTabGroups:
      case syncer::UserSelectableType::kProductComparison:
      case syncer::UserSelectableType::kCookies:
 +    case syncer::UserSelectableType::kAIChat:
++    case syncer::UserSelectableType::kBraveNews:
        NOTREACHED();
    }
    DCHECK_NE(itemType, 0);

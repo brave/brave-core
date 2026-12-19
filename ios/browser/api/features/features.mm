@@ -11,6 +11,7 @@
 #include "brave/components/brave_component_updater/browser/features.h"
 #include "brave/components/brave_news/common/features.h"
 #include "brave/components/brave_origin/features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/features.h"
 #include "brave/components/brave_search/common/features.h"
 #include "brave/components/brave_search_conversion/features.h"
@@ -437,6 +438,10 @@
 + (Feature*)kOverrideWebViewLayoutParameters {
   return [[Feature alloc]
       initWithFeature:&brave::features::kOverrideWebViewLayoutParameters];
+}
+
++ (Feature*)kBraveRecap {
+  return [[Feature alloc] initWithFeature:&brave_recap::features::kBraveRecap];
 }
 
 @end

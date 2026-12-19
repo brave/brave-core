@@ -306,6 +306,7 @@ impl Date {
     /// assert_eq!(d.day(), 29);
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn constant(year: i16, month: i8, day: i8) -> Date {
         Date::from_jcore(constant::unwrapr!(
             JDate::new(year, month, day),
@@ -1223,6 +1224,7 @@ impl Date {
     /// );
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn at(
         self,
         hour: i8,
@@ -1376,7 +1378,7 @@ impl Date {
             .and_then(|days| days.checked_add(span.get_days()))
             .map_err(Error::jcore_range)?;
         if !span.units().only_time().is_empty() {
-            let time_days = b::UnixEpochDays::check(
+            let time_days = b::SpanDays::check(
                 span.to_invariant_duration_time_only().as_civil_days(),
             )?;
             days = days.checked_add(time_days).map_err(Error::jcore_range)?;
@@ -1389,7 +1391,9 @@ impl Date {
         self,
         duration: SignedDuration,
     ) -> Result<Date, Error> {
-        let days = b::UnixEpochDays::check(duration.as_civil_days())
+        // A duration can span the full date range, so its day count uses
+        // span bounds. The resulting date is checked below.
+        let days = b::SpanDays::check(duration.as_civil_days())
             .context(E::OverflowDaysDuration)?;
         return self
             .inner
@@ -3546,6 +3550,44 @@ mod tests {
         let d1 = date(2023, 3, 31);
         let d2 = d1.checked_add(1.months().days(1)).unwrap();
         assert_eq!(d2, date(2023, 5, 1));
+    }
+
+    /// Regression test for <https://github.com/BurntSushi/jiff/issues/739>.
+    #[test]
+    fn add_large_duration() {
+        use crate::ToSpan;
+
+        let cases = [
+            (date(-6030, 1, 1), date(2000, 1, 1)),
+            (Date::MIN, date(0, 1, 1)),
+            (Date::MIN, Date::MAX),
+            (Date::MIN, date(9999, 12, 30)),
+            (date(-9999, 1, 2), Date::MAX),
+        ];
+        for (start, end) in cases {
+            let days = i64::from(start.until(end).unwrap().get_days());
+            let duration = SignedDuration::from_hours(days * 24);
+            let span = (days * 24).hours();
+            let unsigned = UnsignedDuration::from_secs((days * 86_400) as u64);
+            assert_eq!(start.checked_add(duration).unwrap(), end);
+            assert_eq!(end.checked_sub(duration).unwrap(), start);
+            assert_eq!(end.checked_add(-duration).unwrap(), start);
+            assert_eq!(start.checked_sub(-duration).unwrap(), end);
+            assert_eq!(start.checked_add(span).unwrap(), end);
+            assert_eq!(end.checked_sub(span).unwrap(), start);
+            assert_eq!(start.checked_add(unsigned).unwrap(), end);
+            assert_eq!(end.checked_sub(unsigned).unwrap(), start);
+            assert_eq!(start.saturating_add(duration), end);
+            assert_eq!(end.saturating_sub(duration), start);
+        }
+
+        let days =
+            i64::from(Date::MIN.until(Date::MAX).unwrap().get_days()) + 1;
+        let too_large = SignedDuration::from_hours(days * 24);
+        assert!(Date::MIN.checked_add(too_large).is_err());
+        assert!(Date::MAX.checked_sub(too_large).is_err());
+        assert!(Date::MIN.checked_add(SignedDuration::MAX).is_err());
+        assert!(Date::MAX.checked_add(SignedDuration::MIN).is_err());
     }
 
     #[test]

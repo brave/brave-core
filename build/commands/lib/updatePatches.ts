@@ -6,7 +6,7 @@
 import path from 'node:path'
 import fs from 'fs-extra'
 import * as Log from './log.ts'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 import util from './util.ts'
 
 const desiredReplacementSeparator = '-'

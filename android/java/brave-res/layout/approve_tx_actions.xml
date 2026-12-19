@@ -87,7 +87,7 @@
                 android:text="@string/reject"
                 android:textSize="16sp" />
 
-            <androidx.appcompat.widget.AppCompatButton
+            <org.chromium.chrome.browser.custom_layout.DelayedButton
                 android:id="@+id/approve"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"

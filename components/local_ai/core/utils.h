@@ -7,6 +7,8 @@
 #define BRAVE_COMPONENTS_LOCAL_AI_CORE_UTILS_H_
 
 #include <optional>
+#include <string>
+#include <vector>
 
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom-forward.h"
 #include "mojo/public/cpp/base/big_buffer.h"
@@ -50,6 +52,15 @@ bool ShouldInstallOnDeviceSpeechModel(const PrefService* local_state,
 // The model on disk, when it serves `locale`. Otherwise std::nullopt.
 std::optional<OnDeviceSpeechModel> GetInstalledOnDeviceSpeechModelForLocale(
     const OnDeviceSpeechLocale& locale);
+
+// The tags of the locales that the model on disk serves, in the order of
+// `GetOnDeviceSpeechLocales`. Empty when no model is on disk.
+std::vector<std::string> GetInstalledOnDeviceSpeechLocales();
+
+// Whether Brave can offer a model that serves a locale that the model on disk
+// does not serve. A null `local_state` reads as the master switch's default,
+// on.
+bool CanDownloadMoreOnDeviceSpeechLocales(const PrefService* local_state);
 
 // Reads a file directly into BigBuffer storage. For files >64KB BigBuffer
 // uses shared memory. Returns std::nullopt if the file can't be opened, is

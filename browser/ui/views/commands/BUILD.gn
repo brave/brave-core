@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("commands") {
+  visibility = [
+    "//brave/browser:core",
+    "//brave/browser/ui/commands:impl",
+  ]
+
+  sources = [ "default_accelerators_views.cc" ]
+
+  public_deps = [ "//brave/browser/ui/commands" ]
+
+  deps = [
+    "//brave/app:command_ids",
+    "//chrome/app:command_ids",
+    "//chrome/browser/ui:accelerator_table",
+  ]
+
+  if (is_mac) {
+    sources += [
+      "default_accelerators_mac.h",
+      "default_accelerators_mac.mm",
+    ]
+    deps += [
+      "//chrome/browser:global_keyboard_shortcuts_mac",
+      "//chrome/browser/ui/cocoa",
+    ]
+  }
+}

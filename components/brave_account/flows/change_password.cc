@@ -26,14 +26,6 @@ using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-ChangePassword::ChangePassword(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-ChangePassword::~ChangePassword() = default;
-
 void ChangePassword::Step1(
     const std::string& email,
     mojom::Authentication::ChangePasswordStep1Callback callback) {
@@ -56,9 +48,7 @@ void ChangePassword::Step1(
   request.body.service = kServiceToString.at(mojom::Service::kAccounts);
 
   SendFlowOwnedRequest<endpoints::VerifyInit>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep1, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ChangePassword::OnStep1, std::move(callback));
 }
 
 void ChangePassword::Step2(
@@ -80,9 +70,7 @@ void ChangePassword::Step2(
   request.body.code = code;
 
   SendFlowOwnedRequest<endpoints::VerifyComplete>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep2, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ChangePassword::OnStep2, std::move(callback));
 }
 
 void ChangePassword::Step3(
@@ -105,9 +93,7 @@ void ChangePassword::Step3(
   request.body.serialize_response = true;
 
   SendFlowOwnedRequest<endpoints::PasswordInit>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep3, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ChangePassword::OnStep3, std::move(callback));
 }
 
 void ChangePassword::Step4(
@@ -130,9 +116,7 @@ void ChangePassword::Step4(
   request.body.serialized_record = serialized_record;
 
   SendFlowOwnedRequest<endpoints::PasswordFinalize>(
-      std::move(request),
-      base::BindOnce(&ChangePassword::OnStep4, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ChangePassword::OnStep4, std::move(callback));
 }
 
 void ChangePassword::OnStep1(

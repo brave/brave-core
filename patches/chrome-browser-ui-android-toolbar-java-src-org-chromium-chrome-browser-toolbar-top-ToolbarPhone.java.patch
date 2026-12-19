@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932c3dff133 100644
+index 0ff82a394de7859b348e7d3ecc46bd0c20f26b58..7b0e5fee1f3ed9e4ad118b4725d2d8ac421b2358 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-@@ -286,8 +286,8 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -284,8 +284,8 @@ public class ToolbarPhone extends ToolbarLayout
      private @Nullable PhoneCaptureStateToken mPhoneCaptureStateToken;
      private @Nullable ButtonData mButtonData;
  
@@ -13,7 +13,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
      private boolean mUseAdjustedTintColorForNtp;
      private boolean mIsToolbarExpandedOnNtp;
  
-@@ -362,7 +362,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -360,7 +360,7 @@ public class ToolbarPhone extends ToolbarLayout
          mToolbarSidePaddingForNtp =
                  mIsAuroraEnabled
                          ? mToolbarSidePadding
@@ -22,7 +22,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          mIsToolbarUiRefactorEnabled = ToolbarVariationUtils.isToolbarUiRefactorEnabled(context);
          mBackgroundHeightIncreaseWhenFocus =
                  getResources()
-@@ -587,6 +587,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -585,6 +585,7 @@ public class ToolbarPhone extends ToolbarLayout
  
      /** Set the background color of the location bar to appropriately match the theme color. */
      private void updateModernLocationBarColor(@ColorInt int color) {
@@ -30,7 +30,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          if (mCurrentLocationBarColor == color) return;
          mCurrentLocationBarColor = color;
          mLocationBarBackground.setBackgroundColor(color);
-@@ -1297,6 +1298,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1289,6 +1290,7 @@ public class ToolbarPhone extends ToolbarLayout
       * Tab Page.
       */
      private void updateLocationBarLayoutForExpansionAnimation() {
@@ -38,7 +38,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          TraceEvent.begin("ToolbarPhone.updateLocationBarLayoutForExpansionAnimation");
          if (isInTabSwitcherMode()) return;
  
-@@ -1713,6 +1715,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1705,6 +1707,7 @@ public class ToolbarPhone extends ToolbarLayout
              }
          }
  
@@ -46,7 +46,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          // Draw the tab stack button and associated text if necessary.
          ToggleTabStackButtonCoordinator tabSwitcherButtonCoordinator =
                  getTabSwitcherButtonCoordinator();
-@@ -2105,7 +2108,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -2097,7 +2100,7 @@ public class ToolbarPhone extends ToolbarLayout
  
      @Override
      public void onHomeButtonIsEnabledUpdate(boolean homeButtonEnabled) {
@@ -55,7 +55,7 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          updateButtonVisibility();
      }
  
-@@ -2503,6 +2506,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -2482,6 +2485,7 @@ public class ToolbarPhone extends ToolbarLayout
      }
  
      private void createAndRunFocusAnimatorLegacy(boolean hasFocus, boolean shouldShowKeyboard) {
@@ -63,11 +63,11 @@ index 5c44a566850c64fa6884a250811a01e275ddc16c..a0ac936c2132f7829ab2de79f5079932
          List<Animator> animators = new ArrayList<>();
          if (hasFocus) {
              populateUrlExpansionAnimatorSet(animators);
-@@ -3690,6 +3694,7 @@ public class ToolbarPhone extends ToolbarLayout
-      * @return The offset for the location bar when showing the dse icon.
-      */
-     int getLocationBarOffsetForFocusAnimation(boolean hasFocus) {
-+        if (!urlHasFocus()) return 0;
-         StatusCoordinator statusCoordinator = mLocationBar.getStatusCoordinator();
-         if (statusCoordinator == null) return 0;
- 
+@@ -3818,6 +3822,6 @@ public class ToolbarPhone extends ToolbarLayout
+     private boolean shouldShowOptionalButtonInToolbar() {
+         // The NTP uses the dedicated signin button, so the optional button is never shown in the
+         // toolbar on the NTP. In the new IA, the optional button lives in the location bar.
+-        return !mIsToolbarUiRefactorEnabled && !isNtpVisualState(mVisualState);
++        return !mIsToolbarUiRefactorEnabled;
+     }
+ }

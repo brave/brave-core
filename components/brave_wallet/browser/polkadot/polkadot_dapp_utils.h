@@ -7,10 +7,10 @@
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_POLKADOT_POLKADOT_DAPP_UTILS_H_
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/containers/span.h"
-#include "base/types/optional_ref.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_constants.h"
 
@@ -21,9 +21,8 @@ inline constexpr char kPolkadotObfuscatedAccountName[] = "Brave Wallet Account";
 
 class KeyringService;
 
-// Identifiers of every Polkadot account, in the form the permission layer
-// stores them. See `GetAccountPermissionIdentifier`.
-std::vector<std::string> GetPolkadotAccountPermissionIdentifiers(
+// Ids of every Polkadot account a dapp can be granted access to.
+std::vector<mojom::AccountIdPtr> GetPolkadotDappAccountIds(
     KeyringService* keyring_service);
 
 // The Polkadot account a dapp should be talking to, out of `allowed_accounts`.
@@ -32,11 +31,25 @@ std::vector<std::string> GetPolkadotAccountPermissionIdentifiers(
 // iOS front-end database has necessarily finished writing it.
 mojom::AccountIdPtr GetPolkadotPreferredDappAccount(
     KeyringService* keyring_service,
-    base::optional_ref<const std::vector<std::string>> allowed_accounts);
+    const std::vector<mojom::AccountIdPtr>& allowed_accounts);
 
 // Converts an account into the `InjectedAccount` shape dapps expect.
 mojom::PolkadotInjectedAccountPtr MakePolkadotInjectedAccount(
     const mojom::AccountInfo& account);
+
+// Sanity check to make sure our untrusted frame gave us a proper
+// SignaturePayload. Payloads are defined to begin with the Call being used
+// while extension data trails behind. This function verifies the Call prefix.
+bool PolkadotSignaturePayloadMatchesCall(
+    base::span<const uint8_t> signature_payload,
+    std::string_view payload_json);
+
+// Return whether or not the JSON returned from asHuman() contains a restricted
+// address. Non-JSON input returns true by default. Checks every string value in
+// the provided JSON. Strings are checked verbatim against the restricted list,
+// and if applicable ss58-decoded and the raw public key is checked against the
+// list. Public keys as hex-prefixed strings are also checked against the list.
+bool PolkadotHumanCallIsRestricted(std::string_view as_human_json);
 
 // A `SignerResult.signature`: the signature behind its `MultiSignature` variant
 // index, hex-encoded. polkadot-js hands what a signer returns straight to

@@ -32,13 +32,13 @@
         android:clickable="false"
         android:focusable="false" />
 
-    <!-- The content description names the extension, set in BraveExtensionPreference. -->
+    <!-- The content description and the touch area beyond the row's padding are set in
+         BraveExtensionPreference. -->
     <ImageButton
         android:id="@+id/extension_more_button"
         android:layout_width="@dimen/min_touch_target_size"
-        android:layout_height="@dimen/min_touch_target_size"
+        android:layout_height="match_parent"
         android:layout_marginStart="4dp"
-        android:layout_marginEnd="-12dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:scaleType="center"
         android:src="@drawable/ic_more_vertical"

@@ -19,6 +19,7 @@ NET_EXPORT BASE_DECLARE_FEATURE(kBraveEphemeralStorageKeepAlive);
 NET_EXPORT extern const base::FeatureParam<int>
     kBraveEphemeralStorageKeepAliveTimeInSeconds;
 NET_EXPORT BASE_DECLARE_FEATURE(kBraveFirstPartyEphemeralStorage);
+NET_EXPORT BASE_DECLARE_FEATURE(kBlockDeviceBoundSessionInThirdParty);
 NET_EXPORT BASE_DECLARE_FEATURE(kBraveHttpsByDefault);
 NET_EXPORT BASE_DECLARE_FEATURE(kBraveFallbackDoHProvider);
 NET_EXPORT extern const base::FeatureParam<DohFallbackEndpointType>

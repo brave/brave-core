@@ -26,12 +26,14 @@ BUILDER_SPEC = {
         'target_cpu': [],
         'custom_deps': {},
         'custom_vars': {},
+        'global_vars': {},
+    },
+    'brave_config': {
+        'is_brave_release_build': False,
+        'ignore_patch_version_number': False,
+        'use_brave_hermetic_toolchain': False,
     },
 }
-
-SYNC = {'target_os': [], 'target_cpu': []}
-
-TARGETS = {'compile': ['brave:all'], 'tests': ['a_test']}
 
 # A builder's entry in its group's targets spec.
 TARGETS_SPEC = {
@@ -49,7 +51,7 @@ def properties(
     `builder_ids` unless they are given."""
     builder_id = {'builder': name}
     return {
-        '$brave_tests_builder_config': {
+        '$browser/brave_tests_builder_config': {
             'builder_config': {
                 'builder_db': {
                     'entries': [
@@ -73,8 +75,6 @@ def write_builder(
     *,
     gn_args: dict | None = None,
     properties_json: dict | None = None,
-    sync: dict | None = None,
-    targets: dict | None = None,
     targets_spec: dict | None = None,
     omit: tuple[str, ...] = (),
 ) -> None:
@@ -90,8 +90,6 @@ def write_builder(
         'properties.json': (
             properties(name) if properties_json is None else properties_json
         ),
-        'sync.json': SYNC if sync is None else sync,
-        'targets.json': TARGETS if targets is None else targets,
         'targets/brave.test.json': {
             name: TARGETS_SPEC if targets_spec is None else targets_spec
         },

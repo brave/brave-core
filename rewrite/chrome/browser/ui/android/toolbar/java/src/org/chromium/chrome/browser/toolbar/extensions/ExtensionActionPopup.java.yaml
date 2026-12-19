@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Fit side panels to the space above the keyboard.
+
+      Brave shows side panels in this popup, which doesn't resize for the
+      keyboard, and a side panel's input sits at its bottom.
+    add_after_line:
+      line: 'contents.setDelegate(new ContentsDelegate());'
+      code: |2-
+                org.chromium.brave.browser.extensions.BraveSidePanelPopupFitter.maybeAttach(activity, webContents, mThinWebView.getView());

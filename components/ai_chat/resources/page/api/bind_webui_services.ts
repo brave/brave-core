@@ -20,6 +20,11 @@ export default function bindWebUiServices() {
     Mojom.BookmarksPageHandler.getRemote(),
     Mojom.HistoryUIHandler.getRemote(),
     metricsRemote,
+    // Only desktop binds DictationHandler, because Android and iOS have their
+    // own mic. A page that asks for an interface with no binder is shut down.
+    // <if expr="is_desktop">
+    Mojom.DictationHandler.getRemote(),
+    // </if>
   )
 
   // Bind mojo receivers to the appropriate observers, routing events.

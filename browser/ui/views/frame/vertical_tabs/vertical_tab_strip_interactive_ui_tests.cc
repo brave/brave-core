@@ -185,7 +185,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripInteractiveUITest, FloatingOnHover) {
   ASSERT_TRUE(MoveMouseTo(outside));
 
   auto* prefs = browser()->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region_view->state());
   ASSERT_TRUE(base::test::RunUntil(
       [&]() { return !region_view->GetBoundsInScreen().IsEmpty(); }));
@@ -203,7 +203,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripInteractiveUITest, FloatingOnHover) {
   EXPECT_EQ(0, region_view->GetInsets().width());
 
   // With floating mode disabled, hovering doesn't float the strip.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
   ASSERT_TRUE(MoveMouseTo(region_view->GetBoundsInScreen().CenterPoint()));
   EXPECT_NE(State::kFloating, region_view->state());
 }

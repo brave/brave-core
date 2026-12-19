@@ -4,9 +4,45 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
+
+if (!is_android) {
+  # brave_settings_localized_strings_provider.cc is compiled into
+  # //brave/browser/ui:ui.
+  source_set("localized_strings_provider") {
+    sources = [ "brave_settings_localized_strings_provider.h" ]
+  }
+
+  # The .cc files are compiled into //brave/browser/ui:ui.
+  source_set("import_data_handler") {
+    sources = [
+      "brave_import_bulk_data_handler.h",
+      "brave_import_data_handler.h",
+    ]
+
+    public_deps = [
+      ":importer_observer",
+      "//base",
+      "//chrome/browser/ui/webui/settings",
+      "//content/public/browser",
+    ]
+  }
+
+  source_set("importer_observer") {
+    sources = [
+      "brave_importer_observer.cc",
+      "brave_importer_observer.h",
+    ]
+
+    public_deps = [
+      "//base",
+      "//chrome/browser/importer",
+    ]
+  }
+}
 
 source_set("unit_tests") {
   if (!is_android) {
@@ -17,14 +53,19 @@ source_set("unit_tests") {
       "brave_search_engines_handler_unittest.cc",
       "brave_site_settings_handler_unittest.cc",
       "brave_sync_handler_unittest.cc",
+      "settings_secure_dns_handler_unittest.cc",
     ]
 
     deps = [
+      ":importer_observer",
       "//base/test:test_support",
       "//brave/browser/ui",
       "//brave/components/brave_shields/core/common",
+      "//brave/components/brave_vpn/common/buildflags",
+      "//brave/components/psst/buildflags",
       "//brave/components/resources:strings_grit",
       "//chrome/browser",
+      "//chrome/browser/content_settings:content_settings_factory",
       "//chrome/browser/regional_capabilities",
       "//chrome/browser/search_engines",
       "//chrome/browser/ui/navigator",
@@ -41,6 +82,10 @@ source_set("unit_tests") {
       "//ui/base/clipboard",
       "//ui/base/clipboard:clipboard_test_support",
     ]
+
+    if (enable_brave_vpn) {
+      deps += [ "//brave/components/brave_vpn/common" ]
+    }
 
     if (enable_brave_ads) {
       sources += [ "brave_clear_browsing_data_handler_unittest.cc" ]
@@ -84,7 +129,9 @@ source_set("browser_tests") {
       "//brave/ui/webui/custom_profile_image/buildflags",
       "//chrome/browser/ui/webui/settings",
       "//chrome/test:test_support",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//chrome/test/base:web_ui_mocha_browser_test",
     ]
 
     if (enable_brave_custom_profile_image_webui) {

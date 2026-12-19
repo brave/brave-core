@@ -61,8 +61,9 @@ extension TabStateImpl {
     task: @escaping (AnyTabPolicyDecider) async -> WebPolicyDecision
   ) async -> WebPolicyDecision {
     for policyDecider in policyDeciders {
-      if await task(policyDecider) == .cancel {
-        return .cancel
+      let decision = await task(policyDecider)
+      if decision != .allow {
+        return decision
       }
     }
     return .allow

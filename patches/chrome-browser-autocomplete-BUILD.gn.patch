@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/autocomplete/BUILD.gn b/chrome/browser/autocomplete/BUILD.gn
-index 82744f193d513f22192820dae0776877ac1105e2..3b229486c5510c9836bcea64e07ed7a22f0f8737 100644
+index bb6d9db614459a380fe58d8bd6dc48e066cbbe41..52152a135473672e270da6a1da1b90b7fd167533 100644
 --- a/chrome/browser/autocomplete/BUILD.gn
 +++ b/chrome/browser/autocomplete/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,8 +18,8 @@ index 82744f193d513f22192820dae0776877ac1105e2..3b229486c5510c9836bcea64e07ed7a2
  
    if (is_android) {
      sources += [ "../android/autocomplete/tab_matcher_android.h" ]
-@@ -117,6 +119,7 @@ source_set("impl") {
-     "//components/variations/service",
+@@ -114,6 +116,7 @@ source_set("impl") {
+     "//components/unified_consent",
      "//content/public/browser",
    ]
 +  deps += brave_chromium_src_chrome_browser_autocomplete_impl_deps

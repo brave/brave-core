@@ -92,8 +92,8 @@ public class AnyTabState: TabState {
     tab.loadRequest(request)
   }
 
-  public func setVirtualURL(_ url: URL?) {
-    tab.setVirtualURL(url)
+  public func setLastKnownURL(_ url: URL?) {
+    tab.setLastKnownURL(url)
   }
 
   public func reload() {

@@ -175,11 +175,16 @@ extension BrowserViewController: TabPolicyDecider {
     )
 
     if let mainDocumentURL = request.mainDocumentURL {
-      if mainDocumentURL != tab.currentPageData?.mainFrameURL {
+      if requestInfo.isMainFrame || tab.currentPageData == nil,
+        mainDocumentURL != tab.currentPageData?.mainFrameURL
+      {
         // Clear the current page data if the page changes.
         // Do this before anything else so that we have a clean slate.
         tab.currentPageData = PageData(mainFrameURL: mainDocumentURL)
       }
+      // A subframe of another page, such as the previous page while a main-frame navigation is
+      // pending, must not replace the page scripts prepared for the current page.
+      let isForCurrentPage = mainDocumentURL == tab.currentPageData?.mainFrameURL
 
       // Handle the "forget me" feature on navigation
       if requestInfo.isMainFrame {
@@ -255,7 +260,7 @@ extension BrowserViewController: TabPolicyDecider {
         ])
       }
 
-      if !requestInfo.isNewWindow {
+      if !requestInfo.isNewWindow, isForCurrentPage {
         // Check if custom user scripts must be added to or removed from the web view.
         tab.currentPageData?.addSubframeURL(
           forRequestURL: requestURL,

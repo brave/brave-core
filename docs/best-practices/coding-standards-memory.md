@@ -489,23 +489,6 @@ std::vector<tabs::TabHandle> tabs_to_close_;
 
 ---
 
-<a id="CSM-027"></a>
-
-## ✅ Security Review for Unrestricted URL Inputs in Mojom
-
-**When creating mojom interfaces that accept URL parameters from less-privileged
-processes, consider restricting to an allowlist or enum** rather than accepting
-arbitrary URLs. An unrestricted URL parameter means the renderer can send
-requests to any endpoint.
-
-**NEVER request documentation comments about URL validation if the
-implementation already validates or filters the URL downstream.** Before
-flagging, check whether similar patterns in surrounding code or elsewhere in the
-codebase have such comments — if they don't, your suggestion would introduce
-inconsistency and unnecessary verbosity.
-
----
-
 <a id="CSM-028"></a>
 
 ## ✅ `base::DoNothing()` Doesn't Match `base::FunctionRef` Signatures

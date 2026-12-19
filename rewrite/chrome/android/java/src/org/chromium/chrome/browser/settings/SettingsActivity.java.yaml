@@ -23,3 +23,14 @@ substitutions:
         new (SettingsSearchCoordinator\()
       replace: |-
         new Brave\1
+  - description: |-
+      Create Brave's settings window.
+
+      BraveSettingsWindowAndroid hands native code the activity's modal dialog
+      manager, without which native dialogs, e.g. the extension uninstall
+      dialog, are silently dropped.
+    regex:
+      pattern: |-
+        new ActivityWindowAndroid(
+      replace: |-
+        new BraveSettingsWindowAndroid(

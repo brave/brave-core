@@ -1,3 +1,4 @@
+#[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 use core::cmp::max;
 use core::cmp::Ordering::{Less, Equal};
@@ -539,6 +540,7 @@ impl IpNet {
     ///     "fd00:8000::/18".parse().unwrap(),
     /// ]);
     /// ```
+    #[cfg(feature = "alloc")]
     pub fn aggregate(networks: &Vec<IpNet>) -> Vec<IpNet> {
         // It's 2.5x faster to split the input up and run them using the
         // specific IPv4 and IPV6 implementations. merge_intervals() and
@@ -729,7 +731,7 @@ impl Ipv4Net {
     }
 
     fn netmask_u32(&self) -> u32 {
-        u32::max_value().checked_shl(32 - self.prefix_len as u32).unwrap_or(0)
+        u32::MAX.checked_shl(32 - self.prefix_len as u32).unwrap_or(0)
     }
 
     /// Returns the host mask.
@@ -748,7 +750,7 @@ impl Ipv4Net {
     }
 
     fn hostmask_u32(&self) -> u32 {
-        u32::max_value().checked_shr(self.prefix_len as u32).unwrap_or(0)
+        u32::MAX.checked_shr(self.prefix_len as u32).unwrap_or(0)
     }
 
     /// Returns the network address.
@@ -941,6 +943,7 @@ impl Ipv4Net {
     ///     "10.0.0.0/23".parse::<Ipv4Net>().unwrap(),
     ///     "10.0.2.0/24".parse().unwrap(),
     /// ]);
+    #[cfg(feature = "alloc")]
     pub fn aggregate(networks: &Vec<Ipv4Net>) -> Vec<Ipv4Net> {
         if networks.is_empty() {
             return Vec::new();
@@ -1127,7 +1130,7 @@ impl Ipv6Net {
     }
 
     fn netmask_u128(&self) -> u128 {
-        u128::max_value().checked_shl((128 - self.prefix_len) as u32).unwrap_or(u128::min_value())
+        u128::MAX.checked_shl((128 - self.prefix_len) as u32).unwrap_or(u128::MIN)
     }
 
     /// Returns the host mask.
@@ -1146,7 +1149,7 @@ impl Ipv6Net {
     }
 
     fn hostmask_u128(&self) -> u128 {
-        u128::max_value().checked_shr(self.prefix_len as u32).unwrap_or(u128::min_value())
+        u128::MAX.checked_shr(self.prefix_len as u32).unwrap_or(u128::MIN)
     }
 
     /// Returns the network address.
@@ -1327,6 +1330,7 @@ impl Ipv6Net {
     ///     "fd00:8000::/18".parse().unwrap(),
     /// ]);
     /// ```
+    #[cfg(feature = "alloc")]
     pub fn aggregate(networks: &Vec<Ipv6Net>) -> Vec<Ipv6Net> {
         if networks.is_empty() {
             return Vec::new();
@@ -1706,6 +1710,8 @@ impl FusedIterator for Ipv6Subnets {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::vec::Vec;
+    use std::vec;
 
     macro_rules! make_ipnet_vec {
         ($($x:expr),*) => ( vec![$($x.parse::<IpNet>().unwrap(),)*] );
@@ -1870,7 +1876,19 @@ mod tests {
         assert!(!subnets[0].contains(&Ipv6Addr::from(u128::MAX)));
     }
 
+    // Issue #32
     #[test]
+    fn test_ipv4_octet_leading_zero() {
+        for s in ["01.2.3.4/8", "1.2.03.4/24", "1.2.3.004/32", "::ffff:01.2.3.4/128"] {
+            assert!(s.parse::<IpNet>().is_err(), "{}", s);
+        }
+        for s in ["0.0.0.0/0", "10.0.0.0/8", "1.2.3.40/32", "1.2.3.100/32", "::ffff:1.2.3.0/120"] {
+            assert!(s.parse::<IpNet>().is_ok(), "{}", s);
+        }
+    }
+
+    #[test]
+    #[cfg(feature = "alloc")]
     fn ipnet_aggregate() {
         let ip_nets = make_ipnet_vec![
             "10.0.0.0/24", "10.0.1.0/24", "10.0.1.1/24", "10.0.1.2/24",

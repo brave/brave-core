@@ -17,6 +17,7 @@
 #include "base/timer/wall_clock_timer.h"
 #include "brave/components/sponsored_content/sponsored_content_info.h"
 #include "brave/components/sponsored_content/sponsored_content_service_observer.h"
+#include "components/prefs/pref_change_registrar.h"
 
 namespace base {
 class DictValue;
@@ -25,6 +26,8 @@ class DictValue;
 namespace component_updater {
 class ComponentUpdateService;
 }  // namespace component_updater
+
+class PrefService;
 
 namespace variations {
 class VariationsService;
@@ -39,6 +42,13 @@ class SponsoredContentService {
   SponsoredContentService(
       variations::VariationsService* variations_service,
       component_updater::ComponentUpdateService* component_update_service);
+
+  // Also re-registers the component when `local_state`'s country changes
+  // while any observer is added.
+  SponsoredContentService(
+      variations::VariationsService* variations_service,
+      component_updater::ComponentUpdateService* component_update_service,
+      PrefService& local_state);
 
   SponsoredContentService(const SponsoredContentService&) = delete;
   SponsoredContentService& operator=(const SponsoredContentService&) = delete;
@@ -99,12 +109,17 @@ class SponsoredContentService {
     installed_dir_ = installed_dir;
   }
 
- private:
   // Drops the result if a newer `LoadAndNotifyContent()` call already
   // updated `installed_dir_`, so stale content never overwrites fresh.
   void HandleSponsoredContentFilesDidLoad(
       const base::FilePath& installed_dir,
       SponsoredContentInfo sponsored_content);
+
+ private:
+  // Delivers the last-loaded content to `observer` only, rather than
+  // `LoadAndNotifyContent`'s broadcast to every observer.
+  void NotifyNewObserverOfExistingContent(
+      SponsoredContentServiceObserver* observer);
 
   static std::optional<base::DictValue> MaybeReadJsonFile(
       const base::FilePath& installed_dir,
@@ -122,6 +137,9 @@ class SponsoredContentService {
   void ScheduleNextComponentUpdateCheck();
   void CheckComponentUpdate(const std::string& component_id);
 
+  // Re-registers the component for the new country.
+  void OnVariationsCountryPrefChanged();
+
   std::optional<base::Time> last_update_checked_at_;
 
   base::WallClockTimer update_check_timer_;
@@ -130,7 +148,17 @@ class SponsoredContentService {
   std::optional<std::string> component_id_;
   std::optional<base::FilePath> installed_dir_;
 
+  // Lets a newly added observer catch up without a second disk read. Paired
+  // with the directory it was read for, so a reload in flight is not
+  // replayed against the directory it is loading into.
+  std::optional<SponsoredContentInfo> last_sponsored_content_;
+  std::optional<base::FilePath> last_sponsored_content_installed_dir_;
+
   base::ObserverList<SponsoredContentServiceObserver> observers_;
+
+  // Watches `local_state`'s country pref so the component re-registers when
+  // it changes while any observer is added.
+  PrefChangeRegistrar pref_change_registrar_;
 
   // `variations_service` can be null in test. Cleared by `StartTearDown`,
   // since `BrowserProcessImpl::StartTearDown()` destroys the real one.

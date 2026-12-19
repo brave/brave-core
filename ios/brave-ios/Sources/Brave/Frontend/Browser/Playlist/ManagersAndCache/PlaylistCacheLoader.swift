@@ -365,11 +365,14 @@ extension LivePlaylistWebLoader: TabPolicyDecider {
     // persistent Domain lookups.
 
     if let mainDocumentURL = request.mainDocumentURL {
-      if mainDocumentURL != tab.currentPageData?.mainFrameURL {
+      if requestInfo.isMainFrame || tab.currentPageData == nil,
+        mainDocumentURL != tab.currentPageData?.mainFrameURL
+      {
         tab.currentPageData = PageData(mainFrameURL: mainDocumentURL)
       }
 
-      if !requestInfo.isNewWindow {
+      // A subframe of another page must not replace the current page's scripts.
+      if !requestInfo.isNewWindow, mainDocumentURL == tab.currentPageData?.mainFrameURL {
         tab.currentPageData?.addSubframeURL(
           forRequestURL: requestURL,
           isForMainFrame: requestInfo.isMainFrame

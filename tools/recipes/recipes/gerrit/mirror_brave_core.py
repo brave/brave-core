@@ -15,17 +15,10 @@ import re
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.gerrit.mirror_brave_core import InputProperties
+from PB.recipes.browser.gerrit.mirror_brave_core import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    brave_gerrit,
-    depot_tools,
-    env,
-    git,
-    git_cache,
-    path,
-    raw_io,
-)
+from recipe_modules.base import depot_tools, env, git, git_cache, path, raw_io
+from recipe_modules.browser import brave_gerrit
 from recipe_test_api import RecipeTestApi
 
 BRAVE_CORE_URL = 'https://github.com/brave/brave-core.git'

@@ -402,8 +402,8 @@ IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStore) {
   // Also verify that other actions won't be able to execute against tabs
   // already on an extension store URL. Upstream moved the URL gating check into
   // ExecutionEngine (crrev.com/c/8111120), so we exercise it directly. The
-  // extension-store URL is rejected by the BRAVE_MAY_ACT_ON_URL_INTERNAL hook
-  // in the execution_engine.cc override.
+  // extension-store URL is rejected by Brave's check in
+  // ExecutionEngine::IsAcceptableNavigationDestination().
   base::test::TestFuture<actor::MayActOnUrlBlockReason> block_reason;
   auto* actor_service =
       actor::ActorKeyedServiceFactory::GetActorKeyedService(agent_profile_);
@@ -417,9 +417,9 @@ IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStore) {
 
 // Companion to BlockExtensionStore that covers the page-action entry point
 // (the inlined page-action check in SafetyChecksForNextAction) rather than
-// the navigation one. Both share the BRAVE_MAY_ACT_ON_URL_INTERNAL hook in the
-// execution_engine.cc override, but they are separate call sites, so each is
-// exercised on its own. Upstream removed the standalone MayActOnTab method
+// the navigation one. Both apply Brave's extension store check in
+// execution_engine.cc, but they are separate call sites, so each is exercised
+// on its own. Upstream removed the standalone MayActOnTab method
 // (crrev.com/c/8151383), so this is now exercised end to end via a tool call
 // rather than by calling the engine directly.
 IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStorePageAction) {
@@ -445,8 +445,8 @@ IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStorePageAction) {
   input.Set("click_count", "single");
 
   // A page action against a tab already on an extension store URL must be
-  // rejected by the page-action BRAVE_MAY_ACT_ON_URL_INTERNAL hook in the
-  // execution_engine.cc override.
+  // rejected by Brave's check in
+  // ExecutionEngine::SafetyChecksForExecutingTool().
   auto result = ExecuteToolAndWait(click_tool, *base::WriteJson(input),
                                    /*verify_success=*/false);
   EXPECT_GT(result.size(), 0u);

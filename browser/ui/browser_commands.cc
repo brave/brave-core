@@ -142,14 +142,12 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/playlist_page_action_controller.h"
 #include "brave/browser/ui/views/playlist/playlist_bubbles_controller.h"
 #endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/containers_service_factory.h"
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/partitioned_storage_page_action_controller.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
@@ -160,7 +158,6 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PSST)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/psst_action_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
@@ -444,9 +441,8 @@ void CopyLinkWithStrictCleaning(BrowserWindowInterface* browser,
 void ToggleWindowTitleVisibilityForVerticalTabs(
     BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow));
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow,
+                    !prefs->GetBoolean(prefs::kVerticalTabsShowTitleOnWindow));
 }
 
 void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
@@ -457,26 +453,25 @@ void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
   auto* profile = browser->GetProfile()->GetOriginalProfile();
   auto* prefs = profile->GetPrefs();
   const bool was_using_vertical_tab_strip =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled,
+      prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled,
                     !was_using_vertical_tab_strip);
 }
 
 void ToggleVerticalTabStripFloatingMode(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsFloatingEnabled,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsFloatingEnabled));
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled,
+                    !prefs->GetBoolean(prefs::kVerticalTabsFloatingEnabled));
 }
 
 void ToggleVerticalTabStripExpanded(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetPrefs();
   bool expanded_state_per_window =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow);
+      prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow);
   // Toggle preference if all tabs share the same state (derived from prefs)
   if (!expanded_state_per_window) {
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed,
-                      !prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed,
+                      !prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
     return;
   }
   // Otherwise, retrieve current vertical tab strip region view
@@ -614,8 +609,7 @@ void ShowPlaylistBubble(BrowserWindowInterface* browser) {
   }
 
   if (auto* controller =
-          tabs::BraveTabFeatures::FromTabFeatures(tab->GetTabFeatures())
-              ->playlist_page_action_controller()) {
+          page_actions::PlaylistPageActionController::From(tab)) {
     controller->ShowBubble(
         playlist::PlaylistBubblesController::BubbleType::kInfer);
   }
@@ -1429,13 +1423,9 @@ void OpenContainerMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PartitionedStoragePageActionController* const controller =
-      brave_tab_features->partitioned_storage_page_action_controller();
+      page_actions::PartitionedStoragePageActionController::From(
+          bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item);
 #endif
@@ -1452,13 +1442,8 @@ void OpenPsstMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PsstActionController* const controller =
-      brave_tab_features->psst_page_action_controller();
+      page_actions::PsstActionController::From(bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item,
                             event_flags);

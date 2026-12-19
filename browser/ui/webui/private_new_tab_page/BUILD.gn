@@ -1,0 +1,46 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/tor/buildflags/buildflags.gni")
+
+assert(!is_android)
+
+source_set("private_new_tab_page") {
+  sources = [
+    "brave_private_new_tab_page_handler.cc",
+    "brave_private_new_tab_page_handler.h",
+    "brave_private_new_tab_ui.cc",
+    "brave_private_new_tab_ui.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/brave_private_new_tab_ui/common:mojom",
+    "//brave/components/tor/buildflags",
+    "//chrome/common:constants",
+    "//content/public/browser",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+
+  deps = [
+    "//brave/browser/ui/webui:brave_webui_source",
+    "//brave/components/brave_private_new_tab_ui/common",
+    "//brave/components/brave_private_new_tab_ui/resources/page:generated_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/prefs",
+    "//components/search_engines",
+  ]
+
+  if (enable_tor) {
+    deps += [
+      "//brave/browser/tor",
+      "//brave/components/tor",
+    ]
+  }
+}

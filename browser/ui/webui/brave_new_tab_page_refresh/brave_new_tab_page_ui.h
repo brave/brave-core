@@ -25,6 +25,7 @@
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/bookmarks.mojom-forward.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/history.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/tab_tracker.mojom.h"
 #endif
@@ -44,6 +45,7 @@
 namespace ai_chat {
 class AIChatUIPageHandler;
 class BookmarksPageHandler;
+class DictationHandler;
 class HistoryUIHandler;
 }  // namespace ai_chat
 #endif
@@ -119,6 +121,9 @@ class BraveNewTabPageUI : public ui::MojoWebUIController,
 
   void BindInterface(
       mojo::PendingReceiver<ai_chat::mojom::HistoryUIHandler> pending_receiver);
+
+  void BindInterface(
+      mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver);
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 
  private:
@@ -146,6 +151,7 @@ class BraveNewTabPageUI : public ui::MojoWebUIController,
   std::unique_ptr<ai_chat::AIChatUIPageHandler> ai_chat_page_handler_;
   std::unique_ptr<ai_chat::BookmarksPageHandler> bookmarks_page_handler_;
   std::unique_ptr<ai_chat::HistoryUIHandler> history_ui_handler_;
+  std::unique_ptr<ai_chat::DictationHandler> dictation_handler_;
 #endif
   bool was_restored_ = false;
 

@@ -129,7 +129,10 @@ export function App() {
   }
 
   return (
-    <div data-css-scope={style.scope}>
+    <div
+      data-css-scope={style.scope}
+      data-step={currentStep}
+    >
       <div className='welcome-container'>{renderStep()}</div>
     </div>
   )

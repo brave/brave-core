@@ -25,7 +25,7 @@
 #![allow(non_upper_case_globals)]
 #![allow(missing_docs)]
 
-use core::{fmt, ops};
+use core::fmt;
 
 // The `dw!` macro turns this:
 //
@@ -51,15 +51,12 @@ use core::{fmt, ops};
 //     }
 //
 //     impl fmt::Display for DwFoo {
-//         fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
+//         fn fmt(&self, f: &mut fmt::Formatter) -> Result<(), fmt::Error> {
 //             ...
 //         }
 //     }
 macro_rules! dw {
-    ($(#[$meta:meta])* $struct_name:ident($struct_type:ty)
-        { $($name:ident = $val:expr),+ $(,)? }
-        $(, aliases { $($alias_name:ident = $alias_val:expr),+ $(,)? })?
-    ) => {
+    ($(#[$meta:meta])* $struct_name:ident($struct_type:ty) { $($name:ident = $val:expr),+ $(,)? }) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub struct $struct_name(pub $struct_type);
@@ -67,9 +64,6 @@ macro_rules! dw {
         $(
             pub const $name: $struct_name = $struct_name($val);
         )+
-        $($(
-            pub const $alias_name: $struct_name = $struct_name($alias_val);
-        )+)*
 
         impl $struct_name {
             pub fn static_string(&self) -> Option<&'static str> {
@@ -83,7 +77,7 @@ macro_rules! dw {
         }
 
         impl fmt::Display for $struct_name {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
+            fn fmt(&self, f: &mut fmt::Formatter) -> Result<(), fmt::Error> {
                 if let Some(s) = self.static_string() {
                     f.pad(s)
                 } else {
@@ -188,9 +182,6 @@ DwCfa(u8) {
     DW_CFA_GNU_window_save = 0x2d,
     DW_CFA_GNU_args_size = 0x2e,
     DW_CFA_GNU_negative_offset_extended = 0x2f,
-},
-aliases {
-    DW_CFA_AARCH64_negate_ra_state = 0x2d,
 });
 
 dw!(
@@ -209,13 +200,6 @@ dw!(
 DwTag(u16) {
     DW_TAG_null = 0x00,
 
-// DWARF 1 only, obsolete in DWARF 2+.
-    DW_TAG_global_subroutine = 0x06,
-    DW_TAG_global_variable = 0x07,
-    DW_TAG_local_variable = 0x0c,
-    DW_TAG_subroutine = 0x14,
-
-// DWARF 1.
     DW_TAG_array_type = 0x01,
     DW_TAG_class_type = 0x02,
     DW_TAG_entry_point = 0x03,
@@ -244,8 +228,6 @@ DwTag(u16) {
     DW_TAG_set_type = 0x20,
     DW_TAG_subrange_type = 0x21,
     DW_TAG_with_stmt = 0x22,
-
-// DWARF 2.
     DW_TAG_access_declaration = 0x23,
     DW_TAG_base_type = 0x24,
     DW_TAG_catch_block = 0x25,
@@ -363,26 +345,6 @@ dw!(
 DwAt(u16) {
     DW_AT_null = 0x00,
 
-// DWARF 1 only, obsolete in DWARF 2+.
-    DW_AT_fund_type = 0x05,
-    DW_AT_mod_fund_type = 0x06,
-    DW_AT_user_def_type = 0x07,
-    DW_AT_mod_u_d_type = 0x08,
-    DW_AT_subscr_data = 0x0a,
-    DW_AT_element_list = 0x0f,
-    DW_AT_member = 0x14,
-    DW_AT_friends = 0x1f,
-    DW_AT_program = 0x23,
-    DW_AT_private = 0x24,
-    DW_AT_protected = 0x26,
-    DW_AT_public = 0x28,
-    DW_AT_pure_virtual = 0x29,
-    DW_AT_virtual = 0x30,
-
-// Moved to 0x47 in DWARF 2+.
-    DW_AT_specification_v1 = 0x2b,
-
-// DWARF 1.
     DW_AT_sibling = 0x01,
     DW_AT_location = 0x02,
     DW_AT_name = 0x03,
@@ -413,8 +375,6 @@ DwAt(u16) {
     DW_AT_start_scope = 0x2c,
     DW_AT_bit_stride = 0x2e,
     DW_AT_upper_bound = 0x2f,
-
-// DWARF 2.
     DW_AT_abstract_origin = 0x31,
     DW_AT_accessibility = 0x32,
     DW_AT_address_class = 0x33,
@@ -569,7 +529,6 @@ DwAt(u16) {
     DW_AT_GNU_all_call_sites = 0x2117,
     DW_AT_GNU_all_source_call_sites = 0x2118,
     DW_AT_GNU_macros = 0x2119,
-    DW_AT_GNU_deleted = 0x211a,
 
 // Extensions for Fission proposal.
     DW_AT_GNU_dwo_name = 0x2130,
@@ -695,10 +654,6 @@ dw!(
 DwForm(u16) {
     DW_FORM_null = 0x00,
 
-// DWARF 1 only, obsolete in DWARF 2+.
-    DW_FORM_ref = 0x02,
-
-// DWARF 1.
     DW_FORM_addr = 0x01,
     DW_FORM_block2 = 0x03,
     DW_FORM_block4 = 0x04,
@@ -706,8 +661,6 @@ DwForm(u16) {
     DW_FORM_data4 = 0x06,
     DW_FORM_data8 = 0x07,
     DW_FORM_string = 0x08,
-
-// DWARF 2.
     DW_FORM_block = 0x09,
     DW_FORM_block1 = 0x0a,
     DW_FORM_data1 = 0x0b,
@@ -1089,29 +1042,14 @@ DwLnct(u16) {
     DW_LNCT_timestamp = 0x3,
     DW_LNCT_size = 0x4,
     DW_LNCT_MD5 = 0x5,
-    // DW_LNCT_source = 0x6,
     DW_LNCT_lo_user = 0x2000,
-    // We currently only implement the LLVM embedded source code extension for DWARF v5.
-    DW_LNCT_LLVM_source = 0x2001,
     DW_LNCT_hi_user = 0x3fff,
-});
-
-dw!(
-/// Type codes for macro definitions in the `.debug_macinfo` section.
-///
-/// See Section 7.22, Figure 39 for DWARF 4.
-DwMacinfo(u8) {
-    DW_MACINFO_define = 0x01,
-    DW_MACINFO_undef = 0x02,
-    DW_MACINFO_start_file = 0x03,
-    DW_MACINFO_end_file = 0x04,
-    DW_MACINFO_vendor_ext = 0xff,
 });
 
 dw!(
 /// The encodings for macro information entry types.
 ///
-/// See Section 7.23, Table 7.28 for DWARF 5.
+/// See Section 7.23, Table 7.28.
 DwMacro(u8) {
     DW_MACRO_define = 0x01,
     DW_MACRO_undef = 0x02,
@@ -1316,8 +1254,6 @@ DwOp(u8) {
 
     // GNU extensions
     DW_OP_GNU_push_tls_address = 0xe0,
-    DW_OP_GNU_uninit = 0xf0,
-    DW_OP_GNU_encoded_addr = 0xf1,
     DW_OP_GNU_implicit_pointer = 0xf2,
     DW_OP_GNU_entry_value = 0xf3,
     DW_OP_GNU_const_type = 0xf4,
@@ -1328,7 +1264,6 @@ DwOp(u8) {
     DW_OP_GNU_parameter_ref = 0xfa,
     DW_OP_GNU_addr_index = 0xfb,
     DW_OP_GNU_const_index = 0xfc,
-    DW_OP_GNU_variable_value = 0xfd,
 
     // Wasm extensions
     DW_OP_WASM_location = 0xed,
@@ -1341,7 +1276,7 @@ dw!(
 /// format of the pointer, the upper four bits describe how the encoding should
 /// be applied.
 ///
-/// Defined in `<https://refspecs.linuxfoundation.org/LSB_4.0.0/LSB-Core-generic/LSB-Core-generic/dwarfext.html>`
+/// Defined in https://refspecs.linuxfoundation.org/LSB_4.0.0/LSB-Core-generic/LSB-Core-generic/dwarfext.html
 DwEhPe(u8) {
 // Format of pointer encoding.
 
@@ -1397,14 +1332,6 @@ const DW_EH_PE_FORMAT_MASK: u8 = 0b0000_1111;
 // Ignores indirection bit.
 const DW_EH_PE_APPLICATION_MASK: u8 = 0b0111_0000;
 
-impl ops::BitOr for DwEhPe {
-    type Output = DwEhPe;
-
-    fn bitor(self, rhs: DwEhPe) -> DwEhPe {
-        DwEhPe(self.0 | rhs.0)
-    }
-}
-
 impl DwEhPe {
     /// Get the pointer encoding's format.
     #[inline]
@@ -1454,44 +1381,31 @@ impl DwEhPe {
     }
 }
 
-dw!(
-/// The kind for a symbol in .gdb_index, .debug_gnu_pubnames, or .debug_gnu_pubtypes.
-GdbIndexSymbolKind(u8) {
-  GDB_INDEX_SYMBOL_KIND_NONE = 0,
-  GDB_INDEX_SYMBOL_KIND_TYPE = 1,
-  GDB_INDEX_SYMBOL_KIND_VARIABLE = 2,
-  GDB_INDEX_SYMBOL_KIND_FUNCTION = 3,
-  GDB_INDEX_SYMBOL_KIND_OTHER = 4,
-  GDB_INDEX_SYMBOL_KIND_UNUSED5 = 5,
-  GDB_INDEX_SYMBOL_KIND_UNUSED6 = 6,
-  GDB_INDEX_SYMBOL_KIND_UNUSED7 = 7
-});
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn test_dw_eh_pe_format() {
-        let encoding = DW_EH_PE_pcrel | DW_EH_PE_uleb128;
+        let encoding = DwEhPe(DW_EH_PE_pcrel.0 | DW_EH_PE_uleb128.0);
         assert_eq!(encoding.format(), DW_EH_PE_uleb128);
     }
 
     #[test]
     fn test_dw_eh_pe_application() {
-        let encoding = DW_EH_PE_pcrel | DW_EH_PE_uleb128;
+        let encoding = DwEhPe(DW_EH_PE_pcrel.0 | DW_EH_PE_uleb128.0);
         assert_eq!(encoding.application(), DW_EH_PE_pcrel);
     }
 
     #[test]
     fn test_dw_eh_pe_is_absent() {
-        assert!(!DW_EH_PE_absptr.is_absent());
-        assert!(DW_EH_PE_omit.is_absent());
+        assert_eq!(DW_EH_PE_absptr.is_absent(), false);
+        assert_eq!(DW_EH_PE_omit.is_absent(), true);
     }
 
     #[test]
     fn test_dw_eh_pe_is_valid_encoding_ok() {
-        let encoding = DW_EH_PE_uleb128 | DW_EH_PE_pcrel;
+        let encoding = DwEhPe(DW_EH_PE_uleb128.0 | DW_EH_PE_pcrel.0);
         assert!(encoding.is_valid_encoding());
         assert!(DW_EH_PE_absptr.is_valid_encoding());
         assert!(DW_EH_PE_omit.is_valid_encoding());
@@ -1500,12 +1414,12 @@ mod tests {
     #[test]
     fn test_dw_eh_pe_is_valid_encoding_bad_format() {
         let encoding = DwEhPe((DW_EH_PE_sdata8.0 + 1) | DW_EH_PE_pcrel.0);
-        assert!(!encoding.is_valid_encoding());
+        assert_eq!(encoding.is_valid_encoding(), false);
     }
 
     #[test]
     fn test_dw_eh_pe_is_valid_encoding_bad_application() {
         let encoding = DwEhPe(DW_EH_PE_sdata8.0 | (DW_EH_PE_aligned.0 + 1));
-        assert!(!encoding.is_valid_encoding());
+        assert_eq!(encoding.is_valid_encoding(), false);
     }
 }

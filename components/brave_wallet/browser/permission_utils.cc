@@ -8,13 +8,10 @@
 #include <optional>
 #include <string_view>
 
-#include "base/check.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
-#include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "components/content_settings/core/common/content_settings_types.h"
-#include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/re2/src/re2/re2.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -108,49 +105,24 @@ bool ParseRequestingOriginFromSubRequest(ContentSettingsType type,
                                        account);
 }
 
-std::optional<url::Origin> GetSubRequestOrigin(ContentSettingsType type,
-                                               const url::Origin& old_origin,
-                                               std::string_view account) {
-  if (type != ContentSettingsType::BRAVE_ETHEREUM &&
-      type != ContentSettingsType::BRAVE_SOLANA &&
-      type != ContentSettingsType::BRAVE_CARDANO &&
-      type != ContentSettingsType::BRAVE_POLKADOT) {
+std::optional<url::Origin> GetSubRequestOrigin(
+    const url::Origin& old_origin,
+    const mojom::AccountIdPtr& account_id) {
+  if (!CoinTypeToContentSettingsType(account_id->coin)) {
     return std::nullopt;
   }
+
+  const std::string account = GetAccountPermissionIdentifier(account_id);
   if (account.empty()) {
     return std::nullopt;
   }
 
   std::string_view separator;
-  if (type != ContentSettingsType::BRAVE_ETHEREUM) {
+  if (account_id->coin != mojom::CoinType::ETH) {
     separator = "__";
   }
 
   return AddAccountToHost(old_origin, separator, account);
-}
-
-GURL GetConnectWithSiteWebUIURL(const GURL& webui_base_url,
-                                const std::vector<std::string>& accounts,
-                                const url::Origin& origin) {
-  DCHECK(webui_base_url.is_valid() && !accounts.empty() && !origin.opaque());
-
-  std::vector<std::string> query_parts;
-  for (const auto& account : accounts) {
-    query_parts.push_back(absl::StrFormat("addr=%s", account));
-  }
-
-  mojom::OriginInfoPtr origin_info = MakeOriginInfo(origin);
-
-  query_parts.push_back(
-      absl::StrFormat("origin-spec=%s", origin_info->origin_spec));
-  query_parts.push_back(
-      absl::StrFormat("etld-plus-one=%s", origin_info->e_tld_plus_one));
-
-  std::string query_str = base::JoinString(query_parts, "&");
-  GURL::Replacements replacements;
-  replacements.SetQueryStr(query_str);
-  replacements.SetRefStr("connectWithSite");
-  return webui_base_url.ReplaceComponents(replacements);
 }
 
 std::optional<ContentSettingsType> CoinTypeToContentSettingsType(

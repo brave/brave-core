@@ -92,7 +92,6 @@ export type PanelTypes =
   | 'assets'
   | 'buy'
   | 'connectHardwareWallet'
-  | 'connectWithSite'
   | 'createAccount'
   | 'expanded'
   | 'main'
@@ -204,9 +203,7 @@ export type HardwareWalletOperation =
 
 export interface PanelState {
   hasInitialized: boolean
-  connectToSiteOrigin: BraveWallet.OriginInfo
   selectedPanel: PanelTypes
-  connectingAccounts: string[]
   hardwareWalletCode?: HardwareWalletResponseCodeType
   hardwareWalletOperation?: HardwareWalletOperation
 }
@@ -912,6 +909,7 @@ export enum AddressMessageInfoIds {
   zcashInvalidUnifiedAddressMissingOrchardPartError = 13,
   zcashInvalidAddressNetworkMismatchError = 14,
   polkadotInvalidPrefixError = 15,
+  zcashInvalidRecipientTypeError = 16,
 }
 
 export type AddressMessageInfo = {

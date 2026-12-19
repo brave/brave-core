@@ -1,0 +1,17 @@
+error: no rules expected identifier `Send`
+  --> tests/ui/not_unpin/invalid.rs:5:1
+   |
+ 5 | / pin_project! {
+ 6 | |     #[project(!Send)] //~ ERROR no rules expected identifier `Send`
+ 7 | |     struct Foo {
+ 8 | |         field: u8,
+ 9 | |     }
+10 | | }
+   | |_^ no rules expected this token in macro call
+   |
+note: while trying to match `]`
+  --> src/lib.rs
+   |
+   |         []
+   |          ^
+   = note: this error originates in the macro `$crate::__pin_project_constant` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)

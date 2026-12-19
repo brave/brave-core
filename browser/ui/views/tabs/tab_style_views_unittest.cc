@@ -329,7 +329,7 @@ class BraveTabStyleSplitTabTest : public BraveTabStyleIsHoveringTest {
     // Matches the bounding box painted by BraveTabContainer.
     gfx::RectF tile(gfx::UnionRects(tab1->bounds(), tab2->bounds()));
     tile.Inset(gfx::InsetsF::VH(tabs::kHorizontalSplitViewTileVerticalMargin,
-                                tabs::kHorizontalTabInset));
+                                tabs::GetHorizontalTabInset()));
 
     const gfx::RectF shape1 = GetShapeBoundsInParent(tab1);
     const gfx::RectF shape2 = GetShapeBoundsInParent(tab2);
@@ -356,9 +356,6 @@ class BraveTabStyleSplitTabTest : public BraveTabStyleIsHoveringTest {
       }
     }
   }
-
-  // These tests check the layout of the updated horizontal tab style.
-  base::test::ScopedFeatureList feature_list_{tabs::kBraveHorizontalTabsUpdate};
 };
 
 // Verifies that pinned tabs in a horizontal split view tile are evenly inset in

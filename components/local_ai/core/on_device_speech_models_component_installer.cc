@@ -35,6 +35,7 @@
 #include "components/component_updater/component_updater_service.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
+#include "components/update_client/cancellation.h"
 #include "components/update_client/crx_update_item.h"
 #include "components/update_client/update_client.h"
 #include "components/update_client/update_client_errors.h"
@@ -249,7 +250,8 @@ class ModelComponentRegistrar : public component_updater::ServiceObserver {
     // and gets false when it ends. Nothing downloads the model then, until the
     // next request, the next update check or the next browser start.
     if (was_registered) {
-      cus_->Cancel(std::string(config().id));
+      cus_->Cancel(std::string(config().id),
+                   update_client::CancelMode::kDeletePartialDownload);
     }
     // Published before the files go, so nothing acts on a model whose files
     // are on their way out.

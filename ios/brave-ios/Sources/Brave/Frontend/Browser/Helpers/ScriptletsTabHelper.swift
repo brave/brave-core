@@ -18,17 +18,15 @@ extension TabDataValues {
   }
 }
 
-public class ScriptletsTabHelper: TabObserver, TabPolicyDecider {
+public class ScriptletsTabHelper: TabObserver {
 
   private weak var tab: (any TabState)?
-  private var mainFrameURL: URL?
 
   public init(
     tab: some TabState
   ) {
     self.tab = tab
     tab.addObserver(self)
-    tab.addPolicyDecider(self)
   }
 
   // MARK: - TabObserver
@@ -40,26 +38,13 @@ public class ScriptletsTabHelper: TabObserver, TabPolicyDecider {
   public func tabWillBeDestroyed(_ tab: some TabState) {
     tab.removeObserver(self)
   }
-
-  // MARK: - TabPolicyDecider
-
-  public func tab(
-    _ tab: some TabState,
-    shouldAllowRequest request: URLRequest,
-    requestInfo: WebRequestInfo
-  ) async -> WebPolicyDecision {
-    if let mainDocumentURL = request.mainDocumentURL, mainDocumentURL != mainFrameURL {
-      self.mainFrameURL = mainDocumentURL
-    }
-    return .allow
-  }
 }
 
 extension ScriptletsTabHelper: ScriptletsTabHelperBridge {
   @MainActor
   public func scriptlets(frameURL: URL) async -> [String] {
     guard let tab = tab,
-      let mainFrameURL,
+      let mainFrameURL = tab.lastCommittedURL,
       let braveShieldsHelper = tab.braveShieldsHelper,
       // shield level is determined by the main frame
       case let mainFrameShieldLevel = braveShieldsHelper.shieldLevel(

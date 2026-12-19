@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="ca">
+<translation id="1003917207516838287">Historial de baixades recents</translation>
 <translation id="1010283278930414892">No hi ha cap contrasenya desada en aquest dispositiu</translation>
 <translation id="1011749477052068769">Mou aquí</translation>
 <translation id="1014083013111769343">Preferències del mode de lectura obertes a alçada completa</translation>
@@ -38,6 +39,7 @@
 <translation id="1142732900304639782">No proposis traduir aquests llocs web</translation>
 <translation id="1143193470214071120">Tanca una finestra o gestiona les finestres</translation>
 <translation id="1143486892058798649">Desa l'enllaç com a…</translation>
+<translation id="738393714577080438">Desa les contrasenyes a Brave</translation>
 <translation id="1149725087019908252">S'està analitzant <ph name="FILE_NAME"/></translation>
 <translation id="7083341910267693582"><ph name="APP_NAME"/> s'obrirà a Brave. En continuar, acceptes les <ph name="BEGIN_LINK1"/>condicions del servei de Brave<ph name="END_LINK1"/> i les <ph name="BEGIN_LINK2"/>condicions del servei addicionals de Brave i Chrome OS<ph name="END_LINK2"/>.</translation>
 <translation id="7443574521624544928">No tens cap contrasenya desada al gestor de contrasenyes de Brave.</translation>
@@ -54,13 +56,13 @@
 <translation id="4606796610935634842">Per assegurar-te que puguis fer servir sempre les contrasenyes del teu Compte de Brave, verifica la teva identitat</translation>
 <translation id="1187810343066461819">Suprimeix també les adreces d'interès, l'historial i altres dades d'aquest cotxe</translation>
 <translation id="1191987227666124897">Sol·licitud de desactivació</translation>
+<translation id="119220636935771414">Pestanyes inactives, grups d'altres dispositius</translation>
 <translation id="1193729455103054076">Vols utilitzar una contrasenya segura?</translation>
 <translation id="11947597112837849">adreça electrònica</translation>
 <translation id="1197267115302279827">Mou les adreces d'interès</translation>
 <translation id="1197761954713363183">S'ha tancat el full de confirmació de la clau d'accés</translation>
 <translation id="1197933394627598677">Mostra el mode de lectura</translation>
 <translation id="1197935538609051549">Desactiva</translation>
-<translation id="119944043368869598">Esborra-ho tot</translation>
 <translation id="1201402288615127009">Següent</translation>
 <translation id="1202892408424955784">Productes que segueixes</translation>
 <translation id="1204037785786432551">Baixa l'enllaç</translation>
@@ -97,7 +99,7 @@
 <translation id="1363028406613469049">Fes un seguiment</translation>
 <translation id="1366525380420346469">Quan aquesta opció està activada</translation>
 <translation id="137496472437646183">Tria Protecció millorada</translation>
-<translation id="1375217160772234287">Canvia al disseny anterior</translation>
+<translation id="1375217160772234287">Torna a canviar-ho</translation>
 <translation id="1376578503827013741">S'està calculant…</translation>
 <translation id="138181280295369883">Inicia la sessió per obtenir la teva informació desada i més en tots els teus dispositius</translation>
 <translation id="1381838868249179644">Per ajudar a protegir-te, s'han suprimit els permisos d'alguns llocs web</translation>
@@ -111,6 +113,7 @@
 Per veure més opcions de configuració que utilitzin dades per millorar la teva experiència de Brave, ves a <ph name="BEGIN_LINK2"/>Serveis de Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Tema fosc</translation>
 <translation id="1407135791313364759">Obre-les totes</translation>
+<translation id="1408135466133328510">Zoom predeterminat, subtítols</translation>
 <translation id="1409879593029778104">No s'ha baixat el fitxer <ph name="FILE_NAME"/> perquè ja existeix.</translation>
 <translation id="3219606989239049572">Desa les dades al teu Compte de Brave</translation>
 <translation id="1414919006379339073">Tanca la finestra actual</translation>
@@ -125,6 +128,7 @@ Per veure més opcions de configuració que utilitzin dades per millorar la teva
 <translation id="1460751212339734034">Estalvia temps, escriu menys</translation>
 <translation id="146522654774760805">Contrasenyes i emplenament automàtic</translation>
 <translation id="5598889255595678761">Tria l'idioma de Brave</translation>
+<translation id="1473344277210704336">Gemini i els teus elements essencials a la nova barra d'eines inferior</translation>
 <translation id="1477626028522505441">No s'ha pogut baixar <ph name="FILE_NAME"/> a causa de problemes amb el servidor.</translation>
 <translation id="147982357559798527">S'ha canviat</translation>
 <translation id="5970766554644855317">És possible que part del teu historial no es mostri aquí. Obre l'historial complet de Brave per veure'n tot el contingut.</translation>
@@ -144,7 +148,6 @@ Per veure més opcions de configuració que utilitzin dades per millorar la teva
 <translation id="1543035591122163372">Inicia la sessió per obtenir les teves contrasenyes i més de <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Les formes de pagament i les adreces no s'encriptaran. L'historial de navegació de Brave no se sincronitzarà.
 Només les persones que sàpiguen la teva frase de contrasenya podran llegir les dades encriptades. La frase de contrasenya no s'envia a Brave, i Brave tampoc no l'emmagatzema. Si oblides la frase de contrasenya o vols canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>esborra les dades de Brave del compte<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Per gestionar el teu Compte de Brave, toca el botó Gestiona el compte</translation>
 <translation id="1549000191223877751">Mou a l'altra finestra</translation>
 <translation id="1705567146636171298">Actualitza Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> per a <ph name="SEARCH_TERMS"/></translation>
@@ -172,6 +175,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="1672586136351118594">No m'ho tornis a mostrar</translation>
 <translation id="1683774088349393383">\u0020i es tancaran després de <ph name="MONTHS_ARCHIVED"/> mesos</translation>
 <translation id="1689333818294560261">Àlies</translation>
+<translation id="1692712537475336402">Dades de navegació, comprovació de seguretat</translation>
 <translation id="1696555181932908973">Pots provar altres maneres de continuar a <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Vols canviar la configuració del tema fosc?</translation>
 <translation id="1702907158640575240">Navegador gestionat</translation>
@@ -182,6 +186,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="1749561566933687563">Sincronitzeu les adreces d'interès</translation>
 <translation id="12433225238423439">Continua utilitzant les contrasenyes al teu Compte de Brave</translation>
 <translation id="1753744496844366747">Aa</translation>
+<translation id="1760139219747062315">Restaura la finestra <ph name="TITLE_OF_WINDOW"/>.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Pàgines, 1 pàgina a la llista}other{Pàgines, # pàgines a la llista}}</translation>
 <translation id="9142246815232811613">S'envia informació a Brave sobre l'ús que fas de Brave, però no es relaciona amb tu.\n\nSi Brave falla, els detalls sobre el bloqueig poden incloure informació personal.\n\nSi sincronitzes l'historial amb el teu Compte de Brave, les mètriques també poden incloure informació sobre els URL que visites.</translation>
 <translation id="1778457539567749232">Marca com a no llegit</translation>
@@ -197,9 +202,11 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="1807709131360304325">Obre una finestra nova</translation>
 <translation id="1812027881030482584"><ph name="SITE_ETLD_PLUS_ONE"/> no pot continuar utilitzant <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/>, pestanya de gravació</translation>
+<translation id="1817594121551034302">Drecera de la barra d'adreces</translation>
 <translation id="1820408774134375111">Full inferior d'inici de sessió</translation>
 <translation id="1824902652744048041">Toca Suprimeix les dades de navegació</translation>
 <translation id="1829244130665387512">Cerca a la pàgina</translation>
+<translation id="1831587114257679402">Dissenyat per oferir seguretat perquè puguis navegar amb confiança</translation>
 <translation id="1832459821645506983">Sí, endavant</translation>
 <translation id="4544426875066706571">Per protegir les teves dades, permet que Brave suprimeixi els permisos dels llocs web que no has visitat recentment</translation>
 <translation id="1851551847729706116">S'està compartint <ph name="TAB_NAME"/> en aquesta pestanya</translation>
@@ -268,6 +275,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2122601567107267586">L'aplicació no s'ha pogut obrir</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, pestanya de compartició fixada multiseleccionada</translation>
 <translation id="213279576345780926">Pestanya <ph name="TAB_TITLE"/> tancada</translation>
+<translation id="2133857665503360653">Torna a provar <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Icona Gestiona</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, pestanya de gravació seleccionada</translation>
 <translation id="2141396931810938595">Segons l'ús que en fas</translation>
@@ -289,6 +297,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2190355936436201913">(buit)</translation>
 <translation id="219283042927675668">Pestanyes al grup</translation>
 <translation id="2194856509914051091">Aspectes que cal tenir en compte</translation>
+<translation id="3842811252050200766">Obtén la seguretat més efectiva de Brave</translation>
 <translation id="2196695604589508993">Obre l'historial</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/>, pestanya de compartició fixada</translation>
 <translation id="22091350895006575">Afegeix un nom d'usuari</translation>
@@ -327,6 +336,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2332515770639153015">La funció Navegació segura millorada està activada</translation>
 <translation id="233375395665273385">Suprimeix i tanca la sessió</translation>
 <translation id="1241732115914452718">La seguretat de Brave basada en la IA et protegeix contra les amenaces en línia perquè naveguis amb seguretat</translation>
+<translation id="2335758110242123814">Obre el grup</translation>
 <translation id="2341410551640223969">No s'ha pogut instal·lar <ph name="WEBAPK_NAME"/>.</translation>
 <translation id="3587672679800759167">Dades totals utilitzades per Brave, com ara comptes, adreces d'interès i opcions de configuració desades</translation>
 <translation id="2354001756790975382">Altres adreces d'interès</translation>
@@ -365,6 +375,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2496180316473517155">Historial de navegació</translation>
 <translation id="7229462727772664332">Veuràs l'estat de l'inici de sessió a <ph name="SITE_NAME"/>, les dades de navegació i les dades del lloc web a Brave</translation>
 <translation id="2501278716633472235">Torna</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# baixada en curs}other{# baixades en curs}}</translation>
 <translation id="2510106555128151389">S'està instal·lant <ph name="WEBAPK_NAME"/>...</translation>
 <translation id="2512234228327349533">Cerca opcions de compra</translation>
 <translation id="7222718784508482526">Per trobar més opcions de configuració relacionades amb la privadesa, la seguretat i la recollida de dades, consulta <ph name="BEGIN_LINK"/>Sincronització i serveis de Brave<ph name="END_LINK"/></translation>
@@ -378,7 +389,6 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2532336938189706096">Visualització web</translation>
 <translation id="2535807170289627159">Totes les pestanyes</translation>
 <translation id="2536728043171574184">S'està mostrant una còpia sense connexió d'aquesta pàgina</translation>
-<translation id="2537574774089209541">Algunes eines s'han mogut per donar-te accés fàcil a Gemini mentre navegues</translation>
 <translation id="2539002604555291451">Sans Serif</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>, pestanya</translation>
 <translation id="2546283357679194313">Dades de llocs web i galetes</translation>
@@ -407,7 +417,6 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2650348088770008516">L'explicació de la guia de privadesa s'ha tancat</translation>
 <translation id="2650751991977523696">Vols tornar a baixar el fitxer?</translation>
 <translation id="265156376773362237">Precàrrega estàndard</translation>
-<translation id="2651797114528729973">Gemini i els teus elements essencials a la nova barra d'eines</translation>
 <translation id="2656405586795711023">Aplicacions web</translation>
 <translation id="2664252182805397291">Mostra els llocs web</translation>
 <translation id="2666092431469916601">Superior</translation>
@@ -428,6 +437,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2762000892062317888">ara mateix</translation>
 <translation id="276378135349383280">Mostra Gemini a la barra d'eines inferior</translation>
 <translation id="276969039800130567">Inici de sessió com a <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Posa en pausa <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389">Queden <ph name="SECONDS"/> segons</translation>
 <translation id="2779651927720337254">ha fallat</translation>
 <translation id="2781151931089541271">Queda 1 segon</translation>
@@ -504,6 +514,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Obteniu ajuda<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Estàs fent un seguiment del preu</translation>
 <translation id="3251012123600267109">Mostra sol·licituds per iniciar la sessió a Brave</translation>
+<translation id="3038505649933066250">Filtra per data</translation>
 <translation id="3044436568790455247">Tria un dispositiu s'ha obert a alçada completa.</translation>
 <translation id="3057938290530993634">Mantén premuts els llocs web que més visites per fixar-los i accedir-hi fàcilment la propera vegada</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> adreça d'interès}other{<ph name="BOOKMARKS_COUNT_MANY"/> adreces d'interès}}</translation>
@@ -548,6 +559,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="3243650379537999343">Dibuixa</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Si també comparteixes els informes d'ús de Brave, aquests informes inclouen els URL que visites</translation>
+<translation id="3248185426436836442">Pendent</translation>
 <translation id="3250563604907490871">Les descripcions de les imatges es reprendran quan et connectis a la Wi-Fi</translation>
 <translation id="3254409185687681395">Afegeix aquesta pàgina a les adreces d'interès</translation>
 <translation id="3265093782546847662">Totes les pàgines de <ph name="DOMAIN"/></translation>
@@ -586,7 +598,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="3435914367318771664">Afegeix la pestanya a un grup nou</translation>
 <translation id="3439276997620616816">Trobaràs les teves pestanyes recents aquí</translation>
 <translation id="3443221991560634068">Torna a carregar la pàgina actual</translation>
-<translation id="3444179773590444986">Vols compartir suggeriments sobre el tema fosc per als llocs web?</translation>
+<translation id="3444179773590444986">Vols compartir comentaris sobre el tema fosc per als llocs web?</translation>
 <translation id="7384339501748168186">Amb la finalitat de protegir la teva privadesa, Brave no emplenarà automàticament la contrasenya en aquest camp.</translation>
 <translation id="3474624961160222204">Continua com a <ph name="NAME"/></translation>
 <translation id="3478363558367712427">Pots triar el motor de cerca que prefereixis</translation>
@@ -645,6 +657,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 adreça d'interès s'ha desat només en aquest dispositiu. Per utilitzar-la als altres dispositius que fas servir, desa-la al teu Compte de Brave.}other{# adreces d'interès s'han desat només en aquest dispositiu. Per utilitzar-les als altres dispositius que fas servir, desa-les al teu Compte de Brave.}}</translation>
 <translation id="3692944402865947621">No s'ha pogut baixar <ph name="FILE_NAME"/> perquè no es pot trobar la ubicació d'emmagatzematge.</translation>
 <translation id="3699022356773522638">Vols baixar el fitxer?</translation>
+<translation id="3701167022068948696">Corregeix ara</translation>
 <translation id="3701515417135397388">Rep un advertiment si una contrasenya s'ha posat en perill a causa d'una violació de les dades</translation>
 <translation id="3703166520839776970">Si el problema persisteix, tria Més detalls a continuació per obtenir més informació de <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>.</translation>
 <translation id="3708100450779900829">Quan el dispositiu està plegat, pots triar una opció o mantenir premuda la barra d'adreces per canviar la posició</translation>
@@ -663,6 +676,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="3740290940447881599">Assegura't que confies en aquest lloc web</translation>
 <translation id="3740525748616366977">La cerca per veu no està disponible en aquest dispositiu</translation>
 <translation id="3749289110408117711">Nom del fitxer</translation>
+<translation id="3751708358601675711">Edita el seguiment de preus</translation>
 <translation id="3756823472711156529">Restaura el grup</translation>
 <translation id="3759306015475526475">Gestiona la configuració de les dades d'ús i d'error</translation>
 <translation id="3763110477555836428">S'utilitzarà un número de targeta virtual per a l'emplenament quan tramitis una compra amb aquesta targeta a fi de protegir les teves dades reals. Gestiona-ho a Google Wallet. <ph name="BEGIN_LINK1"/>Més informació sobre les targetes virtuals<ph name="END_LINK1"/></translation>
@@ -749,6 +763,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4116038641877404294">Baixa pàgines per utilitzar-les sense connexió</translation>
 <translation id="37459938731864814">No caldrà que recordis aquesta contrasenya. Es desarà al gestor de contrasenyes de Brave per a <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Permet que s'hi uneixi tothom que tingui l'enllaç</translation>
+<translation id="4132969033912447558">Reprèn <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, pestanya de gravació fixada multiseleccionada</translation>
 <translation id="4137746084635924146">Idioma actual del dispositiu</translation>
 <translation id="414128724510021958">Llocs web per a ordinadors sol·licitats de manera predeterminada</translation>
@@ -778,7 +793,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="421517251707893998">Toca Fixa aquesta drecera</translation>
 <translation id="421590277191613555"><ph name="GROUP_DESCRIPTION"/> - <ph name="COLLAPSED_STATE"/></translation>
 <translation id="4216511743389425832">Escolta aquesta pàgina</translation>
-<translation id="421881184879612737">Pots personalitzar la pàgina d'inici a la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>. Si no se n'estableix cap, s'utilitza la pàgina Pestanya nova de manera predeterminada.</translation>
+<translation id="421881184879612737">Pots personalitzar la pàgina d'inici a la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>. Si no s'estableix cap pàgina, s'utilitza la pàgina Pestanya nova de manera predeterminada.</translation>
 <translation id="4225895483398857530">Drecera de la barra d'eines</translation>
 <translation id="4242533952199664413">Obre la configuració</translation>
 <translation id="7445061995866044926">Vols tancar la sessió de Brave?</translation>
@@ -792,6 +807,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="6553929648301062677">La teva organització, <ph name="MANAGED_DOMAIN"/>, gestiona el compte en què estàs iniciant la sessió i com es pot utilitzar Brave. L'administrador pot configurar o restringir determinades funcions.</translation>
 <translation id="4285498937028063278">No fixis</translation>
 <translation id="4285846616383034558">Galetes, memòria cau i altres dades dels llocs web</translation>
+<translation id="1221676301856788957">El motor de cerca que has triat s'utilitzarà de manera predeterminada a Brave</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Activa el bloqueig de pantalla a la configuració d'Android<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">del teu telèfon</translation>
 <translation id="6832281010376434074">Les extensions estan desades al teu Compte de Brave, però les dades que han desat només en aquest dispositiu es poden suprimir</translation>
@@ -862,6 +878,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4537137366307982887">L'opció d'activar les notificacions de consells està oberta a alçada completa</translation>
 <translation id="4537987892902330164">Has mantingut la sessió iniciada com a <ph name="NAME_OR_EMAIL"/>.</translation>
 <translation id="4558311620361989323">Dreceres per a pàgines web</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Subscripció a <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="4572422548854449519">Inicia la sessió al compte gestionat</translation>
 <translation id="4577115723294378384">Ordena de la A a la Z</translation>
 <translation id="4578289292431526768">Som-hi</translation>
@@ -869,6 +886,8 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4585751637295612750">Obre una pestanya nova per afegir-ho a la pregunta</translation>
 <translation id="4585793705637313973">Edita la pàgina</translation>
 <translation id="4587589328781138893">Llocs web</translation>
+<translation id="248909535888660225">Brave té una barra d'eines inferior nova, dissenyada per a la teva comoditat. Pots tornar a canviar-ho en qualsevol moment a la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Pregunta a Brave sobre aquesta imatge</translation>
 <translation id="4594952190837476234">Aquesta pàgina sense connexió és del dia <ph name="CREATION_TIME"/> i pot ser diferent de la versió en línia.</translation>
 <translation id="4595237294768457124">Obre una pàgina Pestanya nova</translation>
 <translation id="4595276580892809760">Adjunta imatges de la galeria</translation>
@@ -926,7 +945,6 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4777866634702576038">Vols suprimir el grup de pestanyes?</translation>
 <translation id="4778653490315793244">Encara no hi ha res per mostrar</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> és el teu motor de cerca predeterminat</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> vol utilitzar informació personal de la teva cartera digital.</translation>
 <translation id="4787736314074622408">Vols suprimir <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Informació sobre com et protegeix Brave</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -939,6 +957,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4822710610088666676">El grup de pestanyes <ph name="TAB_GROUP_TITLE"/> s'ha tancat i desat</translation>
 <translation id="2593289874938379417">Brave no té accés al recurs sol·licitat.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{Restaura el grup d’<ph name="TAB_COUNT_ONE"/> pestanya, de color <ph name="COLOR_NAME"/>, com un nou grup de pestanyes en segon pla.}other{Restaura el grup de <ph name="TAB_COUNT_MANY"/> pestanyes, de color <ph name="COLOR_NAME"/>, com un nou grup de pestanyes en segon pla.}}</translation>
+<translation id="48431900345921167">Alguns serveis no estan disponibles per a <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="4849731766219625109">Utilitza el teu compte de <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="4850886885716139402">Mostra</translation>
 <translation id="4860895144060829044">Truca</translation>
@@ -961,6 +980,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4925120120285606924">Captura de pantalla del dia <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Pots desar imatges i fitxers per veure'ls sense connexió o per compartir-los en altres aplicacions</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 adreça d'interès i altres elements s'han desat només en aquest dispositiu. Per utilitzar-los als altres dispositius que fas servir, desa'ls al teu Compte de Brave.}other{# adreces d'interès i altres elements s'han desat només en aquest dispositiu. Per utilitzar-los als altres dispositius que fas servir, desa'ls al teu Compte de Brave.}}</translation>
+<translation id="4932733599132424254">Data</translation>
 <translation id="4943703118917034429">Realitat virtual</translation>
 <translation id="4943872375798546930">No hi ha cap resultat</translation>
 <translation id="4957722034734105353">Més informació...</translation>
@@ -995,6 +1015,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{S'ha seleccionat <ph name="WINDOW_COUNT_ONE"/> finestra}other{S'han seleccionat <ph name="WINDOW_COUNT_NORMAL"/> finestres}}</translation>
 <translation id="5058506215037547387">Previsualitza la pàgina</translation>
 <translation id="506254248375231072">No hi ha cap pestanya</translation>
+<translation id="5065494736868031814">A la barra d'eines</translation>
 <translation id="5075939510584558547">Desa sense encriptació</translation>
 <translation id="5078638979202084724">Afegeix totes les pestanyes a les adreces d'interès</translation>
 <translation id="6518666204737985156">Inicia la sessió en aquest lloc web i a Brave per accedir a les teves adreces d'interès i més contingut en tots els teus dispositius</translation>
@@ -1002,6 +1023,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5096775069898886423">Per als llocs web que no admeten connexions segures, reps un advertiment abans de visitar-los.</translation>
 <translation id="510275257476243843">Queda 1 hora</translation>
 <translation id="1006701764546698765">Gestiona altres dades de Brave</translation>
+<translation id="5111326646107464148">Obre el grup en una finestra nova</translation>
 <translation id="5114895953710637392">El full de filtratge per aplicació està tancat.</translation>
 <translation id="5115811374190515607">a <ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Pots utilitzar Brave cada vegada que toquis enllaços en missatges, documents i altres aplicacions</translation>
@@ -1012,6 +1034,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5142281402488957685">Per actualitzar el contingut i veure històries noves, arrossega cap avall</translation>
 <translation id="8164849572238219995">Algunes de les pàgines que visites estan precarregades. És possible que les pàgines es precarreguin a través dels servidors de Brave quan s'enllacin des d'una aplicació o des d'un lloc de Brave.</translation>
 <translation id="5152843274749979095">No hi ha cap aplicació admesa instal·lada</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Cal indicar un títol</translation>
 <translation id="5161262286013276579">S'ha obert el full de confirmació de la clau d'accés</translation>
 <translation id="5163361352003913350">Selecció actual: <ph name="NAME"/>. Tria un compte.</translation>
@@ -1040,6 +1063,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5257142004843671642">Canvia la mida del tauler lateral</translation>
 <translation id="5264813352784073502">24 darreres hores</translation>
 <translation id="5267572070504076962">Activa Navegació segura per obtenir protecció contra llocs web perillosos</translation>
+<translation id="526760395289305534">Desplega o replega les pestanyes verticals</translation>
 <translation id="5273031377282080577">El teu administrador gestiona aquesta opció de configuració.</translation>
 <translation id="5284295735376057059">Propietats del document</translation>
 <translation id="5286907366254680517">Detectat</translation>
@@ -1061,7 +1085,6 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5355191726083956201">La protecció millorada està activada</translation>
 <translation id="5375374982898812658">Perdràs immediatament l'accés al grup de pestanyes "<ph name="GROUP_NAME"/>" i se suprimirà de tots els teus dispositius</translation>
 <translation id="537865165090710757">Desa i comparteix</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> vol utilitzar informació personal de la teva cartera digital. Continua només si hi confies. Els llocs web perillosos poden enganyar-te perquè revelis dades com ara el teu nom legal o el número del document d'identitat.</translation>
 <translation id="4799771635362945886">Assegura't de poder utilitzar sempre les dades de Brave al teu Compte de Brave</translation>
 <translation id="5397794290049113714">Usuari</translation>
 <translation id="539881862970320163">S'ha suggerit una contrasenya segura. El teclat està amagat.</translation>
@@ -1073,6 +1096,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5415871492522952905">Tindràs el teu historial i les teves pestanyes en tots els dispositius perquè puguis continuar el que estaves fent</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) perdrà immediatament l'accés al grup de pestanyes "<ph name="GROUP_NAME"/>"</translation>
 <translation id="5424588387303617268">GB disponibles: <ph name="GIGABYTES"/></translation>
+<translation id="5430861625274552852">Pregunta sobre el contingut d'una pàgina o compara diverses pestanyes</translation>
 <translation id="5436928407363358055">Per continuar fàcilment des d'on ho vas deixar, sincronitza l'historial i les pestanyes</translation>
 <translation id="5438292632479953702">Torna a baixar</translation>
 <translation id="2766925507720001104">T'avisa de llocs web perillosos, fins i tot dels que Brave no coneixia abans, ja que analitza més dades dels llocs web que la protecció estàndard. Pots optar per ometre els advertiments de Brave.</translation>
@@ -1091,6 +1115,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="5494920125229734069">Selecciona-ho tot</translation>
 <translation id="549660026907543296">Uneix-me com a <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Full inferior de l'activitat recent</translation>
+<translation id="5519516356611866228">Amb els meus canvis</translation>
 <translation id="5526281268548144413">No es pot tancar en diverses finestres</translation>
 <translation id="5532536403031755365">Afegeix una capa de protecció addicional contra les amenaces en línia amb la protecció millorada</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Obre l'adreça d'interès}other{Obre-les totes (#)}}</translation>
@@ -1107,6 +1132,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="557018954714092179">Crea una carpeta</translation>
 <translation id="5578795271662203820">Cerca aquesta imatge a <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Obre una pàgina o un conjunt de pàgines determinats</translation>
+<translation id="5594132774273121146">Usuari i compte</translation>
 <translation id="5596627076506792578">Més opcions</translation>
 <translation id="6894318537270274409">Per veure més opcions de configuració que utilitzin dades per millorar la teva experiència de Brave, ves a <ph name="BEGIN_LINK"/>Serveis de Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Obtén les teves pestanyes i altres dades en tots els dispositius</translation>
@@ -1161,6 +1187,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="583281660410589416">Desconegut</translation>
 <translation id="5833984609253377421">Comparteix l'enllaç</translation>
 <translation id="2225291765389142805">El dinosaure de Brave</translation>
+<translation id="5839059463554891940">Seguretat i protecció</translation>
 <translation id="5841444063256914865">Vols baixar "<ph name="FILE_NAME"/>" igualment?</translation>
 <translation id="4783542788057285695">Brave ha impedit que els llocs web abusius i els que no s'utilitzen enviïn notificacions</translation>
 <translation id="5848257610304005265">Vols obrir el PDF amb <ph name="APP_NAME"/>?</translation>
@@ -1176,6 +1203,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="6538479075382111079">Envia automàticament a Brave estadístiques d'ús i informes d'error</translation>
 <translation id="5869522115854928033">Contrasenyes desades</translation>
 <translation id="5870416898561279542">Les pestanyes i els grups duplicats o els que no hagis utilitzat durant <ph name="DAYS_INACTIVE"/> dies es mouran aquí <ph name="AUTODELETE_SECTION"/>. Pots canviar-ho en qualsevol moment a <ph name="DECLUTTER_SETTINGS_TITLE"/>.</translation>
+<translation id="5882488054564514114">Inicia la sessió per accedir a les teves dades en tots els teus dispositius i personalitzar la teva experiència.</translation>
 <translation id="2496394743292988533">Notificacions <ph name="SEPARATOR"/> Brave ha suprimit aquests permisos perquè aquest lloc web és perillós</translation>
 <translation id="5895138241574237353">Reinicia</translation>
 <translation id="5896944002928653773">El full inferior de l'avís d'exempció de responsabilitat dels senyals d'Enterprise està tancat</translation>
@@ -1197,12 +1225,14 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Brave ha suprimit aquests permisos perquè no has visitat aquest lloc web recentment</translation>
 <translation id="5995726099713306770">Vols tornar a baixar la pàgina?</translation>
 <translation id="6456271171669383967">Continua amb Brave</translation>
+<translation id="6000860861660592745">S'ha desat l'opció</translation>
 <translation id="6002122790816966947">Els teus dispositius</translation>
 <translation id="6011308810877101166">Millora els suggeriments de cerca</translation>
 <translation id="6013305291643746595">S'ordena per més antics</translation>
 <translation id="296137235951584143">Personalitza Brave</translation>
 <translation id="6023820583797130428">Obre el menú per tornar enrere</translation>
 <translation id="6026538407078977628">Desplega en pantalla completa</translation>
+<translation id="6027619584715411062">Inicia la sessió per obtenir les teves adreces d'interès, contrasenyes i més en tots els dispositius.</translation>
 <translation id="6039379616847168523">Ves a la pestanya següent</translation>
 <translation id="6040143037577758943">Tanca</translation>
 <translation id="604124094241169006">Automàtic</translation>
@@ -1222,6 +1252,7 @@ Només les persones que sàpiguen la teva frase de contrasenya podran llegir les
 <translation id="4726571606794511368">Si Brave també és el teu motor de cerca predeterminat, veuràs suggeriments millors i més rellevants per al context</translation>
 <translation id="6104768972315313991">Codi QR generat</translation>
 <translation id="610630277578876674">Obre ràpidament enllaços dels missatges i més</translation>
+<translation id="1938645193923819024">D'acord amb una llei de la teva regió, has de triar un motor de cerca per a Brave</translation>
 <translation id="6112702117600201073">S'està actualitzant la pàgina</translation>
 <translation id="612221930823678863">URL amb <ph name="QUERY"/> en el lloc de la consulta</translation>
 <translation id="6122831415929794347">Vols desactivar Navegació segura?</translation>
@@ -1267,10 +1298,8 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="6254139308321626268">Estàs veient un fitxer PDF</translation>
 <translation id="725280687245147974">Amb les eines de Brave, pots navegar de manera segura i mantenir el control</translation>
 <translation id="6259107733340311168">El full inferior de l'avís d'exempció de responsabilitat dels senyals d'Enterprise s'ha obert a alçada completa</translation>
-<translation id="6259539576554609209">Els teus elements essencials, directament a la barra d'eines. Pots tornar al disseny anterior en qualsevol moment des de la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>.</translation>
 <translation id="6260260490042862943">Controls del lloc web</translation>
 <translation id="6264376385120300461">Baixa igualment</translation>
-<translation id="6264485186158353794">Torna a una pàgina segura</translation>
 <translation id="1239706734048905478">Notificacions <ph name="SEPARATOR"/> Brave ha suprimit aquests permisos perquè el lloc web conté contingut brossa o enganyós</translation>
 <translation id="6276708887952587684">Mostra el codi font de la pàgina</translation>
 <translation id="62768169905160414">Copia el fotograma</translation>
@@ -1341,6 +1370,7 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="6482749332252372425">No s'ha pogut baixar <ph name="FILE_NAME"/> perquè falta espai d'emmagatzematge.</translation>
 <translation id="6486420406192123355">Aquest fitxer PDF prové d'un lloc web que utilitza una connexió no segura</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{S'ha baixat el fitxer}other{S'han completat # baixades}}</translation>
+<translation id="6502991525169604759">Sense els meus canvis</translation>
 <translation id="3960299545138990065">Reinicia Brave</translation>
 <translation id="6513924416597632811">Copia l'enllaç a la pàgina de resultats de la cerca per a: <ph name="SEARCH_QUERY"/>. Font: <ph name="PAGE_URL"/>.</translation>
 <translation id="6518133107902771759">Verifica</translation>
@@ -1364,6 +1394,7 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="1571495184426713852">Hi ha una versió nova de Brave disponible</translation>
 <translation id="658099107946526506">Protegeix la navegació privada amb un PIN per evitar l'accés no desitjat</translation>
 <translation id="6583199322650523874">Afegeix la pàgina actual a les adreces d'interès</translation>
+<translation id="6583902294974160967">Assistència</translation>
 <translation id="6588043302623806746">Fes servir DNS segur</translation>
 <translation id="6590471736817333463">Estalvia fins a un 60% de dades</translation>
 <translation id="6593061639179217415">Lloc web per a ordinador</translation>
@@ -1371,11 +1402,11 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="2466982615210189224">Les imatges s'envien a Brave per millorar-ne les descripcions per a tu.</translation>
 <translation id="6602173570135186741">Emplenament automàtic i contrasenyes</translation>
 <translation id="661266467055912436">Millora la seguretat per a tu i per a tots els usuaris del web.</translation>
-<translation id="6615455863669487791">Mostra-m'ho</translation>
 <translation id="8127050479140582768">Per enviar aquesta pestanya a un altre dispositiu, inicia la sessió a Brave als dos dispositius</translation>
 <translation id="6627583120233659107">Edita la carpeta</translation>
 <translation id="6636623428211296678">Explora més opcions de configuració a continuació o acaba ara</translation>
 <translation id="7939692063031538305">Per ajudar a millorar l'aplicació, Brave envia les dades d'ús i de bloqueig a Brave. <ph name="BEGIN_UMA_LINK"/>Gestiona<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">Els teus elements essencials, directament a la barra d'eines inferior. Pots tornar a canviar-ho en qualsevol moment a la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>.</translation>
 <translation id="6642299196749785472">Adjunta pestanyes</translation>
 <translation id="7556503430569358637">Els URL que visites s'envien a Brave per preveure quins llocs web és possible que visitis a continuació</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 i <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> més}other{<ph name="CONTACT_PREVIEW"/>\u2026 i <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> més}}</translation>
@@ -1403,7 +1434,7 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="6746338529702829275">Revisa les dades del compte</translation>
 <translation id="6751521182688001123">Obre ràpidament una pestanya nova. Mantingues premuda aquesta drecera per editar-la.</translation>
 <translation id="6754359471209693699">Inicia una cerca nova</translation>
-<translation id="6756507620369789050">Comparteix suggeriments</translation>
+<translation id="6756507620369789050">Comparteix comentaris</translation>
 <translation id="6762511428368667596"><ph name="NAME"/>, <ph name="EMAIL"/>.</translation>
 <translation id="6764137532716892442">Grup de pestanyes compartit <ph name="GROUP_TITLE"/> amb activitat nova</translation>
 <translation id="8174975477247159780">Condicions del servei addicionals de Brave i Chrome OS</translation>
@@ -1435,7 +1466,7 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="6858893072923394368">Afegeix una pàgina…</translation>
 <translation id="6864459304226931083">Baixa la imatge</translation>
 <translation id="686490460830618322">Full de filtratge per aplicació</translation>
-<translation id="6865313869410766144">Dades d'emplenament automàtic de formularis</translation>
+<translation id="6865313869410766144">Dades per emplenar formularis automàticament</translation>
 <translation id="1565666992559765293">Les adreces no s'encripten amb la frase de contrasenya. Això et permetrà utilitzar-les en altres serveis de Brave.</translation>
 <translation id="6870625088374152862">Has iniciat la sessió com a <ph name="USER_EMAIL_ADDRESS"/></translation>
 <translation id="6871397658902960384">Comença a navegar</translation>
@@ -1505,6 +1536,7 @@ Per exemple, és possible que alguns llocs web responguin a aquesta sol·licitud
 <translation id="7119984597597798764">Tanca <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Inicia la sessió a Brave</translation>
 <translation id="7130633106249192408">Suprimeix les dades de navegació d'aquest dispositiu</translation>
+<translation id="7134511521562699550">A la barra d'adreces</translation>
 <translation id="7136694880210472378">Estableix com a predeterminat</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{S'han revisat els permisos per a 1 lloc web}other{S'han revisat els permisos per a # llocs web}}</translation>
 <translation id="7138678301420049075">Altres</translation>
@@ -1532,10 +1564,12 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7190921792980745354">Vols bloquejar <ph name="MEMBER_FULL_NAME"/>?</translation>
 <translation id="7191430249889272776">Pestanya oberta en segon pla</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Hauries de canviar-la ara}other{Hauries de canviar-les ara}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{Restaura la finestra d‘<ph name="TAB_COUNT_ONE"/> pestanya.}other{Restaura la finestra de <ph name="TAB_COUNT_MANY"/> pestanyes.}}</translation>
 <translation id="7196215469483532480">L'explicació de la guia de privadesa s'ha obert a alçada completa</translation>
 <translation id="7196455519852483601">Pots suprimir l'historial, les galetes, les dades dels llocs web i més del tot o bé una part</translation>
 <translation id="7197682514647286393">Suprimeix les dades de navegació</translation>
 <translation id="719791532916917144">Tecla de drecera</translation>
+<translation id="7198747540865146057">Triar el motor de cerca predeterminat</translation>
 <translation id="7203150201908454328">Ampliat</translation>
 <translation id="7207760545532569765">Restaura <ph name="TAB_COUNT"/> pestanyes com noves pestanyes en segon pla.</translation>
 <translation id="7221869452894271364">Torna a carregar aquesta pàgina</translation>
@@ -1559,9 +1593,9 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7291910923717764901">S'han afegit les descripcions de la imatge per a aquesta pàgina</translation>
 <translation id="7293429513719260019">Selecciona l'idioma</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>, pestanya de compartició fixada seleccionada</translation>
-<translation id="7304003340539141201">Demana a Gemini que t'ajudi amb les pestanyes i les tasques</translation>
 <translation id="7311244614769792472">No s'ha trobat cap resultat</translation>
 <translation id="7314734791127433392">No es poden comprovar les contrasenyes</translation>
+<translation id="4772371993855445159">Brave té un nou disseny, creat per a la teva comoditat. Pots tornar a canviar-ho en qualsevol moment a la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>.</translation>
 <translation id="7324354302972299151">Envia una sol·licitud Do Not Track</translation>
 <translation id="7333041109965360609">Has cancel·lat la subscripció a les notificacions</translation>
 <translation id="7335766481146072567">Prem Continua</translation>
@@ -1610,8 +1644,8 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7493994139787901920"><ph name="VERSION"/> (última actualització: <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Espereu...</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, pestanya silenciada fixada</translation>
-<translation id="7500851014030446046">S'està baixant el PDF</translation>
 <translation id="7501135638693251872">Totes adreces d'interès</translation>
+<translation id="7504076214066136798">No es poden desar els canvis</translation>
 <translation id="7507207699631365376">Consulta la <ph name="BEGIN_LINK"/>política de privadesa<ph name="END_LINK"/> d'aquest proveïdor</translation>
 <translation id="750886945254958667">Conserva aquest grup per afegir-hi pestanyes més endavant o surt-ne si ja no vols accedir-hi més</translation>
 <translation id="7514365320538308">Baixa</translation>
@@ -1634,6 +1668,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> pestanya estàndard}other{<ph name="TABS_COUNT_MANY"/> pestanyes estàndard}}</translation>
 <translation id="7603168929588204083">La data no és vàlida</translation>
 <translation id="7605594153474022051">La sincronització no funciona</translation>
+<translation id="7607002721634913082">En pausa</translation>
 <translation id="3521275212779698128">El full d'activació de les troballes de Brave s'ha obert a alçada completa</translation>
 <translation id="649070405679044769">Has iniciat la sessió a Brave com a</translation>
 <translation id="7612989789287281429">S'està iniciant la sessió…</translation>
@@ -1650,6 +1685,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7656721520530864426">Cap lloc web</translation>
 <translation id="7658239707568436148">Cancel·la</translation>
 <translation id="7663320421139257046">Per continuar, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> compartirà la teva informació (<ph name="FIELDS_STRING"/>) amb aquest lloc web. Consulta la <ph name="BEGIN_LINK1"/>política de privadesa<ph name="END_LINK1"/> d'aquest lloc web.</translation>
+<translation id="7665445336029073980">Historial de baixades complet</translation>
 <translation id="766587987807204883">Els articles es mostren aquí i els pots llegir fins i tot sense connexió</translation>
 <translation id="7666185984446444960">S'ha tancat: <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Inicia la sessió en aquest lloc web i a Brave per accedir a les teves contrasenyes i més contingut en tots els teus dispositius</translation>
@@ -1661,6 +1697,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7697383401610880082">Ansa de posicionament</translation>
 <translation id="7698359219371678927">Crea una adreça electrònica a <ph name="APP_NAME"/></translation>
 <translation id="7702420606070050505">Full inferior de l'activitat recent obert a alçada completa</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. Subscripció a <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="7707922173985738739">Utilitza dades mòbils</translation>
 <translation id="7708994397325774423">Obtén totes les teves contrasenyes</translation>
 <translation id="1864444014110998467">Obre el menú de Brave</translation>
@@ -1722,6 +1759,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="7956713633345437162">Adreces d'interès per a mòbils</translation>
 <translation id="7957413488482743710">Una targeta virtual amaga la teva targeta real per contribuir a protegir-te de possibles fraus. <ph name="BEGIN_LINK1"/>Més informació sobre les targetes virtuals<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Pestanyes en aquest dispositiu</translation>
+<translation id="7959802829514004148">No s'ha pogut baixar el PDF</translation>
 <translation id="7961926449547174351">Has desactivat l'accés a l'emmagatzematge. Ves a Configuració per activar-lo.</translation>
 <translation id="2939504940637874963">Pots utilitzar les contrasenyes desades en qualsevol dispositiu. Es desen al gestor de contrasenyes de Brave de <ph name="ACCOUNT"/>.</translation>
 <translation id="7968014550143838305">S'ha afegit a la llista de lectura</translation>
@@ -1737,11 +1775,13 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="800155843932969169">Crea i emmagatzema les teves contrasenyes de manera segura, inicia la sessió més ràpidament i identifica els problemes de seguretat de les contrasenyes per protegir-te</translation>
 <translation id="8004582292198964060">Navegador</translation>
 <translation id="8006630792898017994">Espai o Tab</translation>
+<translation id="802154636333426148">Error de baixada</translation>
 <translation id="8025972204417227828">Afegeix</translation>
 <translation id="8027863900915310177">Tria on vols fer la baixada</translation>
 <translation id="8030852056903932865">Aprova</translation>
 <translation id="8032569120109842252">Seguint</translation>
 <translation id="637056629897848211">Algunes extensions poden afegir motors de cerca a Brave.</translation>
+<translation id="803703704549420287">Esborra els filtres</translation>
 <translation id="8037750541064988519">Queden <ph name="DAYS"/> dies</translation>
 <translation id="8037801708772278989">Comprovat ara mateix</translation>
 <translation id="804335162455518893">La targeta SD no s'ha trobat</translation>
@@ -1762,7 +1802,6 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="6213630783726251371">És possible que part del teu historial no es mostri aquí. Obre l'historial complet de Brave per veure'n tot el contingut. A més, a <ph name="BEGIN_LINK"/>myactivity.google.com<ph name="END_LINK"/> trobaràs altres maneres d'explorar l'historial de navegació del teu Compte de Brave.</translation>
 <translation id="8088176524274673045">Per compartir contingut amb persones del teu entorn, permet-los que escanegin aquest codi QR</translation>
 <translation id="8090732854597034573">Si necessites ajuda, demana-la al teu pare o mare</translation>
-<translation id="5662817446273085598">Brave té una barra d'eines nova, dissenyada per a la teva comoditat. Pots tornar al disseny anterior en qualsevol moment des de la <ph name="BEGIN_LINK"/>configuració<ph name="END_LINK"/>.</translation>
 <translation id="8101414242770404289">No hi ha cap pestanya per a aquest període de temps: <ph name="TIME_PERIOD"/></translation>
 <translation id="810433609302852">Full inferior amb la promoció de la funció de notificacions de consells i els passos d'ús</translation>
 <translation id="8105893657415066307"><ph name="DESCRIPTION"/> <ph name="SEPARATOR"/> <ph name="FILE_SIZE"/></translation>
@@ -1782,6 +1821,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8152331954420209374">Ves a Lens</translation>
 <translation id="8153206878708357851">Commutar la navegació amb cursor de text</translation>
 <translation id="8154784523622173959">Personalitza el fons d'aquesta pàgina</translation>
+<translation id="8161480780962562636">Assegura't que les teves contrasenyes siguin segures, esbrina si estan en perill i obtén consells per protegir-te en línia</translation>
 <translation id="6779735068647643024">Per utilitzar i desar contrasenyes al teu Compte de Brave, verifica la teva identitat</translation>
 <translation id="8174047975335711832">Informació del dispositiu</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) element inactiu}other{(#) elements inactius}}</translation>
@@ -1796,7 +1836,6 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8210770465353466621">Trobaràs les teves pestanyes aquí</translation>
 <translation id="8212799748012101103">Obre la cerca de pestanyes</translation>
 <translation id="8215740705341534369">Full lateral</translation>
-<translation id="8218622182176210845">Gestiona el compte</translation>
 <translation id="8221985041778490865">S'estan suprimint les dades de navegació</translation>
 <translation id="8223642481677794647">Menú de la targeta del tauler</translation>
 <translation id="82296173028782770">Edita la consulta de cerca: <ph name="SEARCH_QUERY"/></translation>
@@ -1806,6 +1845,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8244387390464017490">Personalitza la pàgina Pestanya nova</translation>
 <translation id="8244444485683708655">Adjunta una foto de la càmera</translation>
 <translation id="8250920743982581267">Documents</translation>
+<translation id="8254205582828322729">Toca Desa per utilitzar fàcilment aquesta contrasenya la propera vegada que iniciïs la sessió</translation>
 <translation id="8257429805444572809">S'ha cancel·lat la subscripció a <ph name="DOMAIN"/></translation>
 <translation id="8258999165172757081">S'ha afegit</translation>
 <translation id="2876689296031086375">Com que les pàgines precarregades estan encriptades, Brave no obtindrà informació del contingut de la pàgina precarregada. Els servidors de Brave sabran quins llocs web es precarreguen de manera privada. Aquesta informació només s'utilitza per precarregar les pàgines i no es vincula amb cap altra informació del teu Compte de Brave.</translation>
@@ -1835,6 +1875,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8368001212524806591">Fes un seguiment del preu</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> grup de pestanyes}other{<ph name="TAB_GROUPS_MANY"/> grups de pestanyes}}</translation>
 <translation id="8387617938027387193">Verifica la teva identitat</translation>
+<translation id="8392241619862061825">Mostra la drecera de Gemini</translation>
 <translation id="8393700583063109961">Envia el missatge</translation>
 <translation id="8401904657382223224">Filtra per amfitrió</translation>
 <translation id="3629742817163747481">Per protegir la teva feina a Brave, la teva organització podrà veure o gestionar determinada informació quan tinguis la sessió iniciada a Brave. <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
@@ -1891,9 +1932,11 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8560602726703398413">Troba la teva llista de lectura a les adreces d'interès</translation>
 <translation id="85618473456579127">Toca el perfil a la part superior dreta</translation>
 <translation id="8565021320663436446">Vols suprimir <ph name="MEMBER_FULL_NAME"/>?</translation>
+<translation id="8567433453247478023">Toca Privadesa i seguretat</translation>
 <translation id="8570677896027847510">El fitxer no es pot baixar de manera segura</translation>
 <translation id="8571213806525832805">4 darreres setmanes</translation>
 <translation id="8580435650274205305">Data de caducitat, obligatòria</translation>
+<translation id="4225342398716799895">Emporta't Brave amb tu</translation>
 <translation id="8585103689515290060">Serveis d'emplenament automàtic</translation>
 <translation id="3154071202318585486">Toca per suprimir les dades de navegació a Brave</translation>
 <translation id="859046281437143747">Fes un seguiment del preu des del botó Més opcions</translation>
@@ -1911,17 +1954,18 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8636825310635137004">Activa la sincronització per accedir a les pestanyes dels altres dispositius que tinguis.</translation>
 <translation id="8639963783467694461">Configuració d'emplenament automàtic</translation>
 <translation id="49676264367716663">Gemini necessita permís per utilitzar Brave</translation>
+<translation id="8653883575875371543">Mostra Gemini a la barra d'eines</translation>
 <translation id="8662474268934425487">Inicia la sessió a <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">El nom del fitxer ja existeix</translation>
 <translation id="8676276370198826499">Registra't a <ph name="SITE_ETLD_PLUS_ONE"/> amb <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="8676789164135894283">Verificacions d'inici de sessió</translation>
 <translation id="867914734596684889">Mostra o amaga la barra d'adreces d'interès</translation>
 <translation id="8683039184091909753">imatge</translation>
+<translation id="8687103160920393343">Cancel·la <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, pestanya seleccionada</translation>
 <translation id="8694622119922491927">Per visitar aquest lloc web, <ph name="APP_NAME"/> necessita permís per accedir als dispositius d'interfície humana (HID). Pots canviar aquesta opció de configuració més endavant a Configuració &gt; Aplicacions &gt; Accés especial d'aplicacions.</translation>
 <translation id="8696297579102085705">Envia al teu dispositiu</translation>
 <translation id="8699120352855309748">No proposis traduir aquests idiomes</translation>
-<translation id="5476013012452516872">Presentem Gemini a Brave</translation>
 <translation id="8712637175834984815">Entesos</translation>
 <translation id="6146670726156522332">Reforça les contrasenyes al teu Compte de Brave</translation>
 <translation id="8715300232952757586"><ph name="TAB_TITLE"/> es tancarà</translation>
@@ -1929,6 +1973,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8725066075913043281">Torna-ho a provar</translation>
 <translation id="6614332522102257453">Aprofita Brave al màxim</translation>
 <translation id="8728810647305130936">Obre pestanyes noves</translation>
+<translation id="8730621377337864115">Fet</translation>
 <translation id="8731268612289859741">Codi de seguretat</translation>
 <translation id="8738163682604285902">Vols veure el mode de lectura?</translation>
 <translation id="8746155870861185046">Comparteix el text marcat</translation>
@@ -1946,6 +1991,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8803526663383843427">Quan està activada</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{L'element s'ha desat al teu Compte de Brave, <ph name="ACCOUNT_EMAIL"/>.}other{Els elements s'han desat al teu Compte de Brave, <ph name="ACCOUNT_EMAIL"/>.}}</translation>
 <translation id="8804742093141782941">Conserva el grup</translation>
+<translation id="6178101000321348499">Ves a la configuració de Brave</translation>
 <translation id="8812260976093120287">En alguns llocs web, pots fer servir el teu dispositiu per pagar amb les aplicacions de pagament anteriors admeses.</translation>
 <translation id="8816556050903368450">Inclòs l'enllaç: <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">El contingut de la pestanya de previsualització no es pot veure.</translation>
@@ -1961,14 +2007,17 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="8863714995118816041">S'han tornat a concedir els permisos per a <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">S'està compartint <ph name="TAB_NAME"/> amb <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Dades de Brave al teu compte</translation>
+<translation id="8866771569205959287">Idiomes preferits, traduccions</translation>
 <translation id="886968456388055613">Filtra per qui ha navegat</translation>
 <translation id="8872506776304248286">Obre a l'aplicació</translation>
+<translation id="8876112961028111440">Inicia la sessió per obtenir les teves adreces d'interès, contrasenyes, informació d'Emplenament automàtic i més en tots els teus dispositius.</translation>
 <translation id="8880275451109933094">Visualització de dues pàgines</translation>
 <translation id="8892234476517513962">Ja has iniciat la sessió</translation>
 <translation id="1984646864943401749">Envia a Brave els URL d'algunes pàgines que visites, informació limitada del sistema i part del contingut de les pàgines per ajudar a detectar amenaces noves i protegir tothom al web.</translation>
 <translation id="8903921497873541725">Amplia el zoom</translation>
 <translation id="8909135823018751308">Comparteix...</translation>
 <translation id="8918299437379122615">Comparteix l'enllaç a la pàgina de resultats de la cerca per a: <ph name="SEARCH_QUERY"/>. Font: <ph name="PAGE_URL"/>.</translation>
+<translation id="8919911527569629802">Inicia la sessió en qualsevol lloc web</translation>
 <translation id="8922289737868596582">Baixa pàgines amb el botó Més opcions per utilitzar-les sense connexió</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="892496902842311796"><ph name="LANG"/> està a punt</translation>
@@ -2027,6 +2076,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="9106148373857059373">Flux per desar l'adreça d'interès tancat</translation>
 <translation id="9108808586816295166">És possible que el DNS segur no estigui disponible en tot moment</translation>
 <translation id="9112483451228487295">Suprimeix les dades de navegació</translation>
+<translation id="9114157328827328761">Tema, pàgina d'inici, drecera de la barra d'eines</translation>
 <translation id="9124978074365039456">Compra, tradueix i identifica el que veus utilitzant la càmera i la galeria de fotos</translation>
 <translation id="9130135798965366513">Per continuar, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> compartirà la teva informació (<ph name="FIELDS_STRING"/>) amb aquest lloc web. Consulta la <ph name="BEGIN_LINK1"/>política de privadesa<ph name="END_LINK1"/> i les <ph name="BEGIN_LINK2"/>condicions del servei<ph name="END_LINK2"/> d'aquest lloc web.</translation>
 <translation id="9133397713400217035">Explora sense connexió</translation>
@@ -2036,7 +2086,6 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="9153056436992761257">Tria la posició que prefereixis</translation>
 <translation id="9157212632995922070">Tria un compte per continuar a <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Comparteix només el contingut</translation>
-<translation id="9161172953291434881">Confies en aquest lloc web perquè accedeixi a les teves dades?</translation>
 <translation id="916607977885256133">Imatge sobre imatge</translation>
 <translation id="9168847423516963845">Mou la barra d'adreces a la part inferior</translation>
 <translation id="9169507124922466868">L'historial de navegació està obert fins a la meitat</translation>
@@ -2052,6 +2101,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="9205933215779845960">No es troba aquesta pàgina. Comprova'n l'ortografia o prova de fer una cerca a <ph name="SEARCH_ENGINE"/>.</translation>
 <translation id="9206873250291191720">A</translation>
 <translation id="9212845824145208577">No es pot baixar més. Prova de començar des de més avall a la pàgina.</translation>
+<translation id="9213433120051936369">Personalitza l'aspecte</translation>
 <translation id="9218430445555521422">Defineix com a predeterminat</translation>
 <translation id="9219103736887031265">Imatges</translation>
 <translation id="142389341645668510">Personalitza Brave</translation>
@@ -2063,7 +2113,7 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="938850635132480979">Error: <ph name="ERROR_CODE"/></translation>
 <translation id="939598580284253335">Introduïu la frase de contrasenya</translation>
 <translation id="939736085109172342">Carpeta nova</translation>
-<translation id="945522503751344254">Envia suggeriments</translation>
+<translation id="945522503751344254">Envia comentaris</translation>
 <translation id="948276827484905248">Crea un codi QR</translation>
 <translation id="5406914950576900927">Brave pot utilitzar <ph name="BEGIN_BOLD"/>Sogou<ph name="END_BOLD"/> per fer cerques a la Xina. Per canviar-ho, ves a <ph name="BEGIN_LINK"/>Configuració<ph name="END_LINK"/>.</translation>
 <translation id="738722687801342563">La teva organització requereix que iniciïs la sessió per utilitzar Brave</translation>
@@ -2106,6 +2156,8 @@ Per canviar aquesta opció de configuració, <ph name="BEGIN_LINK"/>suprimeix le
 <translation id="6302653771627628530">Les pestanyes d'incògnit es bloquejaran quan surtis de Brave</translation>
 <translation id="4387073100687705486">Mode d'incògnit bloquejat</translation>
 <translation id="8224394968561330811">Bloqueja les teves pestanyes d'incògnit</translation>
+<translation id="424731118689975449">Protegeix les teves pestanyes d'incògnit</translation>
+<translation id="7835353451378309821">Activa l'opció Bloqueja les pestanyes d'incògnit quan tanquis Brave</translation>
 <translation id="4167670741834902166">Nova pestanya d'incògnit</translation>
 <translation id="5760418762676108038">Nova finestra d'incògnit</translation>
 <translation id="8120164982795455341">Nova pestanya d'incògnit</translation>

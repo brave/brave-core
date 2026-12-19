@@ -544,19 +544,10 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      }
       shieldsPanelViewController.popoverPresentationController?.sourceView =
         topToolbar.shieldsButton
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         topToolbar.shieldsButton.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(
@@ -602,7 +593,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
   }
 
   private func changedShieldSettings() {
-    let currentDomain = self.tabManager.selectedTab?.visibleURL?.baseDomain
+    let currentDomain = self.tabManager.selectedTab?.lastCommittedURL?.baseDomain
     let browsers = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
       .compactMap({ $0.browserViewController })
 
@@ -613,7 +604,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       // Reload the tabs. This will also trigger an update of the brave icon in `TabLocationView` if
       // the setting changed is the global `.AllOff` shield
       browser.tabManager.allTabs.forEach {
-        if $0.visibleURL?.baseDomain == currentDomain {
+        if $0.lastCommittedURL?.baseDomain == currentDomain {
           $0.reload()
           // Domain specific shield setting changed, reset selectors cache.
           $0.cosmeticFilteringTabHelper?.resetSelectorsCache()
@@ -1224,8 +1215,6 @@ extension BrowserViewController: ToolbarDelegate {
 
     if let popoverPresentation = alert.popoverPresentationController {
       popoverPresentation.sourceView = sourceView
-      popoverPresentation.sourceRect =
-        .init(x: sourceView.frame.width / 2, y: sourceView.frame.height, width: 1, height: 1)
     }
 
     present(alert, animated: true)
@@ -1250,6 +1239,7 @@ extension BrowserViewController: ToolbarDelegate {
     _ tabToolbar: ToolbarProtocol,
     direction: UISwipeGestureRecognizer.Direction
   ) {
+    if !Preferences.General.toolbarGesturesEnabled.value { return }
     let tabs = tabManager.tabsForCurrentMode
     guard let selectedTab = tabManager.selectedTab,
       let index = tabs.firstIndex(where: { $0 === selectedTab })

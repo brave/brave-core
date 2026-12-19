@@ -75,10 +75,41 @@ export const sitePermissionEndpoints = ({
       providesTags: ['IsPrivateWindow'],
     }),
 
+    getPendingPermissionRequest: query<
+      BraveWallet.PendingPermissionRequest | null,
+      void
+    >({
+      queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
+        try {
+          const { data: api } = baseQuery(undefined)
+
+          if (!api.panelHandler) {
+            return {
+              data: null,
+            }
+          }
+
+          const { request } =
+            await api.panelHandler.getPendingPermissionRequest()
+
+          return {
+            data: request,
+          }
+        } catch (error) {
+          return handleEndpointError(
+            endpoint,
+            'Failed to get the pending permission request',
+            error,
+          )
+        }
+      },
+      providesTags: ['PendingPermissionRequest'],
+    }),
+
     connectToSite: mutation<
       true,
       {
-        addressToConnect: string
+        accountIdToConnect: BraveWallet.AccountId
         duration: BraveWallet.PermissionLifetimeOption
       }
     >({
@@ -88,22 +119,13 @@ export const sitePermissionEndpoints = ({
           const { panelHandler, keyringService } = api
 
           if (panelHandler) {
-            panelHandler.connectToSite([arg.addressToConnect], arg.duration)
+            panelHandler.connectToSite([arg.accountIdToConnect], arg.duration)
           }
 
           // Sync global selected dapp account to the one the user connected
           // with, so the Connections panel shows it when they open it later.
-          const allAccounts = await cache.getAllAccounts()
-          const connectedAccount = allAccounts.accounts.find(
-            (account) =>
-              account.address.toLowerCase()
-                === arg.addressToConnect.toLowerCase()
-              || account.accountId.uniqueKey === arg.addressToConnect,
-          )
-          if (connectedAccount) {
-            await keyringService.setSelectedAccount(connectedAccount.accountId)
-            cache.clearSelectedAccount()
-          }
+          await keyringService.setSelectedAccount(arg.accountIdToConnect)
+          cache.clearSelectedAccount()
 
           const hasPendingRequests = await getHasPendingRequests()
 
@@ -124,6 +146,7 @@ export const sitePermissionEndpoints = ({
       },
       invalidatesTags: [
         'ConnectedAccounts',
+        'PendingPermissionRequest',
         { type: 'AccountInfos', id: ACCOUNT_TAG_IDS.SELECTED },
       ],
     }),
@@ -156,7 +179,7 @@ export const sitePermissionEndpoints = ({
           )
         }
       },
-      invalidatesTags: ['ConnectedAccounts'],
+      invalidatesTags: ['ConnectedAccounts', 'PendingPermissionRequest'],
     }),
 
     requestSitePermission: mutation<true, BraveWallet.AccountId>({

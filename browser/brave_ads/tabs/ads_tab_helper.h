@@ -6,13 +6,17 @@
 #ifndef BRAVE_BROWSER_BRAVE_ADS_TABS_ADS_TAB_HELPER_H_
 #define BRAVE_BROWSER_BRAVE_ADS_TABS_ADS_TAB_HELPER_H_
 
+#include <memory>
 #include <optional>
 #include <vector>
 
 #include "base/containers/flat_set.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/timer/timer.h"
 #include "base/values.h"
+#include "brave/components/brave_ads/content/common/mojom/order_extractor.mojom.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/tabs/contents_observing_tab_feature.h"
 #include "components/sessions/core/session_id.h"
@@ -35,6 +39,8 @@ class TabInterface;
 namespace brave_ads {
 
 class AdsService;
+class CreditCardFieldFocusObserver;
+class OrderFetcher;
 
 // Notifies the ads service of tab events. Owned by BraveTabFeatures.
 class AdsTabHelper final :
@@ -71,6 +77,11 @@ class AdsTabHelper final :
 
   void ProcessNavigation();
   void ResetNavigationState();
+  void ResetOrderFetchRetryState();
+  void ResetExtractedOrder();
+  void DiscardExtractedOrder();
+  void MaybeNotifyOrderExtractionHasResolved();
+  void MaybeNotifyOrderExtractionWillNotResolve();
 
   void MaybeNotifyBrowserDidBecomeActive();
   void MaybeNotifyBrowserDidResignActive();
@@ -83,11 +94,29 @@ class AdsTabHelper final :
   void MaybeNotifyTabDidLoad();
   void MaybeNotifyTabDidFailToLoad();
 
-  bool ShouldNotifyTabContentDidChange() const;
+  bool ShouldProcessNavigation() const;
+  bool ShouldProcessOrderExtraction() const;
   void MaybeNotifyTabTextContentDidChange();
   void OnMaybeNotifyTabTextContentDidChange(
       const std::vector<GURL>& redirect_chain,
       base::Value value);
+
+  void MaybeRequestOrderExtractionPatterns();
+  void MaybeRequestOrderExtractionPatternsOnCreditCardFieldFocus();
+  void RequestOrderExtractionPatterns();
+  void MaybeWatchForPaymentFieldFocus();
+  void MaybeGetOrderPatternsCallback(
+      const GURL& order_extraction_url,
+      size_t order_extraction_patterns_request_id,
+      mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns);
+  void FetchOrderCallback(const GURL& order_extraction_url,
+                          bool should_extract_id,
+                          bool should_extract_value,
+                          mojom::ExtractedOrderInfoPtr mojom_extracted_order);
+  void NotifyOrderExtractionHasResolved(const GURL& order_extraction_url);
+  bool ShouldExtractOrder() const;
+  bool MaybeRetryFetchingOrder();
+  void ResetOrderFetchRetry();
 
   bool IsPlayingMediaWithAudio(const content::MediaPlayerId& id);
   void PlayerStartedPlayingWithAudio(const content::MediaPlayerId& id);
@@ -132,8 +161,55 @@ class AdsTabHelper final :
 
   bool was_restored_ = false;
   bool is_new_navigation_ = false;
+
+  // Captured once per navigation, since `was_restored_` is cleared after its
+  // first use but order extraction must remain allowed for the rest of the
+  // page's lifetime, e.g. for a later credit card field focus.
+  bool is_order_extraction_allowed_ = false;
+
   std::vector<GURL> redirect_chain_;
   std::optional<int> http_status_code_;
+
+  // Guards against a redundant round trip and DOM walk for every credit
+  // card field focus on a page already requested once.
+  std::optional<GURL> order_extraction_patterns_requested_for_url_;
+
+  // Whether a credit card field focus has already bypassed the guard above
+  // once for the current page.
+  bool has_bypassed_credit_card_focus_guard_ = false;
+
+  // Invalidates an order extraction patterns request's response once a newer
+  // request has superseded it, since the per-page guard above can allow more
+  // than one request in flight for the same URL.
+  size_t order_extraction_patterns_request_id_ = 0;
+
+  size_t order_fetch_retry_count_ = 0;
+  base::OneShotTimer order_fetch_retry_timer_;
+
+  // Best result seen across every attempt to extract this page's order, so
+  // no attempt can downgrade a field an earlier one found.
+  std::optional<std::string> extracted_order_id_;
+  std::optional<std::string> extracted_order_value_;
+  std::optional<std::string> extracted_order_currency_;
+
+  // Retained from the last patterns response, so an interrupted extraction
+  // still reports its resolved fields instead of discarding them.
+  //
+  // Kept per field, not one combined list, so a newly requesting campaign
+  // is never credited with a value extracted on another's behalf.
+  bool should_extract_id_ = false;
+  bool should_extract_value_ = false;
+  std::vector<std::string> id_extraction_campaign_ids_;
+  std::vector<std::string> value_extraction_campaign_ids_;
+  bool order_extraction_has_resolved_ = false;
+
+  // Created lazily when order extraction is required.
+  std::unique_ptr<OrderFetcher> order_fetcher_;
+
+  // Recreated per document, so order extraction gets a second chance once
+  // the checkout form is in use, not only at `load`.
+  std::unique_ptr<CreditCardFieldFocusObserver>
+      credit_card_field_focus_observer_;
 
   // Tracks media players that have started to guard against spurious
   // `MediaMutedStatusChanged` events for players that never actually started.

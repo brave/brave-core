@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">የንባብ ዝርዝር</translation>
 <translation id="4590997608186539865">አጫዋች ዝርዝር</translation>
 <translation id="8027460023387054992">ውይይትን የሚጠቀልል</translation>
-<translation id="8730621377337864115">ተከናውኗል</translation>
-<translation id="730042046912793465">ይሄ</translation>
-<translation id="2055363275850890030">የግል መስኮት</translation>
-<translation id="9133213713928851646">ብሬቭ’ ግል መስኮትዎ ምን እንዳደረጉ አያስታውስም። የጎበኟቸው ገፆች በፍለጋ ታሪኮ ላይ አይታዩም እንዲሁም ’ ሲጠናቀቅ ኩኪዎች ይጠፋሉ። የግል መስኮቶች በቀጥታ መስመር ላይ  ሙሉ በሙሉም የማይታወቁ አያደርጎትም።</translation>
-<translation id="5280085559200511517">Brave በግል መስኮት ውስጥ ያደረጉትን አትቋም። እንደገና የጎበኙቸው ጣቢያዎች በታሪኩ አይታዩም። ኩኪዎች, የቅጽ ዳታዎች እና የጣቢያ መረጃዎች መስኮቶችን ሲዘጉ ይባረማሉ። እንዲሁም, ባለስልጣን የኢንተርኔት አቅራቢዎ ወይም አስተዳደር (ከሥራ መሣሪያ ወይም ኔትዎርክ በሚጠቀመው ከሆነ) ይህ እንቅስቃሴ አስተርጓሚዎች ወይም ሰራተኛዎች ይታየዋል።</translation>
-<translation id="2517912602053665378">ለተሻለ ግል የመረጃ ጠባቂነት, በTor ጋር ግል መስኮት ክፈት።</translation>
-<translation id="8759753423332885148">ተጨማሪ ይማሩ</translation>
-<translation id="8611976753572844841">የ Tor ግንኙነት ያለው የግል መስኮት</translation>
-<translation id="1645589858096839236">Brave በግል መስኮት ውስጥ የአሰሳ እንቅስቃሴን አያከማችም። በ Tor ግንኙነት፣ ጣቢያዎች ትክክለኛውን የ IP አድራሻዎን ለማየት እና ለአውታረ መረብ ተመልካቾች የትኞቹን ጣቢያዎች እንደሚጎበኙ ለማየት የበለጠ ከባድ ይሆናል። ሆኖም የግል ደህንነትዎ የሚቀሩት ማንነትን በማይገልፅ ላይ የተመሠረተ ከሆነ፣ በምትኩ የ Tor አሳሹን ይጠቀሙ።</translation>
-<translation id="7919374705736538787">ለብቻዎ ይፈልጉ</translation>
-<translation id="3135655280958284640">ደክደክጎ</translation>
-<translation id="218839872518145456">ከግል ፍለጋዎ ጋር፤ በግል መስኮትዎ ብሬቭ ደክደክጎን ይጠቀማል፡፡ ደክደክጎ የ’ የፍለጋ ታሪክ ስለማይመዘግብ በግሎ መፈለግ ይችላሉ፡፡</translation>
-<translation id="1925197199485958903">ከቶር ጋር የግል መስኮቶች ሲጠቀሙ ደክደክጎ ነባር የመፈለግያ መሳሪያ ነው፡፡ ሌሎች የተወሰኑ ታዋቂ የመፈለጊያ መሳሪያዎች ን ከቶር ጋር መጠቀም ከበድ ይላል፡፡  ገክገክጎ የ’ የፍለጋ ታሪኮን አይመዘግብም፡ ከቶር ጋር  የ’ አይፒዎን እንኳ አያውቅም፡፡</translation>
-<translation id="4371533307685765155">ከደክደክጎ ጋር ይፈልጉ</translation>
-<translation id="548478195417408221">የግል መስኮትን የበለጠ ግላዊ ያድርጉት</translation>
-<translation id="3294503279952534143">ይህ የግል መስኮት የበለጠ ግላዊ ነው</translation>
-<translation id="6126226144537295436">ከ Tor ግንኙነት ጋር</translation>
-<translation id="8541421872680304667">Tor መድረሻዎ ከመድረሱ በፊት የእርስዎን አሰሳ በበርካታ የTor አገልጋዮች ውስጥ በማስተላልፍ የእርሶን የአይፒ አድራሻ ከሚጎበኟቸው ጣቢያዎች ይደብቃል። Tor አሰሳውን ሊያዘገየው ይችላል እንዲሁም አንዳንድ ጣቢያዎች ጭራሽ ላይሰሩ ይችላሉ።</translation>
-<translation id="8897548669448660973">የግል ዊንዶውዎችን መጠቀም Brave በመሣሪያዎ ላይ የሚያደርገውን ብቻ ይለውጣል - የሌላውን ሰው ባህሪ አይለውጠውም። Tor የ IP የአድራሻዎን ከጎበኝዋቸው ጣቢያዎች ይደብቃል እንዲሁም ለ ISP ወይም አሠሪዎ እርስዎ የሚጎበኝዋቸውን ጣቢያዎች ለማየት ትንሽ አስቸጋሪ ያደርገዋል ፣ ግን የማይቻል አያደርግም። ከምናሌው በ Tor ወይም በ [[ key ]] የግል መስኮት ይክፈቱ።</translation>
-<translation id="6975708438781948564">በብሬቭ ውስጥ ስለ ቶር የበለጠ ይወቁ</translation>
-<translation id="4712050378540986986">የቶር ሁኔታ</translation>
-<translation id="1939334281379458295">ቲኦር በተሳካ ሁኔታ ተያይዟል።</translation>
+<translation id="1493864413507930903">የቶር ግንኙነት ተመስርቷል</translation>
 <translation id="8030169304546394654">ግንኙነቱ ተቋርጧል</translation>
 <translation id="2701204441419443612">አሁንም በመገናኘት ላይ...</translation>
 <translation id="8813986611396294203">በቶር አውታረመረብ ውስጥ መጠነኛ መዘግየት አለ</translation>
 <translation id="2795840524629682765">የቶር ግንኙነት አልተሳካም።</translation>
-<translation id="9102894004288640876">ሲገናኝ <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">መገናኘት ላይ ችግር እየገጠሞት ነው? <ph name="BEGIN_LINK"/>ቲኦር ያለው የግል መስኮት ማጥፋት <ph name="END_LINK"/> እና መልሶ ማብራትን በቅንብር ውስጥ ይሞክሩ።</translation>
+<translation id="5156472750652749040">የቶር አገልግሎትን በማስጀመር ላይ <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>የBrave ቅንብሮች<ph name="END_LINK"/> ይክፈቱ፣ የግል መስኮትን በቶር ያሰናክሉ፣ ከዚያ እንደገና ያንቁ።</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>አሁንም ችግር እያጋጠምዎት ነው?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>ድልድዮችን ለመጠቀም ይሞክሩ። <ph name="END_BRIDGES_LINK"/> ወይም <ph name="BEGIN_SUPPORT_LINK"/>ድጋፍ ሰጪ ያነጋግሩ<ph name="END_SUPPORT_LINK"/>።</translation>
-<translation id="8388043004918289671">ድጋፍ ሰጭዎችን ያግኙ።</translation>
+<translation id="408336132633586393">የግል መስኮት</translation>
+<translation id="3536812033901548623">የቶር መስኮት</translation>
+<translation id="4005777494997050678">መረጃ ደብቅ</translation>
+<translation id="6907033119777296762">መረጃ አሳይ</translation>
+<translation id="944340256927461196">በመሣሪያዎ ላይ ምንም እርምጃ አይታወቅም</translation>
+<translation id="2063044449012253966">በግል መስኮቶች ላይ ያገኛቸውን ጣቢያዎች በታሪክዎ ውስጥ አይመጡም። ኩኪዎች፣ ፎርም መረጃ እና የጣቢያ መረጃ አንድ ግል መስኮት ሲገባ እንዲሰርዝ ይሄድናል።</translation>
+<translation id="7395764193745523646">የድር ፊዝብለት</translation>
+<translation id="8435098045013317895">በግል መስኮቶች ውስጥ እንኳን—የእርስዎ የአሰሳ እንቅስቃሴ አሁንም ለISP፣ ለኔትወርክ ተመልካቾች ወይም ለቀጣሪዎ (የስራ ማሽን/ኔትወርክ እየተጠቀሙ ከሆነ) ሊታይ እንደሚችል ልብ ይበሉ።</translation>
+<translation id="809108739754887762">ደህንነት እና ማንነትን መደበቅ</translation>
+<translation id="2517912602053665378">ለተሻለ ግል የመረጃ ጠባቂነት, በTor ጋር ግል መስኮት ክፈት።</translation>
+<translation id="3084785415910541247">ስለ ቶር መስኮቶች</translation>
+<translation id="3834838357000243521">በቶር ግንኙነት አማካኝነት ድር ጣቢያዎች እውነተኛ የአይፒ አድራሻዎን ለማየት እና የኔትወርክ ተመልካቾች የሚጎበኟቸውን ድር ጣቢያዎች ለማየት ይበልጥ አስቸጋሪ ይሆንባቸዋል።</translation>
+<translation id="198090922595821447">የግል ደህንነትዎ ማንነትዎ በመደበቁ ላይ የሚወሰን ከሆነ የቶር ብራውዘርን ይጠቀሙ።</translation>
 <translation id="4272382368346338917">ተጨማሪ ማጣሪያዎች</translation>
 <translation id="8949292968394988358">ማስጠንቀቂያ፡ ብዙ ማጣሪያዎችን ማብራት አፈጻጸምን ዝቅ ያደርጋል።</translation>
 <translation id="8686201964111147748">አጠቃላይ የታገዱ ማስታወቂያዎችና ዱካ ተከታታዮች ብዛት</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">ይህ አንድ የስህተት ገጽ ነው። እንደተጠፋ ድር ጣቢያ መሪ፥ላንን አይደርስም።</translation>
 <translation id="6367576083705149078">ማንኛውም መለኮት እንዲመዛዝ እንዲውለ ግሃውን ማንጠቀም እንደሚቀፍ፣ በመናት</translation>
 <translation id="6806248680442980382">ለሁሉም ማሻሻል ስላበለጠው እናመሰግናለን። ይህ እንደአማካይ መጠቀሚያ እንዲሆን ብቻ ማህበረ-ሰብ መርሃግብር ጋር አንድነት መረጃ እናሳለፍልን።</translation>
+<translation id="8759753423332885148">ተጨማሪ ይማሩ</translation>
 <translation id="8731661215617360873">አንዱን ምርጫ ይምረጡ</translation>
 <translation id="2805770823691782631">ተጨማሪ ዝርዝሮች</translation>
 <translation id="8447940165862889275">(በአማራጭነት የቀረበ)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">ማጠራቀም</translation>
 <translation id="3866249974567520381">ማብራሪያ</translation>
 <translation id="8605272644314973683">የ Brave ሽልማት ማለት</translation>
+<translation id="8730621377337864115">ተከናውኗል</translation>
 <translation id="298067735430872465">እባክዎ ከማስተዋቅያ ያግኙ</translation>
 <translation id="1418534671788496616">የተቀማጭ ታሪክን ይመልከቱ</translation>
 <translation id="3412655388715513818">ይህን ገፅ አያካቱ</translation>
@@ -909,7 +901,7 @@
 <translation id="1939235910515558387">በጥቂት ደቂቃዎች በBrave ዋሌት መጀመር።</translation>
 <translation id="5844138175312846408">ቀድሞውኑ የገንዘብ መያዣ አለዎት?</translation>
 <translation id="772643556080081594">ተከታታይ ማሰብ በብቻ የሚሆን ዋሌት እፈልጋለሁ።</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave እና የ Brave አርማ የተመደቡ እንደ ''እናንተው የተመለከቱት የማለታ''. እንድከዱበታል.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave እና የBrave አርማ የBrave Software, Inc. የተመዘገቡ የንግድ ምልክቶች ናቸው። ሌሎች የምርት ስሞች እና አርማዎች የየራሳቸው ኩባንያዎች የንግድ ምልክቶች ሊሆኑ ይችላሉ። ሁሉም መብቶች የተጠበቁ ናቸው።</translation>
 <translation id="7501957181231305652">ወይም</translation>
 <translation id="375882617301124395">የ crypto walletዎን ምትኬ ወይም መጠባበቂያ ያስቀምጡ</translation>
 <translation id="5024543173656851695">የማገገሚያ ቃላቶቼ ከጠፋብኝ የእኔን የክሪብቶ ዋሌተን መድረስ እንደማልችል ተረድቻለሁ።</translation>
@@ -1057,6 +1049,8 @@
 <translation id="42126664696688958">ላክ</translation>
 <translation id="1366855498335432549">ማጠራቀም</translation>
 <translation id="3852653589653889099">መለያ ደብቅ</translation>
+<translation id="7894551779794125350">መለያ አሳይ</translation>
+<translation id="4905092798795191201">አትደብቅ</translation>
 <translation id="790104325876206743">የ አካውንት ማቀናቸል</translation>
 <translation id="8856844353253421399">መጨረሻ የተሻሻለው <ph name="TIME_AGO"/> በፊት</translation>
 <translation id="6322030314101903925">ምንም የሚገኙ ንብረቶች የሉም</translation>
@@ -1094,13 +1088,6 @@
 <translation id="3586931643579894722">ዝርዝር ደብቅ</translation>
 <translation id="7702907602086592255">ጎራ</translation>
 <translation id="3586752056660754651">ፈርም</translation>
-<translation id="4217653732094303705">የህዝብ መሻሻል ቁልፍ</translation>
-<translation id="3484981968509595506">DApp ይፋዊ ምስጠራ ቁልፍዎን እየጠየቀ ነው።</translation>
-<translation id="2300240008330189182"><ph name="URL"/> የዋሌትዎን ይፋዊ ምስጠራዊ ቁልፍ እየጠየቀ ነው። ይህን ቁልፍ ለማቅረብ ፍቃደኛ ከሆኑ፣ ድረገፁ የተመሰጠሩ መልእክቶችን ለእርስዎ መፃፍ ይችላል።</translation>
-<translation id="3340247553212049934">ያቅርቡ</translation>
-<translation id="1619778919922494944">ይህ DApp እርምጃዎን ለማጠናቀቅ ይህንን መልእክት ለማንበብ ይፈልጋል</translation>
-<translation id="714506544401754321">ዲክሪፕት መልእክት</translation>
-<translation id="5039804452771397117">ፍቀድ</translation>
 <translation id="9032898664193335413">ይህ መተግበሪያ የእርስዎ <ph name="TOKEN_SYMBOL"/>እንዲጠቀምበት ይፍቀዱ?</translation>
 <translation id="854606191596163710">ይህን ፈቃድ በመስጠትዎ ይህ መተግበሪያ <ph name="VALUE"/> እንዲያወጣ እና ግብይቶችን በራስ ሰር እንዲያደርግልዎ እየፈቀዱለት ነው።</translation>
 <translation id="8786100550345425552">ፈቃዶችን ያርትዑ</translation>
@@ -1147,8 +1134,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> መለያው ተገናኝቷል</translation>
 <translation id="4804818685124855865">ግንኙነት አቋርጥ</translation>
 <translation id="4305817255990598646">ቀይር</translation>
-<translation id="3423275441470187644">እምነት</translation>
-<translation id="2391762656119864333">ሻር</translation>
 <translation id="9218424917282368512">አውታረ መረብን ይቀይሩ</translation>
 <translation id="7526139040829362392">መለያ ቀይር</translation>
 <translation id="5565735124758917034">ገባሪ</translation>
@@ -1309,6 +1294,12 @@
 <translation id="4642769870132666012">ቀጣይን ወጪ</translation>
 <translation id="6917555475950364314">ያለፈውን ወጪ</translation>
 <translation id="5305367377612487857">እንቆቅልሽ <ph name="QUEUE_LENGTH"/> ወጪዎች</translation>
+<translation id="4710049353908799000">ለሁሉም ፈቃድ ስጥ</translation>
+<translation id="2796975414977418832">ይህ ከታች የተጠቀሰው ወጪ አድራጊ በዚህ ስብስብ ውስጥ ያሉዎትን እያንዳንዱን NFT እንዲያስተላልፍ ያስችለዋል። ይህ በኋላ የሚቀበሏቸውንም NFTዎች ያካትታል።</translation>
+<translation id="1056898198331236512">ማስጠንቀቂያ</translation>
+<translation id="5152736799984934236">ይህ ጣቢያ ሁሉንም NFTዎችዎን እንዲደርስ ይፈቀድለት?</translation>
+<translation id="8574800409133185056"><ph name="ADDRESS"/> በዚህ ዋሌት ውስጥ ያለውን እያንዳንዱን NFT፣ በኋላ የሚቀበሏቸውን ጨምሮ፣ እንዲያስተላልፍ ሊፈቅዱለት ነው።</translation>
+<translation id="6303123556343351243">ቢሆንም ያረጋግጡ</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">የ Token ደረጃ</translation>
 <translation id="9033453977881595182">የ Token መታወቂያ</translation>
@@ -1747,7 +1738,6 @@
 <translation id="9136462955850040542">NFTs በ Solana (SPL) እና Ethereum (ERC-721) ጋር ተስማሚ ነው።</translation>
 <translation id="137671950541962857">የተሰበሰበ</translation>
 <translation id="8849001918648564819">ተደብቋል</translation>
-<translation id="4905092798795191201">አትደብቅ</translation>
 <translation id="6167809958646114660">በዋሌት ውስጥ አታሳይ</translation>
 <translation id="6948667383954749033">ቆሻሻ ያልሆነ በሚል ምልክት ያድርጉበት</translation>
 <translation id="5810047320613496595">ቆሻሻ</translation>
@@ -1907,6 +1897,35 @@
 <translation id="1591562245178063882">በዚህ ወር</translation>
 <translation id="2781977263564899470">ፊዚካዊ ካርድ ያግኙ</translation>
 <translation id="3388543273143324626">በመደብሮች እና ATMs ይጠቀሙ</translation>
+<translation id="1985213995572254005">ካርድ አረጋግጥ</translation>
+<translation id="2337014485668045971">የካርድ ቁጥሮችን ከማየትዎ ወይም በBrave Rewards ካርድዎ ከመክፈልዎ በፊት Brave እርስዎ መሆንዎን ማረጋገጥ ይኖርበታል። ይህ ወደ 2 ደቂቃ ያህል ይወስዳል።</translation>
+<translation id="2132090614799678284">ካርዱን ለማውጣት ያስፈልጋል</translation>
+<translation id="2354133342061642694">እንደ ማንኛውም ዴቢት ካርድ ተመሳሳይ የማንነት ማረጋገጫ ነው—ስለዚህ ከBrave Rewards ቀሪ ሂሳብዎ መክፈል የሚችሉት እርስዎ ብቻ ነዎት።</translation>
+<translation id="2340304584696196212">የፎቶ መታወቂያ እና ሴልፊ</translation>
+<translation id="7719863206024859058">ጥቂት ዝርዝሮችን ያስገቡ፣ ፓስፖርትዎን ወይም መንጃ ፈቃድዎን ፎቶ ያንሱ እና ሴልፊ ይነሱ።</translation>
+<translation id="7244819353903542664">በአዲስ ትር ውስጥ ይቀጥላል</translation>
+<translation id="3250021779826199434">እዚያ ይጨርሱ፣ ከዚያ Brave ዋሌትን እንደገና ይክፈቱ። የጸደቀ ማረጋገጫ በዚህ ካርድ ላይ የካርድ ቁጥሮችን ይከፍታል።</translation>
+<translation id="2605643000790781969">የእርስዎ ብራውዘር። የእርስዎ ዋሌት። የእርስዎ ገንዘብ።</translation>
+<translation id="1926189282107219647">Brave ዋሌት ካርዶችዎን፣ ክሪፕቶዎን እና ሽልማቶችዎን በአንድ ላይ ያስቀምጣል። የእርስዎ Brave Rewards ካርድ Mastercard ተቀባይነት ባለበት ሁሉ ይሰራል። በራስ የሚጠበቅ ዋሌት Ethereum፣ EVM ሰንሰለቶችን፣ Solana፣ Filecoin፣ Bitcoin እና ሌሎችንም ይደግፋል።</translation>
+<translation id="983684149370309991">በአዲስ መለያ ይጀምሩ</translation>
+<translation id="4607493634052853691">Brave ዋሌትን በደቂቃዎች ውስጥ ያዋቅሩ።</translation>
+<translation id="7030074826345647106">ከማንኛውም ዋሌት የመልሶ ማግኛ ሐረግ ያስገቡ።</translation>
+<translation id="6049908226336744328">የእርስዎን <ph name="TEXT_BEFORE"/>Brave ካርድ<ph name="TEXT_AFTER"/> ይተዋወቁ</translation>
+<translation id="2657721429706157462">አሁን ያክሉት፤ ዋሌትዎ ከመጀመሪያው ቀን ጀምሮ ማግኘት ይጀምራል። መዝለል እና በፈለጉት ጊዜ ከዋሌትዎ ማብራት ይችላሉ።</translation>
+<translation id="4392845893581178111">ካርድዎ ለማንቃት ዝግጁ ነው</translation>
+<translation id="1343886829160211173">በግዢዎች ላይ ከ1–5% BAT መልሰው ያግኙ</translation>
+<translation id="137730856121789363">ሲያስሱ ከBrave ማስታወቂያዎች ያግኙ</translation>
+<translation id="9139933811754364594">በቀሪ ሒሳብዎ ላይ 4.5% APY ያግኙ</translation>
+<translation id="8955879524711835843">ወርሃዊ ወይም ዓመታዊ ክፍያዎች የሉም</translation>
+<translation id="7366202283814391889">Brave ካርድ ያክሉ</translation>
+<translation id="7852701490970071991">ዋሌትዎ ዝግጁ ነው</translation>
+<translation id="6898163064315484203">ሁሉም ተዘጋጅቷል። ከBrave ጋር መላክ፣ መቀበል እና መክፈል ለመጀመር ዋሌቱን ይክፈቱ።</translation>
+<translation id="8643021005896311803">ዋሌት ይክፈቱ</translation>
+<translation id="9153261564927493725">የእርስዎ ካርዶች፣ ክሪፕቶ እና ሽልማቶች</translation>
+<translation id="7322924119179955724">የBrave ሽልማቶች ካርድን ለመክፈት ዋሌትዎን ያዋቅሩ። የተቀመጡ ካርዶችን ያስመጡ እና BAT ያግኙ።</translation>
+<translation id="4472575034687746823">ይጀምሩ</translation>
+<translation id="5137902393144339192">አንድ ደቂቃ ገደማ ይወስዳል</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">ቶር ማስጀመርያ</translation>
 <translation id="3745016858329272300">አጠቃላይ መረጃ</translation>
 <translation id="4045404575593562245">በ ቶር ቁጥጥር ያሉ ክስተቶች</translation>
@@ -2129,6 +2148,9 @@
 <translation id="2158862020143233462">መከለያዎችን ቀያይር</translation>
 <translation id="3010280727642018218">ካ ቅነት ጊዜ</translation>
 <translation id="8324318899000695659">እንቱያቱን አቁሙ</translation>
+<translation id="1431178128425877663">የተመረጠውን አካባቢ ቅጽበታዊ ገጽ እይታ አንሳ</translation>
+<translation id="1996136784280719078">የሚታየውን አካባቢ ቅጽበታዊ ገጽ እይታ አንሳ</translation>
+<translation id="8628246278890401031">ሙሉ ገጹን ቅጽበታዊ ገጽ እይታ አንሳ</translation>
 <translation id="188822869499214197">የአጫዋች ዝርዝር አረፋ አሳይ</translation>
 <translation id="3202536111478033084">የቡድን ትሮች በአሁን መነሻ ላይ</translation>
 <translation id="6002210667729577411">ቡድንን ወደ አዲስ መስኮት አንቀሳቅስ</translation>
@@ -2174,6 +2196,15 @@
 <translation id="4711475997833555304">የእርስዎ ገቢ መልእክት ሳጥን ውስጥ የሚያስተላልፍ የዘፈቀደ ኢሜይል ይፍጠሩ።</translation>
 <translation id="5663901348199429994">እርስዎን የሚየክብሩ ምንጭ (ኢ-መልእክቶች)</translation>
 <translation id="2796584247246518451">አዲስ ጊዜያዊ መያዣ</translation>
+<translation id="3245820442044726291">አዲስ ትር በኮንቴይነር 1</translation>
+<translation id="2334911887877544075">አዲስ ትር በኮንቴይነር 2</translation>
+<translation id="1602946385055480380">አዲስ ትር በኮንቴይነር 3</translation>
+<translation id="63388135083857943">አዲስ ትር በኮንቴይነር 4</translation>
+<translation id="3315024844132513863">አዲስ ትር በኮንቴይነር 5</translation>
+<translation id="7106865918745667398">አዲስ ትር በኮንቴይነር 6</translation>
+<translation id="1013900941967500002">አዲስ ትር በኮንቴይነር 7</translation>
+<translation id="6106988913692168608">በኮንቴይነር 8 ውስጥ አዲስ ትር</translation>
+<translation id="6193379559520495580">በኮንቴይነር 9 ውስጥ አዲስ ትር</translation>
 <translation id="8591883849678260674">ዋናውን ይመልከቱ</translation>
 <translation id="1969654232209826429">ደቂቃ ለማንበብ</translation>
 <translation id="4101707289420716287">የፍጥነት አንባቢን ያጥፉ</translation>
@@ -2452,6 +2483,7 @@
 <translation id="6671495933530132209">ምስል ቅዳ</translation>
 <translation id="6864459304226931083">ምስል አውርድ</translation>
 <translation id="6323406350879995440">በትር ክፈት</translation>
+<translation id="7937103756031239024">ሁሉንም ፋይሎች ያውርዱ</translation>
 <translation id="6332876390231524389">አሁን የሚኖር እስትንት</translation>
 <translation id="6397861830483632092">ክፈቱ ያሉ ትሮች...</translation>
 <translation id="802080272588201037">ዕልባቶች...</translation>
@@ -2466,6 +2498,11 @@
 <translation id="821070843380699990">እባክዎን ሌላ ፍለጋ ይሞክሩ</translation>
 <translation id="241415280196701326">የቅርብ ጊዜ የስራ ቦታዎች</translation>
 <translation id="5388053981690151266">በዚህ የስራ ቦታ ውስጥ አዲስ ውይይት</translation>
+<translation id="8859000010726406494">በማመንጨት ላይ</translation>
+<translation id="9092594036947304891">ምላሽ ዝግጁ ነው</translation>
+<translation id="6099995078885859116">የእርስዎን ፈቃድ በመጠበቅ ላይ</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">ምላሽዎ ዝግጁ ነው</translation>
 <translation id="7097822247923237815">ጊዜያዊ ውይይት</translation>
 <translation id="7481750859362986254">ይህ ውይይት በታሪክዎ ውስጥ አይቀርም ወይም በኩርክሮ ከፈጥመት ወይም ዅቅ በጣሪከ እንዲሁ አይገለምጥም።</translation>
 <translation id="4238305333951712482">የትውልድ ማሻሻያ: <ph name="MEMORY_CONTENT"/></translation>
@@ -2490,6 +2527,7 @@
 <translation id="8266605059880650542">ስለ ገጹ አንዳንድ መረጃ ማስታወሻ እየተቀጠለ</translation>
 <translation id="5103625298494362646">የተለያዩ መሳሪያዎችን የሚደግፉ ሞዴሎች ከሆኑ ብቻ የAgent ሁነኛ ስር ይሰራል። የማይገባው ሞዴሎች ከዚሁ ዝርዝር ይሰወራሉ።</translation>
 <translation id="3397808797783614750">ለእርስዎ በራስዎ በራስዎ የሚፈፀሙ ንግዶችን በራስዎ መቃኘት ለቀደመው መተያየቢያ፣ ለውስጥ መረብ፣ እና ለመስመራዊ ውይይቶች የተከሰተ አደጋ፣ ያልተጋለጡ ወይም ያልተቃወመ ተጽእኖ ሊኖርቦት ይችላል። <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">የLeo AI ማሰስ</translation>
 <translation id="4522025297473237294">የደህንነት ማስጠንቀቂያ</translation>
 <translation id="717245811623757038">የመሳሪያ ፈቃድ ጥያቄ</translation>
 <translation id="6077070599873946984">የBrave አእምሮ ማስተማሪ ለ: <ph name="TOOL_LABEL"/> ፈቃድዎን ይፈልጋል</translation>
@@ -2589,7 +2627,6 @@
 <translation id="1706715315466634757">ኢ-መልእክት እንፋላዎች</translation>
 <translation id="7087933122203937032">ወደ Brave መለያ ኢሜይልዎ የሚያስተላልፉ እና በማንኛውም ጊዜ ሊሰረዙ የሚችሉ ልዩ፣ የዘፈቀደ አድራሻዎችን ይፍጠሩ። ትክክለኛ የኢሜይል አድራሻዎ እንዳይገለጥ ወይም በአስተዋዋቂዎች እንዳይጠቀም ያድርጉ።</translation>
 <translation id="8057865981284642090">የኢሜይል ተለዋጭ ስሞችን ለመጠቀም፣ ወደ Brave መለያዎ መግባት ያስፈልግዎታል። ከዚህ በታች ያለውን ቁልፍ ጠቅ በማድረግ ይጀምሩ።</translation>
-<translation id="4472575034687746823">ይጀምሩ</translation>
 <translation id="3000160751117721864">ስፖንሰር የተደረጉ ጣቢያዎች ምንድናቸው?</translation>
 <translation id="8370801182970639038">በራስ-ሰር (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">የመፈለጊያ ማሽኖች ይጠፋሉ</translation>
@@ -2624,6 +2661,8 @@
 <translation id="2910653812138226931">የአዲስ ትር ገጽ ማስታወቂያዎች Brave ነጻ ሆኖ እንዲቆይ ይረዳሉ። <ph name="SITE_NAME"/> ከተጠቀሙ፣ የBrave ተልእኮን እየደገፉ ነው። በማንኛውም ጊዜ ያሰናክሏቸው። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ<ph name="LINK_END"/>።</translation>
 <translation id="5810241219736298115">የአዲስ ትር ገጽ ማስታወቂያዎች Brave ነጻ ሆኖ እንዲቆይ ይረዳሉ። ከተጠቀሙባቸው፣ የBrave ተልእኮን እየደገፉ ነው። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ<ph name="LINK_END"/>።</translation>
 <translation id="4784802981241664605">መቚያ</translation>
+<translation id="1368293912421988271">የተደገፈ</translation>
+<translation id="149263073689134304">Brave ገለልተኛ የሆነ፣ ተጠቃሚን ቅድሚያ የሚሰጥ ድር ለመገንባት ያለውን ተልእኮ በተደገፉ ማስታወቂያዎች ይደግፉ። የማስታወቂያ አፈጻጸምን በግል እንለካለን፣ እርስዎን ሳንለይ። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ/የመውጫ አማራጮች<ph name="LINK_END"/>።</translation>
 <translation id="5236080651083907980">በBrave Talk ከደብዛዊ የቪዲዮ ጥሪዎች ጋር</translation>
 <translation id="2671474274417808910">ሚዛን-ቀይ ዝርገት</translation>
 <translation id="2100665198270190500">ዉይያት</translation>
@@ -2676,6 +2715,7 @@
 <translation id="1896472873031845605">ዓለም አቀፍ ቅንብሮች</translation>
 <translation id="7205939464631857223">ሁሉንም የታገዱ እቃዎችን ጽዳ</translation>
 <translation id="3440043456924990296">በድርጅት የሚተዳደሩ ቅንብሮች</translation>
+<translation id="5039804452771397117">ፍቀድ</translation>
 <translation id="7053983685419859001">አግድ</translation>
 <translation id="5716230673298034837">ሁሉንም ፍቀድ</translation>
 <translation id="5279600392753459966">ሁሉንም አግድ</translation>
@@ -2841,6 +2881,8 @@
 <translation id="7805768142964895445">ሁኔታ</translation>
 <translation id="5747552184818312860">ጊዜው አልፎበታል</translation>
 <translation id="8421945428836418371">በራስ ሰር ዳግም አገናኝ</translation>
+<translation id="803155888130637182">የLAN ትራፊክ ፍቀድ</translation>
+<translation id="312469806219696524">እንደ አታሚዎች ወይም የተጋሩ አቃፊዎች ያሉ በቤትዎ ወይም በቢሮዎ አውታረ መረብ ላይ ያሉ መሣሪያዎችን እንዲደርሱ ያስችልዎታል።</translation>
 <translation id="1775187768313123375">እንደምንቋንቋ አድሺ</translation>
 <translation id="1729266073247927443">እንደ ብሩብር አአለቀ</translation>
 <translation id="8416695199565594645">ትራፊክን ወደ ተለይተው የተዘጋጀ ፕሮክሲ አገልግሎቶች እንዲገባ እና ወደ ተለምዶ ከተከለከሉ ይዘቶች/ጣቢያዎች ወይም የሶስተኛ ወገን አገልግሎቶች ይህን ምእራፍ ያደርጋል።</translation>
@@ -2926,6 +2968,7 @@ Brave የDNS ጥያቄዎች በእርስዎ VPN ግንኙነት ላይ በሚ�
 <translation id="451189393813405346">Leoን ይጠይቁ</translation>
 <translation id="1602850501393095406">↑ ለማግኘት ጫን</translation>
 <translation id="8367705492654390392">እንደምትፈልጉ ይጠይቁ</translation>
+<translation id="7244061187185055290">የሚፈልጉትን በጥቂት ቃላት ይግለጹ</translation>
 <translation id="8525248723479742219">በኋላ ያጫውቱ</translation>
 <translation id="1751249301761991853">ግል</translation>
 <translation id="1122068467107743258">ሥራ</translation>
@@ -2951,6 +2994,121 @@ Brave የDNS ጥያቄዎች በእርስዎ VPN ግንኙነት ላይ በሚ�
 <translation id="7858444547014304753">ልክ ያልሆነ የግዥ ID</translation>
 <translation id="2016076837307423164">ማስረጃዎችን ማምጣት አልተሳካም</translation>
 <translation id="3890481923176188801">ግዥ አልተገኘም</translation>
+<translation id="1597517810257794849">የBrave Shields ማጠቃለያ</translation>
+<translation id="6527203443168158308">የBrave Shields ማጠቃለያዎ ደርሷል!</translation>
+<translation id="7740269428140034641">ከ<ph name="MONTH_YEAR"/> ጀምሮ Brave Shields የሶስተኛ ወገን ማስታወቂያዎችን እና መከታተያዎችን በማገድ ደህንነትዎን ሲጠብቅ ቆይቷል</translation>
+<translation id="4435992432129519269">ይህ በአእምሮ ሰላም የአሰሳ <ph name="DAYS"/> ነው!</translation>
+<translation id="2690057392846590355">Brave Shields የሶስተኛ ወገን ማስታወቂያዎችን እና መከታተያዎችን በማገድ ደህንነትዎን ይጠብቃል</translation>
+<translation id="4884981877882378842">ስለ ማጠቃለያ ውሂብዎ</translation>
+<translation id="5115525904151228340">ማስታወቂያዎች &amp; መከታተያዎች ታግደዋል</translation>
+<translation id="6324794422329272807">እያንዳንዳቸው ሊከታተሉዎት፣ መገለጫ ሊያዘጋጁልዎ ወይም ሊያቋርጡዎት ፈልገው ነበር፤ አንዳቸውም ግን አልተሳካላቸውም</translation>
+<translation id="8907201353862732694">የመጠበቅ ጊዜ ተቀምጧል</translation>
+<translation id="7185713382620185902">ጊዜዎ ለፈለጉት ነገር ይውላል፤ እርስዎን ለሚፈልጉ ነገሮች አይደለም</translation>
+<translation id="1751346303675532075">ውሂብ ተቀምጧል</translation>
+<translation id="2969277568375686523">እያንዳንዱ ማስታወቂያ ውሂብ ይበላል፤ የእርስዎ ውሂብ ግን በእርግጥ ለፈለጉት ነገር ዋለ</translation>
+<translation id="607361999174882709">Brave አሰሳዎን ፈጽሞ አያይም። እነዚህ ግምታዊ ቆጠራዎች በመሣሪያዎ ላይ ብቻ ይቆያሉ።</translation>
+<translation id="231099825924183065">በX ላይ ለጥፍ</translation>
+<translation id="5917543368595659622">በReddit ላይ ለጥፍ</translation>
+<translation id="7593571244416615643">ምስልዎን እንቀዳለን፣ ስለዚህ ወደ ልጥፍዎ መለጠፍ ይችላሉ።</translation>
+<translation id="8539624905858785076">ምስሉን መቅዳት አልተቻለም። በምትኩ ያውርዱት።</translation>
+<translation id="6381093333392985514">Brave ለእኔ <ph name="BLOCKED"/> ማስታወቂያዎችን እና መከታተያዎችን አግዷል፤ <ph name="TIME_SAVED"/> እና <ph name="DATA_SAVED"/> ዳታ አስቀርቶልኛል። <ph name="HASHTAG"/>። ይሞክሩት፦</translation>
+<translation id="6826437818303194402">Brave ለእኔ <ph name="BLOCKED"/> ማስታወቂያዎችን እና መከታተያዎችን አግዷል</translation>
+<translation id="3981082468100234281">የእኔ Brave ማጠቃለያ</translation>
+<translation id="7469812725309524274">ከ<ph name="MONTH_YEAR"/> ጀምሮ</translation>
+<translation id="1005486315445940267">Braveን ከ brave.com ያግኙ</translation>
+<translation id="2943400156390503548">ስላይዶች</translation>
+<translation id="6839011575209473747">ስላይድ <ph name="NUMBER"/> ከ<ph name="COUNT"/></translation>
+<translation id="1293859590569326814">እስካሁን የሚጠቃለል ነገር የለም</translation>
+<translation id="8906328741446243630">Brave እስካሁን ብዙ አላገደም። ለተወሰነ ጊዜ ድሩን ያስሱ እና Shields ለእርስዎ ምን እንደሰራ ለማየት ተመልሰው ይምጡ።</translation>
+<translation id="9045581292218513357">ይህ በፒያኖ ላይ ካሉ ቁልፎች የበለጠ የማስታወቂያ ብዛት ነው</translation>
+<translation id="6974727000749313705">ይህ በእያንዳንዱ ሉህ አንድ ማስታወቂያ ቢሆን፣ አንድ ሙሉ የወረቀት ጥቅል (500 ሉሆች) ነው</translation>
+<translation id="7846498484251570687">ይህ አንድ ሺህ የወረቀት ክሬን ወፎች ነው፤ በጃፓን አንድ ምኞት ለመመኘት በቂ ነው</translation>
+<translation id="2434726204808465716">ይህ በሌሊት ሰማይ ላይ ከሚታዩ ከዋክብት ሁሉ ይበልጣል</translation>
+<translation id="8677873140826691243">ይህ ለ68 ዓመት የሕይወት ዘመን ለእያንዳንዱ ቀን አንድ ማለት ነው</translation>
+<translation id="6227348687076790638">ይህ በራስዎ ላይ ላለ ለእያንዳንዱ ፀጉር አንድ ማለት ነው</translation>
+<translation id="3287289684488655844">ይህ በዓለም ትልቁ ስታዲየም ውስጥ ያሉትን መቀመጫዎች ሁሉ ማለት ይቻላል</translation>
+<translation id="1966147410421897923">ይህ የአንድ ሳምንት ያህል እስትንፋስ ነው</translation>
+<translation id="496758040773230218">ይህ ላለፉት 20 ዓመታት ለእያንዳንዱ ሰዓት አንድ ማለት ነው</translation>
+<translation id="4337152537854285085">ይህ ከፊንላንድ ሐይቆች ሁሉ ይበልጣል (ፊንላንድ ደግሞ ብዙ ሐይቆች አሏት)</translation>
+<translation id="4963019914165114841">ይህ በ5 ኪሎ ግራም የሩዝ ከረጢት ውስጥ ያለ እያንዳንዱ የሩዝ ፍሬ ነው</translation>
+<translation id="6348050699332696649">ይህ ከስዊድን ደሴቶች ሁሉ ይበልጣል (ስዊድን በምድር ላይ ካሉ አገራት ሁሉ የበለጠ ደሴቶች አሏት)</translation>
+<translation id="3071610868903345321">ይህ በዓለም ላይ ትልቁ የአንድ ቀን የስፖርት ዝግጅት በሆነው በኢንዲ 500 ላይ የሚገኘው ሕዝብ በሙሉ ነው</translation>
+<translation id="3384736083564281908">ይህ በምድር ላይ ለሚታወቅ ለእያንዳንዱ የእጽዋት ዝርያ አንድ ማለት ነው</translation>
+<translation id="7743656085003222066">ይህ ለእያንዳንዱ ማስታወቂያ አንድ ኪሎ ሜትር ነው (እስከ ጨረቃ ድረስ ለመድረስ በቂ)</translation>
+<translation id="7530730584118445417">ይህ ለእያንዳንዱ ማስታወቂያ አንድ ኪሎ ነው፣ ከዓለም አቀፉ የጠፈር ጣቢያ የበለጠ ክብደት ያለው</translation>
+<translation id="3939410155694318482">ይህ በ"ጦርነትና ሰላም" ውስጥ ላለው ለእያንዳንዱ ቃል ማለት ይቻላል አንድ ነው</translation>
+<translation id="8358697632864452273">ይህ በኦክስፎርድ እንግሊዝኛ መዝገበ ቃላት ውስጥ ካሉት ቃላት ብዛት ጋር እኩል ነው</translation>
+<translation id="5571305807913904637">ይህ በአንድ ሳምንት ውስጥ ለሚመታ ለእያንዳንዱ የልብ ምት አንድ ነው</translation>
+<translation id="5579833340517085586">ይህ ለእያንዳንዱ ማስታወቂያ አንድ ኪሎ ሜትር ነው (ወደ ጨረቃ ሄዶ ለመመለስ በቂ)</translation>
+<translation id="7501366198939721328">ይህ ሼክስፒር ከጻፋቸው ቃላት ሁሉ ለእያንዳንዳቸው ማለት ይቻላል አንድ ነው</translation>
+<translation id="1456594665581376412">ይህ በኤችዲ ስክሪን ላይ ለሚገኘው ለእያንዳንዱ ፒክሰል ማለት ይቻላል አንድ ነው</translation>
+<translation id="2525716261810784860">ይህ በሰከንድ አንድ ማስታወቂያ እየቆጠሩ 11 ቀናት ያለማቋረጥ መቁጠር ማለት ነው</translation>
+<translation id="602559126470298108">ይህ በሲድኒ ኦፔራ ሃውስ ሸራዎች ላይ ካሉ ሰቆች ሁሉ ይበልጣል</translation>
+<translation id="3153639327269683085">ይህ በሁለቱ የጎልደን ጌት ድልድይ ማማዎች ላይ ያሉ ሁሉም ምስማሮች ያህል ነው</translation>
+<translation id="5932641238617513772">ይህ እስካሁን ከተጻፉ ረጅሙ ልብ ወለድ የሆነው «የጠፋውን ጊዜ ፍለጋ» ውስጥ ያሉ ሁሉም ቃላት ያህል ነው</translation>
+<translation id="4718975759821064361">ይህ በሰሬንጌቲ ታላቅ ፍልሰት ውስጥ ከሚሳተፉ የዱር አውሬዎች (ዊልድቢስት) ሁሉ ጋር እኩል ነው</translation>
+<translation id="603654778693895576">ይህ በባርሴሎና ለሚኖር ለእያንዳንዱ ሰው አንድ ማለት ነው</translation>
+<translation id="5383502542328946675">ይህ በጊዛ ታላቁ ፒራሚድ ግንባታ ላይ ጥቅም ላይ ከዋሉት ድንጋዮች ብዛት ጋር ይቀራረባል</translation>
+<translation id="5005362119544844580">ይህ ተቀምጠው ማየት ያልነበረብዎት አንድ ሙሉ የቴሌቪዥን ማስታወቂያ ነው</translation>
+<translation id="1693337562644712684">ይህ ለአንዴም ቢሆን ጥርስዎን በትክክል ለመቦረሽ በቂ ነው</translation>
+<translation id="1763815414430408209">ይህ ከመጀመሪያ እስከ መጨረሻ አንድ የፈረንሳይ ፕሬስ ቡና ማፍላት ነው</translation>
+<translation id="2407596578797740219">ይህ የአጭር እንቅልፍ ጊዜ ነው፣ ሄደው ትንሽ ያሸልቡ</translation>
+<translation id="8217725244629244987">ይህ አንድ ሙሉ የፖሞዶሮ የትኩረት ክፍለ ጊዜ ነው</translation>
+<translation id="6977838567113347038">ይህ የአንድ ሰዓት የዮጋ ትምህርት ነው፣ ናማስቴ</translation>
+<translation id="4147038589415996449">ይህ አንድ ሙሉ የ90 ደቂቃ የእግር ኳስ ጨዋታ ነው</translation>
+<translation id="158321874624558225">ይህ ክሬዲቶችን ጨምሮ አንድ ሙሉ ፊልም ነው</translation>
+<translation id="3171377253733315701">ይህ ከበር እስከ በር የአጭር ርቀት በረራ ነው</translation>
+<translation id="2827741487657810958">ይህ ከመጀመሪያ እስከ መጨረሻ በዝግታ የሚበስል ወጥ ነው</translation>
+<translation id="853295293393920685">ይህ የመቦካት ጊዜን ጨምሮ ከባዶ የሚሠራ ዳቦ ነው</translation>
+<translation id="1004485059175412945">ይህ አንድ ሙሉ የ18 ጉድጓድ የጎልፍ ጨዋታ ነው</translation>
+<translation id="5719123152692630672">ይህ በአማካይ ፍጥነት የሚሮጥ ማራቶን ነው</translation>
+<translation id="1969185263998355368">ይህ እስካሁን ከነበረው ረጅሙ የዊምብልደን የፍጻሜ ጨዋታ ይረዝማል</translation>
+<translation id="8684383984893273025">ይህ የፉጂ ተራራን ጫፍ ለመውጣት የሚወስደው ጊዜ ነው</translation>
+<translation id="5924289301323663242">ይህ ከኒው ዮርክ ወደ ለንደን የሚደረግ በረራ ነው</translation>
+<translation id="220362675409106521">ይህ አንድ ሙሉ የሌሊት እንቅልፍ ነው</translation>
+<translation id="3159531662395695204">ይህ መላው የዘ ሎርድ ኦፍ ዘ ሪንግስ ፊልም ትራይሎጂ ነው</translation>
+<translation id="5655594403778275903">ይህ ሙሉ የ10 ክፍል ወቅት ነው፣ መግቢያዎችን ሳይዘሉ</translation>
+<translation id="3388806602672635803">ይህ ሙሉ የ12 ሰዓት ፈረቃ ነው</translation>
+<translation id="7830782014513518501">ይህ በአማካይ ፍጥነት የአይረንማን ትራያትሎን ውድድር ነው</translation>
+<translation id="8112693810624718176">ይህ የድመት ዕለታዊ የእንቅልፍ መርሃ ግብር ነው</translation>
+<translation id="4668588238427629225">ይህ የዋግነር ሪንግ ሳይክል አራቱም ኦፔራዎች ነው</translation>
+<translation id="3704545821610725721">ይህ በዓለም ላይ ረጅሙ የማያቋርጥ በረራ ነው</translation>
+<translation id="8505035986259394626">ይህ የአዲስ ክህሎት መሠረታዊ ነገሮችን ለመማር በቂ ነው</translation>
+<translation id="498694198994218935">ይህ ኮኣላ በቀን የሚተኛውን ያህል ጊዜ ነው</translation>
+<translation id="5856080379736729049">ይህ የሬዲዮ ምልክት ቮይጀር 1 ጋር ለመድረስ የሚወስደውን ያህል ጊዜ ነው</translation>
+<translation id="5320160216816356177">ይህ በማርስ ላይ ሙሉ ቀን ነው</translation>
+<translation id="1483489262539510329">ይህ እረፍትን ጨምሮ 100 ኪ.ሜ ለመራመድ በቂ ነው</translation>
+<translation id="6484843907796703401">ይህ ከሽፋን እስከ ሽፋን ሙሉው የቀለበቱ ጌታ ነው</translation>
+<translation id="4339304541896324729">ይህ ሰዎችን ጨረቃ ላይ ካሳረፈው ኮምፒውተር የበለጠ ማህደረ ትውስታ ነው</translation>
+<translation id="8865135238581070775">ይህ ሙሉ ፍሎፒ ዲስክ ነው (ወላጆችዎን ይጠይቁ)</translation>
+<translation id="1249722515253086408">ይህ ሙሉ ዘፈን ነው</translation>
+<translation id="3514591532903666971">ይህ ሙሉ አልበም ነው፣ ምንም ሳይዘሉ</translation>
+<translation id="4623094615984680179">ይህ ሙሉ ሲዲ-ሮም ነው፣ እነዚያን ሲዲዎች መቅዳት ያስታውሳሉ?</translation>
+<translation id="4907102046711959728">ይህ የአንድ ሰዓት የዥረት ቪዲዮ ነው</translation>
+<translation id="3274662616564832703">ይህ ዊንዶውስ ኤክስፒን ለመጫን በቂ ነው</translation>
+<translation id="3287527818550171426">ይህ የሙሉ ቀን የሃብል የጠፈር ቴሌስኮፕ መረጃ ነው</translation>
+<translation id="4829397751264656861">ይህ በኢሜይል ሊደረግ ይችል የነበረ የአንድ ሰዓት ኤችዲ የቪዲዮ ጥሪ ነው</translation>
+<translation id="6655577269887585812">ይህ መላው ጂኖምዎ ነው፣ ፊደል በፊደል የተጻፈ</translation>
+<translation id="7945925231628802939">ይህ ወደ 1,000 የሚጠጉ የስልክ ፎቶዎች ነው፣ አንድ በጣም ጥልቅ የሆነ የእረፍት ጉዞ</translation>
+<translation id="1616594479194849858">ይህ ሙሉ ፊልም ነው፣ ፖፕኮርኑ ከእርስዎ ነው</translation>
+<translation id="6802033850537993825">ይህ ሙሉው የመጀመሪያው አይፖድ ነው፡ በኪስዎ ውስጥ 1,000 ዘፈኖች</translation>
+<translation id="620883899462257887">ይህ አንድ ሙሉ የሊኑክስ መጫኛ ምስል ያህል ነው</translation>
+<translation id="7054727553411890670">ይህ የአንድ ሰዓት የ4K ስትሪሚንግ ነው</translation>
+<translation id="5879182366165117173">ይህ በመጀመሪያው አይፎን ውስጥ ያለው ሙሉ ማከማቻ ነው</translation>
+<translation id="2282875203981150280">ይህ በኤስዲ ጥራት ባለ 10 ክፍል ሙሉ ምዕራፍ ነው</translation>
+<translation id="7954562209409372211">ይህ አንድም ሳይደገም የአንድ ሳምንት ሙዚቃ ነው</translation>
+<translation id="4205997318004479166">ይህ በ4K የሁለት ሰዓት ፊልም ነው</translation>
+<translation id="5280088023831496157">ይህ ነፃ የጉግል መለያ ሊይዘው የሚችለው ሁሉ ነው</translation>
+<translation id="5526068413468035748">ይህ ሙሉ ኪንድል ነው፡ በሺዎች የሚቆጠሩ መጻሕፍት</translation>
+<translation id="4237446067413104917">ይህ ለአማካይ ስማርትፎን የአንድ ወር የሞባይል ዳታ ነው</translation>
+<translation id="3331754555276848252">ይህ በግምት የእንግሊዝኛ ዊኪፔዲያ ጽሑፍ በሙሉ ነው</translation>
+<translation id="2433789487830518533">ይህ በኤችዲ የተለቀቀው መላው የቀለበት ጌታ የፊልም ሦስትዮሽ ነው</translation>
+<translation id="4252804940910585434">ይህ የአንድ ዘመናዊ የቪዲዮ ጨዋታ ማሻሻያ ብቻ ነው፣ በእውነት</translation>
+<translation id="8345870985050303223">ይህ በመጀመሪያው ኔንቲንዶ ስዊች ውስጥ ያለው ሙሉ ማከማቻ ነው</translation>
+<translation id="1301385220243628108">ይህ የ12 ሰዓት የኤችዲ ተከታታይ እይታ ነው፣ ቅዳሜና እሁድ ተሸፈነ</translation>
+<translation id="2887899798880693126">ይህ ወደ 10,000 የሚጠጉ የስልክ ፎቶዎች ነው፣ የዓመታት የካሜራ ጥቅልል</translation>
+<translation id="1390316644084257473">ይህ ከአክሽን ካሜራ በቀጥታ የተወሰደ የአንድ ሰዓት የ4K ቪዲዮ ነው</translation>
+<translation id="6694790227880525876">ይህ ከጄምስ ዌብ የጠፈር ቴሌስኮፕ የአንድ ሙሉ ቀን ዳታ ማለት ይቻላል ነው</translation>
 <translation id="5713644099811900409">የBrave መለያ</translation>
 <translation id="2906576968270573525">ግባ ወይም የBrave አካውንት ፍጠር</translation>
 <translation id="6972754398087986839">ይጀምሩ</translation>
@@ -2973,7 +3131,7 @@ Brave የDNS ጥያቄዎች በእርስዎ VPN ግንኙነት ላይ በሚ�
 <translation id="4424262960694990728">እርምጃ ያስፈልጋል</translation>
 <translation id="847260521336960132">የ አካውንት ዝርዝሮች</translation>
 <translation id="5399593843842221768">ስለ Brave አካውንትዎ የግል መረጃ።</translation>
-<translation id="5771731269320499905">የ Brave አካውንት ዝርዝሮች</translation>
+<translation id="3423244189894451567">ይጀምሩ - መለያ</translation>
 <translation id="5538654494923870167">በ Brave መለያዎ ይጀምሩ</translation>
 <translation id="1544145635547515689">የ Brave መለያ ይፍጠሩ</translation>
 <translation id="3828644479849256404">መለያ አለዎት? ይግቡ</translation>

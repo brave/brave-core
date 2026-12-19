@@ -22,10 +22,10 @@ Dual-licensed under MIT or the [UNLICENSE](https://unlicense.org/).
 ### Documentation
 
 * [API documentation on docs.rs](https://docs.rs/jiff)
-* [Comparison with `chrono`, `time`, `hifitime` and `icu`](COMPARE.md)
-* [The API design rationale for Jiff](DESIGN.md)
-* [Platform support](PLATFORM.md)
-* [CHANGELOG](CHANGELOG.md)
+* [Comparison with `chrono`, `time`, `hifitime` and `icu`](https://docs.rs/jiff/latest/jiff/_documentation/comparison/index.html)
+* [The API design rationale for Jiff](https://docs.rs/jiff/latest/jiff/_documentation/design/index.html)
+* [Platform support](https://docs.rs/jiff/latest/jiff/_documentation/platform/index.html)
+* [CHANGELOG](https://docs.rs/jiff/latest/jiff/_documentation/changelog/index.html)
 
 ### Example
 
@@ -153,7 +153,7 @@ I expect Jiff to grow more support for other platforms over time. Please file
 issues, although I will likely be reliant on contributor pull requests for more
 obscure platforms that aren't easy for me to test.
 
-For more on platform support, see [`PLATFORM.md`](PLATFORM.md).
+For more on platform support, see [`PLATFORM.md`](https://docs.rs/jiff/latest/jiff/_documentation/platform/index.html).
 
 [IANA Time Zone Database]: https://en.wikipedia.org/wiki/Tz_database
 [`GetDynamicTimeZoneInformation`]: https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/nf-timezoneapi-getdynamictimezoneinformation

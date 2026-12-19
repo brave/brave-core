@@ -10,7 +10,7 @@ import contextlib
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING
 
-from PB.recipe_modules.brave.cas.properties import (
+from PB.recipe_modules.browser.cas.properties import (
     EnvProperties,
     InputProperties,
 )
@@ -20,14 +20,23 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     import config_types
-    from recipe_modules import cas
+    from recipe_modules.browser import cas
 
 # The remote execution client's package, which `remotetool` comes in.
 REMOTETOOL_PACKAGE = 'infra/rbe/client/${platform}'
 REMOTETOOL_VERSION = 're_client_version:0.187.0.ad10b508-gomaip'
 
-# The instance trees go to when the `instance` property is unset.
+# The remote execution service Brave builds use, and its instance, when the
+# `service` and `instance` properties are unset.
+DEFAULT_SERVICE = 'rbe.ba.brave.com:443'
 DEFAULT_INSTANCE = 'default'
+
+# How many uploads and downloads `remotetool` runs at once. Its default, 500,
+# leaves each too little of a slow link to finish in time.
+CAS_CONCURRENCY = 50
+
+# How often an upload is tried. A retry sends only what CAS does not have yet.
+UPLOAD_ATTEMPTS = 3
 
 
 class CasApi(RecipeApi):
@@ -45,7 +54,7 @@ class CasApi(RecipeApi):
         self, properties: InputProperties, env_properties: EnvProperties
     ) -> None:
         super().__init__()
-        self._service = properties.service
+        self._service = properties.service or DEFAULT_SERVICE
         self._instance = properties.instance or DEFAULT_INSTANCE
         self._cert = env_properties.RBE_TLS_CLIENT_AUTH_CERT
         self._key = env_properties.RBE_TLS_CLIENT_AUTH_KEY
@@ -71,10 +80,8 @@ class CasApi(RecipeApi):
         """`remotetool`, connected to the service, to run *operation*.
 
         Raises:
-            ValueError: no service, or no client certificate and key.
+            ValueError: no client certificate and key.
         """
-        if not self._service:
-            raise ValueError('the cas module needs its `service` property')
         if not self._cert or not self._key:
             raise ValueError(
                 'the cas module needs RBE_tls_client_auth_cert and '
@@ -94,6 +101,8 @@ class CasApi(RecipeApi):
             self._cert,
             '--tls_client_auth_key',
             self._key,
+            '--cas_concurrency',
+            str(CAS_CONCURRENCY),
             '--operation',
             operation,
         ]
@@ -116,6 +125,9 @@ class CasApi(RecipeApi):
 
         Returns:
             The tree's digest, as `<hash>/<size>`.
+
+        Raises:
+            StepFailure: The upload failed `UPLOAD_ATTEMPTS` times.
         """
         with self.m.step.nest(step_name):
             stage = self.m.path.mkdtemp('cas')
@@ -134,17 +146,25 @@ class CasApi(RecipeApi):
                     self.m.json.input(list(paths)),
                 ],
             )
-            result = self.m.step(
-                'upload',
-                [
-                    *self._remotetool('upload_dir'),
-                    '--path',
-                    stage,
-                    '--json',
-                    self.m.json.output(),
-                ],
-                step_test_data=self.test_api.uploaded,
-            )
+            for _ in range(UPLOAD_ATTEMPTS):
+                result = self.m.step(
+                    'upload',
+                    [
+                        *self._remotetool('upload_dir'),
+                        '--path',
+                        stage,
+                        '--json',
+                        self.m.json.output(),
+                    ],
+                    check=False,
+                    step_test_data=self.test_api.uploaded,
+                )
+                if result.retcode == 0:
+                    break
+            else:
+                raise self.m.step.StepFailure(
+                    f'{step_name}: the upload failed {UPLOAD_ATTEMPTS} times'
+                )
         stats = result.json.output
         root_digest = stats['RootDigest']
         digest = f'{root_digest["Hash"]}/{root_digest["Size"]}'

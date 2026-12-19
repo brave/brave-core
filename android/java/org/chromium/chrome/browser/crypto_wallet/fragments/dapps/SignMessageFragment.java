@@ -42,6 +42,7 @@ import org.chromium.chrome.browser.crypto_wallet.util.AndroidUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.Validations;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
+import org.chromium.chrome.browser.custom_layout.DelayedButton;
 import org.chromium.chrome.browser.util.TabUtils;
 
 import java.util.concurrent.ExecutorService;
@@ -71,7 +72,7 @@ public class SignMessageFragment extends WalletBottomSheetDialogFragment {
     private TextView mAccountName;
     private TextView mNetworkName;
     private Button mBtCancel;
-    protected Button mBtSign;
+    protected DelayedButton mBtSign;
     private TextView mWebSite;
     private LinearLayout mWarningContainer;
     private LinearLayout mNonAsciiWarningLayout;
@@ -159,6 +160,7 @@ public class SignMessageFragment extends WalletBottomSheetDialogFragment {
             return;
         }
         mCurrentSignMessageRequest = request;
+        mBtSign.restartDelay();
 
         // Extract message and set up UI.
         final String message;

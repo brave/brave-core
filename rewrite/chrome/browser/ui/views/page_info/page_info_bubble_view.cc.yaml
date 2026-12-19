@@ -9,3 +9,12 @@ substitutions:
     regex:
       pattern: 'new PageInfoBubbleView('
       replace: 'new BravePageInfoBubbleView('
+
+  - description: |-
+      Include what the substitutions above use
+
+      `PageInfoBubbleView::CreatePageInfoBubble()` creates a
+      `BravePageInfoBubbleView` instead.
+    add_include:
+      header:
+        - brave/browser/ui/views/page_info/brave_page_info_bubble_view.h

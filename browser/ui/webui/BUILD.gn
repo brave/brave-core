@@ -7,6 +7,7 @@ import("//brave/browser/updater/buildflags.gni")
 import("//brave/build/config.gni")
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 import("//ui/webui/webui_features.gni")
 
@@ -43,6 +44,22 @@ source_set("brave_webui_source") {
       "//chrome/browser/ui/color:color_headers",
       "//skia",
       "//ui/color",
+    ]
+  }
+}
+
+if (enable_playlist_webui) {
+  # playlist_ui.cc is compiled in //brave/browser/ui:ui.
+  source_set("playlist_ui") {
+    sources = [ "playlist_ui.h" ]
+
+    public_deps = [
+      "//base",
+      "//brave/components/playlist/core/common/mojom",
+      "//chrome/browser/ui/webui/top_chrome",
+      "//content/public/browser",
+      "//mojo/public/cpp/bindings",
+      "//ui/webui",
     ]
   }
 }
@@ -129,6 +146,7 @@ source_set("browser_tests") {
       "//brave/components/brave_search/common",
       "//chrome/browser/ui/webui/searchbox",
       "//chrome/browser/ui/webui/searchbox:searchbox_test_utils",
+      "//chrome/test/base:browser_test_waiters",
       "//content/public/browser",
       "//third_party/blink/public/common",
       "//ui/webui",
@@ -141,11 +159,15 @@ source_set("browser_tests") {
   }
 
   if (enable_webui_history) {
-    sources += [ "history/brave_history_sync_promo_browsertest.cc" ]
+    sources += [
+      "history/brave_history_overrides_browsertest.cc",
+      "history/brave_history_sync_promo_browsertest.cc",
+    ]
     deps += [
       "//base/test:test_support",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/common:constants",
+      "//chrome/test/base:web_ui_mocha_browser_test",
       "//components/sync/base",
     ]
   }

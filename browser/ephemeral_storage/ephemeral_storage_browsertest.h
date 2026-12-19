@@ -107,6 +107,10 @@ class EphemeralStorageBrowserTest : public InProcessBrowserTest {
                                             bool wait_for_non_empty);
 
   void SetCookieSetting(const GURL& url, ContentSetting content_setting);
+  // Sets the COOKIES content setting and flushes the network interface so the
+  // update is visible to subsequent document.cookie reads.
+  void SetCookieSettingAndFlush(const GURL& url,
+                                ContentSetting content_setting);
 
   // Helper to load easy-to-use Indexed DB API.
   void LoadIndexedDbHelper(content::RenderFrameHost* host);

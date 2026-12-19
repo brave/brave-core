@@ -120,6 +120,57 @@ class GnArgsConfigTest(unittest.TestCase):
         )
 
 
+class GnArgsDefaultsFileTest(unittest.TestCase):
+    def setUp(self):
+        self.registry = GnArgsRegistry()
+
+    def defaults(self, name='d', **kwargs):
+        kwargs.setdefault('defaults_file', name + '.gni')
+        kwargs.setdefault('args', {'a': True, 'b': 1, 'c': 'x'})
+        self.registry.config(name=name, **kwargs)
+
+    def test_listed_in_declaration_order(self):
+        self.defaults('z')
+        self.registry.config(name='plain', args={'a': True})
+        self.defaults('y', defaults_file='sub/y.gni')
+        self.assertEqual(
+            [
+                (config.name, config.defaults_file)
+                for config in self.registry.defaults_files()
+            ],
+            [('z', 'z.gni'), ('y', 'sub/y.gni')],
+        )
+
+    def test_needs_a_name(self):
+        with self.assertRaisesRegex(ConfigError, 'needs a named config'):
+            self.registry.config(defaults_file='d.gni', args={'a': True})
+
+    def test_is_a_gni_under_generated_defaults(self):
+        for path in ('d.gn', '/d.gni', '../d.gni', 'a//d.gni'):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ConfigError, 'not a .gni path'):
+                    self.defaults(defaults_file=path)
+
+    def test_holds_the_configs_own_args_alone(self):
+        for extra in (
+            {'configs': ['other']},
+            {'args_file': '//x.gni'},
+            {'secrets': {'k': 'K'}},
+        ):
+            with self.subTest(extra=extra):
+                with self.assertRaisesRegex(ConfigError, 'own args alone'):
+                    self.defaults(**extra)
+
+    def test_needs_args(self):
+        with self.assertRaisesRegex(ConfigError, 'has no args'):
+            self.defaults(args={})
+
+    def test_one_config_per_file(self):
+        self.defaults('one', defaults_file='d.gni')
+        with self.assertRaisesRegex(ConfigError, 'write the same'):
+            self.defaults('two', defaults_file='d.gni')
+
+
 class GnArgsResolveTest(unittest.TestCase):
     def setUp(self):
         self.registry = GnArgsRegistry()
@@ -384,8 +435,9 @@ class BuildersRegistryTest(unittest.TestCase):
         self.targets.tests.gtest_test(name='t')
         self.targets.bundle(name='suite', targets=['t'])
         builder = self._builder_with(targets='suite')
-        self.assertEqual(builder.targets.tests, ('t',))
-        self.assertEqual(builder.targets.compile, ('t',))
+        self.assertEqual(
+            builder.targets.gtest_tests, ({'name': 't', 'test': 't'},)
+        )
 
     def test_builder_bundle_errors_name_the_builder(self):
         with self.assertRaisesRegex(
@@ -487,6 +539,12 @@ class BuildersRegistryTest(unittest.TestCase):
         builder = self._builder_with()
         self.assertIsNone(builder.siso_remote_jobs)
         self.assertIsNone(builder.siso_reapi_priority)
+
+    def test_archive_isolates_is_off_unless_set(self):
+        self.assertFalse(self._builder_with().archive_isolates)
+        self.assertTrue(
+            self._builder_with('b2', archive_isolates=True).archive_isolates
+        )
 
     def test_siso_settings_take_defaults(self):
         self.builders.defaults.set(siso_remote_jobs=1440)
@@ -733,6 +791,59 @@ class BuilderConfigTest(unittest.TestCase):
             )
 
 
+class BraveConfigTest(unittest.TestCase):
+    def test_a_builder_spec_defaults_to_nothing_set(self):
+        brave_config = builder_config.builder_spec(
+            gclient_config=builder_config.gclient_config(),
+            chromium_config=builder_config.chromium_config(
+                target_platform='linux'
+            ),
+        ).brave_config
+        self.assertFalse(brave_config.is_brave_release_build)
+        self.assertFalse(brave_config.ignore_patch_version_number)
+        self.assertFalse(brave_config.use_brave_hermetic_toolchain)
+
+    def test_takes_bools_only(self):
+        with self.assertRaisesRegex(
+            ConfigError, 'use_brave_hermetic_toolchain must be a bool'
+        ):
+            builder_config.brave_config(use_brave_hermetic_toolchain='yes')
+
+    def test_a_release_build_keeps_the_patch_version_number(self):
+        with self.assertRaisesRegex(ConfigError, 'cannot ignore the patch'):
+            builder_config.brave_config(
+                is_brave_release_build=True, ignore_patch_version_number=True
+            )
+
+    def test_a_builder_spec_takes_a_brave_config(self):
+        with self.assertRaisesRegex(ConfigError, 'brave_config must be'):
+            builder_config.builder_spec(
+                gclient_config=builder_config.gclient_config(),
+                chromium_config=builder_config.chromium_config(
+                    target_platform='linux'
+                ),
+                brave_config={'is_brave_release_build': True},
+            )
+
+
+class GclientGlobalVarsTest(unittest.TestCase):
+    def test_are_sorted_and_frozen(self):
+        global_vars = builder_config.gclient_config(
+            global_vars={'b': 1, 'a': True}
+        ).global_vars
+        self.assertEqual(list(global_vars.items()), [('a', True), ('b', 1)])
+        with self.assertRaises(TypeError):
+            global_vars['a'] = False
+
+    def test_leave_init_and_syncs_own_vars_alone(self):
+        with self.assertRaisesRegex(
+            ConfigError, 'global_vars cache_dir, target_os are written'
+        ):
+            builder_config.gclient_config(
+                global_vars={'target_os': 'linux', 'cache_dir': '/c'}
+            )
+
+
 class CheckBuilderSpecTest(unittest.TestCase):
     def _builder(self, *, target_os=(), custom_vars=None, **chromium_config):
         gn_args = GnArgsRegistry()
@@ -874,7 +985,7 @@ class TargetsRegistryTest(unittest.TestCase):
             [['--a', '--m2', '--outer'], ['--m1', '--m2', '--outer']],
         )
 
-    def test_compile_targets_are_the_additional_ones_then_the_binaries(self):
+    def test_a_bundle_expands_to_its_tests_and_compile_targets(self):
         expanded = self.targets.expand(
             self.targets.bundle(
                 targets=['b', 'b_too', 'w'],
@@ -882,8 +993,10 @@ class TargetsRegistryTest(unittest.TestCase):
             )
         )
         self.assertEqual(expanded.additional_compile_targets, ('chrome',))
-        self.assertEqual(expanded.compile, ('chrome', 'b', 'w'))
-        self.assertEqual(expanded.tests, ('b', 'b_too', 'w'))
+        self.assertEqual(
+            [(test['name'], test['test']) for test in expanded.gtest_tests],
+            [('b', 'b'), ('b_too', 'b'), ('w', 'w')],
+        )
 
     def test_a_test_included_twice_is_an_error(self):
         self.targets.bundle(name='first', targets=['a'])

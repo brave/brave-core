@@ -3,7 +3,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import brave_chromium_utils
 import chromium_presubmit_overrides
+
+with brave_chromium_utils.sys_path('//brave/tools/cr'):
+    import test_filters
 
 PRESUBMIT_VERSION = '2.0.0'
 
@@ -14,30 +18,31 @@ def CheckToModifyInputApi(input_api, _output_api):
     return []
 
 
-# Ensure that all entries in the filter files start with the minus.
-def CheckFilterEntriesStartWithMinus(input_api, output_api):
-    files_to_check = (r'.+\.filter$',)
-    files_to_skip = ()
+def CheckFilterFilesAreCanonical(input_api, output_api):
+    """Every changed filter file is in the canonical form `test_filters.py`
+    keeps: its entries sorted under the reasons for them."""
 
     def file_filter(f):
-        return input_api.FilterSourceFile(
-            f, files_to_check=files_to_check, files_to_skip=files_to_skip
-        )
+        return input_api.FilterSourceFile(f, files_to_check=(r'.+\.filter$',))
 
     items = []
     for f in input_api.AffectedSourceFiles(file_filter):
-        for lineno, line in enumerate(f.NewContents(), 1):
-            # Skip empty lines and comments.
-            if not line or line.startswith('#'):
-                continue
-            if not line.startswith('-'):
-                items.append(f'{f.LocalPath()}:{lineno} {line}')
+        name = input_api.os_path.relpath(
+            f.AbsoluteLocalPath(), input_api.PresubmitLocalPath()
+        ).replace(input_api.os_path.sep, '/')
+        problems = test_filters.FilterFile.parse(
+            name, input_api.ReadFile(f)
+        ).problems
+        items += [f'test/filters/{name}:{problem}' for problem in problems]
 
     if not items:
         return []
-
     return [
         output_api.PresubmitError(
-            "Entries in upstream test filters should start with '-'", items
+            'Filter files are not in canonical form. Run '
+            '`vpython3 tools/cr/test_filters.py format` for all but lines '
+            'that are neither entries nor comments, and edit them with '
+            '`vpython3 tools/cr/test_filters.py`.',
+            items,
         )
     ]

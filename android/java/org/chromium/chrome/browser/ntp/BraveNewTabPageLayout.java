@@ -85,7 +85,6 @@ import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.rate.RateUtils;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
 import org.chromium.chrome.browser.settings.BraveNewsPreferencesV2;
@@ -93,6 +92,7 @@ import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.chrome.browser.suggestions.tile.BraveMostVisitedTilesLayoutBase;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabAttributes;
+import org.chromium.chrome.browser.tab.TabObserver;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelUtils;
 import org.chromium.components.browser_ui.settings.SettingsNavigation;
@@ -101,6 +101,7 @@ import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
 import org.chromium.ui.base.WindowAndroid;
+import org.chromium.url.GURL;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,6 +147,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
     private @Nullable NewTabTakeoverDisclosureTooltipController mDisclosureTooltipController;
     private boolean mShouldAutoDisplayNewTabTakeoverDisclosureTooltip;
+    private @Nullable TabObserver mTabObserver;
 
     private @Nullable PopupWindowTooltip mTopSitesTooltip;
     private boolean mTopSitesTooltipScrolledAway;
@@ -358,6 +360,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             initilizeSponsoredTab();
         }
         getAndShowNTPImage();
+        addTabObserver();
 
         if (OnboardingPrefManager.getInstance().isFromNotification()) {
             ((BraveActivity) mActivity).showOnboardingV2(false);
@@ -471,9 +474,12 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
         if (mNtpAdapter == null) {
             if (mActivity != null && !mActivity.isDestroyed() && !mActivity.isFinishing()) {
+                Profile profile = assertNonNull(mProfile);
                 mNtpAdapter =
                         new BraveNtpAdapter(
                                 mActivity,
+                                profile,
+                                UserPrefs.get(profile),
                                 this,
                                 Glide.with(mActivity),
                                 mNewsItemsFeedCard,
@@ -573,7 +579,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     keepPosition();
                 }
             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                Log.e(TAG, "setNtpRecyclerView " + e);
+                Log.e(TAG, "setNtpRecyclerView", e);
             }
         } else {
             keepPosition();
@@ -617,7 +623,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             Tab tab = BraveActivity.getBraveActivity().getActivityTab();
                             tabId = tab != null ? tab.getId() : -1;
                         } catch (BraveActivity.BraveActivityNotFoundException e) {
-                            Log.e(TAG, "onScrollStateChanged " + e);
+                            Log.e(TAG, "onScrollStateChanged", e);
                         }
                         if (newState == RecyclerView.SCROLL_STATE_IDLE) {
                             assertNonNull(mRecyclerView);
@@ -840,7 +846,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                                 10);
             }
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "keepPosition " + e);
+            Log.e(TAG, "keepPosition", e);
         }
     }
 
@@ -949,6 +955,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         if (mDisclosureTooltipController != null) {
             mDisclosureTooltipController.dismiss();
         }
+        removeTabObserver();
 
         if (mWorkerTask != null && mWorkerTask.getStatus() == AsyncTask.Status.RUNNING) {
             mWorkerTask.cancel(true);
@@ -976,7 +983,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             try {
                 BraveActivity.getBraveActivity().setNewsItemsFeedCards(mNewsItemsFeedCard);
             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                Log.e(TAG, "onDetachedFromWindow " + e);
+                Log.e(TAG, "onDetachedFromWindow", e);
             }
         }
 
@@ -1155,7 +1162,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             BraveActivity.getBraveActivity().setNewsItemsFeedCards(mNewsItemsFeedCard);
             BraveActivity.getBraveActivity().setLoadedFeed(true);
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "getFeed " + e);
+            Log.e(TAG, "getFeed", e);
         }
     }
 
@@ -1222,7 +1229,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             try {
                                 BraveActivity.getBraveActivity().setComesFromNewTab(false);
                             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                                Log.e(TAG, "processFeed " + e);
+                                Log.e(TAG, "processFeed", e);
                             }
                         });
     }
@@ -1303,7 +1310,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     }
 
     protected boolean useFixedMVTLayout() {
-        return !UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+        return !UserPrefs.get(assertNonNull(mProfile))
                 .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE);
     }
 
@@ -1330,7 +1337,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         } else {
             maybeResetSponsoredRichMediaBackground();
 
-            if (UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            if (UserPrefs.get(assertNonNull(mProfile))
                             .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE)
                     && mSponsoredTab != null
                     && NTPImageUtil.shouldEnableNTPFeature()) {
@@ -1559,6 +1566,28 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     }
                 }
             };
+
+    private void addTabObserver() {
+        removeTabObserver();
+        mTabObserver =
+                new TabObserver() {
+                    @Override
+                    public void onPageLoadStarted(Tab tab, GURL url) {
+                        if (mDisclosureTooltipController != null) {
+                            mDisclosureTooltipController.dismiss();
+                        }
+                    }
+                };
+        getTab().addObserver(mTabObserver);
+    }
+
+    private void removeTabObserver() {
+        if (mTabObserver == null) {
+            return;
+        }
+        getTab().removeObserver(mTabObserver);
+        mTabObserver = null;
+    }
 
     public void setTab(Tab tab) {
         mTab = tab;

@@ -276,6 +276,7 @@ impl From<bool> for Dst {
 /// assert_eq!(o.seconds(), 18_000);
 /// ```
 #[inline]
+#[track_caller]
 pub const fn offset(hours: i8) -> Offset {
     Offset::constant(hours)
 }

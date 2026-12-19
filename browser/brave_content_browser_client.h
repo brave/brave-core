@@ -146,7 +146,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   content::ContentBrowserClient::WebSocketOptions GetWebSocketOptions(
       content::RenderFrameHost* frame) override;
 
-  bool WillInterceptWebSocket(content::RenderFrameHost* frame) override;
+  bool WillInterceptWebSocket(
+      content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context) override;
 
   void WillCreateWebTransport(
       int process_id,
@@ -186,6 +188,10 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
                          const GURL& request_url,
                          const GURL& document_url,
                          blink::mojom::ReferrerPtr* referrer) override;
+
+  void OnNavigationCreated(
+      content::NavigationHandle& navigation,
+      content::RenderFrameHost& current_frame_host) override;
 
   bool IsHandledURL(const GURL& url) override;
 
@@ -244,6 +250,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       const base::CommandLine& command_line,
       int child_process_id,
       content::PosixFileDescriptorInfo* mappings) override;
+  bool IsFileAccessAllowed(const base::FilePath& path,
+                           const base::FilePath& absolute_path,
+                           const base::FilePath& profile_path) override;
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -258,6 +267,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   template <template <typename> class T>
   void CreateChromeWebSocket(
       content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context,
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
       const std::optional<std::string>& user_agent,

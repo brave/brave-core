@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">قائمة القراءة</translation>
 <translation id="4590997608186539865">قائمة التشغيل</translation>
 <translation id="8027460023387054992">أداة تلخيص الدردشة</translation>
-<translation id="8730621377337864115">تم</translation>
-<translation id="730042046912793465">هذا</translation>
-<translation id="2055363275850890030">نافذة خاصة</translation>
-<translation id="9133213713928851646">لا يتذكر Brave أبدا ما تفعله أنت في نافذة خاصة. لن تظهر المواقع التي تزورها في سجلك، وتختفي ملفات تعريف الارتباط عند الانتهاء. رغم ذلك، فإن النوافذ الخاصة لا تجعلك مجهول الهوية تماما على الإنترنت.</translation>
-<translation id="5280085559200511517">لا يتذكر Brave أبدًا ما تفعله في نافذة خاصة. لن تظهر المواقع التي تزورها في سجلك. تختفي ملفات تعريف الارتباط وبيانات النموذج وبيانات الموقع عند إغلاق كل النوافذ الخاصة المفتوحة. قد يبقى نشاطك مرئيًا لمزود خدمة الإنترنت الخاص بك ومراقبي الشبكة السلبيين أو مشغلّك (إذا كنت تستخدم جهاز أو شبكة عمل).</translation>
-<translation id="2517912602053665378">للمزيد من الخصوصية، افتح نافذة خاصة مع Tor.</translation>
-<translation id="8759753423332885148">اعرف المزيد.</translation>
-<translation id="8611976753572844841">نافذة خاصة مزودة باتصال بشبكة Tor</translation>
-<translation id="1645589858096839236">لا يحفظ Brave أبدًا نشاط التصفح من نافذة خاصة. باستخدام اتصال بشبكة Tor، يصعب على المواقع رؤية عنوان الـ IP الخاص بك الحقيقي كما يتعذر على مراقبي الشبكة رؤية المواقع التي تقوم بزيارتها. ولكن إذا كان أمنك الشخصي يعتمد على كون هويتك مخفية، فاستخدم متصفح Tor بدلًا من ذلك.</translation>
-<translation id="7919374705736538787">بحث خاص باستخدام</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">بالبحث الخاص، ستستخدم Brave DuckDuckGo للبحث في النوافذ الخاصة. DuckDuckGo لا يتتبع سجل البحث الخاص بك، حتى تتمكن من البحث بشكل خاص.</translation>
-<translation id="1925197199485958903">في النوافذ الخاصة مع Tor، DuckDuckGo هو محرك البحث الافتراضي. من الصعب استخدام بعض محركات البحث الشائعة الأخرى مع Tor. DuckDuckGo لا يتبع سجل البحث الخاص بك ؛ ومع Tor، لا يعرف عنوان IP الخاص بك.</translation>
-<translation id="4371533307685765155">بحث بـ DuckDuckGo</translation>
-<translation id="548478195417408221">اجعل النوافذ الخاصة أكثر خصوصية</translation>
-<translation id="3294503279952534143">هذه النافذة الخاصة أكثر خصوصية</translation>
-<translation id="6126226144537295436">مزود باتصال بشبكة Tor</translation>
-<translation id="8541421872680304667">يقوم Tor بإخفاء عنوان الـ IP الخاص بك عن المواقع التي تقوم بزيارتها، عن طريق توجيه تصفحك عبر عدة خوادم خاصة بشبكة Tor قبل أن يصل إلى وجهتك. يمكن أن يقوم Tor بإبطاء التصفح وقد يقوم بمنع بعض المواقع من العمل على الإطلاق.</translation>
-<translation id="8897548669448660973">يؤدي استخدام النوافذ الخاصة فقط إلى تغيير ما يقوم به Brave في جهازك لا يغير سلوك أي شخص آخر. يقوم Tor بإخفاء عنوان الـ IP الخاص بك عن المواقع التي تقوم بزياراتها ويجعل الأمر أكثر صعوبةً إلى حدٍ ما، ولكن الأمر لا يكون مستحيلًا على مزود خدمة الإنترنت أو صاحب العمل لمعرفة المواقع التي تقوم بزيارتها. افتح نافذة خاصة باستخدام Tor من القائمة، أو باستخدام [[ key ]].</translation>
-<translation id="6975708438781948564">اعرف المزيد عن Tor في Brave</translation>
-<translation id="4712050378540986986">حالة متصفّح Tor</translation>
-<translation id="1939334281379458295">تم توصيل برنامج Tor بنجاح</translation>
+<translation id="1493864413507930903">تم إنشاء اتصال Tor</translation>
 <translation id="8030169304546394654">قُطع الاتصال</translation>
 <translation id="2701204441419443612">لا يزال الاتصال قائمًا...</translation>
 <translation id="8813986611396294203">هناك بعض البطء في شبكة Tor</translation>
 <translation id="2795840524629682765">فشل اتصال Tor</translation>
-<translation id="9102894004288640876">Tor في طور الاتصال... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">هل تواجه مشكلات في الاتصال؟ جرب <ph name="BEGIN_LINK"/>إيقاف تشغيل<ph name="END_LINK"/> النافذة الخاصة ذات برنامج Tor وشغلها مرة أخرى في الإعدادات.</translation>
+<translation id="5156472750652749040">جارٍ تهيئة خدمة Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">افتح <ph name="BEGIN_LINK"/>إعدادات Brave<ph name="END_LINK"/>، وقم بتعطيل نافذة التصفح المتخفٍ في متصفح Tor، ثم أعد تمكينها.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>لا تزال تواجه مشكلة؟<ph name="END_BOLD"/>حاول استخدام<ph name="BEGIN_BRIDGES_LINK"/>جسور<ph name="END_BRIDGES_LINK"/>أو<ph name="BEGIN_SUPPORT_LINK"/>تواصل مع الدعم<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">تواصل مع الدعم.</translation>
+<translation id="408336132633586393">نافذة خاصة</translation>
+<translation id="3536812033901548623">نافذة متصفّح Tor</translation>
+<translation id="4005777494997050678">إخفاء المعلومات</translation>
+<translation id="6907033119777296762">إظهار المعلومات</translation>
+<translation id="944340256927461196">لا تترك أي أثر على جهازك</translation>
+<translation id="2063044449012253966">لن تظهر المواقع التي تزورها في النوافذ الخاصة في سجل البحث الخاص بك. تختفي ملفات تعريف الارتباط وبيانات الاستمارة وبيانات الموقع بمجرد إغلاق جميع النوافذ الخاصة.</translation>
+<translation id="7395764193745523646">ظهور التصفح</translation>
+<translation id="8435098045013317895">نودّ لفت انتباهك إلى أنه-حتى في النوافذ الخاصة-قد يظل نشاط التصفح الخاص بك مرئيًا لمزود خدمة الإنترنت أو مراقبي الشبكة أو مشغّلك (إذا كنت تستخدم جهاز/شبكة عمل).</translation>
+<translation id="809108739754887762">الأمان وإخفاء الهوية</translation>
+<translation id="2517912602053665378">للمزيد من الخصوصية، افتح نافذة خاصة مع Tor.</translation>
+<translation id="3084785415910541247">حول نوافذ متصفّح Tor</translation>
+<translation id="3834838357000243521">مع اتصال Tor، يصبح من الأصعب على المواقع رؤية عنوان بروتوكول الإنترنت الحقيقي الخاص بك، وعلى مراقبي الشبكة معرفة المواقع التي تزورها.</translation>
+<translation id="198090922595821447">إذا كانت سلامتك الشخصية تعتمد على بقائك مجهول الهوية، فاستخدم متصفح Tor.</translation>
 <translation id="4272382368346338917">المرشحات الإضافية</translation>
 <translation id="8949292968394988358">تحذير: سيؤدي تشغيل العديد من المرشحات إلى انخفاض الأداء</translation>
 <translation id="8686201964111147748">إجمالي الإعلانات وبرامج التتبع التي تم حجبها:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">هذه صفحة خطأ. ولا يمكن الإبلاغ عنها باعتبارها موقعًا مُعطلًا.</translation>
 <translation id="6367576083705149078">إذا قدمت معلومات الاتصال، فسيتم تخزينها للتقارير المستقبلية.</translation>
 <translation id="6806248680442980382">نشكرك على تقديم المساعدة في أن يصبح Brave أفضل للجميع. لن يحتوي هذا التقرير إلا على المعلومات اللازمة لنا لإصلاح هذا الموقع.</translation>
+<translation id="8759753423332885148">اعرف المزيد.</translation>
 <translation id="8731661215617360873">حدد خيارًا واحدًا</translation>
 <translation id="2805770823691782631">تفاصيل إضافية</translation>
 <translation id="8447940165862889275">(اختياري)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">الإيرادات النقدية</translation>
 <translation id="3866249974567520381">الوصف</translation>
 <translation id="8605272644314973683">مكافآت Brave</translation>
+<translation id="8730621377337864115">تم</translation>
 <translation id="298067735430872465">أرباح من الإعلانات</translation>
 <translation id="1418534671788496616">عرض تاريخ الإيداع</translation>
 <translation id="3412655388715513818">استبعاد هذا الموقع</translation>
@@ -906,7 +898,7 @@
 <translation id="1939235910515558387">ابدأ مع محفظة Brave في غضون دقائق</translation>
 <translation id="5844138175312846408">هل لديك محفظة بالفعل؟</translation>
 <translation id="772643556080081594">أريد محفظة للعرض فقط</translation>
-<translation id="5324869722853875525">الحقوق محفوظة ©لشركة Brave Software Inc لعام 2025، إن Brave وشعار Brave علامتان تجاريتان لشركة Brave Software, Inc. قد تكون أسماء المنتجات والشعارات الأخرى علامات تجارية لشركاتها المعنية. جميع الحقوق محفوظة.</translation>
+<translation id="3294769437437719185">الحقوق محفوظة ©لشركة Brave Software Inc لعام 2026، إن Brave وشعار Brave علامتان تجاريتان لشركة Brave Software, Inc. قد تكون أسماء المنتجات والشعارات الأخرى علامات تجارية لشركاتها المعنية. جميع الحقوق محفوظة.</translation>
 <translation id="7501957181231305652">أو</translation>
 <translation id="375882617301124395">قم بعمل نسخة احتياطية من crypto wallet</translation>
 <translation id="5024543173656851695">أُدرك أنه في حال فقدت كلمات الاسترداد الخاصة بي، فلن أتمكن من الوصول إلى محفظة التشفير الخاصة بي.</translation>
@@ -1054,6 +1046,8 @@
 <translation id="42126664696688958">تصدير</translation>
 <translation id="1366855498335432549">إيداع</translation>
 <translation id="3852653589653889099">إخفاء الحساب</translation>
+<translation id="7894551779794125350">إظهار الحساب</translation>
+<translation id="4905092798795191201">إظهار</translation>
 <translation id="790104325876206743">إعدادات الحساب</translation>
 <translation id="8856844353253421399">آخر تحديث منذ <ph name="TIME_AGO"/></translation>
 <translation id="6322030314101903925">لا توجد أصول متاحة</translation>
@@ -1091,13 +1085,6 @@
 <translation id="3586931643579894722">إخفاء التفاصيل</translation>
 <translation id="7702907602086592255">النطاق</translation>
 <translation id="3586752056660754651">توقيع</translation>
-<translation id="4217653732094303705">مفتاح التشفير العام</translation>
-<translation id="3484981968509595506">يطلب DApp مفتاح التشفير العام الخاص بك</translation>
-<translation id="2300240008330189182">يطلب <ph name="URL"/> مفتاح التشفير العام الخاص بمحفظتك. إذا وافقت على منح المفتاح لهذا الموقع، فسيكون قادرًا على إنشاء رسائل مشفرة لك.</translation>
-<translation id="3340247553212049934">تزويد</translation>
-<translation id="1619778919922494944">يرغب هذا التطبيق اللامركزي في قراءة هذه الرسالة لإكمال طلبك</translation>
-<translation id="714506544401754321">فك تشفير الرسالة</translation>
-<translation id="5039804452771397117">سماح</translation>
 <translation id="9032898664193335413">هل تسمح لهذا التطبيق بإنفاق <ph name="TOKEN_SYMBOL"/>؟</translation>
 <translation id="854606191596163710">بمنح هذا الإذن، أنت تسمح لهذا التطبيق بسحب <ph name="VALUE"/> وأتمتة المعاملات نيابة عنك.</translation>
 <translation id="8786100550345425552">تعديل الأذونات</translation>
@@ -1144,8 +1131,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> حسابات متصلة</translation>
 <translation id="4804818685124855865">قطع الاتصال</translation>
 <translation id="4305817255990598646">تبديل</translation>
-<translation id="3423275441470187644">الثقة</translation>
-<translation id="2391762656119864333">إبطال</translation>
 <translation id="9218424917282368512">تغيير الشبكة</translation>
 <translation id="7526139040829362392">تغير الحساب</translation>
 <translation id="5565735124758917034">نشط</translation>
@@ -1307,6 +1292,12 @@
 <translation id="4642769870132666012">المعاملة التالية</translation>
 <translation id="6917555475950364314">المعاملة السابقة</translation>
 <translation id="5305367377612487857">رفض معاملات <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">تعيين الموافقة على الكل</translation>
+<translation id="2796975414977418832">يتيح هذا للمُنفِق أدناه نقل كل رمز NFT تملكه في هذه المجموعة، بما في ذلك أي رموز NFT تستلمها لاحقًا.</translation>
+<translation id="1056898198331236512">تحذير</translation>
+<translation id="5152736799984934236">هل تريد منح هذا الموقع حق الوصول إلى جميع رموز NFT الخاصة بك؟</translation>
+<translation id="8574800409133185056">أنت على وشك السماح لـ <ph name="ADDRESS"/> بنقل كل رمز NFT في هذه المحفظة، بما في ذلك أي رموز تستلمها لاحقًا.</translation>
+<translation id="6303123556343351243">تأكيد على أي حال</translation>
 <translation id="4378475168089649292">تقنية سلسة الكتل</translation>
 <translation id="1904295039023858291">معيار "الرمز المميز"</translation>
 <translation id="9033453977881595182">مُعرّف "الرمز المميز"</translation>
@@ -1747,7 +1738,6 @@
 <translation id="9136462955850040542">متوافق مع الرموز المميزة غير قابلة للاستبدال (NFT) على Solana (SPL) وEthereum (ERC-721).</translation>
 <translation id="137671950541962857">تم جمعها</translation>
 <translation id="8849001918648564819">مخفي</translation>
-<translation id="4905092798795191201">إظهار</translation>
 <translation id="6167809958646114660">لا تظهر في المحفظة</translation>
 <translation id="6948667383954749033">وضع علامة بريد غير مزعج</translation>
 <translation id="5810047320613496595">البريد المزعج</translation>
@@ -1905,6 +1895,35 @@
 <translation id="1591562245178063882">هذا الشهر</translation>
 <translation id="2781977263564899470">احصل على بطاقة فعلية</translation>
 <translation id="3388543273143324626">استخدمها في المتاجر وأجهزة الصراف الآلي</translation>
+<translation id="1985213995572254005">التحقق من البطاقة</translation>
+<translation id="2337014485668045971">قبل أن تتمكن من رؤية أرقام البطاقة أو الإنفاق باستخدام بطاقة Brave مكافآت الخاصة بك، يحتاج Brave إلى التأكد من هويتك. يستغرق ذلك حوالي دقيقتين.</translation>
+<translation id="2132090614799678284">مطلوب لإصدار البطاقة</translation>
+<translation id="2354133342061642694">نفس التحقق من الهوية المطلوب لأي بطاقة خصم، حتى لا يتمكن أحد غيرك من الإنفاق من رصيد Brave مكافآت الخاص بك.</translation>
+<translation id="2340304584696196212">صورة الهوية وصورة سيلفي</translation>
+<translation id="7719863206024859058">أدخل بعض التفاصيل، وصوّر جواز سفرك أو رخصة القيادة، والتقط صورة سيلفي.</translation>
+<translation id="7244819353903542664">يستمر في علامة تبويب جديدة</translation>
+<translation id="3250021779826199434">أكمل العملية هناك، ثم أعد فتح محفظة Brave. بعد الموافقة على التحقق، ستظهر أرقام هذه البطاقة.</translation>
+<translation id="2605643000790781969">متصفحك. محفظتك. أموالك.</translation>
+<translation id="1926189282107219647">تجمع محفظة Brave بطاقاتك وعملاتك المشفرة ومكافآتك في مكان واحد. تعمل بطاقة Brave مكافآت الخاصة بك في أي مكان تُقبل فيه Mastercard. محفظة ذاتية الحفظ تدعم Ethereum وسلاسل EVM وSolana وFileCoin وbitcoin وغيرها.</translation>
+<translation id="983684149370309991">ابدأ باستخدام حساب جديد</translation>
+<translation id="4607493634052853691">أعدّ محفظة Brave في دقائق.</translation>
+<translation id="7030074826345647106">استورد عبارة الاسترداد من أي محفظة.</translation>
+<translation id="6049908226336744328">تعرّف على <ph name="TEXT_BEFORE"/>بطاقة Brave<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">أضفها الآن لتبدأ محفظتك في الكسب منذ اليوم الأول. يمكنك التخطي وتفعيلها من محفظتك في أي وقت تشاء.</translation>
+<translation id="4392845893581178111">بطاقتك جاهزة للتفعيل</translation>
+<translation id="1343886829160211173">اكسب من 1 إلى 5% من قيمة مشترياتك على شكل BAT</translation>
+<translation id="137730856121789363">اكسب من إعلانات Brave أثناء التصفح</translation>
+<translation id="9139933811754364594">اكسب عائدًا سنويًا (APY) بنسبة 4.5% على رصيدك</translation>
+<translation id="8955879524711835843">بدون رسوم شهرية أو سنوية</translation>
+<translation id="7366202283814391889">إضافة بطاقة Brave</translation>
+<translation id="7852701490970071991">محفظتك جاهزة</translation>
+<translation id="6898163064315484203">أصبح كل شيء جاهزًا. افتح المحفظة لتبدأ الإرسال والاستلام والدفع باستخدام Brave.</translation>
+<translation id="8643021005896311803">فتح المحفظة</translation>
+<translation id="9153261564927493725">بطاقاتك والعملات المشفرة والمكافآت</translation>
+<translation id="7322924119179955724">أعدّ محفظتك لفتح بطاقة مكافآت Brave. استورد البطاقات المحفوظة واكسب BAT.</translation>
+<translation id="4472575034687746823">الخطوات الأولى</translation>
+<translation id="5137902393144339192">يستغرق نحو دقيقة</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">مشغِّل تور</translation>
 <translation id="3745016858329272300">معلومات عامة</translation>
 <translation id="4045404575593562245">أحداث تحكم تور</translation>
@@ -2127,6 +2146,9 @@
 <translation id="2158862020143233462">تبديل طرق الحماية</translation>
 <translation id="3010280727642018218">تبديل JavaScript</translation>
 <translation id="8324318899000695659">حظر العناصر</translation>
+<translation id="1431178128425877663">لقطة شاشة للمنطقة المحددة</translation>
+<translation id="1996136784280719078">لقطة شاشة للمنطقة المرئية</translation>
+<translation id="8628246278890401031">لقطة شاشة للصفحة كاملة</translation>
 <translation id="188822869499214197">عرض المخطط الفقاعي لقائمة التشغيل</translation>
 <translation id="3202536111478033084">تجميع علامات التبويب على الأصل الحالي</translation>
 <translation id="6002210667729577411">نقل المجموعة إلى نافذة جديدة</translation>
@@ -2172,6 +2194,15 @@
 <translation id="4711475997833555304">أنشئ بريدًا إلكترونيًا عشوائيًا يعيد توجيه الرسائل إلى صندوق الوارد الخاص بك.</translation>
 <translation id="5663901348199429994">معرّفات البريد الإلكتروني الخاصة بك</translation>
 <translation id="2796584247246518451">حاوية مؤقتة جديدة</translation>
+<translation id="3245820442044726291">علامة تبويب جديدة في الحاوية 1</translation>
+<translation id="2334911887877544075">علامة تبويب جديدة في الحاوية 2</translation>
+<translation id="1602946385055480380">علامة تبويب جديدة في الحاوية 3</translation>
+<translation id="63388135083857943">علامة تبويب جديدة في الحاوية 4</translation>
+<translation id="3315024844132513863">علامة تبويب جديدة في الحاوية 5</translation>
+<translation id="7106865918745667398">علامة تبويب جديدة في الحاوية 6</translation>
+<translation id="1013900941967500002">علامة تبويب جديدة في الحاوية 7</translation>
+<translation id="6106988913692168608">علامة تبويب جديدة في الحاوية 8</translation>
+<translation id="6193379559520495580">علامة تبويب جديدة في الحاوية 9</translation>
 <translation id="8591883849678260674">عرض الصفحة الأصلية</translation>
 <translation id="1969654232209826429">دقائق للقراءة</translation>
 <translation id="4101707289420716287">إيقاف تشغيل قارئ السرعة</translation>
@@ -2456,6 +2487,7 @@
 <translation id="6671495933530132209">نسخ الصورة</translation>
 <translation id="6864459304226931083">تنزيل الصورة</translation>
 <translation id="6323406350879995440">الفتح في علامة تبويب</translation>
+<translation id="7937103756031239024">تنزيل جميع الملفات</translation>
 <translation id="6332876390231524389">محتويات علامة التبويب الحالية</translation>
 <translation id="6397861830483632092">فتح علامات التبويب…</translation>
 <translation id="802080272588201037">الإشارات المرجعية…</translation>
@@ -2470,6 +2502,11 @@
 <translation id="821070843380699990">يرجى تجربة استعلام مختلف</translation>
 <translation id="241415280196701326">مساحات العمل الأخيرة</translation>
 <translation id="5388053981690151266">محادثة جديدة في مساحة العمل هذه</translation>
+<translation id="8859000010726406494">جارٍ الإنشاء</translation>
+<translation id="9092594036947304891">الاستجابة جاهزة</translation>
+<translation id="6099995078885859116">في انتظار موافقتك</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">استجابتك جاهزة</translation>
 <translation id="7097822247923237815">دردشة مؤقتة</translation>
 <translation id="7481750859362986254">لن يتم حفظ هذه الدردشة في سجلك أو استخدام أي من تخصيصات أو ذكريات Leo.</translation>
 <translation id="4238305333951712482">تم تحديث الذاكرة: <ph name="MEMORY_CONTENT"/></translation>
@@ -2494,6 +2531,7 @@
 <translation id="8266605059880650542">تدوين بعض المعلومات عن الصفحة في وقت لاحق</translation>
 <translation id="5103625298494362646">يعمل وضع الوكيل مع النماذج التي تدعم الأدوات. النماذج غير المتوافقة مخفية من هذه القائمة.</translation>
 <translation id="3397808797783614750">قد تؤدي تمكين الذكاء الاصطناعي للتصفح تلقائيًا نيابةً عنك إلى عواقب ضارة وغير مقصودة تتعلق بالخصوصية والشؤون المالية والتواصل عبر الإنترنت. <ph name="LINK_BEFORE"/>تعرف على المزيد<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">تصفح Leo AI</translation>
 <translation id="4522025297473237294">تحذير أمني</translation>
 <translation id="717245811623757038">طلب إذن الأداة</translation>
 <translation id="6077070599873946984">يحتاج ذكاء Brave الاصطناعي إلى إذنك بشأن: <ph name="TOOL_LABEL"/></translation>
@@ -2593,7 +2631,6 @@
 <translation id="1706715315466634757">الأسماء المستعارة للبريد الإلكتروني</translation>
 <translation id="7087933122203937032">أنشئ عناوين فريدة وعشوائية يتم توجيهها إلى عنوان بريدك الإلكتروني في حساب Brave ويمكن حذفها في أي وقت. احمِ عنوان بريدك الإلكتروني الفعلي ضد الكشف أو استخدام المعلنين له.</translation>
 <translation id="8057865981284642090">لاستخدام الأسماء المستعارة للبريد الإلكتروني، تحتاج إلى تسجيل الدخول إلى حسابك على Brave. ابدأ بالنقر على الزر أدناه.</translation>
-<translation id="4472575034687746823">الخطوات الأولى</translation>
 <translation id="3000160751117721864">ما هي المواقع الدعائية؟</translation>
 <translation id="8370801182970639038">تلقائي (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">محركات البحث الممكّنة</translation>
@@ -2628,6 +2665,8 @@
 <translation id="2910653812138226931">تساعد إعلانات صفحة التبويب الجديدة في إبقاء Brave مجانيًا. إذا كنت تستخدم <ph name="SITE_NAME"/>، فأنت تدعم مهمة Brave. يمكنك تعطيلها في أي وقت. <ph name="LINK_BEGIN"/>معرفة المزيد<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">تساعد إعلانات صفحة التبويب الجديدة في إبقاء Brave مجانيًا. إذا كنت تستخدمها، فأنت تدعم مهمة Brave. <ph name="LINK_BEGIN"/>معرفة المزيد<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">إحصائيات</translation>
+<translation id="1368293912421988271">برعاية</translation>
+<translation id="149263073689134304">ساعد في دعم مهمة Brave لبناء ويب مستقل يضع المستخدم أولاً من خلال الإعلانات المدعومة. نقيس أداء الإعلانات بشكل خاص، دون التعرف على هويتك. <ph name="LINK_BEGIN"/>معرفة المزيد/خيارات إلغاء الاشتراك<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">مكالمات الفيديو المشفرة مع Brave Talk</translation>
 <translation id="2671474274417808910">مكالمات مرتكزة على الخصوصية أولًا</translation>
 <translation id="2100665198270190500">تحدث</translation>
@@ -2680,6 +2719,7 @@
 <translation id="1896472873031845605">الإعدادات العامة</translation>
 <translation id="7205939464631857223">مسح جميع العناصر المحجوبة</translation>
 <translation id="3440043456924990296">الإعدادات التي تديرها المؤسسة</translation>
+<translation id="5039804452771397117">سماح</translation>
 <translation id="7053983685419859001">منع</translation>
 <translation id="5716230673298034837">السماح للكل</translation>
 <translation id="5279600392753459966">حجب الكل</translation>
@@ -2845,6 +2885,8 @@
 <translation id="7805768142964895445">الحالة</translation>
 <translation id="5747552184818312860">تاريخ انتهاء الصلاحية</translation>
 <translation id="8421945428836418371">إعادة الاتصال تلقائيًا</translation>
+<translation id="803155888130637182">السماح بحركة بيانات الشبكة المحلية (LAN)</translation>
+<translation id="312469806219696524">يتيح لك الوصول إلى الأجهزة على شبكتك المنزلية أو شبكة المكتب، مثل الطابعات أو المجلدات المشتركة.</translation>
 <translation id="1775187768313123375">توجيه البروكسي الذكي</translation>
 <translation id="1729266073247927443">توجيه البروكسي الذكي متوفر</translation>
 <translation id="8416695199565594645">يضمن توجيه حركة المرور من خلال خوادم بروكسي مخصصة للسماح بالوصول إلى المحتوى/المواقع المحظورة عادةً أو خدمات الجهات الخارجية.</translation>
@@ -2935,6 +2977,7 @@
 <translation id="451189393813405346">اسأل Leo</translation>
 <translation id="1602850501393095406">اضغط ↑ للإبراز</translation>
 <translation id="8367705492654390392">اطرح أي سؤال</translation>
+<translation id="7244061187185055290">صِف بكلمات قليلة ما تبحث عنه</translation>
 <translation id="8525248723479742219">تشغيل لاحقًا</translation>
 <translation id="1751249301761991853">شخصي</translation>
 <translation id="1122068467107743258">العمل</translation>
@@ -2960,6 +3003,121 @@
 <translation id="7858444547014304753">معرّف الشراء غير صالح</translation>
 <translation id="2016076837307423164">فشل جلب بيانات الاعتماد</translation>
 <translation id="3890481923176188801">لم يتم العثور على الشراء</translation>
+<translation id="1597517810257794849">ملخص Brave Shields</translation>
+<translation id="6527203443168158308">ملخص Brave Shields الخاص بك أصبح جاهزًا!</translation>
+<translation id="7740269428140034641">منذ <ph name="MONTH_YEAR"/>، تحافظ Brave Shields على أمانك من خلال حظر الإعلانات وأدوات التتبع التابعة لجهات خارجية</translation>
+<translation id="4435992432129519269">هذا يعني <ph name="DAYS"/> من التصفح براحة بال!</translation>
+<translation id="2690057392846590355">تحافظ Brave Shields على أمانك من خلال حظر الإعلانات وأدوات التتبع التابعة لجهات خارجية</translation>
+<translation id="4884981877882378842">حول بيانات ملخصك</translation>
+<translation id="5115525904151228340">إعلانات &amp;تم حظر أجهزة التعقب</translation>
+<translation id="6324794422329272807">كان كل منها يريد مراقبتك أو إنشاء ملف تعريف عنك أو مقاطعتك، ولم ينجح أي منها في ذلك</translation>
+<translation id="8907201353862732694">من وقت الانتظار تم توفيره</translation>
+<translation id="7185713382620185902">وقت تقضيه فيما جئت من أجله، لا فيما جاء من أجلك</translation>
+<translation id="1751346303675532075">من البيانات تم توفيرها</translation>
+<translation id="2969277568375686523">كل إعلان يستهلك بيانات، وبياناتك ذهبت إلى ما كنت تريده فعلًا</translation>
+<translation id="607361999174882709">لا ترى Brave تصفحك أبدًا. تبقى هذه الأعداد التقريبية على جهازك.</translation>
+<translation id="231099825924183065">النشر على X</translation>
+<translation id="5917543368595659622">النشر على Reddit</translation>
+<translation id="7593571244416615643">سننسخ صورتك لتتمكن من لصقها في منشورك.</translation>
+<translation id="8539624905858785076">تعذّر نسخ الصورة. نزِّلها بدلًا من ذلك.</translation>
+<translation id="6381093333392985514">حظر Brave من أجلي <ph name="BLOCKED"/> من الإعلانات وأدوات التتبّع، ووفّر لي <ph name="TIME_SAVED"/> و<ph name="DATA_SAVED"/> من البيانات. <ph name="HASHTAG"/>. جرّبه:</translation>
+<translation id="6826437818303194402">حظر Brave من أجلي <ph name="BLOCKED"/> من الإعلانات وأدوات التتبّع</translation>
+<translation id="3981082468100234281">ملخّص Brave الخاص بي</translation>
+<translation id="7469812725309524274">منذ <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">احصل على Brave من brave.com</translation>
+<translation id="2943400156390503548">الشرائح</translation>
+<translation id="6839011575209473747">الشريحة <ph name="NUMBER"/> من <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">لا يوجد ما يُلخَّص بعد</translation>
+<translation id="8906328741446243630">لم يحظر Brave الكثير بعد. تصفّح لبعض الوقت ثم عُد لترى ما فعلته Shields من أجلك.</translation>
+<translation id="9045581292218513357">هذه إعلانات أكثر من عدد مفاتيح البيانو</translation>
+<translation id="6974727000749313705">هذا يعادل رزمة ورق كاملة، بإعلان واحد على كل ورقة</translation>
+<translation id="7846498484251570687">هذا يعادل ألف طائر ورقي من طيور الأوريغامي، وهو ما يكفي لتحقيق أمنية في اليابان</translation>
+<translation id="2434726204808465716">هذا أكثر من عدد كل النجوم التي يمكنك رؤيتها في سماء الليل</translation>
+<translation id="8677873140826691243">هذا يعادل واحدًا لكل يوم في حياة تمتد 68 عامًا</translation>
+<translation id="6227348687076790638">هذا يعادل واحدًا لكل شعرة في رأسك</translation>
+<translation id="3287289684488655844">هذا يكاد يملأ كل مقعد في أكبر ملعب في العالم</translation>
+<translation id="1966147410421897923">هذا يعادل عدد أنفاسك خلال أسبوع تقريبًا</translation>
+<translation id="496758040773230218">هذا يعادل واحدًا لكل ساعة خلال السنوات العشرين الماضية</translation>
+<translation id="4337152537854285085">هذا أكثر من كل بحيرات فنلندا (وفنلندا فيها بحيرات كثيرة)</translation>
+<translation id="4963019914165114841">هذا يعادل كل حبة أرز في كيس وزنه 5 كجم</translation>
+<translation id="6348050699332696649">هذا أكثر من كل جزر السويد (والسويد فيها جزر أكثر من أي دولة أخرى على وجه الأرض)</translation>
+<translation id="3071610868903345321">هذا يعادل الحشد الكامل في سباق إنديانابوليس 500، أكبر حدث رياضي ليوم واحد في العالم</translation>
+<translation id="3384736083564281908">هذا يعادل واحدًا لكل نوع نباتي معروف على وجه الأرض</translation>
+<translation id="7743656085003222066">هذا كيلومتر لكل إعلان (وهو ما يكفي للوصول إلى القمر)</translation>
+<translation id="7530730584118445417">هذا يعادل كيلوغرامًا لكل إعلان، أي أثقل من محطة الفضاء الدولية</translation>
+<translation id="3939410155694318482">هذا يقارب إعلانًا لكل كلمة في رواية "الحرب والسلام"</translation>
+<translation id="8358697632864452273">هذا بعدد كلمات قاموس أكسفورد الإنجليزي</translation>
+<translation id="5571305807913904637">هذا إعلان لكل نبضة قلب خلال أسبوع</translation>
+<translation id="5579833340517085586">هذا يعادل كيلومترًا لكل إعلان (يكفي للذهاب إلى القمر والعودة)</translation>
+<translation id="7501366198939721328">هذا يقارب إعلانًا لكل كلمة كتبها شكسبير</translation>
+<translation id="1456594665581376412">هذا يقارب إعلانًا لكل بكسل على شاشة عالية الدقة</translation>
+<translation id="2525716261810784860">هذا يعادل 11 يومًا متواصلًا من العدّ، بمعدل إعلان واحد في الثانية</translation>
+<translation id="602559126470298108">هذا أكثر من عدد القطع الخزفية على أشرعة دار أوبرا سيدني</translation>
+<translation id="3153639327269683085">هذا بعدد المسامير في برجي جسر البوابة الذهبية معًا</translation>
+<translation id="5932641238617513772">هذا بعدد كلمات رواية "البحث عن الزمن المفقود"، أطول رواية كُتبت على الإطلاق</translation>
+<translation id="4718975759821064361">هذا بعدد حيوانات الجنو في الهجرة الكبرى عبر السيرينغيتي</translation>
+<translation id="603654778693895576">هذا إعلان لكل شخص يعيش في برشلونة</translation>
+<translation id="5383502542328946675">هذا يقارب عدد الأحجار المستخدمة في هرم الجيزة الأكبر</translation>
+<translation id="5005362119544844580">هذا إعلان تلفزيوني واحد بالضبط لم تضطر إلى مشاهدته</translation>
+<translation id="1693337562644712684">هذا يكفي لتنظيف أسنانك جيدًا، ولو لمرة واحدة</translation>
+<translation id="1763815414430408209">هذا وقت تحضير قهوة بالمكبس الفرنسي من البداية إلى النهاية</translation>
+<translation id="2407596578797740219">هذه قيلولة قصيرة، فاذهب وخذها</translation>
+<translation id="8217725244629244987">هذه جلسة تركيز كاملة بتقنية بومودورو</translation>
+<translation id="6977838567113347038">هذه حصة يوغا مدتها ساعة، ناماستي</translation>
+<translation id="4147038589415996449">هذه مباراة كرة قدم كاملة مدتها 90 دقيقة</translation>
+<translation id="158321874624558225">هذا فيلم كامل، بما في ذلك شارة النهاية</translation>
+<translation id="3171377253733315701">هذه رحلة جوية قصيرة، من البوابة إلى البوابة</translation>
+<translation id="2827741487657810958">هذه يخنة مطهوّة ببطء، من البداية إلى النهاية</translation>
+<translation id="853295293393920685">هذا خبز محضّر من الصفر، بما في ذلك وقت التخمير</translation>
+<translation id="1004485059175412945">هذا يكفي للعب 18 حفرة كاملة من الغولف</translation>
+<translation id="5719123152692630672">هذا يعادل ماراثونًا كاملًا بوتيرة متوسطة</translation>
+<translation id="1969185263998355368">هذا أطول من أطول نهائي في تاريخ بطولة ويمبلدون</translation>
+<translation id="8684383984893273025">هذا يكفي لتسلّق قمة جبل فوجي</translation>
+<translation id="5924289301323663242">هذا يعادل رحلة طيران من نيويورك إلى لندن</translation>
+<translation id="220362675409106521">هذا يعادل نوم ليلة كاملة</translation>
+<translation id="3159531662395695204">هذا يكفي لمشاهدة ثلاثية سيد الخواتم بأكملها</translation>
+<translation id="5655594403778275903">هذا يكفي لمشاهدة موسم كامل من 10 حلقات دون تخطي المقدمات</translation>
+<translation id="3388806602672635803">هذا يعادل نوبة عمل كاملة من 12 ساعة</translation>
+<translation id="7830782014513518501">هذا يعادل سباق الرجل الحديدي للترايثلون بوتيرة متوسطة</translation>
+<translation id="8112693810624718176">هذا يعادل جدول القيلولة اليومي لقطة</translation>
+<translation id="4668588238427629225">هذا يكفي لمشاهدة أوبرات «خاتم النيبلونغ» الأربع لفاغنر كاملةً</translation>
+<translation id="3704545821610725721">هذا يعادل أطول رحلة طيران مباشرة في العالم</translation>
+<translation id="8505035986259394626">هذا يكفي لتعلّم أساسيات مهارة جديدة</translation>
+<translation id="498694198994218935">هذا هو الوقت الذي ينامه الكوالا في اليوم</translation>
+<translation id="5856080379736729049">هذا هو الوقت الذي تستغرقه إشارة راديو للوصول إلى فوياجر 1</translation>
+<translation id="5320160216816356177">هذا يوم كامل على المريخ</translation>
+<translation id="1483489262539510329">هذا يكفي لقطع 100 كم سيرًا، مع احتساب فترات الراحة</translation>
+<translation id="6484843907796703401">هذا يكفي لقراءة سيد الخواتم كاملةً من الغلاف إلى الغلاف</translation>
+<translation id="4339304541896324729">هذه ذاكرة أكبر من ذاكرة الحاسوب الذي أوصل البشر إلى القمر</translation>
+<translation id="8865135238581070775">هذا يملأ قرصًا مرنًا كاملًا (اسأل والديك)</translation>
+<translation id="1249722515253086408">هذا يعادل أغنية كاملة</translation>
+<translation id="3514591532903666971">هذا يعادل ألبومًا كاملًا دون تخطي أي أغنية</translation>
+<translation id="4623094615984680179">هذا يملأ قرص CD-ROM كاملًا، هل تذكر نسخ الأقراص؟</translation>
+<translation id="4907102046711959728">هذا يعادل ساعة من بث الفيديو</translation>
+<translation id="3274662616564832703">هذا يكفي لتثبيت Windows XP</translation>
+<translation id="3287527818550171426">هذا يعادل يومًا كاملًا من بيانات تلسكوب هابل الفضائي</translation>
+<translation id="4829397751264656861">هذا يعادل مكالمة فيديو بدقة عالية مدتها ساعة كان يمكن اختصارها في رسالة بريد إلكتروني</translation>
+<translation id="6655577269887585812">هذا يعادل جينومك بالكامل، مكتوبًا حرفًا بحرف</translation>
+<translation id="7945925231628802939">هذا يعادل نحو 1,000 صورة من الهاتف، أي إجازة واحدة موثّقة بدقة</translation>
+<translation id="1616594479194849858">هذا يعادل فيلمًا كاملًا، والفشار على حسابك</translation>
+<translation id="6802033850537993825">هذا يعادل جهاز iPod الأول بأكمله: 1,000 أغنية في جيبك</translation>
+<translation id="620883899462257887">هذا يعادل صورة تثبيت كاملة لنظام Linux</translation>
+<translation id="7054727553411890670">هذا يعادل ساعة من البث بدقة 4K</translation>
+<translation id="5879182366165117173">هذا يعادل كل مساحة التخزين في أول iPhone</translation>
+<translation id="2282875203981150280">هذا يعادل موسمًا كاملًا من 10 حلقات بدقة قياسية</translation>
+<translation id="7954562209409372211">هذا يعادل أسبوعًا من الموسيقى دون تكرار أي أغنية</translation>
+<translation id="4205997318004479166">هذا يعادل فيلمًا مدته ساعتان بدقة 4K</translation>
+<translation id="5280088023831496157">هذا يعادل كل ما يتسع له حساب Google المجاني</translation>
+<translation id="5526068413468035748">هذا يعادل جهاز Kindle ممتلئًا: آلاف الكتب</translation>
+<translation id="4237446067413104917">هذا يعادل شهرًا من بيانات الجوال لمتوسط مستخدم الهاتف الذكي</translation>
+<translation id="3331754555276848252">هذا يعادل تقريبًا كل نصوص ويكيبيديا الإنجليزية</translation>
+<translation id="2433789487830518533">هذا يعادل ثلاثية أفلام The Lord of the Rings كاملة، مبثوثة بدقة عالية</translation>
+<translation id="4252804940910585434">هذا يعادل تحديثًا واحدًا فقط للعبة فيديو حديثة، بلا مبالغة</translation>
+<translation id="8345870985050303223">هذا يعادل كل مساحة التخزين في أول جهاز Nintendo Switch</translation>
+<translation id="1301385220243628108">هذا يعادل 12 ساعة من المشاهدة المتواصلة بدقة عالية، ونهاية أسبوعك مضمونة</translation>
+<translation id="2887899798880693126">هذا يعادل نحو 10,000 صورة من الهاتف، أي سنوات من ألبوم الكاميرا</translation>
+<translation id="1390316644084257473">هذا يعادل ساعة من لقطات 4K مباشرة من كاميرا الحركة</translation>
+<translation id="6694790227880525876">هذا يعادل تقريبًا يومًا كاملًا من بيانات تلسكوب جيمس ويب الفضائي</translation>
 <translation id="5713644099811900409">حساب Brave</translation>
 <translation id="2906576968270573525">سجل الدخول أو أنشئ حساب Brave</translation>
 <translation id="6972754398087986839">البدء</translation>
@@ -2982,7 +3140,7 @@
 <translation id="4424262960694990728">إجراء مطلوب</translation>
 <translation id="847260521336960132">تفاصيل الحساب</translation>
 <translation id="5399593843842221768">معلومات شخصية حول حساب Brave الخاص بك.</translation>
-<translation id="5771731269320499905">تفاصيل حساب Brave</translation>
+<translation id="3423244189894451567">ابدأ - الحساب</translation>
 <translation id="5538654494923870167">ابدأ باستخدام حسابك على Brave</translation>
 <translation id="1544145635547515689">إنشاء حساب Brave</translation>
 <translation id="3828644479849256404">هل لديك حساب بالفعل؟ سجّل الدخول</translation>

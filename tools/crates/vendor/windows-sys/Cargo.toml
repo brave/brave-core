@@ -10,10 +10,10 @@
 # See Cargo.toml.orig for the original contents.
 
 [package]
-edition = "2021"
-rust-version = "1.71"
+edition = "2024"
+rust-version = "1.85"
 name = "windows-sys"
-version = "0.61.2"
+version = "0.101.0"
 build = false
 autolib = false
 autobins = false
@@ -287,13 +287,8 @@ test = false
 doctest = false
 
 [dependencies.windows-link]
-version = "0.2.1"
+version = "0.101.0"
 default-features = false
 
-[lints.rust]
-missing_unsafe_on_extern = "warn"
-
-[lints.rust.unexpected_cfgs]
-level = "warn"
-priority = 0
-check-cfg = ["cfg(windows_raw_dylib, windows_slim_errors)"]
+[lints.cargo]
+unused_dependencies = "allow"

@@ -15,7 +15,8 @@
 #include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
-#include "brave/components/brave_vpn/browser/v2/agent/test/fake_agent_identity.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
+#include "brave/components/brave_vpn/common/v2/test/fake_server_process_identity.h"
 #include "build/build_config.h"
 
 namespace brave_vpn::v2 {
@@ -114,13 +115,12 @@ void FakeAgent::set_initialize_result(
 }
 
 void FakeAgent::set_bind_browser_host_result(
-    std::optional<mojom::BindBrowserHostResult> result) {
+    std::optional<mojom::BindHostResult> result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   bind_browser_host_result_ = result;
 }
 
-void FakeAgent::AnswerHeldBindBrowserHostRequest(
-    mojom::BindBrowserHostResult result) {
+void FakeAgent::AnswerHeldBindBrowserHostRequest(mojom::BindHostResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(held_bind_browser_host_reply_)
       << "No withheld BindBrowserHost() to answer";
@@ -213,11 +213,7 @@ void FakeAgent::OnProviderDisconnected() {
 std::optional<mojo::NamedPlatformChannel::ServerName>
 FakeAgent::GetServerName() {
   // Deliberately no sequence check: runs on the thread pool. The name is never
-  // looked up - Connect() ignores it - so its only job is to be present or
-  // absent.
-  if (!server_name_available_.load()) {
-    return std::nullopt;
-  }
+  // looked up - Connect() ignores it - so its only job is to be present.
   return mojo::NamedPlatformChannel::ServerName(kFakeServerName);
 }
 
@@ -225,18 +221,15 @@ std::optional<AgentClient::Transport> FakeAgent::Connect(
     scoped_refptr<base::SequencedTaskRunner> agent_task_runner,
     const mojo::NamedPlatformChannel::ServerName& server_name) {
   // Deliberately no sequence check: this runs on the thread pool, like the
-  // production connector. Touches only the atomics and the fake identity it
-  // builds from them.
+  // production connector. Touches only the atomics and what it creates.
   connect_attempts_.fetch_add(1);
   if (transport_fails_.load()) {
     return std::nullopt;
   }
 
   AgentClient::Transport transport;
-  if (const std::optional<AgentIdentity::VerificationResult> result =
-          identity_result_.load()) {
-    transport.identity = std::make_unique<FakeAgentIdentity>(*result);
-  }
+  transport.identity = std::make_unique<FakeServerProcessIdentity>(
+      ServerProcessIdentity::VerificationResult::kAccepted);
 
   // Stands in for a connected channel plus an accepted invitation. Created here
   // rather than on the agent's sequence so that the handle reaches the client
@@ -295,7 +288,7 @@ void FakeAgent::BindBrowserHost(
     // The real agent has no per-connection entry to bind against until
     // Initialize() succeeds. Both handles go out of scope here, as they do
     // there.
-    std::move(callback).Run(mojom::BindBrowserHostResult::kUninitialized);
+    std::move(callback).Run(mojom::BindHostResult::kUninitialized);
     return;
   }
 
@@ -312,7 +305,7 @@ void FakeAgent::BindBrowserHost(
     return;
   }
 
-  if (*bind_browser_host_result_ == mojom::BindBrowserHostResult::kSuccess) {
+  if (*bind_browser_host_result_ == mojom::BindHostResult::kSuccess) {
     KeepSession(std::move(browser_endpoint), std::move(host));
   }
   // On any other reply both handles go out of scope here, as they do in the

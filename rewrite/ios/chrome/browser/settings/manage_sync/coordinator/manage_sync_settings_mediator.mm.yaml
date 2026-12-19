@@ -5,7 +5,8 @@
 
 substitutions:
   - description: |-
-      Group the kAIChat UserSelectableType with the unhandled cases in
+      Group the kAIChat and kBraveNews UserSelectableTypes with the unhandled
+      cases in
       tableViewItemWithDataType:. Anchored on the method and the NOTREACHED()
       outcome rather than a sibling case key.
     regex:
@@ -13,4 +14,7 @@ substitutions:
         '(tableViewItemWithDataType:.*?switch \(dataType\) \{.*?)(\n[
         \t]*NOTREACHED\(\);)'
       re_flags: [DOTALL]
-      replace: '\1\n    case syncer::UserSelectableType::kAIChat:\2'
+      replace: |-
+        \1
+            case syncer::UserSelectableType::kAIChat:
+            case syncer::UserSelectableType::kBraveNews:\2

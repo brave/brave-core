@@ -1,13 +1,14 @@
 diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
-index ce0f03d8c6a17f5deff92cddf07d20784a37f9fd..8825f107f11fbc24f6688010090154777bf3a092 100644
+index 7826c64b1336bc016ba5f75d4129689b28d25493..d0511cb454d100368db827dc5deef0d83ef75c1d 100644
 --- a/chrome/browser/ui/chrome_pages.cc
 +++ b/chrome/browser/ui/chrome_pages.cc
-@@ -435,7 +435,7 @@ void ShowSlow(BrowserWindowInterface* browser) {
- #endif
+@@ -442,6 +442,9 @@ void ShowSlow(BrowserWindowInterface* browser) {
  }
  
--GURL GetSettingsUrl(std::string_view sub_page) {
-+BRAVE_GET_SETTINGS_URL
+ GURL GetSettingsUrl(std::string_view sub_page) {
++  if (sub_page == kSyncSetupSubPage) {
++    return GetSettingsUrl(kBraveSyncSetupPath);
++  }
    return GURL(base::StrCat({kChromeUISettingsURL, sub_page}));
  }
  

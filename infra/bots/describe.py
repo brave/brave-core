@@ -33,18 +33,23 @@ def _print_text(name: str, description: dict) -> None:
     """Prints one builder's description for a person to read."""
     gn_args = description['gn_args']['gn_args']
     chromium_config = description['builder_spec']['chromium_config']
-    sync = description['sync']
-    targets = description['targets']
+    targets_spec = description['targets_spec']
 
     print('%s:' % name)
     print('  target_os:  %s' % gn_args['target_os'])
     print('  target_cpu: %s' % gn_args['target_cpu'])
     if 'build_config' in chromium_config:
         print('  build_config: %s' % chromium_config['build_config'])
-    # What the checkout syncs, besides the host (always synced).
-    print('  sync target_os:  %s' % (', '.join(sync['target_os']) or '(host)'))
-    print('  sync target_cpu: %s' % (', '.join(sync['target_cpu']) or '(host)'))
     gclient_config = description['builder_spec']['gclient_config']
+    # What the checkout syncs, besides the host (always synced).
+    print(
+        '  sync target_os:  %s'
+        % (', '.join(gclient_config['target_os']) or '(host)')
+    )
+    print(
+        '  sync target_cpu: %s'
+        % (', '.join(gclient_config['target_cpu']) or '(host)')
+    )
     for field in ('custom_deps', 'custom_vars'):
         entries = gclient_config[field]
         print(
@@ -59,10 +64,17 @@ def _print_text(name: str, description: dict) -> None:
             )
         )
 
-    compile_targets = targets['compile']
+    gtest_tests = targets_spec['gtest_tests']
+    # What `pnpm run build --builder` compiles.
+    compile_targets = sorted(
+        {
+            *targets_spec.get('additional_compile_targets', []),
+            *(test['test'] for test in gtest_tests),
+        }
+    )
     print('  compile: %s' % (', '.join(compile_targets) or '(none)'))
 
-    tests = targets['tests']
+    tests = [test['name'] for test in gtest_tests]
     print('  tests (%d): %s' % (len(tests), ', '.join(tests) or '(none)'))
 
     secrets = description['gn_args'].get('secrets')

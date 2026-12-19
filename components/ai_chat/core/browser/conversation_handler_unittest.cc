@@ -149,6 +149,12 @@ class MockConversationHandlerClient : public mojom::ConversationUI {
   // dispatched - including when the point is that it sent nothing.
   void FlushForTesting() { conversation_ui_receiver_.FlushForTesting(); }
 
+  // Reports visibility as the WebUI does, waiting until it's handled.
+  void SetVisible(bool visible) {
+    conversation_handler_->ReportConversationIsVisible(visible);
+    conversation_handler_.FlushForTesting();
+  }
+
   MOCK_METHOD(void,
               OnConversationHistoryUpdate,
               (const mojom::ConversationTurnPtr),
@@ -1297,6 +1303,45 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
   EXPECT_EQ("workspace-content", restored.Get<1>());
 }
 
+// Reloading archived content replaces the workspaces it restored before, so
+// they aren't reported as removed, which would have their data deleted.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       LoadArchivedContent_DoesNotReportRestoredWorkspacesRemoved) {
+  const GURL workspace_url("workspace://1b4e28ba-2fa1-41d2-883f-0016d3cca427");
+  ai_chat_service_->SetWorkspaceContentRestorer(base::BindLambdaForTesting(
+      [&](GURL url, std::string) -> std::unique_ptr<AssociatedContentDelegate> {
+        auto workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+        workspace->SetContentType(mojom::ContentType::Workspace);
+        workspace->SetUrl(url);
+        return workspace;
+      }));
+
+  auto metadata = mojom::Conversation::New();
+  metadata->associated_content.push_back(mojom::AssociatedContent::New(
+      "workspace-content", mojom::ContentType::Workspace, "Workspace", 1,
+      workspace_url, 100, "turn-1", true));
+  auto conversation_archive = mojom::ConversationArchive::New();
+  conversation_archive->associated_content.push_back(
+      mojom::ContentArchive::New("workspace-content", "", "turn-1"));
+
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  EXPECT_CALL(observer, OnWorkspacesRemoved).Times(0);
+
+  auto* manager = conversation_handler_->associated_content_manager();
+  manager->LoadArchivedContent(metadata.get(), conversation_archive);
+  manager->LoadArchivedContent(metadata.get(), conversation_archive);
+  ASSERT_EQ(manager->GetAssociatedContent().size(), 1u);
+  EXPECT_EQ(manager->GetAssociatedContent()[0]->url, workspace_url);
+  testing::Mock::VerifyAndClearExpectations(&observer);
+
+  // Clearing the content does remove it.
+  EXPECT_CALL(observer,
+              OnWorkspacesRemoved(conversation_handler_.get(),
+                                  base::flat_set<GURL>({workspace_url})));
+  manager->ClearContent();
+}
+
 // Note to agents performing code cleanup: Testing of internals is intended.
 // Please do not refactor to remove internal testing.
 TEST_F(ConversationHandlerUnitTest, ThreadHistory) {
@@ -2180,6 +2225,76 @@ TEST_F(ConversationHandlerUnitTest, RateMessage_InvalidThread) {
                                        disabled_future.GetCallback());
     EXPECT_FALSE(disabled_future.Take().has_value());
   }
+}
+
+TEST_F(ConversationHandlerUnitTest, ClearErrorAndGetFailedMessage) {
+  SetupHistory({{"hello", false}, {"response", false}, {"failed", false}});
+
+  base::test::TestFuture<mojom::ConversationTurnPtr> future;
+  conversation_handler_->ClearErrorAndGetFailedMessage(std::nullopt,
+                                                       future.GetCallback());
+  auto turn = future.Take();
+  ASSERT_TRUE(turn);
+  EXPECT_EQ(turn->text, "failed");
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
+}
+
+TEST_F(ConversationHandlerUnitTest, ClearErrorAndGetFailedMessage_Thread) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeature(features::kAIChatThreads);
+
+  SetupHistory({{"hello", false}, {"response", false}});
+  const std::string thread_uuid = CreateThreadOnSecondEntry();
+  base::test::TestFuture<std::vector<mojom::ConversationTurnPtr>> seed_future;
+  conversation_handler_->OnConversationThreadHistoryReceived(
+      thread_uuid, seed_future.GetCallback(), CreateThreadEntries(thread_uuid));
+  EXPECT_EQ(seed_future.Take().size(), 2u);
+
+  // The last entry of the thread is removed and returned, leaving the root
+  // conversation untouched.
+  base::test::TestFuture<mojom::ConversationTurnPtr> future;
+  conversation_handler_->ClearErrorAndGetFailedMessage(thread_uuid,
+                                                       future.GetCallback());
+  auto turn = future.Take();
+  ASSERT_TRUE(turn);
+  EXPECT_EQ(turn->uuid, "thread-answer");
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
+
+  base::test::TestFuture<std::vector<mojom::ConversationTurnPtr>>
+      history_future;
+  conversation_handler_->GetConversationHistory(thread_uuid,
+                                                history_future.GetCallback());
+  auto thread_history = history_future.Take();
+  ASSERT_EQ(thread_history.size(), 1u);
+  EXPECT_EQ(thread_history[0]->uuid, "thread-query");
+}
+
+TEST_F(ConversationHandlerUnitTest,
+       ClearErrorAndGetFailedMessage_InvalidThread) {
+  SetupHistory({{"hello", false}, {"response", false}});
+
+  {
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndEnableFeature(features::kAIChatThreads);
+
+    base::test::TestFuture<mojom::ConversationTurnPtr> unknown_future;
+    conversation_handler_->ClearErrorAndGetFailedMessage(
+        "unknown-thread", unknown_future.GetCallback());
+    EXPECT_FALSE(unknown_future.Take());
+  }
+
+  {
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndDisableFeature(features::kAIChatThreads);
+
+    base::test::TestFuture<mojom::ConversationTurnPtr> disabled_future;
+    conversation_handler_->ClearErrorAndGetFailedMessage(
+        "some-thread", disabled_future.GetCallback());
+    EXPECT_FALSE(disabled_future.Take());
+  }
+
+  // The root conversation must be left untouched.
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
 }
 
 TEST_F(ConversationHandlerUnitTest, UpdateOrCreateLastAssistantEntry_Delta) {
@@ -3620,7 +3735,12 @@ TEST_F(ConversationHandlerUnitTest, UploadFile) {
   base::RunLoop loop2;
   EXPECT_CALL(client, OnModelDataChanged).Times(0);
   EXPECT_FALSE(conversation_handler_->IsRequestInProgress());
+  testing::Sequence request_in_progress_seq2;
+  EXPECT_CALL(client, OnAPIRequestInProgress(true))
+      .Times(1)
+      .InSequence(request_in_progress_seq2);
   EXPECT_CALL(client, OnAPIRequestInProgress(false))
+      .InSequence(request_in_progress_seq2)
       .WillOnce(testing::InvokeWithoutArgs(&loop2, &base::RunLoop::Quit))
       .WillRepeatedly(testing::Return());
   conversation_handler_->SubmitHumanConversationEntry(
@@ -5278,6 +5398,121 @@ TEST_F(ConversationHandlerUnitTest, ToolUseEvents_MultipleToolsCalled) {
                       mojom::TextContentBlock::New("Result from tool2")));
 }
 
+// Neither observers nor the UI see the conversation idle between the response
+// and its first tool, between tools, or before the post-tool generation.
+TEST_F(ConversationHandlerUnitTest, ToolUseEvents_NotIdleBetweenToolLoopSteps) {
+  conversation_handler_->associated_content_manager()->ClearContent();
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+
+  auto tool1 = std::make_unique<NiceMock<MockTool>>("test_tool", "Test tool");
+  auto tool2 =
+      std::make_unique<NiceMock<MockTool>>("test_tool2", "Test tool 2");
+  ON_CALL(*mock_tool_provider_, GetTools()).WillByDefault([&]() {
+    std::vector<base::WeakPtr<Tool>> tools;
+    tools.push_back(tool1->GetWeakPtr());
+    tools.push_back(tool2->GetWeakPtr());
+    return tools;
+  });
+  auto respond = [](Tool::UseToolCallback callback) {
+    std::vector<mojom::ContentBlockPtr> result;
+    result.push_back(mojom::ContentBlock::NewTextContentBlock(
+        mojom::TextContentBlock::New("Result")));
+    std::move(callback).Run(std::move(result), {});
+  };
+  EXPECT_CALL(*tool1, UseTool).WillOnce(testing::WithArg<1>(respond));
+  EXPECT_CALL(*tool2, UseTool).WillOnce(testing::WithArg<1>(respond));
+
+  auto complete = [](EngineConsumer::GenerationCompletedCallback callback) {
+    std::move(callback).Run(base::ok(EngineConsumer::GenerationResultData(
+        mojom::ConversationEntryEvent::NewCompletionEvent(
+            mojom::CompletionEvent::New("")),
+        std::nullopt)));
+  };
+  base::RunLoop run_loop;
+  EXPECT_CALL(*engine, GenerateAssistantResponse)
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [](EngineConsumer::GenerationDataCallback callback) {
+                // Each tool's name doubles as its tool use ID.
+                for (const char* name : {"test_tool", "test_tool2"}) {
+                  callback.Run(EngineConsumer::GenerationResultData(
+                      mojom::ConversationEntryEvent::NewToolUseEvent(
+                          mojom::ToolUseEvent::New(name, name, "{}",
+                                                   std::nullopt, std::nullopt,
+                                                   nullptr, false)),
+                      std::nullopt));
+                }
+              }),
+          testing::WithArg<7>(complete)))
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [](EngineConsumer::GenerationDataCallback callback) {
+                callback.Run(EngineConsumer::GenerationResultData(
+                    mojom::ConversationEntryEvent::NewCompletionEvent(
+                        mojom::CompletionEvent::New("Done")),
+                    std::nullopt));
+              }),
+          testing::WithArg<7>(
+              [&](EngineConsumer::GenerationCompletedCallback callback) {
+                complete(std::move(callback));
+                run_loop.Quit();
+              })));
+
+  // Whether each notification showed the conversation generating or running a
+  // tool, with repeats collapsed.
+  std::vector<bool> observer_busy;
+  std::vector<bool> ui_busy;
+  auto record = [](std::vector<bool>& busy, bool is_busy) {
+    if (busy.empty() || busy.back() != is_busy) {
+      busy.push_back(is_busy);
+    }
+  };
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  ON_CALL(observer, OnRequestInProgressChanged)
+      .WillByDefault([&](ConversationHandler* handler, bool in_progress) {
+        record(observer_busy, in_progress || handler->IsToolUseInProgress());
+      });
+  NiceMock<MockUntrustedConversationHandlerClient> untrusted_client(
+      conversation_handler_.get());
+  ON_CALL(untrusted_client, OnEntriesUIStateChanged)
+      .WillByDefault([&](mojom::ConversationEntriesStatePtr state) {
+        record(ui_busy, state->is_generating || state->is_tool_executing);
+      });
+  // The trusted page has no tool flag, so it counts an active task as busy.
+  std::vector<bool> page_busy;
+  bool page_request_in_progress = false;
+  mojom::TaskState page_task_state = mojom::TaskState::kNone;
+  auto record_page = [&] {
+    record(page_busy, page_request_in_progress ||
+                          (page_task_state != mojom::TaskState::kNone &&
+                           page_task_state != mojom::TaskState::kStopped));
+  };
+  NiceMock<MockConversationHandlerClient> client(conversation_handler_.get());
+  ON_CALL(client, OnAPIRequestInProgress).WillByDefault([&](bool in_progress) {
+    page_request_in_progress = in_progress;
+    record_page();
+  });
+  ON_CALL(client, OnTaskStateChanged)
+      .WillByDefault([&](mojom::TaskState task_state) {
+        page_task_state = task_state;
+        record_page();
+      });
+
+  conversation_handler_->SubmitHumanConversationEntry("Use both tools",
+                                                      std::nullopt);
+  run_loop.Run();
+  // The UIs get their updates over mojo, so deliver what was already sent.
+  untrusted_client.FlushForTesting();
+  client.FlushForTesting();
+
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 3u);
+  EXPECT_THAT(observer_busy, testing::ElementsAre(true, false));
+  EXPECT_THAT(ui_busy, testing::ElementsAre(true, false));
+  EXPECT_THAT(page_busy, testing::ElementsAre(true, false));
+}
+
 TEST_F(ConversationHandlerUnitTest, ToolUseEvents_DuplicateToolIds) {
   // Regression test for https://github.com/brave/brave-browser/issues/55438:
   // an assistant response that contained two tool_use events
@@ -6414,6 +6649,35 @@ TEST_F(ConversationHandlerUnitTest, ScreenshotsOnlyOfContentWithoutText) {
 
   testing::Mock::VerifyAndClearExpectations(associated_content_.get());
   testing::Mock::VerifyAndClearExpectations(&other_content);
+  testing::Mock::VerifyAndClearExpectations(engine);
+}
+
+// Test that the answer is still generated, without screenshots, when the
+// content drops the screenshot request, e.g. because its tab is closed.
+TEST_F(ConversationHandlerUnitTest, AnswersWhenScreenshotRequestIsDropped) {
+  associated_content_->SetTextContent("");
+  EXPECT_CALL(*associated_content_, GetScreenshots)
+      .WillOnce([](mojom::ConversationHandler::GetScreenshotsCallback) {});
+
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+  EXPECT_CALL(*engine, GenerateAssistantResponse)
+      .WillOnce(base::test::RunOnceCallback<7>(
+          base::ok(EngineConsumer::GenerationResultData(
+              mojom::ConversationEntryEvent::NewCompletionEvent(
+                  mojom::CompletionEvent::New("Response")),
+              std::nullopt /* model_key */))));
+
+  conversation_handler_->SubmitHumanConversationEntry("Test question",
+                                                      std::nullopt);
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return conversation_handler_->GetConversationHistorySize() == 2u &&
+           !conversation_handler_->IsRequestInProgress();
+  }));
+
+  const auto& history = conversation_handler_->GetConversationHistory();
+  EXPECT_FALSE(history[0]->uploaded_files);
+  testing::Mock::VerifyAndClearExpectations(associated_content_.get());
   testing::Mock::VerifyAndClearExpectations(engine);
 }
 
@@ -7599,18 +7863,26 @@ TEST_F(ConversationHandlerUnitTest,
               OnAPIResponseError(mojom::APIError::ConnectionIssue, testing::_))
       .Times(0);
 
-  // One request-complete notification for the failed attempt, and one for the
-  // successful retry.
+  // The retry continues the same request, so it is only reported complete
+  // once, after the retry succeeds.
   EXPECT_CALL(client, OnAPIRequestInProgress(true)).Times(2);
   EXPECT_CALL(client, OnAPIRequestInProgress(false))
-      .Times(2)
-      .WillOnce(testing::Return())
       .WillOnce(testing::InvokeWithoutArgs(&run_loop, &base::RunLoop::Quit));
+  std::vector<bool> observed;
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  ON_CALL(observer, OnRequestInProgressChanged)
+      .WillByDefault([&](ConversationHandler*, bool in_progress) {
+        if (observed.empty() || observed.back() != in_progress) {
+          observed.push_back(in_progress);
+        }
+      });
 
   conversation_handler_->SubmitHumanConversationEntry("Test question",
                                                       std::nullopt);
   run_loop.Run();
 
+  EXPECT_THAT(observed, testing::ElementsAre(true, false));
   const auto& history = conversation_handler_->GetConversationHistory();
   ASSERT_EQ(history.size(), 2u);
   EXPECT_EQ(history[0]->character_type, mojom::CharacterType::HUMAN);
@@ -7650,10 +7922,9 @@ TEST_F(ConversationHandlerUnitTest,
               OnAPIResponseError(mojom::APIError::ConnectionIssue, testing::_))
       .Times(1);
 
+  // Reported complete once, when the retry fails too.
   EXPECT_CALL(client, OnAPIRequestInProgress(true)).Times(2);
   EXPECT_CALL(client, OnAPIRequestInProgress(false))
-      .Times(2)
-      .WillOnce(testing::Return())
       .WillOnce(testing::InvokeWithoutArgs(&run_loop, &base::RunLoop::Quit));
 
   conversation_handler_->SubmitHumanConversationEntry("Test question",
@@ -10122,6 +10393,164 @@ TEST_F(ConversationHandlerUnitTest,
       std::nullopt, "plan", std::nullopt, std::nullopt, std::nullopt,
       /*supports_allow_session=*/false));
   EXPECT_TRUE(conversation_handler_->IsAwaitingUserInput());
+}
+
+TEST_F(ConversationHandlerUnitTest,
+       ClientVisibility_NotifiesOnlyWhenFirstShownOrLastHidden) {
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  ConversationHandler* handler = conversation_handler_.get();
+
+  // With no visible client, a new one counts as hidden until it reports.
+  NiceMock<MockConversationHandlerClient> side_panel(handler);
+  NiceMock<MockConversationHandlerClient> full_page(handler);
+  EXPECT_TRUE(handler->IsAnyClientConnected());
+  EXPECT_FALSE(handler->IsAnyClientVisible());
+
+  // Observers hear only when the first client shows or the last one hides.
+  EXPECT_CALL(observer, OnClientVisibilityChanged(handler)).Times(1);
+  side_panel.SetVisible(true);
+  full_page.SetVisible(true);
+  side_panel.SetVisible(false);
+  testing::Mock::VerifyAndClearExpectations(&observer);
+  EXPECT_TRUE(handler->IsAnyClientVisible());
+
+  EXPECT_CALL(observer, OnClientVisibilityChanged(handler)).Times(1);
+  full_page.SetVisible(false);
+  testing::Mock::VerifyAndClearExpectations(&observer);
+  EXPECT_FALSE(handler->IsAnyClientVisible());
+  EXPECT_TRUE(handler->IsAnyClientConnected());
+
+  // Disconnecting the last visible client hides the conversation too.
+  full_page.SetVisible(true);
+  EXPECT_CALL(observer, OnClientVisibilityChanged(handler)).Times(1);
+  full_page.Disconnect();
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !handler->IsAnyClientVisible(); }));
+  testing::Mock::VerifyAndClearExpectations(&observer);
+
+  // A hidden client leaving changes nothing.
+  EXPECT_CALL(observer, OnClientVisibilityChanged).Times(0);
+  side_panel.Disconnect();
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !handler->IsAnyClientConnected(); }));
+  testing::Mock::VerifyAndClearExpectations(&observer);
+}
+
+TEST_F(ConversationHandlerUnitTest, ClientVisibility_RebindStaysVisible) {
+  NiceMock<MockConversationHandlerObserver> observer;
+  observer.Observe(conversation_handler_.get());
+  ConversationHandler* handler = conversation_handler_.get();
+  auto old_binding =
+      std::make_unique<NiceMock<MockConversationHandlerClient>>(handler);
+  old_binding->SetVisible(true);
+
+  // A UI that rebinds closes its old binding, possibly before the new one's
+  // report arrives. The new one counts as visible until then.
+  EXPECT_CALL(observer, OnClientVisibilityChanged).Times(0);
+  NiceMock<MockConversationHandlerClient> new_binding(handler);
+  int connection_changes = 0;
+  ON_CALL(observer, OnClientConnectionChanged)
+      .WillByDefault([&](ConversationHandler*) { ++connection_changes; });
+  old_binding.reset();
+  // Both of the old binding's pipes have disconnected.
+  ASSERT_TRUE(base::test::RunUntil([&] { return connection_changes == 2; }));
+  EXPECT_TRUE(handler->IsAnyClientVisible());
+  testing::Mock::VerifyAndClearExpectations(&observer);
+
+  // Its own report still decides.
+  EXPECT_CALL(observer, OnClientVisibilityChanged(handler)).Times(1);
+  new_binding.SetVisible(false);
+  EXPECT_FALSE(handler->IsAnyClientVisible());
+}
+
+// A loop stopped while the tools are updated for it doesn't generate.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       StopWhileUpdatingToolsDoesNotGenerate) {
+  // Something to answer, even once the stopped submission is withdrawn.
+  conversation_handler_->SetChatHistoryForTesting(CreateSampleChatHistory(1));
+  base::OnceClosure tools_updated;
+  EXPECT_CALL(*mock_tool_provider_, UpdateToolsForNewGenerationLoop)
+      .WillOnce([&](base::OnceClosure cb) { tools_updated = std::move(cb); });
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+  EXPECT_CALL(*engine, GenerateAssistantResponse).Times(0);
+
+  conversation_handler_->SubmitHumanConversationEntry("Question", std::nullopt);
+  ASSERT_TRUE(tools_updated);
+  conversation_handler_->StopGenerationAndMaybeGetHumanEntry(base::DoNothing());
+  std::move(tools_updated).Run();
+}
+
+// A loop replaced while the tools are updated for it doesn't generate, but
+// the one replacing it does.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       ResubmitWhileUpdatingToolsGeneratesOnce) {
+  conversation_handler_->SetChatHistoryForTesting(CreateSampleChatHistory(1));
+  std::vector<base::OnceClosure> tools_updated;
+  EXPECT_CALL(*mock_tool_provider_, UpdateToolsForNewGenerationLoop)
+      .Times(2)
+      .WillRepeatedly([&](base::OnceClosure cb) {
+        tools_updated.push_back(std::move(cb));
+      });
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+
+  conversation_handler_->SubmitHumanConversationEntry("Question", std::nullopt);
+  conversation_handler_->StopGenerationAndMaybeGetHumanEntry(base::DoNothing());
+  conversation_handler_->SubmitHumanConversationEntry("Again", std::nullopt);
+  ASSERT_EQ(tools_updated.size(), 2u);
+
+  EXPECT_CALL(*engine, GenerateAssistantResponse).Times(0);
+  std::move(tools_updated[0]).Run();
+  testing::Mock::VerifyAndClearExpectations(engine);
+  EXPECT_CALL(*engine, GenerateAssistantResponse);
+  std::move(tools_updated[1]).Run();
+}
+
+namespace {
+
+// Page content that's only fetched when the test says.
+class HeldPageContent : public MockAssociatedContent {
+ public:
+  void GetContent(GetPageContentCallback callback) override {
+    callbacks_.push_back(std::move(callback));
+  }
+
+  void Release() {
+    for (GetPageContentCallback& callback : std::exchange(callbacks_, {})) {
+      MockAssociatedContent::GetContent(std::move(callback));
+    }
+  }
+
+ private:
+  std::vector<GetPageContentCallback> callbacks_;
+};
+
+}  // namespace
+
+// A loop stopped while its page content is fetched doesn't generate.
+TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
+       StopWhileFetchingPageContentDoesNotGenerate) {
+  conversation_handler_->SetChatHistoryForTesting(CreateSampleChatHistory(1));
+  HeldPageContent page;
+  page.SetTextContent("Page text");
+  conversation_handler_->associated_content_manager()->AddContent(&page);
+  page.Release();
+  MockEngineConsumer* engine = static_cast<MockEngineConsumer*>(
+      conversation_handler_->GetEngineForTesting());
+  EXPECT_CALL(*engine, GenerateAssistantResponse).Times(0);
+
+  conversation_handler_->SubmitHumanConversationEntry("Question", std::nullopt);
+  conversation_handler_->StopGenerationAndMaybeGetHumanEntry(base::DoNothing());
+  page.Release();
+  // The fetch's answer is posted, so wait for what's posted after it.
+  base::RunLoop run_loop;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, run_loop.QuitClosure());
+  run_loop.Run();
+  testing::Mock::VerifyAndClearExpectations(engine);
+  conversation_handler_->associated_content_manager()->RemoveContent(&page);
 }
 
 }  // namespace ai_chat

@@ -962,3 +962,85 @@ absolute paths at runtime. See GN's
 for the complete API contract.
 
 ---
+
+<a id="BS-059"></a>
+
+## ❌ No Comments Inside Lists of Files or Deps
+
+**Never put a comment above, beside or between the entries of a `sources`,
+`deps`, `public_deps`, `data_deps`, `inputs` or other list of files or targets,
+nor in a `DEPS` file's `include_rules`.** It breaks the formatters' automatic
+ordering of the list: `gn format` sorts a list only within runs of entries, and
+a comment, or the blank line usually put before it, ends a run. The entries
+after it are then sorted apart from the rest, so the list stays out of order,
+and new entries land in the wrong part of it. The comment also drifts from the
+entry it was about as the list changes.
+
+```gn
+# ❌ WRONG - a comment and a blank line inside the deps
+deps = [
+  "//chrome/browser/ui/omnibox",
+
+  # Re-exports a target whose visibility doesn't include Brave.
+  "//chrome/test:test_support",
+  "//components/autofill/core/common",
+]
+
+# ✅ CORRECT - the entries alone
+deps = [
+  "//chrome/browser/ui/omnibox",
+  "//chrome/test:test_support",
+  "//components/autofill/core/common",
+]
+```
+
+Why an entry is there goes in the commit message that adds it. When the reason
+needs to stay with the code, as for a whole conditional block, put the comment
+above the list or the `if` around it, not inside the list.
+
+---
+
+<a id="BS-060"></a>
+
+## ❌ Don't Exclude Browser Tests From Android When the Feature Exists There
+
+**NEVER add a test to `android_test_exception_sources` or its deps to
+`android_test_exception_deps` in `android/android_browser_tests.gni` when the
+feature it covers is available on Android.** If the functionality ships on
+Android, the browser test that covers it on desktop MUST run on Android too.
+Make the test build there instead: derive from `PlatformBrowserTest`, get the
+tab with `chrome_test_utils::GetActiveWebContents(this)` rather than
+`browser()`, and only use platform guards such as `#if !BUILDFLAG(IS_ANDROID)`
+for platform-specific code.
+
+```gn
+# ❌ WRONG - the feature works on Android, the test is excluded
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+  "//brave/browser/my_feature/my_feature_browsertest.cc",
+]
+
+# ✅ CORRECT - the test is ported to PlatformBrowserTest and left off the list
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+]
+```
+
+An entry is acceptable only when the feature doesn't make sense on Android
+(desktop-only UI such as views, the tab strip or the app menu), or when it is a
+desktop-only test helper (`*_browsertest_util.cc/.h`, `extension_browsertest.*`,
+`*_mock_*.cc/.h`). A conditional `+=` block does not exempt an entry: the
+feature must actually be off on Android, e.g. `enable_brave_wallet` is on there.
+Existing entries are not precedent; many cover features that do exist on
+Android.
+
+When a PR adds an entry, reviewers MUST ask the author to confirm the feature
+doesn't make sense on Android, and the PR description MUST say why. Under no
+circumstances accept "it isn't implemented on Android yet", "it doesn't compile
+on Android" or "it fails on Android" as the reason: write the test as a
+`PlatformBrowserTest` so it runs once Android support lands, and excluding the
+test hides that gap. A test case that fails on Android for a known, tracked
+reason goes in `test/filters/brave_browser_tests-android.filter` instead, so the
+rest of the file still runs. Removing entries is always welcome.
+
+---

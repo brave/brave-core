@@ -7,14 +7,20 @@
 
 #include "brave/components/brave_ads/core/internal/account/user_data/dynamic/diagnostic_id_user_data.h"
 #include "brave/components/brave_ads/core/internal/account/user_data/dynamic/system_timestamp_user_data.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-shared.h"
 
 namespace brave_ads {
 
-base::DictValue BuildDynamicUserData() {
+base::DictValue BuildDynamicUserData(
+    mojom::ConfirmationType confirmation_type) {
   base::DictValue user_data;
 
-  user_data.Merge(BuildDiagnosticIdUserData());
-  user_data.Merge(BuildSystemTimestampUserData());
+  // A conversion never earns rewards, so dropping the stable `diagnosticId`
+  // here keeps it unlinkable to the same device's reward confirmations.
+  if (confirmation_type != mojom::ConfirmationType::kConversion) {
+    user_data.Merge(BuildDiagnosticIdUserData());
+    user_data.Merge(BuildSystemTimestampUserData());
+  }
 
   return user_data;
 }

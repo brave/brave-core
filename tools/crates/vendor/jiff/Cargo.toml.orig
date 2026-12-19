@@ -1,6 +1,6 @@
 [package]
 name = "jiff"
-version = "1.0.2"  #:version
+version = "1.1.0"  #:version
 authors = ["Andrew Gallant <jamslam@gmail.com>"]
 license = "Unlicense OR MIT"
 repository = "https://github.com/BurntSushi/jiff"
@@ -202,8 +202,8 @@ defmt = { version = "1.0.0", optional = true }
 # splitting this out into a separate crate lets `jiff` and `jiff-static` share
 # it. (Previously, I was essentially vendoring a small part of `jiff` into
 # `jiff-static`.)
-jcore = { version = "1.0.1", package = "jiff-core", path = "../jiff-core", default-features = false }
-jiff-static = { version = "1.0", path = "../jiff-static", optional = true }
+jcore = { version = "1.1.0", package = "jiff-core", path = "../jiff-core", default-features = false }
+jiff-static = { version = "1.1", path = "../jiff-static", optional = true }
 jiff-tzdb = { version = "1.0.0", path = "../jiff-tzdb", optional = true }
 log = { version = "0.4.21", optional = true, default-features = false }
 serde_core = { version = "1.0.221", optional = true, default-features = false }
@@ -221,7 +221,7 @@ serde_core = { version = "1.0.221", optional = true, default-features = false }
 #
 # See: https://github.com/matklad/macro-dep-test
 [target.'cfg(any())'.dependencies]
-jiff-static = { version = "=1.0.2", path = "../jiff-static" }
+jiff-static = { version = "=1.1.0", path = "../jiff-static" }
 
 # Note that the `cfg` gate for the `tzdb-bundle-platform` must repeat the
 # target gate on this dependency. The intent is that `tzdb-bundle-platform`

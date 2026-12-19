@@ -34,7 +34,7 @@ public class HistoryTabHelper: TabObserver {
   }
 
   private func recordHistoryIfNeeded(for tab: some TabState) {
-    guard let url = tab.visibleURL else { return }
+    guard let url = tab.lastCommittedURL else { return }
     guard !url.isNewTabURL,
       !InternalURL.isValid(url: url) || url.isInternalURL(for: .readermode),
       !url.isFileURL,
@@ -59,7 +59,8 @@ public class HistoryTabHelper: TabObserver {
   }
 
   public func tabDidChangeTitle(_ tab: some TabState) {
-    guard let title = (tab.title?.isEmpty == true ? tab.visibleURL?.absoluteString : tab.title)
+    guard
+      let title = (tab.title?.isEmpty == true ? tab.lastCommittedURL?.absoluteString : tab.title)
     else { return }
     if !title.isEmpty && title != lastRecordedTitle {
       lastRecordedTitle = title

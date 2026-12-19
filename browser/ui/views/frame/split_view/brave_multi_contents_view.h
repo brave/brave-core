@@ -108,6 +108,12 @@ class BraveMultiContentsView : public MultiContentsView {
   // reuse the normal accessors.
   base::AutoReset<bool> IgnoreWebPanelActiveForScope();
 
+  // Re-points the visible content pane showing |old_contents| at
+  // |new_contents|, and returns whether one was. The web panel's own pane is
+  // never touched - SetWebPanelContents() owns that one.
+  bool ReplaceDisplayedContents(content::WebContents* old_contents,
+                                content::WebContents* new_contents);
+
   // The non-panel pane.
   ContentsWebView* GetMainContentsView();
 
@@ -191,6 +197,11 @@ class BraveMultiContentsView : public MultiContentsView {
   // Set by IgnoreWebPanelActiveForScope() to make the active-view accessors
   // ignore |is_web_panel_active_| for the duration of the scope.
   bool ignore_web_panel_active_ = false;
+
+  // Set while ReplaceDisplayedContents() re-attaches a pane, so the focus
+  // change that causes isn't turned into a tab activation.
+  bool suppress_focus_activation_ = false;
+
   raw_ptr<BraveContentsContainerView> contents_container_view_for_web_panel_ =
       nullptr;
   raw_ptr<views::ResizeArea> web_panel_resize_area_ = nullptr;

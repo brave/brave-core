@@ -137,10 +137,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var shouldPerformAdditionalDelegateHandling = true
     AdblockEngine.setDomainResolver()
 
-    if Preferences.Rewards.isUsingBAP.value == nil {
-      Preferences.Rewards.isUsingBAP.value = Locale.current.region?.identifier == "JP"
-    }
-
     // If a shortcut was launched, display its information and take the appropriate action
     if let shortcutItem = launchOptions?[UIApplication.LaunchOptionsKey.shortcutItem]
       as? UIApplicationShortcutItem
@@ -483,5 +479,6 @@ extension AppDelegate {
     }
     BrowserState.forgetDataForDiscardedWindows(windowIds)
     windowIds.forEach { SessionWindow.delete(windowId: $0) }
+    BrowserState.resetPrivateDataStoreIfNoPrivateTabs()
   }
 }

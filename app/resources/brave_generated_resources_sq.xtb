@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Mëso më shumë për Widevine</translation>
-<translation id="3318169548229684688">Shkarkojë një model njohjeje të të folurit (<ph name="DOWNLOAD_SIZE"/>) për të përpunuar të folurit në këtë pajisje</translation>
+<translation id="1492721339708236137">shkarkojë një model njohjeje të të folurit (rreth 700 MB) për të përpunuar të folurit në këtë pajisje</translation>
+<translation id="3438207944895781728">zëvendësojë modelin e njohjes së të folurit për anglishten me një model për anglishten dhe gjuhë të tjera (rreth 700 MB) për të përpunuar të folurit në këtë pajisje</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> po ju kërkon të</translation>
 <translation id="3218385319396786393">Vetëluajtja qe bllokuar në këtë faqe</translation>
 <translation id="4988333904713528597">Lejo përherë vetëluajtje te <ph name="HOST"/></translation>
@@ -91,6 +92,9 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Hapeni lidhjen në dritare private me Tor</translation>
 <translation id="3425600262621021599">Hapeni lidhjen në dritare Brave private me Tor</translation>
 <translation id="474217410105706308">Me Fshih Skedë</translation>
+<translation id="9157697743260533322">Dështoi konfigurimi i përditësimeve automatike për të gjithë përdoruesit (gabim gjatë nisjes së kontrollit paraprak: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Dështoi konfigurimi i përditësimeve automatike për të gjithë përdoruesit (gabim gjatë ekzekutimit të kontrollit paraprak: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detajet e gabimit:</translation>
 <translation id="2804710924397009224">Fshih ikonën e Shpërblimeve të Brave-s</translation>
 <translation id="5029193871181468990">Fshihe ikonën e Shpërblimeve Brave</translation>
 <translation id="2808103541110899519">Fshihe Ikonën e Kuletës Brave</translation>
@@ -160,11 +164,12 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Kërkim Brave</translation>
 <translation id="8184318863960255706">Më shumë informacion</translation>
 <translation id="780301667611848630">Jo, faleminderit</translation>
-<translation id="1162706247109707219">Duke klikuar OK, pranon që instalimi i Brave-it tuaj NUK do të marrë rregullime kritike të sigurisë derisa të përditësoni në Windows 10 ose më vonë. Kjo paralajmërim NUK do të shfaqet përsëri.</translation>
+<translation id="8676825130735205504">Duke klikuar OK, pranoni që instalimi juaj i Brave NUK do të marrë rregullime kritike të sigurisë derisa të përditësoni në Windows 10, versionin 1809 ose më të ri. Ky paralajmërim NUK do të shfaqet përsëri.</translation>
 <translation id="2971591422768125177">Duke klikuar OK, pranon që instalimi i Brave-it tuaj NUK do të marrë rregullime kritike të sigurisë derisa të përditësoni në macOS 13 ose më vonë. Kjo paralajmërim NUK do të shfaqet përsëri.</translation>
 <translation id="6020553119523541665">Kjo skedë është aktive në një dritare tjetër</translation>
 <translation id="4987392683074136770">Duke klikuar këtë skedë do të sjellë përmbajtjen e saj në këtë dritare</translation>
 <translation id="8355523213948477234">Butoni i menysë së pamjes së ndarë</translation>
+<translation id="5676222075684431564">Pamje paraprake Peek e një lidhjeje</translation>
 <translation id="6040143037577758943">Mbylle</translation>
 <translation id="6665472986740899785">Reklamë Njoftimi Brave</translation>
 <translation id="5253166205743627564">Faleminderit për mbështetjen e Kërkimit Brave duke klikuar në një reklamë private. Ndryshe nga Big Tech, ne masim performancën e reklamave në mënyrë anonime për të ruajtur privatësinë tuaj.</translation>
@@ -176,9 +181,17 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Fshih ikonën e panelit anësor</translation>
 <translation id="2613033293035359003">Fshih panelin anësor</translation>
 <translation id="4233010476457917696">Shfaq panelin anësor</translation>
+<translation id="2366861772984716643">Shfaq versionin për celular</translation>
+<translation id="2605900499867742421">Shfaq versionin për kompjuter</translation>
+<translation id="5096629228858841636">Hape në panel</translation>
+<translation id="6323406350879995440">Hape në skedë</translation>
 <translation id="7829322605042304637">Fshih ikonën e Panelit Anësor</translation>
 <translation id="7349915168363514678">Fshih Panelin Anësor</translation>
 <translation id="5404213409401164238">Shfaq Panelin Anësor</translation>
+<translation id="6132192266829502401">Shfaq versionin për celular</translation>
+<translation id="5216791116109025054">Shfaq versionin për kompjuter</translation>
+<translation id="7795485631246221742">Hape në panel</translation>
+<translation id="7431031462514584914">Hape në skedë</translation>
 <translation id="9149866541089851383">Përpunojeni...</translation>
 <translation id="1181037720776840403">Hiqe</translation>
 <translation id="7513769021866698486">Përpunoni objektin</translation>
@@ -221,8 +234,14 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Nuk ka version të arkivuar në dispozicion</translation>
 <translation id="4515057635283480525">Internet Archive ruan versionet e mëparshme të shumë faqeve web. Dëshironi ta kërkoni këtë faqe në Arkiv?</translation>
 <translation id="8252977752585110703">Na vjen keq, kontrolluam Internet Archive dhe nuk ka një version të arkivuar të kësaj faqeje.</translation>
+<translation id="8760033542299950706">Internet Archive ka një version të arkivuar të kësaj faqeje.</translation>
+<translation id="9058191570984399120">Shko te versioni i arkivuar</translation>
 <translation id="8748778103033196270">Shiko në Arkiv</translation>
 <translation id="7369915833843501413">Duke parë në Arkiv</translation>
+<translation id="7624590129416334752">Kjo faqe mungon, por ka një version të arkivuar të disponueshëm</translation>
+<translation id="8866449065844831005">Po ju çojmë te versioni i arkivuar nga <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Po ju çojmë te versioni i arkivuar.</translation>
+<translation id="5705005007579711853">Ridrejtim për <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave është bërë e siguruar nën <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) dhe përfshin <ph name="BEGIN_LINK_OSS"/>softuer me burim të hapur<ph name="END_LINK_OSS"/> nën një varietet të tjera licencash.
         Mund të lexoni <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>udhëzime për shkarkimin dhe ndërtimin vetë<ph name="END_LINK_BUILD_INSTRUCTIONS"/> për kodin specifik <ph name="BEGIN_LINK_SOURCE_CODE"/>që është përdorur për të krijuar këtë kopje<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Faqeruajini krejt skedat...</translation>
@@ -297,6 +316,8 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Minimizo Skedat</translation>
 <translation id="7194343495483122559">Zgjero skedat</translation>
 <translation id="1199054713803577378">Minimizo skedat</translation>
+<translation id="620063008506210600">Zgjero pemën e skedave</translation>
+<translation id="4208654390747064450">Palos pemën e skedave</translation>
 <translation id="1337946268962884806">Porosi e personalizuar</translation>
 <translation id="8373664339577369248">porosi e personalizuar</translation>
 <translation id="8120600068258956006">Shto në Listën e Reproduktimeve</translation>
@@ -376,6 +397,7 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">Kur hapet, kjo do t'i dërgojë automatikisht titujt dhe origin-in e të gjitha skedave jo-private te Leo për t'i klasifikuar. Nëse aktivizoni edhe dërgimin e përmbajtjes së faqes, dërgohen gjithashtu copëza të shkurtra të tekstit të çdo skede.</translation>
 <translation id="3435896845095436175">Lejo</translation>
 <translation id="9031526219709160683">Brave mund t'ju ndihmojë të optimizoni cilësimet e privatësisë të këtij sajti. Dëshironi të shqyrtoni sugestimet e Brave?</translation>
+<translation id="8460673600067363558">Brave mund t'i rregullojë automatikisht cilësimet e privatësisë në sajtet e përputhshme për mbrojtje maksimale.</translation>
 <translation id="5739953050957336013">Shqyrtoni Sugestimet</translation>
 <translation id="515462386448976244">Vegla e Sugjerimit të Cilësimeve të Privatësisë</translation>
 <translation id="6911328085206170823">Mos e shfaq për këtë sajt</translation>
@@ -385,6 +407,8 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Tema dhe ngjyrat</translation>
 <translation id="6724227215236550330">Fjalëkalimet e ruajtura do të shfaqen këtu. Për të importuar fjalëkalimet në <ph name="BRAND"/> në këtë pajisje, <ph name="BEGIN_LINK"/> zgjidhni një skedar CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Për të importuar fjalëkalimet në <ph name="BRAND"/> në këtë pajisje, zgjidhni një skedar CSV</translation>
+<translation id="6818157257618475668">Plotëso automatikisht fjalëkalimet duke përdorur Brave</translation>
+<translation id="7501197127389963009">Çaktivizoni këtë për të ndaluar Brave të plotësojë dhe ruajë fjalëkalime (për shembull kur përdorni një menaxher fjalëkalimesh të palës së tretë).</translation>
 <translation id="8570228839666486945">AI në pajisje</translation>
 <translation id="7447041379556102185">Njohje e Ligjërimit në Pajisje</translation>
 <translation id="3456536577668402695">Kërkimet dhe përmbajtja e faqes përpunohen në këtë pajisje. Asgjë s'i dërgohet Brave-it apo shihet nga shqyrtues njerëzorë.</translation>
@@ -394,6 +418,7 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Jo</translation>
 <translation id="2356070529366658676">Pyet</translation>
 <translation id="4472575034687746823">Fillojani</translation>
+<translation id="142389341645668510">Përshtat Brave</translation>
 <translation id="8081858229109418493">Emër dhe ikonë profili</translation>
 <translation id="6786747875388722282">Zgjerime</translation>
 <translation id="984275831282074731">Mënyra pagese</translation>
@@ -406,6 +431,8 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Njësoj si në Windows</translation>
 <translation id="8721331068159819483">Njësoj si në macOS</translation>
 <translation id="4171684937791228083">Gjithmonë shfaq shiritin e mjeteve në ekran të plotë</translation>
+<translation id="3623948252408240879">Modaliteti i natës</translation>
+<translation id="391604213407228713">Detyro modalitetin e errët për përmbajtjen e uebit kur përdorni modalitetin e errët në shfletues</translation>
 <translation id="5840822070878669614">Hap "Dyqanin e uebit të Brave"</translation>
 <translation id="1692470335103807198">Merrni më shumë tema</translation>
 <translation id="2906510232093002459">Imazhet e paracaktuara të Brave</translation>
@@ -416,6 +443,8 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">Kontejnerët janë skeda të shfletuesit të koduara me ngjyra që izolojnë të dhënat tuaja të shfletimit, si cookies, cache dhe ruajtjen e sajtit në kontekste të veçanta. <ph name="BEGIN_LINK"/>Mëso më shumë<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Aktivizo Kontejnerët</translation>
 <translation id="4858772568604670131">Përdor përherë ikonën mini për kontejnerët</translation>
+<translation id="2150010384574112029">Hap skedat e reja në</translation>
+<translation id="6240821072888636753">Pyet çdo herë</translation>
 <translation id="7773735778926921278">Shto kontejner të ri</translation>
 <translation id="8900907990448657776">Modifiko kontejnerin</translation>
 <translation id="7900511996284443779">Hiq kontejnerin</translation>
@@ -464,7 +493,8 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">E madhe</translation>
 <translation id="2658845370685508484">Gjerësia e plotë</translation>
 <translation id="1215972473274650670">Përdorni shiritin e skedës të lëvizshëm horizontalisht</translation>
-<translation id="5219886318310413094">Shfaq skedat e ngulitura në të gjitha dritaret</translation>
+<translation id="5405586650297060187">Skeda të fiksuara të përbashkëta</translation>
+<translation id="3728057095856923016">Skedat e fiksuara do të ndahen në të gjitha dritaret e të njëjtit profil</translation>
 <translation id="2396127686705429331">Shfaq butonin e shenjave të faqes</translation>
 <translation id="443318149139185498">Përdor logon e skicës në butonin e menysë kryesore</translation>
 <translation id="2814998458708016836">Përdor shtyllë të gjerë adresash</translation>
@@ -600,7 +630,7 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Lejo hyrje në Facebook dhe postime të trupëzuara</translation>
 <translation id="7791141927430186653">Lejo postime të trupëzuara X (më parë Twitter)</translation>
 <translation id="958971637207126733">Lejo postime LinkedIn të trupëzuara</translation>
-<translation id="1244912498725894944">Disa cilësime të cookies kontrollohen nga Mburojat Brave. Mund t'i shihni ato &lt;a href="/content/braveShields"&gt;këtu&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Disa cilësime të cookies kontrollohen nga Mburojat Brave. Mund t'i shihni ato &lt;a href="chrome://settings/content/braveShields"&gt;këtu&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Ky cilësim kontrollohet nga Mburojat Brave.</translation>
 <translation id="352287031024189516">Ky cilësim kontrollohet nga Identifikimi me Google.</translation>
 <translation id="8792121506918889955">Rregulla Trajtimi IP WebRTC</translation>
@@ -612,7 +642,9 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Kërkim semantik në historik</translation>
 <translation id="6045998903985162478">Indekso faqet që vizitoni, që t'i gjeni lehtë në historik, në skedat e hapura dhe te Leo.</translation>
 <translation id="3962946446120925966">Njohje e ligjërimit në pajisje</translation>
-<translation id="6408242130028978631">Shkarkoni një model njohjeje ligjërimi (<ph name="DOWNLOAD_SIZE"/>) që sajtet të mund ta përpunojnë ligjërimin në këtë pajisje. Çaktivizojeni këtë për ta hequr modelin.</translation>
+<translation id="1496673868427056940">Shkarkoni një model njohjeje të të folurit (rreth 700 MB) që sajtet të mund ta përpunojnë të folurin në këtë pajisje. Zgjidhni "Joaktiv" për të hequr modelin.</translation>
+<translation id="8666678546361132282">Anglisht</translation>
+<translation id="8740605753151105820">Anglisht dhe gjuhë të tjera</translation>
 <translation id="5813105074916486721">Ruajtja e historikut vendor</translation>
 <translation id="5671611745062206644">Sa kohë e ruan Brave lokalisht historikun tuaj të shfletimit</translation>
 <translation id="7184510058087008090">1 ditë</translation>
@@ -626,7 +658,7 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">Dërgo automatikisht raporte diagnostikimi</translation>
 <translation id="8868426106596092089">Ndihmoni për të përmirësuar qëndrueshmërinë e produktit të Brave-it duke dërguar automatikisht raporte diagnostike kur Shfletuesi Brave prishet apo ngrin</translation>
 <translation id="4891600875049212418">Kalo Off-The-Record kur viziton sajtet e ndjeshme</translation>
-<translation id="1022603984240541480">Shfaq njoftimin e rregullimit të cilësimeve të Privatësisë në sajte të përputhshme</translation>
+<translation id="377654578483958889">Shfaq njoftimin e rregullimit të cilësimeve të privatësisë në sajte të përputhshme</translation>
 <translation id="3528176629974273019">Lejon Brave-in të sugjerojë (dhe rregullojë) automatikisht cilësime privatësie specifike për sajtin.</translation>
 <translation id="2740687181110647855">Mjet Përshtatjeje Cilësimesh Privatësie</translation>
 <translation id="509873765238158442">Blloko Microsoft Recall</translation>
@@ -664,6 +696,7 @@ Ose ndryshoje më vonë në <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Kontrollon URL-të me një listë faqeve jo të sigurta të ruajtura në Brave.</translation>
 <translation id="1144810021918451336">Nuk ju mbron nga faqe interneti të rrezikshme, shkarkime ose zgjerime.</translation>
 <translation id="4905744245455598930">Mbron kundër faqeve, shkarkimeve dhe zgjerimeve që janë të njohura si të rrezikshme.</translation>
+<translation id="2662389865993375281">Bllokon gjithashtu zgjerimet e shënuara si malware nga Socket.</translation>
 <translation id="5570470519803062774">Cilësimet e Faqes dhe Mburojat</translation>
 <translation id="410351446219883937">Vetëluaje</translation>
 <translation id="3512883292907992390">Lejoni faqet të luajnë automatikisht videot</translation>
@@ -793,8 +826,6 @@ A jeni i sigurt që doni ta bëni këtë?</translation>
 <translation id="811745063252080651">Zgjidh CAPTCHA-n për të kërkuar një urë.</translation>
 <translation id="6936835573742749135">E pamundur të kërkoni një CAPTCHA. Provoni përsëri më vonë.</translation>
 <translation id="2653659639078652383">Parashtroje</translation>
-<translation id="1294350054292274934">Zgjidh vetëm adresa .onion në dritaret Tor</translation>
-<translation id="4745128937437681681">Shërbimet Onion nuk do të jenë të disponueshme jashtë dritareve Tor</translation>
 <translation id="6305528566126073902">Përdor elementin e menaxhimit të të drejtave digjitale (DRM) Widevine për të parë video që transmetohen të mbrojtura dhe përmbajtje të tjera në shfletues</translation>
 <translation id="1314131187310290315">Zgjerime Manifest V2</translation>
 <translation id="2488433650767270565">Zgjerimet e mëposhtme Manifest V2 do të hiqen nga Dyqani i Uebit Chrome, por ende mbështeten në Brave. Ndiz ose çaktivizo për të shkarkuar dhe instaluar, ose për të hequr.</translation>
@@ -816,7 +847,6 @@ A jeni i sigurt që doni ta bëni këtë?</translation>
 <translation id="6942354363301686374">Shtesat (pa kthim pas)</translation>
 <translation id="702381242110464396">Shtesat (Brave Wallet fallback)</translation>
 <translation id="4718664830805652430">Monedha bazë parazgjedhur</translation>
-<translation id="7992507032049865603">Kriptomonedha bazë parazgjedhur</translation>
 <translation id="3044369626313583722">Trego butonin e Brave Wallet</translation>
 <translation id="7568430944629653319">Aktivizo zbulimin e NFT-ve</translation>
 <translation id="970496996377628529">Automatikisht shto NFT-të që zotëron në kuletën duke përdorur API-të e palëve të treta.</translation>
@@ -1021,4 +1051,9 @@ A jeni i sigurt që doni ta bëni këtë?</translation>
 <translation id="6578040791557152233">Ngarko një imazh të personalizuar profili</translation>
 <translation id="9222124079546967592">Hiq imazhin e personalizuar të profilit</translation>
 <translation id="6058660912941570282">Brave nuk mund ta përdorë këtë skedar. Zgjidh një imazh tjetër dhe provo përsëri.</translation>
+<translation id="378611282717571199">Përputhjet më të mira për "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Po kërkohet për "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Kjo është një veçori eksperimentale dhe nuk do të jetë gjithmonë e saktë.</translation>
+<translation id="1755255740225670707">përputhja më e mirë</translation>
+<translation id="8445477278091207244">përputhjet më të mira</translation>
 </translationbundle>

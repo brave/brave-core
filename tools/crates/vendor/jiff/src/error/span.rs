@@ -15,6 +15,7 @@ pub(crate) enum Error {
     ToDurationCivil,
     ToDurationDaysAre24Hours,
     ToDurationZonedDateTime,
+    ZeroLengthUnit { unit: Unit },
 }
 
 impl From<Error> for error::Error {
@@ -86,6 +87,12 @@ impl core::fmt::Display for Error {
             ToDurationZonedDateTime => f.write_str(
                 "could not compute normalized relative span \
                  from zoned datetime",
+            ),
+            ZeroLengthUnit { unit } => write!(
+                f,
+                "cannot round or total a span when the \
+                 {unit} increment has zero length",
+                unit = unit.singular(),
             ),
         }
     }

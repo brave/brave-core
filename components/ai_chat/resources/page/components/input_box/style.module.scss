@@ -54,6 +54,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 var(--leo-spacing-m) var(--leo-spacing-m) var(--leo-spacing-xl);
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .tools {
@@ -64,6 +68,18 @@
 
 .slashIconActive {
   --leo-icon-color: var(--leo-color-icon-interactive);
+}
+
+.dictationError {
+  padding: 0 var(--leo-spacing-xl) var(--leo-spacing-s);
+  color: var(--leo-color-systemfeedback-error-text);
+  font: var(--leo-font-small-regular);
+}
+
+// Keeps the buttons next to the mic close to it, without the gap of .tools.
+.dictationButtons {
+  display: flex;
+  align-items: center;
 }
 
 .taskStateActions {

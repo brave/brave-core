@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
-index f9bd89b86b91752cdb875c969094cae3f6047195..edde9a10cea2a6df2b3df23e75424af9d047dd3b 100644
+index 50633992ba54e05523dee3a69a0fab91e63c9f1b..83531f65b4bdcfad630b86232882fa7f9d547f32 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
-@@ -918,7 +918,7 @@ public class TabListMediator implements TabListNotificationHandler {
+@@ -920,7 +920,7 @@ public class TabListMediator implements TabListNotificationHandler {
                                  activity, assumeNonNull(modalDialogManager), onTabGroupCreation);
          String componentName = TabUiMetricsHelper.getComponentNameForMetrics(componentId);
          mTabGridItemTouchHelperCallback =

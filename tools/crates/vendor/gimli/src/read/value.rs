@@ -117,7 +117,8 @@ impl ValueType {
         let mut encoding = None;
         let mut byte_size = None;
         let mut endianity = constants::DW_END_default;
-        for attr in entry.attrs() {
+        let mut attrs = entry.attrs();
+        while let Some(attr) = attrs.next()? {
             match attr.name() {
                 constants::DW_AT_byte_size => byte_size = attr.udata_value(),
                 constants::DW_AT_encoding => {
@@ -198,7 +199,7 @@ impl Value {
             Value::I32(value) => value as u64,
             Value::U32(value) => u64::from(value),
             Value::I64(value) => value as u64,
-            Value::U64(value) => value,
+            Value::U64(value) => value as u64,
             _ => return Err(Error::IntegralTypeRequired),
         };
         Ok(value)
@@ -366,7 +367,7 @@ impl Value {
             Value::I64(value) => Value::I64(value.wrapping_neg()),
             Value::F32(value) => Value::F32(-value),
             Value::F64(value) => Value::F64(-value),
-            // It's unclear if these should implicitly convert to a signed value.
+            // It's unclear if these should implicity convert to a signed value.
             // For now, we don't support them.
             Value::U8(_) | Value::U16(_) | Value::U32(_) | Value::U64(_) => {
                 return Err(Error::UnsupportedTypeOperation);
@@ -663,7 +664,7 @@ impl Value {
             Value::U16(v1) => Value::U16(if v2 >= 16 { 0 } else { v1 >> v2 }),
             Value::U32(v1) => Value::U32(if v2 >= 32 { 0 } else { v1 >> v2 }),
             Value::U64(v1) => Value::U64(if v2 >= 64 { 0 } else { v1 >> v2 }),
-            // It's unclear if signed values should implicitly convert to an unsigned value.
+            // It's unclear if signed values should implicity convert to an unsigned value.
             // For now, we don't support them.
             Value::I8(_) | Value::I16(_) | Value::I32(_) | Value::I64(_) => {
                 return Err(Error::UnsupportedTypeOperation);
@@ -690,33 +691,53 @@ impl Value {
             Value::Generic(v1) => {
                 let v1 = sign_extend(v1, addr_mask);
                 let value = if v2 >= u64::from(mask_bit_size(addr_mask)) {
-                    if v1 < 0 { !0 } else { 0 }
+                    if v1 < 0 {
+                        !0
+                    } else {
+                        0
+                    }
                 } else {
                     (v1 >> v2) as u64
                 };
                 Value::Generic(value)
             }
             Value::I8(v1) => Value::I8(if v2 >= 8 {
-                if v1 < 0 { !0 } else { 0 }
+                if v1 < 0 {
+                    !0
+                } else {
+                    0
+                }
             } else {
                 v1 >> v2
             }),
             Value::I16(v1) => Value::I16(if v2 >= 16 {
-                if v1 < 0 { !0 } else { 0 }
+                if v1 < 0 {
+                    !0
+                } else {
+                    0
+                }
             } else {
                 v1 >> v2
             }),
             Value::I32(v1) => Value::I32(if v2 >= 32 {
-                if v1 < 0 { !0 } else { 0 }
+                if v1 < 0 {
+                    !0
+                } else {
+                    0
+                }
             } else {
                 v1 >> v2
             }),
             Value::I64(v1) => Value::I64(if v2 >= 64 {
-                if v1 < 0 { !0 } else { 0 }
+                if v1 < 0 {
+                    !0
+                } else {
+                    0
+                }
             } else {
                 v1 >> v2
             }),
-            // It's unclear if unsigned values should implicitly convert to a signed value.
+            // It's unclear if unsigned values should implicity convert to a signed value.
             // For now, we don't support them.
             Value::U8(_) | Value::U16(_) | Value::U32(_) | Value::U64(_) => {
                 return Err(Error::UnsupportedTypeOperation);
@@ -886,23 +907,30 @@ impl Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::{Encoding, Format};
+    use crate::common::{DebugAbbrevOffset, DebugInfoOffset, Encoding, Format};
     use crate::endianity::LittleEndian;
     use crate::read::{
-        Abbreviation, Abbreviations, AttributeSpecification, DebuggingInformationEntry,
-        EndianSlice, EntriesRaw, UnitOffset,
+        Abbreviation, AttributeSpecification, DebuggingInformationEntry, EndianSlice, UnitHeader,
+        UnitOffset, UnitType,
     };
-    use alloc::vec::Vec;
 
     #[test]
+    #[rustfmt::skip]
     fn valuetype_from_encoding() {
         let encoding = Encoding {
             format: Format::Dwarf32,
             version: 4,
             address_size: 4,
         };
+        let unit = UnitHeader::new(
+            encoding,
+            7,
+            UnitType::Compilation,
+            DebugAbbrevOffset(0),
+            DebugInfoOffset(0).into(),
+            EndianSlice::new(&[], LittleEndian),
+        );
 
-        let abbrevs = Abbreviations::default();
         let abbrev = Abbreviation::new(
             42,
             constants::DW_TAG_base_type,
@@ -923,46 +951,41 @@ mod tests {
                     constants::DW_FORM_udata,
                     None,
                 ),
-            ]
-            .into(),
+            ].into(),
         );
 
-        #[rustfmt::skip]
-        let tests = [
-            ([0x01, constants::DW_ATE_signed.0, constants::DW_END_default.0], Some(ValueType::I8)),
-            ([0x02, constants::DW_ATE_signed.0, constants::DW_END_default.0], Some(ValueType::I16)),
-            ([0x04, constants::DW_ATE_signed.0, constants::DW_END_default.0], Some(ValueType::I32)),
-            ([0x08, constants::DW_ATE_signed.0, constants::DW_END_default.0], Some(ValueType::I64)),
-            ([0x01, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], Some(ValueType::U8)),
-            ([0x02, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], Some(ValueType::U16)),
-            ([0x04, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], Some(ValueType::U32)),
-            ([0x08, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], Some(ValueType::U64)),
-            ([0x04, constants::DW_ATE_float.0, constants::DW_END_default.0], Some(ValueType::F32)),
-            ([0x08, constants::DW_ATE_float.0, constants::DW_END_default.0], Some(ValueType::F64)),
-            ([0x03, constants::DW_ATE_signed.0, constants::DW_END_default.0], None),
-            ([0x02, constants::DW_ATE_signed.0, constants::DW_END_big.0], None),
-        ];
-
-        for (attrs, result) in &tests {
-            let mut input = EntriesRaw::new(
-                EndianSlice::new(attrs, LittleEndian),
-                encoding,
-                &abbrevs,
-                UnitOffset(0),
-            );
-            let attrs = abbrev
-                .attributes()
-                .iter()
-                .map(|spec| input.read_attribute(*spec))
-                .collect::<Result<Vec<_>>>()
-                .unwrap();
+        for &(attrs, result) in &[
+            ([0x01, constants::DW_ATE_signed.0, constants::DW_END_default.0], ValueType::I8),
+            ([0x02, constants::DW_ATE_signed.0, constants::DW_END_default.0], ValueType::I16),
+            ([0x04, constants::DW_ATE_signed.0, constants::DW_END_default.0], ValueType::I32),
+            ([0x08, constants::DW_ATE_signed.0, constants::DW_END_default.0], ValueType::I64),
+            ([0x01, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], ValueType::U8),
+            ([0x02, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], ValueType::U16),
+            ([0x04, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], ValueType::U32),
+            ([0x08, constants::DW_ATE_unsigned.0, constants::DW_END_default.0], ValueType::U64),
+            ([0x04, constants::DW_ATE_float.0, constants::DW_END_default.0], ValueType::F32),
+            ([0x08, constants::DW_ATE_float.0, constants::DW_END_default.0], ValueType::F64),
+        ] {
             let entry = DebuggingInformationEntry::new(
-                abbrev.tag(),
-                abbrev.has_children(),
-                attrs,
                 UnitOffset(0),
+                EndianSlice::new(&attrs, LittleEndian),
+                &abbrev,
+                &unit,
             );
-            assert_eq!(ValueType::from_entry(&entry), Ok(*result));
+            assert_eq!(ValueType::from_entry(&entry), Ok(Some(result)));
+        }
+
+        for attrs in &[
+            [0x03, constants::DW_ATE_signed.0, constants::DW_END_default.0],
+            [0x02, constants::DW_ATE_signed.0, constants::DW_END_big.0],
+        ] {
+            let entry = DebuggingInformationEntry::new(
+                UnitOffset(0),
+                EndianSlice::new(attrs, LittleEndian),
+                &abbrev,
+                &unit,
+            );
+            assert_eq!(ValueType::from_entry(&entry), Ok(None));
         }
     }
 

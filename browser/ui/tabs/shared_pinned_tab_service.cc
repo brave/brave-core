@@ -18,7 +18,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_dummy_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -26,12 +26,15 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/tab_ui_helper.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/frame/contents_container_view.h"
+#include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
@@ -60,8 +63,7 @@ class DummyContentsData
 
   void SynchronizeURL();
 
-  content::WebContents* dummy_contents() { return shared_contents_; }
-  content::WebContents* shared_contents() { return shared_contents_; }
+  content::WebContents* shared_contents() const { return shared_contents_; }
 
   void stop_propagation() { stop_propagation_ = true; }
   bool propagation_stopped() const { return stop_propagation_; }
@@ -227,6 +229,13 @@ bool SharedPinnedTabService::IsDummyContents(
   return !!DummyContentsData::FromWebContents(contents);
 }
 
+// static
+content::WebContents* SharedPinnedTabService::GetSharedContentsForDummyContents(
+    const content::WebContents* contents) {
+  const auto* data = DummyContentsData::FromWebContents(contents);
+  return data ? data->shared_contents() : nullptr;
+}
+
 const tabs::TabData* SharedPinnedTabService::GetTabDataForDummyContents(
     int raw_index,
     content::WebContents* maybe_dummy_contents) {
@@ -255,6 +264,7 @@ void SharedPinnedTabService::Shutdown() {
   pinned_tab_data_.clear();
   pending_unpin_models_.clear();
   change_source_model_ = nullptr;
+  tab_attention_subscriptions_.clear();
   profile_observation_.Reset();
   browser_collection_observation_.Reset();
 }
@@ -271,7 +281,11 @@ void SharedPinnedTabService::OnBrowserCreated(BrowserWindowInterface* browser) {
 
   DVLOG(2) << __FUNCTION__ << " " << browser->GetTabStripModel()->count();
 
-  browser->GetTabStripModel()->AddObserver(this);
+  auto* tab_strip_model = browser->GetTabStripModel();
+  tab_strip_model->AddObserver(this);
+  for (int i = 0; i < tab_strip_model->count(); ++i) {
+    ObserveTabAttention(tab_strip_model->GetTabAtIndex(i));
+  }
   browsers_.insert(browser);
 }
 
@@ -296,13 +310,17 @@ void SharedPinnedTabService::OnBrowserActivated(
 
   auto* model = browser->GetTabStripModel();
   DVLOG(2) << __FUNCTION__ << " " << model->count();
-  DCHECK_LT(0, model->count()) << "We're assuming that browser has tabs";
+  if (model->empty()) {
+    // A window can be activated before its first tab is added. It's
+    // synchronized the next time it's activated with tabs.
+    return;
+  }
 
   SynchronizeNewBrowser(browser);
 
   if (last_active_browser_ != browser) {
     last_active_browser_ = browser;
-    OnActiveTabChanged(last_active_browser_->GetTabStripModel());
+    SynchronizeDisplayedPinnedTabs(last_active_browser_->GetTabStripModel());
   }
 }
 
@@ -338,6 +356,11 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
   } else {
     CHECK(!profile_will_be_destroyed_);
 
+    // OnWindowClosing() is only called again if detaching the shared contents
+    // below empties the tab strip, not if it was already empty, e.g. because
+    // all of its tabs were moved to another window.
+    const bool was_empty = tab_strip_model->empty();
+
     // Try caching shared contents from the closing browser.
     for (int i = tab_strip_model->IndexOfFirstNonPinnedTab() - 1; i >= 0; --i) {
       auto* web_contents = tab_strip_model->GetWebContentsAt(i);
@@ -354,7 +377,7 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
         pinned_tab_data.contents_owner_model = nullptr;
       }
     }
-    return tab_strip_model->empty();
+    return !was_empty && tab_strip_model->empty();
   }
 }
 
@@ -377,6 +400,17 @@ void SharedPinnedTabService::OnTabStripModelChanged(
     TabStripModel* tab_strip_model,
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
+  // This must run for our own synchronization too, as it moves shared tabs.
+  if (change.type() == TabStripModelChange::Type::kInserted) {
+    for (const auto& inserted : change.GetInsert()->contents) {
+      ObserveTabAttention(inserted.tab);
+    }
+  } else if (change.type() == TabStripModelChange::Type::kRemoved) {
+    for (const auto& removed : change.GetRemove()->contents) {
+      tab_attention_subscriptions_.erase(removed.tab);
+    }
+  }
+
   if (change_source_model_) {
     return;
   }
@@ -391,21 +425,23 @@ void SharedPinnedTabService::OnTabStripModelChanged(
   // TODO(sko) Replace should be handled.
 
   if (selection.active_tab_changed()) {
-    OnActiveTabChanged(tab_strip_model);
+    SynchronizeDisplayedPinnedTabs(tab_strip_model);
   }
 }
 
-void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabInterface* tab,
-                                                     int raw_index) {
+void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabHandle handle) {
   if (change_source_model_) {
     return;
   }
 
-  if (SharedPinnedTabExclusionMarker::FromWebContents(tab->GetContents())) {
+  tabs::TabInterface* tab = handle.Get();
+  CHECK(tab);
+  if (WebPanelMarker::FromWebContents(tab->GetContents())) {
     return;
   }
 
   auto* tab_strip_model = tab->GetBrowserWindowInterface()->GetTabStripModel();
+  const int raw_index = tab_strip_model->GetIndexOfTab(tab);
   DVLOG(2) << __FUNCTION__ << " raw_index: " << raw_index << " pinned? "
            << tab_strip_model->IsTabPinned(raw_index);
   auto* contents = tab->GetContents();
@@ -458,25 +494,55 @@ void SharedPinnedTabService::OnTabChangedAt(tabs::TabInterface* tab,
 
   iter->renderer_data = tabs::TabData::FromTabInterface(
       iter->contents_owner_model->GetTabAtIndex(raw_index));
-  const int canonical_index =
-      ToCanonicalIndex(iter->contents_owner_model, raw_index);
+  content::WebContents* shared_contents = iter->shared_contents;
   for (BrowserWindowInterface* browser : browsers_) {
     auto* tab_strip_model = browser->GetTabStripModel();
     if (tab_strip_model == change_source_model_) {
       continue;
     }
 
+    // A window may not have this tab yet, e.g. while tabs are moved into it.
+    const std::optional<int> dummy_index =
+        FindPinnedTabIndexFor(tab_strip_model, shared_contents);
+    if (!dummy_index) {
+      continue;
+    }
+
     tab_strip_model->UpdateWebContentsState(
-        tab_strip_model->GetWebContentsAt(
-            ToRawIndex(tab_strip_model, canonical_index)),
-        change_type);
+        tab_strip_model->GetWebContentsAt(*dummy_index), change_type);
   }
 }
 
-void SharedPinnedTabService::OnTabBlockedStateChanged(tabs::TabInterface* tab) {
+void SharedPinnedTabService::ObserveTabAttention(tabs::TabInterface* tab) {
+  // |tab| owns the TabUIHelper, so it outlives the callback.
+  tab_attention_subscriptions_[tab] =
+      TabUIHelper::From(tab)->AddTabUIChangeCallback(base::BindRepeating(
+          &SharedPinnedTabService::OnTabChangedAt, base::Unretained(this),
+          base::Unretained(tab), TabChangeType::kAll));
+}
+
+void SharedPinnedTabService::OnTabBlockedStateChanged(tabs::TabHandle handle) {
+  tabs::TabInterface* tab = handle.Get();
+  CHECK(tab);
   // Blocked state used to be reported as a kind of tab change, so dummy tabs
   // would pick it up. Propagate it the same way.
   OnTabChangedAt(tab, TabChangeType::kAll);
+}
+
+void SharedPinnedTabService::OnTabAudioChanged(tabs::TabInterface* tab) {
+  // Like blocked state, audio used to be reported as a kind of tab change.
+  OnTabChangedAt(tab, TabChangeType::kAll);
+}
+
+void SharedPinnedTabService::OnSplitTabChanged(const SplitTabChange& change) {
+  if (change.type != SplitTabChange::Type::kAdded &&
+      change.type != SplitTabChange::Type::kContentsChanged) {
+    return;
+  }
+
+  // Forming a split keeps the pivot active, so no selection change is reported
+  // for the sibling that just came on screen beside it.
+  SynchronizeDisplayedPinnedTabs(change.model);
 }
 
 void SharedPinnedTabService::OnTabStripModelDestroyed(
@@ -484,6 +550,10 @@ void SharedPinnedTabService::OnTabStripModelDestroyed(
   // The posted OnTabUnpinned() may never see this model, so don't keep a
   // dangling pointer to it.
   std::erase(pending_unpin_models_, tab_strip_model);
+  // The model is destroyed with its tabs, without reporting their removal.
+  for (int i = 0; i < tab_strip_model->count(); ++i) {
+    tab_attention_subscriptions_.erase(tab_strip_model->GetTabAtIndex(i));
+  }
 }
 
 void SharedPinnedTabService::OnProfileWillBeDestroyed(Profile* profile) {
@@ -504,8 +574,7 @@ void SharedPinnedTabService::OnTabAdded(
       continue;
     }
 
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            contents_with_index.contents)) {
+    if (WebPanelMarker::FromWebContents(contents_with_index.contents)) {
       continue;
     }
 
@@ -517,11 +586,19 @@ void SharedPinnedTabService::OnTabAdded(
     if (static_cast<int>(pinned_tab_data_.size()) > canonical_index &&
         pinned_tab_data_.at(canonical_index).renderer_data.last_committed_url ==
             tab_renderer_data.last_committed_url) {
-      DummyContentsData::CreateForWebContents(
-          /* dummy_contents= */ contents_with_index.contents,
-          /* shared_contents= */ pinned_tab_data_.at(canonical_index)
-              .shared_contents);
-      continue;
+      // A tab with the shared pinned tab's URL at its position stands in for
+      // it, e.g. on session restore. Not if the window already has one, e.g.
+      // when the new tab is a duplicate of the tab next to it.
+      content::WebContents* shared_contents =
+          pinned_tab_data_.at(canonical_index).shared_contents;
+      const std::optional<int> tracked_index =
+          FindPinnedTabIndexFor(tab_strip_model, shared_contents);
+      if (!tracked_index || *tracked_index == current_index) {
+        DummyContentsData::CreateForWebContents(
+            /* dummy_contents= */ contents_with_index.contents,
+            /* shared_contents= */ shared_contents);
+        continue;
+      }
     }
 
     SharedContentsData::CreateForWebContents(contents_with_index.contents);
@@ -540,8 +617,7 @@ void SharedPinnedTabService::OnTabMoved(TabStripModel* tab_strip_model,
                                         const TabStripModelChange::Move* move) {
   auto* moved_tab = tab_strip_model->GetTabAtIndex(move->to_index);
   if (!tab_strip_model->IsTabPinned(move->to_index) ||
-      SharedPinnedTabExclusionMarker::FromWebContents(
-          moved_tab->GetContents())) {
+      WebPanelMarker::FromWebContents(moved_tab->GetContents())) {
     return;
   }
 
@@ -633,13 +709,20 @@ void SharedPinnedTabService::OnTabRemoved(
     auto iter = std::ranges::find(pinned_tab_data_, shared_contents,
                                   &PinnedTabData::shared_contents);
     DCHECK(iter != pinned_tab_data_.end());
-    const int canonical_index = std::distance(pinned_tab_data_.begin(), iter);
     pinned_tab_data_.erase(iter);
-    SynchronizeDeletedPinnedTab(canonical_index);
+    SynchronizeDeletedPinnedTab(shared_contents);
+
+    if (!dummy_contents_data &&
+        removed_tab.remove_reason ==
+            TabRemovedReason::kInsertedIntoOtherTabStrip) {
+      // The tab is moving to another window, where it may not be pinned. It's
+      // tracked again in OnTabAdded() if it is.
+      SharedContentsData::RemoveFromWebContents(removed_tab.contents);
+    }
   }
 }
 
-void SharedPinnedTabService::OnActiveTabChanged(
+void SharedPinnedTabService::SynchronizeDisplayedPinnedTabs(
     TabStripModel* tab_strip_model) {
   if (change_source_model_) {
     return;
@@ -647,7 +730,8 @@ void SharedPinnedTabService::OnActiveTabChanged(
 
   DVLOG(2) << __FUNCTION__;
 
-  // Swap the pinned active web contents with the shared web contents if needed
+  // Only the active window pulls shared contents toward itself. Another
+  // window's turn comes when it's activated.
   if (!last_active_browser_ ||
       last_active_browser_->GetTabStripModel() != tab_strip_model) {
     return;
@@ -660,24 +744,18 @@ void SharedPinnedTabService::OnActiveTabChanged(
     return;
   }
 
-  const auto active_index = tab_strip_model->active_index();
-  if (active_index == TabStripModel::kNoTab) {
-    // The browser could be in the middle of shutdown
-    return;
+  std::vector<base::WeakPtr<content::WebContents>> to_move;
+  for (int canonical_index : GetDisplayedCanonicalIndices(tab_strip_model)) {
+    auto& pinned_tab_data = pinned_tab_data_.at(canonical_index);
+    if (!pinned_tab_data.shared_contents ||
+        pinned_tab_data.contents_owner_model == tab_strip_model) {
+      // This pinned tab already has the shared contents.
+      continue;
+    }
+    to_move.push_back(pinned_tab_data.shared_contents->GetWeakPtr());
   }
 
-  if (!tab_strip_model->IsTabPinned(active_index) ||
-      SharedPinnedTabExclusionMarker::FromWebContents(
-          tab_strip_model->GetWebContentsAt(active_index))) {
-    return;
-  }
-
-  const int canonical_index = ToCanonicalIndex(tab_strip_model, active_index);
-  if (pinned_tab_data_.at(canonical_index).contents_owner_model ==
-      tab_strip_model) {
-    // this pinned tab already has the shared contents.
-    DCHECK_EQ(pinned_tab_data_.at(canonical_index).shared_contents,
-              tab_strip_model->GetWebContentsAt(active_index));
+  if (to_move.empty()) {
     return;
   }
 
@@ -685,7 +763,7 @@ void SharedPinnedTabService::OnActiveTabChanged(
       FROM_HERE,
       base::BindOnce(
           &SharedPinnedTabService::MoveSharedWebContentsToActiveBrowser,
-          weak_ptr_factory_.GetWeakPtr(), canonical_index));
+          weak_ptr_factory_.GetWeakPtr(), std::move(to_move)));
 }
 
 void SharedPinnedTabService::OnTabUnpinned(
@@ -697,7 +775,11 @@ void SharedPinnedTabService::OnTabUnpinned(
     pending_unpin_models_.erase(pending);
   }
 
-  DCHECK(contents);
+  if (!contents) {
+    // The tab was closed before this ran, and OnTabRemoved() already dropped
+    // it from |pinned_tab_data_|.
+    return;
+  }
 
   LOCK_REENTRANCE(tab_strip_model);
 
@@ -712,7 +794,6 @@ void SharedPinnedTabService::OnTabUnpinned(
   auto iter = std::ranges::find(pinned_tab_data_, shared_contents,
                                 &PinnedTabData::shared_contents);
   DCHECK(iter != pinned_tab_data_.end());
-  const auto previous_index = std::distance(pinned_tab_data_.begin(), iter);
 
   if (auto* dummy_contents_data =
           DummyContentsData::FromWebContents(contents.get())) {
@@ -725,17 +806,17 @@ void SharedPinnedTabService::OnTabUnpinned(
     auto unique_shared_contents =
         iter->contents_owner_model->DiscardWebContents(
             shared_contents, CreateDummyWebContents(shared_contents));
-    SharedContentsData::RemoveFromWebContents(unique_shared_contents.get());
 
     tab_strip_model->DiscardWebContents(contents.get(),
                                         std::move(unique_shared_contents));
-  } else {
-    SharedContentsData::RemoveFromWebContents(contents.get());
   }
 
   pinned_tab_data_.erase(iter);
 
-  SynchronizeDeletedPinnedTab(previous_index);
+  // Removing SharedContentsData detaches the dummies from |shared_contents|,
+  // so close them first.
+  SynchronizeDeletedPinnedTab(shared_contents);
+  SharedContentsData::RemoveFromWebContents(shared_contents);
 }
 
 void SharedPinnedTabService::SynchronizeNewPinnedTab(int canonical_index) {
@@ -757,7 +838,8 @@ void SharedPinnedTabService::SynchronizeNewPinnedTab(int canonical_index) {
   }
 }
 
-void SharedPinnedTabService::SynchronizeDeletedPinnedTab(int canonical_index) {
+void SharedPinnedTabService::SynchronizeDeletedPinnedTab(
+    content::WebContents* shared_contents) {
   DVLOG(2) << __FUNCTION__;
   DCHECK(change_source_model_);
 
@@ -775,10 +857,17 @@ void SharedPinnedTabService::SynchronizeDeletedPinnedTab(int canonical_index) {
       continue;
     }
 
+    // A window may not have this tab yet, e.g. a new window that tabs are
+    // being moved into.
+    const std::optional<int> raw_index =
+        FindPinnedTabIndexFor(model, shared_contents);
+    if (!raw_index) {
+      continue;
+    }
+
     // We may not want to keep history for dummy pinned tabs, so pass 0 for
     // |close_type|.
-    model->CloseWebContentsAt(ToRawIndex(model, canonical_index),
-                              /* close_type */ 0);
+    model->CloseWebContentsAt(*raw_index, /* close_type */ 0);
   }
 }
 
@@ -833,8 +922,7 @@ void SharedPinnedTabService::SynchronizeNewBrowser(
 
   std::vector<PinnedTabData> new_pinned_tabs;
   for (auto i = 0; i < model->IndexOfFirstNonPinnedTab(); i++) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       continue;
     }
     new_pinned_tabs.push_back({.renderer_data = tabs::TabData::FromTabInterface(
@@ -890,8 +978,7 @@ void SharedPinnedTabService::SynchronizeNewBrowser(
   const auto offset = pinned_tab_data_.size();
   for (int i = ToRawIndex(model, static_cast<int>(offset));
        i < model->IndexOfFirstNonPinnedTab(); i++) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       continue;
     }
 
@@ -924,11 +1011,21 @@ bool SharedPinnedTabService::IsTrackedContentsFor(
          dummy_contents_data->shared_contents() == shared_contents;
 }
 
+std::optional<int> SharedPinnedTabService::FindPinnedTabIndexFor(
+    TabStripModel* model,
+    content::WebContents* shared_contents) const {
+  for (int i = 0; i < model->IndexOfFirstNonPinnedTab(); ++i) {
+    if (IsTrackedContentsFor(model->GetWebContentsAt(i), shared_contents)) {
+      return i;
+    }
+  }
+  return std::nullopt;
+}
+
 std::optional<int> SharedPinnedTabService::FindExcludedPinnedIndex(
     TabStripModel* model) const {
   for (int i = 0; i < model->IndexOfFirstNonPinnedTab(); ++i) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       return i;
     }
   }
@@ -950,6 +1047,86 @@ int SharedPinnedTabService::ToRawIndex(TabStripModel* model,
              : canonical_index;
 }
 
+std::vector<int> SharedPinnedTabService::GetDisplayedCanonicalIndices(
+    TabStripModel* model) {
+  std::vector<int> canonical_indices;
+
+  auto add_contents = [&](content::WebContents* contents) {
+    if (!contents) {
+      return;
+    }
+
+    // Ask |model| for the index first: a content pane can still hold a
+    // contents that has already moved to another window, and such a pane isn't
+    // displaying anything of ours any more.
+    const int raw_index = model->GetIndexOfWebContents(contents);
+    if (raw_index == TabStripModel::kNoTab || !model->IsTabPinned(raw_index) ||
+        WebPanelMarker::FromWebContents(model->GetWebContentsAt(raw_index))) {
+      return;
+    }
+
+    const int canonical_index = ToCanonicalIndex(model, raw_index);
+    if (canonical_index >= static_cast<int>(pinned_tab_data_.size())) {
+      // A pinned tab this window has but we aren't tracking yet.
+      return;
+    }
+
+    if (!std::ranges::contains(canonical_indices, canonical_index)) {
+      canonical_indices.push_back(canonical_index);
+    }
+  };
+
+  if (model->empty() || !model->GetActiveTab()) {
+    // The browser could be in the middle of shutdown.
+    return canonical_indices;
+  }
+  tabs::TabInterface* active_tab = model->GetActiveTab();
+
+  // Two passes, because no single source knows everything this window is
+  // displaying:
+  //
+  // 1. The tab model, for the active tab and its split siblings. This is the
+  //    normal case, and the model is the right source for it: it's correct
+  //    the instant OnSplitTabChanged()/OnTabStripModelChanged() fire, with no
+  //    dependency on TabStripModelObserver notification order relative to
+  //    BrowserView (which could still be attaching the second split pane when
+  //    our handler for the same notification runs), and it works even before
+  //    the window has a realized view (BrowserView can be null; tests that
+  //    drive OnBrowserActivated() without Show()ing the window first).
+  // 2. The content panes themselves, for whatever they're left showing while
+  //    the web panel's tab is active - see the comment below. The model has
+  //    no representation of that at all, so this is the only source for it.
+  //
+  // GetForegroundTabs() resolves the split through GetSplitData(), which
+  // CHECKs, so don't hand it a split the model has already torn down.
+  if (active_tab->IsSplit() && model->ContainsSplit(*active_tab->GetSplit())) {
+    for (tabs::TabInterface* tab : model->GetForegroundTabs()) {
+      add_contents(tab->GetContents());
+    }
+  } else {
+    add_contents(active_tab->GetContents());
+  }
+
+  // The panes are the only record of what a window renders while the web
+  // panel's tab is active: BrowserView::OnActiveTabChanged() deliberately
+  // leaves them alone in that case, so they keep showing tabs the model no
+  // longer calls active. Both panes can be in that state, because a web panel
+  // and a split view can be open at once.
+  auto* browser = model->delegate()->GetBrowserWindowInterface();
+  auto* browser_view =
+      browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
+  if (browser_view) {
+    for (ContentsContainerView* container :
+         browser_view->GetContentsContainerViews()) {
+      if (container->GetVisible()) {
+        add_contents(container->contents_view()->web_contents());
+      }
+    }
+  }
+
+  return canonical_indices;
+}
+
 void SharedPinnedTabService::SynchronizeDeferredBrowser(
     base::WeakPtr<BrowserWindowInterface> browser) {
   if (!browser || !browsers_.contains(browser.get()) ||
@@ -962,14 +1139,70 @@ void SharedPinnedTabService::SynchronizeDeferredBrowser(
 }
 
 void SharedPinnedTabService::MoveSharedWebContentsToActiveBrowser(
-    int canonical_index) {
+    std::vector<base::WeakPtr<content::WebContents>> shared_contentses) {
   if (!last_active_browser_) {
     DVLOG(2)
         << "Failed to attach contents to active browser: No active browser";
     return;
   }
 
-  MoveSharedWebContentsToBrowser(last_active_browser_, canonical_index);
+  auto* tab_strip_model = last_active_browser_->GetTabStripModel();
+  std::vector<base::WeakPtr<BrowserWindowInterface>> previous_owners;
+  for (const auto& shared_contents : shared_contentses) {
+    if (!shared_contents) {
+      continue;
+    }
+
+    // Each move mutates the windows involved, so re-resolve against the
+    // current |pinned_tab_data_| rather than trusting what we saw when this
+    // task was posted.
+    auto iter = std::ranges::find(pinned_tab_data_, shared_contents.get(),
+                                  &PinnedTabData::shared_contents);
+    if (iter == pinned_tab_data_.end() ||
+        iter->contents_owner_model == tab_strip_model) {
+      continue;
+    }
+
+    if (iter->contents_owner_model) {
+      auto* previous_owner =
+          iter->contents_owner_model->delegate()->GetBrowserWindowInterface();
+      if (previous_owner &&
+          !std::ranges::any_of(previous_owners,
+                               [previous_owner](const auto& browser) {
+                                 return browser.get() == previous_owner;
+                               })) {
+        previous_owners.push_back(previous_owner->GetWeakPtr());
+      }
+    }
+
+    MoveSharedWebContentsToBrowser(
+        last_active_browser_,
+        static_cast<int>(std::distance(pinned_tab_data_.begin(), iter)));
+  }
+
+  // Only once every move is done. Handing over a window's *active* pinned tab
+  // runs BrowserView::OnActiveTabChanged(), which clears and re-attaches both
+  // panes of that window's split - destroying any placeholder a previous move
+  // had already installed in the sibling pane.
+  for (const auto& previous_owner : previous_owners) {
+    if (previous_owner) {
+      SynchronizeDummyViews(previous_owner->GetTabStripModel());
+    }
+  }
+}
+
+void SharedPinnedTabService::SynchronizeDummyViews(TabStripModel* model) {
+  for (int canonical_index : GetDisplayedCanonicalIndices(model)) {
+    const int raw_index = ToRawIndex(model, canonical_index);
+    if (!model->ContainsIndex(raw_index)) {
+      continue;
+    }
+
+    if (auto* dummy_contents_data = DummyContentsData::FromWebContents(
+            model->GetWebContentsAt(raw_index))) {
+      dummy_contents_data->ShowDummyView();
+    }
+  }
 }
 
 void SharedPinnedTabService::MoveSharedWebContentsToBrowser(
@@ -980,35 +1213,28 @@ void SharedPinnedTabService::MoveSharedWebContentsToBrowser(
     return;
   }
 
+  if (canonical_index >= static_cast<int>(pinned_tab_data_.size())) {
+    return;
+  }
+
   auto* tab_strip_model = browser->GetTabStripModel();
   const int raw_index = ToRawIndex(tab_strip_model, canonical_index);
-  DCHECK_LT(raw_index, tab_strip_model->count());
+  if (!tab_strip_model->ContainsIndex(raw_index)) {
+    return;
+  }
 
   LOCK_REENTRANCE(tab_strip_model);
 
   auto& pinned_tab_data = pinned_tab_data_.at(canonical_index);
   if (pinned_tab_data.contents_owner_model) {
-    // |pinned_tab_data.contents_owner_model| is the *old* owner here, which
-    // may have its own, differently-positioned excluded tab, so it needs its
-    // own raw index rather than reusing |raw_index| (computed for the new
-    // owner, |tab_strip_model|).
-    TabStripModel* old_owner_model = pinned_tab_data.contents_owner_model;
-    const int raw_index_in_old_owner =
-        ToRawIndex(old_owner_model, canonical_index);
-
-    // Detach shared pinned tab from the current owner model.
+    // Detach shared pinned tab from the current owner model. The slot it
+    // vacates there gets its placeholder from SynchronizeDummyViews(), once
+    // every move in this batch has run.
     std::unique_ptr<content::WebContents> unique_shared_contents =
-        old_owner_model->DiscardWebContents(
+        pinned_tab_data.contents_owner_model->DiscardWebContents(
             pinned_tab_data.shared_contents,
             CreateDummyWebContents(pinned_tab_data.shared_contents));
     DCHECK_EQ(pinned_tab_data.shared_contents, unique_shared_contents.get());
-
-    // Install DummyView to the dummy contents.
-    if (old_owner_model->active_index() == raw_index_in_old_owner) {
-      DummyContentsData::FromWebContents(
-          old_owner_model->GetWebContentsAt(raw_index_in_old_owner))
-          ->ShowDummyView();
-    }
 
     // Replace owner model
     pinned_tab_data.contents_owner_model = tab_strip_model;
@@ -1057,6 +1283,12 @@ void SharedPinnedTabService::MoveSharedWebContentsToBrowser(
 }
 
 void SharedPinnedTabService::OnSharedPinnedTabPrefChanged() {
+  // Storing the value the pref already has, e.g. its default, still notifies.
+  if (*shared_pinned_tab_enabled_ ==
+      browser_collection_observation_.IsObserving()) {
+    return;
+  }
+
   if (*shared_pinned_tab_enabled_) {
     OnSharedPinnedTabEnabled();
   } else {
@@ -1086,7 +1318,7 @@ void SharedPinnedTabService::OnSharedPinnedTabEnabled() {
         // browser.
         continue;
       }
-      OnTabPinnedStateChanged(tab, i);
+      OnTabPinnedStateChanged(tab->GetHandle());
     }
   }
 }
@@ -1097,6 +1329,7 @@ void SharedPinnedTabService::OnSharedPinnedTabDisabled() {
   for (BrowserWindowInterface* browser : browsers_) {
     browser->GetTabStripModel()->RemoveObserver(this);
   }
+  tab_attention_subscriptions_.clear();
   browser_collection_observation_.Reset();
 
   // Remove all dummy contents

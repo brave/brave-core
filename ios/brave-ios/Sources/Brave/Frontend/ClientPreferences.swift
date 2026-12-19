@@ -171,6 +171,11 @@ extension Preferences {
       key: "general.crash-reporting-opt-in-shown",
       default: false
     )
+
+    public static let toolbarGesturesEnabled: Option<Bool> = .init(
+      key: "general.toolbar-gestures-enabled",
+      default: true
+    )
   }
 
   final public class Search {

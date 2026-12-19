@@ -78,6 +78,9 @@ const jestConfig: Config = {
   ...createJsWithTsEsmPreset({
     tsconfig: 'tsconfig-jest.json',
     useESM: true,
+    astTransformers: {
+      before: ['<rootDir>/components/test/importMetaTransformer.ts'],
+    },
   }),
   testEnvironment: '<rootDir>/components/test/testEnvironment.ts',
   moduleFileExtensions: ['js', 'tsx', 'ts', 'json'],
@@ -104,6 +107,8 @@ const jestConfig: Config = {
   ],
   testPathIgnorePatterns: [
     '<rootDir>/build/commands/lib/test.js',
+    // Uses the Node.js test runner, see build/commands/scripts/testScripts.ts.
+    '<rootDir>/build/isolate/runner',
     '<rootDir>/build/rustup',
     '<rootDir>/third_party',
     '<rootDir>/tools/crates/vendor',

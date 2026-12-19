@@ -13,6 +13,7 @@
 #include <optional>
 #include <ranges>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -65,6 +66,7 @@
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 #include "ui/base/l10n/l10n_util.h"
 
 using api_request_helper::APIRequestResult;
@@ -289,7 +291,7 @@ ConversationHandler::ConversationHandler(
 
   // When a client disconnects, let observers know
   receivers_.set_disconnect_handler(
-      base::BindRepeating(&ConversationHandler::OnClientConnectionChanged,
+      base::BindRepeating(&ConversationHandler::OnReceiverDisconnected,
                           weak_ptr_factory_.GetWeakPtr()));
   conversation_ui_handlers_.set_disconnect_handler(base::BindRepeating(
       &ConversationHandler::OnConversationUIConnectionChanged,
@@ -357,7 +359,12 @@ void ConversationHandler::Bind(
 void ConversationHandler::Bind(
     mojo::PendingReceiver<mojom::ConversationHandler> receiver,
     mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler) {
-  receivers_.Add(this, std::move(receiver));
+  const mojo::ReceiverId id = receivers_.Add(this, std::move(receiver));
+  // Until it reports, a new client takes the current visibility, so a UI that
+  // rebinds doesn't hide the conversation in between.
+  if (IsAnyClientVisible()) {
+    visible_receivers_.insert(id);
+  }
   Bind(std::move(conversation_ui_handler));
 }
 
@@ -423,6 +430,13 @@ void ConversationHandler::OnAssociatedContentUpdated() {
 
   for (auto& observer : observers_) {
     observer.OnAssociatedContentUpdated(this);
+  }
+}
+
+void ConversationHandler::OnWorkspacesRemoved(
+    const base::flat_set<GURL>& workspace_urls) {
+  for (auto& observer : observers_) {
+    observer.OnWorkspacesRemoved(this, workspace_urls);
   }
 }
 
@@ -497,6 +511,10 @@ void ConversationHandler::RemoveItemsAssociatedWithEntries(
 
 bool ConversationHandler::IsAnyClientConnected() {
   return !receivers_.empty() || !conversation_ui_handlers_.empty();
+}
+
+bool ConversationHandler::IsAnyClientVisible() const {
+  return !visible_receivers_.empty();
 }
 
 bool ConversationHandler::HasAnyHistory() {
@@ -1377,6 +1395,8 @@ void ConversationHandler::StopGenerationAndMaybeGetHumanEntry(
 
   StopTask();
 
+  // A loop still waiting for its tools doesn't generate.
+  ++generation_loop_id_;
   connection_issue_retry_timer_.Stop();
   connection_issue_retry_count_ = 0;
   is_request_in_progress_ = false;
@@ -1431,12 +1451,23 @@ void ConversationHandler::RespondToVisionModelSwitch(
 }
 
 void ConversationHandler::ClearErrorAndGetFailedMessage(
+    const std::optional<std::string>& thread_uuid,
     ClearErrorAndGetFailedMessageCallback callback) {
-  DCHECK(!chat_history_.empty());
+  if (!MaybeCheckValidThread(thread_uuid)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  auto& history = GetMutableConversationHistory(thread_uuid);
+  if (history.empty()) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
 
   SetAPIError(mojom::APIError::None);
-  mojom::ConversationTurnPtr turn = std::move(chat_history_.back());
-  chat_history_.pop_back();
+  mojom::ConversationTurnPtr turn = std::move(history.back());
+  history.pop_back();
+  MaybeHandleRemovedThreadEntries(thread_uuid, 1);
 
   OnConversationEntryRemoved(turn->uuid);
 
@@ -1790,21 +1821,36 @@ void ConversationHandler::InitToolsForNewGenerationLoop(
 
   // We can reset any already-created tools that don't want state to
   // survive between loops (i.e. when a new user message is received).
-  // Wait for all providers to finish before continuing.
-  auto barrier =
-      base::BarrierClosure(tool_providers_.size(), std::move(on_updated));
+  // Wait for all providers to finish before continuing, unless the loop is
+  // stopped or replaced meanwhile.
+  auto barrier = base::BarrierClosure(
+      tool_providers_.size(),
+      base::BindOnce(&ConversationHandler::RunIfGenerationLoopIsCurrent,
+                     weak_ptr_factory_.GetWeakPtr(), ++generation_loop_id_,
+                     std::move(on_updated)));
   for (auto& tool_provider : tool_providers_) {
     tool_provider->UpdateToolsForNewGenerationLoop(barrier);
+  }
+}
+
+void ConversationHandler::RunIfGenerationLoopIsCurrent(
+    uint64_t generation_loop_id,
+    base::OnceClosure closure) {
+  if (generation_loop_id == generation_loop_id_) {
+    std::move(closure).Run();
   }
 }
 
 void ConversationHandler::PerformAssistantGenerationWithPossibleContent(
     const std::optional<std::string>& thread_uuid) {
   if (associated_content_manager_->HasAssociatedContent()) {
-    // Fetch updated page content before performing generation
-    GeneratePageContent(
+    // Fetch updated page content before performing generation, unless the
+    // loop's stopped meanwhile.
+    GeneratePageContent(base::BindOnce(
+        &ConversationHandler::RunIfGenerationLoopIsCurrent,
+        weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
         base::BindOnce(&ConversationHandler::PerformAssistantGeneration,
-                       weak_ptr_factory_.GetWeakPtr(), thread_uuid));
+                       weak_ptr_factory_.GetWeakPtr(), thread_uuid)));
   } else {
     // Now the conversation is committed, we can remove some unneccessary data
     // if we're not associated with a page.
@@ -2437,7 +2483,6 @@ void ConversationHandler::CompleteGeneration(
     bool success) {
   is_request_in_progress_ = false;
   thread_uuid_in_progress_ = std::nullopt;
-  OnAPIRequestInProgressChanged();
 
   if (success) {
     // Trigger title generation in background after request completes but
@@ -2452,6 +2497,8 @@ void ConversationHandler::CompleteGeneration(
                          weak_ptr_factory_.GetWeakPtr()));
     }
 
+    // Not reported idle yet: MaybeRespondToNextToolUseRequest does that if
+    // nothing else starts.
     MaybePopPendingRequests();
     if (!MaybeRespondToNextToolUseRequest(thread_uuid)) {
       // Inform tool providers that there are no more tool use requests to
@@ -2468,6 +2515,8 @@ void ConversationHandler::CompleteGeneration(
     // Failure should stop any tool handling, and relay to ToolProviders because
     // we can't resume. User will have to resubmit.
     StopTask();
+    // After StopTask(), so its challenge doesn't count as awaiting input.
+    OnAPIRequestInProgressChanged();
   }
 }
 
@@ -2490,8 +2539,14 @@ bool ConversationHandler::MaybeAutoRetry(
 
 void ConversationHandler::RetryAfterConnectionIssue(
     const std::optional<std::string>& thread_uuid) {
-  CompleteGeneration(thread_uuid, false);
+  // Only reported finished if the retry doesn't restart the request.
+  is_request_in_progress_ = false;
+  thread_uuid_in_progress_ = std::nullopt;
+  StopTask();
   RetryAPIRequest(thread_uuid);
+  if (!is_request_in_progress_) {
+    OnAPIRequestInProgressChanged();
+  }
 }
 
 void ConversationHandler::OnSuggestedQuestionsResponse(
@@ -2884,6 +2939,29 @@ void ConversationHandler::OnClientConnectionChanged() {
   }
 }
 
+void ConversationHandler::OnReceiverDisconnected() {
+  SetReceiverVisible(receivers_.current_receiver(), false);
+  OnClientConnectionChanged();
+}
+
+void ConversationHandler::ReportConversationIsVisible(bool visible) {
+  SetReceiverVisible(receivers_.current_receiver(), visible);
+}
+
+void ConversationHandler::SetReceiverVisible(mojo::ReceiverId id,
+                                             bool visible) {
+  const bool was_visible = IsAnyClientVisible();
+  if (visible) {
+    visible_receivers_.insert(id);
+  } else {
+    visible_receivers_.erase(id);
+  }
+  if (IsAnyClientVisible() == was_visible) {
+    return;
+  }
+  observers_.Notify(&Observer::OnClientVisibilityChanged, this);
+}
+
 void ConversationHandler::OnConversationTitleChanged(std::string_view title) {
   for (auto& observer : observers_) {
     observer.OnConversationTitleChanged(metadata_->uuid, std::string(title));
@@ -3024,8 +3102,31 @@ bool ConversationHandler::MaybeRespondToNextToolUseRequest(
   // - Any tool use requests require user interaction (permission challenge
   //   or providing output via UI)
 
-  is_tool_use_in_progress_ = false;
-  OnAPIRequestInProgressChanged();
+  // Cleared without notifying so the loop isn't reported idle between steps,
+  // unless a request started while the tool ran.
+  if (std::exchange(is_tool_use_in_progress_, false) &&
+      is_request_in_progress_) {
+    OnStateForConversationEntriesChanged();
+  }
+  bool task_state_changed = false;
+  absl::Cleanup report_outcome = [this, &task_state_changed] {
+    if (task_state_changed) {
+      OnToolUseTaskStateChanged();
+    }
+    if (!is_request_in_progress_ && !is_tool_use_in_progress_) {
+      thread_uuid_in_progress_ = std::nullopt;
+      OnAPIRequestInProgressChanged();
+    }
+  };
+  // Reports the task state first, so no client sees it unstarted mid-loop.
+  auto start_tool_use = [&] {
+    is_tool_use_in_progress_ = true;
+    thread_uuid_in_progress_ = thread_uuid;
+    if (std::exchange(task_state_changed, false)) {
+      OnToolUseTaskStateChanged();
+    }
+    OnAPIRequestInProgressChanged();
+  };
 
   auto& history = GetMutableConversationHistory(thread_uuid);
   if (history.empty()) {
@@ -3067,9 +3168,10 @@ bool ConversationHandler::MaybeRespondToNextToolUseRequest(
       // mid-loop (e.g. the website tools dialog's permission pickers) relies
       // on the task state to know that. The cost is that a tool which only
       // needs user interaction also puts the Task pause/stop UI up.
+      // It's reported when a tool starts, so the loop never looks idle.
       if (tool_use_task_state_ == mojom::TaskState::kNone) {
         tool_use_task_state_ = mojom::TaskState::kRunning;
-        OnToolUseTaskStateChanged();
+        task_state_changed = true;
       }
 
       // Now check if we're allowed to execute tools.
@@ -3127,9 +3229,7 @@ bool ConversationHandler::MaybeRespondToNextToolUseRequest(
         DVLOG(1) << "Tool not found or unavailable: "
                  << tool_use_event->tool_name;
 
-        is_tool_use_in_progress_ = true;
-        thread_uuid_in_progress_ = thread_uuid;
-        OnAPIRequestInProgressChanged();
+        start_tool_use();
 
         std::vector<mojom::ContentBlockPtr> result;
         result.push_back(mojom::ContentBlock::NewTextContentBlock(
@@ -3171,9 +3271,7 @@ bool ConversationHandler::MaybeRespondToNextToolUseRequest(
 
       // No user interaction needed - execute tool
 
-      is_tool_use_in_progress_ = true;
-      thread_uuid_in_progress_ = thread_uuid;
-      OnAPIRequestInProgressChanged();
+      start_tool_use();
       DVLOG(0) << __func__ << " calling UseTool for tool: " << tool_ptr->Name();
 
       tool_ptr->UseTool(
@@ -3193,12 +3291,6 @@ bool ConversationHandler::MaybeRespondToNextToolUseRequest(
   if (has_only_completed_tool_use_events && !is_request_in_progress_ &&
       has_non_server_tool_results) {
     PerformPostToolAssistantGeneration(thread_uuid);
-  }
-
-  // If neither generation nor tool execution is now in progress, clear the
-  // in-progress thread uuid.
-  if (!is_request_in_progress_ && !is_tool_use_in_progress_) {
-    thread_uuid_in_progress_ = std::nullopt;
   }
 
   return has_pending_tool_use_request;
@@ -3430,9 +3522,12 @@ void ConversationHandler::OnAutoScreenshotsTaken(
       updated_turns.push_back(turn);
     }
   }
-  // Notify UI about the updated conversation turns
+  // Notify UI about the updated conversation turns, and have them persisted,
+  // as they were persisted before the screenshots were added.
   for (const mojom::ConversationTurn* turn : updated_turns) {
     OnHistoryUpdate(turn->Clone());
+    observers_.Notify(&Observer::OnConversationEntryUploadedFilesChanged, this,
+                      *turn);
   }
 
   // Store the calculated visual content percentage for UI display

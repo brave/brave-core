@@ -1,18 +1,18 @@
 diff --git a/components/sync_device_info/device_info_sync_bridge.cc b/components/sync_device_info/device_info_sync_bridge.cc
-index 47dd64fa99d79b7ad6edeb20142d7d5446f935e7..a3435fb96d3a9f1a1f0b7fa42e3c4f719c27e1a3 100644
+index 4b675b6c38920d48a38e7a013b923b78b40d30c3..abcb303dda4db9df3df6412755ab98a0f5ea0b13 100644
 --- a/components/sync_device_info/device_info_sync_bridge.cc
 +++ b/components/sync_device_info/device_info_sync_bridge.cc
-@@ -267,7 +267,8 @@ DeviceInfo SpecificsToModel(const DeviceInfoSpecifics& specifics) {
-       SpecificsToGlicExperimentalTriggeringVersion(specifics),
+@@ -279,7 +279,8 @@ DeviceInfo SpecificsToModel(const DeviceInfoSpecifics& specifics) {
        SpecificsToGlicExperimentalTriggeringCapabilities(specifics),
        android_os_build_fingerprint_prefix,
--      SpecificsToPersonalContextInfo(specifics));
-+      SpecificsToPersonalContextInfo(specifics),
+       SpecificsToPersonalContextInfo(specifics),
+-      SpecificsToBrowserActuatorInfo(specifics));
++      SpecificsToBrowserActuatorInfo(specifics),
 +      SpecificsToSelfDeleteSupport(specifics));
  }
  
  // Allocate a EntityData and copies |specifics| into it.
-@@ -293,7 +294,7 @@ sync_pb::PhoneAsASecurityKeySpecificFields PhoneAsASecurityKeyInfoToProto(
+@@ -305,7 +306,7 @@ sync_pb::PhoneAsASecurityKeySpecificFields PhoneAsASecurityKeyInfoToProto(
  }
  
  // Converts a local DeviceInfo into a freshly allocated DeviceInfoSpecifics.
@@ -21,7 +21,7 @@ index 47dd64fa99d79b7ad6edeb20142d7d5446f935e7..a3435fb96d3a9f1a1f0b7fa42e3c4f71
      const DeviceInfo& info) {
    auto specifics = std::make_unique<DeviceInfoSpecifics>();
    specifics->set_cache_guid(info.guid());
-@@ -542,6 +543,18 @@ LocalDeviceInfoProvider* DeviceInfoSyncBridge::GetLocalDeviceInfoProvider() {
+@@ -567,6 +568,18 @@ LocalDeviceInfoProvider* DeviceInfoSyncBridge::GetLocalDeviceInfoProvider() {
  }
  
  void DeviceInfoSyncBridge::RefreshLocalDeviceInfoIfNeeded() {
@@ -40,7 +40,7 @@ index 47dd64fa99d79b7ad6edeb20142d7d5446f935e7..a3435fb96d3a9f1a1f0b7fa42e3c4f71
    // Device info cannot be synced if the provider is not initialized. When it
    // gets initialized, local device info will be sent.
    if (!local_device_info_provider_->GetLocalDeviceInfo()) {
-@@ -637,17 +650,19 @@ std::optional<ModelError> DeviceInfoSyncBridge::ApplyIncrementalSyncChanges(
+@@ -662,17 +675,19 @@ std::optional<ModelError> DeviceInfoSyncBridge::ApplyIncrementalSyncChanges(
    for (const std::unique_ptr<EntityChange>& change : entity_changes) {
      const std::string guid = change->storage_key();
  
@@ -61,7 +61,7 @@ index 47dd64fa99d79b7ad6edeb20142d7d5446f935e7..a3435fb96d3a9f1a1f0b7fa42e3c4f71
      }
  
      if (change->type() == EntityChange::ACTION_DELETE) {
-@@ -993,6 +1008,10 @@ void DeviceInfoSyncBridge::OnReadAllMetadata(
+@@ -1018,6 +1033,10 @@ void DeviceInfoSyncBridge::OnReadAllMetadata(
      return;
    }
  
@@ -72,7 +72,7 @@ index 47dd64fa99d79b7ad6edeb20142d7d5446f935e7..a3435fb96d3a9f1a1f0b7fa42e3c4f71
    // In the regular case for sync being disabled, wait for MergeFullSyncData()
    // before initializing the LocalDeviceInfoProvider.
    if (!syncer::IsInitialSyncDone(
-@@ -1239,6 +1258,7 @@ DeviceInfoSyncBridge::CountActiveDevicesByType() const {
+@@ -1264,6 +1283,7 @@ DeviceInfoSyncBridge::CountActiveDevicesByType() const {
  }
  
  void DeviceInfoSyncBridge::ExpireOldEntries() {

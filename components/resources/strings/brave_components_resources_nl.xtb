@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Leeslijst</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Chatsamenvatting</translation>
-<translation id="8730621377337864115">Gereed</translation>
-<translation id="730042046912793465">Dit is een</translation>
-<translation id="2055363275850890030">Privévenster</translation>
-<translation id="9133213713928851646">Brave onthoudt niet ’ wat je in een Privévenster doet. Websites die je bezoekt, worden niet in je geschiedenis weergegeven en cookies verdwijnen wanneer ’ je afsluit. Echter, door Privévensters te gebruiken ben je online niet ’ helemaal anoniem.</translation>
-<translation id="5280085559200511517">Brave onthoudt nooit wat je doet in een privévenster. Bezochte sites verschijnen niet in je geschiedenis. Cookies, formuliergegevens en sitegegevens verdwijnen zodra je alle openstaande privévensters sluit. Let op dat je activiteit nog steeds zichtbaar kan zijn voor je internet service provider, passieve netwerkwaarnemers of je werkgever (als je een werkmachine of netwerk gebruikt).</translation>
-<translation id="2517912602053665378">Voor meer privacy, open een privévenster met Tor.</translation>
-<translation id="8759753423332885148">Meer Leren</translation>
-<translation id="8611976753572844841">Privévenster met Tor-connectiviteit</translation>
-<translation id="1645589858096839236">Brave bewaart browse-activiteit van privévensters niet. Met Tor-activiteit wordt het moeilijker voor sites om uw echte IP-adres te zien en voor netwerkwaarnemers om te zien welke sites u bezoekt. Als uw persoonlijke veiligheid echter afhangt van uw anonimiteit, gebruikt u dan de Tor-browser.</translation>
-<translation id="7919374705736538787">Zoek Privé met</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Voor privé-zoekopdrachten zal Brave DuckDuckGo gebruiken voor zoekopdrachten met het Privévenster. DuckDuckGo houdt’ je zoekgeschiedenis niet bij. Dus je kan privé zoeken.</translation>
-<translation id="1925197199485958903">In Privévensters met Tor is DuckDuckGo de standaardzoekmachine. Sommige van de andere populaire zoekmachines zijn moeilijker te gebruiken met Tor. DuckDuckGo houdt ’ je zoekgeschiedenis niet bij; met Tor weten ze niet eens wat je IP-adres is.</translation>
-<translation id="4371533307685765155">Zoek met DuckDuckGo.</translation>
-<translation id="548478195417408221">Maak privévensters meer privé</translation>
-<translation id="3294503279952534143">Dit privévenster is meer privé</translation>
-<translation id="6126226144537295436">met Tor-connectiviteit</translation>
-<translation id="8541421872680304667">Tor verbergt uw IP-adres voor de sites die u bezoekt, door uw handelen door verschillende Tor-servers te leiden voordat het uw bestemming bereikt. Tor kan het browsen vertragen en sommige sites werken mogelijk helemaal niet.</translation>
-<translation id="8897548669448660973">Het gebruik van privévensters verandert alleen wat Brave op jouw apparaat doet — het verandert het gedrag van iemand anders niet. Tor verbergt je IP-adres voor de sites die je bezoekt en maakt het iets moeilijker, maar niet onmogelijk, voor je internetprovider of werkgever om te zien welke sites je bezoekt. Open een privévenster met Tor vanuit het menu, of met [[ key ]].</translation>
-<translation id="6975708438781948564">Leer meer over Tor in Brave</translation>
-<translation id="4712050378540986986">Tor-status</translation>
-<translation id="1939334281379458295">Tor verbonden</translation>
+<translation id="1493864413507930903">Tor-verbinding tot stand gebracht</translation>
 <translation id="8030169304546394654">Verbinding verbroken</translation>
 <translation id="2701204441419443612">Bezig met verbinding maken...</translation>
 <translation id="8813986611396294203">Er zit enige vertraging in het Tor-netwerk</translation>
 <translation id="2795840524629682765">Tor-verbinding mislukt</translation>
-<translation id="9102894004288640876">Tor maakt verbinding... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Ervaart u problemen met verbinden? <ph name="BEGIN_LINK"/>Schakel privévensters uit met Tor<ph name="END_LINK"/> en schakel deze vervolgens weer in in de instellingen.</translation>
+<translation id="5156472750652749040">Tor-service initialiseren <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Open de <ph name="BEGIN_LINK"/>instellingen van Brave<ph name="END_LINK"/>, schakel privévenster met Tor uit, en vervolgens weer in.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Ervaart u nog steeds problemen?<ph name="END_BOLD"/> Probeer het met <ph name="BEGIN_BRIDGES_LINK"/>bruggen<ph name="END_BRIDGES_LINK"/> of <ph name="BEGIN_SUPPORT_LINK"/>neem contact op met support<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Neem contact op met de ondersteuning.</translation>
+<translation id="408336132633586393">Privévenster</translation>
+<translation id="3536812033901548623">Tor-venster</translation>
+<translation id="4005777494997050678">Info verbergen</translation>
+<translation id="6907033119777296762">Info tonen</translation>
+<translation id="944340256927461196">Laat geen sporen achter op je apparaat</translation>
+<translation id="2063044449012253966">Sites die je bezoekt in privévensters worden niet in je geschiedenis weergegeven. Cookies, formuliergegevens en sitegegevens verdwijnen zodra alle privévensters zijn gesloten.</translation>
+<translation id="7395764193745523646">Zichtbaarheid tijdens browsen</translation>
+<translation id="8435098045013317895">Merk op dat, zelfs in privévensters, uw surfactiviteiten nog steeds zichtbaar kunnen zijn voor uw ISP, netwerkwaarnemers of uw werkgever (als u een werkmachine/netwerk gebruikt).</translation>
+<translation id="809108739754887762">Veiligheid en anonimiteit</translation>
+<translation id="2517912602053665378">Voor meer privacy, open een privévenster met Tor.</translation>
+<translation id="3084785415910541247">Over Tor-vensters</translation>
+<translation id="3834838357000243521">Met Tor-connectiviteit wordt het voor sites moeilijker om je echte IP-adres te zien en voor netwerkwaarnemers om te zien welke sites je bezoekt.</translation>
+<translation id="198090922595821447">Als je persoonlijke veiligheid afhangt van anoniem blijven, gebruik dan de Tor Browser.</translation>
 <translation id="4272382368346338917">Extra filters</translation>
 <translation id="8949292968394988358">Waarschuwing: als u teveel filters instelt, heeft dit een negatieve uitwerking op de prestaties</translation>
 <translation id="8686201964111147748">Totaal aantal geblokkeerde advertenties en trackers:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Dit is een foutpagina die niet als een defecte site kan worden gemeld.</translation>
 <translation id="6367576083705149078">Als je contactgegevens opgeeft, worden deze bewaard voor toekomstige rapporten.</translation>
 <translation id="6806248680442980382">Bedankt voor je hulp om Brave beter te maken voor iedereen. Dit rapport zal alleen informatie bevatten die we nodig hebben om deze site te herstellen.</translation>
+<translation id="8759753423332885148">Meer Leren</translation>
 <translation id="8731661215617360873">Selecteer een optie</translation>
 <translation id="2805770823691782631">Aanvullende details</translation>
 <translation id="8447940165862889275">(optioneel)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Stortingen</translation>
 <translation id="3866249974567520381">Beschrijving</translation>
 <translation id="8605272644314973683">Brave Rewards is</translation>
+<translation id="8730621377337864115">Gereed</translation>
 <translation id="298067735430872465">Inkomsten uit Advertenties</translation>
 <translation id="1418534671788496616">Stortingsgeschiedenis bekijken</translation>
 <translation id="3412655388715513818">Sluit deze website uit</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Ga in een handomdraai aan de slag met Brave Wallet.</translation>
 <translation id="5844138175312846408">Hebt u al een wallet?</translation>
 <translation id="772643556080081594">Ik heb een watch-only wallet nodig</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave en het Brave-logo zijn gedeponeerde handelsmerken van Brave. Andere productnamen en logo's zijn mogelijk handelsmerken van hun respectieve bedrijven. Alle rechten voorbehouden.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave en het Brave-logo zijn gedeponeerde handelsmerken van Brave. Andere productnamen en logo's zijn mogelijk handelsmerken van hun respectieve bedrijven. Alle rechten voorbehouden.</translation>
 <translation id="7501957181231305652">of</translation>
 <translation id="375882617301124395">Back-up maken van je cryptowallet</translation>
 <translation id="5024543173656851695">Ik begrijp dat indien ik mijn herstelwoorden kwijtraak, ik geen toegang meer heb tot mijn cryptowallet.</translation>
@@ -1052,6 +1044,8 @@
 <translation id="42126664696688958">Exporteren</translation>
 <translation id="1366855498335432549">Storting</translation>
 <translation id="3852653589653889099">Account verbergen</translation>
+<translation id="7894551779794125350">Account zichtbaar maken</translation>
+<translation id="4905092798795191201">Zichtbaar maken</translation>
 <translation id="790104325876206743">Accountinstellingen</translation>
 <translation id="8856844353253421399">Laatst bijgewerkt <ph name="TIME_AGO"/> geleden</translation>
 <translation id="6322030314101903925">Geen beschikbare assets</translation>
@@ -1089,13 +1083,6 @@
 <translation id="3586931643579894722">Details verbergen</translation>
 <translation id="7702907602086592255">Domein</translation>
 <translation id="3586752056660754651">Teken</translation>
-<translation id="4217653732094303705">Openbare encryptiesleutel</translation>
-<translation id="3484981968509595506">Een DApp vraagt uw openbare coderingssleutel aan</translation>
-<translation id="2300240008330189182"><ph name="URL"/> vraagt om de openbare encryptiesleutel van uw wallet. Als u deze sleutel deelt, kan de website versleutelde berichten aan u sturen.</translation>
-<translation id="3340247553212049934">Verlenen</translation>
-<translation id="1619778919922494944">Deze DApp wil dit bericht lezen om uw verzoek af te ronden</translation>
-<translation id="714506544401754321">Bericht decoderen</translation>
-<translation id="5039804452771397117">Toestaan</translation>
 <translation id="9032898664193335413">Deze app toestaan om <ph name="TOKEN_SYMBOL"/> uit te geven?</translation>
 <translation id="854606191596163710">Door dit toe te staan, geef je deze app toestemming om je <ph name="VALUE"/> op te nemen en automatisch transacties voor je uit te voeren.</translation>
 <translation id="8786100550345425552">Toestemmingen bewerken</translation>
@@ -1142,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> accounts gekoppeld</translation>
 <translation id="4804818685124855865">Verbreek verbinding</translation>
 <translation id="4305817255990598646">Schakel over</translation>
-<translation id="3423275441470187644">Vertrouwen</translation>
-<translation id="2391762656119864333">Intrekken</translation>
 <translation id="9218424917282368512">Netwerk wijzigen</translation>
 <translation id="7526139040829362392">Account wijzigen</translation>
 <translation id="5565735124758917034">Actief</translation>
@@ -1304,6 +1289,12 @@
 <translation id="4642769870132666012">Volgende transactie</translation>
 <translation id="6917555475950364314">Vorige transactie</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> transacties weigeren</translation>
+<translation id="4710049353908799000">Goedkeuring voor alles instellen</translation>
+<translation id="2796975414977418832">Hiermee kan de onderstaande bestedende partij elke NFT die je in deze collectie bezit overdragen. Dit geldt ook voor NFT's die je later ontvangt.</translation>
+<translation id="1056898198331236512">Waarschuwing</translation>
+<translation id="5152736799984934236">Deze site toegang geven tot al je NFT's?</translation>
+<translation id="8574800409133185056">Je staat op het punt <ph name="ADDRESS"/> toe te staan elke NFT in deze wallet over te dragen, inclusief NFT's die je later ontvangt.</translation>
+<translation id="6303123556343351243">Toch bevestigen</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Tokenstandaard</translation>
 <translation id="9033453977881595182">Token-ID</translation>
@@ -1744,7 +1735,6 @@
 <translation id="9136462955850040542">Compatibel met NFT's op Solana (SPL) en Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Verzameld</translation>
 <translation id="8849001918648564819">Verborgen</translation>
-<translation id="4905092798795191201">Zichtbaar maken</translation>
 <translation id="6167809958646114660">Niet in wallet tonen</translation>
 <translation id="6948667383954749033">Markeren als ongewenst ongedaan maken</translation>
 <translation id="5810047320613496595">Ongewenst</translation>
@@ -1902,6 +1892,35 @@
 <translation id="1591562245178063882">Deze maand</translation>
 <translation id="2781977263564899470">Fysieke kaart aanvragen</translation>
 <translation id="3388543273143324626">Gebruiken in winkels en bij geldautomaten</translation>
+<translation id="1985213995572254005">Kaart verifiëren</translation>
+<translation id="2337014485668045971">Voordat je kaartnummers kunt zien of kunt betalen met je Brave Rewards-kaart, moet Brave bevestigen dat jij het bent. Dit duurt ongeveer 2 minuten.</translation>
+<translation id="2132090614799678284">Vereist om de kaart uit te geven</translation>
+<translation id="2354133342061642694">Dezelfde identiteitscontrole als bij elke bankpas, zodat alleen jij kunt betalen met je Brave Rewards-saldo.</translation>
+<translation id="2340304584696196212">Foto-ID en een selfie</translation>
+<translation id="7719863206024859058">Vul een paar gegevens in, maak een foto van je paspoort of rijbewijs en maak een selfie.</translation>
+<translation id="7244819353903542664">Gaat verder in een nieuw tabblad</translation>
+<translation id="3250021779826199434">Rond het daar af en open daarna Brave Wallet opnieuw. Na goedgekeurde verificatie worden de kaartnummers van deze kaart ontgrendeld.</translation>
+<translation id="2605643000790781969">Jouw browser. Jouw wallet. Jouw geld.</translation>
+<translation id="1926189282107219647">Brave Wallet houdt je kaarten, crypto en Rewards bij elkaar. Je Brave Rewards-kaart werkt overal waar Mastercard wordt geaccepteerd. Een self-custody-wallet ondersteunt Ethereum, EVM-chains, Solana, Filecoin, bitcoin en meer.</translation>
+<translation id="983684149370309991">Ga aan de slag met een nieuw account</translation>
+<translation id="4607493634052853691">Stel Brave Wallet in een handomdraai in.</translation>
+<translation id="7030074826345647106">Importeer een herstelzin van een willekeurige wallet.</translation>
+<translation id="6049908226336744328">Maak kennis met je <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Voeg de kaart nu toe en je wallet begint vanaf dag één te verdienen. Je kunt dit overslaan en op elk gewenst moment vanuit je wallet inschakelen.</translation>
+<translation id="4392845893581178111">Je kaart, klaar om te activeren</translation>
+<translation id="1343886829160211173">Verdien 1–5% BAT terug op aankopen</translation>
+<translation id="137730856121789363">Verdien met Brave Ads terwijl je browset</translation>
+<translation id="9139933811754364594">Verdien 4,5% APY op je saldo</translation>
+<translation id="8955879524711835843">Geen maandelijkse of jaarlijkse kosten</translation>
+<translation id="7366202283814391889">Brave Card toevoegen</translation>
+<translation id="7852701490970071991">Je wallet is klaar</translation>
+<translation id="6898163064315484203">Alles is ingesteld. Open de wallet om met Brave te verzenden, ontvangen en betalen.</translation>
+<translation id="8643021005896311803">Wallet openen</translation>
+<translation id="9153261564927493725">Je kaarten, crypto en Rewards</translation>
+<translation id="7322924119179955724">Stel je wallet in om de Brave Rewards-kaart te ontgrendelen. Importeer opgeslagen kaarten en verdien BAT.</translation>
+<translation id="4472575034687746823">Aan de slag</translation>
+<translation id="5137902393144339192">Duurt ongeveer een minuut</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Algemene informatie</translation>
 <translation id="4045404575593562245">Tor-controlegebeurtenissen</translation>
@@ -2124,6 +2143,9 @@
 <translation id="2158862020143233462">Schilden in-/uitschakelen</translation>
 <translation id="3010280727642018218">JavaScript in-/uitschakelen</translation>
 <translation id="8324318899000695659">Elementen blokkeren</translation>
+<translation id="1431178128425877663">Schermafbeelding van geselecteerd gebied</translation>
+<translation id="1996136784280719078">Schermafbeelding van zichtbaar gebied</translation>
+<translation id="8628246278890401031">Schermafbeelding van volledige pagina</translation>
 <translation id="188822869499214197">Playlistballon weergeven</translation>
 <translation id="3202536111478033084">Tabbladen groeperen op huidige oorspronkelijke locatie</translation>
 <translation id="6002210667729577411">Groep naar nieuw venster verplaatsen</translation>
@@ -2169,6 +2191,15 @@
 <translation id="4711475997833555304">Maak een willekeurig e-mailadres aan dat wordt doorgestuurd naar uw inbox.</translation>
 <translation id="5663901348199429994">Je e-mailaliassen</translation>
 <translation id="2796584247246518451">Nieuwe tijdelijke container</translation>
+<translation id="3245820442044726291">Nieuw tabblad in container 1</translation>
+<translation id="2334911887877544075">Nieuw tabblad in container 2</translation>
+<translation id="1602946385055480380">Nieuw tabblad in container 3</translation>
+<translation id="63388135083857943">Nieuw tabblad in container 4</translation>
+<translation id="3315024844132513863">Nieuw tabblad in container 5</translation>
+<translation id="7106865918745667398">Nieuw tabblad in container 6</translation>
+<translation id="1013900941967500002">Nieuw tabblad in container 7</translation>
+<translation id="6106988913692168608">Nieuw tabblad in container 8</translation>
+<translation id="6193379559520495580">Nieuw tabblad in container 9</translation>
 <translation id="8591883849678260674">Origineel bekijken</translation>
 <translation id="1969654232209826429">minuten leestijd</translation>
 <translation id="4101707289420716287">Speedreader uitschakelen</translation>
@@ -2453,6 +2484,7 @@
 <translation id="6671495933530132209">Kopieer afbeelding</translation>
 <translation id="6864459304226931083">Download afbeelding</translation>
 <translation id="6323406350879995440">Openen op tabblad</translation>
+<translation id="7937103756031239024">Alle bestanden downloaden</translation>
 <translation id="6332876390231524389">Huidige tabbladinhoud</translation>
 <translation id="6397861830483632092">Tabbladen openen…</translation>
 <translation id="802080272588201037">Bladwijzers…</translation>
@@ -2467,6 +2499,11 @@
 <translation id="821070843380699990">Probeer een ander zoekopdracht</translation>
 <translation id="241415280196701326">Recente werkruimtes</translation>
 <translation id="5388053981690151266">Nieuw gesprek in deze werkruimte</translation>
+<translation id="8859000010726406494">Bezig met genereren</translation>
+<translation id="9092594036947304891">Antwoord gereed</translation>
+<translation id="6099995078885859116">Wacht op je goedkeuring</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Je antwoord is gereed</translation>
 <translation id="7097822247923237815">Tijdelijke chat</translation>
 <translation id="7481750859362986254">Deze chat wordt niet opgeslagen in je geschiedenis en maakt geen gebruik van Leo's aanpassingen of herinneringen.</translation>
 <translation id="4238305333951712482">Geheugen bijgewerkt: <ph name="MEMORY_CONTENT"/></translation>
@@ -2491,6 +2528,7 @@
 <translation id="8266605059880650542">Noteer wat informatie voor later over de pagina</translation>
 <translation id="5103625298494362646">Agentmodus werkt met modellen die ondersteuning voor tools bieden. Niet-compatibele modellen zijn verborgen in deze lijst.</translation>
 <translation id="3397808797783614750">AI automatisch voor jou laten browsen kan schadelijke, onbedoelde gevolgen hebben voor je privacy, financiën en online communicatie. <ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI-browsen</translation>
 <translation id="4522025297473237294">Beveiligingswaarschuwing</translation>
 <translation id="717245811623757038">Toestemmingsverzoek voor tool</translation>
 <translation id="6077070599873946984">Brave AI heeft jouw toestemming nodig voor: <ph name="TOOL_LABEL"/></translation>
@@ -2590,7 +2628,6 @@
 <translation id="1706715315466634757">E-mail aliassen</translation>
 <translation id="7087933122203937032">Maak unieke, willekeurige adressen die je altijd kunt verwijderen en laat je e-mailberichten doorsturen naar je Brave-account. Voorkom dat je je echte e-mailadres moet delen met adverteerders.</translation>
 <translation id="8057865981284642090">Om e-mailaliassen te gebruiken, moet je ingelogd zijn op je Brave-account. Ga aan de slag door op de onderstaande knop te klikken.</translation>
-<translation id="4472575034687746823">Aan de slag</translation>
 <translation id="3000160751117721864">Wat zijn gesponsorde sites?</translation>
 <translation id="8370801182970639038">Automatisch (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Ingeschakelde zoekmachines</translation>
@@ -2625,6 +2662,8 @@
 <translation id="2910653812138226931">Advertenties op nieuwe tabbladen houden Brave gratis. Als je <ph name="SITE_NAME"/> gebruikt, ondersteun je de missie van Brave. Schakel ze op elk moment uit. <ph name="LINK_BEGIN"/>Meer informatie<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Advertenties op nieuwe tabbladen houden Brave gratis. Als je ze gebruikt, ondersteun je de missie van Brave. <ph name="LINK_BEGIN"/>Meer informatie<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIEKEN</translation>
+<translation id="1368293912421988271">Gesponsord</translation>
+<translation id="149263073689134304">Help Brave's missie ondersteunen om een onafhankelijk, gebruikersgericht web te bouwen met gesponsorde Ads. We meten advertentieprestaties privé, zonder je te identificeren. <ph name="LINK_BEGIN"/>Meer informatie/Opt-outkeuzes<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Versleutelde videogesprekken met Brave Talk</translation>
 <translation id="2671474274417808910">Privacygerichte gesprekken</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2677,6 +2716,7 @@
 <translation id="1896472873031845605">Alle instellingen</translation>
 <translation id="7205939464631857223">Alle geblokkeerde elementen wissen</translation>
 <translation id="3440043456924990296">Instellingen die worden beheerd door de organisatie</translation>
+<translation id="5039804452771397117">Toestaan</translation>
 <translation id="7053983685419859001">Blokkeren</translation>
 <translation id="5716230673298034837">Alles toestaan</translation>
 <translation id="5279600392753459966">Alles blokkeren</translation>
@@ -2842,6 +2882,8 @@
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Verloopt</translation>
 <translation id="8421945428836418371">Automatisch opnieuw verbinden</translation>
+<translation id="803155888130637182">LAN-verkeer toestaan</translation>
+<translation id="312469806219696524">Hiermee kun je apparaten op je thuis- of kantoornetwerk bereiken, zoals printers of gedeelde mappen.</translation>
 <translation id="1775187768313123375">Smart Proxy-routering</translation>
 <translation id="1729266073247927443">Smart Proxy-routering beschikbaar</translation>
 <translation id="8416695199565594645">Zorgt ervoor dat verkeer wordt omgeleid via speciale proxyservers om toegang tot beperkte content/sites of diensten van derden mogelijk te maken.</translation>
@@ -2934,6 +2976,7 @@ Laten we je verbinding snel in orde brengen!</translation>
 <translation id="451189393813405346">Vraag het Leo</translation>
 <translation id="1602850501393095406">Druk op ↑ om te markeren</translation>
 <translation id="8367705492654390392">Stel een vraag</translation>
+<translation id="7244061187185055290">Beschrijf in een paar woorden waar je naar zoekt</translation>
 <translation id="8525248723479742219">Later afspelen</translation>
 <translation id="1751249301761991853">Persoonlijk</translation>
 <translation id="1122068467107743258">Werk</translation>
@@ -2959,6 +3002,121 @@ Laten we je verbinding snel in orde brengen!</translation>
 <translation id="7858444547014304753">Ongeldige aankoopid</translation>
 <translation id="2016076837307423164">Inloggegevens ophalen mislukt</translation>
 <translation id="3890481923176188801">Aankoop niet gevonden</translation>
+<translation id="1597517810257794849">Brave Shields-overzicht</translation>
+<translation id="6527203443168158308">Je Brave Shields-overzicht is er!</translation>
+<translation id="7740269428140034641">Sinds <ph name="MONTH_YEAR"/> houdt Brave Shields je veilig door advertenties en trackers van derden te blokkeren</translation>
+<translation id="4435992432129519269">Dat is <ph name="DAYS"/> zorgeloos browsen!</translation>
+<translation id="2690057392846590355">Brave Shields houdt je veilig door advertenties en trackers van derden te blokkeren</translation>
+<translation id="4884981877882378842">Over je overzichtsgegevens</translation>
+<translation id="5115525904151228340">advertenties en trackers geblokkeerd</translation>
+<translation id="6324794422329272807">Ze wilden je allemaal bespieden, profileren of onderbreken, maar geen van hen kreeg de kans</translation>
+<translation id="8907201353862732694">aan wachttijd bespaard</translation>
+<translation id="7185713382620185902">Tijd besteed aan waarvoor je kwam, niet aan wat jou kwam lastigvallen</translation>
+<translation id="1751346303675532075">aan data bespaard</translation>
+<translation id="2969277568375686523">Elke advertentie kost data, en die van jou ging naar wat je echt wilde</translation>
+<translation id="607361999174882709">Brave ziet je browsegedrag nooit. Deze globale tellingen blijven op je apparaat.</translation>
+<translation id="231099825924183065">Plaatsen op X</translation>
+<translation id="5917543368595659622">Plaatsen op Reddit</translation>
+<translation id="7593571244416615643">We kopiëren je afbeelding zodat je deze in je bericht kunt plakken.</translation>
+<translation id="8539624905858785076">De afbeelding kon niet worden gekopieerd. Download deze in plaats daarvan.</translation>
+<translation id="6381093333392985514">Brave heeft voor mij <ph name="BLOCKED"/> advertenties en trackers geblokkeerd, waarmee ik <ph name="TIME_SAVED"/> en <ph name="DATA_SAVED"/> aan data heb bespaard. <ph name="HASHTAG"/>. Probeer het zelf:</translation>
+<translation id="6826437818303194402">Brave heeft voor mij <ph name="BLOCKED"/> advertenties en trackers geblokkeerd</translation>
+<translation id="3981082468100234281">Mijn Brave-terugblik</translation>
+<translation id="7469812725309524274">Sinds <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Download Brave op brave.com</translation>
+<translation id="2943400156390503548">Dia's</translation>
+<translation id="6839011575209473747">Dia <ph name="NUMBER"/> van <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Nog niets om op terug te blikken</translation>
+<translation id="8906328741446243630">Brave heeft nog niet veel geblokkeerd. Surf een tijdje en kom terug om te zien wat Shields voor je heeft gedaan.</translation>
+<translation id="9045581292218513357">Dat zijn meer advertenties dan toetsen op een piano</translation>
+<translation id="6974727000749313705">Dat is een volledige riem papier, met één advertentie per vel</translation>
+<translation id="7846498484251570687">Dat zijn duizend papieren kraanvogels, genoeg voor een wens in Japan</translation>
+<translation id="2434726204808465716">Dat is meer dan alle sterren die je aan de nachtelijke hemel kunt zien</translation>
+<translation id="8677873140826691243">Dat is er één voor elke dag van een leven van 68 jaar</translation>
+<translation id="6227348687076790638">Dat is er één voor elke haar op je hoofd</translation>
+<translation id="3287289684488655844">Dat is bijna elke zitplaats in het grootste stadion ter wereld</translation>
+<translation id="1966147410421897923">Dat is ongeveer het aantal ademhalingen in een week</translation>
+<translation id="496758040773230218">Dat is er één voor elk uur van de afgelopen 20 jaar</translation>
+<translation id="4337152537854285085">Dat is meer dan alle meren van Finland (en Finland heeft heel veel meren)</translation>
+<translation id="4963019914165114841">Dat is elke rijstkorrel in een zak van 5 kg</translation>
+<translation id="6348050699332696649">Dat is meer dan alle eilanden van Zweden (en Zweden heeft meer eilanden dan enig ander land ter wereld)</translation>
+<translation id="3071610868903345321">Dat is het hele publiek van de Indy 500, het grootste eendaagse sportevenement ter wereld</translation>
+<translation id="3384736083564281908">Dat is er één voor elke bekende plantensoort op aarde</translation>
+<translation id="7743656085003222066">Dat is een kilometer per advertentie (genoeg om helemaal naar de maan te komen)</translation>
+<translation id="7530730584118445417">Dat is een kilo per advertentie, zwaarder dan het Internationale Ruimtestation</translation>
+<translation id="3939410155694318482">Dat is bijna één voor elk woord van "Oorlog en Vrede"</translation>
+<translation id="8358697632864452273">Dat is evenveel als het aantal woorden in de Oxford English Dictionary</translation>
+<translation id="5571305807913904637">Dat is er één voor elke hartslag in een week</translation>
+<translation id="5579833340517085586">Dat is een kilometer per advertentie (genoeg om naar de maan en terug te reizen)</translation>
+<translation id="7501366198939721328">Dat is bijna één voor elk woord dat Shakespeare ooit schreef</translation>
+<translation id="1456594665581376412">Dat is bijna één voor elke pixel op een HD-scherm</translation>
+<translation id="2525716261810784860">Dat is 11 dagen non-stop tellen, één advertentie per seconde</translation>
+<translation id="602559126470298108">Dat is meer dan alle tegels op de zeilen van het Sydney Opera House</translation>
+<translation id="3153639327269683085">Dat is elke klinknagel in beide torens van de Golden Gate Bridge</translation>
+<translation id="5932641238617513772">Dat is elk woord van "Op zoek naar de verloren tijd", de langste roman ooit geschreven</translation>
+<translation id="4718975759821064361">Dat is elke gnoe in de Grote Migratie over de Serengeti</translation>
+<translation id="603654778693895576">Dat is er één voor elke inwoner van Barcelona</translation>
+<translation id="5383502542328946675">Dat is bijna evenveel als het aantal stenen in de Grote Piramide van Gizeh</translation>
+<translation id="5005362119544844580">Dat is precies één tv-reclame die je niet hoefde uit te zitten</translation>
+<translation id="1693337562644712684">Dat is genoeg om voor één keer echt goed je tanden te poetsen</translation>
+<translation id="1763815414430408209">Dat is een cafetière koffie, van begin tot eind</translation>
+<translation id="2407596578797740219">Dat is een powernap, ga hem maar nemen</translation>
+<translation id="8217725244629244987">Dat is een volledige pomodoro aan focus</translation>
+<translation id="6977838567113347038">Dat is een yogales van een uur, namasté</translation>
+<translation id="4147038589415996449">Dat is een hele voetbalwedstrijd van 90 minuten</translation>
+<translation id="158321874624558225">Dat is een hele film, aftiteling inbegrepen</translation>
+<translation id="3171377253733315701">Dat is een korte vlucht, van gate tot gate</translation>
+<translation id="2827741487657810958">Dat is een langzaam gegaarde stoofpot, van begin tot eind</translation>
+<translation id="853295293393920685">Dat is zelfgebakken brood, inclusief rijstijd</translation>
+<translation id="1004485059175412945">Dat is een volledige golfronde van 18 holes</translation>
+<translation id="5719123152692630672">Dat is een marathon in een gemiddeld tempo</translation>
+<translation id="1969185263998355368">Dat is langer dan de langste Wimbledon-finale ooit</translation>
+<translation id="8684383984893273025">Dat is een beklimming naar de top van de Fuji</translation>
+<translation id="5924289301323663242">Dat is een vlucht van New York naar Londen</translation>
+<translation id="220362675409106521">Dat is een volledige nachtrust</translation>
+<translation id="3159531662395695204">Dat is de hele Lord of the Rings-filmtrilogie</translation>
+<translation id="5655594403778275903">Dat is een volledig seizoen van 10 afleveringen, zonder de intro's over te slaan</translation>
+<translation id="3388806602672635803">Dat is een volledige dienst van 12 uur</translation>
+<translation id="7830782014513518501">Dat is een Ironman-triatlon in een gemiddeld tempo</translation>
+<translation id="8112693810624718176">Dat is het dagelijkse slaapschema van een kat</translation>
+<translation id="4668588238427629225">Dat zijn alle vier de opera's van Wagners Ring-cyclus</translation>
+<translation id="3704545821610725721">Dat is de langste lijnvlucht zonder tussenstop ter wereld</translation>
+<translation id="8505035986259394626">Dat is genoeg om de basis van een nieuwe vaardigheid te leren</translation>
+<translation id="498694198994218935">Zo lang slaapt een koala op één dag</translation>
+<translation id="5856080379736729049">Zo lang doet een radiosignaal erover om Voyager 1 te bereiken</translation>
+<translation id="5320160216816356177">Dat is een volledige dag op Mars</translation>
+<translation id="1483489262539510329">Dat is genoeg om 100 km te wandelen, pauzes inbegrepen</translation>
+<translation id="6484843907796703401">Dat is de hele Lord of the Rings, van kaft tot kaft</translation>
+<translation id="4339304541896324729">Dat is meer geheugen dan de computer waarmee mensen op de maan landden</translation>
+<translation id="8865135238581070775">Dat is een hele floppydisk (vraag maar aan je ouders)</translation>
+<translation id="1249722515253086408">Dat is een heel nummer</translation>
+<translation id="3514591532903666971">Dat is een volledig album, zonder nummers over te slaan</translation>
+<translation id="4623094615984680179">Dat is een volle cd-rom, weet je nog hoe je die brandde?</translation>
+<translation id="4907102046711959728">Dat is een uur aan gestreamde video</translation>
+<translation id="3274662616564832703">Dat is genoeg om Windows XP te installeren</translation>
+<translation id="3287527818550171426">Dat is een volledige dag aan gegevens van de Hubble-ruimtetelescoop</translation>
+<translation id="4829397751264656861">Dat is een HD-videogesprek van een uur dat ook een e-mail had kunnen zijn</translation>
+<translation id="6655577269887585812">Dat is je volledige genoom, letter voor letter uitgeschreven</translation>
+<translation id="7945925231628802939">Dat zijn zo'n 1.000 telefoonfoto's, één heel grondige vakantie</translation>
+<translation id="1616594479194849858">Dat is een hele film, de popcorn is voor jouw rekening</translation>
+<translation id="6802033850537993825">Dat is de hele eerste iPod: 1.000 nummers in je broekzak</translation>
+<translation id="620883899462257887">Dat is een volledig Linux-installatie-image</translation>
+<translation id="7054727553411890670">Dat is een uur 4K-streaming</translation>
+<translation id="5879182366165117173">Dat is alle opslag van de allereerste iPhone</translation>
+<translation id="2282875203981150280">Dat is een volledig seizoen van 10 afleveringen in SD</translation>
+<translation id="7954562209409372211">Dat is een week muziek zonder ook maar één herhaling</translation>
+<translation id="4205997318004479166">Dat is een film van twee uur in 4K</translation>
+<translation id="5280088023831496157">Dat is alles wat een gratis Google-account kan bevatten</translation>
+<translation id="5526068413468035748">Dat is een volle Kindle: duizenden boeken</translation>
+<translation id="4237446067413104917">Dat is een maand mobiele data voor de gemiddelde smartphone</translation>
+<translation id="3331754555276848252">Dat is ongeveer alle tekst van de Engelstalige Wikipedia</translation>
+<translation id="2433789487830518533">Dat is de complete Lord of the Rings-filmtrilogie, gestreamd in HD</translation>
+<translation id="4252804940910585434">Dat is één enkele moderne game-update, echt waar</translation>
+<translation id="8345870985050303223">Dat is alle opslag van de originele Nintendo Switch</translation>
+<translation id="1301385220243628108">Dat is een bingesessie van 12 uur in HD, weekend geregeld</translation>
+<translation id="2887899798880693126">Dat zijn ongeveer 10.000 telefoonfoto's, jaren aan camerarol</translation>
+<translation id="1390316644084257473">Dat is een uur 4K-beeldmateriaal rechtstreeks van een actiecamera</translation>
+<translation id="6694790227880525876">Dat is bijna een volledige dag aan gegevens van de James Webb-ruimtetelescoop</translation>
 <translation id="5713644099811900409">Brave-account</translation>
 <translation id="2906576968270573525">Inloggen of een Brave-account maken</translation>
 <translation id="6972754398087986839">Aan de slag</translation>
@@ -2981,7 +3139,7 @@ Laten we je verbinding snel in orde brengen!</translation>
 <translation id="4424262960694990728">Actie vereist</translation>
 <translation id="847260521336960132">Accountgegevens</translation>
 <translation id="5399593843842221768">Persoonlijke informatie over je Brave-account.</translation>
-<translation id="5771731269320499905">Brave-accountgegevens</translation>
+<translation id="3423244189894451567">Aan de slag - Account</translation>
 <translation id="5538654494923870167">Aan de slag met uw Brave-account</translation>
 <translation id="1544145635547515689">Een Brave-account aanmaken</translation>
 <translation id="3828644479849256404">Heb je al een account? Log in</translation>

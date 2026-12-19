@@ -6,13 +6,17 @@
 line-length = 80
 indent-width = 4
 extend-exclude = [
+  # Vendored generated code for the purposes of PRESUBMIT.py tests
+  "net/cert/test_data/out/pyproto",
+
   # Vendored third-party code.
   "third_party/boringtun/vendor",
   "third_party/rust",
   "third_party/wasm/vendor",
   "tools/crates/vendor",
-  # Vendored generated code for the purposes of PRESUBMIT.py tests
-  "net/cert/test_data/out/pyproto",
+
+  # Plaster's golden fixtures record a rewriter's exact output.
+  "tools/cr/test/plasters",
 ]
 
 [format]
@@ -24,9 +28,11 @@ select = ["E4", "E7", "E9", "F"]
 unfixable = ["F401"]
 
 [lint.per-file-ignores]
-# These inline upstream modules, which provide the names they use.
-"chromium_src/**/*.py" = ["F821"]
+# These inline into upstream modules, both using names defined upstream and
+# exporting imports used by patched upstream code.
+"chromium_src/**/*.py" = ["F401", "F821"]
 "installer/util/prebuild/create_installer_string_rc.py" = ["F821"]
 "PRESUBMIT.py" = ["F821"]
 # The recipe engine reads `API`/`TEST_API` off each module package.
 "tools/recipes/recipe_modules/*/__init__.py" = ["F401"]
+"tools/recipes/base/recipe_modules/*/__init__.py" = ["F401"]

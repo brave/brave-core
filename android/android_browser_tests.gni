@@ -89,7 +89,6 @@ android_test_exception_deps = [
   "//chrome/browser/profiles/keep_alive:test_support",
   "//chrome/browser/ui/views/translate",
   "//chrome/browser/web_applications",
-  "//chrome/test:test_support_ui",
   "//extensions/browser:test_support",
   "//extensions/common:common_constants",
   "//extensions/common:test_support",
@@ -140,6 +139,7 @@ android_only_test_deps = [
   "//chrome/test:android_browsertests_java",
   "//chrome/test:test_support",
   "//chrome/test:test_support_ui_android",
+  "//components/background_task_scheduler",
   "//components/browser_ui/widget/android:java",
   "//components/gcm_driver/instance_id/android:instance_id_driver_test_support_java",
   "//components/performance_manager",
@@ -161,10 +161,28 @@ if (enable_brave_wallet) {
 }
 
 if (enable_extensions_core && !is_desktop_android) {
-  android_only_test_sources += [ "//brave/browser/extensions/android/brave_extension_management_browsertest.cc" ]
+  android_only_test_sources += [
+    "//brave/browser/extensions/android/brave_extension_management_browsertest.cc",
+    "//brave/browser/extensions/android/extension_side_panel_popup_browsertest.cc",
+  ]
   android_only_test_deps += [
     "//brave/browser/extensions",
+    "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/extensions:test_support",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/extensions",
+    "//chrome/browser/ui/extensions:extension_popup_types",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/common/extensions/api",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
+    "//content/test:test_support",
+    "//extensions:test_support",
     "//extensions/browser",
+    "//net:test_support",
+    "//services/network/public/cpp",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/gfx",
   ]
 }

@@ -444,7 +444,7 @@ TEST_F(ListActionModifiersUnitTest,
 
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_VerticalTabToggleNotAddedByDefault) {
-  ASSERT_FALSE(prefs()->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  ASSERT_FALSE(prefs()->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
   auto toggle_it = std::ranges::find(
@@ -456,7 +456,7 @@ TEST_F(ListActionModifiersUnitTest,
 TEST_F(
     ListActionModifiersUnitTest,
     ApplyBraveSpecificModifications_VerticalTabToggleAddedWhenVerticalTabsEnabled) {
-  prefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
   auto toggle_it = std::ranges::find(

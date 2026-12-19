@@ -6,18 +6,14 @@
 
 from dataclasses import dataclass
 
-from PB.recipe_modules.brave.brave_tests.properties import InputProperties
+from PB.recipe_modules.browser.brave_tests.properties import InputProperties
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    brave_core_checkout,
-    depot_tools,
-    file,
-    path,
-    step,
-)
+from recipe_modules.base import depot_tools, file, json, path, step
+from recipe_modules.browser import brave_core_checkout
 
 from .api import BraveTestsApi as API
 from .gtest import GTest
+from .results import SuiteResult, TestRun
 from .test_api import BraveTestsTestApi as TEST_API
 
 
@@ -26,6 +22,7 @@ class DEPS(RecipeScriptApi):
     brave_core_checkout: brave_core_checkout.API
     depot_tools: depot_tools.API
     file: file.API
+    json: json.API
     path: path.API
     step: step.API
 

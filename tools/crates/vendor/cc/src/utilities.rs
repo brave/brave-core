@@ -8,11 +8,36 @@ use std::{
     mem::MaybeUninit,
     panic::{RefUnwindSafe, UnwindSafe},
     path::Path,
-    sync::Once,
+    sync::{Mutex, MutexGuard, Once, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard},
 };
 
 #[cfg(feature = "parallel")]
 use std::{cell::Cell, ffi::OsString};
+
+pub(crate) trait MutexExt<T: ?Sized> {
+    fn unpoisoned_lock(&self) -> MutexGuard<'_, T>;
+}
+
+impl<T: ?Sized> MutexExt<T> for Mutex<T> {
+    fn unpoisoned_lock(&self) -> MutexGuard<'_, T> {
+        self.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+pub(crate) trait RwLockExt<T: ?Sized> {
+    fn unpoisoned_read(&self) -> RwLockReadGuard<'_, T>;
+    fn unpoisoned_write(&self) -> RwLockWriteGuard<'_, T>;
+}
+
+impl<T: ?Sized> RwLockExt<T> for RwLock<T> {
+    fn unpoisoned_read(&self) -> RwLockReadGuard<'_, T> {
+        self.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn unpoisoned_write(&self) -> RwLockWriteGuard<'_, T> {
+        self.write().unwrap_or_else(PoisonError::into_inner)
+    }
+}
 
 /// The value of `key` in `table`, a list of keys and values.
 pub(crate) fn lookup(table: &[(&str, &'static str)], key: &str) -> Option<&'static str> {
@@ -327,7 +352,35 @@ pub(crate) fn lookup_sorted(table: &[(&str, &'static str)], key: &str) -> Option
 
 #[cfg(test)]
 mod tests {
-    use super::IgnoreAsciiCase;
+    use super::{IgnoreAsciiCase, MutexExt, RwLockExt};
+    use std::{
+        panic::{catch_unwind, AssertUnwindSafe},
+        sync::{Mutex, RwLock},
+    };
+
+    #[test]
+    fn unpoisoned_mutex_lock() {
+        let mutex = Mutex::new(1);
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            let _guard = mutex.lock();
+            panic!();
+        }));
+        assert!(mutex.is_poisoned());
+        *mutex.unpoisoned_lock() += 1;
+        assert_eq!(*mutex.unpoisoned_lock(), 2);
+    }
+
+    #[test]
+    fn unpoisoned_rwlock_read_and_write() {
+        let lock = RwLock::new(1);
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            let _guard = lock.write();
+            panic!();
+        }));
+        assert!(lock.is_poisoned());
+        *lock.unpoisoned_write() += 1;
+        assert_eq!(*lock.unpoisoned_read(), 2);
+    }
 
     #[test]
     fn ignore_ascii_case() {

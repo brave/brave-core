@@ -1165,6 +1165,26 @@ TEST(BraveWalletUtilsUnitTest, GetAccountPermissionIdentifier) {
   EXPECT_EQ("addr", GetAccountPermissionIdentifier(non_cardano_addr));
 }
 
+TEST(BraveWalletUtilsUnitTest, GetAccountsCoinType) {
+  auto make_account = [](mojom::CoinType coin) {
+    return mojom::AccountId::New(coin, mojom::KeyringId::kCardanoMainnet,
+                                 mojom::AccountKind::kHardware, "addr", 1,
+                                 "unique_key");
+  };
+
+  std::vector<mojom::AccountIdPtr> accounts;
+  EXPECT_EQ(std::nullopt, GetAccountsCoinType(accounts));
+
+  accounts.push_back(make_account(mojom::CoinType::ETH));
+  EXPECT_EQ(mojom::CoinType::ETH, GetAccountsCoinType(accounts));
+
+  accounts.push_back(make_account(mojom::CoinType::ETH));
+  EXPECT_EQ(mojom::CoinType::ETH, GetAccountsCoinType(accounts));
+
+  accounts.push_back(make_account(mojom::CoinType::SOL));
+  EXPECT_EQ(std::nullopt, GetAccountsCoinType(accounts));
+}
+
 TEST(BraveWalletCommonUIUnitTest, IsBraveWalletOrigin) {
   ASSERT_TRUE(IsBraveWalletOrigin(
       url::Origin::Create(GURL("chrome://wallet-panel.top-chrome/"))));

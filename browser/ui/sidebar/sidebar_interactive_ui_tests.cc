@@ -20,6 +20,11 @@
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_wallet/common/features.h"
+#endif
+
 namespace sidebar {
 
 using SidebarInteractiveUITest =
@@ -27,11 +32,24 @@ using SidebarInteractiveUITest =
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 
+// Wallet opens in a tab only while kBraveWalletSidePanel is off.
+class SidebarInteractiveUITestWebTypeItems : public SidebarInteractiveUITest {
+ public:
+  SidebarInteractiveUITestWebTypeItems() {
+    scoped_feature_list_.InitAndDisableFeature(
+        brave_wallet::features::kBraveWalletSidePanel);
+  }
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
+};
+
 // This test relies on real window activation, which is only reliable in
 // interactive UI tests (window focus is not available for the sharded
 // browser_tests binary). It therefore lives here rather than in
 // sidebar_browsertest.cc.
-IN_PROC_BROWSER_TEST_F(SidebarInteractiveUITest, IterateBuiltInWebTypeTest) {
+IN_PROC_BROWSER_TEST_F(SidebarInteractiveUITestWebTypeItems,
+                       IterateBuiltInWebTypeTest) {
   // Click builtin wallet item and it's loaded at current active tab.
   const auto items = model()->GetAllSidebarItems();
   const auto wallet_item_iter =

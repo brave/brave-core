@@ -12,11 +12,13 @@
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "base/types/optional_util.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ssl/cert_verifier_browser_test.h"
@@ -128,7 +130,7 @@ mojom::CreativeSearchResultAdInfoPtr GenerateCreativeSearchResultAd(
   mojom_creative_ad->value = 0.5 + static_cast<double>(ad_index);
 
   auto mojom_conversion = mojom::CampaignConversionInfo::New();
-  mojom_conversion->url_pattern =
+  mojom_conversion->thank_you_url_pattern =
       base::StrCat({"data-conversion-url-pattern-value", index});
   mojom_conversion->observation_window = base::Days(ad_index);
   mojom_creative_ad->campaign_conversion = std::move(mojom_conversion);
@@ -189,8 +191,8 @@ class BraveAdsCreativeSearchResultAdTabHelperTest
 
   content::WebContents* LoadAndCheckSampleSearchResultAdWebPage(
       const GURL& url) {
-    base::RunLoop run_loop_1;
-    base::RunLoop run_loop_2;
+    base::test::TestFuture<void> test_future_1;
+    base::test::TestFuture<void> test_future_2;
     EXPECT_CALL(
         ads_service(),
         TriggerSearchResultAdEvent(
@@ -198,7 +200,7 @@ class BraveAdsCreativeSearchResultAdTabHelperTest
             ::testing::_))
         .Times(2)
         .WillRepeatedly(
-            [&run_loop_1, &run_loop_2](
+            [&test_future_1, &test_future_2](
                 mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
                 mojom::SearchResultAdEventType /*mojom_ad_event_type*/,
                 ResultCallback /*callback*/) {
@@ -212,9 +214,9 @@ class BraveAdsCreativeSearchResultAdTabHelperTest
                   GetIndexByPlacementId(mojom_creative_ad->placement_id);
 
               if (ad_index == 1) {
-                run_loop_1.Quit();
+                test_future_1.SetValue();
               } else if (ad_index == 2) {
-                run_loop_2.Quit();
+                test_future_2.SetValue();
               }
             });
 
@@ -224,8 +226,8 @@ class BraveAdsCreativeSearchResultAdTabHelperTest
         chrome_test_utils::GetActiveWebContents(this);
     EXPECT_EQ(url, web_contents->GetVisibleURL());
 
-    run_loop_1.Run();
-    run_loop_2.Run();
+    EXPECT_TRUE(test_future_1.Wait());
+    EXPECT_TRUE(test_future_2.Wait());
 
     return web_contents;
   }
@@ -269,6 +271,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
   EXPECT_EQ(url, web_contents->GetVisibleURL());
 }
 
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsCreativeSearchResultAdTabHelperTest,
+    DoesNotTriggerSearchResultAdEventWhenSponsoredAdsDisabled) {
+  ScopedTestingAdsServiceSetter scoped_setter(&ads_service());
+  GetPrefs()->SetBoolean(prefs::kSponsoredEnabled, false);
+
+  EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent).Times(0);
+
+  const GURL url = GetSearchResultUrl();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  EXPECT_EQ(url, web_contents->GetVisibleURL());
+}
+
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
                        IncognitoBrowser) {
   const GURL url = GetURL(kAllowedDomain, kSearchResultUrlPath);
@@ -302,21 +319,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(/*mojom_creative_ad=*/{});
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
       .WillOnce(
-          [&run_loop](mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
-                      mojom::SearchResultAdEventType mojom_ad_event_type,
-                      ResultCallback /*callback*/) {
+          [&test_future](mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
+                         mojom::SearchResultAdEventType mojom_ad_event_type,
+                         ResultCallback /*callback*/) {
             EXPECT_FALSE(mojom_creative_ad);
             EXPECT_EQ(mojom_ad_event_type,
                       mojom::SearchResultAdEventType::kClicked);
-            run_loop.Quit();
+            test_future.SetValue();
           });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
@@ -332,9 +349,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](
+      .WillOnce([&test_future](
                     mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
                     mojom::SearchResultAdEventType mojom_ad_event_type,
                     ResultCallback /*callback*/) {
@@ -346,12 +363,12 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
 
         EXPECT_EQ(mojom_creative_ad, GenerateCreativeSearchResultAd(
                                          mojom_creative_ad->placement_id));
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
@@ -361,9 +378,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
   content::WebContents* web_contents =
       LoadAndCheckSampleSearchResultAdWebPage(GetSearchResultUrl());
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](
+      .WillOnce([&test_future](
                     mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
                     mojom::SearchResultAdEventType mojom_ad_event_type,
                     ResultCallback /*callback*/) {
@@ -377,7 +394,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         //     mojom_creative_ad, mojom_creative_ad->placement_id, ad_index);
         EXPECT_EQ(mojom_creative_ad, GenerateCreativeSearchResultAd(
                                          mojom_creative_ad->placement_id));
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_CALL(ads_service(), MaybeGetSearchResultAd)
@@ -388,7 +405,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_2').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
@@ -403,9 +420,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](
+      .WillOnce([&test_future](
                     mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
                     mojom::SearchResultAdEventType mojom_ad_event_type,
                     ResultCallback /*callback*/) {
@@ -419,7 +436,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         //     mojom_creative_ad, mojom_creative_ad->placement_id, ad_index);
         EXPECT_EQ(mojom_creative_ad, GenerateCreativeSearchResultAd(
                                          mojom_creative_ad->placement_id));
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   const GURL url =
@@ -428,7 +445,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
       browser(), url, ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
@@ -443,9 +460,9 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](
+      .WillOnce([&test_future](
                     mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
                     mojom::SearchResultAdEventType mojom_ad_event_type,
                     ResultCallback /*callback*/) {
@@ -459,7 +476,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         //     mojom_creative_ad, mojom_creative_ad->placement_id, ad_index);
         EXPECT_EQ(mojom_creative_ad, GenerateCreativeSearchResultAd(
                                          mojom_creative_ad->placement_id));
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   const GURL url =
@@ -468,7 +485,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
       browser(), url, ui::mojom::WindowOpenDisposition::kNewWindow,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
@@ -484,20 +501,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](mojom::CreativeSearchResultAdInfoPtr,
-                            mojom::SearchResultAdEventType mojom_ad_event_type,
-                            ResultCallback callback) {
+      .WillOnce([&test_future](
+                    mojom::CreativeSearchResultAdInfoPtr,
+                    mojom::SearchResultAdEventType mojom_ad_event_type,
+                    ResultCallback callback) {
         EXPECT_EQ(mojom_ad_event_type,
                   mojom::SearchResultAdEventType::kClicked);
         std::move(callback).Run(true);
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
   EXPECT_TRUE(content::WaitForLoadStop(web_contents));
 
   EXPECT_TRUE(HasSearchResultAdClickedInfoBar(web_contents));
@@ -516,20 +534,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](mojom::CreativeSearchResultAdInfoPtr,
-                            mojom::SearchResultAdEventType mojom_ad_event_type,
-                            ResultCallback callback) {
+      .WillOnce([&test_future](
+                    mojom::CreativeSearchResultAdInfoPtr,
+                    mojom::SearchResultAdEventType mojom_ad_event_type,
+                    ResultCallback callback) {
         EXPECT_EQ(mojom_ad_event_type,
                   mojom::SearchResultAdEventType::kClicked);
         std::move(callback).Run(true);
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
   EXPECT_TRUE(content::WaitForLoadStop(web_contents));
 
   EXPECT_TRUE(HasSearchResultAdClickedInfoBar(web_contents));
@@ -560,20 +579,21 @@ IN_PROC_BROWSER_TEST_F(
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](mojom::CreativeSearchResultAdInfoPtr,
-                            mojom::SearchResultAdEventType mojom_ad_event_type,
-                            ResultCallback callback) {
+      .WillOnce([&test_future](
+                    mojom::CreativeSearchResultAdInfoPtr,
+                    mojom::SearchResultAdEventType mojom_ad_event_type,
+                    ResultCallback callback) {
         EXPECT_EQ(mojom_ad_event_type,
                   mojom::SearchResultAdEventType::kClicked);
         std::move(callback).Run(true);
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
   EXPECT_TRUE(content::WaitForLoadStop(web_contents));
 
   EXPECT_TRUE(HasSearchResultAdClickedInfoBar(web_contents));
@@ -600,20 +620,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
         std::move(callback).Run(GenerateCreativeSearchResultAd(placement_id));
       });
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent)
-      .WillOnce([&run_loop](mojom::CreativeSearchResultAdInfoPtr,
-                            mojom::SearchResultAdEventType mojom_ad_event_type,
-                            ResultCallback callback) {
+      .WillOnce([&test_future](
+                    mojom::CreativeSearchResultAdInfoPtr,
+                    mojom::SearchResultAdEventType mojom_ad_event_type,
+                    ResultCallback callback) {
         EXPECT_EQ(mojom_ad_event_type,
                   mojom::SearchResultAdEventType::kClicked);
         std::move(callback).Run(true);
-        run_loop.Quit();
+        test_future.SetValue();
       });
 
   EXPECT_TRUE(content::ExecJs(web_contents,
                               "document.getElementById('ad_link_1').click();"));
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
   EXPECT_TRUE(content::WaitForLoadStop(web_contents));
 
   EXPECT_TRUE(HasSearchResultAdClickedInfoBar(web_contents));

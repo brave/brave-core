@@ -11,22 +11,34 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
+from recipe_modules.base import path, platform, raw_io
+from recipe_modules.browser import (
     brave_core_checkout,
     brave_tests,
     brave_tests_builder_config,
     chromium_checkout,
-    platform,
-    raw_io,
+    ci_issues,
+    ci_notifications,
+    flake_analysis,
+    isolate,
+    sanitizer_findings,
 )
+from recipe_modules.browser.brave_tests import TestRun
+from recipe_modules.browser.brave_tests_builder_config import BuilderId
 from recipe_test_api import RecipeTestApi
 
 
 @dataclass
 class DEPS(RecipeScriptApi):
     brave_core_checkout: brave_core_checkout.API
+    ci_issues: ci_issues.API
+    ci_notifications: ci_notifications.API
     brave_tests: brave_tests.API
     brave_tests_builder_config: brave_tests_builder_config.API
+    flake_analysis: flake_analysis.API
+    isolate: isolate.API
+    path: path.API
+    sanitizer_findings: sanitizer_findings.API
 
 
 @dataclass
@@ -35,6 +47,8 @@ class TEST_DEPS(RecipeTestApi):
     brave_tests: brave_tests.TEST_API
     brave_tests_builder_config: brave_tests_builder_config.TEST_API
     chromium_checkout: chromium_checkout.TEST_API
+    flake_analysis: flake_analysis.TEST_API
+    isolate: isolate.TEST_API
     platform: platform.TEST_API
     raw_io: raw_io.TEST_API
 
@@ -48,7 +62,48 @@ def RunSteps(api: DEPS) -> None:
     api.brave_core_checkout.configure_build(builder_id, builder_config)
     api.brave_core_checkout.ensure_checkout()
     api.brave_core_checkout.compile()
-    api.brave_tests.run_tests(builder_id)
+    test_run = api.brave_tests.run_tests(builder_id)
+    if api.isolate.enabled:
+        test_run = _analyse_failures(api, builder_id, test_run)
+    findings = api.sanitizer_findings.report(test_run.sanitizer_reports)
+    filing = api.ci_issues.file(
+        builder=builder_id.builder,
+        findings=findings,
+        outcomes=test_run.outcomes,
+    )
+    api.ci_notifications.report(filing)
+    api.brave_tests.raise_on_failure(test_run)
+
+
+def _analyse_failures(
+    api: DEPS, builder_id: BuilderId, test_run: TestRun
+) -> TestRun:
+    """*test_run* without the failures Chromium has too, once the suites
+    whose failures need a rerun are archived and rerun from CAS."""
+    rerun = api.flake_analysis.suites_to_rerun(test_run)
+    gtests = [
+        test
+        for test in api.brave_tests.gtest_tests(builder_id)
+        if test.name in rerun
+    ]
+    isolates = (
+        api.isolate.isolate_tests(
+            api.path.chromium_src,
+            f'out/{builder_id.builder}',
+            [test.test for test in gtests],
+        )
+        if gtests
+        else {}
+    )
+    analysis = api.flake_analysis.analyse(
+        test_run,
+        {
+            test.name: flake_analysis.Rerunnable(isolates[test.test], test.args)
+            for test in gtests
+            if test.test in isolates
+        },
+    )
+    return analysis.exonerate(test_run)
 
 
 def _deprecated_run_steps(api: DEPS) -> None:
@@ -98,7 +153,93 @@ def GenTests(api: TEST_DEPS):
         ),
         api.post_process(post_process.MustRun, 'brave_browser_tests'),
         api.post_process(post_process.DoesNotRun, 'test brave_all_unit_tests'),
+        api.post_process(post_process.DoesNotRun, 'isolate tests'),
         api.post_process(post_process.StatusSuccess),
+    )
+    # A builder with `archive_isolates` archives the suites whose failures
+    # need a rerun, once they have run, with the client certificate builds
+    # already use. It reruns a failing test from its isolate and checks
+    # it against Chromium's builders: one flaky or failing there too does
+    # not fail the build or get filed.
+    yield api.test(
+        'isolates',
+        api.brave_tests_builder_config.ci_build(
+            builder='linux-x64-official', builder_group='brave.linux'
+        ),
+        api.brave_core_checkout.with_git_cache(),
+        api.brave_core_checkout.git_cache_populated(),
+        api.chromium_checkout.existing_checkout(),
+        api.brave_core_checkout.rbe(siso_cache_dir='/b/siso'),
+        api.isolate.enabled(),
+        api.properties.environ(
+            RBE_tls_client_auth_cert='/certs/client.crt',
+            RBE_tls_client_auth_key='/certs/client.key',
+        ),
+        api.platform.name('linux'),
+        api.brave_tests.test_spec(
+            'base_unittests',
+            'brave_unit_tests',
+            builder='linux-x64-official',
+            builder_group='brave.linux',
+        ),
+        api.post_process(
+            post_process.StepCommandContains,
+            'isolate tests.base_unittests.mb isolate',
+            ['out/linux-x64-official', 'base_unittests'],
+        ),
+        api.post_process(
+            post_process.StepCommandContains,
+            'isolate tests.base_unittests.archive.upload',
+            ['--service', 'rbe.ba.brave.com:443'],
+        ),
+        # A suite that passed is not archived.
+        api.post_process(
+            post_process.DoesNotRun, 'isolate tests.brave_unit_tests'
+        ),
+        api.brave_tests.test_results(
+            'base_unittests',
+            {
+                'name': 'Chromium.Fails',
+                'flaky': False,
+                'status': 'FAILURE',
+                'message': 'Expected equality',
+                'output': '',
+            },
+        ),
+        api.step_data('base_unittests', retcode=1),
+        api.flake_analysis.rerun('base_unittests', {'Chromium.Fails': 10}),
+        api.flake_analysis.chromium_status(
+            'base_unittests', 'Chromium.Fails', 'failing'
+        ),
+        api.post_process(
+            post_process.MustRun,
+            'flake analysis.base_unittests.rerun.download',
+        ),
+        api.post_process(post_process.MustRun, 'brave_unit_tests'),
+        api.post_process(post_process.StatusSuccess),
+        api.post_process(post_process.DropExpectation),
+    )
+    # A green build archives nothing.
+    yield api.test(
+        'isolates, all pass',
+        api.brave_tests_builder_config.ci_build(
+            builder='linux-x64-official', builder_group='brave.linux'
+        ),
+        api.brave_core_checkout.with_git_cache(),
+        api.brave_core_checkout.git_cache_populated(),
+        api.chromium_checkout.existing_checkout(),
+        api.isolate.enabled(),
+        api.platform.name('linux'),
+        api.brave_tests.test_spec(
+            'base_unittests',
+            builder='linux-x64-official',
+            builder_group='brave.linux',
+        ),
+        api.post_process(post_process.MustRun, 'base_unittests'),
+        api.post_process(post_process.DoesNotRun, 'isolate tests'),
+        api.post_process(post_process.DoesNotRun, 'flake analysis'),
+        api.post_process(post_process.StatusSuccess),
+        api.post_process(post_process.DropExpectation),
     )
     # Deprecated: fresh workspace without a builder: brave-core and Chromium
     # are deployed and synced, then built and tested.

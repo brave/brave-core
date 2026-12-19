@@ -4,7 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # /// script
-# requires-python = '>=3.8,<3.9'
+# requires-python = '>=3.11,<3.12'
 # dependencies = [
 #   'pytype==2024.1.24',
 #   'attrs==21.4.0',
@@ -14,7 +14,7 @@
 #   'importlab==0.8',
 #   'networkx==2.5',
 #   'decorator==5.0.9',
-#   'ninja==1.10.2.4',
+#   'ninja==1.10.2.4+chromium.1',
 #   'libcst==1.1.0',
 #   'typing-extensions==4.3.0',
 #   'jinja2==3.1.2',

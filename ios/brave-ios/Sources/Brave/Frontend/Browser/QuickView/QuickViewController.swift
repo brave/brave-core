@@ -24,6 +24,7 @@ class QuickViewController: UIViewController {
   private let syncAPI: BraveSyncAPI
   private let sendTabAPI: BraveSendTabAPI
   private let historyAPI: BraveHistoryAPI
+  private let defaultHostContentSettings: DefaultHostContentSettings
   private let httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService
   private let shieldStats: BraveGlobalShieldStats
   private let toolbarViewModel: QuickViewToolbarModel
@@ -67,6 +68,7 @@ class QuickViewController: UIViewController {
     syncAPI: BraveSyncAPI,
     sendTabAPI: BraveSendTabAPI,
     historyAPI: BraveHistoryAPI,
+    defaultHostContentSettings: DefaultHostContentSettings,
     httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService,
     shieldStats: BraveGlobalShieldStats,
     onOpenInNewTab: ((URLRequest, Bool) -> Void)?,
@@ -79,6 +81,7 @@ class QuickViewController: UIViewController {
     self.syncAPI = syncAPI
     self.sendTabAPI = sendTabAPI
     self.historyAPI = historyAPI
+    self.defaultHostContentSettings = defaultHostContentSettings
     self.httpsUpgradeExceptionsService = httpsUpgradeExceptionsService
     self.shieldStats = shieldStats
     self.toolbarViewModel = QuickViewToolbarModel(
@@ -191,7 +194,7 @@ class QuickViewController: UIViewController {
 
   private func updateViewModel() {
     // update shield button status
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     // update action buttons
     toolbarViewModel.onActionButton = { [weak self] button in
       switch button {
@@ -400,9 +403,7 @@ class QuickViewController: UIViewController {
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      } else {
+      if traitCollection.horizontalSizeClass == .compact {
         // A sheet stacked on top of this one only nests behind it at the `.large` detent, otherwise
         // UIKit slides this one out of view for the duration of the presentation.
         expandToLargeDetentForStackedSheet()
@@ -411,12 +412,6 @@ class QuickViewController: UIViewController {
         toolbarHostingController.rootView.shieldBackgroundView.uiView
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         toolbarHostingController.rootView.shieldBackgroundView.uiView.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(
@@ -543,7 +538,7 @@ class QuickViewController: UIViewController {
   }
 
   private func changedShieldSettings() {
-    let currentDomain = currentTab?.visibleURL?.baseDomain
+    let currentDomain = currentTab?.lastCommittedURL?.baseDomain
     let browsers = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
       .compactMap({ $0.browserViewController })
 
@@ -552,7 +547,7 @@ class QuickViewController: UIViewController {
     browsers.forEach { browser in
       browser.topToolbar.refreshShieldsStatus()
       browser.tabManager.allTabs.forEach {
-        if $0.visibleURL?.baseDomain == currentDomain {
+        if $0.lastCommittedURL?.baseDomain == currentDomain {
           $0.reload()
           $0.cosmeticFilteringTabHelper?.resetSelectorsCache()
         }
@@ -560,7 +555,7 @@ class QuickViewController: UIViewController {
     }
 
     // Update shield status, reload the this tab, reset selectors cache in quickview mode
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     currentTab?.reload()
     currentTab?.cosmeticFilteringTabHelper?.resetSelectorsCache()
   }
@@ -680,6 +675,13 @@ extension QuickViewController: TabDelegate {
     createNewTabWithRequest request: URLRequest,
     isUserInitiated: Bool
   ) -> (any TabState)? {
+    guard let navigationURL = request.url ?? URL(string: "about:blank"),
+      isUserInitiated || defaultHostContentSettings.popupsAllowed,
+      navigationURL.shouldRequestBeOpenedAsPopup()
+    else {
+      return nil
+    }
+
     // window.open should open in a regular tab
     dismiss(animated: true) { [weak self] in
       guard let self, let currentTab = self.currentTab else { return }
@@ -910,14 +912,14 @@ extension QuickViewController: TabObserver {
     Task { [weak self, weak tab] in
       guard let self, let tab else { return }
       guard tab.httpsUpgradeHelper?.pendingUpgrade == nil, !tab.isLoading,
-        InternalURL(tab.visibleURL ?? failedURL) == nil
+        InternalURL(tab.lastCommittedURL ?? failedURL) == nil
       else { return }
       self.handleUnsupportedRequest(URLRequest(url: failedURL), tab.isPrivate)
     }
   }
 
   func tabDidUpdateURL(_ tab: some TabState) {
-    refreshShieldStatus(url: tab.visibleURL ?? url)
+    refreshShieldStatus(url: tab.lastCommittedURL ?? url)
     if tab.visibleURL?.isInternalURL(for: .readermode) != true {
       hideReaderModeBar()
     }

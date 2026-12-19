@@ -27,6 +27,10 @@ builders.builder(
             target_arch=builder_config.target_arch.INTEL,
             target_bits=64,
         ),
+        brave_config=builder_config.brave_config(
+            is_brave_release_build=True,
+            use_brave_hermetic_toolchain=True,
+        ),
     ),
     gn_args=gn_args.config(
         configs=[
@@ -55,6 +59,46 @@ builders.builder(
 )
 
 builders.builder(
+    name='linux-x64-asan-chromium',
+    builder_spec=builder_config.builder_spec(
+        gclient_config=builder_config.gclient_config(),
+        chromium_config=builder_config.chromium_config(
+            target_platform=builder_config.target_platform.LINUX,
+            host_platform=builder_config.host_platform.LINUX,
+            build_config=builder_config.build_config.RELEASE,
+            target_arch=builder_config.target_arch.INTEL,
+            target_bits=64,
+        ),
+        brave_config=builder_config.brave_config(
+            is_brave_release_build=True,
+            use_brave_hermetic_toolchain=True,
+        ),
+    ),
+    gn_args=gn_args.config(
+        configs=[
+            'release',
+            'asan',
+            'remoteexec',
+            'channel',
+            'linux',
+            'x64',
+        ]
+    ),
+    targets=targets.bundle(
+        targets=[
+            'chromium_unit_tests_linux',
+            'browser_tests',
+        ],
+        additional_compile_targets=[
+            'brave',
+        ],
+        mixins=[
+            'asan_no_odr_violation_detection',
+        ],
+    ),
+)
+
+builders.builder(
     name='linux-x64-msan-brave',
     builder_spec=builder_config.builder_spec(
         gclient_config=builder_config.gclient_config(
@@ -68,6 +112,9 @@ builders.builder(
             build_config=builder_config.build_config.RELEASE,
             target_arch=builder_config.target_arch.INTEL,
             target_bits=64,
+        ),
+        brave_config=builder_config.brave_config(
+            use_brave_hermetic_toolchain=True,
         ),
     ),
     gn_args=gn_args.config(
@@ -103,6 +150,9 @@ builders.builder(
             build_config=builder_config.build_config.RELEASE,
             target_arch=builder_config.target_arch.INTEL,
             target_bits=64,
+        ),
+        brave_config=builder_config.brave_config(
+            use_brave_hermetic_toolchain=True,
         ),
     ),
     gn_args=gn_args.config(

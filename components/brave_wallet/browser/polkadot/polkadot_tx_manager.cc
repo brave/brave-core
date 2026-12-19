@@ -80,7 +80,15 @@ void PolkadotTxManager::ApproveTransaction(
     return;
   }
 
-  tx_meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*tx_meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewPolkadotProviderError(
+            mojom::PolkadotProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*tx_meta)) {
     std::move(callback).Run(false,
                             mojom::ProviderErrorUnion::NewPolkadotProviderError(

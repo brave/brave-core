@@ -813,7 +813,7 @@
 
   <!-- Settings / Privacy and security -->
   <message name="IDS_SETTINGS_COOKIE_CONTROLLED_BY_SHIELDS_HEADER_TEXT" desc="Text for the header explaining some cookies controlled by Shields settings.">
-    Some cookie settings are controlled by Brave Shields. You can see them &lt;a href="/content/braveShields"&gt;here&lt;/a&gt;.
+    Some cookie settings are controlled by Brave Shields. You can see them &lt;a href="chrome://settings/content/braveShields"&gt;here&lt;/a&gt;.
   </message>
   <message name="IDS_SETTINGS_BRAVE_BLOCK_COOKIES_LINK_ROW_LABEL" desc="This text is the label of a page. Here, it serves as a button that opens the new page.">
     Block cookies
@@ -1741,10 +1741,13 @@
     Cycle through the most recently used tabs with Ctrl-Tab
   </message>
   <message name="IDS_SETTINGS_SHOW_BRAVE_WAYBACK_MACHINE_PROMPT" desc="The label describing the 'wayback machine' toggle option">
-    Show Wayback Machine prompt on 404 pages
+    Show Wayback Machine (archive.org) prompt on 404 pages
   </message>
   <message name="IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK" desc="The label for the toggle that allows automatically checking the 'wayback machine' for an archived version of a missing page">
-    Automatically load saved versions from Wayback Machine on 404 pages
+    Automatically load saved versions from Wayback Machine on missing pages
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_WAYBACK_MACHINE_AUTO_CHECK_SUB_LABEL" desc="The sub-label describing that automatic Wayback Machine checks send missing page URLs to the Internet Archive">
+    Looks for a saved copy of missing pages on archive.org and redirects you to it. Brave sends the page URL to the Internet Archive and isn’t responsible for archived content.
   </message>
 
   <!-- Settings / System -->
@@ -1770,6 +1773,9 @@
   </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_DESC" desc="The description for settings option to show Leo in context menu">
     Leo will appear in the context menu when you right-click on a website. This will send context from the current web page to Leo.
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_WORKSPACE_CREATION_LABEL" desc="The text for the settings option that lets Leo create a new, empty workspace of files for a conversation. The files are only stored on the user's device, in a sandbox, and are private to the conversation.">
+    Leo can create private and isolated virtual files in a local sandbox
   </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_TAB_ORGANIZATION_LABEL" desc="The text for settings option to enable tab focus mode">
     Tab Focus Mode
@@ -1806,6 +1812,12 @@
   </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_AUTOCOMPLETE_LINK" desc="A label for a link to settings page to adjust autocomplete suggestion based on Leo">
     Adjust autocomplete suggestions
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL" desc="Label for a link row in Leo settings. The row opens the privacy settings page, where the user chooses the languages of the on-device speech recognition that voice dictation in Leo needs.">
+    Voice dictation
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC" desc="Description below the Voice dictation link row in Leo settings. Voice dictation types the user's speech into Leo's message box. The placeholder is the name of the on-device speech recognition setting on the privacy settings page, which the row opens. In that setting, the user chooses the languages that dictation can use.">
+    Type with your voice. Choose the languages in <ph name="ON_DEVICE_SPEECH_RECOGNITION">$1<ex>On-device speech recognition</ex></ph>.
   </message>
   <message name="IDS_SETTINGS_AI_CHAT_CLEAR_HISTORY_DATA_LABEL" desc="Label for checkbox to select AI assistant conversations for deletion when deleting browser data">
     Leo AI

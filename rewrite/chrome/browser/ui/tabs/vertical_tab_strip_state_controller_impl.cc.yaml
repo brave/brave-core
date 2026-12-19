@@ -30,6 +30,11 @@ substitutions:
       Don't write the collapsed state pref while starting to collapse. The
       state isn't updated until the animation ends, so the stale value would be
       written to the pref and propagated to the other windows sharing the state.
+      Also don't write it while the strip floats (focus mode and browser
+      fullscreen), where it's collapsed temporarily and must not affect the
+      other windows.
     preempt_function_impl:
       function_name: 'VerticalTabStripStateControllerImpl::UpdatePrefService'
-      return_if: 'delegate_ && delegate_->IsCollapsing() && !state_.collapsed'
+      return_if:
+        '(delegate_ && delegate_->IsCollapsing() && !state_.collapsed) ||
+        tabs::utils::BraveIsVerticalTabFloatingModeForced(&browser_window_.get())'

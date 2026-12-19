@@ -5,10 +5,10 @@
 
 syntax = "proto3";
 
-package recipes.brave.cr.autolift_gerrit_upload;
+package recipes.browser.cr.autolift_gerrit_upload;
 
-import "recipes/brave/cr/autolift.proto";
-import "recipes/brave/cr/commit.proto";
+import "recipes/browser/cr/autolift.proto";
+import "recipes/browser/cr/commit.proto";
 
 message InputProperties {
   // Gerrit SSH user the upload authenticates as.
@@ -20,12 +20,12 @@ message InputProperties {
 
   // The `outcome` the `cr/autolift` run exported: its commits to review on
   // the uploaded branch get links to their CLs.
-  recipes.brave.cr.autolift.Outcome outcome = 3;
+  recipes.browser.cr.autolift.Outcome outcome = 3;
 }
 
 // A commit to review, as the CL patch set it became.
 message ReviewChange {
-  recipes.brave.cr.commit.Commit commit = 1;
+  recipes.browser.cr.commit.Commit commit = 1;
   // The CL's number, and the patch set the commit is.
   int32 change = 2;
   int32 patch_set = 3;

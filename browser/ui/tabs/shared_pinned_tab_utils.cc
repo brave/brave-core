@@ -11,6 +11,9 @@
 #include "base/memory/weak_ptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
+#include "brave/browser/ui/tabs/shared_pinned_tab_service.h"
+#include "brave/browser/ui/tabs/shared_pinned_tab_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -37,10 +40,24 @@ bool AreAllTabsSharedPinnedTabs(BrowserWindowInterface* browser) {
     return false;
   }
 
+  // Without the service, e.g. in unit tests, pinned tabs aren't shared.
+  if (!SharedPinnedTabServiceFactory::GetForProfile(browser->GetProfile())) {
+    return false;
+  }
+
   TabStripModel* tab_strip_model = browser->GetTabStripModel();
-  return tab_strip_model->count() > 0 &&
-         tab_strip_model->count() ==
-             tab_strip_model->IndexOfFirstNonPinnedTab();
+  bool has_shared_pinned_tab = false;
+  for (int i = 0; i < tab_strip_model->count(); ++i) {
+    // The web panel's tab is pinned, but it isn't a shared pinned tab.
+    if (WebPanelMarker::FromWebContents(tab_strip_model->GetWebContentsAt(i))) {
+      continue;
+    }
+    if (!tab_strip_model->IsTabPinned(i)) {
+      return false;
+    }
+    has_shared_pinned_tab = true;
+  }
+  return has_shared_pinned_tab;
 }
 
 void CloseWindowWithoutConfirmation(
@@ -74,6 +91,11 @@ void MaybeCloseWindowWithOnlySharedPinnedTabs(BrowserWindowInterface* browser) {
                                       browser->GetWeakPtr()));
         return false;
       });
+}
+
+content::WebContents* GetSharedContentsForDummyContents(
+    const content::WebContents* contents) {
+  return SharedPinnedTabService::GetSharedContentsForDummyContents(contents);
 }
 
 }  // namespace brave_tabs

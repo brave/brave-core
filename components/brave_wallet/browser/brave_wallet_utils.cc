@@ -11,7 +11,9 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/check_op.h"
 #include "base/containers/span.h"
+#include "base/containers/to_vector.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -1152,6 +1154,25 @@ std::string GetAccountPermissionIdentifier(
   } else {
     return account_id->address;
   }
+}
+
+std::vector<std::string> GetAccountPermissionIdentifiers(
+    const std::vector<mojom::AccountIdPtr>& account_ids) {
+  return base::ToVector(account_ids, &GetAccountPermissionIdentifier);
+}
+
+std::optional<mojom::CoinType> GetAccountsCoinType(
+    const std::vector<mojom::AccountIdPtr>& accounts) {
+  if (accounts.empty()) {
+    return std::nullopt;
+  }
+  auto coin = accounts[0]->coin;
+  for (const auto& account : accounts) {
+    if (account->coin != coin) {
+      return std::nullopt;
+    }
+  }
+  return coin;
 }
 
 bool IsBraveWalletOrigin(const url::Origin& origin) {

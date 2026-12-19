@@ -65,6 +65,7 @@ interface Props {
   queueLength: number
   queueNumber: number
   isDisabled: boolean
+  isSignDelayed?: boolean
   onQueueNextSignMessage: () => void
   onSignIn: () => void
   onCancel: () => void
@@ -76,6 +77,7 @@ export function SignCowSwapOrder(props: Props) {
     queueLength,
     queueNumber,
     isDisabled,
+    isSignDelayed,
     onQueueNextSignMessage,
     onSignIn,
     onCancel,
@@ -205,8 +207,13 @@ export function SignCowSwapOrder(props: Props) {
         <NavButton
           buttonType='sign'
           text={getLocale(S.BRAVE_WALLET_SIGN_TRANSACTION_BUTTON)}
-          onSubmit={onSignIn}
-          disabled={isDisabled}
+          onSubmit={() => {
+            if (isSignDelayed) {
+              return
+            }
+            onSignIn()
+          }}
+          disabled={isDisabled || isSignDelayed}
         />
       </SignPanelButtonRow>
     </StyledWrapper>

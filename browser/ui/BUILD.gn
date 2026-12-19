@@ -45,12 +45,9 @@ source_set("ui") {
     "//brave/browser/ai_chat:browser_tests",
     "//brave/browser/brave_adaptive_captcha:impl",
     "//brave/browser/brave_rewards/test:browser_tests",
-    "//brave/browser/brave_wallet:brave_wallet_delegate",
     "//brave/browser/brave_wallet:browser_tests",
-    "//brave/browser/brave_wallet/notifications",
     "//brave/browser/containers:browser_tests",
     "//brave/browser/email_aliases:browser_tests",
-    "//brave/browser/infobars:impl",
     "//brave/browser/playlist/test:browser_tests",
     "//brave/browser/prefs:unit_tests",
     "//brave/browser/psst:browser_tests",
@@ -87,6 +84,7 @@ source_set("ui") {
     "//brave/browser/ui/whats_new:unit_test",
     "//brave/browser/web_discovery:browser_tests",
     "//brave/browser/widevine:browser_tests",
+    "//brave/browser/workspaces:browser_tests",
 
     # Covers the Android test() subtargets, e.g. JNI registration.
     "//brave/test:*",
@@ -204,8 +202,6 @@ source_set("ui") {
   }
 
   sources = [
-    "brave_scheme_utils.cc",
-    "brave_scheme_utils.h",
     "toolbar/brave_location_bar_model_delegate.cc",
     "toolbar/brave_location_bar_model_delegate.h",
     "webui/brave_adblock_internals_ui.cc",
@@ -217,6 +213,7 @@ source_set("ui") {
     "webui/skus_internals_ui.cc",
     "webui/skus_internals_ui.h",
   ]
+  deps += [ ":brave_scheme_utils" ]
 
   if (enable_brave_wallet) {
     deps += [
@@ -232,12 +229,6 @@ source_set("ui") {
 
     if (!is_android) {
       sources += [
-        "views/permission_bubble/brave_wallet_permission_prompt_impl.cc",
-        "views/permission_bubble/brave_wallet_permission_prompt_impl.h",
-        "views/side_panel/wallet/wallet_side_panel_contents_wrapper.cc",
-        "views/side_panel/wallet/wallet_side_panel_contents_wrapper.h",
-        "views/side_panel/wallet/wallet_side_panel_web_view.cc",
-        "views/side_panel/wallet/wallet_side_panel_web_view.h",
         "views/toolbar/wallet_button.cc",
         "views/toolbar/wallet_button.h",
         "views/toolbar/wallet_button_notification_source.cc",
@@ -252,6 +243,7 @@ source_set("ui") {
         "//brave/browser/brave_wallet",
         "//brave/browser/brave_wallet:tab_helper",
         "//brave/browser/ui/brave_wallet",
+        "//brave/browser/ui/views/permission_bubble",
         "//brave/browser/ui/webui/brave_wallet/ledger",
         "//brave/browser/ui/webui/brave_wallet/polkadot",
         "//brave/browser/ui/webui/brave_wallet/trezor",
@@ -334,19 +326,6 @@ source_set("ui") {
     }
   }
 
-  # It doesn't make sense to view the webcompat webui on iOS & Android.
-  if (!is_android && !is_ios) {
-    sources += [
-      "webui/webcompat_reporter/webcompat_reporter_ui.cc",
-      "webui/webcompat_reporter/webcompat_reporter_ui.h",
-    ]
-    deps += [
-      "//brave/browser/ui/webui/brave_browser_command",
-      "//brave/components/webcompat_reporter/common:mojom",
-      "//brave/ui/webui/resources/js/brave_browser_command:mojo_bindings",
-    ]
-  }
-
   if (is_android) {
     deps += [
       "//brave/browser/ui/android/ai_chat",
@@ -378,34 +357,18 @@ source_set("ui") {
     public_deps += [ "//brave/browser/autocomplete" ]
 
     sources += [
-      "bookmark/bookmark_helper.cc",
-      "bookmark/bookmark_helper.h",
       "brave_browser_actions.cc",
       "brave_browser_actions.h",
       "brave_browser_command_controller.cc",
       "brave_browser_command_controller.h",
-      "brave_browser_content_setting_bubble_model_delegate.cc",
-      "brave_browser_content_setting_bubble_model_delegate.h",
       "brave_browser_web_contents_delegate.cc",
       "brave_browser_web_contents_delegate.h",
       "brave_file_select_utils.cc",
       "brave_file_select_utils.h",
-      "brave_pages.cc",
-      "brave_pages.h",
       "brave_tab_strip_model_delegate.cc",
       "brave_tab_strip_model_delegate.h",
-      "brave_view_ids.h",
       "browser_commands.cc",
-      "browser_commands.h",
       "browser_dialogs.h",
-      "content_settings/brave_autoplay_blocked_image_model.cc",
-      "content_settings/brave_autoplay_blocked_image_model.h",
-      "content_settings/brave_autoplay_content_setting_bubble_model.cc",
-      "content_settings/brave_autoplay_content_setting_bubble_model.h",
-      "content_settings/brave_content_setting_image_models.cc",
-      "content_settings/brave_content_setting_image_models.h",
-      "omnibox/brave_omnibox_client_impl.cc",
-      "omnibox/brave_omnibox_client_impl.h",
       "session_crashed_bubble_brave.cc",
       "startup/brave_startup_tab_provider_impl.cc",
       "startup/brave_startup_tab_provider_impl.h",
@@ -428,13 +391,6 @@ source_set("ui") {
       "toolbar/brave_recent_tabs_sub_menu_model.h",
       "webui/brave_settings_ui.cc",
       "webui/brave_settings_ui.h",
-      "webui/brave_shields/shields_panel_data_handler.cc",
-      "webui/brave_shields/shields_panel_handler.cc",
-      "webui/brave_shields/shields_panel_ui.cc",
-      "webui/private_new_tab_page/brave_private_new_tab_page_handler.cc",
-      "webui/private_new_tab_page/brave_private_new_tab_page_handler.h",
-      "webui/private_new_tab_page/brave_private_new_tab_ui.cc",
-      "webui/private_new_tab_page/brave_private_new_tab_ui.h",
       "webui/settings/brave_adblock_handler.cc",
       "webui/settings/brave_adblock_handler.h",
       "webui/settings/brave_appearance_handler.cc",
@@ -442,34 +398,22 @@ source_set("ui") {
       "webui/settings/brave_clear_browsing_data_handler.cc",
       "webui/settings/brave_clear_browsing_data_handler.h",
       "webui/settings/brave_import_bulk_data_handler.cc",
-      "webui/settings/brave_import_bulk_data_handler.h",
       "webui/settings/brave_import_data_handler.cc",
-      "webui/settings/brave_import_data_handler.h",
-      "webui/settings/brave_importer_observer.cc",
-      "webui/settings/brave_importer_observer.h",
       "webui/settings/brave_privacy_handler.cc",
       "webui/settings/brave_privacy_handler.h",
       "webui/settings/brave_search_engines_handler.cc",
       "webui/settings/brave_search_engines_handler.h",
       "webui/settings/brave_settings_localized_strings_provider.cc",
-      "webui/settings/brave_settings_localized_strings_provider.h",
       "webui/settings/brave_site_settings_handler.cc",
       "webui/settings/brave_site_settings_handler.h",
       "webui/settings/brave_sync_handler.cc",
       "webui/settings/brave_sync_handler.h",
       "webui/settings/default_brave_shields_handler.cc",
       "webui/settings/default_brave_shields_handler.h",
-      "webui/side_panel/reading_list/brave_reading_list_page_handler.cc",
-      "webui/side_panel/reading_list/brave_reading_list_page_handler.h",
-      "webui/webcompat_reporter/webcompat_reporter_dialog.cc",
-      "webui/webcompat_reporter/webcompat_reporter_dialog.h",
       "webui/welcome_page/brave_welcome_ui.cc",
       "webui/welcome_page/brave_welcome_ui.h",
       "webui/welcome_page/welcome_dom_handler.cc",
       "webui/welcome_page/welcome_dom_handler.h",
-      "whats_new/pref_names.h",
-      "whats_new/whats_new_util.cc",
-      "whats_new/whats_new_util.h",
     ]
 
     if (enable_speedreader) {
@@ -482,6 +426,8 @@ source_set("ui") {
     }
 
     deps += [
+      ":brave_pages",
+      ":browser_commands",
       "//base",
       "//brave/browser/brave_account",
       "//brave/browser/debounce",
@@ -494,6 +440,7 @@ source_set("ui") {
       "//brave/browser/sessions",
       "//brave/browser/ui/bookmark:brave_bookmark_prefs",
       "//brave/browser/ui/omnibox:clean_link",
+      "//brave/browser/ui/omnibox:omnibox_client",
       "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/split_view",
       "//brave/browser/ui/tabs:tab_menu",
@@ -503,9 +450,16 @@ source_set("ui") {
       "//brave/browser/ui/webui:brave_sanitized_image_source",
       "//brave/browser/ui/webui/brave_new_tab_page_refresh",
       "//brave/browser/ui/webui/brave_shields",
+      "//brave/browser/ui/webui/brave_shields:impl",
       "//brave/browser/ui/webui/brave_welcome_page",
       "//brave/browser/ui/webui/new_tab_page",
+      "//brave/browser/ui/webui/private_new_tab_page",
+      "//brave/browser/ui/webui/settings:import_data_handler",
+      "//brave/browser/ui/webui/settings:importer_observer",
+      "//brave/browser/ui/webui/settings:localized_strings_provider",
       "//brave/browser/ui/webui/settings/brave_account",
+      "//brave/browser/ui/webui/side_panel/reading_list",
+      "//brave/browser/ui/webui/webcompat_reporter",
       "//brave/browser/url_sanitizer",
       "//brave/browser/webcompat_reporter",
       "//brave/browser/workspaces",
@@ -672,23 +626,6 @@ source_set("ui") {
 
   if (toolkit_views) {
     sources += [
-      "views/bookmarks/bookmark_bar_instructions_view.cc",
-      "views/bookmarks/bookmark_bar_instructions_view.h",
-      "views/bookmarks/brave_bookmark_bar_view.cc",
-      "views/bookmarks/brave_bookmark_bar_view.h",
-      "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.cc",
-      "views/bookmarks/saved_tab_groups/brave_saved_tab_group_button.h",
-      "views/commands/default_accelerators_views.cc",
-      "views/crash_report_permission_ask_dialog_view.cc",
-      "views/crash_report_permission_ask_dialog_view.h",
-      "views/dialog_footnote_utils.cc",
-      "views/dialog_footnote_utils.h",
-      "views/extensions/brave_extension_menu_item_view.cc",
-      "views/extensions/brave_extension_menu_item_view.h",
-      "views/extensions/brave_extensions_menu_entry_view.cc",
-      "views/extensions/brave_extensions_menu_entry_view.h",
-      "views/extensions/brave_extensions_menu_main_page_view.cc",
-      "views/extensions/brave_extensions_menu_main_page_view.h",
       "views/frame/brave_browser_root_view.cc",
       "views/frame/brave_browser_root_view.h",
       "views/frame/brave_browser_view.cc",
@@ -705,25 +642,6 @@ source_set("ui") {
       "views/frame/brave_tab_strip_region_view.h",
       "views/frame/brave_window_frame_graphic.cc",
       "views/frame/brave_window_frame_graphic.h",
-      "views/omnibox/brave_omnibox_popup_view_views.cc",
-      "views/omnibox/brave_omnibox_popup_view_views.h",
-      "views/omnibox/brave_omnibox_result_view.cc",
-      "views/omnibox/brave_omnibox_result_view.h",
-      "views/omnibox/brave_omnibox_view_views.cc",
-      "views/omnibox/brave_omnibox_view_views.h",
-      "views/omnibox/brave_rounded_omnibox_results_frame.cc",
-      "views/omnibox/brave_rounded_omnibox_results_frame.h",
-      "views/omnibox/brave_search_conversion_promotion_view.cc",
-      "views/omnibox/brave_search_conversion_promotion_view.h",
-      "views/overlay/brave_video_overlay_window_views.cc",
-      "views/overlay/brave_video_overlay_window_views.h",
-      "views/rounded_separator.cc",
-      "views/rounded_separator.h",
-      "views/side_panel/brave_side_panel_coordinator.cc",
-      "views/side_panel/brave_side_panel_coordinator.h",
-      "views/side_panel/brave_side_panel_utils.cc",
-      "views/side_panel/side_panel_web_ui_view_utils.cc",
-      "views/side_panel/side_panel_web_ui_view_utils.h",
       "views/tabs/brave_browser_tab_strip_controller.cc",
       "views/tabs/brave_browser_tab_strip_controller.h",
       "views/tabs/brave_tab.cc",
@@ -764,6 +682,8 @@ source_set("ui") {
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
       "//brave/browser/ui/focus_mode",
+      "//brave/browser/ui/peek",
+      "//brave/browser/ui/peek:public",
       "//brave/browser/ui/side_panel",
       "//brave/browser/ui/views:layout_provider",
       "//brave/browser/ui/views/frame:frame_impl",
@@ -794,6 +714,7 @@ source_set("ui") {
       "//chrome/browser/ui/views/download",
       "//chrome/browser/ui/views/extensions:extensions_menu_main_page_view",
       "//chrome/browser/ui/views/frame:browser_view_layout",
+      "//chrome/browser/ui/views/frame:contents_container_view",
       "//chrome/browser/ui/views/frame:contents_web_view",
       "//chrome/browser/ui/views/frame:multi_contents_view",
       "//chrome/browser/ui/views/frame:system_menu_model_builder",
@@ -818,17 +739,16 @@ source_set("ui") {
 
       if (is_win) {
         sources += [
-          "views/brave_vpn/brave_vpn_dns_settings_notificiation_dialog_view.cc",
-          "views/brave_vpn/brave_vpn_dns_settings_notificiation_dialog_view.h",
-          "views/brave_vpn/brave_vpn_fallback_dialog_view.cc",
-          "views/brave_vpn/brave_vpn_fallback_dialog_view.h",
           "webui/settings/brave_settings_secure_dns_handler.cc",
           "webui/settings/brave_settings_secure_dns_handler.h",
           "webui/settings/brave_vpn/brave_vpn_handler.cc",
           "webui/settings/brave_vpn/brave_vpn_handler.h",
         ]
 
-        deps += [ "//chrome/browser:flags" ]
+        deps += [
+          "//brave/browser/ui/views/brave_vpn",
+          "//chrome/browser:flags",
+        ]
 
         if (enable_brave_vpn_v1) {
           deps += [ "//brave/browser/brave_vpn/win:wireguard_utils" ]
@@ -838,12 +758,7 @@ source_set("ui") {
     }
 
     if (use_aura) {
-      sources += [
-        "views/renderer_context_menu/brave_render_view_context_menu_views.cc",
-        "views/renderer_context_menu/brave_render_view_context_menu_views.h",
-      ]
-
-      deps += [ "//chrome/browser/ui/views/renderer_context_menu" ]
+      deps += [ "//brave/browser/ui/views/renderer_context_menu" ]
     }
 
     if (is_win) {
@@ -880,10 +795,6 @@ source_set("ui") {
 
     if (is_mac) {
       sources += [
-        "commands/accelerator_menu_coordinator_mac.h",
-        "commands/accelerator_menu_coordinator_mac.mm",
-        "views/commands/default_accelerators_mac.h",
-        "views/commands/default_accelerators_mac.mm",
         "views/frame/brave_browser_frame_view_mac.h",
         "views/frame/brave_browser_frame_view_mac.mm",
         "views/frame/brave_browser_native_widget_mac.h",
@@ -908,22 +819,7 @@ source_set("ui") {
   }
 
   if (is_win || is_mac || is_linux) {
-    sources += [ "geolocation/geolocation_utils.h" ]
-
-    deps += [ "//brave/components/brave_geolocation_permission/common:brave_geolocation_permission" ]
-
-    if (is_win) {
-      sources += [ "geolocation/geolocation_utils_win.cc" ]
-    }
-
-    if (is_mac) {
-      sources += [ "geolocation/geolocation_utils_mac.mm" ]
-      frameworks = [ "CoreLocation.framework" ]
-    }
-
-    if (is_linux) {
-      sources += [ "geolocation/geolocation_utils_linux.cc" ]
-    }
+    deps += [ "//brave/browser/ui/geolocation:geolocation_utils" ]
   }
 
   # brave's obsolete infobar is only used on Windows and Mac now.
@@ -934,10 +830,7 @@ source_set("ui") {
     ]
 
     if (toolkit_views) {
-      sources += [
-        "views/obsolete_system_confirm_dialog_view.cc",
-        "views/obsolete_system_confirm_dialog_view.h",
-      ]
+      deps += [ "//brave/browser/ui/views:obsolete_system_confirm_dialog_view" ]
     }
 
     deps += [
@@ -990,6 +883,7 @@ source_set("ui") {
     "//brave/components/ntp_background_images/common",
     "//brave/components/p3a",
     "//brave/components/p3a_utils",
+    "//brave/components/psst/buildflags",
     "//brave/components/query_filter/browser",
     "//brave/components/resources:scaled_resources",
     "//brave/components/resources:static_resources",
@@ -1057,7 +951,6 @@ source_set("ui") {
 
   if (enable_psst) {
     deps += [
-      "//brave/components/psst/buildflags",
       "//brave/components/psst/core/browser",
       "//brave/components/psst/core/common",
       "//brave/components/psst/resources",
@@ -1110,6 +1003,7 @@ source_set("ui") {
       "//ui/actions",
       "//ui/base/metadata",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_brave_talk) {
@@ -1121,12 +1015,8 @@ source_set("ui") {
   }
 
   if (is_linux) {
-    sources += [
-      "views/brave_views_delegate_linux.cc",
-      "views/brave_views_delegate_linux.h",
-    ]
-
     deps += [
+      "//brave/browser/ui/views:brave_views_delegate_linux",
       "//chrome/app/theme:chrome_unscaled_resources_grit",
       "//chrome/browser:shell_integration_linux",
       "//chrome/browser/ui/views:chrome_views_delegate",
@@ -1135,22 +1025,23 @@ source_set("ui") {
 
   if (toolkit_views) {
     deps += [
+      "//brave/browser/ui/views:crash_report_permission_ask_dialog_view",
+      "//brave/browser/ui/views:dialog_footnote_utils",
+      "//brave/browser/ui/views/bookmarks",
       "//brave/browser/ui/views/brave_tooltips",
+      "//brave/browser/ui/views/extensions",
       "//brave/browser/ui/views/infobars",
+      "//brave/browser/ui/views/overlay",
       "//brave/browser/ui/views/page_info",
       "//ui/views/controls/webview",
     ]
   }
 
   if (enable_text_recognition) {
-    sources += [
-      "views/text_recognition_dialog_tracker.cc",
-      "views/text_recognition_dialog_tracker.h",
-      "views/text_recognition_dialog_view.cc",
-      "views/text_recognition_dialog_view.h",
+    deps += [
+      "//brave/browser/ui/views:text_recognition_dialog",
+      "//brave/components/text_recognition/browser",
     ]
-
-    deps += [ "//brave/components/text_recognition/browser" ]
   }
 
   if (!is_android && !is_ios) {
@@ -1210,6 +1101,7 @@ source_set("ui") {
   if (toolkit_views) {
     deps += [
       "//brave/browser/ui/sidebar",
+      "//brave/browser/ui/views/omnibox:impl",
       "//brave/browser/ui/views/side_panel",
       "//brave/browser/ui/views/sidebar",
       "//brave/components/sidebar/browser",
@@ -1262,6 +1154,7 @@ source_set("ui") {
       "//brave/components/commands/common",
       "//brave/components/version_info",
       "//chrome/app:branded_strings",
+      "//chrome/browser/ui:tab_ui_helper",
       "//chrome/browser/ui/tabs:tab_enums",
       "//chrome/browser/ui/webui/top_chrome",
       "//components/input",
@@ -1283,8 +1176,6 @@ source_set("ui") {
 
   if (enable_extensions && toolkit_views) {
     sources += [
-      "views/brave_actions/brave_actions_container.cc",
-      "views/brave_actions/brave_actions_container.h",
       "views/tabs/brave_new_tab_button.cc",
       "views/tabs/brave_new_tab_button.h",
       "views/toolbar/brave_toolbar_view.cc",
@@ -1300,10 +1191,6 @@ source_set("ui") {
     ]
 
     if (enable_brave_rewards) {
-      sources += [
-        "views/brave_actions/brave_rewards_action_view.cc",
-        "views/brave_actions/brave_rewards_action_view.h",
-      ]
       public_deps += [ "//brave/browser/ui/brave_rewards" ]
     }
 
@@ -1358,13 +1245,10 @@ source_set("ui") {
     sources += [
       "toolbar/brave_vpn_menu_model.cc",
       "toolbar/brave_vpn_menu_model.h",
-      "webui/brave_vpn/vpn_panel_handler.cc",
-      "webui/brave_vpn/vpn_panel_handler.h",
-      "webui/brave_vpn/vpn_panel_ui.cc",
-      "webui/brave_vpn/vpn_panel_ui.h",
     ]
     public_deps += [ "//brave/components/brave_vpn/common/mojom" ]
     deps += [
+      "//brave/browser/ui/webui/brave_vpn",
       "//brave/components/brave_vpn/resources:panel_resources",
       "//mojo/public/cpp/bindings",
       "//ui/webui",
@@ -1392,14 +1276,10 @@ source_set("ui") {
   }
 
   if (!is_android) {
-    sources += [
-      "commands/accelerator_service.cc",
-      "commands/accelerator_service.h",
-      "commands/accelerator_service_factory.cc",
-      "commands/accelerator_service_factory.h",
-      "commands/default_accelerators.h",
-    ]
     deps += [
+      "//brave/browser/ui:brave_browser_content_setting_bubble_model_delegate",
+      "//brave/browser/ui/commands",
+      "//brave/browser/ui/content_settings",
       "//brave/components/commands/browser",
       "//brave/components/constants",
       "//brave/components/resources:strings_grit",
@@ -1423,40 +1303,19 @@ source_set("ui") {
 
   if (enable_playlist_webui) {
     sources += [
-      "playlist/playlist_browser_finder.cc",
-      "playlist/playlist_browser_finder.h",
-      "playlist/playlist_dialogs.cc",
-      "playlist/playlist_dialogs.h",
       "views/page_action/playlist_page_action_controller.cc",
       "views/page_action/playlist_page_action_controller.h",
-      "views/playlist/playlist_action_dialogs.cc",
-      "views/playlist/playlist_action_dialogs.h",
-      "views/playlist/playlist_add_bubble_view.cc",
-      "views/playlist/playlist_add_bubble_view.h",
-      "views/playlist/playlist_browser_finder_views.cc",
-      "views/playlist/playlist_bubble_view.cc",
-      "views/playlist/playlist_bubble_view.h",
-      "views/playlist/playlist_bubbles_controller.cc",
-      "views/playlist/playlist_bubbles_controller.h",
-      "views/playlist/playlist_edit_bubble_view.cc",
-      "views/playlist/playlist_edit_bubble_view.h",
-      "views/playlist/selectable_list_view.cc",
-      "views/playlist/selectable_list_view.h",
-      "views/playlist/thumbnail_provider.cc",
-      "views/playlist/thumbnail_provider.h",
-      "views/playlist/thumbnail_view.cc",
-      "views/playlist/thumbnail_view.h",
-      "views/side_panel/playlist/playlist_contents_wrapper.cc",
-      "views/side_panel/playlist/playlist_contents_wrapper.h",
-      "views/side_panel/playlist/playlist_side_panel_coordinator.cc",
-      "views/side_panel/playlist/playlist_side_panel_coordinator.h",
       "webui/playlist_active_tab_tracker.cc",
       "webui/playlist_active_tab_tracker.h",
       "webui/playlist_ui.cc",
-      "webui/playlist_ui.h",
     ]
     deps += [
+      "//brave/browser/ui/playlist",
       "//brave/browser/ui/tabs:tabs_public",
+      "//brave/browser/ui/views/playlist",
+      "//brave/browser/ui/views/playlist:impl",
+      "//brave/browser/ui/views/side_panel/playlist",
+      "//brave/browser/ui/webui:playlist_ui",
       "//brave/components/playlist/content/browser",
       "//brave/components/playlist/content/browser/resources:generated_resources",
       "//chrome/browser/picture_in_picture",
@@ -1468,6 +1327,7 @@ source_set("ui") {
       "//components/tabs:public",
       "//components/user_prefs",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (toolkit_views) {
@@ -1510,6 +1370,7 @@ source_set("ui") {
       "//brave/browser/ui/webui/email_aliases",
       "//brave/components/email_aliases:features",
       "//brave/components/email_aliases:mojom",
+      "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources",
     ]
 
     if (!is_android) {
@@ -1526,6 +1387,71 @@ source_set("ui_features") {
     "toolbars_small_icons.h",
   ]
   public_deps = [ "//base" ]
+}
+
+source_set("brave_view_ids") {
+  sources = [ "brave_view_ids.h" ]
+}
+
+if (!is_android) {
+  source_set("brave_pages") {
+    sources = [
+      "brave_pages.cc",
+      "brave_pages.h",
+    ]
+
+    deps = [
+      "//base",
+      "//brave/browser/ui/webui/webcompat_reporter",
+      "//brave/components/ai_chat/core/common/buildflags",
+      "//brave/components/brave_talk/buildflags",
+      "//brave/components/brave_wallet/common/buildflags",
+      "//brave/components/constants",
+      "//brave/components/sidebar/browser",
+      "//chrome/browser/ui:chrome_pages",
+      "//chrome/browser/ui:singleton_tabs",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/navigator",
+      "//chrome/browser/ui/tabs:tab_strip",
+    ]
+
+    if (enable_brave_talk) {
+      deps += [ "//brave/components/brave_talk" ]
+    }
+
+    if (enable_ai_chat) {
+      deps += [ "//brave/components/ai_chat/core/common" ]
+    }
+
+    if (enable_brave_wallet) {
+      deps += [ "//brave/components/brave_wallet/common:common_constants" ]
+    }
+  }
+
+  # browser_commands.cc is compiled into :ui.
+  source_set("browser_commands") {
+    sources = [ "browser_commands.h" ]
+
+    public_deps = [
+      "//base",
+      "//brave/components/brave_vpn/common/buildflags",
+      "//brave/components/brave_wallet/common/buildflags",
+      "//brave/components/commander/common/buildflags",
+      "//brave/components/containers/buildflags",
+      "//brave/components/containers/core/mojom",
+      "//brave/components/playlist/core/common/buildflags",
+      "//brave/components/psst/buildflags",
+      "//brave/components/text_recognition/common/buildflags",
+      "//brave/components/tor/buildflags",
+      "//chrome/browser/ui/side_panel",
+      "//chrome/browser/ui/tabs",
+      "//chrome/browser/ui/tabs:tab_model",
+      "//content/public/browser",
+      "//ui/base",
+      "//ui/events:events_base",
+      "//url",
+    ]
+  }
 }
 
 source_set("brave_tab_prefs") {
@@ -1545,6 +1471,26 @@ source_set("brave_tab_prefs") {
   }
 }
 
+if (!is_android) {
+  source_set("brave_browser_content_setting_bubble_model_delegate") {
+    public_deps = [
+      "//base",
+      "//chrome/browser/ui:browser_content_setting_bubble_model_delegate",
+    ]
+
+    sources = [
+      "brave_browser_content_setting_bubble_model_delegate.cc",
+      "brave_browser_content_setting_bubble_model_delegate.h",
+    ]
+
+    deps = [
+      "//brave/components/constants",
+      "//chrome/browser/ui:browser_tabstrip",
+      "//chrome/browser/ui/browser_window",
+    ]
+  }
+}
+
 source_set("unit_tests") {
   if (!is_android) {
     testonly = true
@@ -1554,9 +1500,9 @@ source_set("unit_tests") {
       "brave_scheme_utils_unittest.cc",
       "managed_ui_unittest.cc",
       "tabs/brave_tab_prefs_unittest.cc",
-      "views/side_panel/side_panel_web_ui_view_unittest.cc",
     ]
     deps = [
+      ":brave_scheme_utils",
       ":brave_tab_prefs",
       ":ui",
       ":ui_features",
@@ -1573,6 +1519,7 @@ source_set("unit_tests") {
       "//components/prefs:test_support",
       "//testing/gmock",
       "//testing/gtest",
+      "//ui/base:features",
       "//ui/base:test_support",
       "//ui/gfx",
     ]
@@ -1611,6 +1558,7 @@ source_set("browser_tests") {
 
     sources = [
       "brave_browser_browsertest.cc",
+      "download_file_picker_title_browsertest.cc",
       "relaunch_to_update_browsertest.cc",
       "views/frame/brave_system_menu_model_builder_browsertest.cc",
       "views/overlay/brave_video_overlay_window_views_bounds_browsertest.cc",
@@ -1621,7 +1569,9 @@ source_set("browser_tests") {
       ":brave_tab_prefs",
       ":ui",
       "//brave/app:command_ids",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/sidebar",
+      "//brave/browser/ui/views/overlay",
       "//brave/browser/ui/window_closing_confirm",
       "//brave/components/constants",
       "//brave/components/sidebar/browser",
@@ -1641,7 +1591,11 @@ source_set("browser_tests") {
       "//chrome/browser/ui/webui_browser",
       "//chrome/common:chrome_features",
       "//chrome/test:test_support",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:chrome_test_utils",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:platform_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//components/download/public/common:public",
       "//components/javascript_dialogs",
       "//components/optimization_guide/core:features",
       "//components/optimization_guide/optimization_guide_internals/webui:url_constants",
@@ -1652,6 +1606,9 @@ source_set("browser_tests") {
       "//ui/base/mojom",
       "//ui/display",
       "//ui/gfx/geometry",
+      "//ui/shell_dialogs",
+      "//ui/shell_dialogs:test_support",
+      "//url",
     ]
 
     if (enable_sparkle) {
@@ -1664,9 +1621,12 @@ source_set("browser_tests") {
 
       deps += [
         "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/views/side_panel/playlist",
         "//brave/components/playlist/core/common",
         "//chrome/browser/ui/browser_window",
         "//chrome/browser/ui/views/frame:browser_view_header",
+        "//chrome/browser/ui/web_applications:test_support",
+        "//chrome/browser/ui/web_applications/test:test_support_ui",
         "//chrome/browser/web_applications:web_applications_test_support",
       ]
     }
@@ -1687,7 +1647,10 @@ source_set("browser_tests") {
     if (enable_text_recognition) {
       sources += [ "text_recognition_browsertest.cc" ]
 
-      deps += [ "//brave/ui/base/clipboard/test:test_support" ]
+      deps += [
+        "//brave/browser/ui/views:text_recognition_dialog",
+        "//brave/ui/base/clipboard/test:test_support",
+      ]
     }
 
     if (enable_brave_custom_profile_image_webui) {
@@ -1708,4 +1671,16 @@ source_set("browser_tests") {
       ]
     }
   }
+}
+
+source_set("brave_scheme_utils") {
+  sources = [
+    "brave_scheme_utils.cc",
+    "brave_scheme_utils.h",
+  ]
+
+  deps = [
+    "//base",
+    "//url",
+  ]
 }

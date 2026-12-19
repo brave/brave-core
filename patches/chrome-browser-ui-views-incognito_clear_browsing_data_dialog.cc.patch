@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
-index 2adcd941ce4ea3c1f7b35f0f3357bf34f9e40855..06005d81de7a48ff890ad4322b6fc161edf106bc 100644
+index 4d415d8a48cef09429a7b287363e0349a73ede09..7fe2b45f9245f4d11949020f6d138f9c753303a0 100644
 --- a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
 +++ b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
 @@ -4,6 +4,7 @@
@@ -10,7 +10,7 @@ index 2adcd941ce4ea3c1f7b35f0f3357bf34f9e40855..06005d81de7a48ff890ad4322b6fc161
  #include "base/metrics/histogram_functions.h"
  #include "chrome/browser/lifetime/application_lifetime_desktop.h"
  #include "chrome/browser/profiles/profile.h"
-@@ -29,12 +30,13 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
+@@ -31,12 +32,13 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
      : views::BubbleDialogDelegateView(anchor, views::BubbleBorder::TOP_RIGHT),
        dialog_type_(type),
        incognito_profile_(incognito_profile) {

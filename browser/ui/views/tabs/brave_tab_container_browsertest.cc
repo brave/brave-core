@@ -19,7 +19,10 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
 #include "chrome/browser/defaults.h"
+#include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sessions/session_service.h"
+#include "chrome/browser/sessions/session_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
@@ -35,6 +38,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/accessibility/ax_node_data.h"
@@ -512,7 +516,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   }
 
   browser()->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsEnabled, true);
+      prefs::kBraveVerticalTabsEnabled, true);
   StopAnimatingAndLayout();
 
   BraveHorizontalTabStripRegionView* region = tab_strip_region();
@@ -838,7 +842,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
 
   auto* vtc = VerticalTabController::From(browser());
   ASSERT_TRUE(vtc);
@@ -857,14 +861,14 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
       << "Scrollbar should be shown while expanded, even in floating mode";
 
   // Collapse the strip while floating mode is still enabled.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode())
       << "Scrollbar should be hidden while collapsed in floating mode";
 
   // Re-expanding should bring the scrollbar back.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);
   ASSERT_EQ(State::kExpanded, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
             container_view->GetScrollBarMode());
@@ -878,8 +882,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
 
   auto* vtc = VerticalTabController::From(browser());
   ASSERT_TRUE(vtc);
@@ -891,7 +895,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ASSERT_TRUE(region);
 
   using State = BraveVerticalTabStripRegionView::State;
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
             container_view->GetScrollBarMode())
@@ -905,7 +909,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  ASSERT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowScrollbar));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
 
   auto* container_view = container();
   ASSERT_TRUE(container_view);
@@ -916,7 +920,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode());
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode());
@@ -957,4 +961,63 @@ IN_PROC_BROWSER_TEST_F(VerticalTabContainerBrowserTest,
     EXPECT_EQ(tab_count,
               ax_node_data.GetIntAttribute(ax::mojom::IntAttribute::kSetSize));
   }
+}
+
+// Setting the startup preference to LAST makes the relaunch in the non-PRE_
+// test restore the previous session.
+class VerticalTabContainerSessionRestoreBrowserTest
+    : public VerticalTabContainerBrowserTest {
+ public:
+  void SetUpOnMainThread() override {
+    VerticalTabContainerBrowserTest::SetUpOnMainThread();
+    SessionStartupPref::SetStartupPref(
+        browser()->GetProfile(), SessionStartupPref(SessionStartupPref::LAST));
+  }
+};
+
+// Builds [pinned][group: tab1, tab2][tab3 (active)] with vertical tabs on.
+IN_PROC_BROWSER_TEST_F(VerticalTabContainerSessionRestoreBrowserTest,
+                       PRE_RestoreActiveTabAfterLeadingGroup) {
+  ToggleVerticalTabStrip();
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
+
+  auto* model = browser()->tab_strip_model();
+  for (int i = 0; i < 3; ++i) {
+    chrome::AddTabAt(browser(), GURL(url::kAboutBlankURL), -1, true);
+    ASSERT_TRUE(content::NavigateToURL(model->GetWebContentsAt(i + 1),
+                                       GURL(url::kAboutBlankURL)));
+  }
+  ASSERT_TRUE(content::NavigateToURL(model->GetWebContentsAt(0),
+                                     GURL(url::kAboutBlankURL)));
+  ASSERT_EQ(4, model->count());
+
+  model->SetTabPinned(0, true);
+  model->AddToNewGroup({1, 2});
+  model->ActivateTabAt(3);
+  ASSERT_EQ(3, model->active_index());
+
+  // Force the session to be written so the next launch restores it.
+  SessionServiceFactory::GetForProfile(browser()->GetProfile())
+      ->ResetFromCurrentBrowsersForTesting();
+}
+
+// Restoring a session whose active tab follows a leading tab group must not
+// read the group header's ideal bounds while the layout is locked for session
+// restore.
+IN_PROC_BROWSER_TEST_F(VerticalTabContainerSessionRestoreBrowserTest,
+                       RestoreActiveTabAfterLeadingGroup) {
+  auto* model = browser()->tab_strip_model();
+  // The four tabs from `PRE_RestoreActiveTabAfterLeadingGroup` are restored
+  // ahead of the `about:blank` tab that browser tests launch the browser with.
+  ASSERT_EQ(5, model->count());
+  EXPECT_TRUE(model->IsTabPinned(0));
+  EXPECT_TRUE(model->GetTabGroupForTab(1).has_value());
+  EXPECT_EQ(model->GetTabGroupForTab(1), model->GetTabGroupForTab(2));
+
+  BraveTabContainer* tab_container = container();
+  ASSERT_TRUE(tab_container);
+  EXPECT_EQ(views::LayoutOrientation::kVertical,
+            tab_container->GetScrollDirection());
+  EXPECT_EQ(5, tab_container->GetTabCount());
 }

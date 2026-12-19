@@ -10,7 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import cas, path, step
+from recipe_modules.base import path, step
+from recipe_modules.browser import cas
 from recipe_test_api import RecipeTestApi
 
 SERVICE = 'rbe.example.com:443'
@@ -75,19 +76,34 @@ def GenTests(api: TEST_DEPS):
         ),
         api.post_process(post_process.StatusSuccess),
     )
+    # A retry sends only what the failed upload did not.
     yield api.test(
-        'no service',
-        api.properties.environ(
-            RBE_tls_client_auth_cert='/certs/client.crt',
-            RBE_tls_client_auth_key='/certs/client.key',
+        'upload retried',
+        api.cas.configured(SERVICE),
+        api.step_data('archive foo_unittests.upload', retcode=1),
+        api.post_process(
+            post_process.MustRun, 'archive foo_unittests.upload (2)'
         ),
-        api.post_process(post_process.StatusException),
+        api.post_process(
+            post_process.DoesNotRun, 'archive foo_unittests.upload (3)'
+        ),
+        api.post_process(post_process.StatusSuccess),
         api.post_process(post_process.DropExpectation),
-        status='EXCEPTION',
+    )
+    yield api.test(
+        'upload fails',
+        api.cas.configured(SERVICE),
+        api.step_data('archive foo_unittests.upload', retcode=1),
+        api.step_data('archive foo_unittests.upload (2)', retcode=1),
+        api.step_data('archive foo_unittests.upload (3)', retcode=1),
+        api.post_process(post_process.DoesNotRun, 'download foo_unittests'),
+        api.post_process(post_process.StatusFailure),
+        api.post_process(post_process.DropExpectation),
+        status='FAILURE',
     )
     yield api.test(
         'no credentials',
-        api.properties(**{'$cas': {'service': SERVICE}}),
+        api.properties(**{'$browser/cas': {'service': SERVICE}}),
         api.post_process(post_process.StatusException),
         api.post_process(post_process.DropExpectation),
         status='EXCEPTION',

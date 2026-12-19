@@ -54,6 +54,7 @@ class BraveEphemeralStorageServiceDelegate
       const GURL& url) const override;
   std::optional<brave_shields::mojom::AutoShredMode> GetAutoShredMode(
       const GURL& url) override;
+  std::optional<base::ListValue> GetCleanupOnStartupUrls() override;
 #if BUILDFLAG(IS_ANDROID)
   // Initiates the notification of the current app state on Android.
   void TriggerCurrentAppStateNotification() override;

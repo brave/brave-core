@@ -291,9 +291,11 @@ bool PeekView::OnMousePressed(const ui::MouseEvent& event) {
 }
 
 bool PeekView::AcceleratorPressed(const ui::Accelerator& accelerator) {
-  CHECK_EQ(accelerator.key_code(), ui::VKEY_ESCAPE);
-  delegate_->OnPeekViewCloseRequested();
-  return true;
+  if (accelerator.key_code() == ui::VKEY_ESCAPE) {
+    delegate_->OnPeekViewCloseRequested();
+    return true;
+  }
+  return false;
 }
 
 void PeekView::OnThemeChanged() {

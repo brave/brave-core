@@ -13,7 +13,7 @@
 edition = "2018"
 rust-version = "1.37"
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 build = false
 exclude = [
     "/.*",
@@ -72,8 +72,8 @@ path = "tests/proper_unpin.rs"
 name = "test"
 path = "tests/test.rs"
 
-[dev-dependencies.rustversion]
-version = "1"
+[dev-dependencies.build-context]
+version = "0.1"
 
 [dev-dependencies.static_assertions]
 version = "1"

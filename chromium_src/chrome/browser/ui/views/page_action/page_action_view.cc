@@ -10,8 +10,6 @@
 #include "chrome/browser/ui/page_action/page_action_model.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/gfx/geometry/rect.h"
-#include "ui/views/layout/layout_types.h"
-#include "ui/views/layout/proposed_layout.h"
 #include "ui/views/style/platform_style.h"
 #include "ui/views/view_class_properties.h"
 
@@ -50,29 +48,6 @@ std::optional<SkColor> GetBraveForegroundColor(
 #include <chrome/browser/ui/views/page_action/page_action_view.cc>
 
 namespace page_actions {
-
-views::ProposedLayout PageActionView::CalculateProposedLayout(
-    const views::SizeBounds& size_bounds) const {
-  const PageActionModelInterface* source = observation_.GetSource();
-  if (source && source->GetOverrideHeight().has_value()) {
-    int override_height = source->GetOverrideHeight().value();
-    CHECK_EQ(GetMinimumSize().height(), override_height);
-
-    // Note that we're intentionally ignore |size_bounds| passed from the caller
-    // (usually the parent view's decision) so that we can force the height to
-    // be the override height. This could be not an optimal solution, but it's
-    // the efficient way to achieve the desired behavior.
-    auto new_size_bounds = size_bounds;
-    new_size_bounds.set_height(override_height);
-    auto proposed_layout =
-        IconLabelBubbleView::CalculateProposedLayout(new_size_bounds);
-    CHECK_EQ(proposed_layout.host_size.height(), override_height);
-
-    return proposed_layout;
-  }
-
-  return IconLabelBubbleView::CalculateProposedLayout(size_bounds);
-}
 
 void PageActionView::OnPageActionModelVisualRefresh(
     PageActionModelInterface* model) {

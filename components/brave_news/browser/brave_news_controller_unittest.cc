@@ -150,11 +150,6 @@ class BraveNewsControllerTest : public testing::Test {
                                        base::Unretained(controller_.get()))));
   }
 
-  mojom::FeedV2Ptr GetFeedV2() {
-    return std::get<0>(WaitForCallback(base::BindOnce(
-        &BraveNewsController::GetFeedV2, base::Unretained(controller_.get()))));
-  }
-
   bool HasInitialSubscriptions() {
     return controller_->prefs().GetSubscriptions().channels().contains(kLocale);
   }
@@ -193,24 +188,8 @@ TEST_F(BraveNewsControllerTest, GetFollowingFeedWaitsForInitialSubscriptions) {
   EXPECT_NE(mojom::FeedV2Error::NoFeeds, feed->error);
 }
 
-TEST_F(BraveNewsControllerTest, GetFeedV2WaitsForInitialSubscriptions) {
-  OptIn();
-  ASSERT_FALSE(HasInitialSubscriptions());
-
-  auto feed = GetFeedV2();
-
-  EXPECT_TRUE(HasInitialSubscriptions());
-  EXPECT_NE(mojom::FeedV2Error::NoFeeds, feed->error);
-}
-
 TEST_F(BraveNewsControllerTest, GetFollowingFeedIsEmptyWhenDisabled) {
   auto feed = GetFollowingFeed();
-  EXPECT_TRUE(feed->items.empty());
-  EXPECT_FALSE(HasInitialSubscriptions());
-}
-
-TEST_F(BraveNewsControllerTest, GetFeedV2IsEmptyWhenDisabled) {
-  auto feed = GetFeedV2();
   EXPECT_TRUE(feed->items.empty());
   EXPECT_FALSE(HasInitialSubscriptions());
 }

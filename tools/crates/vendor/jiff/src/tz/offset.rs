@@ -197,6 +197,7 @@ impl Offset {
     /// assert_eq!(o.seconds(), 18_000);
     /// ```
     #[inline]
+    #[track_caller]
     pub const fn constant(hours: i8) -> Offset {
         let hours = constant::unwrapr!(
             b::OffsetHours::checkc(hours as i64),
@@ -236,6 +237,7 @@ impl Offset {
     // warrant its existence. And I think I'd rather `Offset::hms` be const and
     // exported instead of this monstrosity.
     #[inline]
+    #[track_caller]
     pub(crate) const fn constant_seconds(seconds: i32) -> Offset {
         let inner = constant::unwrapr!(
             JOffset::from_seconds(seconds),

@@ -1,18 +1,18 @@
 use alloc::vec::Vec;
-use core::ops::{Deref, DerefMut};
-use core::slice;
+use std::ops::{Deref, DerefMut};
+use std::{slice, usize};
 
 use crate::common::{
     DebugAbbrevOffset, DebugInfoOffset, DebugLineOffset, DebugMacinfoOffset, DebugMacroOffset,
-    DebugStrOffset, DebugTypeSignature, Encoding, Format, SectionId,
+    DebugStrOffset, DebugTypeSignature, DwoId, Encoding, Format, SectionId,
 };
 use crate::constants;
 use crate::leb128::write::{sleb128_size, uleb128_size};
 use crate::write::{
-    Abbreviation, AbbreviationTable, Address, AttributeSpecification, BaseId, Error, Expression,
-    FileId, LineProgram, LineStringId, LineStringTable, LocationListId, LocationListOffsets,
-    LocationListTable, RangeListId, RangeListOffsets, RangeListTable, Result, Section, Sections,
-    StringId, StringTable, Writer,
+    Abbreviation, AbbreviationTable, Address, AttributeSpecification, BaseId, DebugLineStrOffsets,
+    DebugStrOffsets, Error, Expression, FileId, LineProgram, LineStringId, LocationListId,
+    LocationListOffsets, LocationListTable, RangeListId, RangeListOffsets, RangeListTable,
+    Reference, Result, Section, Sections, StringId, Writer,
 };
 
 define_id!(UnitId, "An identifier for a unit in a `UnitTable`.");
@@ -78,70 +78,67 @@ impl UnitTable {
         &mut self.units[id.index]
     }
 
-    /// Get an iterator for the units.
-    pub fn iter(&self) -> impl Iterator<Item = (UnitId, &Unit)> {
-        self.units
-            .iter()
-            .enumerate()
-            .map(move |(index, unit)| (UnitId::new(self.base_id, index), unit))
-    }
-
-    /// Get a mutable iterator for the units.
-    pub fn iter_mut(&mut self) -> impl Iterator<Item = (UnitId, &mut Unit)> {
-        let base_id = self.base_id;
-        self.units
-            .iter_mut()
-            .enumerate()
-            .map(move |(index, unit)| (UnitId::new(base_id, index), unit))
-    }
-
     /// Write the units to the given sections.
+    ///
+    /// `strings` must contain the `.debug_str` offsets of the corresponding
+    /// `StringTable`.
     pub fn write<W: Writer>(
         &mut self,
         sections: &mut Sections<W>,
-        line_strings: &mut LineStringTable,
-        strings: &mut StringTable,
-    ) -> Result<()> {
+        line_strings: &DebugLineStrOffsets,
+        strings: &DebugStrOffsets,
+    ) -> Result<DebugInfoOffsets> {
+        let mut offsets = DebugInfoOffsets {
+            base_id: self.base_id,
+            units: Vec::new(),
+        };
         for unit in &mut self.units {
-            if unit.written {
-                continue;
-            }
-
             // TODO: maybe share abbreviation tables
             let abbrev_offset = sections.debug_abbrev.offset();
             let mut abbrevs = AbbreviationTable::default();
 
-            unit.write(sections, abbrev_offset, &mut abbrevs, line_strings, strings)?;
+            offsets.units.push(unit.write(
+                sections,
+                abbrev_offset,
+                &mut abbrevs,
+                line_strings,
+                strings,
+            )?);
 
             abbrevs.write(&mut sections.debug_abbrev)?;
         }
 
-        self.write_debug_info_fixups(&mut sections.debug_info_fixups, &mut sections.debug_info.0)?;
-        self.write_debug_info_fixups(&mut sections.debug_loc_fixups, &mut sections.debug_loc.0)?;
-        self.write_debug_info_fixups(
-            &mut sections.debug_loclists_fixups,
+        write_section_refs(
+            &mut sections.debug_info_refs,
+            &mut sections.debug_info.0,
+            &offsets,
+        )?;
+        write_section_refs(
+            &mut sections.debug_loc_refs,
+            &mut sections.debug_loc.0,
+            &offsets,
+        )?;
+        write_section_refs(
+            &mut sections.debug_loclists_refs,
             &mut sections.debug_loclists.0,
+            &offsets,
         )?;
 
-        Ok(())
+        Ok(offsets)
     }
+}
 
-    fn write_debug_info_fixups<W: Writer>(
-        &self,
-        fixups: &mut Vec<DebugInfoFixup>,
-        w: &mut W,
-    ) -> Result<()> {
-        for fixup in fixups.drain(..) {
-            debug_assert_eq!(self.base_id, fixup.unit.base_id);
-            let entry_offset = self.units[fixup.unit.index]
-                .offsets
-                .debug_info_offset(fixup.entry)
-                .ok_or(Error::InvalidReference)?
-                .0;
-            w.write_offset_at(fixup.offset, entry_offset, SectionId::DebugInfo, fixup.size)?;
-        }
-        Ok(())
+fn write_section_refs<W: Writer>(
+    references: &mut Vec<DebugInfoReference>,
+    w: &mut W,
+    offsets: &DebugInfoOffsets,
+) -> Result<()> {
+    for r in references.drain(..) {
+        let entry_offset = offsets.entry(r.unit, r.entry).0;
+        debug_assert_ne!(entry_offset, 0);
+        w.write_offset_at(r.offset, entry_offset, SectionId::DebugInfo, r.size)?;
     }
+    Ok(())
 }
 
 /// A unit's debugging information.
@@ -162,19 +159,11 @@ pub struct Unit {
     // - entries can be added in any order
     // - entries have a fixed id
     // - able to quickly lookup an entry from its id
-    // Limitations of current implementation:
+    // Limitations of current implemention:
     // - mutable iteration of children is messy due to borrow checker
     entries: Vec<DebuggingInformationEntry>,
-    /// The total number of entries, including reserved entries.
-    ///
-    /// This may be greater than `entries.len()`.
-    reserved: usize,
     /// The index of the root entry in entries.
     root: UnitEntryId,
-    /// The unit has been written to the output sections.
-    written: bool,
-    /// The section offsets for the unit and DIEs after being written.
-    offsets: UnitOffsets,
 }
 
 impl Unit {
@@ -183,15 +172,13 @@ impl Unit {
         let base_id = BaseId::default();
         let ranges = RangeListTable::default();
         let locations = LocationListTable::default();
-        let root = UnitEntryId::new(base_id, 0);
-        let mut entry = DebuggingInformationEntry::new_reserved(root);
-        entry.tag = constants::DW_TAG_compile_unit;
-        let entries = vec![entry];
-        let offsets = UnitOffsets {
+        let mut entries = Vec::new();
+        let root = DebuggingInformationEntry::new(
             base_id,
-            unit: DebugInfoOffset(!0),
-            entries: Vec::new(),
-        };
+            &mut entries,
+            None,
+            constants::DW_TAG_compile_unit,
+        );
         Unit {
             base_id,
             encoding,
@@ -199,17 +186,8 @@ impl Unit {
             ranges,
             locations,
             entries,
-            reserved: 1,
             root,
-            written: false,
-            offsets,
         }
-    }
-
-    /// Set the encoding parameters for this unit.
-    #[inline]
-    pub fn set_encoding(&mut self, encoding: Encoding) {
-        self.encoding = encoding;
     }
 
     /// Return the encoding parameters for this unit.
@@ -250,43 +228,6 @@ impl Unit {
         self.root
     }
 
-    /// Reserve a `DebuggingInformationEntry` in this unit and return its id.
-    ///
-    /// This method is useful when you need an id to construct a [`DebugInfoRef`]
-    /// before the DIE has been added to the unit.
-    ///
-    /// If the id is used in a reference, it must later be passed to
-    /// [`Self::add_reserved`]. Until then, the ID must not be used with any other
-    /// methods of this unit.
-    ///
-    /// It is valid to reserve an id but never use or add it.
-    pub fn reserve(&mut self) -> UnitEntryId {
-        let id = UnitEntryId::new(self.base_id, self.reserved);
-        self.reserved += 1;
-        id
-    }
-
-    /// Set the parent and tag of a previously reserved `DebuggingInformationEntry`.
-    ///
-    /// The `parent` must be within the same unit.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `child` or `parent` is invalid, or if `child` is not a reserved entry.
-    pub fn add_reserved(&mut self, child: UnitEntryId, parent: UnitEntryId, tag: constants::DwTag) {
-        while self.entries.len() < self.reserved {
-            let id = UnitEntryId::new(self.base_id, self.entries.len());
-            self.entries
-                .push(DebuggingInformationEntry::new_reserved(id));
-        }
-        let entry = self.get_mut(child);
-        debug_assert_eq!(entry.parent, None);
-        debug_assert_eq!(entry.tag, constants::DW_TAG_null);
-        entry.parent = Some(parent);
-        entry.tag = tag;
-        self.get_mut(parent).children.push(child);
-    }
-
     /// Add a new `DebuggingInformationEntry` to this unit and return its id.
     ///
     /// The `parent` must be within the same unit.
@@ -296,9 +237,8 @@ impl Unit {
     /// Panics if `parent` is invalid.
     #[inline]
     pub fn add(&mut self, parent: UnitEntryId, tag: constants::DwTag) -> UnitEntryId {
-        let id = self.reserve();
-        self.add_reserved(id, parent, tag);
-        id
+        debug_assert_eq!(self.base_id, parent.base_id);
+        DebuggingInformationEntry::new(self.base_id, &mut self.entries, Some(parent), tag)
     }
 
     /// Get a reference to an entry.
@@ -349,11 +289,9 @@ impl Unit {
         sections: &mut Sections<W>,
         abbrev_offset: DebugAbbrevOffset,
         abbrevs: &mut AbbreviationTable,
-        line_strings: &mut LineStringTable,
-        strings: &mut StringTable,
-    ) -> Result<()> {
-        debug_assert!(!self.written);
-
+        line_strings: &DebugLineStrOffsets,
+        strings: &DebugStrOffsets,
+    ) -> Result<UnitOffsets> {
         let line_program = if self.line_program_in_use() {
             self.entries[self.root.index]
                 .set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
@@ -375,7 +313,7 @@ impl Unit {
             base_id: self.base_id,
             unit: w.offset(),
             // Entries can be written in any order, so create the complete vec now.
-            entries: vec![DebugInfoOffset(0); self.entries.len()],
+            entries: vec![EntryOffset::none(); self.entries.len()],
         };
 
         let length_offset = w.write_initial_length(self.format())?;
@@ -405,37 +343,29 @@ impl Unit {
         // However, references to base types in expressions use ULEB128, so base types
         // must be moved to the front before we can calculate offsets.
         self.reorder_base_types();
-        let mut codes = vec![0; self.entries.len()];
         let mut offset = w.len();
         self.entries[self.root.index].calculate_offsets(
             self,
             &mut offset,
             &mut offsets,
             abbrevs,
-            &mut codes,
         )?;
 
-        let have_base_address = self.entries[self.root.index].attrs.iter().any(|attr| {
-            attr.name == constants::DW_AT_low_pc
-                && attr.value != AttributeValue::Address(Address::Constant(0))
-        });
-        let range_lists = self
-            .ranges
-            .write(sections, self.encoding, have_base_address)?;
+        let range_lists = self.ranges.write(sections, self.encoding)?;
         // Location lists can't be written until we have DIE offsets.
-        let loc_lists =
-            self.locations
-                .write(sections, self.encoding, have_base_address, Some(&offsets))?;
+        let loc_lists = self
+            .locations
+            .write(sections, self.encoding, Some(&offsets))?;
 
         let w = &mut sections.debug_info;
         let mut unit_refs = Vec::new();
         self.entries[self.root.index].write(
             w,
-            &mut sections.debug_info_fixups,
+            &mut sections.debug_info_refs,
             &mut unit_refs,
             self,
-            &offsets,
-            &codes,
+            &mut offsets,
+            abbrevs,
             line_program,
             line_strings,
             strings,
@@ -450,25 +380,12 @@ impl Unit {
             // This does not need relocation.
             w.write_udata_at(
                 offset.0,
-                offsets.unit_offset(entry).ok_or(Error::InvalidReference)?,
+                offsets.unit_offset(entry),
                 self.format().word_size(),
             )?;
         }
 
-        self.offsets = offsets;
-        self.written = true;
-        Ok(())
-    }
-
-    fn skip(&mut self) {
-        self.written = true;
-    }
-
-    fn free(&mut self) {
-        self.line_program = LineProgram::none();
-        self.ranges = RangeListTable::default();
-        self.locations = LocationListTable::default();
-        self.entries = Vec::new();
+        Ok(offsets)
     }
 
     /// Reorder base types to come first so that typed stack operations
@@ -509,15 +426,32 @@ pub struct DebuggingInformationEntry {
 
 impl DebuggingInformationEntry {
     /// Create a new `DebuggingInformationEntry`.
-    fn new_reserved(id: UnitEntryId) -> Self {
-        DebuggingInformationEntry {
+    ///
+    /// # Panics
+    ///
+    /// Panics if `parent` is invalid.
+    #[allow(clippy::new_ret_no_self)]
+    fn new(
+        base_id: BaseId,
+        entries: &mut Vec<DebuggingInformationEntry>,
+        parent: Option<UnitEntryId>,
+        tag: constants::DwTag,
+    ) -> UnitEntryId {
+        let id = UnitEntryId::new(base_id, entries.len());
+        entries.push(DebuggingInformationEntry {
             id,
-            parent: None,
-            tag: constants::DW_TAG_null,
+            parent,
+            tag,
             sibling: false,
             attrs: Vec::new(),
             children: Vec::new(),
+        });
+        if let Some(parent) = parent {
+            debug_assert_eq!(base_id, parent.base_id);
+            assert_ne!(parent, id);
+            entries[parent.index].children.push(id);
         }
+        id
     }
 
     /// Return the id of this entry.
@@ -554,13 +488,13 @@ impl DebuggingInformationEntry {
 
     /// Iterate over the attributes of this entry.
     #[inline]
-    pub fn attrs(&self) -> slice::Iter<'_, Attribute> {
+    pub fn attrs(&self) -> slice::Iter<Attribute> {
         self.attrs.iter()
     }
 
     /// Iterate over the attributes of this entry for modification.
     #[inline]
-    pub fn attrs_mut(&mut self) -> slice::IterMut<'_, Attribute> {
+    pub fn attrs_mut(&mut self) -> slice::IterMut<Attribute> {
         self.attrs.iter_mut()
     }
 
@@ -580,14 +514,6 @@ impl DebuggingInformationEntry {
             .map(|attr| &mut attr.value)
     }
 
-    /// Reserve capacity for additional attributes.
-    ///
-    /// This may give a performance improvement when the number of attributes
-    /// is known.
-    pub fn reserve(&mut self, additional: usize) {
-        self.attrs.reserve(additional);
-    }
-
     /// Set an attribute.
     ///
     /// Replaces any existing attribute with the same name.
@@ -596,7 +522,7 @@ impl DebuggingInformationEntry {
     ///
     /// Panics if `name` is `DW_AT_sibling`. Use `set_sibling` instead.
     pub fn set(&mut self, name: constants::DwAt, value: AttributeValue) {
-        debug_assert_ne!(name, constants::DW_AT_sibling);
+        assert_ne!(name, constants::DW_AT_sibling);
         if let Some(attr) = self.attrs.iter_mut().find(|attr| attr.name == name) {
             attr.value = value;
             return;
@@ -605,6 +531,8 @@ impl DebuggingInformationEntry {
     }
 
     /// Delete an attribute.
+    ///
+    /// Replaces any existing attribute with the same name.
     pub fn delete(&mut self, name: constants::DwAt) {
         self.attrs.retain(|x| x.name != name);
     }
@@ -613,7 +541,7 @@ impl DebuggingInformationEntry {
     ///
     /// Note: use `Unit::add` to add a new child to this entry.
     #[inline]
-    pub fn children(&self) -> slice::Iter<'_, UnitEntryId> {
+    pub fn children(&self) -> slice::Iter<UnitEntryId> {
         self.children.iter()
     }
 
@@ -624,19 +552,14 @@ impl DebuggingInformationEntry {
 
     /// Return the type abbreviation for this DIE.
     fn abbreviation(&self, encoding: Encoding) -> Result<Abbreviation> {
-        let sibling = self.sibling && !self.children.is_empty();
-        let mut attrs = Vec::with_capacity(usize::from(sibling) + self.attrs.len());
+        let mut attrs = Vec::new();
 
-        if sibling {
+        if self.sibling && !self.children.is_empty() {
             let form = match encoding.format {
                 Format::Dwarf32 => constants::DW_FORM_ref4,
                 Format::Dwarf64 => constants::DW_FORM_ref8,
             };
-            attrs.push(AttributeSpecification::new(
-                constants::DW_AT_sibling,
-                form,
-                None,
-            ));
+            attrs.push(AttributeSpecification::new(constants::DW_AT_sibling, form));
         }
 
         for attr in &self.attrs {
@@ -656,16 +579,13 @@ impl DebuggingInformationEntry {
         offset: &mut usize,
         offsets: &mut UnitOffsets,
         abbrevs: &mut AbbreviationTable,
-        codes: &mut [u64],
     ) -> Result<()> {
-        offsets.entries[self.id.index] = DebugInfoOffset(*offset);
-        let code = abbrevs.add(self.abbreviation(unit.encoding())?);
-        codes[self.id.index] = code;
-        *offset += self.size(unit, offsets, code)?;
+        offsets.entries[self.id.index].offset = DebugInfoOffset(*offset);
+        offsets.entries[self.id.index].abbrev = abbrevs.add(self.abbreviation(unit.encoding())?);
+        *offset += self.size(unit, offsets);
         if !self.children.is_empty() {
             for child in &self.children {
-                unit.entries[child.index]
-                    .calculate_offsets(unit, offset, offsets, abbrevs, codes)?;
+                unit.entries[child.index].calculate_offsets(unit, offset, offsets, abbrevs)?;
             }
             // Null child
             *offset += 1;
@@ -673,34 +593,35 @@ impl DebuggingInformationEntry {
         Ok(())
     }
 
-    fn size(&self, unit: &Unit, offsets: &UnitOffsets, code: u64) -> Result<usize> {
-        let mut size = uleb128_size(code);
+    fn size(&self, unit: &Unit, offsets: &UnitOffsets) -> usize {
+        let mut size = uleb128_size(offsets.abbrev(self.id));
         if self.sibling && !self.children.is_empty() {
             size += unit.format().word_size() as usize;
         }
         for attr in &self.attrs {
-            size += attr.value.size(unit, offsets)?;
+            size += attr.value.size(unit, offsets);
         }
-        Ok(size)
+        size
     }
 
     /// Write the entry to the given sections.
+    #[allow(clippy::too_many_arguments)]
     fn write<W: Writer>(
         &self,
         w: &mut DebugInfo<W>,
-        debug_info_refs: &mut Vec<DebugInfoFixup>,
+        debug_info_refs: &mut Vec<DebugInfoReference>,
         unit_refs: &mut Vec<(DebugInfoOffset, UnitEntryId)>,
         unit: &Unit,
-        offsets: &UnitOffsets,
-        codes: &[u64],
+        offsets: &mut UnitOffsets,
+        abbrevs: &mut AbbreviationTable,
         line_program: Option<DebugLineOffset>,
-        line_strings: &LineStringTable,
-        strings: &StringTable,
+        line_strings: &DebugLineStrOffsets,
+        strings: &DebugStrOffsets,
         range_lists: &RangeListOffsets,
         loc_lists: &LocationListOffsets,
     ) -> Result<()> {
-        debug_assert_eq!(offsets.debug_info_offset(self.id), Some(w.offset()));
-        w.write_uleb128(codes[self.id.index])?;
+        debug_assert_eq!(offsets.debug_info_offset(self.id), w.offset());
+        w.write_uleb128(offsets.abbrev(self.id))?;
 
         let sibling_offset = if self.sibling && !self.children.is_empty() {
             let offset = w.offset();
@@ -733,7 +654,7 @@ impl DebuggingInformationEntry {
                     unit_refs,
                     unit,
                     offsets,
-                    codes,
+                    abbrevs,
                     line_program,
                     line_strings,
                     strings,
@@ -783,8 +704,10 @@ impl Attribute {
 
     /// Return the type specification for this attribute.
     fn specification(&self, encoding: Encoding) -> Result<AttributeSpecification> {
-        let (form, implicit_const) = self.value.form(encoding)?;
-        Ok(AttributeSpecification::new(self.name, form, implicit_const))
+        Ok(AttributeSpecification::new(
+            self.name,
+            self.value.form(encoding)?,
+        ))
     }
 }
 
@@ -831,52 +754,27 @@ pub enum AttributeValue {
     /// anything else."
     Data8(u64),
 
-    /// An sixteen byte constant data value. How to interpret the bytes depends on context.
-    ///
-    /// This value will be converted to the target endian before writing.
-    ///
-    /// From section 7 of the standard: "Depending on context, it may be a
-    /// signed integer, an unsigned integer, a floating-point constant, or
-    /// anything else."
-    Data16(u128),
-
     /// A signed integer constant.
     Sdata(i64),
 
     /// An unsigned integer constant.
     Udata(u64),
 
-    /// An implicit signed integer constant.
-    ///
-    /// The constant is stored in the abbreviation instead of being repeated
-    /// for each DIE using it.
-    ///
-    /// This may be used for any attribute value that is a constant, such as
-    /// [`AttributeValue::Language`], but you need to specify the raw value
-    /// here instead of using a typed constant.
-    ///
-    /// This is treated as `Sdata` for DWARF version < 5.
-    ImplicitConst(i64),
-
     /// "The information bytes contain a DWARF expression (see Section 2.5) or
     /// location description (see Section 2.6)."
-    ///
-    /// This is treated as `Block` for DWARF version < 4.
     Exprloc(Expression),
 
     /// A boolean that indicates presence or absence of the attribute.
     Flag(bool),
 
     /// An attribute that is always present.
-    ///
-    /// This is treated as `Flag(true)` for DWARF version < 4.
     FlagPresent,
 
     /// A reference to a `DebuggingInformationEntry` in this unit.
     UnitRef(UnitEntryId),
 
     /// A reference to a `DebuggingInformationEntry` in a potentially different unit.
-    DebugInfoRef(DebugInfoRef),
+    DebugInfoRef(Reference),
 
     /// An offset into the `.debug_info` section of the supplementary object file.
     ///
@@ -975,12 +873,14 @@ pub enum AttributeValue {
 
 impl AttributeValue {
     /// Return the form that will be used to encode this value.
-    pub fn form(&self, encoding: Encoding) -> Result<(constants::DwForm, Option<i64>)> {
+    pub fn form(&self, encoding: Encoding) -> Result<constants::DwForm> {
         // TODO: missing forms:
         // - DW_FORM_indirect
+        // - DW_FORM_implicit_const
         // - FW_FORM_block1/block2/block4
         // - DW_FORM_str/strx1/strx2/strx3/strx4
         // - DW_FORM_addrx/addrx1/addrx2/addrx3/addrx4
+        // - DW_FORM_data16
         // - DW_FORM_line_strp
         // - DW_FORM_loclistx
         // - DW_FORM_rnglistx
@@ -991,22 +891,9 @@ impl AttributeValue {
             AttributeValue::Data2(_) => constants::DW_FORM_data2,
             AttributeValue::Data4(_) => constants::DW_FORM_data4,
             AttributeValue::Data8(_) => constants::DW_FORM_data8,
-            AttributeValue::Data16(_) => constants::DW_FORM_data16,
-            AttributeValue::Exprloc(_) => {
-                if encoding.version >= 4 {
-                    constants::DW_FORM_exprloc
-                } else {
-                    constants::DW_FORM_block
-                }
-            }
+            AttributeValue::Exprloc(_) => constants::DW_FORM_exprloc,
             AttributeValue::Flag(_) => constants::DW_FORM_flag,
-            AttributeValue::FlagPresent => {
-                if encoding.version >= 4 {
-                    constants::DW_FORM_flag_present
-                } else {
-                    constants::DW_FORM_flag
-                }
-            }
+            AttributeValue::FlagPresent => constants::DW_FORM_flag_present,
             AttributeValue::UnitRef(_) => {
                 // Using a fixed size format lets us write a placeholder before we know
                 // the value.
@@ -1057,24 +944,17 @@ impl AttributeValue {
             | AttributeValue::FileIndex(_)
             | AttributeValue::Udata(_) => constants::DW_FORM_udata,
             AttributeValue::Sdata(_) => constants::DW_FORM_sdata,
-            AttributeValue::ImplicitConst(val) => {
-                if encoding.version >= 5 {
-                    return Ok((constants::DW_FORM_implicit_const, Some(val)));
-                } else {
-                    constants::DW_FORM_sdata
-                }
-            }
         };
-        Ok((form, None))
+        Ok(form)
     }
 
-    fn size(&self, unit: &Unit, offsets: &UnitOffsets) -> Result<usize> {
+    fn size(&self, unit: &Unit, offsets: &UnitOffsets) -> usize {
         macro_rules! debug_assert_form {
             ($form:expr) => {
-                debug_assert_eq!(self.form(unit.encoding()).unwrap().0, $form)
+                debug_assert_eq!(self.form(unit.encoding()).unwrap(), $form)
             };
         }
-        Ok(match *self {
+        match *self {
             AttributeValue::Address(_) => {
                 debug_assert_form!(constants::DW_FORM_addr);
                 unit.address_size() as usize
@@ -1099,34 +979,17 @@ impl AttributeValue {
                 debug_assert_form!(constants::DW_FORM_data8);
                 8
             }
-            AttributeValue::Data16(_) => {
-                debug_assert_form!(constants::DW_FORM_data16);
-                16
-            }
             AttributeValue::Sdata(val) => {
                 debug_assert_form!(constants::DW_FORM_sdata);
                 sleb128_size(val)
-            }
-            AttributeValue::ImplicitConst(val) => {
-                if unit.version() >= 5 {
-                    debug_assert_form!(constants::DW_FORM_implicit_const);
-                    0
-                } else {
-                    debug_assert_form!(constants::DW_FORM_sdata);
-                    sleb128_size(val)
-                }
             }
             AttributeValue::Udata(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
                 uleb128_size(val)
             }
             AttributeValue::Exprloc(ref val) => {
-                if unit.version() >= 4 {
-                    debug_assert_form!(constants::DW_FORM_exprloc);
-                } else {
-                    debug_assert_form!(constants::DW_FORM_block);
-                }
-                let size = val.size(unit.encoding(), Some(offsets))?;
+                debug_assert_form!(constants::DW_FORM_exprloc);
+                let size = val.size(unit.encoding(), Some(offsets));
                 uleb128_size(size as u64) + size
             }
             AttributeValue::Flag(_) => {
@@ -1134,13 +997,8 @@ impl AttributeValue {
                 1
             }
             AttributeValue::FlagPresent => {
-                if unit.version() >= 4 {
-                    debug_assert_form!(constants::DW_FORM_flag_present);
-                    0
-                } else {
-                    debug_assert_form!(constants::DW_FORM_flag);
-                    1
-                }
+                debug_assert_form!(constants::DW_FORM_flag_present);
+                0
             }
             AttributeValue::UnitRef(_) => {
                 match unit.format() {
@@ -1244,7 +1102,7 @@ impl AttributeValue {
             }
             AttributeValue::AddressClass(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
-                uleb128_size(val.0)
+                uleb128_size(val.0 as u64)
             }
             AttributeValue::IdentifierCase(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
@@ -1264,28 +1122,29 @@ impl AttributeValue {
             }
             AttributeValue::FileIndex(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
-                uleb128_size(val.map(|id| id.raw(unit.version())).unwrap_or(0))
+                uleb128_size(val.map(FileId::raw).unwrap_or(0))
             }
-        })
+        }
     }
 
     /// Write the attribute value to the given sections.
+    #[allow(clippy::cyclomatic_complexity, clippy::too_many_arguments)]
     fn write<W: Writer>(
         &self,
         w: &mut DebugInfo<W>,
-        debug_info_refs: &mut Vec<DebugInfoFixup>,
+        debug_info_refs: &mut Vec<DebugInfoReference>,
         unit_refs: &mut Vec<(DebugInfoOffset, UnitEntryId)>,
         unit: &Unit,
         offsets: &UnitOffsets,
         line_program: Option<DebugLineOffset>,
-        line_strings: &LineStringTable,
-        strings: &StringTable,
+        line_strings: &DebugLineStrOffsets,
+        strings: &DebugStrOffsets,
         range_lists: &RangeListOffsets,
         loc_lists: &LocationListOffsets,
     ) -> Result<()> {
         macro_rules! debug_assert_form {
             ($form:expr) => {
-                debug_assert_eq!(self.form(unit.encoding()).unwrap().0, $form)
+                debug_assert_eq!(self.form(unit.encoding()).unwrap(), $form)
             };
         }
         match *self {
@@ -1296,7 +1155,7 @@ impl AttributeValue {
             AttributeValue::Block(ref val) => {
                 debug_assert_form!(constants::DW_FORM_block);
                 w.write_uleb128(val.len() as u64)?;
-                w.write(val)?;
+                w.write(&val)?;
             }
             AttributeValue::Data1(val) => {
                 debug_assert_form!(constants::DW_FORM_data1);
@@ -1314,33 +1173,17 @@ impl AttributeValue {
                 debug_assert_form!(constants::DW_FORM_data8);
                 w.write_u64(val)?;
             }
-            AttributeValue::Data16(val) => {
-                debug_assert_form!(constants::DW_FORM_data16);
-                w.write_u128(val)?;
-            }
             AttributeValue::Sdata(val) => {
                 debug_assert_form!(constants::DW_FORM_sdata);
                 w.write_sleb128(val)?;
-            }
-            AttributeValue::ImplicitConst(val) => {
-                if unit.version() >= 5 {
-                    debug_assert_form!(constants::DW_FORM_implicit_const);
-                } else {
-                    debug_assert_form!(constants::DW_FORM_sdata);
-                    w.write_sleb128(val)?;
-                }
             }
             AttributeValue::Udata(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
                 w.write_uleb128(val)?;
             }
             AttributeValue::Exprloc(ref val) => {
-                if unit.version() >= 4 {
-                    debug_assert_form!(constants::DW_FORM_exprloc);
-                } else {
-                    debug_assert_form!(constants::DW_FORM_block);
-                }
-                w.write_uleb128(val.size(unit.encoding(), Some(offsets))? as u64)?;
+                debug_assert_form!(constants::DW_FORM_exprloc);
+                w.write_uleb128(val.size(unit.encoding(), Some(offsets)) as u64)?;
                 val.write(
                     &mut w.0,
                     Some(debug_info_refs),
@@ -1353,12 +1196,7 @@ impl AttributeValue {
                 w.write_u8(val as u8)?;
             }
             AttributeValue::FlagPresent => {
-                if unit.version() >= 4 {
-                    debug_assert_form!(constants::DW_FORM_flag_present);
-                } else {
-                    debug_assert_form!(constants::DW_FORM_flag);
-                    w.write_u8(1)?;
-                }
+                debug_assert_form!(constants::DW_FORM_flag_present);
             }
             AttributeValue::UnitRef(id) => {
                 match unit.format() {
@@ -1376,9 +1214,9 @@ impl AttributeValue {
                     unit.format().word_size()
                 };
                 match reference {
-                    DebugInfoRef::Symbol(symbol) => w.write_reference(symbol, size)?,
-                    DebugInfoRef::Entry(unit, entry) => {
-                        debug_info_refs.push(DebugInfoFixup {
+                    Reference::Symbol(symbol) => w.write_reference(symbol, size)?,
+                    Reference::Entry(unit, entry) => {
+                        debug_info_refs.push(DebugInfoReference {
                             offset: w.len(),
                             unit,
                             entry,
@@ -1451,7 +1289,7 @@ impl AttributeValue {
             AttributeValue::StringRef(val) => {
                 debug_assert_form!(constants::DW_FORM_strp);
                 w.write_offset(
-                    strings.offset(val).0,
+                    strings.get(val).0,
                     SectionId::DebugStr,
                     unit.format().word_size(),
                 )?;
@@ -1463,14 +1301,14 @@ impl AttributeValue {
             AttributeValue::LineStringRef(val) => {
                 debug_assert_form!(constants::DW_FORM_line_strp);
                 w.write_offset(
-                    line_strings.offset(val).0,
+                    line_strings.get(val).0,
                     SectionId::DebugLineStr,
                     unit.format().word_size(),
                 )?;
             }
             AttributeValue::String(ref val) => {
                 debug_assert_form!(constants::DW_FORM_string);
-                w.write(val)?;
+                w.write(&val)?;
                 w.write_u8(0)?;
             }
             AttributeValue::Encoding(val) => {
@@ -1523,7 +1361,7 @@ impl AttributeValue {
             }
             AttributeValue::FileIndex(val) => {
                 debug_assert_form!(constants::DW_FORM_udata);
-                w.write_uleb128(val.map(|id| id.raw(unit.version())).unwrap_or(0))?;
+                w.write_uleb128(val.map(FileId::raw).unwrap_or(0))?;
             }
         }
         Ok(())
@@ -1536,59 +1374,96 @@ define_section!(
     "A writable `.debug_info` section."
 );
 
+/// The section offsets of all elements within a `.debug_info` section.
+#[derive(Debug, Default)]
+pub struct DebugInfoOffsets {
+    base_id: BaseId,
+    units: Vec<UnitOffsets>,
+}
+
+impl DebugInfoOffsets {
+    #[cfg(test)]
+    pub(crate) fn unit_offsets(&self, unit: UnitId) -> &UnitOffsets {
+        debug_assert_eq!(self.base_id, unit.base_id);
+        &self.units[unit.index]
+    }
+
+    /// Get the `.debug_info` section offset for the given unit.
+    #[inline]
+    pub fn unit(&self, unit: UnitId) -> DebugInfoOffset {
+        debug_assert_eq!(self.base_id, unit.base_id);
+        self.units[unit.index].unit
+    }
+
+    /// Get the `.debug_info` section offset for the given entry.
+    #[inline]
+    pub fn entry(&self, unit: UnitId, entry: UnitEntryId) -> DebugInfoOffset {
+        debug_assert_eq!(self.base_id, unit.base_id);
+        self.units[unit.index].debug_info_offset(entry)
+    }
+}
+
 /// The section offsets of all elements of a unit within a `.debug_info` section.
 #[derive(Debug)]
 pub(crate) struct UnitOffsets {
     base_id: BaseId,
     unit: DebugInfoOffset,
-    entries: Vec<DebugInfoOffset>,
+    entries: Vec<EntryOffset>,
 }
 
 impl UnitOffsets {
-    /// Get the `.debug_info` offset for the given entry.
-    ///
-    /// Returns `None` if the offset has not been calculated yet.
+    #[cfg(test)]
+    fn none() -> Self {
+        UnitOffsets {
+            base_id: BaseId::default(),
+            unit: DebugInfoOffset(0),
+            entries: Vec::new(),
+        }
+    }
+
+    /// Get the .debug_info offset for the given entry.
     #[inline]
-    fn debug_info_offset(&self, entry: UnitEntryId) -> Option<DebugInfoOffset> {
+    pub(crate) fn debug_info_offset(&self, entry: UnitEntryId) -> DebugInfoOffset {
         debug_assert_eq!(self.base_id, entry.base_id);
-        let offset = self.entries[entry.index];
-        if offset.0 == 0 { None } else { Some(offset) }
+        let offset = self.entries[entry.index].offset;
+        debug_assert_ne!(offset.0, 0);
+        offset
     }
 
     /// Get the unit offset for the given entry.
-    ///
-    /// Returns `None` if the offset has not been calculated yet.
-    /// This may occur if the entry is orphaned or if a reference
-    /// to the entry occurs before the entry itself is written.
     #[inline]
-    pub(crate) fn unit_offset(&self, entry: UnitEntryId) -> Option<u64> {
-        self.debug_info_offset(entry)
-            .map(|offset| (offset.0 - self.unit.0) as u64)
+    pub(crate) fn unit_offset(&self, entry: UnitEntryId) -> u64 {
+        let offset = self.debug_info_offset(entry);
+        (offset.0 - self.unit.0) as u64
+    }
+
+    /// Get the abbreviation code for the given entry.
+    #[inline]
+    pub(crate) fn abbrev(&self, entry: UnitEntryId) -> u64 {
+        debug_assert_eq!(self.base_id, entry.base_id);
+        self.entries[entry.index].abbrev
     }
 }
 
-/// A reference to a `.debug_info` entry.
-#[deprecated(note = "Renamed to DebugInfoRef")]
-pub type Reference = DebugInfoRef;
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct EntryOffset {
+    offset: DebugInfoOffset,
+    abbrev: u64,
+}
 
-/// A reference to a `.debug_info` entry.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum DebugInfoRef {
-    /// An external symbol.
-    ///
-    /// The meaning of this value is decided by the writer, but
-    /// will typically be an index into a symbol table.
-    Symbol(usize),
-    /// An entry in the same section.
-    ///
-    /// This only supports references in units that are emitted together.
-    Entry(UnitId, UnitEntryId),
+impl EntryOffset {
+    fn none() -> Self {
+        EntryOffset {
+            offset: DebugInfoOffset(0),
+            abbrev: 0,
+        }
+    }
 }
 
 /// A reference to a `.debug_info` entry that has yet to be resolved.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct DebugInfoFixup {
-    /// The offset within the section where the reference should be written.
+pub(crate) struct DebugInfoReference {
+    /// The offset within the section of the reference.
     pub offset: usize,
     /// The size of the reference.
     pub size: u8,
@@ -1599,1186 +1474,275 @@ pub(crate) struct DebugInfoFixup {
 }
 
 #[cfg(feature = "read")]
-pub use convert::*;
-#[cfg(feature = "read")]
 pub(crate) mod convert {
     use super::*;
-    use crate::common::{
-        DwoId, LineEncoding, LocationListsOffset, RangeListsOffset, UnitSectionOffset,
-    };
-    use crate::read::{self, Reader, ReaderOffset};
-    use crate::write::{
-        self, ConvertError, ConvertLineProgram, ConvertResult, Dwarf, LocationList, RangeList,
-    };
+    use crate::common::UnitSectionOffset;
+    use crate::read::{self, Reader};
+    use crate::write::{self, ConvertError, ConvertResult, LocationList, RangeList};
+    use std::collections::HashMap;
 
-    type FnvHashMap<K, V> = hashbrown::HashMap<K, V, fnv::FnvBuildHasher>;
-
-    #[derive(Debug, Default)]
-    struct FilterDependencies {
-        edges: FnvHashMap<UnitSectionOffset, Vec<UnitSectionOffset>>,
-        required: Vec<UnitSectionOffset>,
+    pub(crate) struct ConvertUnit<R: Reader<Offset = usize>> {
+        from_unit: read::Unit<R>,
+        base_id: BaseId,
+        encoding: Encoding,
+        entries: Vec<DebuggingInformationEntry>,
+        entry_offsets: Vec<read::UnitOffset>,
+        root: UnitEntryId,
     }
 
-    impl FilterDependencies {
-        /// Mark `entry` as a valid offset.
-        ///
-        /// This must be called before adding an edge from an entry.
-        ///
-        /// Also add edges from `entry` to `deps`.
-        fn add_entry(&mut self, entry: UnitSectionOffset, deps: Vec<UnitSectionOffset>) {
-            debug_assert!(!self.edges.contains_key(&entry));
-            self.edges.insert(entry, deps);
-        }
-
-        /// If `from` is reachable then `to` is also reachable.
-        ///
-        /// Must have already called `add_entry(from)`.
-        ///
-        /// The edge will be ignored if `add_entry` is never called for `to`
-        /// (either before or after).
-        fn add_edge(&mut self, from: UnitSectionOffset, to: UnitSectionOffset) {
-            self.edges.get_mut(&from).unwrap().push(to);
-        }
-
-        /// Mark `entry` as reachable.
-        ///
-        /// The entry will be ignored if `add_entry` is never called for `entry`
-        /// (either before or after).
-        fn require_entry(&mut self, entry: UnitSectionOffset) {
-            self.required.push(entry);
-        }
-
-        /// Return a sorted list of all reachable entries.
-        fn get_reachable(mut self) -> Vec<UnitSectionOffset> {
-            let mut reachable = Vec::new();
-            let mut queue = vec![self.required];
-            while let Some(entries) = queue.pop() {
-                for entry in entries {
-                    if let Some(deps) = self.edges.remove(&entry) {
-                        reachable.push(entry);
-                        queue.push(deps);
-                    }
-                }
-            }
-            reachable.sort_unstable();
-            reachable
-        }
-    }
-
-    /// The state for identifying which DIEs in a `.debug_info` section
-    /// need to be converted.
-    ///
-    /// This is used to prune unneeded DIEs, and reserve IDs so that
-    /// DIE references can be converted.
-    ///
-    /// The user should call [`FilterUnitSection::read_unit`] and
-    /// [`FilterUnit::read_entry`] to traverse all DIEs in the section. Once there are
-    /// no more units, this state can be passed to [`Dwarf::convert_with_filter`] or
-    /// [`ConvertUnit::convert_split_with_filter`].
-    ///
-    /// ## Example
-    ///
-    /// Create a filter for the DIEs in a DWARF section.
-    ///
-    /// ```rust,no_run
-    /// # fn example() -> Result<(), gimli::write::ConvertError> {
-    /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-    /// # let need_entry = &|entry: &gimli::write::FilterUnitEntry<_>| -> Result<bool, gimli::write::ConvertError> { Ok(false) };
-    /// let read_dwarf = gimli::read::Dwarf::load(loader)?;
-    /// let mut filter = gimli::write::FilterUnitSection::new(&read_dwarf)?;
-    /// while let Some(mut unit) = filter.read_unit()? {
-    ///     let mut entry = unit.null_entry();
-    ///     while unit.read_entry(&mut entry)? {
-    ///         if need_entry(&entry)? {
-    ///             unit.require_entry(entry.offset);
-    ///         }
-    ///     }
-    /// }
-    /// // `filter` can now be used to filter the DIEs during a conversion.
-    /// # unreachable!()
-    /// # }
-    /// ```
-    #[derive(Debug)]
-    pub struct FilterUnitSection<'a, R: Reader<Offset = usize>> {
-        dwarf: &'a read::Dwarf<R>,
-        unit_headers: read::DebugInfoUnitHeadersIter<R>,
-        skeleton_unit: Option<read::UnitRef<'a, R>>,
-        units: Vec<read::Unit<R>>,
-        deps: FilterDependencies,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> FilterUnitSection<'a, R> {
-        /// Start parsing a `.debug_info` section.
-        ///
-        /// ## Example
-        ///
-        /// ```rust,no_run
-        /// # fn example() -> Result<(), gimli::write::ConvertError> {
-        /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-        /// let read_dwarf = gimli::read::Dwarf::load(loader)?;
-        /// let mut filter = gimli::write::FilterUnitSection::new(&read_dwarf)?;
-        /// # unreachable!()
-        /// # }
-        /// ```
-        pub fn new(dwarf: &'a read::Dwarf<R>) -> ConvertResult<Self> {
-            Ok(FilterUnitSection {
-                dwarf,
-                unit_headers: dwarf.units(),
-                skeleton_unit: None,
-                units: Vec::new(),
-                deps: FilterDependencies::default(),
-            })
-        }
-
-        /// Start parsing the `.debug_info` section for a split DWARF unit.
-        ///
-        /// ## Example
-        ///
-        /// ```rust,no_run
-        /// # fn example() -> Result<(), gimli::write::ConvertError> {
-        /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-        /// # let skeleton_unit: gimli::UnitRef<'static, gimli::EndianSlice<gimli::RunTimeEndian>> = unimplemented!();
-        /// let dwp = gimli::read::DwarfPackage::load(loader, Default::default())?;
-        /// let dwo_id = skeleton_unit.dwo_id.unwrap();
-        /// let split_dwarf = dwp.find_cu(dwo_id, skeleton_unit.dwarf)?.unwrap();
-        /// let mut filter = gimli::write::FilterUnitSection::new_split(&split_dwarf, skeleton_unit)?;
-        /// # unreachable!()
-        /// # }
-        /// ```
-        pub fn new_split(
-            dwarf: &'a read::Dwarf<R>,
-            skeleton_unit: read::UnitRef<'a, R>,
-        ) -> ConvertResult<Self> {
-            Ok(FilterUnitSection {
-                dwarf,
-                unit_headers: dwarf.units(),
-                skeleton_unit: Some(skeleton_unit),
-                units: Vec::new(),
-                deps: FilterDependencies::default(),
-            })
-        }
-
-        /// Read the next unit header and prepare to parse its DIEs.
-        pub fn read_unit(&'_ mut self) -> ConvertResult<Option<FilterUnit<'_, R>>> {
-            let Some(header) = self.unit_headers.next()? else {
-                return Ok(None);
-            };
-            let mut unit = self.dwarf.unit(header)?;
-            if let Some(skeleton_unit) = self.skeleton_unit {
-                unit.copy_relocated_attributes(&skeleton_unit);
-            }
-            self.units.push(unit);
-            let unit = self.units.last().unwrap().unit_ref(self.dwarf);
-
-            FilterUnit::new(unit, self.skeleton_unit, &mut self.deps).map(Some)
-        }
-    }
-
-    /// The state for identifying which DIEs in a `.debug_info` unit
-    /// need to be converted.
-    ///
-    /// This is created by [`FilterUnitSection::read_unit`].
-    ///
-    /// See [`FilterUnitSection`] for an example.
-    #[derive(Debug)]
-    pub struct FilterUnit<'a, R: Reader<Offset = usize>> {
-        /// The unit being read.
-        pub read_unit: read::UnitRef<'a, R>,
-        /// The skeleton unit being read if `read_unit` is a split unit.
-        pub read_skeleton_unit: Option<read::UnitRef<'a, R>>,
-        entries: read::EntriesRaw<'a, R>,
-        parents: Vec<FilterParent>,
-        deps: &'a mut FilterDependencies,
-    }
-
-    #[derive(Debug, Clone, Copy)]
-    struct FilterParent {
-        depth: isize,
-        offset: read::UnitOffset,
-        tag: constants::DwTag,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> FilterUnit<'a, R> {
-        fn new(
-            read_unit: read::UnitRef<'a, R>,
-            read_skeleton_unit: Option<read::UnitRef<'a, R>>,
-            deps: &'a mut FilterDependencies,
-        ) -> ConvertResult<Self> {
-            let mut entries = read_unit.entries_raw(None)?;
-            let abbrev = entries
-                .read_abbreviation()?
-                .ok_or(read::Error::MissingUnitDie)?;
-            entries.skip_attributes(abbrev.attributes())?;
-            Ok(FilterUnit {
-                read_unit,
-                read_skeleton_unit,
-                entries,
-                parents: Vec::new(),
-                deps,
-            })
-        }
-
-        /// Return a null DIE for use with [`FilterUnit::read_entry`].
-        pub fn null_entry(&self) -> FilterUnitEntry<'a, R> {
-            FilterUnitEntry::null(self.read_unit)
-        }
-
-        /// Read the next DIE.
-        ///
-        /// Returns `false` if the unit has no more DIEs.
-        ///
-        /// This also records dependencies for the DIE:
-        /// - the DIE always depends on its parent
-        /// - the parent may depend on the DIE
-        /// - the DIE depends on any DIEs that are referenced by its attributes
-        ///
-        /// The only task the user needs to perform is to call
-        /// [`FilterUnit::require_entry`] if the DIE is always required to be
-        /// converted. Typically, a DIE will be required if it has a valid address range.
-        pub fn read_entry(&mut self, entry: &mut FilterUnitEntry<'a, R>) -> ConvertResult<bool> {
-            loop {
-                if self.entries.is_empty() {
-                    return Ok(false);
-                }
-
-                if !self.entries.read_entry(&mut entry.read_entry)? {
-                    // Null entry.
-                    continue;
-                }
-                entry.read_unit = self.read_unit;
-                Self::filter_attributes(entry)?;
-
-                while let Some(parent) = self.parents.last() {
-                    if parent.depth < entry.depth {
-                        break;
-                    }
-                    self.parents.pop();
-                }
-                let parent = self.parents.last().copied();
-                entry.parent = parent.map(|p| p.offset);
-                entry.parent_tag = parent.map(|p| p.tag);
-
-                if entry.has_children() {
-                    self.parents.push(FilterParent {
-                        depth: entry.depth,
-                        offset: entry.offset,
-                        tag: entry.tag,
-                    });
-                }
-
-                let entry_offset = entry.offset.to_unit_section_offset(&self.read_unit);
-                let mut deps = Vec::new();
-                for attr in &entry.attrs {
-                    self.add_attribute_refs(&mut deps, attr.value())?;
-                }
-                if let Some(parent) = parent {
-                    let parent_offset = parent.offset.to_unit_section_offset(&self.read_unit);
-                    deps.push(parent_offset);
-                    if parent.tag != constants::DW_TAG_namespace && entry.has_die_back_edge() {
-                        self.deps.add_edge(parent_offset, entry_offset);
-                    }
-                }
-                self.deps.add_entry(entry_offset, deps);
-
-                return Ok(true);
-            }
-        }
-
-        fn filter_attributes(entry: &mut FilterUnitEntry<'a, R>) -> ConvertResult<()> {
-            entry.read_entry.attrs.retain(|attr| {
-                match attr.name() {
-                    // Skip DWARF metadata attributes.
-                    // TODO: should DWO attributes be conditionally kept?
-                    constants::DW_AT_sibling
-                    | constants::DW_AT_str_offsets_base
-                    | constants::DW_AT_addr_base
-                    | constants::DW_AT_rnglists_base
-                    | constants::DW_AT_loclists_base
-                    | constants::DW_AT_dwo_name
-                    | constants::DW_AT_GNU_addr_base
-                    | constants::DW_AT_GNU_ranges_base
-                    | constants::DW_AT_GNU_dwo_name
-                    | constants::DW_AT_GNU_dwo_id => false,
-                    _ => true,
-                }
-            });
-            Ok(())
-        }
-
-        fn add_attribute_refs(
-            &mut self,
-            deps: &mut Vec<UnitSectionOffset>,
-            value: read::AttributeValue<R>,
-        ) -> ConvertResult<()> {
-            match value {
-                read::AttributeValue::UnitRef(val) => {
-                    // This checks that the offset is within bounds, but not that it refers to a valid DIE.
-                    if val.is_in_bounds(&self.read_unit) {
-                        deps.push(val.to_unit_section_offset(&self.read_unit));
-                    }
-                }
-                read::AttributeValue::DebugInfoRef(val) => {
-                    let offset = val
-                        .to_unit_section_offset(&self.read_unit)
-                        .ok_or(ConvertError::InvalidDebugInfoRef)?;
-                    deps.push(offset);
-                }
-                read::AttributeValue::Exprloc(expression) => {
-                    self.add_expression_refs(deps, expression.clone())?;
-                }
-                read::AttributeValue::LocationListsRef(val) => {
-                    self.add_location_refs(deps, val)?;
-                }
-                read::AttributeValue::DebugLocListsIndex(index) => {
-                    self.add_location_refs(deps, self.read_unit.locations_offset(index)?)?;
-                }
-                _ => (),
-            }
-            Ok(())
-        }
-
-        fn add_location_refs(
-            &mut self,
-            deps: &mut Vec<UnitSectionOffset>,
-            offset: LocationListsOffset,
-        ) -> ConvertResult<()> {
-            let mut locations = self.read_unit.locations(offset)?;
-            while let Some(location) = locations.next()? {
-                self.add_expression_refs(deps, location.data)?;
-            }
-            Ok(())
-        }
-
-        fn add_expression_refs(
-            &mut self,
-            deps: &mut Vec<UnitSectionOffset>,
-            expression: read::Expression<R>,
-        ) -> ConvertResult<()> {
-            let mut ops = expression.operations(self.read_unit.encoding());
-            // Ignore parsing errors. They can be handled in the conversion step.
-            while let Ok(Some(op)) = ops.next() {
-                match op {
-                    read::Operation::Deref {
-                        base_type: offset, ..
-                    }
-                    | read::Operation::RegisterOffset {
-                        base_type: offset, ..
-                    }
-                    | read::Operation::TypedLiteral {
-                        base_type: offset, ..
-                    }
-                    | read::Operation::Convert {
-                        base_type: offset, ..
-                    }
-                    | read::Operation::Reinterpret {
-                        base_type: offset, ..
-                    }
-                    | read::Operation::ParameterRef { offset, .. }
-                    | read::Operation::Call {
-                        offset: read::DieReference::UnitRef(offset),
-                        ..
-                    } => {
-                        if offset.is_in_bounds(&self.read_unit) {
-                            deps.push(offset.to_unit_section_offset(&self.read_unit));
-                        }
-                    }
-                    read::Operation::Call {
-                        offset: read::DieReference::DebugInfoRef(ref_offset),
-                        ..
-                    } => {
-                        let offset = ref_offset
-                            .to_unit_section_offset(&self.read_unit)
-                            .ok_or(ConvertError::InvalidDebugInfoRef)?;
-                        deps.push(offset);
-                    }
-                    _ => {}
-                }
-            }
-            Ok(())
-        }
-
-        /// Indicate that the DIE with the given offset is always required to be converted.
-        ///
-        /// Typically, this will be called if the DIE has a valid address range.
-        ///
-        /// This can only be called for offsets within the current unit.
-        pub fn require_entry(&mut self, offset: read::UnitOffset) {
-            debug_assert!(offset.is_in_bounds(&self.read_unit));
-            self.deps
-                .require_entry(offset.to_unit_section_offset(&self.read_unit));
-        }
-    }
-
-    /// A DIE read by [`FilterUnit::read_entry`].
-    ///
-    /// This is a simple wrapper that adds some extra information to
-    /// [`read::DebuggingInformationEntry`]. The inner [`Self::read_entry`] is accessible
-    /// via `Deref`.
-    ///
-    /// See [`FilterUnitSection`] for an example.
-    #[derive(Debug)]
-    #[non_exhaustive]
-    pub struct FilterUnitEntry<'a, R: Reader<Offset = usize>> {
-        /// The unit that this DIE was read from.
-        ///
-        /// This may be a skeleton unit.
-        pub read_unit: read::UnitRef<'a, R>,
-        /// The DIE that was read.
-        pub read_entry: read::DebuggingInformationEntry<R>,
-        /// The offset of this DIE's parent, if any.
-        ///
-        /// This is set to `None` if the parent is the root of the unit.
-        pub parent: Option<read::UnitOffset>,
-        /// The tag of this DIE's parent, if any.
-        ///
-        /// This is set to `None` if the parent is the root of the unit.
-        pub parent_tag: Option<constants::DwTag>,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> Deref for FilterUnitEntry<'a, R> {
-        type Target = read::DebuggingInformationEntry<R>;
-
-        fn deref(&self) -> &Self::Target {
-            &self.read_entry
-        }
-    }
-
-    impl<'a, R: Reader<Offset = usize>> FilterUnitEntry<'a, R> {
-        /// Return a null entry.
-        ///
-        /// This can be used with [`FilterUnit::read_entry`],
-        pub fn null(read_unit: read::UnitRef<'a, R>) -> Self {
-            FilterUnitEntry {
-                read_unit,
-                read_entry: read::DebuggingInformationEntry::null(),
-                parent: None,
-                parent_tag: None,
-            }
-        }
-
-        /// Return `true` if this DIE has a back-edge to its parent.
-        // DIEs can be broadly divided into three categories:
-        // 1. Extensions of their parents; effectively attributes: DW_TAG_variable, DW_TAG_member, etc.
-        // 2. Standalone entities referred to by other DIEs via 'reference' class attributes: types.
-        // 3. Structural entities that organize how the above relate to each other: namespaces.
-        // Here, we must make sure to return 'true' for DIEs in the first category since stripping them,
-        // provided their parent is alive, is always wrong. To be conservatively correct in the face
-        // of new/vendor tags, we maintain a "(mostly) known good" list of tags of the latter categories.
-        fn has_die_back_edge(&self) -> bool {
-            match self.tag {
-                constants::DW_TAG_array_type
-                | constants::DW_TAG_atomic_type
-                | constants::DW_TAG_base_type
-                | constants::DW_TAG_class_type
-                | constants::DW_TAG_const_type
-                | constants::DW_TAG_dwarf_procedure
-                | constants::DW_TAG_entry_point
-                | constants::DW_TAG_enumeration_type
-                | constants::DW_TAG_pointer_type
-                | constants::DW_TAG_ptr_to_member_type
-                | constants::DW_TAG_reference_type
-                | constants::DW_TAG_restrict_type
-                | constants::DW_TAG_rvalue_reference_type
-                | constants::DW_TAG_string_type
-                | constants::DW_TAG_structure_type
-                | constants::DW_TAG_typedef
-                | constants::DW_TAG_union_type
-                | constants::DW_TAG_unspecified_type
-                | constants::DW_TAG_volatile_type
-                | constants::DW_TAG_coarray_type
-                | constants::DW_TAG_common_block
-                | constants::DW_TAG_dynamic_type
-                | constants::DW_TAG_file_type
-                | constants::DW_TAG_immutable_type
-                | constants::DW_TAG_interface_type
-                | constants::DW_TAG_set_type
-                | constants::DW_TAG_shared_type
-                | constants::DW_TAG_subroutine_type
-                | constants::DW_TAG_packed_type
-                | constants::DW_TAG_template_alias
-                | constants::DW_TAG_namelist
-                | constants::DW_TAG_namespace
-                | constants::DW_TAG_imported_unit
-                | constants::DW_TAG_imported_declaration
-                | constants::DW_TAG_imported_module
-                | constants::DW_TAG_module => false,
-                constants::DW_TAG_subprogram => self.has_attr(constants::DW_AT_declaration),
-                _ => true,
-            }
-        }
-    }
-
-    /// The state for the conversion of a `.debug_info` section.
-    ///
-    /// Created by [`Dwarf::convert`] or [`Dwarf::convert_with_filter`].
-    #[derive(Debug)]
-    pub struct ConvertUnitSection<'a, R: Reader<Offset = usize>> {
-        read_dwarf: &'a read::Dwarf<R>,
-        read_units: Vec<(read::Unit<R>, UnitId)>,
-        /// The next unit in `read_units` to return from `read_unit`.
-        read_unit_index: usize,
-        /// The associated skeleton unit if this is a split DWARF section.
-        ///
-        /// If this is set then `read_units` will contain exactly one unit.
-        read_skeleton_unit: Option<read::UnitRef<'a, R>>,
-        entry_ids: FnvHashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
-        dwarf: &'a mut Dwarf,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> ConvertUnitSection<'a, R> {
-        /// Create a converter for the `.debug_info` section of the given DWARF object.
-        pub(crate) fn new(
-            read_dwarf: &'a read::Dwarf<R>,
-            dwarf: &'a mut Dwarf,
-        ) -> ConvertResult<Self> {
-            let mut convert = ConvertUnitSection {
-                read_dwarf,
-                read_units: Vec::new(),
-                read_unit_index: 0,
-                read_skeleton_unit: None,
-                entry_ids: FnvHashMap::default(),
-                dwarf,
-            };
-
-            // Assigns ids to all units and entries, so that we can convert
-            // references in attributes.
-            let mut offsets = Vec::new();
-            let mut read_units = read_dwarf.units();
-            while let Some(read_unit) = read_units.next()? {
-                let read_unit = read_dwarf.unit(read_unit)?;
-                read_entry_offsets(&read_unit, &mut offsets)?;
-                convert.reserve_unit(read_unit, &offsets);
-            }
-
-            Ok(convert)
-        }
-
-        /// Create a converter for the `.debug_info` section of the given DWARF object.
-        ///
-        /// Only reachable entries identified by `filter` will be reserved.
-        ///
-        /// Units with no reachable entries will be skipped.
-        pub(crate) fn new_with_filter(
-            dwarf: &'a mut Dwarf,
-            filter: FilterUnitSection<'a, R>,
-        ) -> ConvertResult<Self> {
-            let mut convert = ConvertUnitSection {
-                read_dwarf: filter.dwarf,
-                read_units: Vec::new(),
-                read_unit_index: 0,
-                read_skeleton_unit: filter.skeleton_unit,
-                entry_ids: FnvHashMap::default(),
-                dwarf,
-            };
-
-            let offsets = filter.deps.get_reachable();
-
-            // Reserve all filtered entries.
-            let mut start;
-            let mut end = 0;
-            for unit in filter.units {
-                start = end;
-                while let Some(offset) = offsets.get(end) {
-                    if offset.to_unit_offset(&unit).is_none() {
-                        break;
-                    }
-                    end += 1;
-                }
-                convert.reserve_unit(unit, &offsets[start..end]);
-            }
-            debug_assert_eq!(end, offsets.len());
-
-            Ok(convert)
-        }
-
-        /// Create a placeholder for each entry in a unit.
-        ///
-        /// This allows us to assign IDs to entries before they are created.
-        fn reserve_unit(&mut self, unit: read::Unit<R>, offsets: &[UnitSectionOffset]) {
-            let root_offset = unit.header.root_offset().to_unit_section_offset(&unit);
-
-            let unit_id = self
-                .dwarf
-                .units
-                .add(Unit::new(unit.encoding(), LineProgram::none()));
-            self.read_units.push((unit, unit_id));
-            let unit = self.dwarf.units.get_mut(unit_id);
-
-            self.entry_ids.insert(root_offset, (unit_id, unit.root()));
-            for offset in offsets {
-                self.entry_ids.insert(*offset, (unit_id, unit.reserve()));
-            }
-        }
-
-        /// Read the next unit header and prepare to convert it.
-        ///
-        /// Returns a `ConvertUnit` for the unit, and a `ConvertUnitEntry` for the root
-        /// DIE.
-        ///
-        /// See [`ConvertUnit`] for an example of the unit conversion.
-        pub fn read_unit(
-            &mut self,
-        ) -> ConvertResult<Option<(ConvertUnit<'_, R>, ConvertUnitEntry<'_, R>)>> {
-            let Some((read_unit, unit_id)) = self.read_units.get(self.read_unit_index) else {
-                return Ok(None);
-            };
-            self.read_unit_index += 1;
-
-            let read_unit = read_unit.unit_ref(self.read_dwarf);
-
-            let mut unit = ConvertUnit {
-                read_unit,
-                read_skeleton_unit: self.read_skeleton_unit,
-                unit_id: *unit_id,
-                unit: self.dwarf.units.get_mut(*unit_id),
-                entry_ids: &self.entry_ids,
-                line_strings: &mut self.dwarf.line_strings,
-                strings: &mut self.dwarf.strings,
-                line_program_files: Vec::new(),
-                read_entries: read_unit.entries_raw(None)?,
-                parents: Vec::new(),
-            };
-            let mut root_entry = unit.null_entry();
-            unit.read_entry(&mut root_entry)?
-                .ok_or(read::Error::MissingUnitDie)?;
-            Ok(Some((unit, root_entry)))
-        }
-    }
-
-    /// The state for the conversion of a split `.debug_info` section.
-    ///
-    /// Created by [`ConvertUnit::convert_split`] or
-    /// [`ConvertUnit::convert_split_with_filter`].
-    #[derive(Debug)]
-    pub struct ConvertSplitUnitSection<'a, R: Reader<Offset = usize>> {
-        read_dwarf: &'a read::Dwarf<R>,
-        read_unit: read::Unit<R>,
-        read_skeleton_unit: read::UnitRef<'a, R>,
-        entry_ids: FnvHashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
-        unit_id: UnitId,
-        unit: &'a mut write::Unit,
-        line_strings: &'a mut write::LineStringTable,
-        strings: &'a mut write::StringTable,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> ConvertSplitUnitSection<'a, R> {
-        fn new(
-            skeleton: &'a mut ConvertUnit<'a, R>,
-            split_dwarf: &'a read::Dwarf<R>,
-        ) -> ConvertResult<Self> {
-            debug_assert!(skeleton.read_skeleton_unit.is_none());
-
-            let split_unit_header = split_dwarf
-                .units()
-                .next()?
-                .ok_or(read::Error::MissingSplitUnit)?;
-            let mut split_unit = split_dwarf.unit(split_unit_header)?;
-            split_unit.copy_relocated_attributes(&skeleton.read_unit);
-
-            let mut offsets = Vec::new();
-            read_entry_offsets(&split_unit, &mut offsets)?;
-
-            Self::new_with_offsets(skeleton, split_dwarf, split_unit, offsets)
-        }
-
-        fn new_with_filter(
-            skeleton: &'a mut ConvertUnit<'a, R>,
-            filter: FilterUnitSection<'a, R>,
-        ) -> ConvertResult<Self> {
-            debug_assert!(skeleton.read_skeleton_unit.is_none());
-
-            let split_unit = filter
-                .units
-                .into_iter()
-                .next()
-                .ok_or(read::Error::MissingSplitUnit)?;
-
-            let offsets = filter.deps.get_reachable();
-
-            Self::new_with_offsets(skeleton, filter.dwarf, split_unit, offsets)
-        }
-
-        fn new_with_offsets(
-            skeleton: &'a mut ConvertUnit<'a, R>,
-            split_dwarf: &'a read::Dwarf<R>,
-            split_unit: read::Unit<R>,
-            offsets: Vec<UnitSectionOffset>,
-        ) -> ConvertResult<Self> {
-            let root_offset = split_unit
-                .header
-                .root_offset()
-                .to_unit_section_offset(&split_unit);
-
-            // Replace the unit that was reserved for the skeleton unit.
-            let unit_id = skeleton.unit_id;
-            let unit = &mut *skeleton.unit;
-
-            let mut entry_ids = FnvHashMap::default();
-            entry_ids.insert(root_offset, (unit_id, unit.root()));
-            for offset in offsets {
-                entry_ids.insert(offset, (unit_id, unit.reserve()));
-            }
-
-            Ok(ConvertSplitUnitSection {
-                read_dwarf: split_dwarf,
-                read_unit: split_unit,
-                read_skeleton_unit: skeleton.read_unit,
-                entry_ids,
-                unit_id,
-                unit,
-                line_strings: skeleton.line_strings,
-                strings: skeleton.strings,
-            })
-        }
-
-        /// Read the split unit header and prepare to convert it.
-        ///
-        /// Returns a `ConvertUnit` for the unit, and a `ConvertUnitEntry` for the root
-        /// DIE.
-        ///
-        /// See [`ConvertUnit`] for an example of the unit conversion.
-        pub fn read_unit(
-            &'_ mut self,
-        ) -> ConvertResult<(ConvertUnit<'_, R>, ConvertUnitEntry<'_, R>)> {
-            let read_unit = self.read_unit.unit_ref(self.read_dwarf);
-
-            let mut unit = ConvertUnit {
-                read_unit,
-                read_skeleton_unit: Some(self.read_skeleton_unit),
-                unit_id: self.unit_id,
-                unit: self.unit,
-                entry_ids: &self.entry_ids,
-                line_strings: self.line_strings,
-                strings: self.strings,
-                line_program_files: Vec::new(),
-                read_entries: read_unit.entries_raw(None)?,
-                parents: Vec::new(),
-            };
-            let mut root_entry = unit.null_entry();
-            unit.read_entry(&mut root_entry)?
-                .ok_or(read::Error::MissingUnitDie)?;
-            Ok((unit, root_entry))
-        }
-    }
-
-    /// Read entry offsets for a unit.
-    ///
-    /// `offsets` is cleared first, allowing reuse of the allocation.
-    ///
-    /// Does not include the root entry.
-    fn read_entry_offsets<R: Reader<Offset = usize>>(
-        unit: &read::Unit<R>,
-        offsets: &mut Vec<UnitSectionOffset>,
-    ) -> ConvertResult<()> {
-        let mut read_entries = unit.entries_raw(None)?;
-
-        // The root entry is skipped because write::Unit always creates a root entry.
-        let abbrev = read_entries
-            .read_abbreviation()?
-            .ok_or(read::Error::MissingUnitDie)?;
-        read_entries.skip_attributes(abbrev.attributes())?;
-
-        offsets.clear();
-        while !read_entries.is_empty() {
-            let offset = read_entries.next_offset();
-            let Some(abbrev) = read_entries.read_abbreviation()? else {
-                continue;
-            };
-            read_entries.skip_attributes(abbrev.attributes())?;
-            offsets.push(offset.to_unit_section_offset(unit));
-        }
-
-        Ok(())
-    }
-
-    /// The state for the conversion of a `.debug_info` unit.
-    ///
-    /// This is created by [`ConvertUnitSection::read_unit`] or
-    /// [`ConvertSplitUnitSection::read_unit`].
-    ///
-    /// ## Example
-    ///
-    /// Convert a unit.
-    ///
-    /// ```rust,no_run
-    /// # fn example() -> Result<(), gimli::write::ConvertError> {
-    /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-    /// let read_dwarf = gimli::read::Dwarf::load(loader)?;
-    /// let mut write_dwarf = gimli::write::Dwarf::new();
-    /// let mut convert = write_dwarf.convert(&read_dwarf)?;
-    /// while let Some((mut unit, root_entry)) = convert.read_unit()? {
-    ///     if let Some(convert_program) = unit.read_line_program(None, None)? {
-    ///         let (program, files) = convert_program.convert(
-    ///             &|address| Some(gimli::write::Address::Constant(address)),
-    ///         )?;
-    ///         unit.set_line_program(program, files);
-    ///     }
-    ///     let root_id = unit.unit.root();
-    ///     convert_attributes(&mut unit, root_id, &root_entry)?;
-    ///     let mut entry = root_entry;
-    ///     while let Some(id) = unit.read_entry(&mut entry)? {
-    ///         // `id` is `None` for DIEs that weren't reserved and thus don't need converting.
-    ///         // This only happens when `FilterUnitSection` is used.
-    ///         if id.is_none() {
-    ///             continue;
-    ///         }
-    ///         let id = unit.add_entry(id, &entry);
-    ///         convert_attributes(&mut unit, id, &entry)?;
-    ///     }
-    /// }
-    ///
-    /// fn convert_attributes<R: gimli::Reader<Offset = usize>>(
-    ///     unit: &mut gimli::write::ConvertUnit<'_, R>,
-    ///     id: gimli::write::UnitEntryId,
-    ///     entry: &gimli::write::ConvertUnitEntry<'_, R>,
-    /// ) -> gimli::write::ConvertResult<()> {
-    ///     for attr in &entry.attrs {
-    ///         let value = unit.convert_attribute_value(
-    ///             entry.read_unit,
-    ///             attr,
-    ///             &|address| Some(gimli::write::Address::Constant(address)),
-    ///         )?;
-    ///         unit.unit.get_mut(id).set(attr.name(), value);
-    ///     }
-    ///     Ok(())
-    /// }
-    /// # unreachable!()
-    /// # }
-    /// ```
-    #[derive(Debug)]
-    pub struct ConvertUnit<'a, R: Reader<Offset = usize>> {
-        /// The unit being read from.
-        pub read_unit: read::UnitRef<'a, R>,
-        /// The skeleton unit being read from if `read_unit` is a split unit.
-        pub read_skeleton_unit: Option<read::UnitRef<'a, R>>,
-        unit_id: UnitId,
-        /// The unit being written to.
-        pub unit: &'a mut write::Unit,
-        /// The table containing converted line strings.
+    pub(crate) struct ConvertUnitContext<'a, R: Reader<Offset = usize>> {
+        pub dwarf: &'a read::Dwarf<R>,
+        pub unit: &'a read::Unit<R>,
         pub line_strings: &'a mut write::LineStringTable,
-        /// The table containing converted strings.
         pub strings: &'a mut write::StringTable,
-        line_program_files: Vec<FileId>,
-        entry_ids: &'a FnvHashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
-        read_entries: read::EntriesRaw<'a, R>,
-        parents: Vec<(isize, UnitEntryId)>,
+        pub ranges: &'a mut write::RangeListTable,
+        pub locations: &'a mut write::LocationListTable,
+        pub convert_address: &'a dyn Fn(u64) -> Option<Address>,
+        pub base_address: Address,
+        pub line_program_offset: Option<DebugLineOffset>,
+        pub line_program_files: Vec<FileId>,
+        pub entry_ids: &'a HashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
     }
 
-    impl<'a, R: Reader<Offset = usize>> ConvertUnit<'a, R> {
-        /// Create a converter for all DIEs in a split DWARF unit and its skeleton unit.
+    impl UnitTable {
+        /// Create a unit table by reading the data in the given sections.
         ///
-        /// `split_dwarf` is the unit's contribution to the DWARF sections
-        /// in a `DwarfPackage`, or the DWARF sections in a DWO file.
+        /// This also updates the given tables with the values that are referenced from
+        /// attributes in this section.
         ///
-        /// ## Example
-        ///
-        /// Convert a split DWARF unit using `convert_split`.
-        ///
-        /// ```rust,no_run
-        /// # fn example() -> Result<(), gimli::write::ConvertError> {
-        /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-        /// # let skeleton_unit: gimli::UnitRef<'static, gimli::EndianSlice<gimli::RunTimeEndian>> = unimplemented!();
-        /// let dwp = gimli::read::DwarfPackage::load(loader, Default::default())?;
-        /// let mut convert: gimli::write::ConvertUnitSection<_> = unimplemented!();
-        /// while let Some((mut unit, root_entry)) = convert.read_unit()? {
-        ///     let Some(dwo_id) = unit.read_unit.dwo_id else {
-        ///         // Not a split unit. Handling omitted for this example.
-        ///         continue;
-        ///     };
-        ///     let split_dwarf = dwp.find_cu(dwo_id, skeleton_unit.dwarf)?.unwrap();
-        ///     let mut convert_split = unit.convert_split(&split_dwarf)?;
-        ///     let (split_unit, split_root_entry) = convert_split.read_unit()?;
-        ///     // Now you can convert the root entry attributes, and other entries.
-        /// }
-        /// # unreachable!()
-        /// # }
-        /// ```
-        pub fn convert_split(
-            &'a mut self,
-            split_dwarf: &'a read::Dwarf<R>,
-        ) -> ConvertResult<ConvertSplitUnitSection<'a, R>> {
-            ConvertSplitUnitSection::new(self, split_dwarf)
-        }
+        /// `convert_address` is a function to convert read addresses into the `Address`
+        /// type. For non-relocatable addresses, this function may simply return
+        /// `Address::Constant(address)`. For relocatable addresses, it is the caller's
+        /// responsibility to determine the symbol and addend corresponding to the address
+        /// and return `Address::Symbol { symbol, addend }`.
+        pub fn from<R: Reader<Offset = usize>>(
+            dwarf: &read::Dwarf<R>,
+            line_strings: &mut write::LineStringTable,
+            strings: &mut write::StringTable,
+            convert_address: &dyn Fn(u64) -> Option<Address>,
+        ) -> ConvertResult<UnitTable> {
+            let base_id = BaseId::default();
+            let mut unit_entries = Vec::new();
+            let mut entry_ids = HashMap::new();
 
-        /// Create a converter for some of the  DIEs in a split DWARF unit and its skeleton unit.
-        ///
-        /// `filter` determines which DIEs are converted. This can be created using
-        /// [`FilterUnitSection::new_split`].
-        ///
-        /// ## Example
-        ///
-        /// Convert a split DWARF unit using `convert_split_with_filter`.
-        ///
-        /// ```rust,no_run
-        /// # fn example() -> Result<(), gimli::write::ConvertError> {
-        /// # let loader = |name| -> Result<gimli::EndianSlice<gimli::RunTimeEndian>, gimli::Error> { unimplemented!() };
-        /// # let need_entry = &|entry: &gimli::write::FilterUnitEntry<_>| -> Result<bool, gimli::write::ConvertError> { Ok(false) };
-        /// # let skeleton_unit: gimli::UnitRef<'static, gimli::EndianSlice<gimli::RunTimeEndian>> = unimplemented!();
-        /// let dwp = gimli::read::DwarfPackage::load(loader, Default::default())?;
-        /// let mut convert: gimli::write::ConvertUnitSection<_> = unimplemented!();
-        /// while let Some((mut unit, root_entry)) = convert.read_unit()? {
-        ///     let Some(dwo_id) = unit.read_unit.dwo_id else {
-        ///         // Not a split unit. Handling omitted for this example.
-        ///         continue;
-        ///     };
-        ///     let split_dwarf = dwp.find_cu(dwo_id, skeleton_unit.dwarf)?.unwrap();
-        ///     let mut filter = gimli::write::FilterUnitSection::new_split(&split_dwarf, unit.read_unit)?;
-        ///     while let Some(mut unit) = filter.read_unit()? {
-        ///         let mut entry = unit.null_entry();
-        ///         while unit.read_entry(&mut entry)? {
-        ///             if need_entry(&entry)? {
-        ///                 unit.require_entry(entry.offset);
-        ///             }
-        ///         }
-        ///     }
-        ///     let mut convert_split = unit.convert_split_with_filter(filter)?;
-        ///     let (split_unit, split_root_entry) = convert_split.read_unit()?;
-        ///     // Now you can convert the root entry attributes, and other entries.
-        /// }
-        /// # unreachable!()
-        /// # }
-        /// ```
-        pub fn convert_split_with_filter(
-            &'a mut self,
-            filter: FilterUnitSection<'a, R>,
-        ) -> ConvertResult<ConvertSplitUnitSection<'a, R>> {
-            ConvertSplitUnitSection::new_with_filter(self, filter)
-        }
-
-        /// Start converting the line number program for this unit.
-        ///
-        /// `encoding` and `line_encoding` apply to the converted program, and
-        /// may be different from the source program. If `None`, the encoding from
-        /// the source program is used.
-        ///
-        /// Returns `Ok(None)` if there is no line number program for this unit.
-        ///
-        /// See [`ConvertLineProgram`] for an example of converting the program.
-        pub fn read_line_program(
-            &'_ mut self,
-            encoding: Option<Encoding>,
-            line_encoding: Option<LineEncoding>,
-        ) -> ConvertResult<Option<ConvertLineProgram<'_, R>>> {
-            let read_unit = self.read_skeleton_unit.unwrap_or(self.read_unit);
-            let Some(read_program) = &read_unit.line_program else {
-                return Ok(None);
-            };
-            ConvertLineProgram::new(
-                read_unit.dwarf,
-                read_program.clone(),
-                // If the program is in a skeleton unit, then pass the name from the split unit.
-                self.read_skeleton_unit
-                    .and_then(|_| self.read_unit.name.clone()),
-                encoding,
-                line_encoding,
-                self.line_strings,
-                self.strings,
-            )
-            .map(Some)
-        }
-
-        /// Sets the converted line program for the unit, and the mapping for converting
-        /// file index attributes.
-        ///
-        /// The parameters are from the result of [`ConvertLineProgram::program`].
-        pub fn set_line_program(
-            &mut self,
-            line_program: LineProgram,
-            line_program_files: Vec<FileId>,
-        ) {
-            self.unit.line_program = line_program;
-            self.line_program_files = line_program_files;
-        }
-
-        /// Return a null DIE for use with [`ConvertUnit::read_entry`].
-        pub fn null_entry(&self) -> ConvertUnitEntry<'a, R> {
-            ConvertUnitEntry::null(self.read_unit)
-        }
-
-        /// Read the next DIE from the input.
-        ///
-        /// Returns the `UnitEntryId` that was reserved for the entry, if any. If you wish
-        /// to use this ID, you must call [`Unit::add_reserved`] or [`ConvertUnit::add_entry`].
-        ///
-        /// Returns a [`ConvertUnitEntry`] containing information about the DIE and its
-        /// attributes.
-        ///
-        /// Returns `Ok(None)` if there are no more entries.
-        pub fn read_entry(
-            &mut self,
-            entry: &mut ConvertUnitEntry<'a, R>,
-        ) -> ConvertResult<Option<Option<UnitEntryId>>> {
-            loop {
-                if self.read_entries.is_empty() {
-                    return Ok(None);
-                }
-
-                if !self.read_entries.read_entry(&mut entry.read_entry)? {
-                    // Null entry.
-                    continue;
-                };
-                entry.read_unit = self.read_unit;
-                entry.filter_attributes();
-
-                let section_offset = entry.offset.to_unit_section_offset(&self.read_unit);
-                let id = self.entry_ids.get(&section_offset).map(|entry| entry.1);
-
-                entry.parent = None;
-                while let Some((parent_depth, parent_id)) = self.parents.last().copied() {
-                    if parent_depth < entry.depth {
-                        entry.parent = Some(parent_id);
-                        break;
-                    }
-                    self.parents.pop();
-                }
-
-                if let Some(id) = id
-                    && entry.has_children()
-                {
-                    self.parents.push((entry.depth, id));
-                }
-
-                return Ok(Some(id));
+            let mut from_units = dwarf.units();
+            while let Some(from_unit) = from_units.next()? {
+                let unit_id = UnitId::new(base_id, unit_entries.len());
+                unit_entries.push(Unit::convert_entries(
+                    from_unit,
+                    unit_id,
+                    &mut entry_ids,
+                    dwarf,
+                )?);
             }
-        }
 
-        /// Add an entry to the converted unit.
-        ///
-        /// The tag, parent, and `DW_AT_sibling` attribute are set using the
-        /// fields of `entry`. No other attributes are copied.
-        ///
-        /// `id` is the entry ID that was reserved, if any. This is usually the ID that
-        /// was returned by [`ConvertUnit::read_entry`]. [`Unit::add_reserved`] will
-        /// automatically be called for this ID. If not specified then a new ID is
-        /// created.
-        ///
-        /// Returns the ID of the entry (either reserved or newly created).
-        pub fn add_entry(
-            &mut self,
-            id: Option<UnitEntryId>,
-            entry: &ConvertUnitEntry<'_, R>,
-        ) -> UnitEntryId {
-            let parent = entry.parent.unwrap_or(self.unit.root());
-            let id = match id {
-                Some(id) => {
-                    self.unit.add_reserved(id, parent, entry.tag);
-                    id
-                }
-                None => self.unit.add(parent, entry.tag),
-            };
-            let new_entry = self.unit.get_mut(id);
-            new_entry.set_sibling(entry.sibling);
-            new_entry.reserve(entry.attrs.len());
-            id
-        }
+            // Attributes must be converted in a separate pass so that we can handle
+            // references to other compilation units.
+            let mut units = Vec::new();
+            for unit_entries in unit_entries.drain(..) {
+                units.push(Unit::convert_attributes(
+                    unit_entries,
+                    &entry_ids,
+                    dwarf,
+                    line_strings,
+                    strings,
+                    convert_address,
+                )?);
+            }
 
-        /// Write the unit to the given sections.
+            Ok(UnitTable { base_id, units })
+        }
+    }
+
+    impl Unit {
+        /// Create a unit by reading the data in the input sections.
         ///
-        /// This unit will be written immediately, instead of when [`Dwarf::write`] is called.
-        /// Note that [`Dwarf::write`] must still be called after all units have been
-        /// converted.
-        ///
-        /// This also frees memory associated with DIEs for this, which is useful for
-        /// reducing total memory usage.
-        pub fn write<W: Writer>(&mut self, sections: &mut Sections<W>) -> Result<()> {
-            let abbrev_offset = sections.debug_abbrev.offset();
-            let mut abbrevs = AbbreviationTable::default();
-            self.unit.write(
-                sections,
-                abbrev_offset,
-                &mut abbrevs,
-                self.line_strings,
-                self.strings,
+        /// Does not add entry attributes.
+        #[allow(clippy::too_many_arguments)]
+        pub(crate) fn convert_entries<R: Reader<Offset = usize>>(
+            from_header: read::UnitHeader<R>,
+            unit_id: UnitId,
+            entry_ids: &mut HashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
+            dwarf: &read::Dwarf<R>,
+        ) -> ConvertResult<ConvertUnit<R>> {
+            match from_header.type_() {
+                read::UnitType::Compilation => (),
+                _ => return Err(ConvertError::UnsupportedUnitType),
+            }
+            let base_id = BaseId::default();
+
+            let from_unit = dwarf.unit(from_header)?;
+            let encoding = from_unit.encoding();
+
+            let mut entries = Vec::new();
+            let mut entry_offsets = Vec::new();
+
+            let mut from_tree = from_unit.entries_tree(None)?;
+            let from_root = from_tree.root()?;
+            let root = DebuggingInformationEntry::convert_entry(
+                from_root,
+                &from_unit,
+                base_id,
+                &mut entries,
+                &mut entry_offsets,
+                entry_ids,
+                None,
+                unit_id,
             )?;
-            abbrevs.write(&mut sections.debug_abbrev)?;
-            self.unit.free();
-            Ok(())
+
+            Ok(ConvertUnit {
+                from_unit,
+                base_id,
+                encoding,
+                entries,
+                entry_offsets,
+                root,
+            })
         }
 
-        /// Mark this unit as unneeded.
-        ///
-        /// This unit will not be written, even when [`Dwarf::write`] is called.
-        ///
-        /// This also frees memory associated with DIEs for this unit, which is useful for
-        /// reducing total memory usage.
-        pub fn skip(&mut self) {
-            self.unit.skip();
-            self.unit.free();
-        }
-
-        /// Convert everything in the unit.
-        ///
-        /// This will convert all DIEs, and the values referenced by the attributes
-        /// such as strings, ranges, locations and line programs.
-        /// The converted values will be stored in [`Self::unit`].
-        ///
-        /// `root_entry` must be the entry returned by [`ConvertUnitSection::read_unit`].
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert(
-            &mut self,
-            root_entry: ConvertUnitEntry<'a, R>,
+        /// Create entry attributes by reading the data in the input sections.
+        fn convert_attributes<R: Reader<Offset = usize>>(
+            unit: ConvertUnit<R>,
+            entry_ids: &HashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
+            dwarf: &read::Dwarf<R>,
+            line_strings: &mut write::LineStringTable,
+            strings: &mut write::StringTable,
             convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<()> {
-            if let Some(convert_program) = self.read_line_program(None, None)? {
-                let (program, files) = convert_program.convert(convert_address)?;
-                self.set_line_program(program, files);
-            }
-            self.convert_attributes(self.unit.root(), &root_entry, convert_address)?;
-            let mut entry = root_entry;
-            while let Some(id) = self.read_entry(&mut entry)? {
-                if id.is_none() {
-                    continue;
-                }
-                let id = self.add_entry(id, &entry);
-                self.convert_attributes(id, &entry, convert_address)?;
-            }
-            Ok(())
-        }
+        ) -> ConvertResult<Unit> {
+            let from_unit = unit.from_unit;
+            let base_address =
+                convert_address(from_unit.low_pc).ok_or(ConvertError::InvalidAddress)?;
 
-        pub(crate) fn convert_attributes(
-            &mut self,
-            id: UnitEntryId,
-            entry: &ConvertUnitEntry<'_, R>,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<()> {
-            for attr in &entry.attrs {
-                if attr.name() == constants::DW_AT_GNU_locviews {
-                    // This is a GNU extension that is not supported, and is safe to ignore.
-                    // TODO: remove this when we support it.
-                } else {
-                    let value =
-                        self.convert_attribute_value(entry.read_unit, attr, convert_address)?;
-                    self.unit.get_mut(id).set(attr.name(), value);
-                }
-            }
-            Ok(())
-        }
-
-        /// Convert an attribute value.
-        ///
-        /// [`Self::set_line_program`] must be called before converting
-        /// file index attributes.
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert_attribute_value(
-            &mut self,
-            read_unit: read::UnitRef<'_, R>,
-            attr: &read::Attribute<R>,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<AttributeValue> {
-            if attr.form() == constants::DW_FORM_implicit_const {
-                let implicit_const_value = match attr.raw_value() {
-                    read::AttributeValue::Sdata(val) => val,
-                    _ => return Err(ConvertError::InvalidAttributeValue),
+            let (line_program_offset, line_program, line_program_files) =
+                match from_unit.line_program {
+                    Some(ref from_program) => {
+                        let from_program = from_program.clone();
+                        let line_program_offset = from_program.header().offset();
+                        let (line_program, line_program_files) = LineProgram::from(
+                            from_program,
+                            dwarf,
+                            line_strings,
+                            strings,
+                            convert_address,
+                        )?;
+                        (Some(line_program_offset), line_program, line_program_files)
+                    }
+                    None => (None, LineProgram::none(), Vec::new()),
                 };
-                // TODO: should we limit which names this is supported for?
-                // For example, if it occurred for DW_AT_decl_file then we
-                // wouldn't correct convert the file index.
-                return Ok(AttributeValue::ImplicitConst(implicit_const_value));
+
+            let mut ranges = RangeListTable::default();
+            let mut locations = LocationListTable::default();
+
+            let mut context = ConvertUnitContext {
+                entry_ids,
+                dwarf,
+                unit: &from_unit,
+                line_strings,
+                strings,
+                ranges: &mut ranges,
+                locations: &mut locations,
+                convert_address,
+                base_address,
+                line_program_offset,
+                line_program_files,
+            };
+
+            let mut entries = unit.entries;
+            for entry in &mut entries {
+                entry.convert_attributes(&mut context, &unit.entry_offsets)?;
             }
-            Ok(match attr.value() {
-                read::AttributeValue::Addr(val) => match (convert_address)(val) {
+
+            Ok(Unit {
+                base_id: unit.base_id,
+                encoding: unit.encoding,
+                line_program,
+                ranges,
+                locations,
+                entries,
+                root: unit.root,
+            })
+        }
+    }
+
+    impl DebuggingInformationEntry {
+        /// Create an entry by reading the data in the input sections.
+        ///
+        /// Does not add the entry attributes.
+        fn convert_entry<R: Reader<Offset = usize>>(
+            from: read::EntriesTreeNode<R>,
+            from_unit: &read::Unit<R>,
+            base_id: BaseId,
+            entries: &mut Vec<DebuggingInformationEntry>,
+            entry_offsets: &mut Vec<read::UnitOffset>,
+            entry_ids: &mut HashMap<UnitSectionOffset, (UnitId, UnitEntryId)>,
+            parent: Option<UnitEntryId>,
+            unit_id: UnitId,
+        ) -> ConvertResult<UnitEntryId> {
+            let from_entry = from.entry();
+            let id = DebuggingInformationEntry::new(base_id, entries, parent, from_entry.tag());
+            let offset = from_entry.offset();
+            entry_offsets.push(offset);
+            entry_ids.insert(offset.to_unit_section_offset(from_unit), (unit_id, id));
+
+            let mut from_children = from.children();
+            while let Some(from_child) = from_children.next()? {
+                DebuggingInformationEntry::convert_entry(
+                    from_child,
+                    from_unit,
+                    base_id,
+                    entries,
+                    entry_offsets,
+                    entry_ids,
+                    Some(id),
+                    unit_id,
+                )?;
+            }
+            Ok(id)
+        }
+
+        /// Create an entry's attributes by reading the data in the input sections.
+        fn convert_attributes<R: Reader<Offset = usize>>(
+            &mut self,
+            context: &mut ConvertUnitContext<R>,
+            entry_offsets: &[read::UnitOffset],
+        ) -> ConvertResult<()> {
+            let offset = entry_offsets[self.id.index];
+            let from = context.unit.entry(offset)?;
+            let mut from_attrs = from.attrs();
+            while let Some(from_attr) = from_attrs.next()? {
+                if from_attr.name() == constants::DW_AT_sibling {
+                    // This may point to a null entry, so we have to treat it differently.
+                    self.set_sibling(true);
+                } else if let Some(attr) = Attribute::from(context, &from_attr)? {
+                    self.set(attr.name, attr.value);
+                }
+            }
+            Ok(())
+        }
+    }
+
+    impl Attribute {
+        /// Create an attribute by reading the data in the given sections.
+        pub(crate) fn from<R: Reader<Offset = usize>>(
+            context: &mut ConvertUnitContext<R>,
+            from: &read::Attribute<R>,
+        ) -> ConvertResult<Option<Attribute>> {
+            let value = AttributeValue::from(context, from.value())?;
+            Ok(value.map(|value| Attribute {
+                name: from.name(),
+                value,
+            }))
+        }
+    }
+
+    impl AttributeValue {
+        /// Create an attribute value by reading the data in the given sections.
+        pub(crate) fn from<R: Reader<Offset = usize>>(
+            context: &mut ConvertUnitContext<R>,
+            from: read::AttributeValue<R>,
+        ) -> ConvertResult<Option<AttributeValue>> {
+            let to = match from {
+                read::AttributeValue::Addr(val) => match (context.convert_address)(val) {
                     Some(val) => AttributeValue::Address(val),
                     None => return Err(ConvertError::InvalidAddress),
                 },
@@ -2787,101 +1751,130 @@ pub(crate) mod convert {
                 read::AttributeValue::Data2(val) => AttributeValue::Data2(val),
                 read::AttributeValue::Data4(val) => AttributeValue::Data4(val),
                 read::AttributeValue::Data8(val) => AttributeValue::Data8(val),
-                read::AttributeValue::Data16(val) => AttributeValue::Data16(val),
                 read::AttributeValue::Sdata(val) => AttributeValue::Sdata(val),
                 read::AttributeValue::Udata(val) => AttributeValue::Udata(val),
                 read::AttributeValue::Exprloc(expression) => {
-                    if attr.name() == constants::DW_AT_vtable_elem_location {
-                        let bytecode = expression.0.to_slice()?;
-                        if bytecode.first().copied() == Some(constants::DW_OP_constu.0) {
-                            // This is a vtable index. We must preserve the DW_OP_constu
-                            // operation because gdb checks for it.
-                            // `convert_expression` is unsuitable because it may convert
-                            // to something like DW_OP_lit0.
-                            return Ok(AttributeValue::Exprloc(Expression::raw(bytecode.to_vec())));
-                        }
-                    }
-                    let expression =
-                        self.convert_expression(read_unit, expression, convert_address)?;
+                    let expression = Expression::from(
+                        expression,
+                        context.unit.encoding(),
+                        Some(context.dwarf),
+                        Some(context.unit),
+                        Some(context.entry_ids),
+                        context.convert_address,
+                    )?;
                     AttributeValue::Exprloc(expression)
                 }
-                read::AttributeValue::Flag(val) => {
-                    if attr.form() == constants::DW_FORM_flag_present {
-                        AttributeValue::FlagPresent
-                    } else {
-                        AttributeValue::Flag(val)
-                    }
+                // TODO: it would be nice to preserve the flag form.
+                read::AttributeValue::Flag(val) => AttributeValue::Flag(val),
+                read::AttributeValue::DebugAddrBase(_base) => {
+                    // We convert all address indices to addresses,
+                    // so this is unneeded.
+                    return Ok(None);
                 }
                 read::AttributeValue::DebugAddrIndex(index) => {
-                    let val = read_unit.address(index)?;
-                    match convert_address(val) {
+                    let val = context.dwarf.address(context.unit, index)?;
+                    match (context.convert_address)(val) {
                         Some(val) => AttributeValue::Address(val),
                         None => return Err(ConvertError::InvalidAddress),
                     }
                 }
                 read::AttributeValue::UnitRef(val) => {
-                    // TODO: must not be in the skeleton unit
-                    AttributeValue::UnitRef(self.convert_unit_ref(val)?)
+                    if !context.unit.header.is_valid_offset(val) {
+                        return Err(ConvertError::InvalidUnitRef);
+                    }
+                    let id = context
+                        .entry_ids
+                        .get(&val.to_unit_section_offset(context.unit))
+                        .ok_or(ConvertError::InvalidUnitRef)?;
+                    AttributeValue::UnitRef(id.1)
                 }
                 read::AttributeValue::DebugInfoRef(val) => {
-                    // TODO: must not be in the skeleton unit
-                    AttributeValue::DebugInfoRef(self.convert_debug_info_ref(val)?)
+                    // TODO: support relocation of this value
+                    let id = context
+                        .entry_ids
+                        .get(&UnitSectionOffset::DebugInfoOffset(val))
+                        .ok_or(ConvertError::InvalidDebugInfoRef)?;
+                    AttributeValue::DebugInfoRef(Reference::Entry(id.0, id.1))
                 }
                 read::AttributeValue::DebugInfoRefSup(val) => AttributeValue::DebugInfoRefSup(val),
                 read::AttributeValue::DebugLineRef(val) => {
-                    // There should only be a ref to the line program in the CU DIE.
-                    if Some(val)
-                        != read_unit
-                            .line_program
-                            .as_ref()
-                            .map(|program| program.header().offset())
-                    {
+                    // There should only be the line program in the CU DIE which we've already
+                    // converted, so check if it matches that.
+                    if Some(val) == context.line_program_offset {
+                        AttributeValue::LineProgramRef
+                    } else {
                         return Err(ConvertError::InvalidLineRef);
-                    };
-                    AttributeValue::LineProgramRef
+                    }
                 }
                 read::AttributeValue::DebugMacinfoRef(val) => AttributeValue::DebugMacinfoRef(val),
                 read::AttributeValue::DebugMacroRef(val) => AttributeValue::DebugMacroRef(val),
                 read::AttributeValue::LocationListsRef(val) => {
-                    let loc_list = self.convert_location_list(read_unit, val, convert_address)?;
-                    let loc_id = self.unit.locations.add(loc_list);
+                    let iter = context
+                        .dwarf
+                        .locations
+                        .raw_locations(val, context.unit.encoding())?;
+                    let loc_list = LocationList::from(iter, context)?;
+                    let loc_id = context.locations.add(loc_list);
                     AttributeValue::LocationListRef(loc_id)
                 }
+                read::AttributeValue::DebugLocListsBase(_base) => {
+                    // We convert all location list indices to offsets,
+                    // so this is unneeded.
+                    return Ok(None);
+                }
                 read::AttributeValue::DebugLocListsIndex(index) => {
-                    let offset = read_unit.locations_offset(index)?;
-                    let loc_list =
-                        self.convert_location_list(read_unit, offset, convert_address)?;
-                    let loc_id = self.unit.locations.add(loc_list);
+                    let offset = context.dwarf.locations_offset(context.unit, index)?;
+                    let iter = context
+                        .dwarf
+                        .locations
+                        .raw_locations(offset, context.unit.encoding())?;
+                    let loc_list = LocationList::from(iter, context)?;
+                    let loc_id = context.locations.add(loc_list);
                     AttributeValue::LocationListRef(loc_id)
                 }
                 read::AttributeValue::RangeListsRef(offset) => {
-                    let offset = read_unit.ranges_offset_from_raw(offset);
-                    let range_list = self.convert_range_list(read_unit, offset, convert_address)?;
-                    let range_id = self.unit.ranges.add(range_list);
+                    let offset = context.dwarf.ranges_offset_from_raw(context.unit, offset);
+                    let iter = context.dwarf.raw_ranges(context.unit, offset)?;
+                    let range_list = RangeList::from(iter, context)?;
+                    let range_id = context.ranges.add(range_list);
                     AttributeValue::RangeListRef(range_id)
                 }
+                read::AttributeValue::DebugRngListsBase(_base) => {
+                    // We convert all range list indices to offsets,
+                    // so this is unneeded.
+                    return Ok(None);
+                }
                 read::AttributeValue::DebugRngListsIndex(index) => {
-                    let offset = read_unit.ranges_offset(index)?;
-                    let range_list = self.convert_range_list(read_unit, offset, convert_address)?;
-                    let range_id = self.unit.ranges.add(range_list);
+                    let offset = context.dwarf.ranges_offset(context.unit, index)?;
+                    let iter = context
+                        .dwarf
+                        .ranges
+                        .raw_ranges(offset, context.unit.encoding())?;
+                    let range_list = RangeList::from(iter, context)?;
+                    let range_id = context.ranges.add(range_list);
                     AttributeValue::RangeListRef(range_id)
                 }
                 read::AttributeValue::DebugTypesRef(val) => AttributeValue::DebugTypesRef(val),
                 read::AttributeValue::DebugStrRef(offset) => {
-                    let r = read_unit.string(offset)?;
-                    let id = self.strings.add(r.to_slice()?);
+                    let r = context.dwarf.string(offset)?;
+                    let id = context.strings.add(r.to_slice()?);
                     AttributeValue::StringRef(id)
                 }
                 read::AttributeValue::DebugStrRefSup(val) => AttributeValue::DebugStrRefSup(val),
+                read::AttributeValue::DebugStrOffsetsBase(_base) => {
+                    // We convert all string offsets to `.debug_str` references,
+                    // so this is unneeded.
+                    return Ok(None);
+                }
                 read::AttributeValue::DebugStrOffsetsIndex(index) => {
-                    let offset = read_unit.string_offset(index)?;
-                    let r = read_unit.string(offset)?;
-                    let id = self.strings.add(r.to_slice()?);
+                    let offset = context.dwarf.string_offset(context.unit, index)?;
+                    let r = context.dwarf.string(offset)?;
+                    let id = context.strings.add(r.to_slice()?);
                     AttributeValue::StringRef(id)
                 }
                 read::AttributeValue::DebugLineStrRef(offset) => {
-                    let r = read_unit.line_string(offset)?;
-                    let id = self.line_strings.add(r.to_slice()?);
+                    let r = context.dwarf.line_string(offset)?;
+                    let id = context.line_strings.add(r.to_slice()?);
                     AttributeValue::LineStringRef(id)
                 }
                 read::AttributeValue::String(r) => AttributeValue::String(r.to_slice()?.into()),
@@ -2900,243 +1893,23 @@ pub(crate) mod convert {
                 read::AttributeValue::Inline(val) => AttributeValue::Inline(val),
                 read::AttributeValue::Ordering(val) => AttributeValue::Ordering(val),
                 read::AttributeValue::FileIndex(val) => {
-                    AttributeValue::FileIndex(self.convert_file_index(read_unit, val)?)
+                    if val == 0 {
+                        // 0 means not specified, even for version 5.
+                        AttributeValue::FileIndex(None)
+                    } else {
+                        match context.line_program_files.get(val as usize) {
+                            Some(id) => AttributeValue::FileIndex(Some(*id)),
+                            None => return Err(ConvertError::InvalidFileIndex),
+                        }
+                    }
                 }
-                read::AttributeValue::DwoId(DwoId(val)) => AttributeValue::Udata(val),
                 // Should always be a more specific section reference.
                 read::AttributeValue::SecOffset(_) => {
                     return Err(ConvertError::InvalidAttributeValue);
                 }
-                // These are only used for metadata attributes, and should have
-                // been skipped already.
-                read::AttributeValue::DebugAddrBase(_)
-                | read::AttributeValue::DebugLocListsBase(_)
-                | read::AttributeValue::DebugRngListsBase(_)
-                | read::AttributeValue::DebugStrOffsetsBase(_) => {
-                    return Err(ConvertError::InvalidAttributeValue);
-                }
-            })
-        }
-
-        /// Convert an expression.
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert_expression(
-            &self,
-            read_unit: read::UnitRef<'_, R>,
-            expression: read::Expression<R>,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<Expression> {
-            Expression::from(
-                expression,
-                read_unit.encoding(),
-                Some(read_unit),
-                convert_address,
-                self,
-            )
-        }
-
-        /// Convert a file index from a `DW_AT_decl_file` or similar attribute.
-        ///
-        /// [`Self::set_line_program`] must be called before converting
-        /// file index attributes.
-        pub fn convert_file_index(
-            &self,
-            read_unit: read::UnitRef<'_, R>,
-            index: u64,
-        ) -> ConvertResult<Option<FileId>> {
-            if index == 0 && read_unit.encoding().version <= 4 {
-                return Ok(None);
-            }
-            match self.line_program_files.get(index as usize) {
-                Some(id) => Ok(Some(*id)),
-                None => Err(ConvertError::InvalidFileIndex),
-            }
-        }
-
-        /// Convert a location list.
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert_location_list(
-            &self,
-            read_unit: read::UnitRef<'_, R>,
-            offset: LocationListsOffset,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<LocationList> {
-            let iter = read_unit.raw_locations(offset)?;
-            LocationList::from(iter, read_unit, convert_address, self)
-        }
-
-        /// Convert a range list.
-        ///
-        /// See [`Dwarf::from`](crate::write::Dwarf::from) for the meaning of `convert_address`.
-        pub fn convert_range_list(
-            &self,
-            read_unit: read::UnitRef<'_, R>,
-            offset: RangeListsOffset,
-            convert_address: &dyn Fn(u64) -> Option<Address>,
-        ) -> ConvertResult<RangeList> {
-            let iter = read_unit.raw_ranges(offset)?;
-            RangeList::from(iter, read_unit, convert_address)
-        }
-
-        /// Convert a reference to an entry in the same unit.
-        ///
-        /// This conversion doesn't work for references from a skeleton unit,
-        /// but those shouldn't occur in practice.
-        pub fn convert_unit_ref(&self, entry: read::UnitOffset) -> ConvertResult<UnitEntryId> {
-            if !entry.is_in_bounds(&self.read_unit) {
-                return Err(ConvertError::InvalidUnitRef);
-            }
-            let id = self
-                .entry_ids
-                .get(&entry.to_unit_section_offset(&self.read_unit))
-                .ok_or(ConvertError::InvalidUnitRef)?;
-            Ok(id.1)
-        }
-
-        /// Convert a `.debug_info` reference.
-        ///
-        /// This conversion doesn't work for references from a skeleton unit,
-        /// but those shouldn't occur in practice.
-        pub fn convert_debug_info_ref(
-            &self,
-            entry: DebugInfoOffset,
-        ) -> ConvertResult<DebugInfoRef> {
-            // TODO: support relocation of this value
-            let offset = entry
-                .to_unit_section_offset(&self.read_unit)
-                .ok_or(ConvertError::InvalidDebugInfoRef)?;
-            let id = self
-                .entry_ids
-                .get(&offset)
-                .ok_or(ConvertError::InvalidDebugInfoRef)?;
-            Ok(DebugInfoRef::Entry(id.0, id.1))
-        }
-    }
-
-    /// A DIE read by [`ConvertUnit::read_entry`].
-    ///
-    /// This is a simple wrapper that adds some extra information to
-    /// [`read::DebuggingInformationEntry`]. The inner [`Self::read_entry`] is accessible
-    /// via `Deref`.
-    #[derive(Debug)]
-    #[non_exhaustive]
-    pub struct ConvertUnitEntry<'a, R: Reader<Offset = usize>> {
-        /// The unit that this DIE was read from.
-        ///
-        /// This may be a skeleton unit.
-        pub read_unit: read::UnitRef<'a, R>,
-        /// The DIE that was read.
-        pub read_entry: read::DebuggingInformationEntry<R>,
-        /// True if the `DW_AT_sibling` attribute was present.
-        pub sibling: bool,
-        /// The id of the entry that was reserved for this DIE's parent, if any.
-        ///
-        /// You may ignore this value if you wish to use a different parent.
-        /// This is set to `None` if the parent is unknown or is the root DIE.
-        pub parent: Option<UnitEntryId>,
-    }
-
-    impl<'a, R: Reader<Offset = usize>> Deref for ConvertUnitEntry<'a, R> {
-        type Target = read::DebuggingInformationEntry<R>;
-
-        fn deref(&self) -> &Self::Target {
-            &self.read_entry
-        }
-    }
-
-    impl<'a, R: Reader<Offset = usize>> ConvertUnitEntry<'a, R> {
-        /// Return a null entry.
-        ///
-        /// This can be used with [`ConvertUnit::read_entry`],
-        pub fn null(read_unit: read::UnitRef<'a, R>) -> Self {
-            ConvertUnitEntry {
-                read_unit,
-                read_entry: read::DebuggingInformationEntry::null(),
-                sibling: false,
-                parent: None,
-            }
-        }
-
-        /// Read the DIE at the given offset.
-        ///
-        /// This does not affect the state of the reader.
-        /// The returned entry will not have a valid `depth` or `parent`.
-        /// This may be used for entries that were not filtered or reserved.
-        ///
-        /// Returns an error if there is no entry at the given offset.
-        pub fn read(
-            read_unit: read::UnitRef<'a, R>,
-            offset: read::UnitOffset,
-        ) -> ConvertResult<ConvertUnitEntry<'a, R>> {
-            let mut read_entries = read_unit.entries_raw(Some(offset))?;
-            let mut read_entry = read::DebuggingInformationEntry::null();
-            if !read_entries.read_entry(&mut read_entry)? {
-                // Null entry.
-                return Err(read::Error::NoEntryAtGivenOffset(offset.0.into_u64()).into());
+                read::AttributeValue::DwoId(DwoId(val)) => AttributeValue::Udata(val),
             };
-
-            let mut entry = ConvertUnitEntry {
-                read_unit,
-                read_entry,
-                sibling: false,
-                parent: None,
-            };
-            entry.filter_attributes();
-            Ok(entry)
-        }
-
-        fn filter_attributes(&mut self) {
-            self.sibling = false;
-            self.read_entry.attrs.retain(|attr| {
-                match attr.name() {
-                    // This may point to a null entry, so we have to treat it differently.
-                    constants::DW_AT_sibling => {
-                        self.sibling = true;
-                        false
-                    }
-                    // Skip DWARF metadata attributes.
-                    // TODO: should DWO attributes be conditionally kept?
-                    constants::DW_AT_str_offsets_base
-                    | constants::DW_AT_addr_base
-                    | constants::DW_AT_rnglists_base
-                    | constants::DW_AT_loclists_base
-                    | constants::DW_AT_dwo_name
-                    | constants::DW_AT_GNU_addr_base
-                    | constants::DW_AT_GNU_ranges_base
-                    | constants::DW_AT_GNU_dwo_name
-                    | constants::DW_AT_GNU_dwo_id => false,
-                    _ => true,
-                }
-            });
-        }
-    }
-
-    pub(crate) trait ConvertDebugInfoRef {
-        fn convert_unit_ref(&self, entry: read::UnitOffset) -> ConvertResult<UnitEntryId>;
-        fn convert_debug_info_ref(&self, entry: DebugInfoOffset) -> ConvertResult<DebugInfoRef>;
-    }
-
-    impl<'a, R: Reader<Offset = usize>> ConvertDebugInfoRef for ConvertUnit<'a, R> {
-        fn convert_unit_ref(&self, entry: read::UnitOffset) -> ConvertResult<UnitEntryId> {
-            ConvertUnit::convert_unit_ref(self, entry)
-        }
-
-        fn convert_debug_info_ref(&self, entry: DebugInfoOffset) -> ConvertResult<DebugInfoRef> {
-            ConvertUnit::convert_debug_info_ref(self, entry)
-        }
-    }
-
-    pub(crate) struct NoConvertDebugInfoRef;
-
-    impl ConvertDebugInfoRef for NoConvertDebugInfoRef {
-        fn convert_unit_ref(&self, _entry: read::UnitOffset) -> ConvertResult<UnitEntryId> {
-            Err(ConvertError::InvalidUnitRef)
-        }
-
-        fn convert_debug_info_ref(&self, _entry: DebugInfoOffset) -> ConvertResult<DebugInfoRef> {
-            Err(ConvertError::InvalidDebugInfoRef)
+            Ok(Some(to))
         }
     }
 }
@@ -3145,19 +1918,27 @@ pub(crate) mod convert {
 #[cfg(feature = "read")]
 mod tests {
     use super::*;
-    use crate::LittleEndian;
-    use crate::common::LineEncoding;
+    use crate::common::{
+        DebugAddrBase, DebugLocListsBase, DebugRngListsBase, DebugStrOffsetsBase, LineEncoding,
+    };
     use crate::constants;
     use crate::read;
     use crate::write::{
-        Dwarf, DwarfUnit, EndianVec, LineString, Location, LocationList, Range, RangeList,
+        DebugLine, DebugLineStr, DebugStr, DwarfUnit, EndianVec, LineString, LineStringTable,
+        Location, LocationList, LocationListTable, Range, RangeList, RangeListOffsets,
+        RangeListTable, StringTable,
     };
-    use core::mem;
+    use crate::LittleEndian;
+    use std::collections::HashMap;
+    use std::mem;
 
     #[test]
+    #[allow(clippy::cyclomatic_complexity)]
     fn test_unit_table() {
-        let mut dwarf = Dwarf::new();
-        let unit_id1 = dwarf.units.add(Unit::new(
+        let mut strings = StringTable::default();
+
+        let mut units = UnitTable::default();
+        let unit_id1 = units.add(Unit::new(
             Encoding {
                 version: 4,
                 address_size: 8,
@@ -3165,7 +1946,7 @@ mod tests {
             },
             LineProgram::none(),
         ));
-        let unit2 = dwarf.units.add(Unit::new(
+        let unit2 = units.add(Unit::new(
             Encoding {
                 version: 2,
                 address_size: 4,
@@ -3173,7 +1954,7 @@ mod tests {
             },
             LineProgram::none(),
         ));
-        let unit3 = dwarf.units.add(Unit::new(
+        let unit3 = units.add(Unit::new(
             Encoding {
                 version: 5,
                 address_size: 4,
@@ -3181,9 +1962,9 @@ mod tests {
             },
             LineProgram::none(),
         ));
-        assert_eq!(dwarf.units.count(), 3);
+        assert_eq!(units.count(), 3);
         {
-            let unit1 = dwarf.units.get_mut(unit_id1);
+            let unit1 = units.get_mut(unit_id1);
             assert_eq!(unit1.version(), 4);
             assert_eq!(unit1.address_size(), 8);
             assert_eq!(unit1.format(), Format::Dwarf32);
@@ -3224,7 +2005,7 @@ mod tests {
                 assert_eq!(child1.get(constants::DW_AT_name), Some(&tmp));
 
                 // Test attrs_mut
-                let name = AttributeValue::StringRef(dwarf.strings.add(&b"child1"[..]));
+                let name = AttributeValue::StringRef(strings.add(&b"child1"[..]));
                 {
                     let attr = child1.attrs_mut().next().unwrap();
                     assert_eq!(attr.name(), constants::DW_AT_name);
@@ -3244,7 +2025,7 @@ mod tests {
                 assert_eq!(child2.get(constants::DW_AT_name), Some(&tmp));
 
                 // Test replace
-                let name = AttributeValue::StringRef(dwarf.strings.add(&b"child2"[..]));
+                let name = AttributeValue::StringRef(strings.add(&b"child2"[..]));
                 child2.set(constants::DW_AT_name, name.clone());
                 assert_eq!(child2.get(constants::DW_AT_name), Some(&name));
             }
@@ -3258,7 +2039,7 @@ mod tests {
             }
         }
         {
-            let unit2 = dwarf.units.get(unit2);
+            let unit2 = units.get(unit2);
             assert_eq!(unit2.version(), 2);
             assert_eq!(unit2.address_size(), 4);
             assert_eq!(unit2.format(), Format::Dwarf64);
@@ -3273,36 +2054,52 @@ mod tests {
         }
 
         let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        dwarf.write(&mut sections).unwrap();
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = strings.write(&mut sections.debug_str).unwrap();
+        units
+            .write(&mut sections, &debug_line_str_offsets, &debug_str_offsets)
+            .unwrap();
 
-        let read_dwarf = sections.read(LittleEndian);
-        let mut read_units = read_dwarf.units();
+        println!("{:?}", sections.debug_str);
+        println!("{:?}", sections.debug_info);
+        println!("{:?}", sections.debug_abbrev);
+
+        let dwarf = read::Dwarf {
+            debug_abbrev: read::DebugAbbrev::new(sections.debug_abbrev.slice(), LittleEndian),
+            debug_info: read::DebugInfo::new(sections.debug_info.slice(), LittleEndian),
+            debug_str: read::DebugStr::new(sections.debug_str.slice(), LittleEndian),
+            ..Default::default()
+        };
+        let mut read_units = dwarf.units();
 
         {
             let read_unit1 = read_units.next().unwrap().unwrap();
-            let unit1 = dwarf.units.get(unit_id1);
+            let unit1 = units.get(unit_id1);
             assert_eq!(unit1.version(), read_unit1.version());
             assert_eq!(unit1.address_size(), read_unit1.address_size());
             assert_eq!(unit1.format(), read_unit1.format());
 
-            let read_unit1 = read_dwarf.unit(read_unit1).unwrap();
+            let read_unit1 = dwarf.unit(read_unit1).unwrap();
             let mut read_entries = read_unit1.entries();
 
             let root = unit1.get(unit1.root());
             {
-                let read_root = read_entries.next_dfs().unwrap().unwrap();
-                assert_eq!(read_root.depth(), 0);
+                let (depth, read_root) = read_entries.next_dfs().unwrap().unwrap();
+                assert_eq!(depth, 0);
                 assert_eq!(root.tag(), read_root.tag());
                 assert!(read_root.has_children());
 
                 let producer = match root.get(constants::DW_AT_producer).unwrap() {
-                    AttributeValue::String(producer) => &**producer,
+                    AttributeValue::String(ref producer) => &**producer,
                     otherwise => panic!("unexpected {:?}", otherwise),
                 };
                 assert_eq!(producer, b"root");
-                let read_producer = read_root.attr_value(constants::DW_AT_producer).unwrap();
+                let read_producer = read_root
+                    .attr_value(constants::DW_AT_producer)
+                    .unwrap()
+                    .unwrap();
                 assert_eq!(
-                    read_dwarf
+                    dwarf
                         .attr_string(&read_unit1, read_producer)
                         .unwrap()
                         .slice(),
@@ -3316,8 +2113,8 @@ mod tests {
                 let child = children.next().unwrap();
                 assert_eq!(child, UnitEntryId::new(unit1.base_id, 1));
                 let child = unit1.get(child);
-                let read_child = read_entries.next_dfs().unwrap().unwrap();
-                assert_eq!(read_child.depth(), 1);
+                let (depth, read_child) = read_entries.next_dfs().unwrap().unwrap();
+                assert_eq!(depth, 1);
                 assert_eq!(child.tag(), read_child.tag());
                 assert!(!read_child.has_children());
 
@@ -3325,14 +2122,14 @@ mod tests {
                     AttributeValue::StringRef(name) => *name,
                     otherwise => panic!("unexpected {:?}", otherwise),
                 };
-                let name = dwarf.strings.get(name);
+                let name = strings.get(name);
                 assert_eq!(name, b"child1");
-                let read_name = read_child.attr_value(constants::DW_AT_name).unwrap();
+                let read_name = read_child
+                    .attr_value(constants::DW_AT_name)
+                    .unwrap()
+                    .unwrap();
                 assert_eq!(
-                    read_dwarf
-                        .attr_string(&read_unit1, read_name)
-                        .unwrap()
-                        .slice(),
+                    dwarf.attr_string(&read_unit1, read_name).unwrap().slice(),
                     name
                 );
             }
@@ -3341,8 +2138,8 @@ mod tests {
                 let child = children.next().unwrap();
                 assert_eq!(child, UnitEntryId::new(unit1.base_id, 2));
                 let child = unit1.get(child);
-                let read_child = read_entries.next_dfs().unwrap().unwrap();
-                assert_eq!(read_child.depth(), 1);
+                let (depth, read_child) = read_entries.next_dfs().unwrap().unwrap();
+                assert_eq!(depth, 0);
                 assert_eq!(child.tag(), read_child.tag());
                 assert!(!read_child.has_children());
 
@@ -3350,14 +2147,14 @@ mod tests {
                     AttributeValue::StringRef(name) => *name,
                     otherwise => panic!("unexpected {:?}", otherwise),
                 };
-                let name = dwarf.strings.get(name);
+                let name = strings.get(name);
                 assert_eq!(name, b"child2");
-                let read_name = read_child.attr_value(constants::DW_AT_name).unwrap();
+                let read_name = read_child
+                    .attr_value(constants::DW_AT_name)
+                    .unwrap()
+                    .unwrap();
                 assert_eq!(
-                    read_dwarf
-                        .attr_string(&read_unit1, read_name)
-                        .unwrap()
-                        .slice(),
+                    dwarf.attr_string(&read_unit1, read_name).unwrap().slice(),
                     name
                 );
             }
@@ -3367,18 +2164,18 @@ mod tests {
 
         {
             let read_unit2 = read_units.next().unwrap().unwrap();
-            let unit2 = dwarf.units.get(unit2);
+            let unit2 = units.get(unit2);
             assert_eq!(unit2.version(), read_unit2.version());
             assert_eq!(unit2.address_size(), read_unit2.address_size());
             assert_eq!(unit2.format(), read_unit2.format());
 
-            let abbrevs = read_dwarf.abbreviations(&read_unit2).unwrap();
+            let abbrevs = dwarf.abbreviations(&read_unit2).unwrap();
             let mut read_entries = read_unit2.entries(&abbrevs);
 
             {
                 let root = unit2.get(unit2.root());
-                let read_root = read_entries.next_dfs().unwrap().unwrap();
-                assert_eq!(read_root.depth(), 0);
+                let (depth, read_root) = read_entries.next_dfs().unwrap().unwrap();
+                assert_eq!(depth, 0);
                 assert_eq!(root.tag(), read_root.tag());
                 assert!(!read_root.has_children());
             }
@@ -3388,18 +2185,18 @@ mod tests {
 
         {
             let read_unit3 = read_units.next().unwrap().unwrap();
-            let unit3 = dwarf.units.get(unit3);
+            let unit3 = units.get(unit3);
             assert_eq!(unit3.version(), read_unit3.version());
             assert_eq!(unit3.address_size(), read_unit3.address_size());
             assert_eq!(unit3.format(), read_unit3.format());
 
-            let abbrevs = read_dwarf.abbreviations(&read_unit3).unwrap();
+            let abbrevs = dwarf.abbreviations(&read_unit3).unwrap();
             let mut read_entries = read_unit3.entries(&abbrevs);
 
             {
                 let root = unit3.get(unit3.root());
-                let read_root = read_entries.next_dfs().unwrap().unwrap();
-                assert_eq!(read_root.depth(), 0);
+                let (depth, read_root) = read_entries.next_dfs().unwrap().unwrap();
+                assert_eq!(depth, 0);
                 assert_eq!(root.tag(), read_root.tag());
                 assert!(!read_root.has_children());
             }
@@ -3409,15 +2206,22 @@ mod tests {
 
         assert!(read_units.next().unwrap().is_none());
 
-        let convert_dwarf =
-            Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address))).unwrap();
-        assert_eq!(convert_dwarf.units.count(), dwarf.units.count());
+        let mut convert_line_strings = LineStringTable::default();
+        let mut convert_strings = StringTable::default();
+        let convert_units = UnitTable::from(
+            &dwarf,
+            &mut convert_line_strings,
+            &mut convert_strings,
+            &|address| Some(Address::Constant(address)),
+        )
+        .unwrap();
+        assert_eq!(convert_units.count(), units.count());
 
-        for i in 0..convert_dwarf.units.count() {
-            let unit_id = dwarf.units.id(i);
-            let unit = dwarf.units.get(unit_id);
-            let convert_unit_id = convert_dwarf.units.id(i);
-            let convert_unit = convert_dwarf.units.get(convert_unit_id);
+        for i in 0..convert_units.count() {
+            let unit_id = units.id(i);
+            let unit = units.get(unit_id);
+            let convert_unit_id = convert_units.id(i);
+            let convert_unit = convert_units.get(convert_unit_id);
             assert_eq!(convert_unit.version(), unit.version());
             assert_eq!(convert_unit.address_size(), unit.address_size());
             assert_eq!(convert_unit.format(), unit.format());
@@ -3434,8 +2238,21 @@ mod tests {
 
     #[test]
     fn test_attribute_value() {
-        let string_data = "string data";
-        let line_string_data = "line string data";
+        // Create a string table and a string with a non-zero id/offset.
+        let mut strings = StringTable::default();
+        strings.add("string one");
+        let string_id = strings.add("string two");
+        let mut debug_str = DebugStr::from(EndianVec::new(LittleEndian));
+        let debug_str_offsets = strings.write(&mut debug_str).unwrap();
+        let read_debug_str = read::DebugStr::new(debug_str.slice(), LittleEndian);
+
+        let mut line_strings = LineStringTable::default();
+        line_strings.add("line string one");
+        let line_string_id = line_strings.add("line string two");
+        let mut debug_line_str = DebugLineStr::from(EndianVec::new(LittleEndian));
+        let debug_line_str_offsets = line_strings.write(&mut debug_line_str).unwrap();
+        let read_debug_line_str =
+            read::DebugLineStr::from(read::EndianSlice::new(debug_line_str.slice(), LittleEndian));
 
         let data = vec![1, 2, 3, 4];
         let read_data = read::EndianSlice::new(&[1, 2, 3, 4], LittleEndian);
@@ -3447,16 +2264,18 @@ mod tests {
             LittleEndian,
         ));
 
-        let range = RangeList(vec![Range::StartEnd {
+        let mut ranges = RangeListTable::default();
+        let range_id = ranges.add(RangeList(vec![Range::StartEnd {
             begin: Address::Constant(0x1234),
             end: Address::Constant(0x2345),
-        }]);
+        }]));
 
-        let location = LocationList(vec![Location::StartEnd {
+        let mut locations = LocationListTable::default();
+        let loc_id = locations.add(LocationList(vec![Location::StartEnd {
             begin: Address::Constant(0x1234),
             end: Address::Constant(0x2345),
             data: expression.clone(),
-        }]);
+        }]));
 
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
@@ -3467,18 +2286,38 @@ mod tests {
                         address_size,
                     };
 
-                    let mut dwarf = Dwarf::new();
-                    let unit = dwarf.units.add(Unit::new(encoding, LineProgram::none()));
-                    let unit = dwarf.units.get_mut(unit);
-                    let loc_id = unit.locations.add(location.clone());
-                    let range_id = unit.ranges.add(range.clone());
-                    // Create a string with a non-zero id/offset.
-                    dwarf.strings.add("dummy string");
-                    let string_id = dwarf.strings.add(string_data);
-                    dwarf.line_strings.add("dummy line string");
-                    let line_string_id = dwarf.line_strings.add(line_string_data);
+                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
+                    let range_list_offsets = ranges.write(&mut sections, encoding).unwrap();
+                    let loc_list_offsets = locations.write(&mut sections, encoding, None).unwrap();
 
-                    let mut attributes = vec![
+                    let read_debug_ranges =
+                        read::DebugRanges::new(sections.debug_ranges.slice(), LittleEndian);
+                    let read_debug_rnglists =
+                        read::DebugRngLists::new(sections.debug_rnglists.slice(), LittleEndian);
+
+                    let read_debug_loc =
+                        read::DebugLoc::new(sections.debug_loc.slice(), LittleEndian);
+                    let read_debug_loclists =
+                        read::DebugLocLists::new(sections.debug_loclists.slice(), LittleEndian);
+
+                    let mut units = UnitTable::default();
+                    let unit = units.add(Unit::new(encoding, LineProgram::none()));
+                    let unit = units.get(unit);
+                    let encoding = Encoding {
+                        format,
+                        version,
+                        address_size,
+                    };
+                    let from_unit = read::UnitHeader::new(
+                        encoding,
+                        0,
+                        read::UnitType::Compilation,
+                        DebugAbbrevOffset(0),
+                        DebugInfoOffset(0).into(),
+                        read::EndianSlice::new(&[], LittleEndian),
+                    );
+
+                    for &(ref name, ref value, ref expect_value) in &[
                         (
                             constants::DW_AT_name,
                             AttributeValue::Address(Address::Constant(0x1234)),
@@ -3511,11 +2350,6 @@ mod tests {
                         ),
                         (
                             constants::DW_AT_name,
-                            AttributeValue::Data16(0x1234),
-                            read::AttributeValue::Data16(0x1234),
-                        ),
-                        (
-                            constants::DW_AT_name,
                             AttributeValue::Sdata(0x1234),
                             read::AttributeValue::Sdata(0x1234),
                         ),
@@ -3526,13 +2360,30 @@ mod tests {
                         ),
                         (
                             constants::DW_AT_name,
+                            AttributeValue::Exprloc(expression.clone()),
+                            read::AttributeValue::Exprloc(read_expression),
+                        ),
+                        (
+                            constants::DW_AT_name,
                             AttributeValue::Flag(false),
                             read::AttributeValue::Flag(false),
                         ),
+                        /*
+                        (
+                            constants::DW_AT_name,
+                            AttributeValue::FlagPresent,
+                            read::AttributeValue::Flag(true),
+                        ),
+                        */
                         (
                             constants::DW_AT_name,
                             AttributeValue::DebugInfoRefSup(DebugInfoOffset(0x1234)),
                             read::AttributeValue::DebugInfoRefSup(DebugInfoOffset(0x1234)),
+                        ),
+                        (
+                            constants::DW_AT_location,
+                            AttributeValue::LocationListRef(loc_id),
+                            read::AttributeValue::SecOffset(loc_list_offsets.get(loc_id).0),
                         ),
                         (
                             constants::DW_AT_macro_info,
@@ -3545,14 +2396,31 @@ mod tests {
                             read::AttributeValue::SecOffset(0x1234),
                         ),
                         (
+                            constants::DW_AT_ranges,
+                            AttributeValue::RangeListRef(range_id),
+                            read::AttributeValue::SecOffset(range_list_offsets.get(range_id).0),
+                        ),
+                        (
                             constants::DW_AT_name,
                             AttributeValue::DebugTypesRef(DebugTypeSignature(0x1234)),
                             read::AttributeValue::DebugTypesRef(DebugTypeSignature(0x1234)),
                         ),
                         (
                             constants::DW_AT_name,
+                            AttributeValue::StringRef(string_id),
+                            read::AttributeValue::DebugStrRef(debug_str_offsets.get(string_id)),
+                        ),
+                        (
+                            constants::DW_AT_name,
                             AttributeValue::DebugStrRefSup(DebugStrOffset(0x1234)),
                             read::AttributeValue::DebugStrRefSup(DebugStrOffset(0x1234)),
+                        ),
+                        (
+                            constants::DW_AT_name,
+                            AttributeValue::LineStringRef(line_string_id),
+                            read::AttributeValue::DebugLineStrRef(
+                                debug_line_str_offsets.get(line_string_id),
+                            ),
                         ),
                         (
                             constants::DW_AT_name,
@@ -3619,215 +2487,101 @@ mod tests {
                             AttributeValue::Inline(constants::DwInl(0x12)),
                             read::AttributeValue::Udata(0x12),
                         ),
-                    ];
-                    let mut attributes2 = Vec::new();
-                    if version >= 4 {
-                        attributes.push((
-                            constants::DW_AT_location,
-                            AttributeValue::Exprloc(expression.clone()),
-                            read::AttributeValue::Exprloc(read_expression),
-                        ));
-                    } else {
-                        attributes.push((
-                            constants::DW_AT_location,
-                            AttributeValue::Exprloc(expression.clone()),
-                            read::AttributeValue::Block(read_expression.0),
-                        ));
-                    }
-                    if version >= 4 {
-                        attributes.push((
-                            constants::DW_AT_name,
-                            AttributeValue::FlagPresent,
-                            read::AttributeValue::Flag(true),
-                        ));
-                    } else {
-                        attributes2.push((
-                            constants::DW_AT_name,
-                            AttributeValue::FlagPresent,
-                            read::AttributeValue::Flag(true),
-                            AttributeValue::Flag(true),
-                        ));
-                    };
-                    if version >= 5 {
-                        attributes.push((
-                            constants::DW_AT_language,
-                            AttributeValue::ImplicitConst(0x12),
-                            read::AttributeValue::Sdata(0x12),
-                        ));
-                    } else {
-                        attributes2.push((
-                            constants::DW_AT_language,
-                            AttributeValue::ImplicitConst(0x12),
-                            read::AttributeValue::Sdata(0x12),
-                            AttributeValue::Language(constants::DwLang(0x12)),
-                        ));
-                    }
-
-                    let mut add_attribute = |name, value| {
-                        let entry_id = unit.add(unit.root(), constants::DW_TAG_subprogram);
-                        let entry = unit.get_mut(entry_id);
-                        entry.set(name, value);
-                    };
-                    for (name, value, _) in &attributes {
-                        add_attribute(*name, value.clone());
-                    }
-                    for (name, value, _, _) in &attributes2 {
-                        add_attribute(*name, value.clone());
-                    }
-                    add_attribute(
-                        constants::DW_AT_location,
-                        AttributeValue::LocationListRef(loc_id),
-                    );
-                    add_attribute(
-                        constants::DW_AT_ranges,
-                        AttributeValue::RangeListRef(range_id),
-                    );
-                    add_attribute(constants::DW_AT_name, AttributeValue::StringRef(string_id));
-                    add_attribute(
-                        constants::DW_AT_name,
-                        AttributeValue::LineStringRef(line_string_id),
-                    );
-
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-
-                    let read_dwarf = sections.read(LittleEndian);
-                    let mut read_units = read_dwarf.units();
-                    let read_unit = read_units.next().unwrap().unwrap();
-                    let read_unit = read_dwarf.unit(read_unit).unwrap();
-                    let read_unit = read_unit.unit_ref(&read_dwarf);
-                    let mut read_entries = read_unit.entries();
-                    let _root = read_entries.next_dfs().unwrap().unwrap();
-
-                    let mut get_attribute = |name| {
-                        let entry = read_entries.next_dfs().unwrap().unwrap();
-                        *entry.attr(name).unwrap()
-                    };
-                    for (name, _, expect_value) in &attributes {
-                        let read_value = &get_attribute(*name).raw_value();
-                        // read::AttributeValue is invariant in the lifetime of R.
-                        // The lifetimes here are all okay, so transmute it.
-                        let read_value = unsafe {
-                            mem::transmute::<
-                                &read::AttributeValue<read::EndianSlice<'_, LittleEndian>>,
-                                &read::AttributeValue<read::EndianSlice<'_, LittleEndian>>,
-                            >(read_value)
+                    ][..]
+                    {
+                        let form = value.form(encoding).unwrap();
+                        let attr = Attribute {
+                            name: *name,
+                            value: value.clone(),
                         };
-                        assert_eq!(read_value, expect_value);
-                    }
-                    for (name, _, expect_value, _) in &attributes2 {
-                        let read_value = &get_attribute(*name).raw_value();
-                        // read::AttributeValue is invariant in the lifetime of R.
-                        // The lifetimes here are all okay, so transmute it.
-                        let read_value = unsafe {
-                            mem::transmute::<
-                                &read::AttributeValue<read::EndianSlice<'_, LittleEndian>>,
-                                &read::AttributeValue<read::EndianSlice<'_, LittleEndian>>,
-                            >(read_value)
-                        };
-                        assert_eq!(read_value, expect_value);
-                    }
 
-                    let read_attr = get_attribute(constants::DW_AT_location).value();
-                    let read::AttributeValue::LocationListsRef(read_loc_offset) = read_attr else {
-                        panic!("unexpected {:?}", read_attr);
-                    };
-                    let mut read_locations = read_unit.locations(read_loc_offset).unwrap();
-                    let read_location = read_locations.next().unwrap().unwrap();
-                    assert_eq!(read_location.range.begin, 0x1234);
-                    assert_eq!(read_location.range.end, 0x2345);
-                    assert_eq!(read_location.data, read_expression);
-
-                    let read_attr = get_attribute(constants::DW_AT_ranges).value();
-                    let read::AttributeValue::RangeListsRef(read_range_offset) = read_attr else {
-                        panic!("unexpected {:?}", read_attr);
-                    };
-                    let read_range_offset = read_unit.ranges_offset_from_raw(read_range_offset);
-                    let mut read_ranges = read_unit.ranges(read_range_offset).unwrap();
-                    let read_range = read_ranges.next().unwrap().unwrap();
-                    assert_eq!(read_range.begin, 0x1234);
-                    assert_eq!(read_range.end, 0x2345);
-
-                    let read_string = get_attribute(constants::DW_AT_name).raw_value();
-                    let read::AttributeValue::DebugStrRef(read_string_offset) = read_string else {
-                        panic!("unexpected {:?}", read_string);
-                    };
-                    assert_eq!(
-                        read_dwarf.string(read_string_offset).unwrap().slice(),
-                        string_data.as_bytes()
-                    );
-
-                    let read_line_string = get_attribute(constants::DW_AT_name).raw_value();
-                    let read::AttributeValue::DebugLineStrRef(read_line_string_offset) =
-                        read_line_string
-                    else {
-                        panic!("unexpected {:?}", read_line_string);
-                    };
-                    assert_eq!(
-                        read_dwarf
-                            .line_string(read_line_string_offset)
-                            .unwrap()
-                            .slice(),
-                        line_string_data.as_bytes()
-                    );
-
-                    let convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
+                        let offsets = UnitOffsets::none();
+                        let line_program_offset = None;
+                        let mut debug_info_refs = Vec::new();
+                        let mut unit_refs = Vec::new();
+                        let mut debug_info = DebugInfo::from(EndianVec::new(LittleEndian));
+                        attr.value
+                            .write(
+                                &mut debug_info,
+                                &mut debug_info_refs,
+                                &mut unit_refs,
+                                &unit,
+                                &offsets,
+                                line_program_offset,
+                                &debug_line_str_offsets,
+                                &debug_str_offsets,
+                                &range_list_offsets,
+                                &loc_list_offsets,
+                            )
                             .unwrap();
-                    let convert_unit = convert_dwarf.units.get(convert_dwarf.units.id(0));
-                    let convert_root = convert_unit.get(convert_unit.root());
-                    let mut convert_entries = convert_root.children();
 
-                    let mut get_convert_attr = |name| {
-                        let convert_entry = convert_unit.get(*convert_entries.next().unwrap());
-                        convert_entry.get(name).unwrap()
-                    };
-                    for (name, attr, _) in &attributes {
-                        let convert_attr = get_convert_attr(*name);
+                        let spec = read::AttributeSpecification::new(*name, form, None);
+                        let mut r = read::EndianSlice::new(debug_info.slice(), LittleEndian);
+                        let read_attr = read::parse_attribute(&mut r, encoding, spec).unwrap();
+                        let read_value = &read_attr.raw_value();
+                        // read::AttributeValue is invariant in the lifetime of R.
+                        // The lifetimes here are all okay, so transmute it.
+                        let read_value = unsafe {
+                            mem::transmute::<
+                                &read::AttributeValue<read::EndianSlice<LittleEndian>>,
+                                &read::AttributeValue<read::EndianSlice<LittleEndian>>,
+                            >(read_value)
+                        };
+                        assert_eq!(read_value, expect_value);
+
+                        let dwarf = read::Dwarf {
+                            debug_str: read_debug_str.clone(),
+                            debug_line_str: read_debug_line_str.clone(),
+                            ranges: read::RangeLists::new(read_debug_ranges, read_debug_rnglists),
+                            locations: read::LocationLists::new(
+                                read_debug_loc,
+                                read_debug_loclists,
+                            ),
+                            ..Default::default()
+                        };
+
+                        let unit = read::Unit {
+                            header: from_unit,
+                            abbreviations: read::Abbreviations::default(),
+                            name: None,
+                            comp_dir: None,
+                            low_pc: 0,
+                            str_offsets_base: DebugStrOffsetsBase(0),
+                            addr_base: DebugAddrBase(0),
+                            loclists_base: DebugLocListsBase(0),
+                            rnglists_base: DebugRngListsBase(0),
+                            line_program: None,
+                            dwo_id: None,
+                        };
+
+                        let mut context = convert::ConvertUnitContext {
+                            dwarf: &dwarf,
+                            unit: &unit,
+                            line_strings: &mut line_strings,
+                            strings: &mut strings,
+                            ranges: &mut ranges,
+                            locations: &mut locations,
+                            convert_address: &|address| Some(Address::Constant(address)),
+                            base_address: Address::Constant(0),
+                            line_program_offset: None,
+                            line_program_files: Vec::new(),
+                            entry_ids: &HashMap::new(),
+                        };
+
+                        let convert_attr =
+                            Attribute::from(&mut context, &read_attr).unwrap().unwrap();
                         assert_eq!(convert_attr, attr);
                     }
-                    for (name, _, _, attr) in &attributes2 {
-                        let convert_attr = get_convert_attr(*name);
-                        assert_eq!(convert_attr, attr);
-                    }
-
-                    let convert_attr = get_convert_attr(constants::DW_AT_location);
-                    let AttributeValue::LocationListRef(convert_loc_id) = convert_attr else {
-                        panic!("unexpected {:?}", convert_attr);
-                    };
-                    let convert_location = convert_unit.locations.get(*convert_loc_id);
-                    assert_eq!(*convert_location, location);
-
-                    let convert_attr = get_convert_attr(constants::DW_AT_ranges);
-                    let AttributeValue::RangeListRef(convert_range_id) = convert_attr else {
-                        panic!("unexpected {:?}", convert_attr);
-                    };
-                    let convert_range = convert_unit.ranges.get(*convert_range_id);
-                    assert_eq!(*convert_range, range);
-
-                    let convert_attr = get_convert_attr(constants::DW_AT_name);
-                    let AttributeValue::StringRef(convert_string_id) = convert_attr else {
-                        panic!("unexpected {:?}", convert_attr);
-                    };
-                    let convert_string = convert_dwarf.strings.get(*convert_string_id);
-                    assert_eq!(convert_string, string_data.as_bytes());
-
-                    let convert_attr = get_convert_attr(constants::DW_AT_name);
-                    let AttributeValue::LineStringRef(convert_line_string_id) = convert_attr else {
-                        panic!("unexpected {:?}", convert_attr);
-                    };
-                    let convert_line_string =
-                        convert_dwarf.line_strings.get(*convert_line_string_id);
-                    assert_eq!(convert_line_string, line_string_data.as_bytes());
                 }
             }
         }
     }
 
     #[test]
+    #[allow(clippy::cyclomatic_complexity)]
     fn test_unit_ref() {
-        let mut dwarf = Dwarf::new();
-        let unit_id1 = dwarf.units.add(Unit::new(
+        let mut units = UnitTable::default();
+        let unit_id1 = units.add(Unit::new(
             Encoding {
                 version: 4,
                 address_size: 8,
@@ -3835,8 +2589,8 @@ mod tests {
             },
             LineProgram::none(),
         ));
-        assert_eq!(unit_id1, dwarf.units.id(0));
-        let unit_id2 = dwarf.units.add(Unit::new(
+        assert_eq!(unit_id1, units.id(0));
+        let unit_id2 = units.add(Unit::new(
             Encoding {
                 version: 2,
                 address_size: 4,
@@ -3844,13 +2598,13 @@ mod tests {
             },
             LineProgram::none(),
         ));
-        assert_eq!(unit_id2, dwarf.units.id(1));
-        let unit1_child1 = UnitEntryId::new(dwarf.units.get(unit_id1).base_id, 1);
-        let unit1_child2 = UnitEntryId::new(dwarf.units.get(unit_id1).base_id, 2);
-        let unit2_child1 = UnitEntryId::new(dwarf.units.get(unit_id2).base_id, 1);
-        let unit2_child2 = UnitEntryId::new(dwarf.units.get(unit_id2).base_id, 2);
+        assert_eq!(unit_id2, units.id(1));
+        let unit1_child1 = UnitEntryId::new(units.get(unit_id1).base_id, 1);
+        let unit1_child2 = UnitEntryId::new(units.get(unit_id1).base_id, 2);
+        let unit2_child1 = UnitEntryId::new(units.get(unit_id2).base_id, 1);
+        let unit2_child2 = UnitEntryId::new(units.get(unit_id2).base_id, 2);
         {
-            let unit1 = dwarf.units.get_mut(unit_id1);
+            let unit1 = units.get_mut(unit_id1);
             let root = unit1.root();
             let child_id1 = unit1.add(root, constants::DW_TAG_subprogram);
             assert_eq!(child_id1, unit1_child1);
@@ -3864,12 +2618,12 @@ mod tests {
                 let child2 = unit1.get_mut(child_id2);
                 child2.set(
                     constants::DW_AT_type,
-                    AttributeValue::DebugInfoRef(DebugInfoRef::Entry(unit_id2, unit2_child1)),
+                    AttributeValue::DebugInfoRef(Reference::Entry(unit_id2, unit2_child1)),
                 );
             }
         }
         {
-            let unit2 = dwarf.units.get_mut(unit_id2);
+            let unit2 = units.get_mut(unit_id2);
             let root = unit2.root();
             let child_id1 = unit2.add(root, constants::DW_TAG_subprogram);
             assert_eq!(child_id1, unit2_child1);
@@ -3883,69 +2637,106 @@ mod tests {
                 let child2 = unit2.get_mut(child_id2);
                 child2.set(
                     constants::DW_AT_type,
-                    AttributeValue::DebugInfoRef(DebugInfoRef::Entry(unit_id1, unit1_child1)),
+                    AttributeValue::DebugInfoRef(Reference::Entry(unit_id1, unit1_child1)),
                 );
             }
         }
 
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
         let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        dwarf.write(&mut sections).unwrap();
+        let debug_info_offsets = units
+            .write(&mut sections, &debug_line_str_offsets, &debug_str_offsets)
+            .unwrap();
 
-        let read_dwarf = sections.read(LittleEndian);
-        let mut read_units = read_dwarf.units();
+        println!("{:?}", sections.debug_info);
+        println!("{:?}", sections.debug_abbrev);
 
-        let read_unit = read_units.next().unwrap().unwrap();
-        let abbrevs = read_dwarf.abbreviations(&read_unit).unwrap();
-        let mut read_entries = read_unit.entries(&abbrevs);
-        let _root = read_entries.next_dfs().unwrap().unwrap();
-        let entry = read_entries.next_dfs().unwrap().unwrap();
-        let read_unit1_child1_attr = entry.attr_value(constants::DW_AT_type);
-        let read_unit1_child1_section_offset =
-            entry.offset().to_debug_info_offset(&read_unit).unwrap();
-        let entry = read_entries.next_dfs().unwrap().unwrap();
-        let read_unit1_child2_attr = entry.attr_value(constants::DW_AT_type);
-        let read_unit1_child2_offset = entry.offset();
+        let dwarf = read::Dwarf {
+            debug_abbrev: read::DebugAbbrev::new(sections.debug_abbrev.slice(), LittleEndian),
+            debug_info: read::DebugInfo::new(sections.debug_info.slice(), LittleEndian),
+            ..Default::default()
+        };
 
-        let read_unit = read_units.next().unwrap().unwrap();
-        let abbrevs = read_dwarf.abbreviations(&read_unit).unwrap();
-        let mut read_entries = read_unit.entries(&abbrevs);
-        let _root = read_entries.next_dfs().unwrap().unwrap();
-        let entry = read_entries.next_dfs().unwrap().unwrap();
-        let read_unit2_child1_attr = entry.attr_value(constants::DW_AT_type);
-        let read_unit2_child1_section_offset =
-            entry.offset().to_debug_info_offset(&read_unit).unwrap();
-        let entry = read_entries.next_dfs().unwrap().unwrap();
-        let read_unit2_child2_attr = entry.attr_value(constants::DW_AT_type);
-        let read_unit2_child2_offset = entry.offset();
+        let mut read_units = dwarf.units();
+        {
+            let read_unit1 = read_units.next().unwrap().unwrap();
+            assert_eq!(
+                read_unit1.offset(),
+                debug_info_offsets.unit(unit_id1).into()
+            );
 
-        assert_eq!(
-            read_unit1_child1_attr,
-            Some(read::AttributeValue::UnitRef(read_unit1_child2_offset))
-        );
-        assert_eq!(
-            read_unit1_child2_attr,
-            Some(read::AttributeValue::DebugInfoRef(
-                read_unit2_child1_section_offset
-            ))
-        );
-        assert_eq!(
-            read_unit2_child1_attr,
-            Some(read::AttributeValue::UnitRef(read_unit2_child2_offset))
-        );
-        assert_eq!(
-            read_unit2_child2_attr,
-            Some(read::AttributeValue::DebugInfoRef(
-                read_unit1_child1_section_offset
-            ))
-        );
+            let abbrevs = dwarf.abbreviations(&read_unit1).unwrap();
+            let mut read_entries = read_unit1.entries(&abbrevs);
+            {
+                let (_, _read_root) = read_entries.next_dfs().unwrap().unwrap();
+            }
+            {
+                let (_, read_child1) = read_entries.next_dfs().unwrap().unwrap();
+                let offset = debug_info_offsets
+                    .entry(unit_id1, unit1_child2)
+                    .to_unit_offset(&read_unit1)
+                    .unwrap();
+                assert_eq!(
+                    read_child1.attr_value(constants::DW_AT_type).unwrap(),
+                    Some(read::AttributeValue::UnitRef(offset))
+                );
+            }
+            {
+                let (_, read_child2) = read_entries.next_dfs().unwrap().unwrap();
+                let offset = debug_info_offsets.entry(unit_id2, unit2_child1);
+                assert_eq!(
+                    read_child2.attr_value(constants::DW_AT_type).unwrap(),
+                    Some(read::AttributeValue::DebugInfoRef(offset))
+                );
+            }
+        }
+        {
+            let read_unit2 = read_units.next().unwrap().unwrap();
+            assert_eq!(
+                read_unit2.offset(),
+                debug_info_offsets.unit(unit_id2).into()
+            );
 
-        let convert_dwarf =
-            Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address))).unwrap();
-        let convert_units = &convert_dwarf.units;
-        assert_eq!(convert_units.count(), dwarf.units.count());
+            let abbrevs = dwarf.abbreviations(&read_unit2).unwrap();
+            let mut read_entries = read_unit2.entries(&abbrevs);
+            {
+                let (_, _read_root) = read_entries.next_dfs().unwrap().unwrap();
+            }
+            {
+                let (_, read_child1) = read_entries.next_dfs().unwrap().unwrap();
+                let offset = debug_info_offsets
+                    .entry(unit_id2, unit2_child2)
+                    .to_unit_offset(&read_unit2)
+                    .unwrap();
+                assert_eq!(
+                    read_child1.attr_value(constants::DW_AT_type).unwrap(),
+                    Some(read::AttributeValue::UnitRef(offset))
+                );
+            }
+            {
+                let (_, read_child2) = read_entries.next_dfs().unwrap().unwrap();
+                let offset = debug_info_offsets.entry(unit_id1, unit1_child1);
+                assert_eq!(
+                    read_child2.attr_value(constants::DW_AT_type).unwrap(),
+                    Some(read::AttributeValue::DebugInfoRef(offset))
+                );
+            }
+        }
+
+        let mut convert_line_strings = LineStringTable::default();
+        let mut convert_strings = StringTable::default();
+        let convert_units = UnitTable::from(
+            &dwarf,
+            &mut convert_line_strings,
+            &mut convert_strings,
+            &|address| Some(Address::Constant(address)),
+        )
+        .unwrap();
+        assert_eq!(convert_units.count(), units.count());
 
         for i in 0..convert_units.count() {
-            let unit = dwarf.units.get(dwarf.units.id(i));
+            let unit = units.get(units.id(i));
             let convert_unit = convert_units.get(convert_units.id(i));
             assert_eq!(convert_unit.version(), unit.version());
             assert_eq!(convert_unit.address_size(), unit.address_size());
@@ -3966,11 +2757,8 @@ mod tests {
                 assert_eq!(convert_attr.name, attr.name);
                 match (convert_attr.value.clone(), attr.value.clone()) {
                     (
-                        AttributeValue::DebugInfoRef(DebugInfoRef::Entry(
-                            convert_unit,
-                            convert_entry,
-                        )),
-                        AttributeValue::DebugInfoRef(DebugInfoRef::Entry(unit, entry)),
+                        AttributeValue::DebugInfoRef(Reference::Entry(convert_unit, convert_entry)),
+                        AttributeValue::DebugInfoRef(Reference::Entry(unit, entry)),
                     ) => {
                         assert_eq!(convert_unit.index, unit.index);
                         assert_eq!(convert_entry.index, entry.index);
@@ -3989,11 +2777,8 @@ mod tests {
                 assert_eq!(convert_attr.name, attr.name);
                 match (convert_attr.value.clone(), attr.value.clone()) {
                     (
-                        AttributeValue::DebugInfoRef(DebugInfoRef::Entry(
-                            convert_unit,
-                            convert_entry,
-                        )),
-                        AttributeValue::DebugInfoRef(DebugInfoRef::Entry(unit, entry)),
+                        AttributeValue::DebugInfoRef(Reference::Entry(convert_unit, convert_entry)),
+                        AttributeValue::DebugInfoRef(Reference::Entry(unit, entry)),
                     ) => {
                         assert_eq!(convert_unit.index, unit.index);
                         assert_eq!(convert_entry.index, entry.index);
@@ -4022,7 +2807,8 @@ mod tests {
             id
         }
 
-        fn add_children(unit: &mut Unit) {
+        fn add_children(units: &mut UnitTable, unit_id: UnitId) {
+            let unit = units.get_mut(unit_id);
             let root = unit.root();
             let child1 = add_child(unit, root, constants::DW_TAG_subprogram, "child1");
             add_child(unit, child1, constants::DW_TAG_variable, "grandchild1");
@@ -4031,25 +2817,27 @@ mod tests {
         }
 
         fn next_child<R: read::Reader<Offset = usize>>(
-            entries: &mut read::EntriesCursor<'_, R>,
+            entries: &mut read::EntriesCursor<R>,
         ) -> (read::UnitOffset, Option<read::UnitOffset>) {
-            let entry = entries.next_dfs().unwrap().unwrap();
+            let (_, entry) = entries.next_dfs().unwrap().unwrap();
             let offset = entry.offset();
-            let sibling = entry
-                .attr_value(constants::DW_AT_sibling)
-                .map(|attr| match attr {
-                    read::AttributeValue::UnitRef(offset) => offset,
-                    _ => panic!("bad sibling value"),
-                });
+            let sibling =
+                entry
+                    .attr_value(constants::DW_AT_sibling)
+                    .unwrap()
+                    .map(|attr| match attr {
+                        read::AttributeValue::UnitRef(offset) => offset,
+                        _ => panic!("bad sibling value"),
+                    });
             (offset, sibling)
         }
 
         fn check_sibling<R: read::Reader<Offset = usize>>(
-            unit: read::UnitHeader<R>,
-            dwarf: &read::Dwarf<R>,
+            unit: &read::UnitHeader<R>,
+            debug_abbrev: &read::DebugAbbrev<R>,
         ) {
-            let unit = dwarf.unit(unit).unwrap();
-            let mut entries = unit.entries();
+            let abbrevs = unit.abbreviations(debug_abbrev).unwrap();
+            let mut entries = unit.entries(&abbrevs);
             // root
             entries.next_dfs().unwrap().unwrap();
             // child1
@@ -4069,29 +2857,31 @@ mod tests {
             version: 4,
             address_size: 8,
         };
-        let mut dwarf = Dwarf::new();
-        let unit_id1 = dwarf.units.add(Unit::new(encoding, LineProgram::none()));
-        add_children(dwarf.units.get_mut(unit_id1));
-        let unit_id2 = dwarf.units.add(Unit::new(encoding, LineProgram::none()));
-        add_children(dwarf.units.get_mut(unit_id2));
+        let mut units = UnitTable::default();
+        let unit_id1 = units.add(Unit::new(encoding, LineProgram::none()));
+        add_children(&mut units, unit_id1);
+        let unit_id2 = units.add(Unit::new(encoding, LineProgram::none()));
+        add_children(&mut units, unit_id2);
 
+        let debug_line_str_offsets = DebugLineStrOffsets::none();
+        let debug_str_offsets = DebugStrOffsets::none();
         let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        dwarf.write(&mut sections).unwrap();
+        units
+            .write(&mut sections, &debug_line_str_offsets, &debug_str_offsets)
+            .unwrap();
 
-        let read_dwarf = sections.read(LittleEndian);
-        let mut read_units = read_dwarf.units();
-        check_sibling(read_units.next().unwrap().unwrap(), &read_dwarf);
-        check_sibling(read_units.next().unwrap().unwrap(), &read_dwarf);
+        println!("{:?}", sections.debug_info);
+        println!("{:?}", sections.debug_abbrev);
+
+        let read_debug_info = read::DebugInfo::new(sections.debug_info.slice(), LittleEndian);
+        let read_debug_abbrev = read::DebugAbbrev::new(sections.debug_abbrev.slice(), LittleEndian);
+        let mut read_units = read_debug_info.units();
+        check_sibling(&read_units.next().unwrap().unwrap(), &read_debug_abbrev);
+        check_sibling(&read_units.next().unwrap().unwrap(), &read_debug_abbrev);
     }
 
     #[test]
     fn test_line_ref() {
-        let dir_bytes = b"dir";
-        let file_bytes1 = b"file1";
-        let file_bytes2 = b"file2";
-        let file_string1 = LineString::String(file_bytes1.to_vec());
-        let file_string2 = LineString::String(file_bytes2.to_vec());
-
         for &version in &[2, 3, 4, 5] {
             for &address_size in &[4, 8] {
                 for &format in &[Format::Dwarf32, Format::Dwarf64] {
@@ -4105,100 +2895,156 @@ mod tests {
                     let mut line_program = LineProgram::new(
                         encoding,
                         LineEncoding::default(),
-                        LineString::String(dir_bytes.to_vec()),
-                        None,
-                        file_string1.clone(),
+                        LineString::String(b"comp_dir".to_vec()),
+                        LineString::String(b"comp_name".to_vec()),
                         None,
                     );
                     let dir = line_program.default_directory();
-                    // For version >= 5, this will reuse the existing file at index 0.
-                    let file1 = line_program.add_file(file_string1.clone(), dir, None);
-                    let file2 = line_program.add_file(file_string2.clone(), dir, None);
+                    let file1 =
+                        line_program.add_file(LineString::String(b"file1".to_vec()), dir, None);
+                    let file2 =
+                        line_program.add_file(LineString::String(b"file2".to_vec()), dir, None);
 
-                    let mut unit = Unit::new(encoding, line_program);
-                    let root = unit.get_mut(unit.root());
-                    root.set(
-                        constants::DW_AT_name,
-                        AttributeValue::String(file_bytes1.to_vec()),
+                    // Write, read, and convert the line program, so that we have the info
+                    // required to convert the attributes.
+                    let line_strings = DebugLineStrOffsets::none();
+                    let strings = DebugStrOffsets::none();
+                    let mut debug_line = DebugLine::from(EndianVec::new(LittleEndian));
+                    let line_program_offset = line_program
+                        .write(&mut debug_line, encoding, &line_strings, &strings)
+                        .unwrap();
+                    let read_debug_line = read::DebugLine::new(debug_line.slice(), LittleEndian);
+                    let read_line_program = read_debug_line
+                        .program(
+                            line_program_offset,
+                            address_size,
+                            Some(read::EndianSlice::new(b"comp_dir", LittleEndian)),
+                            Some(read::EndianSlice::new(b"comp_name", LittleEndian)),
+                        )
+                        .unwrap();
+                    let dwarf = read::Dwarf::default();
+                    let mut convert_line_strings = LineStringTable::default();
+                    let mut convert_strings = StringTable::default();
+                    let (_, line_program_files) = LineProgram::from(
+                        read_line_program,
+                        &dwarf,
+                        &mut convert_line_strings,
+                        &mut convert_strings,
+                        &|address| Some(Address::Constant(address)),
+                    )
+                    .unwrap();
+
+                    // Fake the unit.
+                    let mut units = UnitTable::default();
+                    let unit = units.add(Unit::new(encoding, LineProgram::none()));
+                    let unit = units.get(unit);
+                    let from_unit = read::UnitHeader::new(
+                        encoding,
+                        0,
+                        read::UnitType::Compilation,
+                        DebugAbbrevOffset(0),
+                        DebugInfoOffset(0).into(),
+                        read::EndianSlice::new(&[], LittleEndian),
                     );
-                    root.set(
-                        constants::DW_AT_comp_dir,
-                        AttributeValue::String(dir_bytes.to_vec()),
-                    );
-                    root.set(constants::DW_AT_stmt_list, AttributeValue::LineProgramRef);
 
-                    let child = unit.add(unit.root(), constants::DW_TAG_subprogram);
-                    unit.get_mut(child).set(
-                        constants::DW_AT_decl_file,
-                        AttributeValue::FileIndex(Some(file1)),
-                    );
+                    for &(ref name, ref value, ref expect_value) in &[
+                        (
+                            constants::DW_AT_stmt_list,
+                            AttributeValue::LineProgramRef,
+                            read::AttributeValue::SecOffset(line_program_offset.0),
+                        ),
+                        (
+                            constants::DW_AT_decl_file,
+                            AttributeValue::FileIndex(Some(file1)),
+                            read::AttributeValue::Udata(file1.raw()),
+                        ),
+                        (
+                            constants::DW_AT_decl_file,
+                            AttributeValue::FileIndex(Some(file2)),
+                            read::AttributeValue::Udata(file2.raw()),
+                        ),
+                    ][..]
+                    {
+                        let mut ranges = RangeListTable::default();
+                        let mut locations = LocationListTable::default();
+                        let mut strings = StringTable::default();
+                        let mut line_strings = LineStringTable::default();
 
-                    let child = unit.add(unit.root(), constants::DW_TAG_subprogram);
-                    unit.get_mut(child).set(
-                        constants::DW_AT_call_file,
-                        AttributeValue::FileIndex(Some(file2)),
-                    );
-
-                    let mut dwarf = Dwarf::new();
-                    dwarf.units.add(unit);
-
-                    let mut sections = Sections::new(EndianVec::new(LittleEndian));
-                    dwarf.write(&mut sections).unwrap();
-
-                    let read_dwarf = sections.read(LittleEndian);
-                    let mut read_units = read_dwarf.units();
-                    let read_unit = read_units.next().unwrap().unwrap();
-                    let read_unit = read_dwarf.unit(read_unit).unwrap();
-                    let read_unit = read_unit.unit_ref(&read_dwarf);
-                    let read_line_program = read_unit.line_program.as_ref().unwrap().header();
-                    let mut read_entries = read_unit.entries();
-                    let _root = read_entries.next_dfs().unwrap().unwrap();
-
-                    let mut get_path = |name| {
-                        let entry = read_entries.next_dfs().unwrap().unwrap();
-                        let read_attr = entry.attr(name).unwrap();
-                        let read::AttributeValue::FileIndex(read_file_index) = read_attr.value()
-                        else {
-                            panic!("unexpected {:?}", read_attr);
+                        let form = value.form(encoding).unwrap();
+                        let attr = Attribute {
+                            name: *name,
+                            value: value.clone(),
                         };
-                        let read_file = read_line_program.file(read_file_index).unwrap();
-                        let read_path = read_unit
-                            .attr_string(read_file.path_name())
-                            .unwrap()
-                            .slice();
-                        (read_file_index, read_path)
-                    };
 
-                    let (read_index, read_path) = get_path(constants::DW_AT_decl_file);
-                    assert_eq!(read_index, if version >= 5 { 0 } else { 1 });
-                    assert_eq!(read_path, file_bytes1);
-
-                    let (read_index, read_path) = get_path(constants::DW_AT_call_file);
-                    assert_eq!(read_index, if version >= 5 { 1 } else { 2 });
-                    assert_eq!(read_path, file_bytes2);
-
-                    let convert_dwarf =
-                        Dwarf::from(&read_dwarf, &|address| Some(Address::Constant(address)))
+                        let mut debug_info_refs = Vec::new();
+                        let mut unit_refs = Vec::new();
+                        let mut debug_info = DebugInfo::from(EndianVec::new(LittleEndian));
+                        let offsets = UnitOffsets::none();
+                        let debug_line_str_offsets = DebugLineStrOffsets::none();
+                        let debug_str_offsets = DebugStrOffsets::none();
+                        let range_list_offsets = RangeListOffsets::none();
+                        let loc_list_offsets = LocationListOffsets::none();
+                        attr.value
+                            .write(
+                                &mut debug_info,
+                                &mut debug_info_refs,
+                                &mut unit_refs,
+                                &unit,
+                                &offsets,
+                                Some(line_program_offset),
+                                &debug_line_str_offsets,
+                                &debug_str_offsets,
+                                &range_list_offsets,
+                                &loc_list_offsets,
+                            )
                             .unwrap();
-                    let convert_unit = convert_dwarf.units.get(convert_dwarf.units.id(0));
-                    let convert_root = convert_unit.get(convert_unit.root());
-                    let mut convert_entries = convert_root.children();
 
-                    let mut get_convert_path = |name| {
-                        let convert_entry = convert_unit.get(*convert_entries.next().unwrap());
-                        let convert_attr = convert_entry.get(name).unwrap();
-                        let AttributeValue::FileIndex(Some(convert_file_index)) = convert_attr
-                        else {
-                            panic!("unexpected {:?}", convert_attr);
+                        let spec = read::AttributeSpecification::new(*name, form, None);
+                        let mut r = read::EndianSlice::new(debug_info.slice(), LittleEndian);
+                        let read_attr = read::parse_attribute(&mut r, encoding, spec).unwrap();
+                        let read_value = &read_attr.raw_value();
+                        // read::AttributeValue is invariant in the lifetime of R.
+                        // The lifetimes here are all okay, so transmute it.
+                        let read_value = unsafe {
+                            mem::transmute::<
+                                &read::AttributeValue<read::EndianSlice<LittleEndian>>,
+                                &read::AttributeValue<read::EndianSlice<LittleEndian>>,
+                            >(read_value)
                         };
-                        convert_unit.line_program.get_file(*convert_file_index).0
-                    };
+                        assert_eq!(read_value, expect_value);
 
-                    let convert_path = get_convert_path(constants::DW_AT_decl_file);
-                    assert_eq!(convert_dwarf.get_line_string(convert_path), file_bytes1);
+                        let unit = read::Unit {
+                            header: from_unit,
+                            abbreviations: read::Abbreviations::default(),
+                            name: None,
+                            comp_dir: None,
+                            low_pc: 0,
+                            str_offsets_base: DebugStrOffsetsBase(0),
+                            addr_base: DebugAddrBase(0),
+                            loclists_base: DebugLocListsBase(0),
+                            rnglists_base: DebugRngListsBase(0),
+                            line_program: None,
+                            dwo_id: None,
+                        };
 
-                    let convert_path = get_convert_path(constants::DW_AT_call_file);
-                    assert_eq!(convert_dwarf.get_line_string(convert_path), file_bytes2);
+                        let mut context = convert::ConvertUnitContext {
+                            dwarf: &dwarf,
+                            unit: &unit,
+                            line_strings: &mut line_strings,
+                            strings: &mut strings,
+                            ranges: &mut ranges,
+                            locations: &mut locations,
+                            convert_address: &|address| Some(Address::Constant(address)),
+                            base_address: Address::Constant(0),
+                            line_program_offset: Some(line_program_offset),
+                            line_program_files: line_program_files.clone(),
+                            entry_ids: &HashMap::new(),
+                        };
+
+                        let convert_attr =
+                            Attribute::from(&mut context, &read_attr).unwrap().unwrap();
+                        assert_eq!(convert_attr, attr);
+                    }
                 }
             }
         }
@@ -4206,7 +3052,7 @@ mod tests {
 
     #[test]
     fn test_line_program_used() {
-        for used in [false, true] {
+        for used in vec![false, true] {
             let encoding = Encoding {
                 format: Format::Dwarf32,
                 version: 5,
@@ -4217,7 +3063,6 @@ mod tests {
                 encoding,
                 LineEncoding::default(),
                 LineString::String(b"comp_dir".to_vec()),
-                None,
                 LineString::String(b"comp_name".to_vec()),
                 None,
             );
@@ -4230,11 +3075,15 @@ mod tests {
                 AttributeValue::FileIndex(file_id),
             );
 
-            let mut dwarf = Dwarf::new();
-            dwarf.units.add(unit);
+            let mut units = UnitTable::default();
+            units.add(unit);
 
+            let debug_line_str_offsets = DebugLineStrOffsets::none();
+            let debug_str_offsets = DebugStrOffsets::none();
             let mut sections = Sections::new(EndianVec::new(LittleEndian));
-            dwarf.write(&mut sections).unwrap();
+            units
+                .write(&mut sections, &debug_line_str_offsets, &debug_str_offsets)
+                .unwrap();
             assert_eq!(!used, sections.debug_line.slice().is_empty());
         }
     }
@@ -4247,11 +3096,11 @@ mod tests {
         }
         fn check_name<R: read::Reader>(
             entry: &read::DebuggingInformationEntry<R>,
-            unit: read::UnitRef<'_, R>,
+            debug_str: &read::DebugStr<R>,
             name: &str,
         ) {
-            let name_attr = entry.attr(constants::DW_AT_name).unwrap();
-            let entry_name = unit.attr_string(name_attr.value()).unwrap();
+            let name_attr = entry.attr(constants::DW_AT_name).unwrap().unwrap();
+            let entry_name = name_attr.string_value(debug_str).unwrap();
             let entry_name_str = entry_name.to_string().unwrap();
             assert_eq!(entry_name_str, name);
         }
@@ -4285,79 +3134,24 @@ mod tests {
         // Write DWARF data which should only include `child2`, `child3` and `child4`
         dwarf.write(&mut sections).unwrap();
 
-        let read_dwarf = sections.read(LittleEndian);
-        let read_unit = read_dwarf.units().next().unwrap().unwrap();
-        let read_unit = read_dwarf.unit(read_unit).unwrap();
-        let read_unit = read_unit.unit_ref(&read_dwarf);
-        let mut entries = read_unit.entries();
+        let read_debug_info = read::DebugInfo::new(sections.debug_info.slice(), LittleEndian);
+        let read_debug_abbrev = read::DebugAbbrev::new(sections.debug_abbrev.slice(), LittleEndian);
+        let read_debug_str = read::DebugStr::new(sections.debug_str.slice(), LittleEndian);
+        let read_unit = read_debug_info.units().next().unwrap().unwrap();
+        let abbrevs = read_unit.abbreviations(&read_debug_abbrev).unwrap();
+        let mut entries = read_unit.entries(&abbrevs);
         // root
         entries.next_dfs().unwrap().unwrap();
         // child2
-        let read_child2 = entries.next_dfs().unwrap().unwrap();
-        check_name(read_child2, read_unit, "child2");
+        let (_, read_child2) = entries.next_dfs().unwrap().unwrap();
+        check_name(read_child2, &read_debug_str, "child2");
         // child3
-        let read_child3 = entries.next_dfs().unwrap().unwrap();
-        check_name(read_child3, read_unit, "child3");
+        let (_, read_child3) = entries.next_dfs().unwrap().unwrap();
+        check_name(read_child3, &read_debug_str, "child3");
         // child4
-        let read_child4 = entries.next_dfs().unwrap().unwrap();
-        check_name(read_child4, read_unit, "child4");
+        let (_, read_child4) = entries.next_dfs().unwrap().unwrap();
+        check_name(read_child4, &read_debug_str, "child4");
         // There should be no more entries
         assert!(entries.next_dfs().unwrap().is_none());
-    }
-
-    #[test]
-    fn test_missing_unit_ref() {
-        let encoding = Encoding {
-            format: Format::Dwarf32,
-            version: 5,
-            address_size: 8,
-        };
-
-        let mut dwarf = Dwarf::new();
-        let unit_id = dwarf.units.add(Unit::new(encoding, LineProgram::none()));
-        let unit = dwarf.units.get_mut(unit_id);
-
-        // Create the entry to be referenced.
-        let entry_id = unit.add(unit.root(), constants::DW_TAG_const_type);
-        // And delete it so that it is not available when writing.
-        unit.get_mut(unit.root()).delete_child(entry_id);
-
-        // Create a reference to the deleted entry.
-        let subprogram_id = unit.add(unit.root(), constants::DW_TAG_subprogram);
-        unit.get_mut(subprogram_id)
-            .set(constants::DW_AT_type, AttributeValue::UnitRef(entry_id));
-
-        // Writing the DWARF should fail.
-        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        assert_eq!(dwarf.write(&mut sections), Err(Error::InvalidReference));
-    }
-
-    #[test]
-    fn test_missing_debuginfo_ref() {
-        let encoding = Encoding {
-            format: Format::Dwarf32,
-            version: 5,
-            address_size: 8,
-        };
-
-        let mut dwarf = Dwarf::new();
-        let unit_id = dwarf.units.add(Unit::new(encoding, LineProgram::none()));
-        let unit = dwarf.units.get_mut(unit_id);
-
-        // Create the entry to be referenced.
-        let entry_id = unit.add(unit.root(), constants::DW_TAG_const_type);
-        // And delete it so that it is not available when writing.
-        unit.get_mut(unit.root()).delete_child(entry_id);
-
-        // Create a reference to the deleted entry.
-        let subprogram_id = unit.add(unit.root(), constants::DW_TAG_subprogram);
-        unit.get_mut(subprogram_id).set(
-            constants::DW_AT_type,
-            AttributeValue::DebugInfoRef(DebugInfoRef::Entry(unit_id, entry_id)),
-        );
-
-        // Writing the DWARF should fail.
-        let mut sections = Sections::new(EndianVec::new(LittleEndian));
-        assert_eq!(dwarf.write(&mut sections), Err(Error::InvalidReference));
     }
 }

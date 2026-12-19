@@ -116,7 +116,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-hdpi/check.png",
     "java/brave-res/drawable-hdpi/copy_paste.png",
     "java/brave-res/drawable-hdpi/ic_ad_free_videos.png",
-    "java/brave-res/drawable-hdpi/share_activity_background.png",
     "java/brave-res/drawable-hdpi/vpn_install_bg.png",
     "java/brave-res/drawable-ldrtl/brave_rating_emoji_happy_bg.xml",
     "java/brave-res/drawable-ldrtl/brave_rating_emoji_sad_bg.xml",
@@ -130,7 +129,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-mdpi/check.png",
     "java/brave-res/drawable-mdpi/copy_paste.png",
     "java/brave-res/drawable-mdpi/ic_ad_free_videos.png",
-    "java/brave-res/drawable-mdpi/share_activity_background.png",
     "java/brave-res/drawable-mdpi/vpn_install_bg.png",
     "java/brave-res/drawable-night-nodpi/ic_quick_action_search_and_bookmark_widget_preview.png",
     "java/brave-res/drawable-night-nodpi/widget_preview.png",
@@ -160,7 +158,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-xhdpi/check.png",
     "java/brave-res/drawable-xhdpi/copy_paste.png",
     "java/brave-res/drawable-xhdpi/ic_ad_free_videos.png",
-    "java/brave-res/drawable-xhdpi/share_activity_background.png",
     "java/brave-res/drawable-xhdpi/vpn_install_bg.png",
     "java/brave-res/drawable-xxhdpi/brave_ads_launch_graphic.png",
     "java/brave-res/drawable-xxhdpi/brave_sync_btn_laptop.png",
@@ -171,7 +168,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-xxhdpi/check.png",
     "java/brave-res/drawable-xxhdpi/copy_paste.png",
     "java/brave-res/drawable-xxhdpi/ic_ad_free_videos.png",
-    "java/brave-res/drawable-xxhdpi/share_activity_background.png",
     "java/brave-res/drawable-xxhdpi/vpn_install_bg.png",
     "java/brave-res/drawable-xxxhdpi/brave_ads_launch_graphic.png",
     "java/brave-res/drawable-xxxhdpi/brave_sync_btn_laptop.png",
@@ -182,7 +178,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-xxxhdpi/check.png",
     "java/brave-res/drawable-xxxhdpi/copy_paste.png",
     "java/brave-res/drawable-xxxhdpi/ic_ad_free_videos.png",
-    "java/brave-res/drawable-xxxhdpi/share_activity_background.png",
     "java/brave-res/drawable/ad_free_card_bg.xml",
     "java/brave-res/drawable/add_custom_filter_button_background_disabled.xml",
     "java/brave-res/drawable/add_custom_filter_button_background_selector.xml",
@@ -197,6 +192,7 @@ android_resources("java_resources") {
     "java/brave-res/drawable/bookmark_menu_bg.xml",
     "java/brave-res/drawable/bookmark_menu_bg_dynamic.xml",
     "java/brave-res/drawable/brave_checkbox.xml",
+    "java/brave-res/drawable/brave_extension_menu_background.xml",
     "java/brave-res/drawable/brave_icon_search.xml",
     "java/brave-res/drawable/brave_menu_new_private_tab.xml",
     "java/brave-res/drawable/brave_new_group_tab.xml",
@@ -352,7 +348,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable/ic_sol_asset_icon.xml",
     "java/brave-res/drawable/ic_sol_color.xml",
     "java/brave-res/drawable/ic_stats_notification_background.xml",
-    "java/brave-res/drawable/ic_suggestions.xml",
     "java/brave-res/drawable/ic_theme_system.xml",
     "java/brave-res/drawable/ic_tipping_error.xml",
     "java/brave-res/drawable/ic_toggle_down.xml",
@@ -504,8 +499,8 @@ android_resources("java_resources") {
     "java/brave-res/layout/brave_custom_tabs_toolbar.xml",
     "java/brave-res/layout/brave_dialog_preference.xml",
     "java/brave-res/layout/brave_exit_confirmation.xml",
+    "java/brave-res/layout/brave_extension_menu.xml",
     "java/brave-res/layout/brave_extension_preference_widget.xml",
-    "java/brave-res/layout/brave_extensions_menu_item.xml",
     "java/brave-res/layout/brave_homepage_mobile_bookmarks_button.xml",
     "java/brave-res/layout/brave_https_upgrade_panel.xml",
     "java/brave-res/layout/brave_leo_clear_history_dialog.xml",
@@ -537,7 +532,6 @@ android_resources("java_resources") {
     "java/brave-res/layout/brave_stats_layout.xml",
     "java/brave-res/layout/brave_stats_notification_permission.xml",
     "java/brave-res/layout/brave_stats_pager_layout.xml",
-    "java/brave-res/layout/brave_stats_share_layout.xml",
     "java/brave-res/layout/brave_sync_add_laptop.xml",
     "java/brave-res/layout/brave_sync_add_mobile.xml",
     "java/brave-res/layout/brave_sync_device.xml",
@@ -725,4 +719,19 @@ android_resources("java_resources") {
     "java/brave-res/xml/sns_preferences.xml",
     "java/brave-res/xml/unstoppable_domains_preferences.xml",
   ]
+}
+
+# Overrides for drawables that //chrome/browser/history:java_resources owns.
+# An overlay wins over a plain target with no dep needed. The dep is here in
+# case upstream makes that target an overlay too: between two overlays, the one
+# that depends on the other wins.
+if (current_toolchain == default_toolchain) {
+  android_resources("history_overlay_resources") {
+    sources = [
+      "java/res_history_overlay/drawable/history_empty_state_illustration.xml",
+      "java/res_history_overlay/drawable/incognito_history_placeholder_image.xml",
+    ]
+    resource_overlay = true
+    deps = [ "//chrome/browser/history:java_resources" ]
+  }
 }

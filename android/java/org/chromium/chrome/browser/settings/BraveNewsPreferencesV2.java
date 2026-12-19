@@ -21,8 +21,6 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.ObservableSuppliers;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
-import org.chromium.base.task.PostTask;
-import org.chromium.base.task.TaskTraits;
 import org.chromium.brave_news.mojom.BraveNewsController;
 import org.chromium.brave_news.mojom.Channel;
 import org.chromium.brave_news.mojom.Publisher;
@@ -58,11 +56,9 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
     private View mLayoutSwitch;
     private View mDivider;
     private View mLayoutPopularSources;
-    private View mLayoutSuggestions;
     private View mLayoutChannels;
     private View mLayoutFollowing;
 
-    private boolean mIsSuggestionAvailable;
     private boolean mIsChannelAvailable;
     private boolean mIsPublisherAvailable;
     private BraveNewsController mBraveNewsController;
@@ -101,7 +97,6 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
             mTvSearch = (TextView) view.findViewById(R.id.tv_search);
             mTvFollowingCount = (TextView) view.findViewById(R.id.tv_following_count);
             mLayoutPopularSources = (View) view.findViewById(R.id.layout_popular_sources);
-            mLayoutSuggestions = (View) view.findViewById(R.id.layout_suggestions);
             mLayoutChannels = (View) view.findViewById(R.id.layout_channels);
             mLayoutFollowing = (View) view.findViewById(R.id.layout_following);
 
@@ -110,7 +105,6 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
             BraveTouchUtils.ensureMinTouchTarget(mLayoutChannels);
             BraveTouchUtils.ensureMinTouchTarget(mLayoutFollowing);
             BraveTouchUtils.ensureMinTouchTarget(mLayoutPopularSources);
-            BraveTouchUtils.ensureMinTouchTarget(mLayoutSuggestions);
             BraveTouchUtils.ensureMinTouchTarget(mTvSearch);
         }
 
@@ -135,11 +129,6 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
     }
 
     private void setData() {
-        if (!BraveNewsUtils.getLocale().isEmpty()
-                && BraveNewsUtils.getSuggestionsPublisherList().size() > 0) {
-            mIsSuggestionAvailable = true;
-        }
-
         boolean isNewsEnable = BraveNewsUtils.shouldDisplayNewsFeed(getProfile());
         mSwitchShowNews.setChecked(isNewsEnable);
         onShowNewsToggle(isNewsEnable);
@@ -151,17 +140,6 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
 
         if (!BraveNewsUtils.getLocale().isEmpty() && mSwitchShowNews.isChecked()) {
             updateFollowerCount();
-
-            if (!mIsSuggestionAvailable) {
-                PostTask.postTask(
-                        TaskTraits.BEST_EFFORT,
-                        () -> {
-                            if (mBraveNewsController != null) {
-                                BraveNewsUtils.getSuggestionsSources(
-                                        mBraveNewsController, this, null);
-                            }
-                        });
-            }
         }
     }
 
@@ -175,14 +153,14 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
         mSwitchShowNews.setOnCheckedChangeListener((compoundButton, b) -> { onShowNewsToggle(b); });
 
         mTvSearch.setOnClickListener(
-                view -> { openBraveNewsPreferencesDetails(BraveNewsPreferencesType.Search); });
+                view -> {
+                    openBraveNewsPreferencesDetails(BraveNewsPreferencesType.Search);
+                });
 
-        mLayoutPopularSources.setOnClickListener(view -> {
-            openBraveNewsPreferencesDetails(BraveNewsPreferencesType.PopularSources);
-        });
-
-        mLayoutSuggestions.setOnClickListener(
-                view -> { openBraveNewsPreferencesDetails(BraveNewsPreferencesType.Suggestions); });
+        mLayoutPopularSources.setOnClickListener(
+                view -> {
+                    openBraveNewsPreferencesDetails(BraveNewsPreferencesType.PopularSources);
+                });
 
         mLayoutChannels.setOnClickListener(
                 view -> {
@@ -230,17 +208,12 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BraveNewsPreferencesV2.PREF_SHOW_OPTIN, false);
 
-            if (mIsSuggestionAvailable) {
-                mLayoutSuggestions.setVisibility(View.VISIBLE);
-            }
-
         } else {
             mOptinLayout.setVisibility(View.VISIBLE);
             mLayoutSwitch.setVisibility(View.GONE);
             mDivider.setVisibility(View.GONE);
             mTvSearch.setVisibility(View.GONE);
             mLayoutPopularSources.setVisibility(View.GONE);
-            mLayoutSuggestions.setVisibility(View.GONE);
             mLayoutChannels.setVisibility(View.GONE);
             mLayoutFollowing.setVisibility(View.GONE);
         }
@@ -329,16 +302,6 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
                     mTvSearch.setVisibility(View.VISIBLE);
                 }
                 updateFollowerCount();
-            }
-        }
-    }
-
-    @Override
-    public void onSuggestionsReceived() {
-        if (mSwitchShowNews != null && mSwitchShowNews.isChecked()
-                && BraveNewsUtils.getSuggestionsPublisherList().size() > 0) {
-            if (mLayoutSuggestions != null) {
-                mLayoutSuggestions.setVisibility(View.VISIBLE);
             }
         }
     }

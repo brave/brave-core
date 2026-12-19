@@ -11,3 +11,18 @@ source_set("brave_bookmark_prefs") {
     deps = [ "//components/prefs" ]
   }
 }
+
+if (!is_android) {
+  source_set("bookmark_helper") {
+    sources = [
+      "bookmark_helper.cc",
+      "bookmark_helper.h",
+    ]
+
+    deps = [
+      "//brave/components/constants",
+      "//components/bookmarks/common",
+      "//components/prefs",
+    ]
+  }
+}

@@ -45,11 +45,12 @@
 #include "brave/browser/ui/brave_ui_features.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
 #include "brave/browser/updater/buildflags.h"
-#include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
+#include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "brave/components/brave_account/features.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/dependent_services.mojom.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_education/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
@@ -100,7 +101,6 @@
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
 #include "brave/components/translate/core/common/brave_translate_switches.h"
-#include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "brave/components/v8/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "brave/third_party/blink/renderer/brave_farbling_constants.h"
@@ -259,6 +259,7 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/components/ai_chat/core/common/mojom/bookmarks.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/customization_settings.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/history.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/ollama.mojom.h"
@@ -337,6 +338,14 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "content/public/browser/posix_file_descriptor_info.h"
 #include "ui/base/resource/resource_bundle_android.h"
 #endif  // BUILDFLAG(IS_ANDROID)
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
+#endif
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/browser/ai_chat/file_text_extractor_base.h"
+#endif
 
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -755,6 +764,7 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
   if (brave_account::features::IsBraveAccountEnabled()) {
     registry.ForWebUI<BraveSettingsUI>()
         .Add<brave_account::mojom::Authentication>()
+        .Add<brave_account::mojom::DependentServices>()
         .Add<brave_account::mojom::DialogOpener>();
   }
   registry.ForWebUI<BraveSettingsUI>()
@@ -775,6 +785,9 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
         .Add<ai_chat::mojom::TabTrackerService>()
         .Add<ai_chat::mojom::BookmarksPageHandler>()
         .Add<ai_chat::mojom::HistoryUIHandler>();
+#if !BUILDFLAG(IS_ANDROID)
+    registry.ForWebUI<AIChatUI>().Add<ai_chat::mojom::DictationHandler>();
+#endif
     registry.ForWebUI<AIChatUntrustedConversationUI>()
         .Add<ai_chat::mojom::UntrustedUIHandler>()
         .Add<ai_chat::mojom::UntrustedService>();
@@ -854,6 +867,7 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
         .Add<ai_chat::mojom::TabTrackerService>()
         .Add<ai_chat::mojom::BookmarksPageHandler>()
         .Add<ai_chat::mojom::HistoryUIHandler>();
+    ntp_refresh_registration.Add<ai_chat::mojom::DictationHandler>();
   }
 #endif
 
@@ -900,15 +914,17 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
   }
 #endif
 
-#else   // !BUILDFLAG(IS_ANDROID)
+#else  // !BUILDFLAG(IS_ANDROID)
   registry.ForWebUI<NewTabTakeoverUI>()
       .Add<new_tab_takeover::mojom::NewTabTakeover>();
 
   if (brave_account::features::IsBraveAccountEnabled()) {
     registry.ForWebUI<BraveAccountUIAndroid>()
         .Add<brave_account::mojom::Authentication>()
-        .Add<brave_account::mojom::DialogOpener>()
+        .Add<brave_account::mojom::DependentServices>()
         .Add<brave_account::mojom::DialogController>()
+        .Add<brave_account::mojom::DialogOpener>()
+        .Add<brave_account::mojom::SettingsOpener>()
         .Add<password_strength_meter::mojom::PasswordStrengthMeter>();
   }
 
@@ -942,7 +958,8 @@ void BraveContentBrowserClient::RegisterUntrustedWebUIInterfaceBrokers(
 #if BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
   if (brave_vpn::IsBraveVPNFeatureEnabled()) {
     registry.ForWebUI<VPNPanelUI>()
-        .Add<brave_vpn::mojom::PanelHandlerFactory>();
+        .Add<brave_vpn::mojom::PanelHandlerFactory>()
+        .Add<brave_vpn::mojom::ServiceHandler>();
   }
 #endif
 
@@ -1321,7 +1338,7 @@ BraveContentBrowserClient::CreateURLLoaderThrottles(
 
       auto producer =
           speedreader::SpeedreaderDistilledPageProducer::MaybeCreate(
-              request.url, tab_helper->GetWeakPtr());
+              request.url, navigation_id, tab_helper->GetWeakPtr());
       if (producer) {
         body_sniffer_throttle->SetBodyProducer(std::move(producer));
       }
@@ -1456,7 +1473,8 @@ BraveContentBrowserClient::GetWebSocketOptions(
 // request handling (e.g. ad blocking). Shared and service workers have no
 // RenderFrameHost; see crbug.com/40195467.
 bool BraveContentBrowserClient::WillInterceptWebSocket(
-    content::RenderFrameHost*) {
+    content::RenderFrameHost*,
+    content::BrowserContext*) {
   return base::FeatureList::IsEnabled(
       features::kBraveEnableShieldsForWebSocketsFromWorkers);
 }
@@ -1505,6 +1523,7 @@ void BraveContentBrowserClient::ConfigureNetworkContextParams(
 template <template <typename> class T>
 void BraveContentBrowserClient::CreateChromeWebSocket(
     content::RenderFrameHost* frame,
+    content::BrowserContext* browser_context,
     const GURL& url,
     const net::SiteForCookies& site_for_cookies,
     const std::optional<std::string>& user_agent,
@@ -1512,7 +1531,8 @@ void BraveContentBrowserClient::CreateChromeWebSocket(
         handshake_client,
     content::ContentBrowserClient::WebSocketOptions options,
     BraveProxyingWebSocket<T>* proxy) {
-  if (ChromeContentBrowserClient::WillInterceptWebSocket(frame)) {
+  if (ChromeContentBrowserClient::WillInterceptWebSocket(frame,
+                                                         browser_context)) {
     ChromeContentBrowserClient::CreateWebSocket(
         frame, proxy->CreateWebSocketFactory(), url, site_for_cookies,
         user_agent, std::move(handshake_client), std::move(options));
@@ -1566,8 +1586,8 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
         browser_context, render_frame_token, request_initiator,
         std::move(factory), url, site_for_cookies, user_agent);
     CreateChromeWebSocket<base::WeakPtr>(
-        frame, url, site_for_cookies, user_agent, std::move(handshake_client),
-        std::move(options), proxy);
+        frame, browser_context, url, site_for_cookies, user_agent,
+        std::move(handshake_client), std::move(options), proxy);
   } else {
     // Ignore shared_ptr presubmit error, this is old code we are trying to
     // convert to unique_ptr/WeakPtr
@@ -1575,10 +1595,17 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
         BraveProxyingWebSocket<std::shared_ptr>::ProxyWebSocket(  // nocheck
             browser_context, render_frame_token, request_initiator,
             std::move(factory), url, site_for_cookies, user_agent);
-    CreateChromeWebSocket<std::shared_ptr>(  // nocheck
-        frame, url, site_for_cookies,        // nocheck
+    CreateChromeWebSocket<std::shared_ptr>(             // nocheck
+        frame, browser_context, url, site_for_cookies,  // nocheck
         user_agent, std::move(handshake_client), std::move(options), proxy);
   }
+}
+
+void BraveContentBrowserClient::OnNavigationCreated(
+    content::NavigationHandle& navigation,
+    content::RenderFrameHost& current_frame_host) {
+  brave_shields::BraveShieldsWebContentsObserver::OnNavigationCreated(
+      navigation, current_frame_host);
 }
 
 void BraveContentBrowserClient::MaybeHideReferrer(
@@ -1856,6 +1883,9 @@ bool BraveContentBrowserClient::OverrideWebPreferencesAfterNavigation(
   changed |=
       UpdateForceDarkModeWebPreference(web_contents, main_frame_site, prefs);
 #endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  changed |= extensions::UpdateViewportMetaForWebStore(web_contents, prefs);
+#endif
 
   return UpdateGlobalPrivacyControlWebPreference(web_contents, prefs) ||
          changed;
@@ -1870,6 +1900,9 @@ void BraveContentBrowserClient::OverrideWebPreferences(
   UpdateGlobalPrivacyControlWebPreference(web_contents, web_prefs);
 #if !BUILDFLAG(IS_ANDROID)
   UpdateForceDarkModeWebPreference(web_contents, main_frame_site, web_prefs);
+#endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  extensions::UpdateViewportMetaForWebStore(web_contents, web_prefs);
 #endif
 
   // WebPreferences are rebuilt from defaults on every recompute (theme, font
@@ -1912,25 +1945,7 @@ blink::UserAgentMetadata BraveContentBrowserClient::GetUserAgentMetadata() {
 std::optional<GURL> BraveContentBrowserClient::SanitizeURL(
     content::RenderFrameHost* render_frame_host,
     const GURL& url) {
-  if (!base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs)) {
-    return std::nullopt;
-  }
-  CHECK(render_frame_host);
-  CHECK(render_frame_host->GetBrowserContext());
-  auto* url_sanitizer_service =
-      brave::URLSanitizerServiceFactory::GetForBrowserContext(
-          render_frame_host->GetBrowserContext());
-  CHECK(url_sanitizer_service);
-  if (!url_sanitizer_service->CheckJsPermission(
-          render_frame_host->GetLastCommittedURL())) {
-    return std::nullopt;
-  }
-  const GURL& sanitized_url = url_sanitizer_service->SanitizeURL(url);
-  if (sanitized_url == url) {
-    // No actual replacements were made.
-    return std::nullopt;
-  }
-  return sanitized_url;
+  return brave::SanitizeURLForJsApi(render_frame_host, url);
 }
 
 bool BraveContentBrowserClient::IsWindowsRecallDisabled() {
@@ -2020,5 +2035,19 @@ void BraveContentBrowserClient::GetAdditionalMappedFilesForChildProcess(
   if (fd != -1) {
     mappings->ShareWithRegion(kBraveResourcesPakDescriptor, fd, region);
   }
+}
+
+bool BraveContentBrowserClient::IsFileAccessAllowed(
+    const base::FilePath& path,
+    const base::FilePath& absolute_path,
+    const base::FilePath& profile_path) {
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // AI Chat loads uploaded files from here to extract their text.
+  if (ai_chat::FileTextExtractorBase::IsInTempFileDir(path)) {
+    return true;
+  }
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
+  return ChromeContentBrowserClient::IsFileAccessAllowed(path, absolute_path,
+                                                         profile_path);
 }
 #endif  // BUILDFLAG(IS_ANDROID)

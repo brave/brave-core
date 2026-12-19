@@ -5,103 +5,123 @@
 
 import("//brave/build/host_os_constants.gni")
 import("//brave/build/rust/rust_host_toolchain.gni")
+import("//build/config/python.gni")
 
+# Compiles each package in `rust_packages` to WASM, with its JS glue and an
+# optimized `.wasm` in `pkg/` under the package's gen dir.
+#   rust_packages: `Cargo.toml` files of the packages to build.
+#   inputs: every file cargo reads, which the build checks.
 template("rust_to_wasm") {
   assert(defined(invoker.rust_packages),
-         "Need rust_packages in $target_name listing the Config.toml files.")
-  if (defined(invoker.wasm_pack_target)) {
-    assert(invoker.wasm_pack_target == "bundler" ||
-               invoker.wasm_pack_target == "nodejs" ||
-               invoker.wasm_pack_target == "web",
-           "${invoker.wasm_pack_target} is not a supported wasm-pack target.")
+         "Need rust_packages in $target_name listing the Cargo.toml files!")
+  assert(defined(invoker.inputs),
+         "Need inputs in $target_name listing every file cargo reads!")
+
+  pkg_targets = []
+  foreach(cargo_toml, invoker.rust_packages) {
+    gen_dir = get_path_info(cargo_toml, "gen_dir")
+    package_dir = get_path_info(cargo_toml, "dir")
+    package_target_name = "${target_name}_" + get_path_info(package_dir, "name")
+    wasm_file = "$gen_dir/index.wasm"
+
+    # Builds the package's `cdylib` and copies it to `index.wasm`,
+    # failing if cargo read a file missing from `inputs`.
+    action_with_pydeps("${package_target_name}__cargo") {
+      script = "//brave/build/rust/cargo_build_wasm.py"
+      depfile = "$wasm_file.d"
+
+      cargo_config_toml = "$package_dir/.cargo/config.toml"
+      cargo_exe = "//third_party/rust-toolchain/bin/cargo$host_exe_suffix"
+
+      inputs = [
+                 cargo_config_toml,
+                 cargo_exe,
+                 cargo_toml,
+               ] + rust_host_inputs + invoker.inputs
+
+      outputs = [ wasm_file ]
+
+      args = [
+               "{{response_file_name}}",
+               "--depfile",
+               rebase_path(depfile, root_build_dir),
+               "--output",
+               rebase_path(wasm_file, root_build_dir),
+               "--inputs",
+             ] + rebase_path(inputs, root_build_dir)
+
+      response_file_contents = [
+        "PATH=abs@" +
+            rebase_path("//third_party/rust-toolchain/bin", root_build_dir),
+        "RUSTC=abs@" + rebase_path("//third_party/rust-toolchain/bin/rustc",
+                                   root_build_dir),
+      ]
+
+      response_file_contents += rust_host_response_file_contents
+
+      response_file_contents += [
+        "abs@" + rebase_path(cargo_exe, root_build_dir),
+        "build",
+        "--lib",
+        "--quiet",
+        "--release",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--manifest-path",
+        "abs@" + rebase_path(cargo_toml, root_build_dir),
+        "--config",
+        "abs@" + rebase_path(cargo_config_toml, root_build_dir),
+        "--target-dir",
+        "abs@" + rebase_path("$gen_dir/target", root_build_dir),
+        "--frozen",
+      ]
+    }
+
+    # Generates the JS glue into `pkg/` and optimizes the `.wasm` there, see
+    # `wasm_bindgen_and_opt.py` for why both run together.
+    action_with_pydeps("${package_target_name}__wasm_bindgen_and_opt") {
+      script = "//brave/build/rust/wasm_bindgen_and_opt.py"
+
+      deps = [
+        ":${package_target_name}__cargo",
+        "//brave/tools/crates:wasm_crates($host_toolchain)",
+      ]
+
+      wasm_bindgen_exe = "$root_build_dir/wasm-bindgen$host_exe_suffix"
+      wasm_opt_exe = "$root_build_dir/wasm-opt$host_exe_suffix"
+
+      inputs = [
+        wasm_bindgen_exe,
+        wasm_file,
+        wasm_opt_exe,
+      ]
+
+      pkg_dir = "$gen_dir/pkg"
+
+      outputs = [
+        "$pkg_dir/index_bg.js",
+        "$pkg_dir/index_bg.wasm",
+        "$pkg_dir/index_bg.wasm.d.ts",
+        "$pkg_dir/index.d.ts",
+        "$pkg_dir/index.js",
+      ]
+
+      args = [
+        "--wasm-bindgen",
+        rebase_path(wasm_bindgen_exe, root_build_dir),
+        "--wasm-opt",
+        rebase_path(wasm_opt_exe, root_build_dir),
+        "--input",
+        rebase_path(wasm_file, root_build_dir),
+        "--out-dir",
+        rebase_path(pkg_dir, root_build_dir),
+      ]
+    }
+
+    pkg_targets += [ ":${package_target_name}__wasm_bindgen_and_opt" ]
   }
 
-  action_foreach(target_name) {
-    deps = [ "//brave/tools/crates:wasm_crates($host_toolchain)" ]
-    if (defined(invoker.deps)) {
-      deps += invoker.deps
-    }
-
-    inputs = [
-      "$root_build_dir/wasm-bindgen$host_exe_suffix",
-      "$root_build_dir/wasm-pack$host_exe_suffix",
-      "$root_build_dir/wasm-opt$host_exe_suffix",
-    ]
-    sources = invoker.rust_packages
-    inputs += sources
-    if (defined(invoker.inputs)) {
-      inputs += invoker.inputs
-    }
-    inputs += rust_host_inputs
-
-    script = "//brave/build/gn_run_rsp.py"
-    args = [ "{{response_file_name}}" ]
-
-    wasm_pack_target = "bundler"
-    if (defined(invoker.wasm_pack_target)) {
-      wasm_pack_target = invoker.wasm_pack_target
-    }
-
-    # A note on --mode no-install: it's needed because we vendor our own
-    # wasm-bindgen-cli and wasm-opt. Without --mode no-install, wasm-pack
-    # attempts to download the binaries from the GitHub releases page, or via
-    # `cargo install`, which:
-    # - causes a race condition between the processes (that action_foreach forks) for wasm-pack's cache directory (if wasm-pack is run for the first time),
-    # - makes our approach less self-contained.
-    #
-    response_file_contents = [
-      "CARGO=abs@" +
-          rebase_path("//third_party/rust-toolchain/bin/cargo", root_build_dir),
-      "RUSTC=abs@" +
-          rebase_path("//third_party/rust-toolchain/bin/rustc", root_build_dir),
-
-      # Include root_build_dir for wasm-bindgen
-      "PATH=abs@./" + host_path_sep + "abs@" +
-          rebase_path("//third_party/rust-toolchain/bin"),
-    ]
-
-    response_file_contents += rust_host_response_file_contents
-
-    response_file_contents += [
-      "abs@./wasm-pack$host_exe_suffix",
-      "--log-level",
-      "warn",
-      "build",
-      "{{source_dir}}",
-      "--mode",
-      "no-install",
-      "--target",
-      wasm_pack_target,
-      "--out-dir",
-      "abs@" + rebase_path(
-              "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg",
-              root_build_dir),
-      "--out-name",
-      "index",
-      "--",
-      "--quiet",
-      "--config",
-      "abs@" + rebase_path("//{{source_root_relative_dir}}/.cargo/config.toml",
-                           root_build_dir),
-      "--target-dir",
-      "abs@" + rebase_path(
-              "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/target",
-              root_build_dir),
-      "--frozen",
-    ]
-
-    # common output files for all the wasm-pack targets
-    outputs = [
-      "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/index_bg.wasm",
-      "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/index_bg.wasm.d.ts",
-      "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/index.d.ts",
-      "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/index.js",
-      "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/package.json",
-    ]
-
-    # additional output file for the bundler wasm-pack target
-    if (wasm_pack_target == "bundler") {
-      outputs += [ "$root_gen_dir/{{source_root_relative_dir}}/$wasm_pack_target/pkg/index_bg.js" ]
-    }
+  group(target_name) {
+    public_deps = pkg_targets
   }
 }

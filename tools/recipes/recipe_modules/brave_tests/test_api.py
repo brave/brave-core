@@ -31,6 +31,43 @@ class BraveTestsTestApi(RecipeTestApi):
             ),
         )
 
+    def test_results(
+        self, suite: str, *failures: dict, counts: dict | None = None
+    ) -> TestData:
+        """Seed how *suite*'s tests did, as `runtest.py` writes it:
+        *failures* as `test_results.TestFailure.to_json()` writes them."""
+        return self.step_data(
+            suite,
+            self.m.json.output(
+                {
+                    'counts': counts
+                    or {
+                        'passed': 1,
+                        'failed': len(failures),
+                        'skipped': 0,
+                        'errored': 0,
+                    },
+                    'failures': list(failures),
+                },
+                name='test_results',
+            ),
+        )
+
+    def sanitizer_reports(
+        self, suite: str, *reports: dict, unreliable: tuple[str, ...] = ()
+    ) -> TestData:
+        """Seed the sanitiser reports `runtest.py` writes for *suite*:
+        *reports* as `sanitizer_reports.Report.to_json()` writes them."""
+        return self.step_data(
+            suite,
+            self.m.json.output(
+                {'reports': list(reports), 'unreliable': list(unreliable)},
+                name='sanitizer_reports',
+            ),
+        )
+
     def junit_xml_dir(self, path: str) -> TestData:
         """Write the suites' JUnit XML reports to *path*."""
-        return self.properties(**{'$brave_tests': {'junit_xml_dir': path}})
+        return self.properties(
+            **{'$browser/brave_tests': {'junit_xml_dir': path}}
+        )

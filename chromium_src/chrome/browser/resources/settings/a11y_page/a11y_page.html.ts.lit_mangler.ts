@@ -3,20 +3,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { mangle, mangleAll } from 'lit_mangler'
+import {
+  findTemplates,
+  mangle,
+  mangleAll,
+  type HTMLTemplateTags,
+} from 'lit_mangler'
 
 // <settings-live-caption> only renders behind a
 // `${this.enableLiveCaption_ ? html`...` : ''}` ternary that only exists in
 // the Mac/Windows build of this file -- the surrounding
 // if-expr block is stripped entirely on other platforms by if-expr
-// preprocessing, which runs before this mangler. mangleAll (rather than mangle)
-// is used so this is a no-op instead of a build error on platforms where the
-// ternary doesn't exist.
+// preprocessing, which runs before this mangler. We only mangle when a match
+// exists, since mangleAll throws on platforms where the ternary doesn't exist.
 
-mangleAll(
-  (element) => { element.textContent = '' },
-  (t) => t.text.includes('settings-live-caption'),
-)
+const hasLiveCaption = (t: HTMLTemplateTags) =>
+  t.text.includes('settings-live-caption')
+
+if ([...findTemplates(hasLiveCaption)].length > 0) {
+  mangleAll((element) => { element.textContent = '' }, hasLiveCaption)
+}
 
 mangle((root) => {
   // #captions opens the system captions dialog (Mac/Win) or routes to the

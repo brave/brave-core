@@ -20,14 +20,6 @@ using endpoint_client::WithHeaders;
 using endpoints::VerifyDelete;
 using internal::MakeRequest;
 
-CancelVerification::CancelVerification(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-CancelVerification::~CancelVerification() = default;
-
 void CancelVerification::operator()(mojom::VerificationIntentPtr intent) {
   CHECK(intent);
 

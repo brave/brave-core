@@ -319,7 +319,8 @@ extension UIViewController {
     }
 
     // Add Search Engine Activity
-    if let onAddSearchEngine = callbacks.onAddSearchEngine,
+    if !FeatureList.kUseChromiumSearchEngines.enabled,
+      let onAddSearchEngine = callbacks.onAddSearchEngine,
       tab?.pageMetadataHelper?.metadata?.search != nil,
       tab?.visibleURL?.isSecureWebPage() == true
     {

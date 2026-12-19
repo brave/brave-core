@@ -34,10 +34,10 @@ import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
 import org.chromium.chrome.browser.app.helpers.ImageLoader;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletServiceFactory;
-import org.chromium.chrome.browser.crypto_wallet.fragments.dapps.ConnectAccountFragment;
 import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter.Mode;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
+import org.chromium.chrome.browser.custom_layout.DelayedButton;
 import org.chromium.components.browser_ui.modaldialog.ModalDialogView;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
@@ -158,6 +158,9 @@ public class BraveDappPermissionPromptDialog
                                 mContext.getString(
                                         R.string.permissions_connect_brave_wallet_back_button_text))
                         .with(ModalDialogProperties.FILTER_TOUCH_FOR_SECURITY, true)
+                        .with(
+                                ModalDialogProperties.BUTTON_TAP_PROTECTION_PERIOD_MS,
+                                DelayedButton.DELAY_MS)
                         .build();
         mModalDialogManager.showDialog(mPropertyModel, ModalDialogType.TAB);
         initKeyringService();
@@ -216,7 +219,7 @@ public class BraveDappPermissionPromptDialog
                         (account, checked) -> {
                             if (mPermissionDialogPositiveButton != null) {
                                 mPermissionDialogPositiveButton.setEnabled(
-                                        getSelectedAccounts().length > 0);
+                                        mAccountsListAdapter.getCheckedAccounts().length > 0);
                             }
                         });
         mRecyclerView.setAdapter(mAccountsListAdapter);
@@ -229,21 +232,6 @@ public class BraveDappPermissionPromptDialog
                         selectedAccountAllAccounts -> {
                             List<AccountInfo> accounts = selectedAccountAllAccounts.second;
                             mAccountsListAdapter.setAccounts(accounts.toArray(new AccountInfo[0]));
-
-                            // We are on the flow from ConnectAccountFragment.connectAccount
-                            ConnectAccountFragment.ConnectAccountPendingData capd =
-                                    ConnectAccountFragment.getAndResetConnectAccountPendingData();
-                            if (capd != null) {
-                                final String[] selectedAccounts = {capd.accountAddress};
-                                BraveDappPermissionPromptDialogJni.get()
-                                        .onPrimaryButtonClicked(
-                                                mNativeDialogController,
-                                                selectedAccounts,
-                                                capd.permissionLifetimeOption);
-                                mModalDialogManager.dismissDialog(
-                                        mPropertyModel,
-                                        DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
-                            }
                         });
     }
 
@@ -262,15 +250,15 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public String[] getSelectedAccounts() {
+    public String[] getSelectedAccountUniqueKeys() {
         assert mAccountsListAdapter != null;
         AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        String[] accounts = new String[accountInfo.length];
+        String[] uniqueKeys = new String[accountInfo.length];
         for (int i = 0; i < accountInfo.length; i++) {
-            accounts[i] = accountInfo[i].address;
+            uniqueKeys[i] = accountInfo[i].accountId.uniqueKey;
         }
 
-        return accounts;
+        return uniqueKeys;
     }
 
     @Override
@@ -279,7 +267,7 @@ public class BraveDappPermissionPromptDialog
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccounts(),
+                            getSelectedAccountUniqueKeys(),
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -333,7 +321,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                String[] accounts,
+                String[] accountUniqueKeys,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

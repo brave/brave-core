@@ -40,7 +40,7 @@ class JSSolanaProvider final : public gin::Wrappable<JSSolanaProvider>,
                                                     gin::kSolanaProvider};
 
   static void Install(bool allow_overwrite_window_solana,
-                      content::RenderFrame* render_frame);
+                      base::WeakPtr<content::RenderFrame> weak_render_frame);
 
   // gin::WrappableBase
   gin::ObjectTemplateBuilder GetObjectTemplateBuilder(

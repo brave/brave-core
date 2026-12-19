@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
-index 5d7ce619d6d950ba20e904594edcb8935e37f559..9128b33f26e3fa98b0aa984544e691cf692cf33d 100644
+index 5d7ce619d6d950ba20e904594edcb8935e37f559..9a6624deeb55890a2609d4ccbb381820db90792b 100644
 --- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
 +++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
 @@ -263,6 +263,10 @@ int PinnedActionToolbarButton::GetIconSize() const {
@@ -13,3 +13,11 @@ index 5d7ce619d6d950ba20e904594edcb8935e37f559..9128b33f26e3fa98b0aa984544e691cf
    const std::optional<VectorIcons>& icons = GetVectorIcons();
    // If the button is a cached permanent button the color provider will not be
    // available.
+@@ -379,6 +383,7 @@ PinnedActionToolbarButtonActionViewInterface::
+ 
+ void PinnedActionToolbarButtonActionViewInterface::ActionItemChangedImpl(
+     actions::ActionItem* action_item) {
++  BraveUpdateInsecureIconColor(action_view_, action_item);
+   ButtonActionViewInterface::ActionItemChangedImpl(action_item);
+ 
+   if (action_view_->IsIconVisible() &&

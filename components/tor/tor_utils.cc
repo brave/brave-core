@@ -16,9 +16,11 @@
 #include "base/files/file_path.h"
 #include "base/logging.h"
 #include "base/no_destructor.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "base/values.h"
+#include "brave/components/tor/pref_names.h"
 #include "brave/components/tor/tor_constants.h"
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/pref_names.h"
@@ -369,11 +371,11 @@ void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state) {
   // Do this for legacy tor profile migration because tor profile might be
   // last active profile before upgrading
   std::string last_used_profile_name =
-      local_state->GetString(prefs::kProfileLastUsed);
+      local_state->GetString(::prefs::kProfileLastUsed);
   if (!last_used_profile_name.empty() &&
       last_used_profile_name ==
           base::FilePath(tor::kTorProfileDir).AsUTF8Unsafe()) {
-    local_state->SetString(prefs::kProfileLastUsed, chrome::kInitialProfile);
+    local_state->SetString(::prefs::kProfileLastUsed, chrome::kInitialProfile);
   }
 }
 
@@ -404,6 +406,22 @@ std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view address,
     return std::nullopt;
   }
   return net::IPEndPoint(*ip_address, port);
+}
+
+uint16_t GetCustomProxyPort(const PrefService& local_state) {
+  const int port = local_state.GetInteger(tor::prefs::kCustomProxyPort);
+  return base::IsValueInRangeForNumericType<uint16_t>(port)
+             ? base::checked_cast<uint16_t>(port)
+             : 0;
+}
+
+std::optional<net::IPEndPoint> GetCustomProxy(const PrefService& local_state) {
+  const std::string& address =
+      local_state.GetString(tor::prefs::kCustomProxyAddress);
+  if (address.empty()) {
+    return std::nullopt;
+  }
+  return ParseCustomProxy(address, GetCustomProxyPort(local_state));
 }
 
 }  // namespace tor
