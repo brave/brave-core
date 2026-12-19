@@ -3,6 +3,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import pathlib
+import sys
+
+# __file__ is //base/i18n/win/embedded_i18n/create_string_rc.py (via exec()).
+sys.path.append(
+    str(pathlib.Path(__file__).resolve().parents[4] / 'brave/script')
+)
+
 from brave_chromium_utils import inline_file
 
 inline_file(

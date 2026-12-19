@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Kapag lumabas ang app</translation>
 <translation id="9140049656798805345">Sirain ang data ng site ngayon</translation>
 <translation id="1680858055899097121">Huwag magpapanatili ng mga tab sa sesyon ng pag-browse</translation>
+<translation id="3640032588085310280">Lock ng browser</translation>
+<translation id="6801669043381499140">Naka-lock ang mga pribadong tab</translation>
+<translation id="3923670775625289769">I-unlock ang mga pribadong tab</translation>
+<translation id="1898641817963032998">Buksan ang mga normal na tab</translation>
+<translation id="7948624720465979899">I-lock ang mga pribadong tab o ang buong Brave app gamit ang screen lock ng iyong device</translation>
 <translation id="7142548388914389999">Payagan ang privacy-preserving product analytics (P3A)</translation>
 <translation id="5254037869598726291">Nakakatulong ang na-anonymize na impormasyon ng P3A sa Brave na matantya ang pangkalahatang paggamit, at matiyak na napapahusay namin ang mga kilalang feature</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">I-customize ang browser ayon sa gusto mo: Tema, posisyon ng address bar, mga shortcut, at marami pang iba.</translation>
 <translation id="7180865173735832675">I-customize</translation>
 <translation id="4485415417734000333">Gamitin ang mga default</translation>
+<translation id="142389341645668510">I-customize ang Brave</translation>
+<translation id="157768355422369573">Susunod: Shortcut sa toolbar</translation>
+<translation id="3267408532523306551">Susunod: I-customize ang menu</translation>
+<translation id="7192842096576108479">Susunod: Tema</translation>
+<translation id="2453860139492968684">Tapos na</translation>
+<translation id="4869146460927742717">Posisyon ng address bar</translation>
+<translation id="8595331512840078460">Ipakita ang toolbar sa ibaba</translation>
 <translation id="7818938154803162778">Oo, tutulong ako</translation>
 <translation id="5298784657468199167">Magpadala ng crash reports</translation>
 <translation id="6188781052835527980">Magpadala ng mga anonymous diagnostic report kung nakakaranas ka ng pag-crash o pag-freeze.</translation>
@@ -387,8 +399,8 @@ Sigurado ka bang gusto mo itong gawin?</translation>
 <translation id="3974348661685061050">Subukan ng 7 araw nang libre</translation>
 <translation id="5789441016350810005">Ipinapadala ang Mga Ad ng Brave kapag nasa background ang browser</translation>
 <translation id="7781069478569868053">Page ng Bagong Tab</translation>
-<translation id="5927196110206824867">Sinusuportahan ng naka-sponsor na larawan sa background ang mission ng Brave na bumuo ng independent, user-first na Web. Hindi katulad ng Big Tech, sinusukat namin ang performance ng ad nang anonymous para ipreserba ang privacy mo.</translation>
-<translation id="6165508094623778733">Matuto pa</translation>
+<translation id="1368293912421988271">Sponsored</translation>
+<translation id="4087245663782762873">Tumulong na suportahan ang misyon ng Brave na bumuo ng isang independiyente, user-first na Web sa pamamagitan ng Sponsored Ads. Sinusukat namin ang performance ng ad nang pribado, nang hindi kinikilala ka. <ph name="BEGIN_LINK"/>Matuto pa/Mga pagpipilian sa pag-opt out<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Mga larawan sa background</translation>
 <translation id="8522669544471808198">Ipakita ang Mga Larawan sa Background</translation>
 <translation id="6258554626602400736">Ipakita ang Mga Ad sa Page ng Bagong Tab</translation>
@@ -477,7 +489,6 @@ Sigurado ka bang gusto mo itong gawin?</translation>
 <translation id="8903462729414407077">Makakuha ng mga lingguhang update</translation>
 <translation id="7450323860390658083">Malaman kung aling mga website na binibisita mo ang pinakamapanghimasok sa privacy.\n\nIkaw lang ang makakakita sa mga istatistikang ito tungkol sa privacy. Walang personal na data o history ng pag-browse na lumalabas sa Brave browser sa iyong device.</translation>
 <translation id="6170159749517116894">I-on ang mga ulat ng privacy</translation>
-<translation id="1669047024429367828">Visibility</translation>
 <translation id="5966707198760109579">Linggo</translation>
 <translation id="8987927404178983737">Buwan</translation>
 <translation id="4302754476737420523">3 Buwan</translation>
@@ -513,9 +524,16 @@ Sigurado ka bang gusto mo itong gawin?</translation>
 <translation id="8710601165725654801">Mga dynamic na kulay</translation>
 <translation id="7865194971711852999">Tumutugma ang tema ng app sa mga kulay ng wallpaper</translation>
 <translation id="1383876407941801731">Search</translation>
+<translation id="6165508094623778733">Matuto pa</translation>
 <translation id="13296465911709339">Nakopya ang iyong text sa clipboard.</translation>
 <translation id="2735834606413553397">Nakopya na sa clipboard ang pampublikong address.</translation>
 <translation id="2977461003134694205">Mga Istatistika ng Privacy</translation>
+<translation id="5596627076506792578">Higit pang mga opsyon</translation>
+<translation id="3679710115586761518">Ulat ng privacy</translation>
+<translation id="1339885674700561397">Ilunsad ang recap ng Brave</translation>
+<translation id="8967142489858814610">Itago ang mga istatistika ng privacy</translation>
+<translation id="2600529277811550000">Handa na ang iyong recap ng Shields</translation>
+<translation id="8429031532928230614">Abala ang Brave sa pagharang ng mga masasamang bagay para sa iyo! <ph name="BEGIN_LINK"/>Tingnan ang iyong recap<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Patakaran sa Privacy</translation>
 <translation id="5705882733397021510">Bumalik</translation>
 <translation id="8450375131309292971">Hilahin upang i-refresh</translation>
@@ -790,9 +808,6 @@ Kung hindi mo tatanggapin ang kahilingang ito, hindi kokonekta ulit ang VPN at h
 <translation id="4945690646623486292">Pumili ng Network</translation>
 <translation id="8006088103295786154">I-access ang Brave Wallet</translation>
 <translation id="5308380583665731573">Kumonekta</translation>
-<translation id="8030169304546394654">Nakadiskonekta</translation>
-<translation id="3423275441470187644">Tiwala</translation>
-<translation id="2391762656119864333">Bawiin</translation>
 <translation id="3432029672560911238">User account</translation>
 <translation id="5753378322046059140">Lumipat ng account</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -916,6 +931,7 @@ Kung hindi mo tatanggapin ang kahilingang ito, hindi kokonekta ulit ang VPN at h
 <translation id="616021855350068202">Simulan ang mint</translation>
 <translation id="4377316227435786423">Simulan ang account</translation>
 <translation id="7474306790151660826">Simulan ang multisig</translation>
+<translation id="2391762656119864333">Bawiin</translation>
 <translation id="363258595406850968">Itakda ang awtorisasyon</translation>
 <translation id="2091563464450586155">Mint to</translation>
 <translation id="1252941298291625577">Burn</translation>
@@ -948,7 +964,7 @@ Kung hindi mo tatanggapin ang kahilingang ito, hindi kokonekta ulit ang VPN at h
 <translation id="7751715172931488388">Magdagdag ng widget</translation>
 <translation id="7285167584112910782">Paghananap ng mabilisang pagkilos ng Brave</translation>
 <translation id="2326703104633309781">Gamitin ang Brave Translate</translation>
-<translation id="5802752138057422257">May na-detect na mga NON-ASCII character!</translation>
+<translation id="6980520267116175375">May na-detect na mga hindi inaasahang character</translation>
 <translation id="442709594176931966">Tingnan ang orihinal na mensahe</translation>
 <translation id="2239252396088484499">Tingnan ang mensahe nang naka-ASCII encoding</translation>
 <translation id="4530494379350999373">Pinanggalingan</translation>
@@ -1117,11 +1133,18 @@ Kung hindi mo tatanggapin ang kahilingang ito, hindi kokonekta ulit ang VPN at h
 <translation id="1336494649091412226">Sigurado ka bang gusto mong mag-exit sa Brave?</translation>
 <translation id="6061635824229591714">Sirain ang data ng site?</translation>
 <translation id="1265051174491933207">Ang pagsira ay magtatanggal ng data ng site at isasara ang lahat ng mga tab na '<ph name="SITE_NAME"/>'. Hindi na ito maibabalik.</translation>
+<translation id="6723018374385654082">Hindi available ang mga extension sa mga internal na page</translation>
+<translation id="7139930474949607640">Mga naka-install na extension</translation>
+<translation id="5734827796031203983">Mga setting ng extension</translation>
+<translation id="4477067049793511066">Mga setting ng extension</translation>
+<translation id="1960449984448718843">Hindi makapag-run ang <ph name="EXTENSION_NAME"/> sa page na ito</translation>
+<translation id="2695943520968279338">Tumuklas ng mga extension</translation>
+<translation id="5600670687554041027">Eksperimental pa rin ang suporta sa extension. Hindi ginawa para sa mobile ang ilang extension, kaya maaaring hindi gumana ang mga ito gaya ng inaasahan.</translation>
+<translation id="8429928917752180743">Higit pang mga opsyon para sa <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Naka-pin</translation>
 <translation id="4426990318287827331">Sirain ang data</translation>
 <translation id="7942415993090181327">History ng chat</translation>
 <translation id="6859935199732075666">Ipakita ang mga error ng Safe Browsing</translation>
-<translation id="2735247450315842119">Payagan ang mga screenshot sa mga private tab</translation>
-<translation id="8420414929552321089">Kung papayagan, makikita rin ang mga private tab kapag nakabukas ang maraming app.</translation>
 <translation id="7956713633345437162">Mga bookmark sa Mobile</translation>
 <translation id="7984508421152399880">Bumili na ngayon</translation>
 <translation id="6261139507111008244">Suportahan ang aming misyon at open-source na gawain</translation>

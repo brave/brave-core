@@ -44,3 +44,19 @@ substitutions:
         (static void sortAndFilterUnnecessaryTemplateUrl\()
       replace: |-
         public \1
+
+  - description: |-
+      Use the bundled icon for Brave Search.
+
+      A favicon lookup can return another site's icon. Brave Search is matched
+      by its search host rather than its keyword, which users and Sync can
+      change.
+    add_after_line:
+      line:
+        'private void updateLogo(ImageView logoView, TemplateUrlSnapshot
+        templateUrl, GURL faviconUrl) {'
+      code: |2
+                if ("search.brave.com".equals(faviconUrl.getHost())) {
+                    logoView.setImageResource(R.drawable.ic_brave);
+                    return;
+                }

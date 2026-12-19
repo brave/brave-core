@@ -257,7 +257,7 @@ export default function createAIChatApi(
           // in mojom to `OnConversationEntriesFrameHeightChanged`, etc.
           childHeightChanged(height) {},
           rateMessage(turnUuid, isLiked, threadUuid) {},
-          dragStart() {},
+          dragStart(threadUuid) {},
           // <if expr="is_ios">
           dismissMenus() {},
           // </if>
@@ -265,7 +265,7 @@ export default function createAIChatApi(
           showImageLightbox(file) {},
           showWorkspaceFileLightbox(filePath: string) {},
           requestNewConversation() {},
-          handleResetError() {},
+          handleResetError(threadUuid) {},
           openThread(threadUuid) {},
         },
         (observer) => {

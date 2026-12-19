@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Máis información sobre Widevine</translation>
-<translation id="3318169548229684688">descargar un modelo de recoñecemento de voz (<ph name="DOWNLOAD_SIZE"/>) para procesar a fala neste dispositivo</translation>
+<translation id="1492721339708236137">descargar un modelo de recoñecemento de voz (aproximadamente 700 MB) para procesar a voz neste dispositivo</translation>
+<translation id="3438207944895781728">substituír o modelo de recoñecemento de voz en inglés por un modelo para inglés e outros idiomas (aproximadamente 700 MB) para procesar a voz neste dispositivo</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> quere</translation>
 <translation id="3218385319396786393">A reprodución automática foi bloqueada nesta páxina</translation>
 <translation id="4988333904713528597">Permitir sempre a reprodución automática de <ph name="HOST"/></translation>
@@ -164,11 +165,12 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="7404610376221341525">Busca de Brave</translation>
 <translation id="8184318863960255706">Máis información</translation>
 <translation id="780301667611848630">Non, grazas</translation>
-<translation id="1162706247109707219">Se premes Aceptar, recoñeces que a túa instalación do navegador de Brave NON recibirá solucións de seguranza esenciais ata que actualices a Windows 10 ou versións posteriores. Esta advertencia NON se amosará de novo.</translation>
+<translation id="8676825130735205504">Se premes Aceptar, recoñeces que a túa instalación do navegador de Brave NON recibirá solucións de seguranza esenciais ata que actualices a Windows 10 versión 1809 ou posterior. Esta advertencia NON se amosará de novo.</translation>
 <translation id="2971591422768125177">Se premes Aceptar, recoñeces que a túa instalación do navegador de Brave NON recibirá solucións de seguranza esenciais ata que actualices a macOS 13 ou versións posteriores. Esta advertencia NON se amosará de novo.</translation>
 <translation id="6020553119523541665">Esta pestana está activa noutra ventá</translation>
 <translation id="4987392683074136770">Se fas clic nesta pestana, o teu contido aparecerá nesta ventá</translation>
 <translation id="8355523213948477234">Botón de menú de vista dividida</translation>
+<translation id="5676222075684431564">Vista previa rápida dunha ligazón</translation>
 <translation id="6040143037577758943">Pechar</translation>
 <translation id="6665472986740899785">Anuncio de notificación de Brave</translation>
 <translation id="5253166205743627564">Grazas por apoiar a Busca de Brave ao clicar nun anuncio privado. A diferenza das grandes empresas tecnolóxicas, nós medimos o rendemento dos anuncios de forma anónima para protexer a túa privacidade.</translation>
@@ -180,9 +182,17 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="4375473250631001683">Ocultar icona da barra lateral</translation>
 <translation id="2613033293035359003">Ocultar barra lateral</translation>
 <translation id="4233010476457917696">Mostrar barra lateral</translation>
+<translation id="2366861772984716643">Mostrar versión para móbil</translation>
+<translation id="2605900499867742421">Mostrar versión para escritorio</translation>
+<translation id="5096629228858841636">Abrir no panel</translation>
+<translation id="6323406350879995440">Abrir en pestana</translation>
 <translation id="7829322605042304637">Ocultar icona da barra lateral</translation>
 <translation id="7349915168363514678">Ocultar barra lateral</translation>
 <translation id="5404213409401164238">Mostrar barra lateral</translation>
+<translation id="6132192266829502401">Mostrar versión para móbil</translation>
+<translation id="5216791116109025054">Mostrar versión para escritorio</translation>
+<translation id="7795485631246221742">Abrir no panel</translation>
+<translation id="7431031462514584914">Abrir en pestana</translation>
 <translation id="9149866541089851383">Editar...</translation>
 <translation id="1181037720776840403">Eliminar</translation>
 <translation id="7513769021866698486">Editar elemento</translation>
@@ -225,8 +235,14 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="208311458690012764">Non hai ningunha versión arquivada dispoñíbel</translation>
 <translation id="4515057635283480525">Internet Archive garda versións anteriores de moitas páxinas web. Quere buscar esta páxina no arquivo?</translation>
 <translation id="8252977752585110703">Sentímolo, comprobamos Internet Archive e non ten unha versión arquivada desta páxina.</translation>
+<translation id="8760033542299950706">Internet Archive ten unha versión arquivada desta páxina.</translation>
+<translation id="9058191570984399120">Ir á versión arquivada</translation>
 <translation id="8748778103033196270">Buscar no arquivo</translation>
 <translation id="7369915833843501413">Buscando no arquivo</translation>
+<translation id="7624590129416334752">Esta páxina non está dispoñible, pero hai unha versión arquivada</translation>
+<translation id="8866449065844831005">Levámoste á versión arquivada do <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Levámoste á versión arquivada.</translation>
+<translation id="5705005007579711853">Redirixindo en <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave está dispoñible por <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) e inclúe <ph name="BEGIN_LINK_OSS"/>open source software<ph name="END_LINK_OSS"/> baixo unha variedade doutras licenzas. 
        Pode ler <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/> instrucións sobre como descargar e construír para ti mesmo<ph name="END_LINK_BUILD_INSTRUCTIONS"/> o código <ph name="BEGIN_LINK_SOURCE_CODE"/>source específico usado para crear esta copia<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Engadir todas as pestanas a marcadores...</translation>
@@ -301,6 +317,8 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="480565261566115689">Minimizar pestanas</translation>
 <translation id="7194343495483122559">Despregar pestanas</translation>
 <translation id="1199054713803577378">Minimizar pestanas</translation>
+<translation id="620063008506210600">Despregar árbore de pestanas</translation>
+<translation id="4208654390747064450">Contraer árbore de pestanas</translation>
 <translation id="1337946268962884806">Orde personalizada</translation>
 <translation id="8373664339577369248">orde personalizada</translation>
 <translation id="8120600068258956006">Engadir a Lista de reprodución</translation>
@@ -380,6 +398,7 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="7103144720752576727">Cando se abra, isto enviará automaticamente os títulos e a orixe de todas as pestanas non privadas a Leo para clasificalas. Se tamén activa o envío do contido das páxinas, tamén se enviarán breves fragmentos do texto de cada pestana.</translation>
 <translation id="3435896845095436175">Activar</translation>
 <translation id="9031526219709160683">Brave pode axudarche a optimizar a configuración de privacidade deste sitio. ¿Queres revisar as suxestións de Brave?</translation>
+<translation id="8460673600067363558">Brave pode axustar automaticamente a configuración de privacidade en sitios compatibles para obter a máxima protección.</translation>
 <translation id="5739953050957336013">Revisar Suxestións</translation>
 <translation id="515462386448976244">Ferramenta de suxestión da configuración de privacidade</translation>
 <translation id="6911328085206170823">Non amosar neste sitio</translation>
@@ -389,6 +408,8 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="6501807887341963552">Tema e cores</translation>
 <translation id="6724227215236550330">Os contrasinais gardados aparecerán aquí. Para importar os contrasinais <ph name="BRAND"/> neste dispositivo, <ph name="BEGIN_LINK"/> escolle un arquivo CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Para importar os contrasinais <ph name="BRAND"/> neste dispositivo, escolle un arquivo CSV</translation>
+<translation id="6818157257618475668">Autocompletar contrasinais con Brave</translation>
+<translation id="7501197127389963009">Desactiva isto para que Brave deixe de completar e gardar contrasinais (por exemplo, cando usas un xestor de contrasinais de terceiros).</translation>
 <translation id="8570228839666486945">IA no dispositivo</translation>
 <translation id="7447041379556102185">Recoñecemento de voz no dispositivo</translation>
 <translation id="3456536577668402695">As túas buscas e os contidos das páxinas procésanse neste dispositivo. Non se envía nada a Brave nin é visto por revisores humanos.</translation>
@@ -398,6 +419,7 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="4250680216510889253">Non</translation>
 <translation id="2356070529366658676">Preguntar</translation>
 <translation id="4472575034687746823">Comezar</translation>
+<translation id="142389341645668510">Personalizar Brave</translation>
 <translation id="8081858229109418493">Nome e icona do perfil</translation>
 <translation id="6786747875388722282">Extensións</translation>
 <translation id="984275831282074731">Métodos de pago</translation>
@@ -410,6 +432,8 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="1336940801687497203">Igual que Windows</translation>
 <translation id="8721331068159819483">Igual que macOS</translation>
 <translation id="4171684937791228083">Mostrar sempre a barra de ferramentas en pantalla completa</translation>
+<translation id="3623948252408240879">Modo nocturno</translation>
+<translation id="391604213407228713">Forzar o modo escuro no contido web cando uses o modo escuro no navegador</translation>
 <translation id="5840822070878669614">Abrir Brave Web Store</translation>
 <translation id="1692470335103807198">Conseguir máis temas</translation>
 <translation id="2906510232093002459">As imaxes predeterminadas de Brave</translation>
@@ -470,7 +494,8 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="4209092469652827314">Grande</translation>
 <translation id="2658845370685508484">Ancho completo</translation>
 <translation id="1215972473274650670">Usar banda de pestanas desplazable</translation>
-<translation id="5219886318310413094">Mostrar as pestanas fixadas en todas as ventás</translation>
+<translation id="5405586650297060187">Pestanas fixadas compartidas</translation>
+<translation id="3728057095856923016">As pestanas fixadas compartiranse entre todas as xanelas do mesmo perfil</translation>
 <translation id="2396127686705429331">Amosar botón de marcadores</translation>
 <translation id="443318149139185498">Usar logo de contorno no botón do menú principal</translation>
 <translation id="2814998458708016836">Use unha barra de enderezos ampla</translation>
@@ -606,7 +631,7 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="863171915776379000">Permitir as conexións e publicacións incrustadas de Facebook</translation>
 <translation id="7791141927430186653">Permitir os chíos incrustados en X (anteriormente Twitter)</translation>
 <translation id="958971637207126733">Permitir publicacións incrustadas en LinkedIn</translation>
-<translation id="1244912498725894944">Os Escudos de Brave controlan certos parámetros dos rastros. Podes comprobalo &lt;a href="/content/braveShields"&gt;aquí&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Algúns parámetros dos rastros están controlados polos Escudos de Brave. Podes velos &lt;a href="chrome://settings/content/braveShields"&gt;aquí&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Os Escudos de Brave controlan esta configuración.</translation>
 <translation id="352287031024189516">Google Sign-in controla esta confituración.</translation>
 <translation id="8792121506918889955">Política de xestión de IP de WebRTC</translation>
@@ -618,7 +643,9 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="2224032129673914306">Busca semántica no historial</translation>
 <translation id="6045998903985162478">Indexa as páxinas que visitas para que poidas atopalas facilmente no historial, nas lapelas abertas e en Leo.</translation>
 <translation id="3962946446120925966">Recoñecemento de voz no dispositivo</translation>
-<translation id="6408242130028978631">Descarga un modelo de recoñecemento de voz (<ph name="DOWNLOAD_SIZE"/>) para que os sitios poidan procesar a voz neste dispositivo. Desactiva esta opción para eliminar o modelo.</translation>
+<translation id="1496673868427056940">Descarga un modelo de recoñecemento de voz (uns 700 MB) para que os sitios poidan procesar a voz neste dispositivo. Escolle "Desactivado" para eliminar o modelo.</translation>
+<translation id="8666678546361132282">Inglés</translation>
+<translation id="8740605753151105820">Inglés e outros idiomas</translation>
 <translation id="5813105074916486721">Retención do historial local</translation>
 <translation id="5671611745062206644">Canto tempo garda Brave o teu historial de navegación localmente</translation>
 <translation id="7184510058087008090">1 día</translation>
@@ -670,6 +697,7 @@ Se prefires, podes cambiar os permisos máis tarde en <ph name="SETTINGS_EXTENIO
 <translation id="814018970995616154">Comproba as URL cunha lista de sitios non seguros almacenada en Brave.</translation>
 <translation id="1144810021918451336">Non te protexe dos sitios web, das descargas nin das extensións perigosos.</translation>
 <translation id="4905744245455598930">Protexe contra sitios web, descargas e extensións recoñecidas como perigosas.</translation>
+<translation id="2662389865993375281">Tamén bloquea as extensións marcadas como software malicioso por Socket.</translation>
 <translation id="5570470519803062774">Configuración de sitios e escudos</translation>
 <translation id="410351446219883937">Reprodución automática</translation>
 <translation id="3512883292907992390">Permitir aos sitios reproducir vídeos automaticamente</translation>

@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/webui_config.h b/content/public/browser/webui_config.h
-index 051a0aa56afb340e035184f307a7e1dd7e0c0f5f..e534ded7a71fdcbdea2006bcec96e8a5b4ab7ed5 100644
+index 3f6041d0cc7d389678b3aa8840ced7e30d5a31fb..5a6b422562b5edf6b4afd58fc103fe4bfee02c53 100644
 --- a/content/public/browser/webui_config.h
 +++ b/content/public/browser/webui_config.h
-@@ -110,6 +110,10 @@ class CONTENT_EXPORT WebUIConfig {
+@@ -104,6 +104,10 @@ class CONTENT_EXPORT WebUIConfig {
    // the WebUIController or resources will fail to load.
    virtual void RegisterURLDataSource(BrowserContext* browser_context) {}
  

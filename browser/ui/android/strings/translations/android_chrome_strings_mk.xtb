@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="mk">
+<translation id="1003917207516838287">Неодамнешна историја на преземања</translation>
 <translation id="1010283278930414892">Нема зачувани лозинки на уредов</translation>
 <translation id="1011749477052068769">Премести тука</translation>
 <translation id="1014083013111769343">Поставките за „Режим за читање“ се отворени на целосна висина</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">За да се погрижите секогаш да може да ги користите лозинките во вашата сметка на Brave, потврдете го вашиот идентитет</translation>
 <translation id="1187810343066461819">Избришете ги и обележувачите, историјата и друго од автомобилов</translation>
 <translation id="1191987227666124897">Барање за откажување</translation>
+<translation id="119220636935771414">Неактивни картички, групи од други уреди</translation>
 <translation id="1193729455103054076">Да се користи силна лозинка?</translation>
 <translation id="11947597112837849">адреса на е-пошта</translation>
 <translation id="1197267115302279827">Премести обележувачи</translation>
 <translation id="1197761954713363183">Листот за потврдување на криптографскиот клуч е затворен</translation>
 <translation id="1197933394627598677">Прикажи го „Режимот за читање“</translation>
 <translation id="1197935538609051549">Деактивирај</translation>
-<translation id="119944043368869598">Избриши ги сите</translation>
 <translation id="1201402288615127009">Следно</translation>
 <translation id="1202892408424955784">Следени производи</translation>
 <translation id="1204037785786432551">Преземи линк</translation>
@@ -112,6 +113,7 @@
 За повеќе поставки што ги користат податоците за подобрување на вашето доживување на Brave, одете на <ph name="BEGIN_LINK2"/>Услуги на Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Темна тема</translation>
 <translation id="1407135791313364759">Отвори ги сите</translation>
+<translation id="1408135466133328510">Стандардно зумирање, титлови</translation>
 <translation id="1409879593029778104">Преземањето на <ph name="FILE_NAME"/> е спречено затоа што датотеката веќе постои.</translation>
 <translation id="3219606989239049572">Зачувувајте податоци во вашата сметка на Brave</translation>
 <translation id="1414919006379339073">Затворете го тековниот прозорец</translation>
@@ -146,7 +148,6 @@
 <translation id="1543035591122163372">Најавете се за да ги добиете лозинките и друго од <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Начините на плаќање и адресите нема да се шифрираат. Историјата на прелистувањето од Brave нема да се синхронизира.
 Само лицата што ја имаат вашата лозинка може да ги прочитаат шифрираните податоци. Лозинката ниту се испраќа до Brave ниту Brave ја складира. Ако ја заборавите лозинката или сакате да ја промените поставкава, <ph name="BEGIN_LINK"/>избришете ги податоците од Brave во вашата сметка<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">За да управувате со сметката на Brave, допрете на копчето „Управувајте со сметката“</translation>
 <translation id="1549000191223877751">Премести во друг прозорец</translation>
 <translation id="1705567146636171298">Ажурирај го Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> за „<ph name="SEARCH_TERMS"/>“</translation>
@@ -163,7 +164,6 @@
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, картичка за споделување</translation>
 <translation id="1601378265092360672">Податоците од прелистување ја опфаќаат вашата историја на прелистувањето, колачиња и други податоци од сајтовите, кеширани слики и датотеки и отворени картички</translation>
 <translation id="1851107663393500801">Кога е вклучено, користењето и податоците се зачувуваат на сметката на Brave. Кога е исклучено, податоците се зачувуваат само на овој уред.</translation>
-<translation id="7206159703314941733">Добре дојдовте на Brave, најбезбедниот прелистувач во светот</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Отстрани 1 избрана ставка}one{Отстрани # избрана ставка}other{Отстрани # избрани ставки}}</translation>
 <translation id="1639239467298939599">Се вчитува</translation>
 <translation id="1641113438599504367">Безбедно прелистување</translation>
@@ -175,6 +175,7 @@
 <translation id="1672586136351118594">Не прикажувај повторно</translation>
 <translation id="1683774088349393383">\u0020и се затвораат по <ph name="MONTHS_ARCHIVED"/> месеци</translation>
 <translation id="1689333818294560261">Прекар</translation>
+<translation id="1692712537475336402">Податоци од прелистување, безбедносна проверка</translation>
 <translation id="1696555181932908973">Може да испробате други начини да продолжите на <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Дали сакате да ги промените поставките за темната тема?</translation>
 <translation id="1702907158640575240">Надгледуван прелистувач</translation>
@@ -205,6 +206,7 @@
 <translation id="1820408774134375111">Долен лист за најавување</translation>
 <translation id="1824902652744048041">Допрете „Избришете ги податоците од прелистување“</translation>
 <translation id="1829244130665387512">Најди на страница</translation>
+<translation id="1831587114257679402">Создаден за безбедност за да може да прелистувате самоуверено</translation>
 <translation id="1832459821645506983">Да, може</translation>
 <translation id="4544426875066706571">За да ги заштитите вашите податоци, дозволете Brave да ги отстрани дозволите од сајтовите што не сте ги отвориле неодамна</translation>
 <translation id="1851551847729706116">Се споделува <ph name="TAB_NAME"/> со картичкава</translation>
@@ -273,6 +275,7 @@
 <translation id="2122601567107267586">Не може да се отвори апликацијата</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, повеќекратно избрана прикачена картичка за споделување</translation>
 <translation id="213279576345780926">Се затвори <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Обиди се пак со <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Икона за управување</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, избрана картичка за снимање</translation>
 <translation id="2141396931810938595">Според користењето</translation>
@@ -372,6 +375,7 @@
 <translation id="2496180316473517155">Историја на прелистување</translation>
 <translation id="7229462727772664332">Ќе ги видите статусот на најавување на <ph name="SITE_NAME"/>, податоците од прелистување и податоците за сајтовите во Brave</translation>
 <translation id="2501278716633472235">Врати се</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{Во тек е # преземање}one{Во тек се # преземање}other{Во тек се # преземања}}</translation>
 <translation id="2510106555128151389">Се инсталира <ph name="WEBAPK_NAME"/>…</translation>
 <translation id="2512234228327349533">Пребарајте опции за купување</translation>
 <translation id="7222718784508482526">За повеќе поставки што се однесуваат на приватноста, безбедноста и собирањето податоци, одете на <ph name="BEGIN_LINK"/>Синхронизација и услуги на Brave<ph name="END_LINK"/></translation>
@@ -433,6 +437,7 @@
 <translation id="2762000892062317888">пред малку</translation>
 <translation id="276378135349383280">Прикажи го Gemini во долниот алатник</translation>
 <translation id="276969039800130567">Најавени сте како: <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Паузирај ја <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389">Останаа <ph name="SECONDS"/> секунди</translation>
 <translation id="2779651927720337254">не успеа</translation>
 <translation id="2781151931089541271">Остана 1 секунда</translation>
@@ -509,6 +514,7 @@
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Побарајте помош<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Цената се следи</translation>
 <translation id="3251012123600267109">Прикажува prompt за најава на Brave</translation>
+<translation id="3038505649933066250">Филтрирај според датум</translation>
 <translation id="3044436568790455247">„Изберете уред“ е отворен на целосна висина.</translation>
 <translation id="3057938290530993634">Допрете и задржете за да ги закачите најпосетуваните вебсајтови за лесен пристап следниот пат</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> обележувач}one{<ph name="BOOKMARKS_COUNT_MANY"/> обележувач}other{<ph name="BOOKMARKS_COUNT_MANY"/> обележувачи}}</translation>
@@ -553,6 +559,7 @@
 <translation id="3243650379537999343">Цртај</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Ако ги споделувате и извештаите за користењето на Brave, тие ги содржат URL-адресите што ги посетувате</translation>
+<translation id="3248185426436836442">Чека на ред</translation>
 <translation id="3250563604907490871">Описите на сликите ќе продолжат кога ќе се поврзете на Wi-Fi</translation>
 <translation id="3254409185687681395">Обележи ја страницата</translation>
 <translation id="3265093782546847662">Сите страници од <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@
 <translation id="3740290940447881599">Уверете се дека имате доверба во сајтов</translation>
 <translation id="3740525748616366977">Гласовното пребарување не е достапено на уредов</translation>
 <translation id="3749289110408117711">Име на датотека</translation>
+<translation id="3751708358601675711">Изменете го следењето цена</translation>
 <translation id="3756823472711156529">Врати ја групата</translation>
 <translation id="3759306015475526475">Управувајте со поставките за податоци за користењето и падовите</translation>
 <translation id="3763110477555836428">Ќе се пополни број на виртуелна картичка кога ќе платите со картичкава за да се заштитат вашите вистински податоци. Управувајте во Google Wallet. <ph name="BEGIN_LINK1"/>Дознајте повеќе за виртуелните картички<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@
 <translation id="4116038641877404294">Преземете ги страниците за да ги користите офлајн</translation>
 <translation id="37459938731864814">Не треба да ја памтите лозинкава. Ќе се зачува во Brave Password Manager за <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Дозволете да се придружи секој што го има линкот</translation>
+<translation id="4132969033912447558">Продолжи со <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, повеќекратно избрана прикачена картичка за снимање</translation>
 <translation id="4137746084635924146">Тековен јазик на уред</translation>
 <translation id="414128724510021958">Сајтовите за компјутер се бараат стандардно</translation>
@@ -826,7 +835,6 @@
 <translation id="4374192654218566997">\n\nМоже и да ги отстраните овие податоци од уредов:</translation>
 <translation id="4378154925671717803">Телефон</translation>
 <translation id="4380055775103003110">Ако и натаму се соочувате со проблемов, може да испробате други начини да продолжите на <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Најавете се за да ги добиете обележувачите, лозинките и податоците за „Автоматско пополнување“ на сите ваши уреди.</translation>
 <translation id="4384468725000734951">Се користи Sogou за пребарување</translation>
 <translation id="4387647248986092471">Создајте „Заклучување на профилот“ во автомобилот</translation>
 <translation id="4387817230000841154">Отвори „Преземања“</translation>
@@ -879,6 +887,7 @@
 <translation id="4585793705637313973">Уредете ја страницата</translation>
 <translation id="4587589328781138893">Сајтови</translation>
 <translation id="248909535888660225">Brave има нов долен алатник, создаден за погодност. Може да се вратите на претходниот изглед во секое време во <ph name="BEGIN_LINK"/>поставките<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Прашајте го Brave за сликава</translation>
 <translation id="4594952190837476234">Офлајн страницава е од <ph name="CREATION_TIME"/> и може да се разликува од онлајн верзијата.</translation>
 <translation id="4595237294768457124">Отворете страница во нова картичка</translation>
 <translation id="4595276580892809760">Приложете слики од галеријата</translation>
@@ -936,7 +945,6 @@
 <translation id="4777866634702576038">Да се избрише групата картички?</translation>
 <translation id="4778653490315793244">Сѐ уште нема што да се прикаже</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> е вашиот стандарден пребарувач</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> сака да користи лични податоци од вашиот дигитален паричник.</translation>
 <translation id="4787736314074622408">Сакате да се избрише <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Дознајте како Brave ве штити</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@
 <translation id="4925120120285606924">Слика од екранот <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Може да зачувувате слики и датотеки за да ги прегледувате офлајн или да ги споделувате со други апликации</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 обележувач и други ставки се зачувани само на овој уред. За да ги користите на другите ваши уреди, зачувајте ги во вашата сметка на Brave.}one{# обележувач и други ставки се зачувани само на овој уред. За да ги користите на другите ваши уреди, зачувајте ги во вашата сметка на Brave.}other{# обележувачи и други ставки се зачувани само на овој уред. За да ги користите на другите ваши уреди, зачувајте ги во вашата сметка на Brave.}}</translation>
+<translation id="4932733599132424254">Датум</translation>
 <translation id="4943703118917034429">Виртуелна реалност</translation>
 <translation id="4943872375798546930">Нема резултати</translation>
 <translation id="4957722034734105353">Дознај повеќе...</translation>
@@ -1025,6 +1034,7 @@
 <translation id="5142281402488957685">За нови стории, повлечете надолу за да освежите</translation>
 <translation id="8164849572238219995">Некои од страниците што ги отворате се вчитани однапред. Страниците може да се вчитани однапред преку серверите на Brave кога се поврзани од сајт или апликација на Brave.</translation>
 <translation id="5152843274749979095">Не се инсталирани поддржани апликации</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Потребен е наслов</translation>
 <translation id="5161262286013276579">Листот за потврдување на криптографскиот клуч е отворен</translation>
 <translation id="5163361352003913350">Тековно избрана: <ph name="NAME"/> Изберете сметка.</translation>
@@ -1053,6 +1063,7 @@
 <translation id="5257142004843671642">Промени ја големината на страничната табла</translation>
 <translation id="5264813352784073502">минатите 24 часа</translation>
 <translation id="5267572070504076962">Вклучете го „Безбедното прелистување“ за да се заштитите од опасни сајтови</translation>
+<translation id="526760395289305534">Прошири ги или собери ги вертикалните картички</translation>
 <translation id="5273031377282080577">Администраторот управува со поставкава.</translation>
 <translation id="5284295735376057059">Својства на документот</translation>
 <translation id="5286907366254680517">Откриено</translation>
@@ -1074,7 +1085,6 @@
 <translation id="5355191726083956201">Вклучена е „Подобрената заштита“</translation>
 <translation id="5375374982898812658">Веднаш ќе го изгубите пристапот до групата картички „<ph name="GROUP_NAME"/>“, а групата картички ќе се избрише од сите ваши уреди</translation>
 <translation id="537865165090710757">Зачувајте и споделете</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> сака да користи лични податоци од вашиот дигитален паричник. Продолжете само ако му верувате на сајтов. Опасните сајтови може да ве измамат да откриете работи како полното име и презиме или бројот на документот за идентификација.</translation>
 <translation id="4799771635362945886">Уверете се дека секогаш ќе може да ги користите податоците на Brave во вашата сметка на Brave</translation>
 <translation id="5397794290049113714">Вие</translation>
 <translation id="539881862970320163">Предложена е силна лозинка. Тастатурата е скриена.</translation>
@@ -1086,6 +1096,7 @@
 <translation id="5415871492522952905">Ќе ги имате вашите картички и историја на сите ваши уреди, па ќе може да продолжувате со тоа што сте го правеле</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) веднаш ќе го изгуби пристапот до групата картички „<ph name="GROUP_NAME"/>“</translation>
 <translation id="5424588387303617268">Достапни се <ph name="GIGABYTES"/> GB</translation>
+<translation id="5430861625274552852">Прашајте за содржините на некоја страница или споредете ги картичките</translation>
 <translation id="5436928407363358055">За да продолжувате лесно таму каде што сте застанале, синхронизирајте ги историјата и картичките</translation>
 <translation id="5438292632479953702">Преземи повторно</translation>
 <translation id="2766925507720001104">Ве предупредува за опасни сајтови, дури и оние што Brave не ги знаел претходно, така што анализира повеќе податоци од сајтови од стандардната заштита. Може да изберете да се прескокнуваат предупредувањата на Brave.</translation>
@@ -1104,6 +1115,7 @@
 <translation id="5494920125229734069">Избери сè</translation>
 <translation id="549660026907543296">Придружете се како <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Долен лист на неодамнешна активност</translation>
+<translation id="5519516356611866228">Со промените</translation>
 <translation id="5526281268548144413">Не може да се затворат во повеќе прозорци</translation>
 <translation id="5532536403031755365">Додајте дополнителен слој заштита од онлајн закани со „Подобрена заштита“</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Отвори го обележувачот}one{Отвори ги сите (#)}other{Отвори ги сите (#)}}</translation>
@@ -1120,6 +1132,7 @@
 <translation id="557018954714092179">Создавање нова папка</translation>
 <translation id="5578795271662203820">Пребарај во <ph name="SEARCH_ENGINE"/> за сликава</translation>
 <translation id="558563010977877295">Отвори одредена страница или група страници</translation>
+<translation id="5594132774273121146">Корисник и сметка</translation>
 <translation id="5596627076506792578">Повеќе опции</translation>
 <translation id="6894318537270274409">За повеќе поставки што ги користат податоците за подобрување на вашето доживување на Brave, одете на <ph name="BEGIN_LINK"/>Услуги на Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Добијте ги картичките и друго на сите ваши уреди</translation>
@@ -1174,6 +1187,7 @@
 <translation id="583281660410589416">Непознат</translation>
 <translation id="5833984609253377421">Сподели го линкот</translation>
 <translation id="2225291765389142805">Диносаурус на Brave</translation>
+<translation id="5839059463554891940">Безбедност и заштита</translation>
 <translation id="5841444063256914865">Дали сепак сакате да ја преземете датотеката „<ph name="FILE_NAME"/>“?</translation>
 <translation id="4783542788057285695">Brave ги спречи сајтовите што злоупотребуваат и сајтовите што не се користат да испраќаат известувања</translation>
 <translation id="5848257610304005265">Да се отвори PDF-датотеката со <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@
 <translation id="6259107733340311168">Долниот лист со оградување за сигналите на претпријатието е отворен на целосна висина</translation>
 <translation id="6260260490042862943">Контроли за сајтот</translation>
 <translation id="6264376385120300461">Сепак преземи</translation>
-<translation id="6264485186158353794">Назад во безбедност</translation>
 <translation id="1239706734048905478">Известувања <ph name="SEPARATOR"/> Brave ги отстрани дозволиве заради спам или измамнички содржини</translation>
 <translation id="6276708887952587684">Прегледајте го изворот на страницата</translation>
 <translation id="62768169905160414">Копирај го видеокадарот</translation>
@@ -1357,6 +1370,7 @@
 <translation id="6482749332252372425">Преземањето на <ph name="FILE_NAME"/> не успеа поради недостаток на меморија.</translation>
 <translation id="6486420406192123355">Оваа PDF-датотека е од сајт што користи небезбедна врска</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Преземена е датотека}one{# преземање се завршени}other{# преземања се завршени}}</translation>
+<translation id="6502991525169604759">Без промените</translation>
 <translation id="3960299545138990065">Рестартирајте го Brave</translation>
 <translation id="6513924416597632811">Копирајте го линкот до страницата со резултати од пребарување за: <ph name="SEARCH_QUERY"/>. Извор: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Потврди</translation>
@@ -1379,8 +1393,8 @@
 <translation id="6573096386450695060">Секогаш дозволувај</translation>
 <translation id="1571495184426713852">Достапна е нова верзија на Brave</translation>
 <translation id="658099107946526506">Заштитете го приватното прелистување со PIN за да спречите несакан пристап</translation>
-<translation id="65829135876155327">Временски период</translation>
 <translation id="6583199322650523874">Ставете обележувач на тековната страница</translation>
+<translation id="6583902294974160967">Поддршка</translation>
 <translation id="6588043302623806746">Користете безбеден DNS</translation>
 <translation id="6590471736817333463">Заштедете до 60 % мобилен интернет</translation>
 <translation id="6593061639179217415">Сајт за компјутер</translation>
@@ -1399,7 +1413,6 @@
 <translation id="6659594942844771486">Картичка</translation>
 <translation id="666731172850799929">Отвори во <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Известувај ме</translation>
-<translation id="6670742294143102726">Изберете една или повеќе картички за да ги додадете во пребарувањето</translation>
 <translation id="6671495933530132209">Копирај слика</translation>
 <translation id="6672697278890207089">Внесете ја вашата лозинка</translation>
 <translation id="6675622031235530028">Задржете Ctrl + Q за да излезете</translation>
@@ -1631,7 +1644,6 @@
 <translation id="7493994139787901920"><ph name="VERSION"/> (Ажурирано <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Почекајте…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, прикачена картичка со исклучен звук</translation>
-<translation id="7500851014030446046">Се презема PDF-датотека</translation>
 <translation id="7501135638693251872">Сите обележувачи</translation>
 <translation id="7504076214066136798">Не може да се зачуваат измените</translation>
 <translation id="7507207699631365376">Погледнете ја <ph name="BEGIN_LINK"/>Политиката за приватност<ph name="END_LINK"/> на операторов</translation>
@@ -1656,6 +1668,7 @@
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> стандардна картичка}one{<ph name="TABS_COUNT_MANY"/> стандардна картичка}other{<ph name="TABS_COUNT_MANY"/> стандардни картички}}</translation>
 <translation id="7603168929588204083">Погрешен датум</translation>
 <translation id="7605594153474022051">Синхронизацијата не функционира</translation>
+<translation id="7607002721634913082">Паузирано</translation>
 <translation id="3521275212779698128">Долниот лист за прифаќање на препораките што ги наоѓа Brave е отворен на цел екран</translation>
 <translation id="649070405679044769">Најавени на Brave како</translation>
 <translation id="7612989789287281429">Ве најавуваме…</translation>
@@ -1672,6 +1685,7 @@
 <translation id="7656721520530864426">Нема сајтови</translation>
 <translation id="7658239707568436148">Откажи</translation>
 <translation id="7663320421139257046">За да продолжите, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ќе ги сподели вашето <ph name="FIELDS_STRING"/> со сајтов. Погледнете ја <ph name="BEGIN_LINK1"/>Политиката за приватност<ph name="END_LINK1"/> на сајтов.</translation>
+<translation id="7665445336029073980">Целосна историја на преземања</translation>
 <translation id="766587987807204883">Статиите се појавуваат тука, а може да се читаат кога сте офлајн</translation>
 <translation id="7666185984446444960">Затворени: <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Најавете се на сајтов и на Brave за да ги добиете лозинките и друго на сите ваши уреди</translation>
@@ -1761,14 +1775,15 @@
 <translation id="800155843932969169">Безбедно создавајте ги и складирајте ги вашите лозинки, најавувајте се побрзо и идентификувајте ги безбедносните проблеми со лозинките за да се заштитите</translation>
 <translation id="8004582292198964060">Прелистувач</translation>
 <translation id="8006630792898017994">Празно место или Tab</translation>
+<translation id="802154636333426148">Неуспешно преземање</translation>
 <translation id="8025972204417227828">Додајте нова</translation>
 <translation id="8027863900915310177">Изберете каде да се преземе</translation>
 <translation id="8030852056903932865">Одобри</translation>
 <translation id="8032569120109842252">Се следи</translation>
 <translation id="637056629897848211">Некои екстензии може да додаваат пребарувачи во Brave.</translation>
+<translation id="803703704549420287">Избриши ги филтрите</translation>
 <translation id="8037750541064988519">Останаа <ph name="DAYS"/> дена</translation>
 <translation id="8037801708772278989">Тукушто проверено</translation>
-<translation id="8038975372993801438">Филтрирајте според временски период</translation>
 <translation id="804335162455518893">SD-картичката не е најдена</translation>
 <translation id="8051695050440594747">Достапни се <ph name="MEGABYTES"/> MB</translation>
 <translation id="2317945146070194624">Отвори во нова Brave картичка</translation>
@@ -1806,6 +1821,7 @@
 <translation id="8152331954420209374">Одете на Lens</translation>
 <translation id="8153206878708357851">Вклучи/исклучи „Прелистување со курсор“</translation>
 <translation id="8154784523622173959">Персонализирајте ја заднината на страницава</translation>
+<translation id="8161480780962562636">Погрижете се лозинките да ви бидат безбедни, дознајте дали се компромитирани и добијте совет како да се заштитите онлајн</translation>
 <translation id="6779735068647643024">За да користите и зачувувате лозинки во вашата сметка на Brave, потврдете го вашиот идентитет</translation>
 <translation id="8174047975335711832">Информации за уредот</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) неактивна ставка}one{(#) неактивна ставка}other{(#) неактивни ставки}}</translation>
@@ -1820,7 +1836,6 @@
 <translation id="8210770465353466621">Вашите картички ќе ги најдете тука</translation>
 <translation id="8212799748012101103">Отвори „Пребарување картички“</translation>
 <translation id="8215740705341534369">Страничен лист</translation>
-<translation id="8218622182176210845">Управувајте со сметката</translation>
 <translation id="8221985041778490865">Се бришат податоците од прелистување</translation>
 <translation id="8223642481677794647">Мени на картичката за активност</translation>
 <translation id="82296173028782770">Изменете го поимот за пребарување: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@
 <translation id="8676789164135894283">Потврди за најавување</translation>
 <translation id="867914734596684889">Прикажи ја или скриј ја лентата со обележувачи</translation>
 <translation id="8683039184091909753">слика</translation>
+<translation id="8687103160920393343">Откажете го преземањето на <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, избрана картичка</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> бара дозвола за да пристапува до уредите со човечки интерфејс (HID) за сајтов. Поставкава може да ја промените подоцна во „Поставки &gt; Апликации &gt; Посебен пристап за апликации“.</translation>
 <translation id="8696297579102085705">Испратете до вашиот уред</translation>
@@ -1957,6 +1973,7 @@
 <translation id="8725066075913043281">Обидете се повторно</translation>
 <translation id="6614332522102257453">Извлекување на максимумот од Brave</translation>
 <translation id="8728810647305130936">Отворајте нови картички</translation>
+<translation id="8730621377337864115">Готово</translation>
 <translation id="8731268612289859741">Безбедносен код</translation>
 <translation id="8738163682604285902">Да се прикаже „Режим за читање“?</translation>
 <translation id="8746155870861185046">Споделете го нагласениот текст</translation>
@@ -1990,8 +2007,10 @@
 <translation id="8863714995118816041">Дозволите за <ph name="SITE_NAME"/> се дозволени повторно</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/> се споделува на <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Податоци од Brave во вашата сметка</translation>
+<translation id="8866771569205959287">Претпочитани јазици, преводи</translation>
 <translation id="886968456388055613">Филтрирајте според тоа кој прелистувал</translation>
 <translation id="8872506776304248286">Отвори во апликација</translation>
+<translation id="8876112961028111440">Најавете се за да ги добиете обележувачите, лозинките, податоците за „Автоматско пополнување“ и друго на сите ваши уреди.</translation>
 <translation id="8880275451109933094">Приказ на две страници</translation>
 <translation id="8892234476517513962">Веќе сте најавени</translation>
 <translation id="1984646864943401749">Испраќа URL-адреси до Brave од некои страници што ги посетувате, како и ограничени податоци за системот и некои содржини од страниците за да помогне да се откријат нови закани и да се заштитат сите на интернет.</translation>
@@ -2057,6 +2076,7 @@
 <translation id="9106148373857059373">Текот за зачувување обележувач е затворен</translation>
 <translation id="9108808586816295166">Безбедниот DNS можеби не е достапен во секое време</translation>
 <translation id="9112483451228487295">Брзо избришете ги податоците од прелистување</translation>
+<translation id="9114157328827328761">Тема, почетна страница, кратенка за алатникот</translation>
 <translation id="9124978074365039456">Купувајте, преведувајте и идентификувајте ги работите што ги гледате со камерата и фотогалеријата</translation>
 <translation id="9130135798965366513">За да продолжите, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> ќе ги сподели вашето <ph name="FIELDS_STRING"/> со сајтов. Погледнете ги <ph name="BEGIN_LINK1"/>Политиката за приватност<ph name="END_LINK1"/> и <ph name="BEGIN_LINK2"/>Условите за користење<ph name="END_LINK2"/> на сајтов.</translation>
 <translation id="9133397713400217035">Истражете офлајн</translation>
@@ -2066,7 +2086,6 @@
 <translation id="9153056436992761257">Изберете ја претпочитаната позиција</translation>
 <translation id="9157212632995922070">Изберете сметка за да продолжите на <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Сподели само содржини</translation>
-<translation id="9161172953291434881">Дали му верувате на сајтов за да му ги доверите вашите податоци?</translation>
 <translation id="916607977885256133">Слика во слика</translation>
 <translation id="9168847423516963845">Премести ја лентата за адреса најдолу</translation>
 <translation id="9169507124922466868">Историјата на навигација е отворена до половина екран</translation>

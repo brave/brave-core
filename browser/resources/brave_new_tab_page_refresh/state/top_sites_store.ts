@@ -5,10 +5,10 @@
 
 import { createStateStore, StateStore } from '$web-common/state_store'
 import {
-  SponsoredSite,
   TopSite,
   TopSitesListKind,
 } from 'gen/brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page.mojom.m.js'
+import { SponsoredSite } from 'gen/brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.m.js'
 
 export { SponsoredSite, TopSite, TopSitesListKind }
 

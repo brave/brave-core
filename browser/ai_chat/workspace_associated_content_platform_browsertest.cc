@@ -38,6 +38,7 @@
 #include "content/public/test/permissions_test_utils.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -255,6 +256,48 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "impostor"));
 }
 
+// A file's script can fetch() other workspace files, which the viewer's service
+// worker serves from the workspace, but nothing outside the viewer's origin,
+// not even the workspace page itself.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       FileCanFetchOnlyWorkspaceFiles) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "app/data.json", R"({"greeting": "hello"})");
+  CreateFile(content, "app/index.html", "<!doctype html><p>Hello, fetch</p>");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  DisplayFile(web_contents, content->page_url(), "viewer", "app/index.html");
+  content::RenderFrameHost* viewer =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(viewer);
+  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  ASSERT_TRUE(file);
+  ASSERT_EQ(ViewerURL(content->page_url()).Resolve("/app/index.html"),
+            file->GetLastCommittedURL());
+
+  // Relative to the file, as a generated page would reference it.
+  EXPECT_EQ("hello", content::EvalJs(file, R"JS(
+      fetch('data.json').then(response => response.json())
+                        .then(json => json.greeting)
+  )JS"));
+
+  // Evaluates to the CSP directive that blocked fetching $1, or to
+  // "not blocked" if the fetch went ahead.
+  static constexpr char kBlockingDirectiveJs[] = R"JS(
+      new Promise(resolve => {
+        addEventListener('securitypolicyviolation',
+                         event => resolve(event.effectiveDirective),
+                         {once: true});
+        fetch($1).then(() => resolve('not blocked'), () => {});
+      })
+  )JS";
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     content->page_url())));
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     "https://example.com/")));
+}
+
 // A file's script can't reach the network through WebRTC, which CSP's
 // connect-src doesn't cover: the service worker serves files with a
 // Connection-Allowlist that blocks it. The viewer, served without one, can
@@ -422,5 +465,30 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0));
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)
+
+#if BUILDFLAG(ENABLE_PDF)
+// pdf_to_text has the browser read the text of a workspace PDF. Only PDFs are
+// read.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       PdfToTextReadsAPdfsText) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "notes.pdf", "Not a PDF");
+  EXPECT_EQ(
+      "Error: could not extract the text of notes.pdf: The file is not a PDF",
+      RunTool(content, "pdf_to_text",
+              base::DictValue().Set("path", "notes.pdf")));
+
+#if BUILDFLAG(ENABLE_PRINTING)
+  // A PDF made by html_to_pdf has the text of the page it was made from.
+  CreateFile(content, "docs/my page.html", "<!doctype html><p>Hello, PDF</p>");
+  EXPECT_THAT(RunTool(content, "html_to_pdf",
+                      base::DictValue().Set("path", "docs/my page.html")),
+              ::testing::StartsWith("Created docs/my page.pdf ("));
+  EXPECT_EQ("Hello, PDF",
+            RunTool(content, "pdf_to_text",
+                    base::DictValue().Set("path", "docs/my page.pdf")));
+#endif  // BUILDFLAG(ENABLE_PRINTING)
+}
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 }  // namespace ai_chat

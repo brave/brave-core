@@ -121,6 +121,9 @@
 # which links the hook to this file rather than copying it.
 #
 
+# Defer annotation evaluation for compatibility with Python 3.9
+from __future__ import annotations
+
 import importlib.util
 import json
 import os

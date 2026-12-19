@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Apprenez-en davantage sur Widevine</translation>
-<translation id="3318169548229684688">Télécharger un modèle de reconnaissance vocale (<ph name="DOWNLOAD_SIZE"/>) pour traiter la voix sur cet appareil</translation>
+<translation id="1492721339708236137">télécharger un modèle de reconnaissance vocale (environ 700 Mo) pour traiter la voix sur cet appareil</translation>
+<translation id="3438207944895781728">remplacer le modèle de reconnaissance vocale anglais par un modèle pour l'anglais et d'autres langues (environ 700 Mo) afin de traiter la voix sur cet appareil</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vous demande de</translation>
 <translation id="3218385319396786393">La lecture automatique a été bloquée sur cette page</translation>
 <translation id="4988333904713528597">Autorisez toujours l'activation de la lecture automatique <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="7404610376221341525">la recherche Brave</translation>
 <translation id="8184318863960255706">En savoir plus</translation>
 <translation id="780301667611848630">Non merci</translation>
-<translation id="1162706247109707219">En cliquant sur OK, vous convenez que votre installation de Brave ne recevra PAS de mises à jour de sécurité essentielles tant que vous ne serez pas passé à Windows 10 ou à une version ultérieure. Cet avertissement ne s'affichera PAS une nouvelle fois.</translation>
+<translation id="8676825130735205504">En cliquant sur OK, vous convenez que votre installation de Brave ne recevra PAS de mises à jour de sécurité essentielles tant que vous ne serez pas passé à Windows 10 version 1809 ou à une version ultérieure. Cet avertissement ne s'affichera PAS une nouvelle fois.</translation>
 <translation id="2971591422768125177">En cliquant sur OK, vous convenez que votre installation de Brave ne recevra PAS de mises à jour de sécurité essentielles tant que vous ne serez pas passé à macOS 13 ou à une version ultérieure. Cet avertissement ne s'affichera PAS une nouvelle fois.</translation>
 <translation id="6020553119523541665">Cet onglet est actif dans une autre fenêtre</translation>
 <translation id="4987392683074136770">Cliquez sur cet onglet pour transférer son contenu dans cette fenêtre</translation>
 <translation id="8355523213948477234">Bouton du menu en vue partagée</translation>
+<translation id="5676222075684431564">Aperçu rapide d'un lien</translation>
 <translation id="6040143037577758943">Fermer</translation>
 <translation id="6665472986740899785">Publicité de notification Brave</translation>
 <translation id="5253166205743627564">Merci de soutenir le moteur de recherche Brave en cliquant sur une annonce privée. Contrairement aux grandes entreprises technologiques, nous mesurons les performances des annonces de manière anonyme pour préserver votre vie privée.</translation>
@@ -179,9 +181,17 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="4375473250631001683">Masquer l'icône de la barre latérale</translation>
 <translation id="2613033293035359003">Masquer la barre latérale</translation>
 <translation id="4233010476457917696">Afficher la barre latérale</translation>
+<translation id="2366861772984716643">Afficher la version mobile</translation>
+<translation id="2605900499867742421">Afficher la version de bureau</translation>
+<translation id="5096629228858841636">Ouvrir dans le panneau</translation>
+<translation id="6323406350879995440">Ouvrir dans un onglet</translation>
 <translation id="7829322605042304637">Masquer l'icône de la barre latérale</translation>
 <translation id="7349915168363514678">Masquer la barre latérale</translation>
 <translation id="5404213409401164238">Afficher l'encadré</translation>
+<translation id="6132192266829502401">Afficher la version mobile</translation>
+<translation id="5216791116109025054">Afficher la version de bureau</translation>
+<translation id="7795485631246221742">Ouvrir dans le panneau</translation>
+<translation id="7431031462514584914">Ouvrir dans un onglet</translation>
 <translation id="9149866541089851383">Modifier...</translation>
 <translation id="1181037720776840403">Supprimer</translation>
 <translation id="7513769021866698486">Modifier l'élément</translation>
@@ -224,8 +234,14 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="208311458690012764">Aucune version archivée n'est disponible</translation>
 <translation id="4515057635283480525">Internet Archive conserve les versions antérieures de nombreuses pages Web. Voulez-vous chercher cette page dans les archives?</translation>
 <translation id="8252977752585110703">Désolé, nous avons vérifié dans Internet Archive et il n'existe aucune version archivée de cette page.</translation>
+<translation id="8760033542299950706">Internet Archive possède une version archivée de cette page.</translation>
+<translation id="9058191570984399120">Aller à la version archivée</translation>
 <translation id="8748778103033196270">Chercher dans les archives</translation>
 <translation id="7369915833843501413">Recherche dans les archives</translation>
+<translation id="7624590129416334752">Cette page est introuvable, mais une version archivée est disponible</translation>
+<translation id="8866449065844831005">Redirection vers la version archivée du <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Redirection vers la version archivée.</translation>
+<translation id="5705005007579711853">Redirection dans <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave est mis à votre disposition sous le nom de <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) et inclut <ph name="BEGIN_LINK_OSS"/>logiciel à source ouverte<ph name="END_LINK_OSS"/> sous plusieurs autres licences.
         Vous pouvez lire <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instructions sur la façon de télécharger et de construire pour vous-même<ph name="END_LINK_BUILD_INSTRUCTIONS"/> le code <ph name="BEGIN_LINK_SOURCE_CODE"/>source spécifique utilisé pour créer cette copie<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Ajouter tous les onglets aux favoris...</translation>
@@ -300,6 +316,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="480565261566115689">Réduire les onglets</translation>
 <translation id="7194343495483122559">Développer les onglets</translation>
 <translation id="1199054713803577378">Réduire les onglets</translation>
+<translation id="620063008506210600">Développer l'arborescence des onglets</translation>
+<translation id="4208654390747064450">Réduire l'arborescence des onglets</translation>
 <translation id="1337946268962884806">Commande personnalisée</translation>
 <translation id="8373664339577369248">commande personnalisée</translation>
 <translation id="8120600068258956006">Ajouter à la liste de lecture</translation>
@@ -379,6 +397,7 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="7103144720752576727">À l'ouverture, cela enverra automatiquement les titres et l'origine (Origin) de tous les onglets non privés à Leo pour les classer. Si vous activez aussi l'envoi du contenu des pages, de courts extraits du texte de chaque onglet sont envoyés également.</translation>
 <translation id="3435896845095436175">Activer</translation>
 <translation id="9031526219709160683">Brave peut vous aider à optimiser les paramètres de confidentialité de ce site. Voulez-vous examiner les suggestions de Brave?</translation>
+<translation id="8460673600067363558">Brave peut ajuster automatiquement les paramètres de confidentialité sur les sites compatibles pour une protection maximale.</translation>
 <translation id="5739953050957336013">Examiner les suggestions</translation>
 <translation id="515462386448976244">Outil de suggestion de paramètres de confidentialité</translation>
 <translation id="6911328085206170823">Ne pas afficher pour ce site</translation>
@@ -388,6 +407,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="6501807887341963552">Thème et couleurs</translation>
 <translation id="6724227215236550330">Les mots de passe enregistrés apparaîtront ici. Pour importer des mots de passe dans <ph name="BRAND"/> sur cet appareil, <ph name="BEGIN_LINK"/> sélectionnez un fichier CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Pour importer des mots de passe dans <ph name="BRAND"/> sur cet appareil, sélectionnez un fichier CSV</translation>
+<translation id="6818157257618475668">Remplir automatiquement les mots de passe avec Brave</translation>
+<translation id="7501197127389963009">Désactivez cette option pour empêcher Brave de remplir et d'enregistrer les mots de passe (par exemple, si vous utilisez un gestionnaire de mots de passe tiers).</translation>
 <translation id="8570228839666486945">IA sur l'appareil</translation>
 <translation id="7447041379556102185">Reconnaissance vocale sur l'appareil</translation>
 <translation id="3456536577668402695">Vos recherches et le contenu des pages sont traités sur cet appareil. Rien n'est envoyé à Brave ni vu par des évaluateurs humains.</translation>
@@ -397,6 +418,7 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="4250680216510889253">Non</translation>
 <translation id="2356070529366658676">Demander</translation>
 <translation id="4472575034687746823">Commencez</translation>
+<translation id="142389341645668510">Personnaliser Brave</translation>
 <translation id="8081858229109418493">Nom et icône du profil</translation>
 <translation id="6786747875388722282">Extensions</translation>
 <translation id="984275831282074731">Modes de paiement</translation>
@@ -409,6 +431,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="1336940801687497203">Comme Windows</translation>
 <translation id="8721331068159819483">Même chose que pour Mac OS</translation>
 <translation id="4171684937791228083">Toujours afficher la barre d'outils en plein écran</translation>
+<translation id="3623948252408240879">Mode sombre</translation>
+<translation id="391604213407228713">Forcer le mode sombre pour le contenu Web lorsque vous utilisez le mode sombre dans le navigateur</translation>
 <translation id="5840822070878669614">Ouvrir la boutique en ligne Brave Web Store</translation>
 <translation id="1692470335103807198">Obtenir plus de thèmes</translation>
 <translation id="2906510232093002459">Images Brave par défaut</translation>
@@ -469,7 +493,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="4209092469652827314">Grande</translation>
 <translation id="2658845370685508484">Largeur complète</translation>
 <translation id="1215972473274650670">Utiliser une bande d'onglets horizontale scrollable</translation>
-<translation id="5219886318310413094">Afficher les onglets épinglés dans toutes les fenêtres</translation>
+<translation id="5405586650297060187">Onglets épinglés partagés</translation>
+<translation id="3728057095856923016">Les onglets épinglés seront partagés entre toutes les fenêtres du même profil</translation>
 <translation id="2396127686705429331">Afficher le bouton des favoris</translation>
 <translation id="443318149139185498">Utiliser le logo de contour sur le bouton du menu principal</translation>
 <translation id="2814998458708016836">Utiliser une barre d'adresse large</translation>
@@ -605,7 +630,7 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="863171915776379000">Autoriser les connexions à Facebook et les messages intégrés</translation>
 <translation id="7791141927430186653">Autoriser les tweets intégrés de X (anciennement Twitter)</translation>
 <translation id="958971637207126733">Permettre les publications LinkedIn intégrées</translation>
-<translation id="1244912498725894944">Certains paramètres de témoins sont contrôlés par Brave Shields. Vous pouvez les voir &lt;a href="/content/braveShields"&gt;ici&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Certains paramètres des cookies sont contrôlés par les boucliers Brave. Vous pouvez les voir &lt;a href="chrome://settings/content/braveShields"&gt;ici&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Ce paramètre est contrôlé par Brave Shields.</translation>
 <translation id="352287031024189516">Ce paramètre est contrôlé par la connexion Google.</translation>
 <translation id="8792121506918889955">Politique de gestion de l'IP WebRTC</translation>
@@ -617,7 +642,9 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="2224032129673914306">Recherche sémantique dans l'historique</translation>
 <translation id="6045998903985162478">Indexez les pages que vous visitez afin de les retrouver facilement dans l'historique, les onglets ouverts et Leo.</translation>
 <translation id="3962946446120925966">Reconnaissance vocale sur l'appareil</translation>
-<translation id="6408242130028978631">Téléchargez un modèle de reconnaissance vocale (<ph name="DOWNLOAD_SIZE"/>) pour que les sites puissent traiter la voix sur cet appareil. Désactivez cette option pour supprimer le modèle.</translation>
+<translation id="1496673868427056940">Téléchargez un modèle de reconnaissance vocale (environ 700 Mo) pour que les sites puissent traiter la parole sur cet appareil. Choisissez « Désactivé » pour supprimer le modèle.</translation>
+<translation id="8666678546361132282">Anglais</translation>
+<translation id="8740605753151105820">Anglais et autres langues</translation>
 <translation id="5813105074916486721">Conservation locale de l'historique</translation>
 <translation id="5671611745062206644">Durée pendant laquelle Brave stocke votre historique de navigation localement</translation>
 <translation id="7184510058087008090">1 jour</translation>
@@ -669,6 +696,7 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="814018970995616154">Comparez les URL avec une liste de sites dangereux stockée dans Brave.</translation>
 <translation id="1144810021918451336">Ne vous protège pas contre les extensions, les sites web et les téléchargements dangereux.</translation>
 <translation id="4905744245455598930">Protège contre les sites, les téléchargements et les extensions dangereux.</translation>
+<translation id="2662389865993375281">Bloque également les extensions signalées comme logiciels malveillants par Socket.</translation>
 <translation id="5570470519803062774">Paramètres du site et des boucliers</translation>
 <translation id="410351446219883937">Lecture automatique</translation>
 <translation id="3512883292907992390">Autoriser la lecture automatique des vidéos sur les sites</translation>

@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">當應用程式結束時</translation>
 <translation id="9140049656798805345">立即銷毀網站資料</translation>
 <translation id="1680858055899097121">終止瀏覽後不要保留分頁</translation>
+<translation id="3640032588085310280">瀏覽器鎖定</translation>
+<translation id="6801669043381499140">隱私分頁已鎖定</translation>
+<translation id="3923670775625289769">解鎖隱私分頁</translation>
+<translation id="1898641817963032998">開啟一般分頁</translation>
+<translation id="7948624720465979899">使用裝置的螢幕鎖定功能鎖定隱私分頁或整個 Brave 應用程式</translation>
 <translation id="7142548388914389999">允許保護私隱的產品分析 (P3A)</translation>
 <translation id="5254037869598726291">匿名的 P3A 資訊可協助 Brave 預估整體使用量，並確保我們可以改進受歡迎的功能。</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">依照你的喜好自訂瀏覽器：主題、網址列位置、捷徑等。</translation>
 <translation id="7180865173735832675">自訂</translation>
 <translation id="4485415417734000333">使用預設值</translation>
+<translation id="142389341645668510">自訂 Brave</translation>
+<translation id="157768355422369573">下一步：工具列捷徑</translation>
+<translation id="3267408532523306551">下一步：自訂選單</translation>
+<translation id="7192842096576108479">下一步：主題</translation>
+<translation id="2453860139492968684">結束</translation>
+<translation id="4869146460927742717">網址列位置</translation>
+<translation id="8595331512840078460">顯示底部工具列</translation>
 <translation id="7818938154803162778">沒問題，我願意協助</translation>
 <translation id="5298784657468199167">傳送當機報告</translation>
 <translation id="6188781052835527980">系統當機或停止回應時傳送匿名診斷報告。</translation>
@@ -387,8 +399,8 @@
 <translation id="3974348661685061050">免費試用７天</translation>
 <translation id="5789441016350810005">Brave Ads 會在瀏覽器於背景執行時發送</translation>
 <translation id="7781069478569868053">新分頁</translation>
-<translation id="5927196110206824867">贊助商背景圖片支援 Brave 建立一個獨立、使用者優先網路的使命。與大型科技公司不同，我們以匿名方式衡量廣告效能，以維護您的隱私。</translation>
-<translation id="6165508094623778733">深入瞭解</translation>
+<translation id="1368293912421988271">贊助</translation>
+<translation id="4087245663782762873">以贊助廣告支持 Brave 打造獨立、以使用者為先的網路使命。我們以隱私方式衡量廣告成效，不會識別您的身分。<ph name="BEGIN_LINK"/>深入瞭解／選擇退出<ph name="END_LINK"/>。</translation>
 <translation id="3171669670217312786">背景圖片</translation>
 <translation id="8522669544471808198">顯示背景圖片</translation>
 <translation id="6258554626602400736">顯示新標籤頁廣告</translation>
@@ -486,7 +498,6 @@
 <translation id="8903462729414407077">取得每週更新</translation>
 <translation id="7450323860390658083">獲得通知關於您所造訪網站中的哪一個最會侵犯隱私權。\n\n只有您能看見這些隱私權統計數字。沒有任何個人資料或瀏覽歷史，會離開您裝置上的 Brave 瀏覽器。</translation>
 <translation id="6170159749517116894">開啟隱私權報告</translation>
-<translation id="1669047024429367828">可視</translation>
 <translation id="5966707198760109579">週</translation>
 <translation id="8987927404178983737">月</translation>
 <translation id="4302754476737420523">3 個月</translation>
@@ -522,9 +533,16 @@
 <translation id="8710601165725654801">動態色彩</translation>
 <translation id="7865194971711852999">應用程式主題配合桌布色彩</translation>
 <translation id="1383876407941801731">搜尋</translation>
+<translation id="6165508094623778733">了解更多</translation>
 <translation id="13296465911709339">您的文字已複製到剪貼簿。</translation>
 <translation id="2735834606413553397">已將公共地址複製到剪貼簿。</translation>
 <translation id="2977461003134694205">隱私統計</translation>
+<translation id="5596627076506792578">更多選項</translation>
+<translation id="3679710115586761518">隱私權報告</translation>
+<translation id="1339885674700561397">啟動 Brave 回顧</translation>
+<translation id="8967142489858814610">隱藏隱私統計資料</translation>
+<translation id="2600529277811550000">您的盾牌回顧已準備就緒</translation>
+<translation id="8429031532928230614">Brave 一直忙著為您封鎖不良內容！<ph name="BEGIN_LINK"/>查看您的回顧<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">隱私政策</translation>
 <translation id="5705882733397021510">返回</translation>
 <translation id="8450375131309292971">下拉重新整理</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">選取網路</translation>
 <translation id="8006088103295786154">存取 Brave 錢包</translation>
 <translation id="5308380583665731573">連線</translation>
-<translation id="8030169304546394654">已取消連結</translation>
-<translation id="3423275441470187644">信任</translation>
-<translation id="2391762656119864333">撤銷</translation>
 <translation id="3432029672560911238">使用者帳戶</translation>
 <translation id="5753378322046059140">切換帳戶</translation>
 <translation id="3897092660631435901">選單</translation>
@@ -925,6 +940,7 @@
 <translation id="616021855350068202">初始化鑄幣</translation>
 <translation id="4377316227435786423">初始化帳戶</translation>
 <translation id="7474306790151660826">初始化多重簽名</translation>
+<translation id="2391762656119864333">撤銷</translation>
 <translation id="363258595406850968">設定權限方</translation>
 <translation id="2091563464450586155">鑄造為</translation>
 <translation id="1252941298291625577">銷毀</translation>
@@ -957,7 +973,7 @@
 <translation id="7751715172931488388">新增小工具</translation>
 <translation id="7285167584112910782">Brave 快速行動搜尋</translation>
 <translation id="2326703104633309781">使用 Brave 翻譯</translation>
-<translation id="5802752138057422257">偵測到 NON-ASCII 字元！</translation>
+<translation id="6980520267116175375">偵測到非預期字元</translation>
 <translation id="442709594176931966">檢視原始訊息</translation>
 <translation id="2239252396088484499">在 ASCII 編碼中檢視訊息</translation>
 <translation id="4530494379350999373">來源</translation>
@@ -1126,11 +1142,18 @@
 <translation id="1336494649091412226">您確定要退出 Brave 嗎？</translation>
 <translation id="6061635824229591714">要銷毀網站資料嗎？</translation>
 <translation id="1265051174491933207">銷毀將刪除網站資料並關閉所有「<ph name="SITE_NAME"/>」分頁。此操作無法復原。</translation>
+<translation id="6723018374385654082">內部頁面上無法使用擴充功能</translation>
+<translation id="7139930474949607640">已安裝的擴充功能</translation>
+<translation id="5734827796031203983">擴充功能設定</translation>
+<translation id="4477067049793511066">擴充功能設定</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> 無法在此頁面上執行</translation>
+<translation id="2695943520968279338">探索擴充功能</translation>
+<translation id="5600670687554041027">擴充功能支援仍處於實驗階段。部分擴充功能並非為行動裝置打造，因此可能無法正常運作。</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> 的更多選項</translation>
+<translation id="4350065043422286972">已固定</translation>
 <translation id="4426990318287827331">銷毀資料</translation>
 <translation id="7942415993090181327">聊天紀錄</translation>
 <translation id="6859935199732075666">顯示安全瀏覽錯誤</translation>
-<translation id="2735247450315842119">允許在無痕標籤頁中截圖</translation>
-<translation id="8420414929552321089">如果允許，開啟多個應用程式時，無痕標籤頁也會顯示。</translation>
 <translation id="7956713633345437162">手機書籤</translation>
 <translation id="7984508421152399880">立即購買</translation>
 <translation id="6261139507111008244">支持我們的使命 &amp; 開源工作</translation>

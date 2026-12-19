@@ -21,6 +21,7 @@ import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
@@ -30,7 +31,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.base.test.util.Features.DisableFeatures;
+import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.brave.browser.firstrun.R;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
 import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
@@ -39,6 +43,11 @@ import java.util.List;
 import java.util.Set;
 
 /** Unit tests for {@link AppearanceCustomizerAdapter}. */
+// Read by CustomizeBraveMenu, for the menu step icons.
+@DisableFeatures({
+    BraveFeatureList.BRAVE_SHRED,
+    BraveFeatureList.BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT
+})
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
 public class AppearanceCustomizerAdapterTest {
@@ -56,6 +65,15 @@ public class AppearanceCustomizerAdapterTest {
                     R.layout.appearance_customizer_menu,
                     R.layout.appearance_customizer_theme);
 
+    /** Some of the menu step items, with Downloads hidden from the menu. */
+    private static final List<MenuItemData> MAIN_MENU_ITEMS =
+            List.of(
+                    new MenuItemData(R.id.new_tab_menu_id, "New tab", true),
+                    new MenuItemData(R.id.downloads_menu_id, "Downloads", false));
+
+    private static final List<MenuItemData> PAGE_ACTIONS =
+            List.of(new MenuItemData(R.id.find_in_page_id, "Find in page", true));
+
     private ViewGroup mParent;
     private AppearanceCustomizerAdapter mAdapter;
 
@@ -69,6 +87,10 @@ public class AppearanceCustomizerAdapterTest {
     private boolean mToolbarShortcutEnabled;
 
     private @AdaptiveToolbarButtonVariant int mToolbarShortcut;
+
+    private int mMenuItemId;
+
+    private boolean mMenuItemVisible;
 
     @Before
     public void setUp() {
@@ -487,6 +509,43 @@ public class AppearanceCustomizerAdapterTest {
     }
 
     @Test
+    public void testMenuStepShowsSettingsItems() {
+        final View page = createMenuPage();
+        final ViewGroup mainMenu = page.findViewById(R.id.appearance_customizer_main_menu_items);
+        final ViewGroup pageActions = page.findViewById(R.id.appearance_customizer_page_actions);
+
+        assertEquals(MAIN_MENU_ITEMS.size(), mainMenu.getChildCount());
+        for (int i = 0; i < MAIN_MENU_ITEMS.size(); i++) {
+            assertMenuItemRow(mainMenu.getChildAt(i), MAIN_MENU_ITEMS.get(i));
+        }
+        assertEquals(PAGE_ACTIONS.size(), pageActions.getChildCount());
+        assertMenuItemRow(pageActions.getChildAt(0), PAGE_ACTIONS.get(0));
+    }
+
+    @Test
+    public void testMenuStepReportsSwitchedItems() {
+        final View page = createMenuPage();
+        final View downloadsRow =
+                ((ViewGroup) page.findViewById(R.id.appearance_customizer_main_menu_items))
+                        .getChildAt(1);
+        final CompoundButton downloads =
+                downloadsRow.findViewById(R.id.appearance_customizer_menu_item_switch);
+
+        // Tapping anywhere on the row toggles the switch, and the row announces itself as it.
+        downloadsRow.performClick();
+        assertTrue(downloads.isChecked());
+        assertEquals(R.id.downloads_menu_id, mMenuItemId);
+        assertTrue(mMenuItemVisible);
+        AccessibilityNodeInfo info = downloadsRow.createAccessibilityNodeInfo();
+        assertEquals(Switch.class.getName(), info.getClassName().toString());
+        assertTrue(info.isChecked());
+
+        downloadsRow.performClick();
+        assertFalse(downloads.isChecked());
+        assertFalse(mMenuItemVisible);
+    }
+
+    @Test
     public void testToolbarShortcutOutsideSettingsFallsBackToNewTab() {
         // Brave has no Auto option, like its Toolbar shortcut settings.
         final View page =
@@ -542,6 +601,8 @@ public class AppearanceCustomizerAdapterTest {
                 bottomToolbarEnabled,
                 toolbarShortcutEnabled,
                 toolbarShortcut,
+                MAIN_MENU_ITEMS,
+                PAGE_ACTIONS,
                 new AppearanceCustomizerAdapter.AppearanceCustomizerListener() {
                     @Override
                     public void onAddressBarChanged(final boolean onTop, final boolean enabled) {
@@ -557,7 +618,38 @@ public class AppearanceCustomizerAdapterTest {
                         mToolbarShortcutEnabled = enabled;
                         mToolbarShortcut = shortcut;
                     }
+
+                    @Override
+                    public void onMenuItemVisibilityChanged(
+                            final int menuItemId, final boolean visible) {
+                        mMenuItemId = menuItemId;
+                        mMenuItemVisible = visible;
+                    }
                 });
+    }
+
+    /** Returns the menu page, showing {@link #MAIN_MENU_ITEMS} and {@link #PAGE_ACTIONS}. */
+    private View createMenuPage() {
+        final RecyclerView.ViewHolder holder =
+                mAdapter.onCreateViewHolder(mParent, R.layout.appearance_customizer_menu);
+        mAdapter.onBindViewHolder(holder, MENU);
+        return holder.itemView;
+    }
+
+    /** Asserts that the row shows the item's title, icon, and visibility in the menu. */
+    private static void assertMenuItemRow(final View row, final MenuItemData item) {
+        assertEquals(
+                item.title,
+                ((TextView) row.findViewById(R.id.appearance_customizer_menu_item_title))
+                        .getText()
+                        .toString());
+        assertNotNull(
+                ((ImageView) row.findViewById(R.id.appearance_customizer_menu_item_icon))
+                        .getDrawable());
+        assertEquals(
+                item.checked,
+                ((CompoundButton) row.findViewById(R.id.appearance_customizer_menu_item_switch))
+                        .isChecked());
     }
 
     /** Returns the toolbar shortcut page showing the given choices. */

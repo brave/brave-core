@@ -17,7 +17,6 @@ import Discover from './Discover'
 import NewsSettings from './NewsSettings'
 import { PopularPage } from './Popular'
 import SourcesList from './SourcesList'
-import { SuggestionsPage } from './Suggestions'
 
 const PanelBody = styled.div`
   display: flex;
@@ -78,8 +77,6 @@ export default function Configure() {
   let content: JSX.Element
   if (!isBraveNewsFullyEnabled) {
     content = <DisabledPlaceholder />
-  } else if (customizePage === 'suggestions') {
-    content = <SuggestionsPage />
   } else if (customizePage === 'popular') {
     content = <PopularPage />
   } else {
@@ -95,7 +92,7 @@ export default function Configure() {
         </Sidebar>
         <Content>
           <ContentCard>
-            {customizePage !== 'suggestions' && customizePage !== 'popular' &&
+            {customizePage !== 'popular' &&
               <NewsSettings />}
             {content}
           </ContentCard>

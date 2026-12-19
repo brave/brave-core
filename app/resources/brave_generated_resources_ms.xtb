@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Ketahui lebih lanjut tentang Widevine</translation>
-<translation id="3318169548229684688">Muat turun model pengecaman pertuturan (<ph name="DOWNLOAD_SIZE"/>) untuk memproses pertuturan pada peranti ini</translation>
+<translation id="1492721339708236137">memuat turun model pengecaman pertuturan (kira-kira 700 MB) untuk memproses pertuturan pada peranti ini</translation>
+<translation id="3438207944895781728">menggantikan model pengecaman pertuturan bahasa Inggeris dengan model untuk bahasa Inggeris dan bahasa lain (kira-kira 700 MB) untuk memproses pertuturan pada peranti ini</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> meminta anda untuk</translation>
 <translation id="3218385319396786393">Main automatik telah disekat di halaman ini</translation>
 <translation id="4988333904713528597">Sentiasa benarkan automain pada <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Carian Brave</translation>
 <translation id="8184318863960255706">Maklumat lanjut</translation>
 <translation id="780301667611848630">Tidak, terima kasih</translation>
-<translation id="1162706247109707219">Dengan mengklik OK, anda mengakui bahawa pemasangan Brave yang anda lakukkan TIDAK akan menerima penyelesaian isu keselamatan penting sehingga anda mengemaskinikan kepada Windows 10 ke atas. Amaran ini TIDAK akan dipaparkan lagi.</translation>
+<translation id="8676825130735205504">Dengan mengklik OK, anda mengakui bahawa pemasangan Brave anda TIDAK akan menerima pembaikan keselamatan penting sehingga anda mengemas kini kepada Windows 10 versi 1809 atau lebih baharu. Amaran ini TIDAK akan dipaparkan lagi.</translation>
 <translation id="2971591422768125177">Dengan mengklik OK, anda mengakui bahawa pemasangan Brave yang anda lakukkan TIDAK akan menerima penyelesaian isu keselamatan penting sehingga anda mengemaskinikan kepada macOS 13 ke atas. Amaran ini TIDAK akan dipaparkan lagi.</translation>
 <translation id="6020553119523541665">Tab ini aktif dalam tetingkap lain</translation>
 <translation id="4987392683074136770">Langkah mengetik tab ini akan membawa kandungannya kepada tetingkap ini</translation>
 <translation id="8355523213948477234">Butang menu paparan pisah</translation>
+<translation id="5676222075684431564">Pratonton intai bagi pautan</translation>
 <translation id="6040143037577758943">Tutup</translation>
 <translation id="6665472986740899785">Iklan Pemberitahuan Brave</translation>
 <translation id="5253166205743627564">Terima kasih kerana menyokong Carian Brave dengan mengklik iklan peribadi. Berbeza dengan Big Tech, kami menilai prestasi iklan secara tanpa nama untuk melindungi privasi anda.</translation>
@@ -179,9 +181,17 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Sembunyikan ikon bar sisi</translation>
 <translation id="2613033293035359003">Sembunyikan bar sisi</translation>
 <translation id="4233010476457917696">Tunjukkan bar sisi</translation>
+<translation id="2366861772984716643">Tunjukkan versi mudah alih</translation>
+<translation id="2605900499867742421">Tunjukkan versi desktop</translation>
+<translation id="5096629228858841636">Buka dalam panel</translation>
+<translation id="6323406350879995440">Buka dalam tab</translation>
 <translation id="7829322605042304637">Sembunyikan Ikon Bar Sisi</translation>
 <translation id="7349915168363514678">Sembunyikan Bar Sisi</translation>
 <translation id="5404213409401164238">Tunjukkan Bar Sisi</translation>
+<translation id="6132192266829502401">Tunjukkan Versi Mudah Alih</translation>
+<translation id="5216791116109025054">Tunjukkan Versi Desktop</translation>
+<translation id="7795485631246221742">Buka dalam Panel</translation>
+<translation id="7431031462514584914">Buka dalam Tab</translation>
 <translation id="9149866541089851383">Edit...</translation>
 <translation id="1181037720776840403">Alih keluar</translation>
 <translation id="7513769021866698486">Edit item</translation>
@@ -224,8 +234,14 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Tiada versi arkib tersedia</translation>
 <translation id="4515057635283480525">Internet Archive menyimpan versi lampau bagi banyak halaman web. Adakah anda ingin mencari halaman ini dalam Arkib?</translation>
 <translation id="8252977752585110703">Maaf, kami telah memeriksa Internet Archive dan ia tidak mempunyai versi arkib bagi halaman ini.</translation>
+<translation id="8760033542299950706">Internet Archive mempunyai versi arkib bagi halaman ini.</translation>
+<translation id="9058191570984399120">Pergi ke versi arkib</translation>
 <translation id="8748778103033196270">Cari dalam Arkib</translation>
 <translation id="7369915833843501413">Mencari dalam Arkib</translation>
+<translation id="7624590129416334752">Halaman ini tiada, tetapi versi arkib tersedia</translation>
+<translation id="8866449065844831005">Membawa anda ke versi arkib dari <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Membawa anda ke versi arkib.</translation>
+<translation id="5705005007579711853">Mengubah hala dalam <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave tersedia untuk anda di bawah <ph name="BEGIN_LINK_MPL"/>Lesen Awam Mozilla 2.0<ph name="END_LINK_MPL"/> (MPL) dan merangkumi <ph name="BEGIN_LINK_OSS"/>perisian sumber terbuka<ph name="END_LINK_OSS"/> di bawah pelbagai lesen lain.
         Anda boleh membaca <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>arahan tentang cara  untuk memuat turun dan membina untuk diri anda sendiri<ph name="END_LINK_BUILD_INSTRUCTIONS"/> kod sumber <ph name="BEGIN_LINK_SOURCE_CODE"/>khusus yang digunakan untuk mencipta salinan ini<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Tanda halaman semua tab...</translation>
@@ -300,6 +316,8 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Minimumkan Tab</translation>
 <translation id="7194343495483122559">Kembangkan tab</translation>
 <translation id="1199054713803577378">Minimumkan tab</translation>
+<translation id="620063008506210600">Kembangkan pepohon tab</translation>
+<translation id="4208654390747064450">Runtuhkan pepohon tab</translation>
 <translation id="1337946268962884806">Susunan tersuai</translation>
 <translation id="8373664339577369248">susunan tersuai</translation>
 <translation id="8120600068258956006">Tambahkan pada Senarai Main</translation>
@@ -379,6 +397,7 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">Apabila dibuka, ini akan secara automatik menghantar tajuk dan Origin bagi semua tab bukan peribadi kepada Leo untuk mengklasifikasikannya. Jika anda juga menghidupkan penghantaran kandungan halaman, petikan ringkas teks setiap tab turut dihantar.</translation>
 <translation id="3435896845095436175">Dayakan</translation>
 <translation id="9031526219709160683">Brave dapat membantu anda mengoptimalkan tetapan privasi laman ini. Adakah anda ingin menyemak cadangan Brave?</translation>
+<translation id="8460673600067363558">Brave boleh melaras tetapan privasi secara automatik pada tapak yang serasi untuk perlindungan maksimum.</translation>
 <translation id="5739953050957336013">Cadangan Carian</translation>
 <translation id="515462386448976244">Alat Cadangan Tetapan Privasi</translation>
 <translation id="6911328085206170823">Jangan tunjukkan untuk laman ini</translation>
@@ -388,6 +407,8 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Tema dan warna</translation>
 <translation id="6724227215236550330">Kata laluan yang disimpan akan tertera di sini. Untuk mengimport kata laluan ke <ph name="BRAND"/> di peranti ini, <ph name="BEGIN_LINK"/> pilih fail CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Untuk mengimport kata laluan ke <ph name="BRAND"/> di peranti ini, pilih fail CSV</translation>
+<translation id="6818157257618475668">Isi kata laluan secara automatik menggunakan Brave</translation>
+<translation id="7501197127389963009">Matikan ini untuk menghentikan Brave daripada mengisi dan menyimpan kata laluan (contohnya apabila anda menggunakan pengurus kata laluan pihak ketiga).</translation>
 <translation id="8570228839666486945">AI On-Device</translation>
 <translation id="7447041379556102185">Pengecaman Pertuturan Pada Peranti</translation>
 <translation id="3456536577668402695">Carian dan kandungan halaman anda diproses pada peranti ini. Tiada apa-apa dihantar kepada Brave atau dilihat oleh peninjau manusia.</translation>
@@ -397,6 +418,7 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Tidak</translation>
 <translation id="2356070529366658676">Tanya</translation>
 <translation id="4472575034687746823">Bermula</translation>
+<translation id="142389341645668510">Sesuaikan Brave</translation>
 <translation id="8081858229109418493">Nama profil dan ikon</translation>
 <translation id="6786747875388722282">Sambungan</translation>
 <translation id="984275831282074731">Kaedah pembayaran</translation>
@@ -409,6 +431,8 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Sama seperti Windows</translation>
 <translation id="8721331068159819483">Sama seperti macOS</translation>
 <translation id="4171684937791228083">Sentiasa tunjukkan bar alat dalam skrin penuh</translation>
+<translation id="3623948252408240879">Mod Malam</translation>
+<translation id="391604213407228713">Paksa mod gelap untuk kandungan web apabila anda menggunakan mod gelap dalam pelayar</translation>
 <translation id="5840822070878669614">Buka Gedung Web Brave</translation>
 <translation id="1692470335103807198">Dapatkan lebih banyak tema</translation>
 <translation id="2906510232093002459">Imej lalai Brave</translation>
@@ -469,7 +493,8 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Besar</translation>
 <translation id="2658845370685508484">Lebar penuh</translation>
 <translation id="1215972473274650670">Gunakan jalur tab yang boleh discroll</translation>
-<translation id="5219886318310413094">Tunjukkan tab yang disematkan dalam semua tetingkap</translation>
+<translation id="5405586650297060187">Tab tersemat dikongsi</translation>
+<translation id="3728057095856923016">Tab tersemat akan dikongsi merentasi semua tetingkap dalam profil yang sama</translation>
 <translation id="2396127686705429331">Paparkan butang penanda halaman</translation>
 <translation id="443318149139185498">Gunakan logo garis panduan pada butang menu aplikasi</translation>
 <translation id="2814998458708016836">Gunakan bar alamat lebih lebar</translation>
@@ -605,7 +630,7 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Benarkan log masuk Facebook dan catatan yang dimasukkan.</translation>
 <translation id="7791141927430186653">Benarkan tweet X (sebelum ini Twitter) terbenam</translation>
 <translation id="958971637207126733">Benarkan hantaran terbenam LinkedIn</translation>
-<translation id="1244912498725894944">Beberapa tetapan kuki dikawal oleh Brave Shields. Anda boleh melihatnya &lt;a href="/content/braveShields"&gt;di sini&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Sesetengah tetapan kuki dikawal oleh Perisai Brave. Anda boleh melihatnya &lt;a href="chrome://settings/content/braveShields"&gt;di sini&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Tetapan ini dikawal oleh Brave Shields.</translation>
 <translation id="352287031024189516">Tetapan ini dikawal oleh Log Masuk Google.</translation>
 <translation id="8792121506918889955">Polisi menguruskan IP WebRTC</translation>
@@ -617,7 +642,9 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Carian sejarah semantik</translation>
 <translation id="6045998903985162478">Indeks halaman yang anda lawati supaya anda boleh mencarinya dengan mudah dalam sejarah, tab terbuka dan Leo.</translation>
 <translation id="3962946446120925966">Pengecaman pertuturan pada peranti</translation>
-<translation id="6408242130028978631">Muat turun model pengecaman pertuturan (<ph name="DOWNLOAD_SIZE"/>) supaya tapak boleh memproses pertuturan pada peranti ini. Matikan ini untuk mengalih keluar model tersebut.</translation>
+<translation id="1496673868427056940">Muat turun model pengecaman pertuturan (kira-kira 700 MB) supaya tapak boleh memproses pertuturan pada peranti ini. Pilih "Mati" untuk mengalih keluar model.</translation>
+<translation id="8666678546361132282">Bahasa Inggeris</translation>
+<translation id="8740605753151105820">Bahasa Inggeris dan bahasa lain</translation>
 <translation id="5813105074916486721">Pengekalan sejarah setempat</translation>
 <translation id="5671611745062206644">Berapa lama Brave menyimpan sejarah pelayaran anda secara setempat</translation>
 <translation id="7184510058087008090">1 hari</translation>
@@ -669,6 +696,7 @@ Atau ubah kemudian pada <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Menyemak URL dengan senarai laman web tidak selamat yang disimpan dalam Brave.</translation>
 <translation id="1144810021918451336">Tidak melindungi anda daripada laman web, muat turun, dan sambungan berbahaya.</translation>
 <translation id="4905744245455598930">Melindungi daripada laman, muat turun, dan sambungan yang diketahui berbahaya.</translation>
+<translation id="2662389865993375281">Turut menyekat sambungan yang ditanda sebagai perisian hasad oleh Socket.</translation>
 <translation id="5570470519803062774">Tetapan Tapak dan Perisai</translation>
 <translation id="410351446219883937">Main automatik</translation>
 <translation id="3512883292907992390">Benarkan tapak untuk automain video</translation>

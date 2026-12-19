@@ -141,6 +141,13 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
   nav_params.contents_to_insert = std::move(web_contents);
 
   Navigate(&nav_params);
+
+  // Navigate(&nav_params) has several early-return paths that leave
+  // nav_params.navigated_or_inserted_contents as nullptr.
+  if (!nav_params.navigated_or_inserted_contents.get()) {
+    return;
+  }
+
   panel_contents_ = nav_params.navigated_or_inserted_contents.get();
   panel_item_ = item;
   state_ = State::kOpen;

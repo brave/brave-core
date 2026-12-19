@@ -44,7 +44,7 @@ section links to a detailed document.
 - **[chromium_src Overrides](./best-practices/chromium-src-overrides.md)** -
   Overrides vs patches, minimizing duplication, ChromiumImpl fallback
 - **[Build System](./best-practices/build-system.md)** - BUILD.gn organization,
-  buildflags, DEPS, GRD resources
+  buildflags, DEPS, GRD resources, excluding browser tests from Android
 - **[C++ Buildflag Guards](./best-practices/coding-standards-buildflags.md)** -
   `#if BUILDFLAG(...)` in C++ sources and headers: guarding includes, `#endif`
   comments, forward declarations, `static_assert`

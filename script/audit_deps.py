@@ -74,6 +74,7 @@ GIT_DEP_BUILD_SCRIPTS = (
 # Only check Cargo.lock for these paths.
 CARGO_INCLUDE_PATHS = [
     os.path.join('third_party', 'rust', 'chromium_crates_io'),
+    os.path.join('third_party', 'wasm'),
     os.path.join('tools', 'crates'),
 ]
 

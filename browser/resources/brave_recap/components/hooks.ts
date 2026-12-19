@@ -23,6 +23,42 @@ export function useMediaQuery(query: string) {
   return matches
 }
 
+// While `query` matches, zooms an element of the given size down to fit inside
+// the viewport, less its parent's padding, so it keeps its layout where display
+// scaling or page zoom leaves little room.
+export function useFitZoom(query: string, width: number, height: number) {
+  const enabled = useMediaQuery(query)
+  const [element, setElement] = React.useState<HTMLElement | null>(null)
+  const [zoom, setZoom] = React.useState(1)
+  React.useEffect(() => {
+    const parent = element?.parentElement
+    if (!enabled || !parent) {
+      setZoom(1)
+      return
+    }
+    const update = () => {
+      const padding = getComputedStyle(parent)
+      const px = (value: string) => parseFloat(value) || 0
+      const availableWidth =
+        document.documentElement.clientWidth
+        - px(padding.paddingLeft)
+        - px(padding.paddingRight)
+      const availableHeight =
+        document.documentElement.clientHeight
+        - px(padding.paddingTop)
+        - px(padding.paddingBottom)
+      setZoom(Math.min(1, availableWidth / width, availableHeight / height))
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [enabled, element, width, height])
+  return {
+    ref: setElement,
+    style: zoom < 1 ? { zoom } : undefined,
+  }
+}
+
 export function usePageHidden() {
   const [hidden, setHidden] = React.useState(document.hidden)
   React.useEffect(() => {

@@ -17,7 +17,7 @@
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/constants.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/common/pref_names.h"
@@ -33,6 +33,10 @@
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/common/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_TALK)
+#include "brave/components/brave_talk/constants.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
@@ -266,6 +270,28 @@ TEST_F(SidebarModelTest, TopItemTest) {
 #endif
 }
 
+// GetDefaultPanelItem() keeps returning a panel item until the last one is
+// gone, and picks it by preference rather than display order.
+TEST_F(SidebarModelTest, GetDefaultPanelItemTest) {
+  const auto has_built_in_panel_item = [this] {
+    return std::ranges::any_of(service()->items(), [](const SidebarItem& item) {
+      return item.is_built_in_type() && item.opens_in_panel();
+    });
+  };
+
+  while (has_built_in_panel_item()) {
+    EXPECT_TRUE(GetDefaultPanelItem(service()->items()));
+
+    const auto& items = service()->items();
+    auto iter = std::ranges::find_if(items, [](const SidebarItem& item) {
+      return item.is_built_in_type() && item.opens_in_panel();
+    });
+    service()->RemoveItemAt(std::distance(items.begin(), iter));
+  }
+
+  EXPECT_FALSE(GetDefaultPanelItem(service()->items()));
+}
+
 TEST(SidebarUtilTest, SidebarShowOptionsDefaultTest) {
   EXPECT_EQ(SidebarService::ShowSidebarOption::kShowNever,
             GetDefaultShowSidebarOption(version_info::Channel::STABLE));
@@ -283,9 +309,9 @@ TEST(SidebarUtilTest, SidebarShowOptionsDefaultTest) {
 
 TEST(SidebarUtilTest, ConvertURLToBuiltInItemURLTest) {
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             ConvertURLToBuiltInItemURL(GURL("https://talk.brave.com")));
-  EXPECT_EQ(GURL(kBraveTalkURL),
+  EXPECT_EQ(GURL(brave_talk::kBraveTalkURL),
             ConvertURLToBuiltInItemURL(
                 GURL("https://talk.brave.com/1Ar1vHfLBWX2sAdi")));
 #endif

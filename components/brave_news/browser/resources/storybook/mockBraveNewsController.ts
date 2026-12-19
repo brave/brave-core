@@ -64,7 +64,6 @@ const article = (
   minutesAgo: number
 ): FeedItemV2 => ({
   hero: undefined,
-  discover: undefined,
   cluster: undefined,
   article: { isDiscover: false, data: metadata(title, publisherName, description, minutesAgo) }
 })
@@ -72,7 +71,6 @@ const article = (
 const items: FeedItemV2[] = [
   {
     article: undefined,
-    discover: undefined,
     cluster: undefined,
     hero: {
       data: metadata(
@@ -98,7 +96,6 @@ const items: FeedItemV2[] = [
   {
     article: undefined,
     hero: undefined,
-    discover: undefined,
     cluster: {
       type: ClusterType.CHANNEL,
       id: 'Technology',

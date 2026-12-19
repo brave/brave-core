@@ -54,6 +54,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -965,6 +966,10 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
 #if BUILDFLAG(ENABLE_PRINTING)
   // Only offered where the browser can print.
   expected.push_back("html_to_pdf");
+#endif
+#if BUILDFLAG(ENABLE_PDF)
+  // Only offered where the browser can read PDFs.
+  expected.push_back("pdf_to_text");
 #endif
   EXPECT_THAT(names, ::testing::UnorderedElementsAreArray(expected));
 }

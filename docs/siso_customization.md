@@ -135,11 +135,6 @@ execution:
 4. Ensures Brave utility scripts (`brave_chromium_utils.py`,
    `override_utils.py`) are uploaded for remote execution
 
-The handler also attaches a remote wrapper script that:
-
-- Sets `PYTHONPATH` to include Brave's script directories
-- Fixes path separators when commands originate from Windows hosts
-
 ## 3. Siso Configuration Files: `.sisoenv` and `.sisorc`
 
 ### `.sisoenv` - Remote Execution Service Configuration

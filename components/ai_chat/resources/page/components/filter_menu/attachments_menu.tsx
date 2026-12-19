@@ -7,7 +7,7 @@ import { Bookmark, TabData } from '../../../common/mojom'
 import FilterMenu, { MatchedText } from './filter_menu'
 import styles from './style.module.scss'
 import * as React from 'react'
-import { useExtractedQuery, matches } from './query'
+import { useExtractedQuery, useIsTriggerTyped, matches } from './query'
 import { useAIChat } from '../../state/ai_chat_context'
 import { useConversation } from '../../state/conversation_context'
 import { getLocale } from '$web-common/locale'
@@ -41,17 +41,24 @@ export default function TabsMenu() {
   const aiChat = useAIChat()
   const conversation = useConversation()
 
-  const query = useExtractedQuery(stringifyContent(conversation.inputText), {
-    onlyAtStart: false,
-    triggerCharacter: '@',
-  })
+  const input = stringifyContent(conversation.inputText)
+  const queryOptions = { onlyAtStart: false, triggerCharacter: '@' }
+  const query = useExtractedQuery(input, queryOptions)
+
+  // Only offer attachments for an @ the user typed at the start of a word.
+  // Otherwise pasting or typing text containing one (e.g. an email address)
+  // opens the menu over the input.
+  const [isTriggerTyped, setIsTriggerTyped] = useIsTriggerTyped(
+    input,
+    queryOptions,
+  )
+  const activeQuery = isTriggerTyped ? query : null
+  const isActive = activeQuery !== null
 
   const [isOpen, setIsOpen] = React.useState(false)
   React.useEffect(() => {
-    if (query !== null) {
-      setIsOpen(true)
-    }
-  }, [query !== null])
+    setIsOpen(isActive)
+  }, [isActive])
 
   const handleClose = React.useCallback((isOpen: boolean) => {
     if (isOpen) return
@@ -109,6 +116,7 @@ export default function TabsMenu() {
           })
       }
 
+      setIsTriggerTyped(false)
       setIsOpen(false)
     },
     [
@@ -116,6 +124,7 @@ export default function TabsMenu() {
       conversation.conversationUuid,
       conversation.associatedContentInfo,
       conversation.setToolsAttached,
+      setIsTriggerTyped,
       setIsOpen,
     ],
   )
@@ -144,7 +153,7 @@ export default function TabsMenu() {
     [bookmarks, conversation.associatedContentInfo],
   )
 
-  const history = aiChat.api.useGetHistoryData(query ?? '', null)
+  const history = aiChat.api.useGetHistoryData(activeQuery ?? '', null)
 
   // Filter out content that is already associated with the conversation.
   const unselectedHistory = React.useMemo(
@@ -181,6 +190,9 @@ export default function TabsMenu() {
       ]}
       isOpen={isOpen}
       setIsOpen={handleClose}
+      // Note: This is the raw query, not `activeQuery`, as FilterMenu calls
+      // `handleClose` when it becomes null, which deletes the text from the @
+      // to the cursor.
       query={query}
       matchesQuery={matchesQuery}
       header={
@@ -190,7 +202,7 @@ export default function TabsMenu() {
       }
       onResultsChanged={(results) => {
         const hasMatches = results.some((result) => result.entries.length > 0)
-        setIsOpen(query !== null && hasMatches)
+        setIsOpen(isActive && hasMatches)
       }}
       isFullWidth
     >

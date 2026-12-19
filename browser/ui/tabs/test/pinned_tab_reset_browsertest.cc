@@ -38,6 +38,7 @@
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/startup/startup_browser_creator_impl.h"
 #include "chrome/browser/ui/startup/startup_types.h"
 #include "chrome/browser/ui/tabs/features.h"
@@ -93,8 +94,11 @@ ui::MouseEvent CreateRelease(const views::View& view) {
 
 }  // namespace
 
-PinnedTabResetBrowserTest::PinnedTabResetBrowserTest()
-    : feature_list_(tabs::kBraveSharedPinnedTabs) {}
+// Reset doesn't depend on the shared pinned tabs flag, so test it with the flag
+// off. PinnedTabResetSharedPinnedTabsBrowserTest turns it on.
+PinnedTabResetBrowserTest::PinnedTabResetBrowserTest() {
+  feature_list_.InitAndDisableFeature(tabs::kBraveSharedPinnedTabs);
+}
 
 PinnedTabResetBrowserTest::~PinnedTabResetBrowserTest() = default;
 
@@ -402,8 +406,8 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   EXPECT_EQ(failing_url, pinned_tab_reset::GetPinnedUrl(pinned));
 }
 
-// The startup pinned tabs pref keeps the last visited URL, so turning the
-// feature off reopens it there, and adds the pinned URL used with it on.
+// The startup pinned tabs pref keeps upstream's last visited URL, and adds the
+// pinned URL the tab reopens at.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
                        StartupPinnedTabsOpenAtPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
@@ -532,16 +536,22 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetUpstreamVerticalTabsBrowserTest,
   ExpectPinnedTabReset();
 }
 
-// Turns the shared pinned tab pref on, to cover the interaction between a
-// shared pinned tab's dummy contents in other windows and pinned tab reset.
+// Turns shared pinned tabs on, to cover the interaction between a shared pinned
+// tab's dummy contents in other windows and pinned tab reset.
 class PinnedTabResetSharedPinnedTabsBrowserTest
     : public PinnedTabResetBrowserTest {
  public:
+  PinnedTabResetSharedPinnedTabsBrowserTest()
+      : feature_list_(tabs::kBraveSharedPinnedTabs) {}
+
   void SetUpOnMainThread() override {
     PinnedTabResetBrowserTest::SetUpOnMainThread();
     browser()->GetProfile()->GetPrefs()->SetBoolean(
         brave_tabs::kSharedPinnedTab, true);
   }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
 };
 
 // The dummy contents a shared pinned tab leaves in other windows must not
@@ -669,10 +679,13 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
       SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
   ASSERT_TRUE(service);
 
-  BrowserWindowInterface* browser_2 = chrome::OpenEmptyWindow(
-      browser()->GetProfile(), /*should_trigger_session_restore=*/false);
+  // Like session restore, add the tab to a window before it's activated, so
+  // it doesn't have the shared pinned tab yet.
+  BrowserWindowInterface* browser_2 = CreateBrowserWindow(
+      BrowserWindowCreateParams(browser()->GetProfile(),
+                                /*from_user_gesture=*/true));
+  chrome::AddTabAt(browser_2, GURL(), /*index=*/-1, /*foreground=*/true);
   TabStripModel* model_2 = browser_2->GetTabStripModel();
-  ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
 
   auto contents = content::WebContents::Create(
       content::WebContents::CreateParams(browser()->GetProfile()));

@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Kai išeinama iš programos</translation>
 <translation id="9140049656798805345">Sunaikinti svetainės duomenis dabar</translation>
 <translation id="1680858055899097121">Nepalikti skirtukų tarp naršymo seansų</translation>
+<translation id="3640032588085310280">Naršyklės užraktas</translation>
+<translation id="6801669043381499140">Inkognito skirtukai užrakinti</translation>
+<translation id="3923670775625289769">Atrakinti inkognito skirtukus</translation>
+<translation id="1898641817963032998">Atidaryti įprastus skirtukus</translation>
+<translation id="7948624720465979899">Užrakinkite inkognito skirtukus arba visą „Brave“ programą naudodami įrenginio ekrano užraktą</translation>
 <translation id="7142548388914389999">Leisti privatumo nepažeidžiančią produktų analizę (P3A)</translation>
 <translation id="5254037869598726291">Nuasmeninta P3A informacija padeda „Brave“ įvertinti bendrą naudojimą ir užtikrinti, kad mes tobulintume populiarias funkcijas.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Pritaikykite naršyklę pagal savo skonį: tema, adreso juostos vieta, sparčiosios nuorodos ir dar daugiau.</translation>
 <translation id="7180865173735832675">Tinkinti</translation>
 <translation id="4485415417734000333">Naudoti numatytuosius</translation>
+<translation id="142389341645668510">Tinkinti „Brave“</translation>
+<translation id="157768355422369573">Toliau: įrankių juostos nuoroda</translation>
+<translation id="3267408532523306551">Toliau: meniu tinkinimas</translation>
+<translation id="7192842096576108479">Toliau: tema</translation>
+<translation id="2453860139492968684">Užbaigti</translation>
+<translation id="4869146460927742717">Adreso juostos padėtis</translation>
+<translation id="8595331512840078460">Rodyti apatinę įrankių juostą</translation>
 <translation id="7818938154803162778">Žinoma, padėsiu</translation>
 <translation id="5298784657468199167">Siųsti strigties ataskaitas</translation>
 <translation id="6188781052835527980">Siųskite diagnostikos ataskaitas įvykus strigčiai.</translation>
@@ -391,8 +403,8 @@ Ar tikrai norite tai padaryti?</translation>
 <translation id="3974348661685061050">Išbandykite nemokamai 7 dienas</translation>
 <translation id="5789441016350810005">„Brave“ reklamos siunčiamos, kol naršyklė veikia fone</translation>
 <translation id="7781069478569868053">Naujo skirtuko puslapis</translation>
-<translation id="5927196110206824867">Remiami fono vaizdai prisideda prie „Brave“ misijos kurti nepriklausomą, į vartotoją orientuotą žiniatinklį. Skirtingai nuo didžiųjų technologijų įmonių, reklamų našumo duomenis vertiname anonimiškai, kad apsaugotume jūsų privatumą.</translation>
-<translation id="6165508094623778733">Sužinokite daugiau</translation>
+<translation id="1368293912421988271">Remiama</translation>
+<translation id="4087245663782762873">Padėkite palaikyti „Brave“ misiją kurti nepriklausomą, į naudotoją orientuotą žiniatinklį su remiamais skelbimais. Skelbimų efektyvumą matuojame privačiai, jūsų neidentifikuodami. <ph name="BEGIN_LINK"/>Sužinoti daugiau / atsisakymo parinktys<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Foniniai vaizdai</translation>
 <translation id="8522669544471808198">Rodyti foninius vaizdus</translation>
 <translation id="6258554626602400736">Rodyti reklamas naujos kortelės puslapyje</translation>
@@ -490,7 +502,6 @@ Ar tikrai norite tai padaryti?</translation>
 <translation id="8903462729414407077">Gaukite savaitinius naujinimus</translation>
 <translation id="7450323860390658083">Būkite informuoti, kurios jūsų lankomos svetainės labiausiai pažeidžia privatumą.\n\nŠią privatumo statistiką matysite tik jūs. „Brave“ naršyklė jūsų įrenginyje neviešina jokių asmeninių duomenų ar naršymo istorijos.</translation>
 <translation id="6170159749517116894">Įjungti privatumo ataskaitas</translation>
-<translation id="1669047024429367828">Matomumas</translation>
 <translation id="5966707198760109579">Savaitė</translation>
 <translation id="8987927404178983737">Mėnuo</translation>
 <translation id="4302754476737420523">3 mėnesiai</translation>
@@ -526,9 +537,16 @@ Ar tikrai norite tai padaryti?</translation>
 <translation id="8710601165725654801">Dinaminės spalvos</translation>
 <translation id="7865194971711852999">Programos tema atitinka darbalaukio fono spalvas</translation>
 <translation id="1383876407941801731">Ieškoti</translation>
+<translation id="6165508094623778733">Sužinoti daugiau</translation>
 <translation id="13296465911709339">Jūsų tekstas nukopijuotas į iškarpinę.</translation>
 <translation id="2735834606413553397">Viešasis adresas nukopijuotas į iškarpinę.</translation>
 <translation id="2977461003134694205">Privatumo statistiniai duomenys</translation>
+<translation id="5596627076506792578">Daugiau parinkčių</translation>
+<translation id="3679710115586761518">Privatumo ataskaita</translation>
+<translation id="1339885674700561397">Paleisti „Brave“ apžvalgą</translation>
+<translation id="8967142489858814610">Slėpti privatumo statistiką</translation>
+<translation id="2600529277811550000">Jūsų „Shields“ apžvalga paruošta</translation>
+<translation id="8429031532928230614">„Brave“ uoliai blokavo jums nepageidaujamą turinį! <ph name="BEGIN_LINK"/>Peržiūrėti apžvalgą<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Privatumo politika</translation>
 <translation id="5705882733397021510">Grįžti</translation>
 <translation id="8450375131309292971">Patraukite norėdami atnaujinti</translation>
@@ -803,9 +821,6 @@ Užklausos nepriėmus, prie VPN pakartotinai prisijungta nebus ir interneto ryš
 <translation id="4945690646623486292">Pasirinkti tinklą</translation>
 <translation id="8006088103295786154">Eiti į „Brave“ piniginę</translation>
 <translation id="5308380583665731573">Prisijungti</translation>
-<translation id="8030169304546394654">Atsijungta</translation>
-<translation id="3423275441470187644">Pasitikėti</translation>
-<translation id="2391762656119864333">Anuliuoti</translation>
 <translation id="3432029672560911238">Naudotojo paskyra</translation>
 <translation id="5753378322046059140">Perjungti paskyrą</translation>
 <translation id="3897092660631435901">Meniu</translation>
@@ -929,6 +944,7 @@ Užklausos nepriėmus, prie VPN pakartotinai prisijungta nebus ir interneto ryš
 <translation id="616021855350068202">Inicijuoti kalimą</translation>
 <translation id="4377316227435786423">Inicijuoti paskyrą</translation>
 <translation id="7474306790151660826">Inicijuoti kelių asmenų pasirašymą</translation>
+<translation id="2391762656119864333">Anuliuoti</translation>
 <translation id="363258595406850968">Nustatyti įgaliotąjį asmenį</translation>
 <translation id="2091563464450586155">Kalti į</translation>
 <translation id="1252941298291625577">Sunaikinti</translation>
@@ -961,7 +977,7 @@ Užklausos nepriėmus, prie VPN pakartotinai prisijungta nebus ir interneto ryš
 <translation id="7751715172931488388">Pridėti valdiklį</translation>
 <translation id="7285167584112910782">„Brave“ greitoji paieška</translation>
 <translation id="2326703104633309781">Naudoti „Brave Translate“</translation>
-<translation id="5802752138057422257">Aptikti NE ASCII ženklai!</translation>
+<translation id="6980520267116175375">Aptikti netikėti ženklai</translation>
 <translation id="442709594176931966">Rodyti pirminį pranešimą</translation>
 <translation id="2239252396088484499">Rodyti pranešimą, koduotą ASCII formatu</translation>
 <translation id="4530494379350999373">Kilmė</translation>
@@ -1130,11 +1146,18 @@ Užklausos nepriėmus, prie VPN pakartotinai prisijungta nebus ir interneto ryš
 <translation id="1336494649091412226">Ar tikrai norite išeiti iš „Brave“?</translation>
 <translation id="6061635824229591714">Sunaikinti svetainės duomenis?</translation>
 <translation id="1265051174491933207">Duomenų naikinimas ištrins svetainės duomenis ir uždarys visas „<ph name="SITE_NAME"/>“ korteles. Šio veiksmo atšaukti neįmanoma.</translation>
+<translation id="6723018374385654082">Plėtiniai nepasiekiami vidiniuose puslapiuose</translation>
+<translation id="7139930474949607640">Įdiegti plėtiniai</translation>
+<translation id="5734827796031203983">Plėtinių nustatymai</translation>
+<translation id="4477067049793511066">Plėtinio nustatymai</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> negali veikti šiame puslapyje</translation>
+<translation id="2695943520968279338">Atrasti plėtinius</translation>
+<translation id="5600670687554041027">Plėtinių palaikymas vis dar eksperimentinis. Kai kurie plėtiniai nėra sukurti mobiliesiems, todėl gali veikti ne taip, kaip tikėtasi.</translation>
+<translation id="8429928917752180743">Daugiau parinkčių: <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Prisegtas</translation>
 <translation id="4426990318287827331">Sunaikinti duomenis</translation>
 <translation id="7942415993090181327">Pokalbių istorija</translation>
 <translation id="6859935199732075666">Rodyti saugaus naršymo klaidas</translation>
-<translation id="2735247450315842119">Leidimas daryti ekrano kopijas privačiose kortelėse</translation>
-<translation id="8420414929552321089">Jei leidžiama, privačios kortelės taip pat bus matomos, kai bus atidarytos kelios programos.</translation>
 <translation id="7956713633345437162">Mobiliosios žymės</translation>
 <translation id="7984508421152399880">Pirkti dabar</translation>
 <translation id="6261139507111008244">Parama mūsų misijai &amp; atvirojo kodo darbas</translation>

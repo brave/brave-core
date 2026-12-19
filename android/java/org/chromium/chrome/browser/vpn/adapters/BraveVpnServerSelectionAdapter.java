@@ -87,7 +87,9 @@ public class BraveVpnServerSelectionAdapter
                             .getQuantityString(
                                     R.plurals.server_text, region.serverCount, region.serverCount);
             holder.cityServerText.setText(cityText.concat(serverText));
-            boolean isChecked = BraveVpnPrefUtils.getRegionIsoCode().equals(region.countryIsoCode);
+            boolean isChecked =
+                    !BraveVpnPrefUtils.isAutomaticServerSelection()
+                            && BraveVpnPrefUtils.getRegionIsoCode().equals(region.countryIsoCode);
             holder.serverRadioButton.setChecked(isChecked);
             if (isChecked) {
                 mActiveRegion = region;
@@ -134,6 +136,20 @@ public class BraveVpnServerSelectionAdapter
 
     public void setOnQuickServerSelection(OnQuickServerSelection onQuickServerSelection) {
         this.mOnQuickServerSelection = onQuickServerSelection;
+    }
+
+    public void refreshSelectedRegion() {
+        mActiveRegion = null;
+        for (int i = 0; i < mRegions.size(); i++) {
+            Region region = mRegions.get(i);
+            boolean isChecked =
+                    !BraveVpnPrefUtils.isAutomaticServerSelection()
+                            && BraveVpnPrefUtils.getRegionIsoCode().equals(region.countryIsoCode);
+            if (isChecked) {
+                mActiveRegion = region;
+            }
+            notifyItemChanged(i, isChecked ? CheckedState.SET_CHECKED : CheckedState.SET_UNCHECKED);
+        }
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

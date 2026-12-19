@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="af">
+<translation id="1006344083777662909">Jy deel tans hierdie oortjie met Search</translation>
 <translation id="1026101648481255140">Hervat installering</translation>
 <translation id="7099479769133613710">Herbegin om &amp;Brave-bedryfstelsel op te dateer</translation>
 <translation id="2479110114759182442">Brave beveel aan dat jy hierdie uitbreiding nagaan</translation>
@@ -14,7 +15,6 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="3257316091303113323">Wys Soek met Brave in stelsellaai en skakel kortpadsleutel aan</translation>
 <translation id="5918095577778020936">Brave wil jou wagwoorde uitvoer. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
 <translation id="112640046208448578">Identifiseer dinge of plekke en kopieer of vertaal teks. Wanneer jy Prentsoektog gebruik, word ’n skermskoot van die bladsy na die bediener toe gestuur. <ph name="LEARN_MORE"/></translation>
-<translation id="5468853758063275923">Brave is jou verstekblaaier</translation>
 <translation id="8522292744959221145"><ph name="BEGIN_LINK"/>Meld by Brave aan<ph name="END_LINK"/> om te kyk of jou wagwoorde teen dataskendings en ander sekuriteitkwessies beveilig word.</translation>
 <translation id="2627788872035182013">Klik die Brave-kieslys</translation>
 <translation id="1157985233335035034">Onlangse tale</translation>
@@ -30,7 +30,6 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="8799570501820813406">Geheue is beskikbaar gemaak terwyl hierdie oortjie onaktief was om Brave vinnig te hou. Jy kan kies om hierdie werf altyd daarvan uit te sluit om onaktief te wees.</translation>
 <translation id="8767381092474532098">Brave het hierdie aflaai geblokkeer omdat die lêer gevaarlik is</translation>
 <translation id="3256289531845594061">Wanneer jy by Brave-dienste soos Gmail of YouTube met <ph name="USER_EMAIL"/> aanmeld, kan jy met dieselfde rekening outomaties by Brave aanmeld</translation>
-<translation id="8508169558526580571">Kry Brave op jou foon</translation>
 <translation id="1290883685122687410">Opstellingfout: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
 <translation id="9058840494101020071">Die “Search in Brave”-knoppie op die nutsbalk het ’n nuwe ikoon. Klik dit om vrae te vra terwyl jy met Search in Brave blaai.</translation>
 <translation id="4798342026247191171">Stel jou nuwe Brave-profiel op</translation>
@@ -39,10 +38,8 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
  Bluetooth-toestelle te verken. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
 <translation id="7562683844189283122">Meld aan by Brave op jou foon</translation>
 <translation id="1330562121671411446">Bespeur taal</translation>
-<translation id="108284536240904209">Vee ook data uit Brave uit (<ph name="URL"/>)</translation>
 <translation id="1345251407431278948">Vasgespeld! Jy kan weer toegang tot Prentsoektog kry vanaf die nuwe knoppie op die nutsbalk</translation>
 <translation id="1383876407941801731">Soek</translation>
-<translation id="3535301204632475895">Gebruik die Brave-app om aan te hou blaai terwyl jy aan die beweeg is</translation>
 <translation id="141901961143729572">Deel jou gedagtes</translation>
 <translation id="3880714039086599943">Om jou venster te deel, moet jy skermopname vir Brave in Stelselinstellings toelaat.</translation>
 <translation id="1586284627848250203">Kry hulp met Brave-toetsweergawe</translation>
@@ -56,7 +53,7 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="1572572333538561328">Maak Search-KI-modus weer oop</translation>
 <translation id="6570689355868013775">Brave se veiligheidnutsgoed</translation>
 <translation id="1902837727299679178">Brave wil jou Wagwoordbestuurder-data uitvee. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
-<translation id="1655849915812740665">Kry die beste van Brave met die Brave-app op jou foon</translation>
+<translation id="3944634072638340134">Wanneer dit af is, verwyder Brave op-toestel-KI-modelle en sal dit nie weer aflaai nie. Sommige werwe en Brave-kenmerke sal dalk nie werk nie.</translation>
 <translation id="4449148723378534338">Gaan belangrike privaatheid- en sekuriteitkontroles in Brave na</translation>
 <translation id="1640672724030957280">Laai tans af …</translation>
 <translation id="1648201623125974721">Nuwe ikoon, dieselfde kortpad: Klik om vrae te vra terwyl jy met Kontekstuele Take blaai.</translation>
@@ -69,30 +66,31 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="9048361966237194186">Brave sal oor <ph name="REMAINING_TIME"/> herbegin</translation>
 <translation id="5524150602137990006">Brave sal ’n onveilige verbinding gebruik sonder om jou te waarsku wanneer HTTPS nie beskikbaar is nie</translation>
 <translation id="6797402139308059782">Laat Brave in die agtergrond loop</translation>
+<translation id="7655175684420693846">Jy kan hulle enige tyd verwyder. Brave kan hulle outomaties weer aflaai wanneer ’n werf of ’n kenmerk hulle nodig het.</translation>
 <translation id="5994491947936308173">Klik <ph name="BEGIN_BOLD"/>Ja<ph name="END_BOLD"/> in die Windows-kennisgewing om Brave vir kitstoegang op jou taakbalk vas te speld.</translation>
 <translation id="5875673934455379806">Herinstalleer Brave</translation>
+<translation id="4868325181210643656">Kry Brave se beste veiligheidskenmerke terwyl jy aan die beweeg is met die Brave-app op jou foon</translation>
 <translation id="4529028207655448215">Brave probeer tans om <ph name="AUTHENTICATION_PURPOSE"/></translation>
 <translation id="6387107728249269341"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou uitbreidings en meer van <ph name="DEVICE"/> af kry.</translation>
 <translation id="7362761326208547489">Jy sal ’n porboodskap sien om Brave Wagwoordbestuurder te gebruik wanneer jy volgende keer Brave op jou <ph name="DEVICE_TYPE"/> oopmaak.</translation>
+<translation id="6308206351215107658">Om altyd terug te gaan na werwe wat jy geboekmerk het, moet jy die QR-kode met jou foon se kamera skandeer om by Brave aan te meld.</translation>
 <translation id="1838374766361614909">Vee soektog uit</translation>
 <translation id="3541642064306182066"><ph name="BEGIN_LINK"/>Meld by Brave af<ph name="END_LINK"/> om blaaierdata net van hierdie toestel af uit te vee terwyl jy dit in jou Brave-rekening hou.</translation>
 <translation id="5679816001365584346">Laai Brave op jou foon af om nuwe oortjiegroepe oop te maak of te skep terwyl jy aan die beweeg is.</translation>
 <translation id="1858576284142106424">Maak Search-KI-modus toe</translation>
-<translation id="4559627161887338743">Jy kan jou aangemelde Brave-rekeninge bestuur. Jou Brave-rekeninge word gebruik vir Brave-blaaier, Play Winkel, Gmail en meer. As jy 'n rekening vir iemand anders, soos 'n gesinslid, wil byvoeg, kan jy 'n nuwe persoon eerder by jou <ph name="DEVICE_TYPE"/> voeg. <ph name="LINK_BEGIN"/>Kom meer te wete<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Soek met Prentsoektog</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou boekmerke en meer van <ph name="DEVICE"/> af kry.</translation>
+<translation id="1871615898038944731">Jou <ph name="DEVICE_TYPE"/> is op datum</translation>
 <translation id="1880495786739455486">Jy kan Search in die kantpaneel weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="1880677175115548835">Kies teks</translation>
 <translation id="188102464690227119">Die “Search in kantpaneel”-knoppie op die nutsbalk het ’n nuwe ikoon. Klik dit om vrae te vra terwyl jy met Search in die kantpaneel blaai.</translation>
-<translation id="4528406859989804913">Jy meld tans met 'n bestuurde rekening aan en gee sy administrateur beheer oor jou Brave-profiel. Jou Brave-data, soos jou programme, boekmerke, geskiedenis, wagwoorde en ander instellings sal permanent aan <ph name="USER_NAME"/> gekoppel word. Jy sal hierdie data via die Brave-rekening se kontroleskerm kan uitvee, maar jy sal nie hierdie data met 'n ander rekening kan assosieer nie. Jy het die opsie om 'n nuwe profiel te skep om jou bestaande Brave-data apart te hou. <ph name="LEARN_MORE"/></translation>
+<translation id="1888946382735994145"><ph name="WINDOW_TITLE"/> – Jy deel tans hierdie oortjie met Search</translation>
 <translation id="2207454583030080759">Brave bespaar batterykrag deur agtergrondaktiwiteit en visuele effekte, soos gladde rollees en videoraamtempo’s, te beperk. <ph name="BEGIN_LINK"/>Kry meer inligting oor Energiebespaarder<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave-opdateerderdiens</translation>
-<translation id="1649714546770135458">Deur dit af te skakel, kan jy by Brave-werwe soos Gmail aanmeld sonder om by Brave aan te meld</translation>
 <translation id="189297655255130768">Brave reageer nie. Herbegin nou?</translation>
 <translation id="8422047647688939115">Jou organisasie, <ph name="MANAGER"/>, vereis dat jy by Brave aanmeld</translation>
 <translation id="4035053306113201399">Brave-bedryfstelsel moet herbegin word om die opdatering toe te pas.</translation>
 <translation id="9048754176089806686">Brave het hierdie aflaai geblokkeer omdat die lêertipe nie algemeen afgelaai word nie en dit gevaarlik kan wees</translation>
-<translation id="1953553007165777902">Laai tans af … <ph name="MINUTE"/> minuut(minute) oor</translation>
 <translation id="1775322105159056176">Brave kan nie die verstekblaaier bepaal of stel nie</translation>
 <translation id="197326043290947695">Blaai slimmer met Prentsoektog</translation>
 <translation id="4372901050442507812">Vind uit hoekom Brave sommige lêers blokkeer – maak in ’n nuwe oortjie oop</translation>
@@ -106,8 +104,8 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="2472891440303445472">Brave het hierdie aflaai geblokkeer omdat die lêer misleidend is en onverwagte veranderinge aan jou toestel kan maak</translation>
 <translation id="2054358978145431867">Jy sal ’n porboodskap sien om <ph name="FEATURE_NAME"/> te probeer wanneer jy volgende keer Brave iOS oopmaak.</translation>
 <translation id="2726948994393234543">Jou wagwoorde en ander Brave-data wat jy in jou Brave-rekening gestoor het, sal van hierdie toestel verwyder word. Meld weer aan as jy hulle weer in Brave wil gebruik.</translation>
+<translation id="2187277904412045095">Jy kan oorskakel na Gemini wat oorspronklik met jou Brave-rekening geassosieer is en nie deur <ph name="DOMAIN"/> bestuur word nie. Brave moet herbegin word om oor te skakel.</translation>
 <translation id="4375530476448642348">{COUNT,plural, =1{Jou organisasie vee blaaierdata outomaties uit nadat Brave 1 minuut lank nie gebruik is nie. Dit kan geskiedenis, outovul en aflaaie insluit. Jou oortjies sal oopbly.}other{Jou organisasie vee blaaierdata outomaties uit nadat Brave # minute lank nie gebruik is nie. Dit kan geskiedenis, outovul en aflaaie insluit. Jou oortjies sal oopbly.}}</translation>
-<translation id="2125838419757773031">Kies deel van die skerm om te deursoek</translation>
 <translation id="2126108037660393668">Die afgelaaide lêer kon nie geverifieer word nie.</translation>
 <translation id="2135919691573380097">Gee hierdie werf aan</translation>
 <translation id="2137162749895930932">Maak vertaalskerm toe</translation>
@@ -118,34 +116,33 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="2174917724755363426">Installering is nie afgehandel nie. Is jy seker jy wil kanselleer?</translation>
 <translation id="8841019650931243995">Brave Origin – Netwerkaanmelding – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Opdateringkontroleringfout: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
+<translation id="8694373009104623259">Wanneer jy dieselfde rekening in Brave op al jou toestelle gebruik, kan jy meer van jou data kry en aangaan waar jy opgehou het.</translation>
 <translation id="2058539073923004395">Verwyder rekening uit Brave</translation>
 <translation id="2176281696309337819">Maak Search in Brave toe</translation>
-<translation id="4022045673362955204">Gebruik die Brave-app om die beste inkopienutsgoed saam te neem terwyl jy aan die beweeg is</translation>
 <translation id="2762169539198217373">Isoleer Brave van ander apps</translation>
 <translation id="5550942974310218641">Bly veiliger terwyl jy aan die beweeg is met Verbeterde Veiligblaai op Brave vir iOS</translation>
 <translation id="6677253423995557759">Gevaarlike webwerf. Brave het kennisgewings verwyder.</translation>
 <translation id="2236949375853147973">My aktiwiteit</translation>
 <translation id="457168681575748148">Meld aan by Brave om jou adresse en meer op al jou toestelle te kry. Hierdie adres sal in jou Brave-rekening gestoor word nadat jy aangemeld het.</translation>
-<translation id="5659384504794665581">As jy 'n rekenaar deel, kan vriende en familie apart blaai en Brave opstel net soos hulle dit wil hê.</translation>
 <translation id="2752319862668322390">Vaardighede in Brave</translation>
 <translation id="2283803047247799269">Deursoek hierdie oortjie met Prentsoektog</translation>
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave beveel aan dat jy die oortjie wat jou blaaier stadig maak, onderbreek}other{Brave beveel aan dat jy die oortjies wat jou blaaier stadig maak, onderbreek}}</translation>
 <translation id="2307973900865360088">Hou gedok</translation>
 <translation id="7810992039564280750">Vergelyk URL'e met 'n lys onveilige werwe wat in Brave geberg is. As 'n werf probeer om jou wagwoord te steel, of wanneer jy 'n skadelike lêer aflaai, sal Brave dalk ook URL'e, insluitend stukkies bladsyinhoud, na Veiligblaai toe stuur.</translation>
-<translation id="2350411688004301551">Skakel oor na Gemini Enterprise</translation>
 <translation id="2356070529366658676">Vra</translation>
 <translation id="2359808026110333948">Gaan voort</translation>
 <translation id="6485997157403727556">Die uitbreiding “<ph name="EXTENSION_NAME"/>” wil hê dat jy by Brave moet aanmeld</translation>
 <translation id="7017760840808989683">Deaktiveer Brave wat op die agtergrond vir apps loop</translation>
 <translation id="8491912023989916905">Meld aan by Brave om hierdie uitbreiding as <ph name="USER_EMAIL_ADDRESS"/> te gebruik.</translation>
-<translation id="8418845734693287262">Brave-bedryfstelsel kon nie jou data sinkroniseer nie omdat jou rekening se aanmeldbesonderhede verouderd is.</translation>
 <translation id="5617265241715541684">{NUM_DEVICES,plural, =0{Een of meer Brave-uitbreidings het toegang tot 1 MKT-toestel gehad}=1{Een of meer Brave-uitbreidings het tans toegang tot 1 MKT-toestel}other{Een of meer Brave-uitbreidings het tans toegang tot # MKT-toestelle}}</translation>
 <translation id="1248225940185478633">Brave het kamera- en mikrofoontoestemming vir hierdie werf nodig</translation>
 <translation id="2403703063067034158">Aanskakelingsfout: ’n ander geval of opstelling word tans gebruik; probeer weer later.</translation>
+<translation id="2001474182910589370">Gebruik die Brave-app op jou <ph name="DEVICE_TYPE"/> om die veiligheid van Brave saam te neem terwyl jy aan die beweeg is</translation>
 <translation id="5298352791080868905">Maak skakels in Brave vanaf enige app oop en hou die blaaier toeganklik op jou taakbalk</translation>
 <translation id="2600233721598267627">Klik die Som Op-knoppie om hierdie dokument met Gemini in Brave te deel om ’n vinnige oorsig te kry en opvolgvrae te vra</translation>
 <translation id="2118275934191847461">Met <ph name="BEGIN_LINK"/>nutsgoed van Brave<ph name="END_LINK"/> kan jy veilig blaai en in beheer bly</translation>
 <translation id="7508460698788470991"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou wagwoorde en meer op al jou toestelle kry.</translation>
+<translation id="8206862720320446761">Om jou gestoorde wagwoorde op verskillende toestelle te gebruik, moet jy die QR-kode met jou foon se kamera skandeer om by Brave aan te meld.</translation>
 <translation id="2451727308784734061">Gebruik jou kortpad om vinnig na Wagwoordbestuurder toe te gaan. Jy kan jou kortpad na jou rekenaar se tuisskerm of applanseerder toe skuif.</translation>
 <translation id="6381750314821942592">Brave gaan binnekort toemaak</translation>
 <translation id="6078442581074612226">In Brave</translation>
@@ -154,7 +151,6 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="251329670120169391">jou organisasie</translation>
 <translation id="2542968102051442371">Kies teks met Prentsoektog</translation>
 <translation id="70183448213529602">Brave probeer tans bestaande wagwoorde vervang. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
-<translation id="7798069806040634998">Brave het bergingtoegang nodig om lêers af te laai</translation>
 <translation id="2351700486811407088">Brave Origin-helper</translation>
 <translation id="2575822587468774919">Kies enigiets om met Prentsoektog te soek</translation>
 <translation id="3830890663494219270">Meld aan by Brave om jou wagwoorde en meer op al jou toestelle te kry</translation>
@@ -167,11 +163,9 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="2257221826278123061">Verifieer dat dit jy is om Brave-data in jou rekening, <ph name="ACCOUNT_EMAIL"/>, te gebruik en te stoor</translation>
 <translation id="5655607968417451974">Begin Brave</translation>
 <translation id="7387051847644272380">'n Bedryfstelselfout het voorgekom met installering. Laai Brave asseblief weer af.</translation>
-<translation id="2648689842065142443">As jy 'n toestel deel, kan vriende en familie apart blaai en Brave opstel net soos hulle dit wil hê</translation>
 <translation id="1001521084148238686">Maklike toegang om Gemini in Brave oral op jou toestel te gebruik, selfs al is Brave geminimeer.</translation>
 <translation id="6791166902140255175">Brave-oortjie</translation>
 <translation id="8372880274820509128">Brave sal jou data enkripteer vir bykomende sekuriteit.</translation>
-<translation id="8752006915531191162">Meld af om jou Brave-rekening uit Brave te verwyder</translation>
 <translation id="5344406739101555055">Meld aan by Brave om jou wagwoorde, boekmerke en meer op al jou toestelle te kry</translation>
 <translation id="2738871930057338499">Kon nie aan die internet koppel nie. HTTP 403 verbode. Gaan asseblief jou proxy-opstelling na.</translation>
 <translation id="2753623023919742414">Klik om te soek</translation>
@@ -181,13 +175,10 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="5962774139606909656">Jou Brave</translation>
 <translation id="2816462166102338036">Soek hierdie video met Prentsoektog</translation>
 <translation id="372311051619420953">Waarskuwing: Brave kan nie verhoed dat uitbreidings jou blaaigeskiedenis aanteken nie. Ontkies dié opsie om hierdie uitbreiding in Isolasiemodus te deaktiveer.</translation>
-<translation id="1992849613617207128">Ontdek produkte met jou kamera, spoor prysdalings na en meer met Brave op iOS terwyl jy aan die beweeg is.</translation>
 <translation id="2841525013647267359">Vertaal uit</translation>
 <translation id="2846251086934905009">Installeerfout: Die installeerder is nie voltooi nie. Die installasie is gestaak.</translation>
-<translation id="777113543093865885">Verwyder uit Brave …</translation>
 <translation id="5265419033369521352">Hou jou veilig op Brave en kan gebruik word om jou sekuriteit in ander Brave-programme te verbeter wanneer jy aangemeld is</translation>
 <translation id="2885378588091291677">Taakbestuurder</translation>
-<translation id="2898830646167954300">Skakel terug na jou onbestuurde Gemini-assistent</translation>
 <translation id="2176825726964012531">Meer oor Brave</translation>
 <translation id="2915996080311180594">Herbegin later</translation>
 <translation id="2481553173340651149">Jou data is met jou wagfrase geënkripteer. Voer dit in om Brave-data in jou Brave-rekening te gebruik en te stoor.</translation>
@@ -201,7 +192,6 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="3003694935412297923">Alle take</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave moet verifieer dat dit jy is voordat sommige data in jou Brave-rekening gestoor kan word en op al jou toestelle gebruik kan word. As jy nou afmeld, sal hierdie data (1 item) uitgevee word.}other{Brave moet verifieer dat dit jy is voordat sommige data in jou Brave-rekening gestoor kan word en op al jou toestelle gebruik kan word. As jy nou afmeld, sal hierdie data ({count} items) uitgevee word.}}</translation>
 <translation id="4202995875619419215">Maak <ph name="URL"/> in 'n nuwe oortjie in Brave oop.</translation>
-<translation id="1266825212217391702">KI-innovasies soos vaardighede word in jou Brave-rekening gestoor en apart van Brave-sinkronisering bestuur</translation>
 <translation id="5459594001857520297">Meld aan by Brave om jou uitbreidings en meer op al jou toestelle te kry</translation>
 <translation id="8880183781256147665">Voeg tans by Brave …</translation>
 <translation id="3038232873781883849">Wag tans om te installeer...</translation>
@@ -211,16 +201,13 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="4503085212612536713">Ander Brave-profiele</translation>
 <translation id="2041039306630146369">Uitbreidings is byvoegings waarmee jy Brave kan pasmaak. Uitbreidings help jou om Brave jou eie te maak – dit help jou om dinge te organiseer en alledaagse take eenvoudiger te maak.</translation>
 <translation id="7918740962659365265">Help om Brave beter te maak deur omvalverslae en <ph name="UMA_LINK"/> na Brave te stuur</translation>
-<translation id="6828757829023033545">Gebruik die Brave-app om die veiligheid van Brave saam te neem terwyl jy aan die beweeg is</translation>
 <translation id="2332543193474246254">{NUM_DEVICES,plural, =0{Een of meer Brave-uitbreidings het toegang tot 1 USB-toestel gehad}=1{Een of meer Brave-uitbreidings het tans toegang tot 1 USB-toestel}other{Een of meer Brave-uitbreidings het tans toegang tot # USB-toestelle}}</translation>
 <translation id="3924086216508892728">Meld aan by Brave om jou leeslys en meer van <ph name="DEVICE"/> af te kry</translation>
 <translation id="3700405816184340252">Brave-geskiedenis</translation>
 <translation id="7365690458036015383">Die installeerder kon nie die argief se saampersing omkeer nie. Laai Brave asseblief weer af.</translation>
 <translation id="310459126943037700">Kon nie taak(take) beëindig nie.</translation>
-<translation id="3104828284009500087">Soek enigiets op die bladsy</translation>
 <translation id="6422885447166607802">Hou jou wagwoorde, boekmerke en geskiedenis perfek gesinkroniseer op alle toestelle. Kry maklik toegang tot die kenmerke wat jy ken en van hou deur jou verstekblaaier na Brave op te dateer.</translation>
 <translation id="8919461291440820124">Brave gebruik tans jou mikrofoon.</translation>
-<translation id="3130333203120345554">Nuwe soektog</translation>
 <translation id="3137969841538672700">Sleep om te soek</translation>
 <translation id="8372436892102763334">Hierdie oortjie gebruik ekstra hulpbronne. Laat Brave dit onaktief maak om jou werkverrigting te verbeter.</translation>
 <translation id="5949068186379578553">Om jou skerm te deel, moet jy skermopname vir Brave in Stelselinstellings toelaat.</translation>
@@ -229,19 +216,16 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="3183555099201190073">Kry toegang tot Search vanaf enige oortjie</translation>
 <translation id="1742948938503172561">Pasmaak jou nuwe Brave-profiel</translation>
 <translation id="2430807206104224491">Jy kan aanhou om met KI-modus te klets sonder om oortjies te wissel. Meld aan by Brave om te begin. Jy sal ook jou wagwoorde en meer op al jou toestelle kry.</translation>
-<translation id="4805865169608137960">Meld in die Instellings-bladsy by Brave af om jou Brave-rekening uit Brave te verwyder</translation>
 <translation id="1651639704310627074">Brave kan jou later vra of jy gestoorde inligting wil gebruik om vorms vir jou te outovul</translation>
 <translation id="2585240446624043880">Brave kan nie sy datagids lees of daarheen skryf nie:
 
 <ph name="USER_DATA_DIRECTORY"/></translation>
-<translation id="8414435293910785169">Gebruik Brave op iOS om jou gunsteling-KI-nutsgoed van Brave saam te neem terwyl jy aan die beweeg is.</translation>
 <translation id="7474458067542595245">Meld aan by Brave om jou uitbreidings en meer van <ph name="DEVICE"/> af te kry</translation>
 <translation id="5580012425135841547">{COUNT,plural, =1{’n Nuwe opdatering vir Brave is beskikbaar en sal toegepas word sodra jy herbegin. Jou geïsoleerde venster sal nie weer oopmaak nie.}other{’n Nuwe opdatering vir Brave is beskikbaar en sal toegepas word sodra jy herbegin. Jou # geïsoleerde vensters sal nie weer oopmaak nie.}}</translation>
 <translation id="3286538390144397061">Herbegin nou</translation>
 <translation id="2339258256897053758">Brave API-sleutels ontbreek. Sommige funksies van Brave sal gedeaktiveer word.</translation>
 <translation id="8926637909431618259">Hou aan om agtergrondprogramme te laat loop wanneer Brave toe is</translation>
 <translation id="518125528057094977">Brave sal jou waarsku voordat enige werf met ’n onveilige verbinding gelaai word</translation>
-<translation id="8652321858775514885">Jy sal by die meeste werwe afgemeld word wanneer jy alle Brave-vensters toemaak, behalwe jou Brave-rekening as jy by Brave aangemeld is. Om werwe toe te laat om jou te onthou, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">boonste regterhoek van soekgebied: regs <ph name="RIGHT"/>%, bo <ph name="TOP"/>%</translation>
 <translation id="7261356974224431851">Brave-data in jou rekening</translation>
 <translation id="6610330853796830621">Gebruik jou wagwoorde met Brave op jou foon</translation>
@@ -258,12 +242,10 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="599091950194451698">Om jou venster te deel, moet jy skermopname vir Brave in Stelselinstellings toelaat.</translation>
 <translation id="1447863765638888625"><ph name="EXISTING_USER"/> is reeds aangemeld.  Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou.</translation>
 <translation id="7624624622436403494">QR-kode om Brave-blaaier op mobiele toestelle af te laai</translation>
-<translation id="8478154085901340543">Onthounota: Brave se beste veiligheidkenmerke in jou sak</translation>
 <translation id="8981774130895723211">Om jou skerm te deel, moet jy skermopname vir Brave in Stelselinstellings toelaat.</translation>
 <translation id="3597003331831379823">Kon nie opstelling met verhoogde voorregte laat loop nie. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Meld by Brave aan</translation>
 <translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Lidmaatskap.</translation>
-<translation id="3066805437003400520">Hierdie persoon se blaaierdata sal van hierdie toestel af uitgevee word. Meld as <ph name="USER_EMAIL"/> by Brave aan om die data te herwin.</translation>
 <translation id="3667616615096815454">Kan nie installeer nie, die app is onbekend aan die bediener.</translation>
 <translation id="1128485277465085828">Gebruik jou eie <ph name="BEGIN_LINK"/>wagfrase<ph name="END_LINK"/> om al die Brave-data in jou Brave-rekening te enkripteer. Betaalmetodes en adresse van Google Pay af sal nie geënkripteer word nie. Blaaigeskiedenis van Brave af sal nie sinkroniseer nie.</translation>
 <translation id="1807774211756215222">Maak skakel in 'n nuwe Brave-oortjie oop</translation>
@@ -272,40 +254,33 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="3751920144677881410">Jy kan die Search-kantpaneel vanaf die “Search-kantpaneel”-knoppie op die nutsbalk weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="3867175562099983425">Bestuur Brave-profiele</translation>
 <translation id="308146532933302843">Vind uit hoekom Brave sommige aflaaie blokkeer</translation>
+<translation id="534329090015008006">Gebruik toestelberging. Brave verwyder ongebruikte KI-modelle ná 45 dae of wanneer berging min is</translation>
 <translation id="2189149060536531804">Brave sal jou laat weet as jy enigiets moet hersien</translation>
 <translation id="6324134303015966238">Brave laai bladsye wat jy moontlik sal besoek vooraf, sodat hulle vinniger laai wanneer jy hulle wel besoek</translation>
 <translation id="3810973564298564668">Bestuur</translation>
 <translation id="4815742196440583661">Volg die QR-kode, laai Brave vir iOS af en meld by jou Brave-rekening aan om jou gestoorde wagwoorde te gebruik</translation>
-<translation id="3846683726093018685">**Som op:** Beskryf die primêre onderwerp en doel van die inhoud in die skermskoot in ’n enkele sin van onder 30 woorde.
-
-          **Stel vrae voor:** Genereer ’n koeëlpuntlys met 3-5 besinningswaardige vrae wat ’n gebruiker kan vra om die skermskoot beter te verstaan. Hierdie vrae moet ten minste een vraag wat spesifiek oor ’n visuele objek, sy ontwerp of sy plasing gaan, insluit.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> – Brave Origin</translation>
 <translation id="2715414892112164725">Meld aan by Brave om jou boekmerke en meer op al jou toestelle te kry</translation>
 <translation id="6824107100463167457">{COUNT,plural, =1{Jou admin vra dat jy Brave herbegin om hierdie opdatering toe te pas. Jou geïsoleerde venster sal nie weer oopmaak nie.}other{Jou admin vra dat jy Brave herbegin om hierdie opdatering toe te pas. Jou # geïsoleerde vensters sal nie weer oopmaak nie.}}</translation>
 <translation id="3885770153807205175">Taalkieser</translation>
 <translation id="6315734375101223238">Pasmaak en beheer Brave. Iets verg jou aandag – klik vir besonderhede.</translation>
-<translation id="7130675370997202556">Klik jou naam om Brave oop te maak en te begin blaai.</translation>
 <translation id="3892148308691398805">Kopieer teks</translation>
-<translation id="4920958997042285125"><ph name="EXISTING_USER"/> is reeds by hierdie Brave-profiel aangemeld. Brave kan jou eie profiel vir jou skep om jou blaaidata apart te hou.</translation>
 <translation id="3909954316701345612">Nuwe ikoon, dieselfde kortpad: Klik om vrae te vra terwyl jy met die Search-paneel blaai.</translation>
 <translation id="3941890832296813527">Installeerfout: Die installeerderlêernaam is ongeldig of word nie ondersteun nie.</translation>
 <translation id="8090497651549769448">Brave probeer tans om wagwoorde te kopieer. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
 <translation id="794644331787250140">Meld aan by Brave om jou gestoorde inligting en meer op al jou toestelle te kry</translation>
-<translation id="4256965182800026277">Jou wagwoorde, betaalmetodes en adresse wat jy in jou Brave-rekening gestoor het, sal van hierdie toestel verwyder word. Meld weer aan as jy hulle weer in Brave wil gebruik.</translation>
+<translation id="7715192405326326493">Hierdie bestuurde blaaier kan Gemini wat vir werk deur <ph name="DOMAIN"/> opgestel is, gebruik. Dit kan inligting soek en antwoorde verskaf wat op die organisasie se lêers en dienste gegrond is. Brave moet herbegin word om oor te skakel.</translation>
 <translation id="395904275706073188">Beskermde bladsye kan nie gelees word nie. Probeer ’n ander bladsy.</translation>
 <translation id="4194619960643453552">Vind uit hoe Brave jou veilig hou</translation>
 <translation id="3967822245660637423">Aflaai is voltooi</translation>
 <translation id="1486377520191913768">Wanneer jy in die adresbalk of soekkassie tik, stuur Brave dit wat jy tik na jou organisasie se soek-, KI- en agentnutsgoed om voorstelle te kry.</translation>
 <translation id="1311808042904310985">Meer oor &amp;Brave-toetsweergawe</translation>
-<translation id="1152920704813762236">Meer oor Brave-bedryfstelsel</translation>
 <translation id="399788104667917863">Spel aan nutsbalk vas</translation>
 <translation id="4016217212818346953">Bly veilig met Wagwoordbestuurder</translation>
-<translation id="3703994572283698466">Brave-bedryfstelsel word moontlik gemaak deur bykomende <ph name="BEGIN_LINK_CROS_OSS"/>oopbronsagteware<ph name="END_LINK_CROS_OSS"/>, soos die geval ook is met <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-ontwikkelingomgewing<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Vertaal skerm</translation>
 <translation id="4023601594785368013">Oorspronklike taal: <ph name="LANGUAGE"/></translation>
 <translation id="5540160525564738506">Maak skakels in Brave vanaf enige app oop. Dit word ook vir maklike toegang in jou taakbalk vasgespeld.</translation>
 <translation id="6056473803837713617">Help om Brave te verbeter deur die <ph name="BEGIN_LINK"/>huidige instellings<ph name="END_LINK"/> aan te gee</translation>
-<translation id="4050175100176540509">Belangrike sekuriteitverbeterings en nuwe kenmerke is in die jongste weergawe beskikbaar.</translation>
 <translation id="4055805654398742145">W&amp;agwoordbestuurder</translation>
 <translation id="4062925381179797083">Die “Search-paneel”-knoppie op die nutsbalk het ’n nuwe ikoon. Klik dit om vrae te vra terwyl jy met die Search-paneel blaai.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Jou organisasie maak Brave outomaties toe nadat dit 1 minuut lank nie gebruik is nie. Blaaierdata word uitgevee. Dit kan geskiedenis, outovul en aflaaie insluit.}other{Jou organisasie maak Brave outomaties toe nadat dit # minute lank nie gebruik is nie. Blaaierdata word uitgevee. Dit kan geskiedenis, outovul en aflaaie insluit.}}</translation>
@@ -321,8 +296,6 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="6670140629169983459">Skakel oor na jou Brave-profiel waar jy reeds aangemeld is as <ph name="USER_EMAIL_ADDRESS"/> om met jou ouers se keuses veiliger aanlyn te bly</translation>
 <translation id="4222932583846282852">Kanselleer tans …</translation>
 <translation id="4224210481850767180">Die installering is gekanselleer.</translation>
-<translation id="1853997773668795891">Koppel jou Brave-data aan hierdie rekening?</translation>
-<translation id="4250620086255466556">Search-paneel</translation>
 <translation id="4732930052828648898">Waarsku jou oor gevaarlike werwe – selfs werwe waarvan Brave nie voorheen geweet het nie – deur meer data van werwe te ontleed as standaardbeskerming. Jy kan kies om Brave-waarskuwings oor te slaan.</translation>
 <translation id="2201661640076600072">Meld by Brave af</translation>
 <translation id="3262506503470845422">Kry hulp met Brave</translation>
@@ -359,10 +332,10 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="7776200949522126045">Brave Origin-programme</translation>
 <translation id="4598116752460667024">Soek enige proses op die lys.</translation>
 <translation id="4602691126289526388">Vra maklik vrae terwyl jy met Search blaai</translation>
-<translation id="4970880042055371251">Brave-bedryfstelselweergawe</translation>
 <translation id="2182657378556811785">Amper op datum! Herbegin Brave om opdatering te voltooi.</translation>
 <translation id="6311668361877328515">Maak werwe met Brave se V8-enjin vinniger, maar maak Brave effens minder bestand teen aanvalle</translation>
 <translation id="7960968658810899127">Maak Search met Brave oop</translation>
+<translation id="2287155902341793540">Deel ’n skermskoot van inhoud buite Brave, soos ander apps of lêers</translation>
 <translation id="4600669659668950128">Brave-profiel</translation>
 <translation id="7402642357351265733">As jy ook Brave-gebruiksverslae deel, sluit daardie verslae die URL'e in wat jy besoek</translation>
 <translation id="4673710618874938871">Aangemeld as <ph name="USER_NAME"/>, lidmaatskap. Maak die rekeningkieslys oop</translation>
@@ -375,10 +348,10 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="3834935463915107022">Verlaat Brave in elk geval?</translation>
 <translation id="8668413672647811944">'n Spesiale sekuriteitopdatering vir Brave is sopas toegepas. Herbegin nou en ons sal jou oortjies teruglaai.</translation>
 <translation id="4941816441131888792">Jy het nie onlangs die webwerf besoek nie. Brave het <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> en nog <ph name="COUNT"/> verwyder.</translation>
+<translation id="717821138324011537">Kry meer van jou gestoorde Brave-inligting</translation>
 <translation id="844451748565342664">As Gemini in Brave oop is, bly die kantpaneel oop wanneer nuwe oortjies geskep word</translation>
 <translation id="215320507915280336">Dit gebruik dieselfde speltoetser wat in Brave-soektog gebruik word. Teks wat jy in die blaaier tik, word na Brave toe gestuur. Jy kan altyd hierdie gedrag in instellings verander.</translation>
 <translation id="2899369907387169108">Gebruik Brave sonder 'n rekening</translation>
-<translation id="4839733921943823254">Speld kortpad vas</translation>
 <translation id="1833893255023048385">Inkomende reël vir Brave Origin om mDNS-verkeer toe te laat.</translation>
 <translation id="711601904575862069">Begin weer om &amp;Brave op te dateer</translation>
 <translation id="4918086044614829423">Aanvaar</translation>
@@ -387,37 +360,28 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="8797356639448065696">Brave is in agtergrondmodus.</translation>
 <translation id="1895567721497166950">Klik om die Brave-aanmeldingdialoog toe te maak</translation>
 <translation id="2692971232706994729">Met Brave-profiele kan jy al jou Brave-goed skei. Skep profiele vir vriende en familielede, of verdeel tussen werk en pret.</translation>
-<translation id="7406627712452599344">Gaste kan Brave gebruik sonder om iets agter te laat.</translation>
 <translation id="844471735881341044">Jou rekening in Brave</translation>
-<translation id="5952898964075639679">Voeg jouself by Brave</translation>
-<translation id="504699503110800016">Maak die oorloopkieslys oop</translation>
-<translation id="4877750182157975795">Kry toegang tot al jou Brave-gunstelinge met Brave op jou <ph name="DEVICE_TYPE"/></translation>
+<translation id="5088350632679445418">Begin nuwe gespreksdraad met Search</translation>
 <translation id="1204184037023366446">Brave benodig toestemming om jou hande na te spoor</translation>
-<translation id="4701039087188216885">Jy kan oorskakel na die Gemini-assistent wat oorspronklik met jou Brave-rekening geassosieer is en nie deur <ph name="DOMAIN"/> bestuur word nie. Antwoorde sal nie meer gegrond wees op lêers of dienste wat deur <ph name="DOMAIN"/> bestuur word nie en jou kletsgeskiedenis sal nie oorgedra word nie. Dit is dalk nie geskik om vir werk te gebruik nie. Brave moet herbegin word om oor te skakel.</translation>
 <translation id="5406591571925937375">Jy het nie onlangs die webwerf besoek nie. Brave het <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/> verwyder.</translation>
 <translation id="3576895950897485019">Meld by Brave aan</translation>
 <translation id="5174969993834422967">Jy blokkeer gewoonlik kennisgewings. Klik die kennisgewing-ikoon in die regter hoek van jou liggingbalk sodat dié werf jou in kennis kan stel.</translation>
 <translation id="5174983315706567306">Te min skyfspasie.</translation>
+<translation id="5184662919967270437">Dateer tans jou toestel op</translation>
 <translation id="8157129267754368853">Brave-rekening vereis herstawing</translation>
-<translation id="758175943316138760">Gaan weer aan net waar jy opgehou het met Brave op iOS.</translation>
 <translation id="6234515504547364178">Meld af uit Brave</translation>
 <translation id="5234764350956374838">Verwerp</translation>
 <translation id="6447244728789517423">Jy kan Search in Brave weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="5251599664870628153">Die “Search-kantpaneel”-knoppie op die nutsbalk het ’n nuwe ikoon. Klik dit om vrae te vra terwyl jy met die Search-kantpaneel blaai.</translation>
 <translation id="5254294706894496832">Jy kan die Search-paneel vasspeld om vrae te vra terwyl jy blaai</translation>
-<translation id="7690383309583926074">Kry die Brave-app om wagwoorde te stoor terwyl jy aan die beweeg is</translation>
 <translation id="8586264863973514035">Herbegin Brave om jou veranderinge toe te pas</translation>
-<translation id="5286907366254680517">Bespeur</translation>
 <translation id="7264453786974905915">Kry die Brave-app</translation>
 <translation id="7230006500876504868">Soek met Brave</translation>
 <translation id="6944930779012811739">Brave-opdateerderdiens (intern)</translation>
 <translation id="6214255602211289863">Gebruik hulle saam met ander Gemini-kenmerke in Brave</translation>
 <translation id="5346389065299425353">Voeg verskeie oortjies, lêers en nutsgoed by om dieper te soek</translation>
-<translation id="4672413209491548018">Kry ’n vinnige oorsig van hierdie dokument en vra vrae met Gemini in Brave</translation>
 <translation id="7573068992266397941">Brave het ’n paar veiligheidsaanbevelings vir jou hersiening gekry</translation>
 <translation id="8174413867995118050">Ander Brave-profiele</translation>
-<translation id="1659922362001329844">ChromeOS kon nie Brave-data in jou Brave-rekening stoor nie omdat jou rekening se aanmeldbesonderhede verouderd is</translation>
-<translation id="7708394612738038097">Jy meld tans met 'n bestuurde rekening aan en gee sy administrateur beheer oor jou Brave-profiel. Jou Brave-data, soos jou programme, boekmerke, geskiedenis, wagwoorde en ander instellings, sal permanent aan <ph name="USER_NAME"/> gekoppel word. Jy sal hierdie data via die Brave-rekening se kontroleskerm kan uitvee, maar jy sal nie hierdie data met 'n ander rekening kan assosieer nie. <ph name="LEARN_MORE"/></translation>
 <translation id="5368118228313795342">Ekstra kode: <ph name="EXTRA_CODE"/>.</translation>
 <translation id="2487133103111559902">Sluit Brave by Web- en Appaktiwiteit in om personalisering te kry</translation>
 <translation id="3311284381627742014">Maak Search met Brave oop</translation>
@@ -428,16 +392,15 @@ Sommige kenmerke kan dalk nie beskikbaar wees nie en veranderings aan voorkeure 
 <translation id="5267531627648004734">Verwyder van Brave af</translation>
 <translation id="4620757336635063467">Verminder werkverrigting, maar maak Brave meer bestand teen aanvalle</translation>
 <translation id="239760341987199724">Stel Brave as jou verstekblaaier</translation>
+<translation id="9197370674419000404">Wys Soek met Brave in die Windows-taakbalk en skakel kortpadsleutel aan</translation>
 <translation id="5165277482382778404"><ph name="PAGE_TITLE"/> – Brave Origin Beta</translation>
 <translation id="604223321106006231">{NUM_TABS,plural, =1{Brave beveel aan dat jy die oortjie wat jou blaaier stadig maak, onderbreek}other{Brave beveel aan dat jy die oortjies wat jou blaaier stadig maak, onderbreek}}</translation>
 <translation id="894936507076470937">Brave sal dalk nie reg werk nie omdat dit nie meer in hierdie Linux-uitreiking gesteun word nie</translation>
 <translation id="2596557398669145729">Brave het hierdie aflaai geblokkeer omdat die lêer jou persoonlike en sosialenetwerkrekeninge kan beskadig</translation>
-<translation id="1744365871163268756">Wag terwyl Brave die jongste stelselopdaterings installeer.</translation>
 <translation id="3861679447659630159">Brave probeer tans om wagwoorde te wysig. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
-<translation id="8535558155562097643">Werk moeiteloos met jou gunstelingapps soos Google Drive en YouTube met Brave terwyl jy aan die beweeg is.</translation>
+<translation id="550687958592841318">{NUM_TABS,plural, =1{Ontdeel oortjie met Search}other{Ontdeel # oortjies met Search}}</translation>
 <translation id="5524890928877629608">boonste linkerhoek van soekgebied: links <ph name="LEFT"/>%, bo <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Maak PDF's in Brave oop</translation>
-<translation id="5536164441519929134">Vra<ph name="LINE_BREAK"/>oor hierdie oortjie</translation>
 <translation id="1560453867484809413">Search in Brave is op nutsbalk vasgespeld!</translation>
 <translation id="3940190010522469883">Brave skakel vir sekuriteitredes JavaScript-optimering af wanneer jy ’n werf vir die eerste keer besoek.
 
@@ -446,31 +409,31 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou gestoorde inligting en meer van <ph name="DEVICE"/> af kry.</translation>
 <translation id="5579324208890605088">Aanskakelingfout: laat loop die installeerder as ’n gereelde gebruiker, nie as administrateur nie.</translation>
 <translation id="3588973534877826647">Gebruik Brave by verstek en speld dit vas</translation>
+<translation id="5595526984151073167">{NUM_TABS,plural, =1{Deel oortjie met Search}other{Deel # oortjies met Search}}</translation>
 <translation id="3206111743734217439">{COUNT,plural, =1{Jou admin vereis dat jy Brave herbegin om ’n opdatering toe te pas. Jou geïsoleerde venster sal nie weer oopmaak nie.}other{Jou admin vereis dat jy Brave herbegin om ’n opdatering toe te pas. Jou # geïsoleerde vensters sal nie weer oopmaak nie.}}</translation>
 <translation id="5596627076506792578">Meer opsies</translation>
-<translation id="5605834417512968703">Kies enigiets om met Prentsoektog te soek of druk Escape om uit Prentsoektog te gaan</translation>
+<translation id="785486627471237912">Jy mis nuwe kenmerke en sekuriteitoplossings. Gebruik jou pakketbestuurder om Brave op te dateer.</translation>
+<translation id="5608863008645990586">Skakel oor na Gemini Enterprise wat deur <ph name="DOMAIN"/> bestuur word</translation>
 <translation id="1358293207214046774">’n <ph name="IMPORTANT_UPDATE"/> is gereed. Jy kan nou herbegin, of Brave stel om op te dateer die volgende keer wanneer jou skerm aan en ongebruik bly vir <ph name="IDLE_DURATION"/>.</translation>
-<translation id="5618818588972826921">Kies enige teks of prent om met Prentsoektog te soek of druk Escape om die Prentsoektog te verlaat</translation>
 <translation id="1026406809507858026">{0,plural, =0{'n Brave-opdatering is beskikbaar}=1{'n Brave-opdatering is beskikbaar}other{'n Brave-opdatering is al # dae lank beskikbaar}}</translation>
 <translation id="1023472437588692618">Vee altyd werfdata op jou toestel uit wanneer jy Brave toemaak</translation>
 <translation id="5646769069113654257">Herbegin Brave asseblief nou</translation>
 <translation id="5136537496897792028">Jy het Windows 10-weergawe 1809 of nuwer nodig om in die toekoms Brave-opdaterings te kry. Hierdie rekenaar gebruik ’n ouer weergawe van Windows 10.</translation>
+<translation id="5669863904928111203">ChromeOS is verouderd</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Wys Brave in hierdie taal</translation>
 <translation id="569897634095159764">Kon nie aan die internet koppel nie. Instaanbediener vereis stawing.</translation>
+<translation id="8843455358992180828">Werwe en Brave kan KI wat direk op jou toestel loop, gebruik vir kenmerke soos opsommings, proeflees, onderskrifte en meer. Dit is apart van Gemini in Brave. <ph name="BEGIN_LINK"/>Kry meer inligting oor KI op jou toestel<ph name="END_LINK"/></translation>
 <translation id="5762954990778294910">Jy kan die Search-paneel weer vanaf die “Search-paneel”-knoppie op die nutsbalk oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="1834213228893578875">Brave maak geheue uit onaktiewe oortjies beskikbaar. Dit gee aktiewe oortjies en ander apps meer rekenaarhulpbronne en hou Brave vinnig. Jou onaktiewe oortjies word outomaties weer aktief wanneer jy na hulle toe teruggaan. <ph name="BEGIN_LINK"/>Kry meer inligting oor Geheuebespaarder<ph name="END_LINK"/></translation>
 <translation id="899523323751802352"><ph name="SETTINGS_LINK"/> die Brave-data in jou rekening indien jy jou wagfrase vergeet het of hierdie instelling wil verander</translation>
-<translation id="82926023981336111">Pasmaak en beheer Brave. Stel Brave as jou verstek.</translation>
 <translation id="5660546041996455312">Hou jou wagwoorde, boekmerke en geskiedenis perfek gesinkroniseer op alle toestelle deur Brave as jou verstekblaaier te stel.</translation>
 <translation id="5809516625706423866">Kon nie aan die internet koppel nie. HTTP 401 ongemagtig. Gaan asseblief jou proxy-opstelling na.</translation>
 <translation id="95980832839683236">Maak werwe vinniger met Brave se V8-enjin, maar maak Brave effens minder bestand teen aanvalle. Hierdie instelling is af.</translation>
 <translation id="1224606669200461217">Dateer Brave op om Brave-data in jou Brave-rekening te gebruik en te stoor</translation>
 <translation id="5824893331272123205">Kon nie hierdie paneel laai nie, probeer weer</translation>
-<translation id="696904231778323756">Maak Search in Brave oop</translation>
 <translation id="5840880340010374616">Maak Search-paneel toe</translation>
 <translation id="4467664627714200493">Welkom by Brave Origin</translation>
-<translation id="5862977913729030139">Search-KI-modus</translation>
 <translation id="5871205389137001634">Klik om uit Prentsoektog te gaan</translation>
 <translation id="8054200348483755053">Brave het bevind dat hierdie items wanware bevat:</translation>
 <translation id="3955583201925082436">Brave kontroleer gereeld om seker te maak jou blaaier het die veiligste instellings. Ons sal jou laat weet as jy enigiets moet nagaan.</translation>
@@ -478,19 +441,17 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="5095041423280144434">Gemini Enterprise in Brave</translation>
 <translation id="240347841419137708">Om kenmerke soos swendelbespeuring aan te dryf, kan Brave KI-modelle gebruik wat direk op jou toestel loop. Wanneer dit af is, sal hierdie kenmerke dalk nie werk nie. <ph name="BEGIN_LINK"/>Kry meer inligting oor KI op jou toestel<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Netwerkaanmelding</translation>
+<translation id="5906655207909574370">Amper op datum! Herbegin jou toestel om opdatering te voltooi.</translation>
 <translation id="5924017743176219022">Koppel tans aan die internet …</translation>
 <translation id="5941711191222866238">Maak kleiner</translation>
-<translation id="5768962901674164501">Meld aan by Brave om hierdie boekmerk en meer op al jou toestelle te kry</translation>
 <translation id="5101892358689285100">Maak Brave joune</translation>
+<translation id="2293557553765132416">Jy kan altyd jou rekening in Brave vanaf hierdie kieslys bestuur.</translation>
 <translation id="5960071705175224773">Jou instellings is deur ’n onbekende app verander</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Jou organisasie maak Brave outomaties toe nadat dit 1 minuut lank nie gebruik is nie.}other{Jou organisasie maak Brave outomaties toe nadat dit # minute lank nie gebruik is nie.}}</translation>
-<translation id="3598551856834560515">Dateer Brave op om sinkronisering te begin</translation>
 <translation id="5990360079535151574">Jy kan vanaf die “Kontekstuele Take”-knoppie op die nutsbalk Kontekstuele Take heropen om vrae te vra terwyl jy blaai</translation>
 <translation id="5996342273201332056">Jy kan die Search-kantpaneel vasspeld om vrae te vra terwyl jy blaai</translation>
-<translation id="6003112304606738118">Laai tans af … <ph name="HOURS"/> uur oor</translation>
 <translation id="6009821354356307391">Vra vir ’n opvolg</translation>
 <translation id="6040143037577758943">Maak toe</translation>
-<translation id="9138151530563359301">Kry meer uit aanlyn inkopies wanneer jy die Brave-app op jou <ph name="DEVICE_TYPE"/> gebruik</translation>
 <translation id="700488072601322385">Laat Brave toestemmings van werwe verwyder wat jy nie onlangs besoek het nie om jou data te beskerm. Stop nie kennisgewings nie.</translation>
 <translation id="9071554113102421877">&amp;Maak in Brave oop</translation>
 <translation id="6069027071882229820">Kopieer as prent</translation>
@@ -509,7 +470,6 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="6165508094623778733">Kom meer te wete</translation>
 <translation id="5739368447874065758">Vee die Brave-data in jou rekening uit</translation>
 <translation id="6685697979743742605">Hierdie lêer kan gevaarlik wees<ph name="LINE_BREAK"/>Brave kan hierdie aflaai vir jou nagaan as jy die wagwoord verskaf. Inligting oor die lêer word na Brave Veiligblaai gestuur, maar die lêerinhoud en wagwoord bly op jou toestel.</translation>
-<translation id="644418935605751729">Soek in Brave</translation>
 <translation id="6182736845697986886">Installering het misluk as gevolg van ’n interne opdateringbedienerfout.</translation>
 <translation id="4368341489795135329">Maak seker dat jy by Brave aangemeld is op jou <ph name="TARGET_DEVICE_NAME"/> en probeer dan weer stuur.</translation>
 <translation id="3044046743226566469">Soek en vra vrae van enige plek af, selfs al is Brave geminimeer. Laat Brave toe om op die agtergrond te loop.</translation>
@@ -517,11 +477,10 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="8320964054148936490">Hierdie rekenaar het reeds 'n meer onlangse weergawe van Brave. As die sagteware nie werk nie, deïnstalleer Brave en probeer weer.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave sal nou herbegin}=1{Brave sal oor 1 sekonde herbegin}other{Brave sal oor # sekondes herbegin}}</translation>
 <translation id="3425252093212812635">Brave sal opdateer wanneer jou skerm ongebruik is</translation>
-<translation id="5980269616827212166">Brave het bergingtoegangtoestemming nodig om lêers af te laai</translation>
 <translation id="7651600795135059130">Vergelyk URL'e met 'n lys onveilige werwe wat in Brave geberg word</translation>
 <translation id="5019879183386042809">Maak Brave die verstekblaaier</translation>
 <translation id="6248988683584659830">Soekinstellings</translation>
-<translation id="1481716298194191711">Kry Brave se beste veiligheidskenmerke terwyl jy aan die beweeg is met die Brave-app op jou foon</translation>
+<translation id="3611173270534859068">Brave laai hierdie KI-modelle outomaties af en dateer hulle op</translation>
 <translation id="7445061995866044926">Meld by Brave af?</translation>
 <translation id="4659866260728515512">Hierdie oortjies gebruik ekstra hulpbronne. Om jou prestasie te verbeter, laat Brave hulle onaktief maak.</translation>
 <translation id="6806912298071949921">Pasmaak jou Brave-profiel</translation>
@@ -530,17 +489,14 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="3561569806301739367"><ph name="FILE_NAME"/> kan gevaarlik wees en daarom het Brave dit geblokkeer.</translation>
 <translation id="3205074487970075628">Brave gebruik tans jou kamera.</translation>
 <translation id="1819119299840995223">'n Ander handeling in Brave vind tans plaas. Probeer asseblief later weer.</translation>
-<translation id="8616874628011103667">Nou is dit makliker om Brave met jou Brave-rekening en op gedeelde rekenaars te gebruik.</translation>
 <translation id="5213389303624223677">Kry maklik toegang tot die kenmerke wat jy ken, van hou en vertrou deur Brave as jou verstekblaaier te stel.</translation>
 <translation id="4264606872840545968">Brave-kortpad</translation>
 <translation id="6890616081898535725">Brave het hierdie aflaai geblokkeer omdat die lêer nie algemeen afgelaai word nie en dit gevaarlik kan wees</translation>
 <translation id="335632367599648646">Is jy seker jy wil Brave deïnstalleer?</translation>
 <translation id="6375219077595103062">Voeg ’n kortpad na Wagwoordbestuurder by</translation>
-<translation id="6388799252195623474">help my hiermee</translation>
 <translation id="7920857181125123335">Meld aan by Brave as <ph name="EMAIL"/> om voort te gaan. Dit maak seker dat jy jou organisasie se beleide het.</translation>
 <translation id="3256100650978957522">Brave-logo binne ’n rekenaarskerm.</translation>
 <translation id="5880764554173582719">Brave Origin is 'n webblaaier wat webbladsye en programme blitsvinning laat loop. Dis vinnig, stabiel en maklik om te gebruik. Blaai veiliger deur die web met beskerming teen wanware en uitvissing wat by Brave Origin ingebou is.</translation>
-<translation id="4091049150278654573">Verifieer dis jy om seker te maak dat jy altyd Brave-data in jou Brave-rekening kan gebruik en stoor</translation>
 <translation id="2532326772258858491">Brave loop vinniger en kenmerke wat JavaScript gebruik, behoort volgens ontwerp te werk</translation>
 <translation id="6434631832954028336">Maak Search-paneel weer oop</translation>
 <translation id="6436260184216827876">Prentsoektog is nie beskikbaar nie. Probeer later weer.</translation>
@@ -552,29 +508,28 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 <translation id="1684121725014454063">Welkom by Brave-profiele</translation>
 <translation id="8211983866539058675">Jy sal ’n porboodskap sien om oortjiegroepe te gebruik wanneer jy volgende keer Brave op jou <ph name="DEVICE_TYPE"/> oopmaak.</translation>
 <translation id="7906693299331092358">Verwyder rekening uit Brave</translation>
+<translation id="6475125381371849386">Begin nuwe gespreksdraad met Search</translation>
 <translation id="2675662665675552980">Dit beheer ook watter bladsy gewys word wanneer jy Brave begin.</translation>
-<translation id="648319183876919572">Verbeterde Veiligblaai doen meer om jou teen gevaarlike webwerwe en aflaaie te beskerm</translation>
 <translation id="5590013613412457132">Deïnstalleer Brave</translation>
 <translation id="7185585387858242335">Kortpaaie maak in Brave oop</translation>
 <translation id="6534946732446042463">Jy kan die Search-kantpaneel weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="3617744907966785605">Jou organisasie maak Brave toe wanneer dit <ph name="TIMEOUT_DURATION"/> lank nie gebruik is nie. Blaaierdata is uitgevee. Dit kan geskiedenis, outovul en aflaaie insluit.</translation>
-<translation id="8646609321956191980">Elke profiel hou sy eie Brave-inligting soos boekmerke, geskiedenis, wagwoorde en meer</translation>
 <translation id="6556755379298048869">Soek met ’n kortpadsleutel.</translation>
 <translation id="6756656512757374876">Kom meer te wete oor <ph name="BEGIN_LINK"/>hoe Brave jou data privaat hou<ph name="END_LINK"/></translation>
 <translation id="3556601443414636547">Veranderinge aan hierdie instelling sal toegepas word sodra Brave herbegin.</translation>
 <translation id="3396870972301571614">Bestuur jou uitbreidings deur Uitbreidings in die Brave-hoofkieslys te klik.</translation>
 <translation id="2535436634051789953">Jy kan oorskakel om wagwoorde van ’n ander Brave-profiel af te sien</translation>
-<translation id="6376474391582629025">Gebruik die Brave-app om die beste KI-nutsgoed saam te neem terwyl jy aan die beweeg is</translation>
 <translation id="2312399718665761438">Brave stuur die teks wat jy in teksvelde intik na Brave toe om spelfoute reg te maak</translation>
 <translation id="3507835409099344374">Gaan na Brave se kennisgewinginstellings</translation>
 <translation id="6600016381025017075">Soek na enigiets op hierdie bladsy</translation>
 <translation id="9156965752763025780">Jou veranderinge sal in werking tree wanneer jy Brave weer herbegin.</translation>
+<translation id="6614182654067789793">{NUM_TABS,plural, =1{Deel oortjie met Search}other{Deel # oortjies met Search}}</translation>
+<translation id="5442992274637086567">Jy sal ’n porboodskap sien om Brave se beste veiligheidkenmerke te kry wanneer jy volgende keer Brave op jou <ph name="DEVICE_TYPE"/> oopmaak.</translation>
 <translation id="3387992981600748596">Brave begin nou wanneer Windows begin sodat jy dadelik kan begin blaai. Jy kan dit in instellings afskakel.</translation>
-<translation id="3119017564683030312">Gaan voort waar jy opgehou het: Brave het jou oortjies van jou laaste sessie teruggestel. Jy kan dit afskakel in</translation>
+<translation id="6644846457769259194">Dateer tans jou toestel op (<ph name="PROGRESS_PERCENT"/>)</translation>
 <translation id="245693535809364497">Brave het kameratoestemming nodig om 'n 3D-kaart van jou omgewing te skep</translation>
 <translation id="9210457680074341078">As jy jou boekmerke ook in jou Brave-rekening stoor, kan jy produkpryse in Brave naspoor en kennisgewings kry wanneer die prys daal</translation>
 <translation id="6676384891291319759">Gaan by die internet in</translation>
-<translation id="1363996462118479832">Brave-bedryfstelsel kon weens ’n fout met aanmelding nie jou data sinkroniseer nie.</translation>
 <translation id="4694512973195649124">Verwyder hierdie app se data uit Brave</translation>
 <translation id="1257247502847251159">Brave het mikrofoontoestemming vir hierdie werf nodig</translation>
 <translation id="6712881677154121168">Aflaaifout: <ph name="DOWNLOAD_ERROR"/>.</translation>
@@ -583,16 +538,14 @@ Probeer om optimering toe te laat as hierdie bladsy nie werk soos verwag nie.</t
 Sommige kenmerke sal dalk nie beskikbaar wees nie. Spesifiseer 'n ander profielgids of gebruik 'n nuwer weergawe van Brave.</translation>
 <translation id="1505112054322049777">Sluit Brave by Web- en Appaktiwiteit en gekoppelde Brave-dienste in om personalisering en ander kenmerke te kry</translation>
 <translation id="6666624454809779082">Brave is reeds vir alle gebruikers op jou rekenaar geïnstalleer.</translation>
+<translation id="6737759643107005803">Skakel terug na Gemini wat nie deur <ph name="DOMAIN"/> bestuur word nie</translation>
 <translation id="5848830584656405219">Meld aan by Brave om jou boekmerke en meer op al jou toestelle te kry. Hierdie boekmerk sal in jou Brave-rekening gestoor word nadat jy aangemeld het.</translation>
 <translation id="674891594898436429">Maak aktiewe soektog in hierdie oortjie toe</translation>
 <translation id="4020203987234748583">Maak werwe vinniger met Brave se V8-enjin, maar maak Brave effens minder bestand teen aanvalle. Hierdie instelling is aan.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Sommige van jou Brave-data is nog nie in jou Brave-rekening gestoor nie. Probeer om ’n paar minute te wag voordat jy afmeld. As jy nou afmeld, sal hierdie data (1 item) uitgevee word.}other{Sommige van jou Brave-data is nog nie in jou Brave-rekening gestoor nie. Probeer om ’n paar minute te wag voordat jy afmeld. As jy nou afmeld, sal hierdie data ({count} items) uitgevee word.}}</translation>
-<translation id="3136039682492230890">Brave beveel aan dat hierdie lêer geskandeer word omdat dit gevaarlik kan wees.</translation>
-<translation id="1547295885616600893">Brave-bedryfstelsel word moontlik gemaak deur bykomende <ph name="BEGIN_LINK_CROS_OSS"/>oopbronsagteware<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="6804256634866838775">Maak aktiewe soektog toe</translation>
 <translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Lidmaatskap.</translation>
 <translation id="6831043979455480757">Vertaal</translation>
-<translation id="8211837073776713955">Brave sal jou laat weet as jou wagwoorde gekompromitteer is</translation>
 <translation id="684888714667046800">Kan nie aan die internet koppel nie. As jy ’n brandmuur gebruik, moet jy seker maak dat <ph name="PRODUCT_EXE_NAME"/> op die toelaatlys is.</translation>
 <translation id="8237613041998823669">Brave Origin – <ph name="PAGE_TITLE"/></translation>
 <translation id="6859580922007887573">Oortjie om voort te gaan</translation>
@@ -615,12 +568,10 @@ Sommige kenmerke sal dalk nie beskikbaar wees nie. Spesifiseer 'n ander profielg
             • Brave-kortpaaie terugstel
             <ph name="LINE_BREAKS"/>
             Boekmerke, geskiedenis en gestoorde wagwoorde sal nie geraak word nie.</translation>
-<translation id="6930607614725241390">Deursoek die kantpaneel</translation>
 <translation id="5529781826378237601">Jy het Brave se limiet van <ph name="BOOKMARK_LIMIT"/> boekmerke bereik, en daarom is sommige van jou boekmerke nog nie in jou Brave-rekening gestoor nie.
 
 Nuwe boekmerke kan nie in jou rekening gestoor word totdat jy sommige uitvee nie. As jy nou afmeld, sal ongestoorde boekmerke uitgevee word.</translation>
 <translation id="6965382102122355670">OK</translation>
-<translation id="3453763134178591239">Brave-bedryfstel se bepalings</translation>
 <translation id="6643520655691573653">Voer jou wagfrase in om Brave-data in jou rekening, <ph name="ACCOUNT_EMAIL"/>, te gebruik en te stoor</translation>
 <translation id="7011190694940573312">Installering het misluk omdat hierdie weergawe van die bedryfstelsel nie gesteun word nie.</translation>
 <translation id="7024536598735240744">Uitpakfout: <ph name="UNPACK_ERROR"/>.</translation>
@@ -630,8 +581,6 @@ Nuwe boekmerke kan nie in jou rekening gestoor word totdat jy sommige uitvee nie
 <translation id="7056949952597412593">Jy kan Search in die kantpaneel vanaf die “Search in die kantpaneel”-knoppie op die nutsbalk weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="1705567146636171298">Dateer Brave op</translation>
 <translation id="5499063270485366718">As 'n prent nie 'n nuttige beskrywing het nie, sal Brave probeer om een vir jou te verskaf. Prente word na Brave toe gestuur om beskrywings te skep.</translation>
-<translation id="1196733835766994012">Kry die krag van KI wanneer jy die Brave-app op jou <ph name="DEVICE_TYPE"/> gebruik</translation>
-<translation id="7166289504510860270">Neem jou wagwoorde, oortjies en meer saam met jou terwyl jy aan die beweeg is met die Brave-app op jou foon</translation>
 <translation id="5966368554860795750">Pasmaak Brave-toetsweergawe</translation>
 <translation id="792838367208896130">Jy kan Brave enige tyd gebruik wanneer jy op skakels in boodskappe, dokumente en ander apps klik</translation>
 <translation id="375314543563594498">Verwyder <ph name="EXTENSION_NAME"/> uit Brave</translation>
@@ -641,10 +590,8 @@ Nuwe boekmerke kan nie in jou rekening gestoor word totdat jy sommige uitvee nie
 <translation id="5020151688261063547">Vra enigiets, net waar jy is, met Gemini in Brave</translation>
 <translation id="3625983487600668413">Hou Brave in jou dok om enige tyd vinnig daarby uit te kom</translation>
 <translation id="5755581833598928580">Gebruik Brave enige tyd wanneer jy op skakels in boodskappe, dokumente en ander apps klik</translation>
-<translation id="2503604114553969437">Brave Search in Brave</translation>
 <translation id="7216228761061470870">Wanneer jy Prentsoektog gebruik, word die bladsytitel, URL en inhoud, insluitend PDF’s, na die bediener toe gestuur</translation>
 <translation id="5516268345616100622">Taakbestuurder – Brave</translation>
-<translation id="4366259698872849085">Vra oor inhoud buite Brave, soos ander apps of lêers</translation>
 <translation id="2416155625082200759"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou gestoorde inligting en meer op al jou toestelle kry.</translation>
 <translation id="1871621397473741084">Begin dadelik blaai: Brave kan nou begin wanneer Windows begin.</translation>
 <translation id="7274695763216404502">Vasgespeld! Probeer Prentsoektog weer van die nutsbalk af</translation>
@@ -657,7 +604,6 @@ Nuwe boekmerke kan nie in jou rekening gestoor word totdat jy sommige uitvee nie
 
 Brave kan nie jou instellings herwin nie.</translation>
 <translation id="7324051657739063017">Jy kan Kontekstuele Take heropen om vrae te vra terwyl jy blaai</translation>
-<translation id="3511996232906761537">Jou web, boekmerke en ander Brave-goed woon hier.</translation>
 <translation id="1754899895078387289">Net iemand met jou wagfrase kan jou geënkripteerde data lees. Die wagfrase word nie na Brave toe gestuur of deur Brave geberg nie. Jy sal <ph name="BEGIN_LINK"/>die Brave-data in jou rekening moet uitvee<ph name="END_LINK"/> indien jy jou wagfrase vergeet of hierdie instelling wil verander.</translation>
 <translation id="5380963249588143069">Jou stelseladministrateur het Brave opgestel om <ph name="ALTERNATIVE_BROWSER_NAME"/> oop te maak om by <ph name="TARGET_URL_HOSTNAME"/> in te gaan.</translation>
 <translation id="7352651011704765696">Iets het verkeerd geloop</translation>
@@ -677,7 +623,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="5296583608321648908">Jy het Windows 10 of nuwer nodig om in die toekoms Brave-opdaterings te kry. Hierdie rekenaar gebruik Windows 7.</translation>
 <translation id="3962395975456095331">Herbegin Brave?</translation>
 <translation id="2619516027171717873">Kan nie dieselfde Brave-weergawe installeer wat tans gebruik word nie. Maak Brave asseblief toe en probeer weer.</translation>
-<translation id="6607863494375614497">Onthounota: Die beste van Brave in jou sak</translation>
 <translation id="5337027666828618338">Werwe sal waarskynlik werk soos verwag. Jy sal by die meeste werwe afgemeld word wanneer jy alle Brave-vensters toemaak, behalwe jou Brave-rekening as jy by Brave aangemeld is.</translation>
 <translation id="7527373353833064142">Jy kan die Search-paneel weer oopmaak om vrae te vra terwyl jy blaai</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave sal oor 1 minuut herbegin}other{Brave sal oor # minute herbegin}}</translation>
@@ -688,7 +633,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="7583487342282700781">Nuwe ikoon, dieselfde kortpad: Klik om vrae te vra terwyl jy met die Search-kantpaneel blaai.</translation>
 <translation id="7603292664535326725">Sukses! Jy kan nou maklik vrae vra terwyl jy met Search-kantpaneel blaai</translation>
 <translation id="3293668930608086049">Brave gebruik tans jou kamera en mikrofoon.</translation>
-<translation id="2827121003398607864">Brave het pas beter geword</translation>
 <translation id="3071313329776323836">Jy het nou meer kenmerke beskikbaar in Brave</translation>
 <translation id="7624307931717240213">Ons gebruik inligting om hierdie diens te verbeter. Sien privaatheidsbeleid en diensbepalings.</translation>
 <translation id="7649070708921625228">Hulp</translation>
@@ -715,36 +659,29 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="7397737266068428588">Jou soekenjin is van buite Brave af verander. Brave het dit na die oorspronklike verstek teruggestel om jou te beskerm. <ph name="LEARN_MORE_LINK"/></translation>
 <translation id="9148690296223500734">Pasmaak Brave om dit ’n nuwe voorkoms te gee</translation>
 <translation id="7963515534397191222">Brave kon nie na die nuutste weergawe opdateer nie en daarom het jy nie nuwe kenmerke en sekuriteitregstellings nie.</translation>
-<translation id="7872446069773932638">Laai tans af … <ph name="SECONDS"/> sekonde(s) oor.</translation>
 <translation id="5545136190679883344"><ph name="BEGIN_LINK"/>Vee die Brave-data in jou rekening uit<ph name="END_LINK"/> indien jy jou wagfrase vergeet het of hierdie instelling wil verander.</translation>
 <translation id="9044562649276955255">Maak Gemini vinnig in Brave oop wanneer jy dit ook al nodig het</translation>
-<translation id="5687542525349822727">Stel Brave as jou verstek.</translation>
-<translation id="789179266956577884">Search-kantpaneel</translation>
 <translation id="6396151137840491551">Brave gradeer onveilige verbindings aan HTTPS outomaties op, wanneer moontlik</translation>
 <translation id="2925193881330501265">Jy was as <ph name="USER_EMAIL_ADDRESS"/> by Brave aangemeld. Gebruik asseblief dieselfde rekening om weer aan te meld.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> is reeds aangemeld. Meld in jou eie profiel as <ph name="USER_EMAIL_ADDRESS"/> by Brave aan om jou blaai-aktiwiteit apart te hou. Jy sal ook jou boekmerke en meer op al jou toestelle kry.</translation>
 <translation id="7947655529129620297">Jy kan Search in die kantpaneel vasspeld om vrae te vra terwyl jy blaai</translation>
 <translation id="6915252145142862992">Dit is 'n sekondêre installering van Brave en kan nie jou verstekblaaier gemaak word nie.</translation>
-<translation id="7766756101194440006">Kry die beste van Brave met die Brave-app op jou <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Blaaier</translation>
 <translation id="8008233848513969696">Maak Search-kantpaneel toe</translation>
-<translation id="8010081455002666927">Outobespeur</translation>
 <translation id="7685904775439037072">Sodra Brave toegang het, sal webwerwe jou kan vra vir toegang.</translation>
 <translation id="8014387184082426885">Sukses! Jy kan nou maklik vrae vra terwyl jy met die Search-paneel blaai</translation>
 <translation id="3230755314472063687">Speld Brave vas op jou taakbalk om enige tyd vinnig daarby uit te kom</translation>
 <translation id="80471789339884597">Dankie dat jy geïnstalleer het. Jy moet al jou blaaiers herbegin voordat jy <ph name="BUNDLE_NAME"/> gebruik.</translation>
 <translation id="8054112667659782652">Wys altyd kortpad vir Prentsoektog</translation>
-<translation id="8069447462453318634">Kies “Speld aan nutsbalk vas”</translation>
 <translation id="6175141682081019059">Deaktiveer Brave wat op die agtergrond vir apps loop</translation>
 <translation id="80790299200510644">Prentsoektog</translation>
 <translation id="8086881907087796310">Installering het misluk omdat jou rekenaar nie aan die minimum hardewarevereistes voldoen nie.</translation>
+<translation id="8095439028686936591">ChromeOS is bygewerk</translation>
 <translation id="5528402763209637578"><ph name="PAGE_TITLE"/> - Brave Origin-toetsweergawe</translation>
 <translation id="2061155704815580583">Brave het liggingtoestemming vir hierdie werf nodig</translation>
 <translation id="3576319845915562805">Jy sal ’n porboodskap sien om prysnasporingopletberigte te aktiveer wanneer jy volgende keer Brave op jou <ph name="DEVICE_TYPE"/> oopmaak.</translation>
-<translation id="3728025339793417202">Kry prysverlagingopletberigte oor items waarin jy belangstel met die Brave-app op jou foon</translation>
 <translation id="8118331347066725040">Stuur terugvoer vir soektog met Lens</translation>
 <translation id="4449306641116952869">Maak Brave joune</translation>
-<translation id="5334309298019785904">Brave-bedryfstelsel kon nie jou data sinkroniseer nie omdat sinkronisering nie vir jou domein beskikbaar is nie.</translation>
 <translation id="813913629614996137">Inisialiseer tans …</translation>
 <translation id="7261206269142629538">Jy kan Search in Brave vasspeld om vrae te vra terwyl jy blaai</translation>
 <translation id="5775051495647233404">Maak Gemini in Brave met ’n kortpadsleutel oop.</translation>
@@ -766,13 +703,11 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="4470171586042711152">QR-kode om as <ph name="USER_NAME"/> by Brave aan te meld</translation>
 <translation id="8313851650939857356">Aanskakelingfout: <ph name="STARTUP_ERROR"/>.</translation>
 <translation id="6098476632210317894">Jou organisasie maak Brave toe wanneer dit <ph name="TIMEOUT_DURATION"/> lank nie gebruik is nie.</translation>
-<translation id="8321888067342493336">Stoor as prent</translation>
 <translation id="2591326305549412656"><ph name="USER_EMAIL_ADDRESS"/> het voorheen Brave gebruik</translation>
 <translation id="6771602601399828881">Aktiveer Vaardighede in Brave</translation>
 <translation id="5592122595094519401">Dateer Brave op om aan te hou om die Brave-data in jou Brave-rekening, <ph name="ACCOUNT_EMAIL"/>, te gebruik</translation>
 <translation id="2569754604093464025">Jy het Windows 10 of nuwer nodig om in die toekoms Brave-opdaterings te kry. Hierdie rekenaar gebruik Windows 8.</translation>
 <translation id="8362914115861174987">Vertaal in</translation>
-<translation id="8367705492654390392">Vra enigiets</translation>
 <translation id="8121009781989288430">Kopiereg <ph name="YEAR"/> Brave LLC. Alle regte voorbehou.</translation>
 <translation id="7296197595428914424">Meld aan by Brave om jou wagwoorde en meer op al jou toestelle te kry. Hierdie wagwoord sal in jou Brave-rekening gestoor word nadat jy aangemeld het.</translation>
 <translation id="9098234372282930719">Jy sal dan Brave moet herbegin.</translation>
@@ -783,19 +718,17 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="8438543370129609977">Wanneer jy Prentsoektog gebruik, word die bladsytitel, URL en inhoud, insluitend PDF’s, na die bediener toe gestuur. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Kry meer inligting oor hoe om met Prentsoektog in Brave te soek</translation>
 <translation id="6914496861676471566">Die installeerderargief is korrup of ongeldig. Laai Brave asseblief weer af.</translation>
-<translation id="6431861494713261006">Opsioneel: Help om Brave-bedryfstelsel se kenmerke en werkverrigting beter te maak deur outomaties diagnostiese en gebruiksdata na Brave toe te stuur.</translation>
 <translation id="8691137711639873980">Verifieer dis jy om Brave-data in jou Brave-rekening te gebruik en te stoor</translation>
-<translation id="623223661468907392">Herbegin Brave om oor te skakel</translation>
 <translation id="3251012123600267109">Wys porboodskappe om by Brave aan te meld</translation>
 <translation id="2097604701283463988">Brave is verouderd</translation>
 <translation id="6080203201796279095">Dankie dat jy Brave as jou verstekblaaier gekies het!</translation>
 <translation id="871233388178581868">Brave kan jou wagwoorde nagaan wanneer jy hulle stoor</translation>
 <translation id="8525579356836940628">Installering is gestop</translation>
-<translation id="909104880763805392">Neem jou wagwoorde, oortjies en meer saam met jou terwyl jy aan die beweeg is met die Brave-app op jou <ph name="DEVICE_TYPE"/></translation>
 <translation id="8555465886620020932">Diensfout: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Sommige Brave-kenmerke en -uitbreidings kom met kortpaaie. Jy kan kies om hulle weer aan te skakel.</translation>
 <translation id="8556420416730706394">Jy kan Prentsoektog vir vinnige toegang vasspeld; klik die Speld Vas-knoppie boaan die kantpaneel</translation>
 <translation id="856656450041460113">Deursoek lys tale</translation>
+<translation id="8570178520132427425">{NUM_TABS,plural, =1{Ontdeel oortjie met Search}other{Ontdeel # oortjies met Search}}</translation>
 <translation id="839677568225616901">Veelvuldige organisasies bestuur Brave</translation>
 <translation id="3052349005266761501">Begin tans Brave …</translation>
 <translation id="8624541899164515475">Instellings; maak in nuwe oortjie oop.</translation>
@@ -804,7 +737,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="3053208669360972929">Soek met Brave van enige plek af</translation>
 <translation id="2433912322225810055">Dit beheer ook watter bladsy gewys word wanneer jy Brave begin of vanuit die omnikassie soek.</translation>
 <translation id="8789425457808164956">Om hierdie oortjie na ’n ander toestel toe te stuur, moet jy daar by Brave aanmeld</translation>
-<translation id="4100716194836114130">Dit is jou Brave</translation>
 <translation id="8712637175834984815">Het dit</translation>
 <translation id="1419543648228375718">Meld by Brave aan?</translation>
 <translation id="8747073452963259673">onderste linkerhoek van soekgebied: links <ph name="LEFT"/>%, onder <ph name="BOTTOM"/>%</translation>
@@ -812,19 +744,16 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="8813277370772331957">Herinner my later</translation>
 <translation id="1588296410638341457">Deel hierdie dokument met Gemini in Brave om ’n vinnige oorsig te kry en opvolgvrae te vra</translation>
 <translation id="64216977793816291">Meld aan by Brave?</translation>
-<translation id="7447364954121496869">Maak Brave die verstekblaaier en speld dit aan die taakbalk vas</translation>
 <translation id="8826492472752484139">Klik “Wagwoordbestuurder”</translation>
-<translation id="6933858244219479645">Brave-bedryfstelsel</translation>
 <translation id="9084132286318231275">Hierdie taal word gebruik om kieslyste, instellings, opletberigte en ander teks in Brave te vertoon</translation>
 <translation id="8862326446509486874">Jy het nie die gepaste regte vir stelselvlak-installering nie. Probeer om die installeerder weer te laat loop as Administrateur.</translation>
 <translation id="7289323009146924152">Voeg Brave-profiel by</translation>
-<translation id="2922281028449999368">ChromeOS kon weens ’n fout met aanmelding nie Brave-data in jou Brave-rekening stoor nie</translation>
 <translation id="1150745254876977823">Jou organisasie vereis dat jy by Brave aanmeld</translation>
 <translation id="6845099034750798397">Brave vereis Windows 10-weergawe 1809 of nuwer.</translation>
 <translation id="8285294305439559616">Brave probeer tans om wagwoorde te wys. Tik jou Windows-wagwoord in om dit toe te laat.</translation>
 <translation id="8910309838319708610">Sukses! Jy kan nou maklik vrae vra terwyl jy met Search-KI-modus blaai</translation>
-<translation id="3439207057732627225">Hierdie bestuurde blaaier kan ’n Gemini-assistent gebruik wat deur <ph name="DOMAIN"/> vir werk opgestel is. Dit kan inligting soek en antwoorde verskaf wat op die organisasie se lêers en goedgekeurde dienste gegrond is. Dit word dalk nie aanbeveel om dit met ’n persoonlike profiel te gebruik nie. Kletsgeskiedenis sal nie oorgedra word nie. Brave moet herbegin word om oor te skakel.</translation>
 <translation id="4684884244620579559">Brave is nie meer jou verstekblaaier nie. Maak Brave die verstekblaaier?</translation>
+<translation id="661894938932977645">Kry Brave se beste veiligheidkenmerke met Brave terwyl jy aan die beweeg is</translation>
 <translation id="6389268239133412586">Kan nie Brave opdateer nie</translation>
 <translation id="8944232836376404813">Hierdie handeling sal:
           <ph name="LINE_BREAKS"/>
@@ -837,17 +766,16 @@ Brave kan nie jou instellings herwin nie.</translation>
             Boekmerke, geskiedenis en gestoorde wagwoorde sal nie geraak word nie.</translation>
 <translation id="6034174407583692244">Wys Brave-werfkortpaaie</translation>
 <translation id="7731184591599776500">Brave Enterprise-logo</translation>
-<translation id="2001474182910589370">Gebruik die Brave-app op jou <ph name="DEVICE_TYPE"/> om die veiligheid van Brave saam te neem terwyl jy aan die beweeg is</translation>
 <translation id="6500340165622970282">Kan nie Brave begin nie omdat iets skeefgeloop het toe jou profiel oopgemaak is. Probeer om Brave te herbegin.</translation>
 <translation id="8079450595783684960">om met Brave te soek of in <ph name="BEGIN_LINK"/>Instellings<ph name="END_LINK"/> te pasmaak</translation>
 <translation id="3424657754843264466">Bestuur Brave-profiele</translation>
 <translation id="1454821212628854849">Gebruik jou sleutelbord om tussen Gemini in Brave en jou oop oortjie te navigeer.</translation>
+<translation id="8278383433975046528">Brave sal KI-modelle van hierdie toestel verwyder. Sommige werwe en Brave-kenmerke sal dalk nie werk nie.</translation>
 <translation id="9018218886431812662">Installering is voltooi</translation>
 <translation id="82609232232243542">Meld by Brave aan</translation>
 <translation id="7428750281620987416">Wys Soek met Brave in Mac-kieslysbalk en skakel kortpadsleutel aan</translation>
 <translation id="7055223246119657449">Brave het hierdie aflaai geblokkeer omdat die argieflêer ander lêers insluit wat wanware kan versteek</translation>
 <translation id="8341362078156319636">Hou jou wagwoorde, boekmerke en geskiedenis perfek gesinkroniseer op alle toestelle. Kry maklik toegang tot die kenmerke wat jy ken en van hou deur jou verstekblaaier na Brave op te dateer. Brave sal vir kitstoegang op jou taakbalk vasgespeld word.</translation>
-<translation id="8965179855019347124">Gebruik Brave se beste KI-nutsgoed met die Brave-app op jou foon</translation>
 <translation id="7591043002129819267">Meld aan by Brave om jou wagwoorde en meer van <ph name="DEVICE"/> af te kry</translation>
 <translation id="9049928023195059068">Meld aan by Brave wanneer jy by ander Brave-dienste aanmeld</translation>
 <translation id="4561046754724442504">Brave is outomaties toegemaak</translation>
@@ -858,7 +786,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="7863882214613921971">Maak skakel in 'n nuwe Brave-oortjie oop</translation>
 <translation id="911206726377975832">Vee ook jou blaaidata uit?</translation>
 <translation id="9118146721060781133">Die “Kontekstuele Take”-knoppie op die nutsbalk het ’n nuwe ikoon. Klik dit om vrae te vra terwyl jy met Kontekstuele Take blaai.</translation>
-<translation id="9134482777260927479">Huiswerkhulp</translation>
 <translation id="9148058034647219655">Gaan uit</translation>
 <translation id="2792073155252170448">Gaan voort waar jy opgehou het: Brave kan elke keer as jy herbegin, jou oortjies terugstel. Om dit aan te skakel, gaan na</translation>
 <translation id="2444257125841652328">Jou stelseladministrateur het Brave opgestel om 'n alternatiewe blaaier oop te maak om na <ph name="TARGET_URL_HOSTNAME"/> toe te gaan.</translation>
@@ -867,7 +794,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Maak Brave jou eie</translation>
 <translation id="7977787072794666032">Brave sal dalk nie reg werk nie omdat dit nie meer in Windows XP en Windows Vista gesteun word nie</translation>
-<translation id="8462937515915443472">Kry Brave se beste veiligheidkenmerke met Brave terwyl jy aan die beweeg is.</translation>
 <translation id="945522503751344254">Stuur terugvoer</translation>
 <translation id="4484434718272972655">Wie gebruik tans Brave?</translation>
 <translation id="7173394303099002355">Kry Brave se sterkste sekuriteit</translation>
@@ -883,8 +809,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="5840822070878669614">Maak Brave Webwinkel oop</translation>
 <translation id="6184592406110188164">Hierdie uitbreiding oortree Brave Webwinkel se beleid, en kan onveilig wees. Verwyder dit uit Brave sodat dit nie meer jou data, insluitend jou persoonlike inligting, op werwe wat jy besoek kan sien en verander nie.</translation>
 <translation id="1299765473362724475">Waarskuwing: Brave kan nie verhoed dat uitbreidings rekord hou van u blaaigeskiedenis nie. Om hierdie uitbreiding in privaat modus te deaktiveer, moet u hierdie opsie ontmerk.</translation>
-<translation id="1448049584457347995">Om Brave veiliger te maak, het ons sekere uitbreidings gedeaktiveer wat nie in die <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> gelys is nie en sonder u medewete toegevoeg kon wees.</translation>
-<translation id="8848045066928358658">Om Brave veiliger te maak, het ons die volgende uitbreiding, wat nie in die <ph name="IDS_EXTENSION_WEB_STORE_TITLE"/> gelys word nie en wat dalk sonder u medewete toygevoeg is, gedeaktiveer.</translation>
 <translation id="4624945300945265642">Maak skakel in 'n incognitovenster in Brave oop</translation>
 <translation id="1069969567644851798">Open skakel in Brave &amp;-privaat venster</translation>
 <translation id="6554952862405000915">Maak skakel in 'n incognitovenster in Brave oop</translation>
@@ -905,7 +829,6 @@ Brave kan nie jou instellings herwin nie.</translation>
 <translation id="497800257448479081">{COUNT, plural,
               =1 {Gevorderde Beskerming vereis dat jy Brave herbegin om 'n opdatering toe te pas. Daar is 'n Privaat of Geïsoleerde venster oop. Dit sal nie weer oopmaak nadat jy herbegin nie.}
               other {Gevorderde Beskerming vereis dat jy Brave herbegin om 'n opdatering toe te pas. Daar is # Privaat en Geïsoleerde vensters oop oor profiele heen. Hulle sal nie weer oopmaak nadat jy herbegin nie.}}</translation>
-<translation id="5749154344207139683">Help ons om Incognito te verbeter deur hierdie 1-minuutopname te voltooi.</translation>
 <translation id="79269250264141507">Wanneer jy iets in die adresbalk of soekkassie tik, stuur Brave wat jy tik na jou versteksoekenjin toe om beter voorstelle te kry. Dit is af in Incognito.</translation>
 <translation id="2589970573128789862">Brave Incognito</translation>
 <translation id="5994282802285556682">Brave sal jou waarsku voordat ’n werf met ’n onveilige verbinding gelaai word wanneer jy in Incognitomodus blaai</translation>

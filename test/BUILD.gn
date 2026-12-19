@@ -205,6 +205,7 @@ test("brave_unit_tests") {
     "//brave/browser/ui/webui:unit_tests",
     "//brave/chromium_src/components/webui/flags:unit_tests",
     "//brave/chromium_src/net/base:unit_tests",
+    "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_adaptive_captcha/test:brave_adaptive_captcha_unit_tests",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_component_updater/browser",
@@ -411,6 +412,7 @@ test("brave_unit_tests") {
 
   if (enable_ai_chat) {
     deps += [
+      "//brave/browser/ai_chat",
       "//brave/browser/ai_chat:unit_tests",
       "//brave/browser/autocomplete:unit_tests",
       "//brave/browser/ui/webui/ai_chat:unit_tests",
@@ -572,13 +574,11 @@ test("brave_unit_tests") {
       "//brave/browser/ui/views/infobars:unit_tests",
       "//brave/browser/ui/views/page_action:unit_tests",
       "//brave/browser/ui/views/tabs:unit_tests",
-      "//brave/browser/ui/webui/brave_new_tab_page_refresh:unit_tests",
       "//brave/browser/ui/webui/new_tab_page:unit_tests",
       "//brave/browser/ui/webui/settings:unit_tests",
       "//brave/browser/ui/webui/side_panel/customize_chrome:unit_tests",
       "//brave/browser/ui/whats_new:unit_test",
       "//brave/browser/workspaces:unit_tests",
-      "//brave/components/ai_chat/core/common/buildflags",
       "//brave/components/brave_shields/core/common:mojom",
       "//brave/components/brave_vpn/common/buildflags",
       "//brave/components/commands/browser:unit_tests",
@@ -1121,6 +1121,7 @@ test("brave_browser_tests") {
     "//brave/browser/metrics:browser_tests",
     "//brave/browser/metrics/buildflags",
     "//brave/browser/misc_metrics:browser_tests",
+    "//brave/browser/net",
     "//brave/browser/net:browser_tests",
     "//brave/browser/new_tab:browser_tests",
     "//brave/browser/ntp_background",
@@ -1815,6 +1816,9 @@ test("brave_browser_tests") {
       "//brave:brave_pak_assets",
       "//brave/browser/android/youtube_script_injector:browser_tests",
     ]
+
+    # Test APKs lack the on_demand split, where the app ships this.
+    deps += [ "//brave/android/modules/on_demand:impl_java" ]
     deps -= android_test_exception_deps
     deps += android_only_test_deps
     sources -= android_test_exception_sources
@@ -2067,6 +2071,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_origin",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.compositor",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.contextmenu",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.custom_layout.popup_window_tooltip",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.custom_search_engines",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.fullscreen",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.homepage",
@@ -2075,6 +2080,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.media.ui",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.messages",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.native_page",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.notifications",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.ntp",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.omaha",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.omnibox",
@@ -2089,6 +2095,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.suggestions",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.suggestions.mostvisited",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.suggestions.tile",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.tab",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.tab_group_sync",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.tabbed_mode",
@@ -2101,6 +2108,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.ui.messages.snackbar",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.vpn",
       "//brave/android/junit:brave_junit_tests_org.chromium.components.browser_ui.modaldialog",
+      "//brave/browser/ai_chat/android:junit",
       "//brave/browser/browser_lock/android:junit",
       "//brave/browser/customize_menu/android:junit",
       "//brave/browser/first_run/android:junit",

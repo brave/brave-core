@@ -5,6 +5,8 @@
 
 import * as React from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { openTab } from '../open_tab'
+import { loadTimeData } from '$web-common/loadTimeData'
 import { renderShareCard } from '../share_card'
 import { App } from './app'
 
@@ -12,6 +14,9 @@ jest.mock('../share_card', () => ({ renderShareCard: jest.fn() }))
 const mockRenderShareCard = renderShareCard as jest.MockedFunction<
   typeof renderShareCard
 >
+
+jest.mock('../open_tab', () => ({ openTab: jest.fn() }))
+const mockOpenTab = openTab as jest.MockedFunction<typeof openTab>
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const GB = 1024 * 1024 * 1024
@@ -358,6 +363,63 @@ describe('brave recap slide transitions', () => {
   })
 })
 
+describe('brave recap card fit', () => {
+  function setViewport(width: number, height: number) {
+    jest
+      .spyOn(document.documentElement, 'clientWidth', 'get')
+      .mockReturnValue(width)
+    jest
+      .spyOn(document.documentElement, 'clientHeight', 'get')
+      .mockReturnValue(height)
+  }
+
+  function card() {
+    return document.querySelector<HTMLElement>('.recap-card')!
+  }
+
+  beforeEach(() => {
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes('(pointer: fine)'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    mockRenderShareCard.mockReturnValue(new Promise(() => {}))
+  })
+  afterEach(() => jest.restoreAllMocks())
+
+  it('keeps the wide card at full size when it fits', () => {
+    setViewport(1200, 800)
+    renderApp(100)
+    expect(card().style.zoom || undefined).toBeUndefined()
+  })
+
+  it('zooms the wide card down to fit a short viewport', () => {
+    setViewport(1200, 400)
+    renderApp(100)
+    expect(card().style.zoom).toBe('0.8')
+  })
+
+  it('refits when the viewport changes', () => {
+    setViewport(1200, 800)
+    renderApp(100)
+    setViewport(600, 800)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(card().style.zoom).toBe('0.75')
+  })
+
+  it('zooms the empty state too', () => {
+    setViewport(1200, 400)
+    renderApp(99)
+    expect(card().style.zoom).toBe('0.8')
+  })
+})
+
 describe('brave recap auto-advance', () => {
   beforeEach(() => {
     mockMatchMedia(false)
@@ -496,7 +558,9 @@ function stubGlobals(target: object, values: Record<string, unknown>) {
 }
 
 describe('brave recap share slide', () => {
-  const SHARE_TEXT = 'BRAVE_RECAP_SHARE_POST_TEXT https://brave.com/download/'
+  const SHARE_TEXT =
+    'BRAVE_RECAP_SHARE_POST_TEXT'
+    + ' https://brave.com/download/?mtm_campaign=recap-26&ref=REC026'
 
   let card: Blob
   let createObjectURL: jest.Mock
@@ -595,9 +659,56 @@ describe('brave recap share slide', () => {
     expect(linkClick).toHaveBeenCalled()
   })
 
+  describe('with Web Share', () => {
+    let isIOS: boolean
+    let share: jest.Mock
+    let canShare: jest.Mock
+    let linkClick: jest.SpyInstance
+
+    beforeEach(() => {
+      isIOS = true
+      jest
+        .spyOn(loadTimeData, 'getBoolean')
+        .mockImplementation((key: string) => key === 'isIOS' && isIOS)
+      share = jest.fn().mockResolvedValue(undefined)
+      canShare = jest.fn().mockReturnValue(true)
+      restoreGlobals.push(stubGlobals(navigator, { share, canShare }))
+      linkClick = jest
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => {})
+    })
+
+    it('opens the share sheet with the card image on iOS', async () => {
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      const [{ files }] = share.mock.calls[0]
+      expect(files).toHaveLength(1)
+      expect(files[0].name).toBe('brave-recap.png')
+      expect(linkClick).not.toHaveBeenCalled()
+    })
+
+    it('downloads the card on other platforms', async () => {
+      isIOS = false
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      expect(share).not.toHaveBeenCalled()
+      expect(linkClick).toHaveBeenCalled()
+    })
+
+    it('downloads the card on iOS when files cannot be shared', async () => {
+      canShare.mockReturnValue(false)
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      expect(share).not.toHaveBeenCalled()
+      expect(linkClick).toHaveBeenCalled()
+    })
+  })
+
   describe('posting', () => {
     let write: jest.Mock
-    let open: jest.SpyInstance
     let ClipboardItem: jest.Mock
 
     beforeEach(() => {
@@ -607,7 +718,7 @@ describe('brave recap share slide', () => {
         stubGlobals(navigator, { clipboard: { write } }),
         stubGlobals(window, { ClipboardItem }),
       )
-      open = jest.spyOn(window, 'open').mockImplementation(() => null)
+      mockOpenTab.mockClear()
     })
 
     async function post(button: string) {
@@ -618,16 +729,14 @@ describe('brave recap share slide', () => {
 
     it('opens an X post with the share text', async () => {
       await post('BRAVE_RECAP_POST_ON_X')
-      expect(open).toHaveBeenCalledWith(
+      expect(mockOpenTab).toHaveBeenCalledWith(
         `https://x.com/intent/post?text=${encodeURIComponent(SHARE_TEXT)}`,
-        '_blank',
-        'noopener',
       )
     })
 
     it('opens a Reddit text post on r/brave_browser with the same text as X', async () => {
       await post('BRAVE_RECAP_POST_ON_REDDIT')
-      const url = new URL(open.mock.calls[0][0] as string)
+      const url = new URL(mockOpenTab.mock.calls[0][0])
       expect(url.origin + url.pathname).toBe(
         'https://www.reddit.com/r/brave_browser/submit',
       )
@@ -643,7 +752,7 @@ describe('brave recap share slide', () => {
         expect(ClipboardItem).toHaveBeenCalledWith({ 'image/png': card })
         expect(write).toHaveBeenCalled()
         expect(write.mock.invocationCallOrder[0]).toBeLessThan(
-          open.mock.invocationCallOrder[0],
+          mockOpenTab.mock.invocationCallOrder[0],
         )
       },
     )
@@ -660,7 +769,7 @@ describe('brave recap share slide', () => {
       jest.spyOn(console, 'error').mockImplementation(() => {})
       write.mockRejectedValue(new Error('Document is not focused'))
       await post('BRAVE_RECAP_POST_ON_X')
-      expect(open).toHaveBeenCalled()
+      expect(mockOpenTab).toHaveBeenCalled()
       expect(screen.getByRole('status')).toHaveTextContent(
         'BRAVE_RECAP_COPY_FAILED',
       )

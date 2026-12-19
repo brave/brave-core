@@ -55,11 +55,6 @@ __BRAVE_CHROMIUM_SRC_FILE_EXTENSIONS = (
     '.xml',
 )
 
-# A python remote wrapper to add PYTHONPATH to the environment. Generated during
-# runhooks by //brave/third_party/reclient_configs/brave_custom/brave_custom.py.
-# The path should be relative to working directory which is `out/<config>`.
-__PYTHON_REMOTE_WRAPPER = "../../buildtools/reclient_cfgs/python/python_remote_wrapper"
-
 # A remote wrapper for clang to handle cross-compilation. Generated during
 # runhooks by //brave/third_party/reclient_configs/src/configure_reclient.py.
 # The path should be relative to working directory which is `out/<config>`.
@@ -318,11 +313,8 @@ def __redirect_cc_handler(ctx, cmd):
     return __evolve_struct(cmd, args=new_args, inputs=new_inputs)
 
 
-# Wraps Python rules with chromium_src inputs handler and sets up remote wrapper
-# for Python execution with proper PYTHONPATH configuration.
+# Wraps Python rules with chromium_src inputs handler.
 def __wrap_python_with_chromium_src_inputs_handler(ctx, rule, handlers):
-    __set_remote_wrapper(ctx, rule, __PYTHON_REMOTE_WRAPPER)
-
     # Create a new handler name by appending _chromium_src suffix.
     handler_name = rule.get("handler")
     if not handler_name:

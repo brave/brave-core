@@ -675,8 +675,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       {                                                                       \
           "brave-shared-pinned-tabs",                                         \
           "Shared pinned tab",                                                \
-          "Pinned tabs are shared across windows, and reset to their "        \
-          "pinned URL instead of closing",                                    \
+          "Pinned tabs are shared across windows",                            \
           kOsWin | kOsMac | kOsLinux,                                         \
           FEATURE_VALUE_TYPE(tabs::kBraveSharedPinnedTabs),                   \
       },                                                                      \
@@ -1697,14 +1696,6 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           "url ",                                                              \
           kOsWin | kOsLinux | kOsMac,                                          \
           FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkByDefault),          \
-      },                                                                       \
-      {                                                                        \
-          "brave-clean-link-js-api",                                           \
-          "Sanitize URLs in the clipboard",                                    \
-          "Sanitize URLs in the clipboard when they are added via the JS API " \
-          "(share/copy buttons). ",                                            \
-          kOsWin | kOsLinux | kOsMac,                                          \
-          FEATURE_VALUE_TYPE(features::kBraveCopyCleanLinkFromJs),             \
       },                                                                       \
       {                                                                        \
           "brave-global-privacy-control-enabled",                              \

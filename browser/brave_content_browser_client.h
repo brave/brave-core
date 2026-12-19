@@ -246,6 +246,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       const base::CommandLine& command_line,
       int child_process_id,
       content::PosixFileDescriptorInfo* mappings) override;
+  bool IsFileAccessAllowed(const base::FilePath& path,
+                           const base::FilePath& absolute_path,
+                           const base::FilePath& profile_path) override;
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)

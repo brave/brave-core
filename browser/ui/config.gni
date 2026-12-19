@@ -5,17 +5,14 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/containers/buildflags/buildflags.gni")
-import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 
 brave_ui_allow_circular_includes_from = []
 
 if (!is_android) {
-  brave_ui_allow_circular_includes_from += [
-    "//brave/browser/ui/browser_window/internal",
-    "//brave/browser/ui/webui/brave_welcome_page",
-  ]
+  brave_ui_allow_circular_includes_from +=
+      [ "//brave/browser/ui/browser_window/internal" ]
 }
 if (toolkit_views) {
   brave_ui_allow_circular_includes_from += [
@@ -32,9 +29,4 @@ if (toolkit_views) {
   if (enable_containers) {
     brave_ui_allow_circular_includes_from += [ "//brave/browser/ui/containers" ]
   }
-}
-
-if (enable_email_aliases) {
-  brave_ui_allow_circular_includes_from +=
-      [ "//brave/browser/ui/webui/email_aliases" ]
 }

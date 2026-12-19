@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Více informací o Widevine</translation>
-<translation id="3318169548229684688">stáhnout model rozpoznávání řeči (<ph name="DOWNLOAD_SIZE"/>) pro zpracování řeči v tomto zařízení</translation>
+<translation id="1492721339708236137">stáhnout model rozpoznávání řeči (přibližně 700 MB) pro zpracování řeči v tomto zařízení</translation>
+<translation id="3438207944895781728">nahradit anglický model rozpoznávání řeči modelem pro angličtinu a další jazyky (přibližně 700 MB) pro zpracování řeči v tomto zařízení</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vás žádá o</translation>
 <translation id="3218385319396786393">Automatické přehrávání bylo na této stránce zablokováno</translation>
 <translation id="4988333904713528597">Vždy povolit automatické přehrávání na <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="7404610376221341525">Vyhledávání Brave</translation>
 <translation id="8184318863960255706">Další informace</translation>
 <translation id="780301667611848630">Ne, děkuji</translation>
-<translation id="1162706247109707219">Kliknutím na tlačítko OK berete na vědomí, že vaše instalace prohlížeče Brave NEBUDE dostávat kritické bezpečnostní opravy, dokud neaktualizujete systém na Windows 10 nebo novější. Toto upozornění se již NEBUDE zobrazovat.</translation>
+<translation id="8676825130735205504">Kliknutím na tlačítko OK berete na vědomí, že vaše instalace prohlížeče Brave NEBUDE dostávat kritické bezpečnostní opravy, dokud neaktualizujete systém na Windows 10 verze 1809 nebo novější. Toto upozornění se již NEBUDE zobrazovat.</translation>
 <translation id="2971591422768125177">Kliknutím na tlačítko OK berete na vědomí, že vaše instalace prohlížeče Brave NEBUDE dostávat kritické bezpečnostní opravy, dokud neaktualizujete systém na macOS 13 nebo novější. Toto upozornění se již NEBUDE zobrazovat.</translation>
 <translation id="6020553119523541665">Tato karta je aktivní v jiném okně</translation>
 <translation id="4987392683074136770">Po kliknutí na kartu se její obsah zobrazí v tomto okně</translation>
 <translation id="8355523213948477234">Tlačítko nabídky rozděleného zobrazení</translation>
+<translation id="5676222075684431564">Náhled odkazu</translation>
 <translation id="6040143037577758943">Zavřít</translation>
 <translation id="6665472986740899785">Oznámení Brave s reklamou</translation>
 <translation id="5253166205743627564">Děkujeme, že kliknutím na soukromou reklamu podporujete vyhledávač Brave. Na rozdíl od velkých technologických společností měříme výkon reklam anonymně, abychom ochránili vaše soukromí.</translation>
@@ -179,9 +181,17 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="4375473250631001683">Skrýt ikonu postranního panelu</translation>
 <translation id="2613033293035359003">Skrýt postranní panel</translation>
 <translation id="4233010476457917696">Zobrazit postranní lištu</translation>
+<translation id="2366861772984716643">Zobrazit mobilní verzi</translation>
+<translation id="2605900499867742421">Zobrazit desktopovou verzi</translation>
+<translation id="5096629228858841636">Otevřít v panelu</translation>
+<translation id="6323406350879995440">Otevřít na kartě</translation>
 <translation id="7829322605042304637">Skrýt ikonu postranního panelu</translation>
 <translation id="7349915168363514678">Skrýt postranní panel</translation>
 <translation id="5404213409401164238">Zobrazit postranní panel</translation>
+<translation id="6132192266829502401">Zobrazit mobilní verzi</translation>
+<translation id="5216791116109025054">Zobrazit desktopovou verzi</translation>
+<translation id="7795485631246221742">Otevřít v panelu</translation>
+<translation id="7431031462514584914">Otevřít na kartě</translation>
 <translation id="9149866541089851383">Upravit...</translation>
 <translation id="1181037720776840403">Odebrat</translation>
 <translation id="7513769021866698486">Upravit položku</translation>
@@ -224,8 +234,14 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="208311458690012764">Není k dispozici žádná archivovaná verze</translation>
 <translation id="4515057635283480525">Internetový archiv (Internet Archive) ukládá dřívější verze mnoha webových stránek. Chcete tuto stránku vyhledat v archivu?</translation>
 <translation id="8252977752585110703">Je nám líto, prohledali jsme Internetový archiv (Internet Archive) a nemá archivovanou verzi této stránky.</translation>
+<translation id="8760033542299950706">Internetový archiv (Internet Archive) má archivovanou verzi této stránky.</translation>
+<translation id="9058191570984399120">Přejít na archivovanou verzi</translation>
 <translation id="8748778103033196270">Hledat v archivu</translation>
 <translation id="7369915833843501413">Hledání v archivu</translation>
+<translation id="7624590129416334752">Tato stránka chybí, ale je k dispozici archivovaná verze</translation>
+<translation id="8866449065844831005">Přesměrováváme vás na archivovanou verzi z <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Přesměrováváme vás na archivovanou verzi.</translation>
+<translation id="5705005007579711853">Přesměrování za <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave máte k dispozici v rámci <ph name="BEGIN_LINK_MPL"/>veřejné licence Mozilla 2.0<ph name="END_LINK_MPL"/> (MPL) a obsahuje <ph name="BEGIN_LINK_OSS"/>otevřený software<ph name="END_LINK_OSS"/> na základě různých jiných licencí.
         Můžete si sami přečíst <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>pokyny ke způsobu stahování a tvorby<ph name="END_LINK_BUILD_INSTRUCTIONS"/> specifického <ph name="BEGIN_LINK_SOURCE_CODE"/>zdrojového kódu používaného k vytváření této kopie<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Přidat do záložek všechny karty...</translation>
@@ -300,6 +316,8 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="480565261566115689">Minimalizovat karty</translation>
 <translation id="7194343495483122559">Rozbalit karty</translation>
 <translation id="1199054713803577378">Minimalizovat karty</translation>
+<translation id="620063008506210600">Rozbalit strom karet</translation>
+<translation id="4208654390747064450">Sbalit strom karet</translation>
 <translation id="1337946268962884806">Vlastní řazení</translation>
 <translation id="8373664339577369248">vlastní řazení</translation>
 <translation id="8120600068258956006">Přidat do seznamu stop</translation>
@@ -379,6 +397,7 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="7103144720752576727">Po otevření se automaticky odešlou nadpisy a origin všech ne-soukromých panelů do Leo, aby je klasifikoval. Pokud také zapnete odesílání obsahu stránky, odešlou se i krátké úryvky textu z každého panelu.</translation>
 <translation id="3435896845095436175">Aktivovat</translation>
 <translation id="9031526219709160683">Brave vám může pomoci optimalizovat nastavení ochrany soukromí na tomto webu. Chcete si prohlédnout návrhy Brave?</translation>
+<translation id="8460673600067363558">Brave může na kompatibilních webech automaticky upravit nastavení soukromí pro maximální ochranu.</translation>
 <translation id="5739953050957336013">Návrhy vyhledávání</translation>
 <translation id="515462386448976244">Nástroj pro doporučení nastavení soukromí</translation>
 <translation id="6911328085206170823">Nezobrazovat pro tuto stránku</translation>
@@ -388,6 +407,8 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="6501807887341963552">Motiv a barvy</translation>
 <translation id="6724227215236550330">Zde se zobrazí uložená hesla. Pokud chcete importovat hesla do <ph name="BRAND"/> v tomto zařízení, <ph name="BEGIN_LINK"/> vyberte soubor CSV<ph name="END_LINK"/>.</translation>
 <translation id="3575561030014162610">Pokud chcete importovat hesla do <ph name="BRAND"/> v tomto zařízení, vyberte soubor CSV.</translation>
+<translation id="6818157257618475668">Automaticky vyplňovat hesla pomocí Brave</translation>
+<translation id="7501197127389963009">Vypnutím zabráníte Brave vyplňovat a ukládat hesla (například když používáte správce hesel třetí strany).</translation>
 <translation id="8570228839666486945">Lokální AI</translation>
 <translation id="7447041379556102185">Rozpoznávání řeči na zařízení</translation>
 <translation id="3456536577668402695">Vaše vyhledávání a obsah stránek jsou zpracovávány na tomto zařízení. Nic se neodesílá společnosti Brave ani to nevidí lidští kontroloři.</translation>
@@ -397,6 +418,7 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="4250680216510889253">Ne</translation>
 <translation id="2356070529366658676">Zeptat se</translation>
 <translation id="4472575034687746823">Začít</translation>
+<translation id="142389341645668510">Přizpůsobit Brave</translation>
 <translation id="8081858229109418493">Název profilu a ikona</translation>
 <translation id="6786747875388722282">Rozšíření</translation>
 <translation id="984275831282074731">Platební metody</translation>
@@ -409,6 +431,8 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="1336940801687497203">Stejná jako u Windows</translation>
 <translation id="8721331068159819483">Stejné jako macOS</translation>
 <translation id="4171684937791228083">Vždy zobrazovat panel nástrojů na celé obrazovce</translation>
+<translation id="3623948252408240879">Noční režim</translation>
+<translation id="391604213407228713">Vynutit tmavý režim pro obsah webů, když v prohlížeči používáte tmavý režim</translation>
 <translation id="5840822070878669614">Otevřít Internetový obchod</translation>
 <translation id="1692470335103807198">Získejte další témata</translation>
 <translation id="2906510232093002459">Výchozí obrázky Brave</translation>
@@ -469,7 +493,8 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="4209092469652827314">Velké</translation>
 <translation id="2658845370685508484">Plná šířka</translation>
 <translation id="1215972473274650670">Použít posuvný pruh karet</translation>
-<translation id="5219886318310413094">Zobrazit připnuté karty ve všech oknech</translation>
+<translation id="5405586650297060187">Sdílené připnuté karty</translation>
+<translation id="3728057095856923016">Připnuté karty budou sdíleny napříč všemi okny ve stejném profilu</translation>
 <translation id="2396127686705429331">Zobrazit tlačítko záložek</translation>
 <translation id="443318149139185498">Použít logo obrysu v tlačítku hlavní nabídky</translation>
 <translation id="2814998458708016836">Použít široký adresní řádek</translation>
@@ -605,7 +630,7 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="863171915776379000">Povolit přihlašování na Facebook a sdílení příspěvků</translation>
 <translation id="7791141927430186653">Povolit X (dříve Twitter) vložené tweety</translation>
 <translation id="958971637207126733">Povolit příspěvky vložené na LinkedIn</translation>
-<translation id="1244912498725894944">Některá nastavení souborů cookie jsou řízena službou Štíty Brave. Můžete si je prohlédnout &lt;a href="/content/braveShields"&gt;zde&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Některá nastavení souborů cookie jsou řízena službou Štíty Brave. Můžete si je prohlédnout &lt;a href="chrome://settings/content/braveShields"&gt;zde&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Toto nastavení ovládá služba Štíty Brave.</translation>
 <translation id="352287031024189516">Toto nastavení ovládá Přihlášení Google.</translation>
 <translation id="8792121506918889955">Pravidla WebRTC pro zacházení s IP</translation>
@@ -617,7 +642,9 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="2224032129673914306">Sémantické vyhledávání historie</translation>
 <translation id="6045998903985162478">Indexujte stránky, které navštívíte, abyste je snadno našli v historii, otevřených kartách a Leo.</translation>
 <translation id="3962946446120925966">Rozpoznávání řeči na zařízení</translation>
-<translation id="6408242130028978631">Stáhněte si model rozpoznávání řeči (<ph name="DOWNLOAD_SIZE"/>), aby weby mohly zpracovávat řeč přímo na tomto zařízení. Vypnutím tohoto nastavení model odeberete.</translation>
+<translation id="1496673868427056940">Stáhněte si model rozpoznávání řeči (asi 700 MB), aby weby mohly zpracovávat řeč přímo v tomto zařízení. Volbou „Vypnuto“ model odeberete.</translation>
+<translation id="8666678546361132282">Angličtina</translation>
+<translation id="8740605753151105820">Angličtina a další jazyky</translation>
 <translation id="5813105074916486721">Uchovávání místní historie</translation>
 <translation id="5671611745062206644">Jak dlouho Brave ukládá vaši historii prohlížení lokálně</translation>
 <translation id="7184510058087008090">1 den</translation>
@@ -669,6 +696,7 @@ Nebo změňte později na odkaze<ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="814018970995616154">Kontroluje URL adresy pomocí seznamu nebezpečných webů, který je uložen v Brave.</translation>
 <translation id="1144810021918451336">Nechrání vás před nebezpečnými internetovými stránkami, staženými soubory a rozšířeními.</translation>
 <translation id="4905744245455598930">Chrání před weby, staženými soubory a rozšířeními, o kterých se ví, že jsou nebezpečné.</translation>
+<translation id="2662389865993375281">Blokuje také rozšíření označená službou Socket jako malware.</translation>
 <translation id="5570470519803062774">Nastavení webů a štítů</translation>
 <translation id="410351446219883937">Automatické přehrávání</translation>
 <translation id="3512883292907992390">Povolit webům automatické přehrávání videí</translation>

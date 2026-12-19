@@ -89,7 +89,7 @@ const maybeLoadFeed = (view?: FeedView) => {
   // in the FeedItemV2, or which is of a feed type we no longer show (i.e. the
   // removed "For You" feed).
   if (!feedTypeToFeedView(feed.type) ||
-      feed.items?.some(item => !item.article && !item.cluster && !item.discover && !item.hero)) {
+      feed.items?.some(item => !item.article && !item.cluster && !item.hero)) {
     localStorage.removeItem(FEED_KEY)
     sessionStorage.removeItem(FEED_KEY)
     return undefined

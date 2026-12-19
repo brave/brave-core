@@ -19,6 +19,10 @@
       background: var(--leo-color-primitive-neutral-5);
     }
   </style>
+  <if expr="is_ios">
+    <script src="chrome://resources/js/ios/web_ui.js"></script>
+    <script type="module" src="chrome://resources/js/ios/mojo_api.js"></script>
+  </if>
   <script src="chrome://resources/js/load_time_data_deprecated.js"></script>
   <script src="/strings.js"></script>
   <script src="/brave_recap.bundle.js" type="module"></script>

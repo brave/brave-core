@@ -358,10 +358,12 @@ source_set("browser_tests") {
 
   deps = [
     "//brave/browser/ui",
+    "//brave/browser/ui:brave_tab_prefs",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/components/containers/buildflags",
     "//brave/components/resources:strings_grit",
     "//chrome/test:test_support",
+    "//components/prefs",
     "//content/public/browser",
     "//content/test:test_support",
     "//testing/gmock",

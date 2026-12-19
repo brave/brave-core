@@ -218,6 +218,84 @@ const createDOMNodeRepresentation = (node: ContentNode) => {
   throw new Error('Unknown content type: ' + JSON.stringify(node))
 }
 
+/**
+ * Whether the character at `offset` in the `index`th child of the editable
+ * starts a word: it's at the start of the input, or follows whitespace, a line
+ * break or a content node (e.g. another mention).
+ */
+const startsWord = (
+  children: Node[],
+  index: number,
+  text: string,
+  offset: number,
+) => {
+  if (offset > 0) return /\s/.test(text[offset - 1])
+
+  const previous = children[index - 1]
+  return (
+    !previous
+    || previous.nodeType !== Node.TEXT_NODE
+    || /(^|\s)$/.test(previous.textContent ?? '')
+  )
+}
+
+/**
+ * Whether the character at `offset` in the `index`th child of the editable is
+ * the first non-whitespace content in it.
+ */
+const startsInput = (
+  children: Node[],
+  index: number,
+  text: string,
+  offset: number,
+) =>
+  !text.slice(0, offset).trim()
+  && children.slice(0, index).every((c) => !c.textContent?.trim())
+
+/**
+ * Finds the trigger character for the text before the cursor: the closest one
+ * which starts a word, or with `onlyAtStart`, the input. Trigger characters in
+ * the middle of a word (e.g. in an email address or URL) are skipped.
+ * @param editable The editable element
+ * @param triggerChar The trigger character, such as '@'
+ * @param options.onlyAtStart Whether the trigger must start the input
+ * @returns The text node and offset of the trigger character, if any
+ */
+export const findTriggerBeforeCursor = (
+  editable: HTMLElement,
+  triggerChar: string,
+  options: { onlyAtStart?: boolean } = {},
+): { node: Node; offset: number } | undefined => {
+  const selection = window.getSelection()
+  if (!selection?.rangeCount) return
+  const range = selection.getRangeAt(0)
+
+  const children: Node[] = Array.from(editable.childNodes)
+  const isStart = options.onlyAtStart ? startsInput : startsWord
+  // The cursor is either in one of the children, or between them.
+  const cursorIndex =
+    range.startContainer === editable
+      ? range.startOffset - 1
+      : children.indexOf(range.startContainer)
+  for (let i = cursorIndex; i >= 0; i--) {
+    const child = children[i]
+    if (child.nodeType !== Node.TEXT_NODE) continue
+
+    const text = (child.textContent ?? '').slice(
+      0,
+      child === range.startContainer ? range.startOffset : undefined,
+    )
+    for (
+      let offset = text.lastIndexOf(triggerChar);
+      offset !== -1;
+      offset = offset > 0 ? text.lastIndexOf(triggerChar, offset - 1) : -1
+    ) {
+      if (isStart(children, i, text, offset)) return { node: child, offset }
+    }
+  }
+  return undefined
+}
+
 function maybeRestoreSelection(el: HTMLElement) {
   // If the element is active there's nothing to do here.
   if (document.activeElement === el) return
@@ -278,22 +356,9 @@ class EditorAPI {
     const selection = window.getSelection()!
     const range = selection.getRangeAt(0).cloneRange()
 
-    const children: Node[] = Array.from(this.target.childNodes)
-    let index = children.indexOf(range.startContainer)
-
-    for (let i = index; i >= 0; i--) {
-      const child = children[i]
-      if (child.nodeType !== Node.TEXT_NODE) {
-        continue
-      }
-      const text = child.textContent ?? ''
-      const triggerIndex = text.indexOf(triggerChar)
-      if (triggerIndex === -1) {
-        continue
-      }
-
-      range.setStart(child, triggerIndex)
-      break
+    const trigger = findTriggerBeforeCursor(this.target, triggerChar)
+    if (trigger) {
+      range.setStart(trigger.node, trigger.offset)
     }
 
     selection.removeAllRanges()

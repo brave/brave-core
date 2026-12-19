@@ -1,6 +1,6 @@
 {
   "name": "brave-core",
-  "version": "1.103.44",
+  "version": "1.104.6",
   "description": "Brave browser for Android, iOS, Linux, macOS, and Windows",
   "main": "index.js",
   "type": "module",
@@ -78,7 +78,7 @@
     "projects": {
       "chrome": {
         "dir": "src",
-        "tag": "160.0.8195.35",
+        "tag": "160.0.8195.60",
         "repository": {
           "url": "https://chromium.googlesource.com/chromium/src.git"
         },
@@ -136,7 +136,6 @@
     "acorn": "8.0.5",
     "browserify-zlib": "0.2.0",
     "buffer": "6.0.3",
-    "chalk": "4.1.2",
     "commander": "14.0.3",
     "copy-webpack-plugin": "14.0.0",
     "crypto-browserify": "3.12.0",

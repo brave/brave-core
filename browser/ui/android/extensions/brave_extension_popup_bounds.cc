@@ -10,6 +10,8 @@
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_user_data.h"
+#include "extensions/browser/view_type_utils.h"
+#include "extensions/common/mojom/view_type.mojom.h"
 #include "third_party/blink/public/common/page/page_zoom.h"
 #include "ui/gfx/geometry/size.h"
 
@@ -23,6 +25,12 @@ namespace {
 // Matches kMinSize in
 // chrome/browser/ui/android/extensions/extension_action_popup_contents.cc.
 constexpr int kMinSize = 25;
+
+// A side panel fills whatever size it's given, so outside the phone sheet it
+// starts at a fixed one until BraveSidePanelPopupFitter fits it: the width of
+// SidePanelEntry::kSidePanelDefaultContentWidth and the height of kMaxSize in
+// extension_action_popup_contents.cc.
+constexpr gfx::Size kSidePanelSize = {400, 600};
 
 // Auto-resize bounds and zoom of a popup shown in the phone popup sheet.
 class ExtensionPopupBounds
@@ -58,7 +66,8 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(ExtensionPopupBounds);
 }  // namespace
 
 // Overrides upstream's auto-resize bounds and applies the zoom for popups shown
-// in the phone sheet, and is a no-op for other popups. Called after upstream's
+// in the phone sheet, and fixes the size of side panels shown elsewhere, e.g.
+// in the tablet toolbar's popup. Called after upstream's
 // ExtensionActionPopupContents::SetUpNewMainFrame() (plastered in by
 // extension_action_popup_contents.cc.yaml in
 // rewrite/chrome/browser/ui/android/extensions/), and when the sheet changes
@@ -66,10 +75,19 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(ExtensionPopupBounds);
 // gets them once SetUpNewMainFrame() runs for it.
 void MaybeApplyBravePopupSheetBounds(
     content::RenderFrameHost* render_frame_host) {
-  ExtensionPopupBounds* bounds = ExtensionPopupBounds::FromWebContents(
-      content::WebContents::FromRenderFrameHost(render_frame_host));
-  if (!bounds || !render_frame_host->IsRenderFrameLive() ||
+  if (!render_frame_host->IsRenderFrameLive() ||
       !render_frame_host->GetView()) {
+    return;
+  }
+  content::WebContents* const web_contents =
+      content::WebContents::FromRenderFrameHost(render_frame_host);
+  ExtensionPopupBounds* bounds =
+      ExtensionPopupBounds::FromWebContents(web_contents);
+  if (!bounds) {
+    if (GetViewType(web_contents) == mojom::ViewType::kExtensionSidePanel) {
+      render_frame_host->GetView()->EnableAutoResize(kSidePanelSize,
+                                                     kSidePanelSize);
+    }
     return;
   }
   render_frame_host->GetView()->EnableAutoResize(bounds->min_size(),
@@ -77,8 +95,8 @@ void MaybeApplyBravePopupSheetBounds(
 
   // Temporary, so it isn't saved for the extension's other pages. On top of the
   // default zoom, which follows Android's text scaling.
-  content::HostZoomMap* zoom_map = content::HostZoomMap::GetForWebContents(
-      content::WebContents::FromRenderFrameHost(render_frame_host));
+  content::HostZoomMap* zoom_map =
+      content::HostZoomMap::GetForWebContents(web_contents);
   const content::GlobalRenderFrameHostId id = render_frame_host->GetGlobalId();
   if (bounds->zoom_factor() == 1.0 && !zoom_map->UsesTemporaryZoomLevel(id)) {
     return;
@@ -93,19 +111,21 @@ static void JNI_BraveExtensionPopupBounds_Set(
     content::WebContents* web_contents,
     int32_t min_width,
     int32_t max_width,
+    int32_t min_height,
     int32_t max_height) {
   // Null once the native WebContents is gone, e.g. a re-layout after the
   // popup's contents were destroyed.
   if (!web_contents) {
     return;
   }
-  // Unless the sheet makes the popup fill it, the small min width lets the
-  // popup report its own width, as on desktop.
+  // Unless the sheet makes the popup fill it, the small min sizes let the
+  // popup report its own size, as on desktop.
   max_width = std::max(max_width, kMinSize);
+  max_height = std::max(max_height, kMinSize);
   ExtensionPopupBounds::GetOrCreateForWebContents(web_contents)
-      ->SetSizes(
-          gfx::Size(std::clamp(min_width, kMinSize, max_width), kMinSize),
-          gfx::Size(max_width, std::max(max_height, kMinSize)));
+      ->SetSizes(gfx::Size(std::clamp(min_width, kMinSize, max_width),
+                           std::clamp(min_height, kMinSize, max_height)),
+                 gfx::Size(max_width, max_height));
 
   // New main frames get the bounds when they're set up. The current one, e.g.
   // after a rotation, needs them applied here.
@@ -123,6 +143,12 @@ static void JNI_BraveExtensionPopupBounds_SetZoomFactor(
   ExtensionPopupBounds::GetOrCreateForWebContents(web_contents)
       ->set_zoom_factor(zoom_factor);
   MaybeApplyBravePopupSheetBounds(web_contents->GetPrimaryMainFrame());
+}
+
+static bool JNI_BraveExtensionPopupBounds_IsSidePanel(
+    JNIEnv* env,
+    content::WebContents* web_contents) {
+  return GetViewType(web_contents) == mojom::ViewType::kExtensionSidePanel;
 }
 
 }  // namespace extensions

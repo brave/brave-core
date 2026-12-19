@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">‏איתור ומילוי באמצעות Gemini</translation>
 <translation id="1096545575934602868">השדה הזה יכול לכלול עד <ph name="MAX_ITEMS_LIMIT"/> רשומות. כל הרשומות הנוספות יימחקו.</translation>
 <translation id="1099928364755383720">הפעלה אוטומטית של 'תמונה בתוך תמונה'</translation>
-<translation id="7584468665743195331">‏הכפתור להמשך התהליך, לוחצים על Enter כדי להמשיך בתהליך ולהציג את הפעילות הרלוונטית בהיסטוריה ב-Brave</translation>
 <translation id="1101672080107056897">פעולת שגיאה</translation>
 <translation id="1104409666019087579">יש כמה שדות חובה ריקים. עליך למלא אותם לפני השמירה.</translation>
 <translation id="8424280348953443220">‏הכפתור לניהול סיסמאות, מפעילים אותו כדי להציג ולנהל את הסיסמאות בהגדרות Brave</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504">צריך לבחור את ההרשאה של <ph name="PERMISSION_NAME"/></translation>
 <translation id="1113000785583998331">‏לשמור את מספר ה-IBAN?</translation>
 <translation id="1113869188872983271">&amp;ביטול של שינוי סדר</translation>
-<translation id="111897705806685148">שימוש במפתח גישה ממכשיר אחר</translation>
 <translation id="1375173438929018886">‏‫<ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>. כדי לקבוע איזה מידע מ-Brave יישמר בחשבון Brave, צריך ללחוץ על Tab ואז על Enter</translation>
 <translation id="1121990216147052230">תיצור לי רשימת משימות</translation>
 <translation id="1123753900084781868">הכתוביות המיידיות לא זמינות עכשיו.</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">המטמון של המדיניות תקין</translation>
 <translation id="1131264053432022307">תמונה שהעתקת</translation>
 <translation id="1132735979845538847">‫<ph name="ORIGIN"/> – כדי לצאת ממסך מלא, צריך לגרור מלמעלה וללחוץ על הכפתור "הקודם".</translation>
+<translation id="1132789342529761192">לא מומלץ להעלות את הקובץ</translation>
+<translation id="1136582904187541177">‫<ph name="ITEM_LABEL"/>, מסומנת, אפשרות בתפריט. בחירה באפשרות הזו תשבית את השיתוף</translation>
+<translation id="11370190534773372">מילוי פרטי הכרטיס</translation>
 <translation id="1138458427267715730">קבלת התראות כשיש הנחות באתרים באינטרנט</translation>
 <translation id="1142713751288681188">סוג הנייר</translation>
 <translation id="1142965388643537393">מידע למטיילים</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">הצגת ההודעות חסומה באופן אוטומטי בכל האתרים, מלבד האתרים שבהם היא אושרה</translation>
 <translation id="1197088940767939838">כתום</translation>
 <translation id="1198412233443148072">הכרטיסייה "<ph name="WEBSITE_TITLE"/>" הוסרה על ידי <ph name="MEMBER_FIRST_NAME"/></translation>
-<translation id="119944043368869598">ניקוי הכול</translation>
 <translation id="1201402288615127009">הבא</translation>
 <translation id="1201895884277373915">עוד מאתר זה</translation>
 <translation id="1204184165594298176">{0,plural, =1{אין אפשרות להעתיק את הקובץ}one{אין אפשרות להעתיק <ph name="FILE_COUNT"/> קבצים}two{אין אפשרות להעתיק <ph name="FILE_COUNT"/> קבצים}other{אין אפשרות להעתיק <ph name="FILE_COUNT"/> קבצים}}</translation>
@@ -280,19 +280,19 @@
 <translation id="1449251255954293933">‏שמירת מספר ה-Redress ב-Google Wallet</translation>
 <translation id="1455413310270022028">כלי מחיקה</translation>
 <translation id="1456749217800922313">קוד אימות</translation>
-<translation id="1457992721081300557">{NUM_REVIEWS,plural, =0{אין ביקורות להצגה}=1{הצגת ביקורת אחת}one{הצגת כל # הביקורות}two{הצגת כל # הביקורות}other{הצגת כל # הביקורות}}</translation>
+<translation id="1457992721081300557">{NUM_REVIEWS,plural, =0{אין ביקורות}=1{צפייה בביקורת אחת}one{צפייה בכל # הביקורות}two{צפייה בכל # הביקורות}other{צפייה בכל # הביקורות}}</translation>
 <translation id="1460317464907341501">לאמת את האימייל הזה באופן אוטומטי?</translation>
 <translation id="1461041542809785877">ביצועים</translation>
 <translation id="1462245070427461050">JIS B9</translation>
 <translation id="1462951478840426066">להשתמש בגופנים שמותקנים במחשב כדי ליצור תוכן באיכות גבוהה</translation>
 <translation id="4855177403643365941">‏מספר ה-IBAN נשמר בחשבון שלך ב-Brave</translation>
 <translation id="1467432559032391204">שמאלה</translation>
+<translation id="1468664791493211953">מבצעים</translation>
 <translation id="1472675084647422956">עוד</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">צריך להזין 3 מילים לפחות כדי לקבל עזרה בכתיבה</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">עליך לשנות את הסיסמה</translation>
-<translation id="1481450969185702334">חיפוש ומילוי</translation>
 <translation id="1482372785911828880">דקה במיוחד</translation>
 <translation id="1483493594462132177">שליחה</translation>
 <translation id="1484449009683144042">‏זהו כלי עזר ניסיוני לכתיבה שמבוסס על AI ויכול להיות שהעזרה ממנו לא תתאים לך.
@@ -374,6 +374,7 @@
 <translation id="1619648179761984213">כרטיסייה הוסרה על ידי <ph name="USER_DISPLAY_NAME"/></translation>
 <translation id="1620510694547887537">מצלמה</translation>
 <translation id="1623104350909869708">אני רוצה למנוע מהדף זה ליצור תיבות דו-שיח נוספות</translation>
+<translation id="1624535934412288769">עמודות</translation>
 <translation id="1629390138158333592">חפש באינטרנט</translation>
 <translation id="1633137413609266904">{0,plural, =1{בהתאם למדיניות האדמין, פתיחת הקובץ הזה נחסמה}one{בהתאם למדיניות האדמין, הפתיחה של # קבצים נחסמה}two{בהתאם למדיניות האדמין, הפתיחה של # קבצים נחסמה}other{בהתאם למדיניות האדמין, הפתיחה של # קבצים נחסמה}}</translation>
 <translation id="1634828734222219955">סך הכל</translation>
@@ -583,6 +584,7 @@
 <translation id="1988881251331415125">אם האיות תקין, <ph name="BEGIN_LINK"/>יש לנסות להפעיל אבחון קישוריות<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">‏אפשר לאשר קובצי cookie של צד שלישי. במצב כזה יש פחות הגנה במהלך הגלישה, אבל יש סיכוי גבוה יותר שהתכונות באתר יפעלו כצפוי.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">סורק תוכן...</translation>
 <translation id="1996557034791506430">להסיר את ההרשאה?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> רוצה לאחסן כמות גדולה של נתונים במחשב המקומי שלך באופן קבוע</translation>
 <translation id="1997774360448418989">Paper (Lightweight)</translation>
@@ -602,6 +604,7 @@
 <translation id="2025891858974379949">תוכן לא מאובטח</translation>
 <translation id="2027465737841872819">Plastic</translation>
 <translation id="2027707238798802149">הכרטיס לא זמין</translation>
+<translation id="2028329426302356196">לא מומלץ להוריד את הקובץ</translation>
 <translation id="2032962459168915086">‏<ph name="BEGIN_LINK"/>לבדוק את שרת ה-Proxy ואת חומת האש<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">‏המופע הזה של Brave פועל עם הגדרות flag בשורת הפקודה שהוגדרו ידנית. חשוב לדעת שההגדרות האלה יכולות להשתנות בכל רגע והן לא נתמכות.</translation>
 <translation id="2033900728810589426">קיצור הדרך לא יכול להיות זהה למילת המפתח של ספק החיפוש שהוגדרה כברירת המחדל על ידי <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/>:‏ <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@
 <translation id="2126374524350484896">‏האפליקציה שהמירה ל-PDF:</translation>
 <translation id="2127090458081644412">הסיסמה נשמרה במכשיר הזה</translation>
 <translation id="2127747486437921899">נטוי</translation>
-<translation id="2129163794581571479">‏מבוסס על Gemini עם AI מותאם אישית. כדי לייעל את המילוי האוטומטי המשופר, יכול להיות שהבקשות, כותרות הדפים וכתובות ה-URL ייבדקו. <ph name="BEGIN_LINK"/>ניהול ההגדרות<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">‏לא ניתן להחיל את התבניות שבחרת, מפני שמדיניות DnsOverHttpsMode לא הוגדרה.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">האפשרות "הפעלת מילוי אוטומטי של פרטי תשלום" נפתחה בגובה מלא.</translation>
@@ -689,7 +691,6 @@
 <translation id="2155260325161282517">‏5x7 אינץ'</translation>
 <translation id="8044375818484186220">‏אפשר להשתמש בכתובות שמורות במוצרי Brave. הפעולה הזו לא תשנה את כתובת העבודה הקיימת שלך. הכתובת תישמר בחשבון Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="2157640075051554492">התראות על מעקב אחר מחירים</translation>
-<translation id="2158964559178498011">‏המילוי האוטומטי פועל בעוד מקומות – כדי למצוא ולמלא פרטים, צריך ללחוץ פעמיים על Ctrl</translation>
 <translation id="2161656808144014275">טקסט</translation>
 <translation id="2162435186600002085">הלוגו הראשי בכותרת</translation>
 <translation id="2162535140284745414">‏הצעות בזמן אמת יעזרו לך לגלות דרכים חדשות לגלוש באמצעות AI.</translation>
@@ -725,7 +726,6 @@
 <translation id="22081806969704220">מגש 3</translation>
 <translation id="2210794033760923560">העלאת הדוח</translation>
 <translation id="2212735316055980242">לא נמצאה מדיניות</translation>
-<translation id="2213606439339815911">מאחזר רשומות...</translation>
 <translation id="2213612003795704869">הדף מודפס</translation>
 <translation id="4680299265942129298">‏צריך לעדכן את Brave כדי להמשיך להשתמש בקבוצות של הכרטיסיות המשותפות</translation>
 <translation id="2214453882118345682">קונים, מתרגמים ומזהים את מה שרואים באמצעות המצלמה.</translation>
@@ -820,6 +820,7 @@
 <translation id="2356941001189392209">‏רשימה חלקית של כתובות URL של דפים עם אירועי שימוש בטכנולוגיה מדור קודם שביקרת בהם</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{כרטיסייה אחת תשותף}one{‫{NUM_TABS} כרטיסיות ישותפו}two{‫{NUM_TABS} כרטיסיות ישותפו}other{‫{NUM_TABS} כרטיסיות ישותפו}}</translation>
 <translation id="2357481397660644965">המכשיר שלך מנוהל על ידי <ph name="DEVICE_MANAGER"/> והחשבון שלך מנוהל על ידי <ph name="ACCOUNT_MANAGER"/>.</translation>
+<translation id="3873386935291974050">‏בכרטיסייה הזו מופיעה התשובה של חיפוש Brave שמבוסס על AI</translation>
 <translation id="2359629602545592467">מטבעות מרובים</translation>
 <translation id="2359808026110333948">המשך</translation>
 <translation id="236000571258713023">כלי רכב</translation>
@@ -925,6 +926,7 @@
 <translation id="2526062290525841862">‏כדי להפעיל את האפליקציה הזו, צריך להפעיל מחדש את מצב הפיתוח של אפליקציות אינטרנט מבודדות (IWA)</translation>
 <translation id="5151177152796946073">‏אפשר להשתמש בכתובות שמורות במוצרי Brave. הכתובת הזו תישמר בחשבון Brave שלך, <ph name="ACCOUNT"/>.</translation>
 <translation id="2527451058878391043">‏קוד האימות (CVC) מופיע בצד הקדמי של הכרטיס. זהו הקוד בן 4 הספרות שמופיע בצד ימין מעל למספר הכרטיס.</translation>
+<translation id="2527614414460013324">‫<ph name="ITEM_LABEL"/>, מסומן</translation>
 <translation id="2529899080962247600">השדה הזה יכול לכלול עד <ph name="MAX_ITEMS_LIMIT"/> רשומות. המערכת תתעלם מרשומות נוספות.</translation>
 <translation id="2530042584066815841">נעילת העכבר ושימוש בו</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{ודומיין אחד נוסף}one{ו-# דומיינים נוספים}two{ו-# דומיינים נוספים}other{ו-# דומיינים נוספים}}</translation>
@@ -1005,6 +1007,7 @@
 <translation id="2666092431469916601">למעלה</translation>
 <translation id="2666117266261740852">סגירת כרטיסיות או אפליקציות אחרות</translation>
 <translation id="266935134738038806">כניסה לאתר</translation>
+<translation id="2670682833829583790">‫<ph name="ITEM_LABEL"/>, אפשרות בתפריט. בחירה באפשרות הזו תפעיל את השיתוף</translation>
 <translation id="2672201172023654893">הדפדפן שלך לא מנוהל.</translation>
 <translation id="2674170444375937751">בטוח שברצונך להסיר דפים אלו מההיסטוריה שלך?</translation>
 <translation id="2675716371350192683">‏התוכן שלך לא ישמש לשיפור של AI. הארגון שלך יכול לשנות את ההגדרות האלה בכל שלב.</translation>
@@ -1076,6 +1079,7 @@
 <translation id="2803320044666896137">המערכת מתעלמת מערך המדיניות הזה כי המשתמש לא משויך.</translation>
 <translation id="2807052079800581569">‏מיקום תמונה על ציר Y</translation>
 <translation id="2808278141522721006">‏אפשר להפעיל או להשבית את Windows Hello ב<ph name="SETTINGS"/></translation>
+<translation id="2820159698793041599">‏שרת ה-proxy לא הצליח ליצור חיבור מאובטח.</translation>
 <translation id="2820957248982571256">מתבצעת סריקה…</translation>
 <translation id="282457273878278063">ניהול הפרטים ליצירת קשר</translation>
 <translation id="2824775600643448204">שורת חיפוש וכתובות אתרים</translation>
@@ -1132,6 +1136,7 @@
 <translation id="2925032407415783182">‏שמירת הכרטיס לאירוע ב-Wallet</translation>
 <translation id="2039679058572892861">‏הכפתור ליצירת מסמך, מפעילים אותו כדי ליצור במהירות מסמך חדש ב-Google Docs</translation>
 <translation id="2925673989565098301">שיטת משלוח</translation>
+<translation id="2927328994673424423">לפני שבועיים</translation>
 <translation id="2928426578619531300">משויך על ידי משתמש</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}one{<ph name="SHIPPING_ADDRESS_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}two{<ph name="SHIPPING_ADDRESS_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}}</translation>
 <translation id="2930531075747147366">כרטיסייה מהמכשיר הנוסף</translation>
@@ -1204,7 +1209,6 @@
 <translation id="3041584414879052436">‏רשימת המנפיקים של האפשרות "קונים עכשיו, משלמים אחר כך (BNPL)" סגורה.</translation>
 <translation id="3041612393474885105">פרטי אישור</translation>
 <translation id="5109572183258601052">‏עכשיו Brave יכול לזהות ולמלא יותר טפסים באמצעות מילוי אוטומטי חכם יותר. הוא פשוט משתמש בתוכן ובכתובות ה-URL של הדפים, שעוברים עיבוד במרחב פרטי בענן. אפשר לנהל את זה בהגדרות.</translation>
-<translation id="9014065296419901407">‏כדי לבצע פעולות כמו מילוי טפסים מהר יותר בכל מוצרי Brave, צריך לשמור את הפרטים ב-<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/>. אפשר <ph name="BEGIN_LINK"/>לערוך את הפרטים<ph name="END_LINK"/> האלה ב-<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> בחשבון <ph name="ACCOUNT"/></translation>
 <translation id="8418829431154568330">‏ההיסטוריה של Brave Remote Desktop, כולל חותמות זמן, מארחים ומזהי סשנים של לקוחות</translation>
 <translation id="2396578282884469363">‏לרוב החיבור לאתרים מאובטח, אבל הפעם ל-Brave אין אפשרות להשתמש בחיבור מאובטח. יכול להיות שתוקף מנסה לצותת לחיבור לרשת או לשנות אותו. <ph name="BEGIN_LEARN_MORE_LINK"/>מידע נוסף על האזהרה הזו<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138">הנחה בסך <ph name="PRICE_DROP"/> על <ph name="PRODUCT_NAME"/></translation>
@@ -1253,6 +1257,7 @@
 <translation id="3120807611504813890">Envelope (Lightweight)</translation>
 <translation id="3121994479408824897">מעבר אל <ph name="DOMAIN"/></translation>
 <translation id="3126023634486644099">Labels (Permanent)</translation>
+<translation id="3128081114752791872">‏אישור האבטחה של שרת ה-proxy לא תקין.</translation>
 <translation id="3131746543143948171">האתר דומה לאתרים אחרים שקשורים לפישינג, לתוכנות זדוניות ולתרמיות. <ph name="BEGIN_LEARN_MORE_LINK"/>מידע נוסף<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">‏לשמור את מספר ה-Redress?</translation>
 <translation id="3133565499688974786">מנוע החיפוש שמוגדר כברירת מחדל הוא <ph name="SEARCH_ENGINE_NAME"/></translation>
@@ -1264,7 +1269,6 @@
 <translation id="3141337053413339205">החלפה לכרטיסייה הזו.</translation>
 <translation id="3144458715650412431">‏מדיניות הבדיקה הוחלה. ניתן לבדוק ולאפס אותה בכתובת chrome://policy/test. המדיניות של האדמין לא תוחל.</translation>
 <translation id="3145945101586104090">פענוח התגובה נכשל</translation>
-<translation id="479428530563775053">‏כדי לבצע פעולות כמו מילוי טפסים מהר יותר בכל מוצרי Brave, צריך לשמור את הפרטים ב-<ph name="GOOGLE_WALLET_TITLE"/>. אפשר לשלוט ב<ph name="HOW_INFO_IS_USED_LINK"/> בהגדרות הכרטיס הפרטי בכתובת <ph name="ACCOUNT"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">שגיאת שרת זמנית</translation>
 <translation id="6312561205154152917">‏הכפתור ליצירת גיליון, מפעילים אותו כדי ליצור במהירות גיליון אלקטרוני חדש ב-Brave Sheets</translation>
 <translation id="3154506275960390542">דף זה כולל טופס שעשוי להישלח באופן לא מאובטח. הנתונים ששולחים יהיו גלויים במהלך ההעברה, וקיימת סכנה שמישהו ישנה את הפרטים שהשרת יקבל.</translation>
@@ -1297,6 +1301,7 @@
 <translation id="3196374699162453920">קוד הזמנה</translation>
 <translation id="3196902089458890316">תמיד לשתף את הכרטיסיות הרלוונטיות? זה יעזור לך לקבל תשובות טובות יותר.</translation>
 <translation id="3197136577151645743">האתר יכול לבקש הרשאה לשאול מתי את/ה משתמש/ת בפועל במכשיר</translation>
+<translation id="3201749168732432347">מבצעים וכרטיסי מועדון לקוחות</translation>
 <translation id="6629751330289763215">‏<ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, יש להקיש על Tab ואז על Enter כדי לקבוע איזה מידע יסונכרן בהגדרות Brave</translation>
 <translation id="3203025201812691413">‏כתובת ה-URL לא יכולה להיות ריקה</translation>
 <translation id="320323717674993345">ביטול תשלום</translation>
@@ -1444,6 +1449,7 @@
 <translation id="3443504041532578451">Optical Disc (Satin)</translation>
 <translation id="3447661539832366887">הבעלים של המכשיר הזה כיבה את משחק הדינוזאורים.</translation>
 <translation id="3447884698081792621">הצגת אישור (נופק על-ידי <ph name="ISSUER"/>)</translation>
+<translation id="3449239216441121005">לא מומלץ להדפיס את המסמך</translation>
 <translation id="3450323514459570273">‏יכול לבקש הרשאה לשלוט במכשירי ה-MIDI ולתכנת אותם מחדש</translation>
 <translation id="3452404311384756672">מרווח אחזור:</translation>
 <translation id="345268527248907593">אי אפשר לגשת לאתר הזה</translation>
@@ -1508,7 +1514,6 @@
 <translation id="3558335486599406178">‏מספר ה-IBAN נשמר ב-Google Wallet</translation>
 <translation id="3558573058928565255">שעות היום</translation>
 <translation id="3559897352860026926">צריך לבקש מהאדמין לאמת את ההגדרות האישיות ב-<ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="3560824484345057728">הצגת האתרים הקשורים</translation>
 <translation id="3566021033012934673">החיבור שלך לא פרטי</translation>
 <translation id="3566336457819493938">‏215x315 מ"מ</translation>
 <translation id="3566681680543111735">העתקת מחרוזת הווריאציות</translation>
@@ -1545,7 +1550,6 @@
 <translation id="3274500070896023877">‏<ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, לוחצים על Tab ואז על Enter כדי להריץ בדיקת אבטחה בהגדרות Brave</translation>
 <translation id="3615354126333642335">‫<ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">‏לא ניתן לשמור את הכרטיס הזה ב-Google Wallet. במקום זאת, הוא נשמר ב-Brave במכשיר הזה. בפעם הבאה שייעשה שימוש ב-IBAN הזה, תוצג לך שאלה מ-Brave שוב.</translation>
-<translation id="3621401353678567613">כדי לקבל התראות על ירידות במחיר של המוצרים שבמעקב, צריך להפעיל את ההתראות בהגדרות.</translation>
 <translation id="362276910939193118">כל ההיסטוריה</translation>
 <translation id="5043591794632164789">‏כדי להשתמש במצלמה, צריך לתת ל-Brave גישה ל<ph name="LINK"/>.</translation>
 <translation id="3624292976554877583">Labels (Matte)</translation>
@@ -1573,7 +1577,6 @@
 <translation id="3655670868607891010">אם נתקלת בזה לעתים קרובות, כדאי לנסות את ה<ph name="HELP_LINK"/> האלה.</translation>
 <translation id="3658742229777143148">גרסה קודמת</translation>
 <translation id="3659521826520353662">אתרים בהגדרת האדמין שבהם מבקרים, וזמני הביקורים: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">‏מבוסס על Gemini עם AI מותאם אישית. <ph name="BEGIN_LINK"/>ניהול ההגדרות<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">חיפוש של אפשרויות קנייה נוספות בחנויות אחרות שמוכרות את המוצר הזה.</translation>
 <translation id="3664782872746246217">מילות מפתח:</translation>
 <translation id="3670030362669914947">מספר</translation>
@@ -1624,7 +1627,6 @@
 <translation id="8077319455765501118">‏כדי להשתמש במנהל הסיסמאות של Brave עם מערכת 'צרור מפתחות של macOS', צריך להפעיל מחדש את Brave ולהתיר גישה אל 'צרור מפתחות'. הכרטיסיות ייפתחו מחדש אחרי ההפעלה.</translation>
 <translation id="2967969024210491578">‏דפדפן Brave לא ידרוש יותר את טביעת האצבע שלך כדי למלא אוטומטית סיסמאות</translation>
 <translation id="3729811201279509483">הוספה ידנית של כרטיסיות</translation>
-<translation id="3732370487905329239">מועד מסירה משוער</translation>
 <translation id="8656776619448807468">‏דפדפן Brave מנסה למלא את המידע הרגיש שלך ב-<ph name="APP_NAME"/>.</translation>
 <translation id="3738166223076830879">הדפדפן מנוהל על ידי מנהל המערכת</translation>
 <translation id="3739842843727261045">בסימון לייק, נשלח משוב שאהבת את התוצאות האלה</translation>
@@ -1669,7 +1671,6 @@
 <translation id="3800436529451849929">מהאתר <ph name="SITE"/></translation>
 <translation id="3801297763951514916">ביקרת לעיתים קרובות</translation>
 <translation id="380329542618494757">שם</translation>
-<translation id="3309359684969494714">‏כשמבצעים רכישות ב-Brave, הארנק האלקטרוני יופיע כאפשרות</translation>
 <translation id="3803801106042434208">מנועי החיפוש האלה פופולריים באזור שלך</translation>
 <translation id="3804112825000113857">להגדרות המילוי האוטומטי</translation>
 <translation id="9139904989334087578">‏שמירת אמצעי תשלום בחשבון Brave כדי למלא את הפרטים שלו אוטומטית ברכישות שמבוצעות ב-Brave</translation>
@@ -1847,11 +1848,9 @@
 <translation id="4107047499377819067">‏ההתקנה של שירותי ה-VPN שפועלים ברקע החלה. יכול להיות שזה ייקח כמה דקות.</translation>
 <translation id="4110642094637545339">‏הלוגו של Google Pay ו-AfterPay</translation>
 <translation id="4110652170750985508">בדיקת התשלום</translation>
-<translation id="411071007970303441">כל הגורמים</translation>
 <translation id="4112140312785995938">הרצה לאחור</translation>
 <translation id="270198531912208609">‏רוצה לשמור את פרטי הכרטיס בחשבון Brave שלך ובמכשיר הזה?</translation>
 <translation id="4114146879518089587">המשך לאתר</translation>
-<translation id="4115378294792113321">מג'נטה</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">היקף המדיניות אינו נתמך.</translation>
@@ -1962,6 +1961,7 @@
 <translation id="4297502707443874121">תמונה ממוזערת של הדף <ph name="THUMBNAIL_PAGE"/></translation>
 <translation id="4297937944457164390">בוצע עדכון של <ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">‏תשלום מיידי בלי להעלות קוד QR</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">‏קובצי ה-Cookie של האתר הזה מסונכרנים בכל מכשירי ChromeOS. כדי לנהל את הסנכרון, צריך לעבור אל <ph name="SYNC_SETTINGS"/>.</translation>
 <translation id="4299360487321267760">מקור <ph name="SOURCE_INDEX"/> של <ph name="APP_NAME"/></translation>
 <translation id="4299919199185766032">השם של קיצור הדרך חורג ממגבלת האורך של <ph name="MAX_LENGTH"/> תווים.</translation>
@@ -2059,7 +2059,6 @@
 <translation id="3741072729587003870">‏הכרטיסייה כבר נשלחה ל-Brave במכשיר <ph name="DEVICE_NAME"/></translation>
 <translation id="7615139038297294584">‏הכפתור לניהול ההגדרות לאתרים, מפעילים אותו כדי לנהל את ההרשאות והנתונים השמורים בכל האתרים בהגדרות Brave</translation>
 <translation id="4451135742916150903">‏האתר יכול לבקש הרשאה להתחבר למכשירי HID</translation>
-<translation id="8416018650396907203">‏הסיסמה שבה השתמשת עכשיו אותרה בפרצה באבטחת מידע. כדי להגן על החשבונות שלך, לפי מנהל הסיסמאות של Brave, מומלץ לבדוק את הסיסמאות השמורות שלך.</translation>
 <translation id="4454620051637646665">סגירת הבאנר</translation>
 <translation id="4458013283022578512">כאן כותבים את השאלה</translation>
 <translation id="4458516738555515761">אחזור המדיניות</translation>
@@ -2131,10 +2130,10 @@
 <translation id="4603727370377253901">הזמנת מקומות בטיסה</translation>
 <translation id="8338928872956435647">‏הצגת טיפים לשימוש ב-Brave</translation>
 <translation id="460848736049414407">הכתובת נחסמה על ידי האדמין</translation>
-<translation id="4610279718074907952">האתר הזה שייך לקבוצת אתרים שיש להם הרשאה לראות את הפעילות שלך. הקבוצה הוגדרה על ידי <ph name="SET_OWNER"/></translation>
 <translation id="4612631413844865947">הייתה שגיאה בעיבוד ההזמנה שלך באתר <ph name="MERCHANT_ORIGIN"/> דרך <ph name="PAYMENT_APP_ORIGIN"/>.</translation>
 <translation id="4612904677925722054">יכול להיות שהאתר הזה מכיל תוכן למבוגרים בלבד. כדי לבקר באתר הזה, עליך לקבל אישור מהורה או מאפוטרופוס.</translation>
 <translation id="4613873770449493819">‏כתובת ה-URL חייבת להפנות לדומיין של <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/>.</translation>
+<translation id="4615154194248230658">התבנית הזו לא תואמת לדומיין תקין של כתובת אימייל. יכול להיות שהמשתמשים לא יוכלו להיכנס לחשבון או שפרופילים קיימים יוסרו.</translation>
 <translation id="4619564267100705184">אימות הזהות שלך</translation>
 <translation id="4619669610757527494">‏שמירת פרטי רישיון הנהיגה ב-Google Wallet</translation>
 <translation id="4622292761762557753">אעביר בכל זאת</translation>
@@ -2171,8 +2170,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>למידע נוסף<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">לתרגם את הדף?</translation>
 <translation id="468314109939257734">הצגת המספר של הכרטיס הווירטואלי שלך</translation>
-<translation id="4684818564800397688">המילוי האוטומטי פועל בעוד מקומות – כדי למצוא ולמלא פרטים, צריך ללחוץ פעמיים על ⌘</translation>
 <translation id="4686942373615810936">נוצרה עכשיו</translation>
+<translation id="468826602575103388">בחירה באפשרות הזו תשבית את השיתוף</translation>
 <translation id="4690205240253392065">בחירת ספק לתשלום אחר כך</translation>
 <translation id="4692623383562244444">מנועי חיפוש</translation>
 <translation id="4695702626068620848">‫<ph name="KEYWORD"/> – לשאול את <ph name="KEYWORD_SHORT_NAME"/></translation>
@@ -2241,6 +2240,7 @@ Del</translation>
 <translation id="4775456404799771098">הקובץ יימחק באופן סופי</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{חלון קופץ נחסם}one{# חלונות קופצים נחסמו}two{# חלונות קופצים נחסמו}other{# חלונות קופצים נחסמו}}</translation>
 <translation id="4780366598804516005">תיבת דואר 1</translation>
+<translation id="4784349455504343791">האתר <ph name="WEBSITE_ORIGIN"/> רוצה להשתמש בפרטים האישיים מהארנק הדיגיטלי שלך.</translation>
 <translation id="4785273477715803444">סינון היומנים</translation>
 <translation id="752757955979594126">‏ניהול חשבון Brave</translation>
 <translation id="4785689107224900852">החלפה לכרטיסייה זו</translation>
@@ -2282,6 +2282,7 @@ Del</translation>
 <translation id="4850886885716139402">הצגה</translation>
 <translation id="3418609161696289726">‏יצירת הערה חדשה ב-Brave Keep במהירות</translation>
 <translation id="4855395119669662878">האדמין יתחיל להעלות את הקבצים שלך אל <ph name="CLOUD_PROVIDER"/> ב-<ph name="DATE_TIME"/>. צריך להשאיר את המכשיר מחובר עד שההעלאה של הקובץ תסתיים. במהלך ההעלאה, תהיה לך אפשרות לקרוא רק קבצים מקומיים.</translation>
+<translation id="3197352265731042725">‏כדי לבצע פעולות במהירות רבה יותר, כמו מילוי טפסים בכל מוצרי Brave, צריך לשמור את הפרטים ב-<ph name="GOOGLE_WALLET_TITLE"/>. בהגדרות של הכרטיס הפרטי בחשבון <ph name="ACCOUNT"/> אפשר לשלוט ב<ph name="HOW_INFO_IS_USED_LINK"/>.</translation>
 <translation id="485902285759009870">הקוד בתהליך אימות…</translation>
 <translation id="4860260582253463350">‏כדי להמשיך אל YouTube, אנחנו צריכים לאמת את זהותך. ב-Family Link אפשר לראות את ההגדרות שההורים או האפוטרופוסים הגדירו.</translation>
 <translation id="4861514638281352187">‏הוספת מספר Redress באופן מאובטח</translation>
@@ -2644,7 +2645,6 @@ Del</translation>
 <translation id="5447235695608032700">מתן הרשאה לאתר <ph name="SITE"/> להשתמש במידע עליך שנשמר בו</translation>
 <translation id="5447973833955560753">סיסמה לשחזור</translation>
 <translation id="5452270690849572955">לא ניתן למצוא את הדף של <ph name="HOST_NAME"/></translation>
-<translation id="5452923259299906094">‏תשלום באמצעות ארנק אלקטרוני ו-Pix</translation>
 <translation id="5455374756549232013">חותמת הזמן של המדיניות שגויה</translation>
 <translation id="5456428544444655325">אל תציג לעולם</translation>
 <translation id="5457082343331641453">הוספה טקסט לחיפוש</translation>
@@ -2705,7 +2705,6 @@ Del</translation>
 <translation id="5540224163453853">לא ניתן היה למצוא את הפריט המבוקש.</translation>
 <translation id="5541086400771735334">תיבת דואר 7</translation>
 <translation id="5541546772353173584">הוספת כתובת אימייל</translation>
-<translation id="5541735141423273733">תאריך ההגעה</translation>
 <translation id="1985854928719036429">‏הטקסט, התוכן וכתובת ה-URL של הדף שבו מתבצעת הכתיבה יישלחו אל Brave. בודקים אנושיים לא ישתמשו בתוכן שלך כדי לשפר את ה-AI. הארגון שלך יכול לשנות את ההגדרות האלה בכל שלב.</translation>
 <translation id="5543722831081909240">180 מעלות</translation>
 <translation id="5546252337258681768">נעילת המכשיר בוטלה</translation>
@@ -2759,7 +2758,6 @@ Del</translation>
 <translation id="5619721953841297650">הגדרה קבועה מראש</translation>
 <translation id="5624120631404540903">ניהול סיסמאות</translation>
 <translation id="5627344039351500898">לשנות למיקום מדויק</translation>
-<translation id="5109810772708173100">‏כדי לבצע פעולות מהר יותר בכל מוצרי Brave, כדאי לשמור את הפרטים. הפרטים נשמרו ב-<ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> בחשבון <ph name="ACCOUNT"/>.</translation>
 <translation id="5629630648637658800">טעינת הגדרות המדיניות נכשלה</translation>
 <translation id="3863024219771184526">‏אפשר להפעיל את הכפתור "שאלה ל-Brave לגבי הדף הזה", כדי לשאול את Brave לגבי הדף הזה</translation>
 <translation id="5631439013527180824">טוקן ניהול המכשיר אינו חוקי</translation>
@@ -2796,7 +2794,6 @@ Del</translation>
 <translation id="569000877158168851">‏ערך DnsOverHttpsTemplates אינו רלוונטי ולא ייעשה בו שימוש, אלא אם מדיניות DnsOverHttpsMode תוגדר עם הערך <ph name="SECURE_DNS_MODE_AUTOMATIC"/> או <ph name="SECURE_DNS_MODE_SECURE"/>.</translation>
 <translation id="5691848789297492617">גיליון שמירת הכרטיס נפתח בגובה מלא.</translation>
 <translation id="5701381305118179107">מרכז</translation>
-<translation id="5707154300732650394">להמשך התהליך</translation>
 <translation id="57094364128775171">הצעת סיסמה חזקה…</translation>
 <translation id="570953204696852961">אדום 3</translation>
 <translation id="5072319759819261375">‏גם Gemini ב-Brave יכול לעזור</translation>
@@ -2808,10 +2805,9 @@ Del</translation>
 <translation id="5718326209176373202">הוספת הערות לטקסט</translation>
 <translation id="5718601519531438273">כולל מידע כמו דרכונים ורישיונות נהיגה</translation>
 <translation id="5720705177508910913">משתמש נוכחי:</translation>
-<translation id="5721147290164931316">כדי להיכנס לחשבון באמצעות הטלפון, צריך לסרוק את הקוד</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{‫{website_1},‏ {website_2} ועוד אתר אחד}one{‫{website_1},‏ {website_2} ועוד {more_count} אתרים}other{‫{website_1},‏ {website_2} ועוד {more_count} אתרים}}</translation>
 <translation id="5722778418591961221">תתכנן לי שגרת כושר ביתית שתעזור לי להשיג את היעדים שלי</translation>
-<translation id="572328651809341494">כרטיסיות אחרונות</translation>
+<translation id="572328651809341494">כרטיסיות מהזמן האחרון</translation>
 <translation id="5723873695528696965">‏לשלוט במכשירי ה-MIDI ולתכנת אותם מחדש</translation>
 <translation id="5725297205162868298">קיצור הדרך לא יכול להתחיל בתו @: '<ph name="SHORTCUT_NAME"/>'</translation>
 <translation id="5725797473946373607">לא להציג את תיבת הדו-שיח הזו בפעם הבאה</translation>
@@ -2824,7 +2820,6 @@ Del</translation>
 <translation id="573974402615125334">כדי לשתף, להצטרף ולשתף פעולה בקבוצות של כרטיסיות, צריך לסנכרן את ההיסטוריה ואת הכרטיסיות</translation>
 <translation id="5740911612628596808">‏מעטפה – C9</translation>
 <translation id="574392208103952083">בינוני</translation>
-<translation id="5744350700955456407">‏המילוי האוטומטי המשופר יכול עכשיו למצוא ולמלא פרטים כמו מספרי הזמנות וקודי אישור לטיסות מתוך אפליקציות כמו Gmail ו-Photos</translation>
 <translation id="932970570458196494">‏‫Brave מעבד את כותרות הדפים וכתובות ה-URL בענן</translation>
 <translation id="5745733273847572235">האתר יכול לבקש הרשאת גישה למיקום המכשיר</translation>
 <translation id="5750869797196646528">מעקב אחר תנועות הידיים</translation>
@@ -2852,7 +2847,6 @@ Del</translation>
 <translation id="5787146423283493983">הסכם מפתח</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">אמצעי התשלום הזה יימחק מהמכשיר הזה</translation>
-<translation id="5794065675298686371">הפעלת התראות על מעקב מחירים</translation>
 <translation id="5794093550048860249">מספר מעקב</translation>
 <translation id="7504725958983465699">‏מפעילים את ההגדרה <ph name="BEGIN_LINK"/>תכונות חכמות במוצרים אחרים של Brave<ph name="LINK_END"/></translation>
 <translation id="5797916798049571144">השם נשמר עם פרטי הכרטיס, כך שהוא ימולא אוטומטית בשלב התשלום</translation>
@@ -2882,6 +2876,7 @@ Del</translation>
 <translation id="5851548754964597211">רשימת כרטיסיות</translation>
 <translation id="5851868085455377790">מנפיק</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">לא מומלץ להעתיק את הנתונים</translation>
 <translation id="5860491529813859533">הפעלה</translation>
 <translation id="5862579898803147654">מערים 8</translation>
 <translation id="5863515189965725638">‏עריכת ה-IBAN</translation>
@@ -3132,7 +3127,6 @@ Del</translation>
 <translation id="6264636978858465832">למנהל הסיסמאות נדרשת עוד גישה</translation>
 <translation id="6265794661083428563">העתקת ערך המדיניות <ph name="POLICY_NAME"/></translation>
 <translation id="6271264012613848937">הגישה לאתר <ph name="URL"/> נחסמה בגלל מדיניות הארגון. אם זה לא היה צפוי, צריך לפנות לאדמין.</translation>
-<translation id="1300170712564922349">‏חזרה לתהליך כדי להציג את הפעילות הרלוונטית בהיסטוריה ב-Brave</translation>
 <translation id="9136010393039243713">‏עדכוני Brave</translation>
 <translation id="6278015583149890680">‏‫Google Drive ו-OneDrive</translation>
 <translation id="6279228081537458128">תשלום אחר כך</translation>
@@ -3156,7 +3150,6 @@ Del</translation>
 <translation id="6311410654831092784">Card Stock</translation>
 <translation id="6311642842034740437">מיקום עם שם</translation>
 <translation id="6312113039770857350">דף האינטרנט אינו זמין</translation>
-<translation id="6313189007657889655">מזהה הזמנה</translation>
 <translation id="6316110367871394043">העלאת הקובץ אל <ph name="CLOUD_PROVIDER"/> הושהתה</translation>
 <translation id="63172326633386613">ניהול ההגדרות בנושא נגישות</translation>
 <translation id="7867333304076398451">‏האתר הזה יישאר חסום כי החשבון שלך פועל במסגרת תוכנית ההגנה המתקדמת של Brave. <ph name="BEGIN_LEARN_MORE_LINK"/>מידע נוסף על האזהרה הזו<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3289,6 +3282,7 @@ Del</translation>
 <translation id="6520509611422418552">‫<ph name="MEMBER_FIRST_NAME"/> הצטרפ/ה לקבוצת הכרטיסיות "<ph name="GROUP_NAME"/>"</translation>
 <translation id="6521745193039995384">לא פעילה</translation>
 <translation id="7379829935006425840">‏הכפתור לניהול ההגדרות בנושא נגישות, מפעילים אותו כדי להתאים אישית את כלי הנגישות בהגדרות Brave</translation>
+<translation id="652643331002043144">האתר דומה לאתרים אחרים שקשורים לפישינג, לתוכנות זדוניות ולתרמיות.</translation>
 <translation id="6529173248185917884">הגליל השביעי</translation>
 <translation id="6529602333819889595">&amp;ביצוע מחדש של מחיקה</translation>
 <translation id="6532101170117367231">‏שמירה ב-Google Drive</translation>
@@ -3401,6 +3395,7 @@ Del</translation>
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">נכנסת באמצעות החשבון</translation>
 <translation id="6732087373923685049">מצלמה</translation>
+<translation id="6736243959894955139">כתובת</translation>
 <translation id="6738516213925468394">הנתונים שלך הוצפנו באמצעות <ph name="BEGIN_LINK"/>ביטוי סיסמה לסנכרון<ph name="END_LINK"/> בתאריך <ph name="TIME"/>. צריך להזין אותו כדי להתחיל את הסנכרון.</translation>
 <translation id="6740851646645036700">הגעת למגבלת העזרה בכתיבה. אפשר לנסות שוב אחר כך.</translation>
 <translation id="674375294223700098">שגיאת אישור שרת לא ידוע.</translation>
@@ -3501,7 +3496,6 @@ Del</translation>
 <translation id="691046363691324218">‏מספר ה-Redress</translation>
 <translation id="6915804003454593391">משתמש:</translation>
 <translation id="6916193791494646625">יש לציין את הסיבה להורדה (חובה)</translation>
-<translation id="6917795328362592458">הסיסמה שבה השתמשת עכשיו אותרה בפרצה באבטחת מידע. כדי להגן על החשבונות שלך, לפי מנהל הסיסמאות, מומלץ לבדוק את הסיסמאות השמורות שלך.</translation>
 <translation id="8995127535539248248">‏כדי לשתף, להצטרף ולשתף פעולה בקבוצות של כרטיסיות, צריך לפתוח את ההגדרות ולהפעיל את האפשרות 'התרת כניסה אל Brave'</translation>
 <translation id="6921197121276419421">יש הרשאה להתקין אפליקציות אינטרנט</translation>
 <translation id="6922905531092220751">הסרת התמונה המצורפת</translation>
@@ -3659,7 +3653,6 @@ Del</translation>
 <translation id="7173338713290252554">היסטוריית המחירים באינטרנט</translation>
 <translation id="7174545416324379297">משולבת</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}one{<ph name="SHIPPING_OPTION_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}two{<ph name="SHIPPING_OPTION_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}other{<ph name="SHIPPING_OPTION_PREVIEW"/> ועוד <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/>}}</translation>
-<translation id="7180611975245234373">רענון</translation>
 <translation id="7182878459783632708">לא הוגדרה מדיניות</translation>
 <translation id="7186833457841277072">Envelope (Inkjet)</translation>
 <translation id="7186840261985974511">מעטפה 12</translation>
@@ -3844,7 +3837,6 @@ Del</translation>
 <translation id="7489919936111034362">‏האחסון ב-Google Drive מלא</translation>
 <translation id="7490622939531327327">הבנה חכמה יותר של טפסים</translation>
 <translation id="7495528107193238112">התוכן הזה חסום. יש לפנות אל הבעלים של האתר כדי לפתור את הבעיה.</translation>
-<translation id="1314010941893038514">‏כשמבצעים רכישות ב-Brave, הארנק האלקטרוני ו-Pix יופיעו כאפשרויות</translation>
 <translation id="7499684925421947861">לאפשר ל-<ph name="ACTOR_NAME"/> להתחבר אל <ph name="DOMAIN"/> בשבילך?</translation>
 <translation id="7501663406926337752">האתר שבכתובת הזו סומן על ידי הארגון שלך</translation>
 <translation id="7502044688973049724">ניהול המידע</translation>
@@ -3967,7 +3959,6 @@ Del</translation>
 <translation id="7676840398262504532">הארגון שלך עוקב אחרי פעולות ההעתקה</translation>
 <translation id="767806704757698045">התכונה פועלת רק באתרים נתמכים</translation>
 <translation id="7678730592635586336">צילום מחדש של הסרטון</translation>
-<translation id="7679287273775285018">תשלום באמצעות הארנק האלקטרוני</translation>
 <translation id="4628681623692678085">‏הצגה וניהול של היסטוריית הגלישה בהגדרות Brave</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, בתוקף עד <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">משלוח</translation>
@@ -4042,7 +4033,6 @@ Del</translation>
 <translation id="7791543448312431591">הוספה</translation>
 <translation id="7798389633136518089">המדיניות לא הובאה בחשבון מפני שלא הוגדרה על-ידי מקור בענן.</translation>
 <translation id="7800304661137206267">החיבור מוצפן באמצעות <ph name="CIPHER"/> עם <ph name="MAC"/> לאימות הודעות ועם <ph name="KX"/> בתור מנגנון להחלפת מפתחות.</translation>
-<translation id="780228007282527248">כדי לשפר את החיפוש, אפשר להוסיף כרטיסייה או תמונה</translation>
 <translation id="7802523362929240268">האתר חוקי</translation>
 <translation id="7802989406998618639">יש להזין את קוד האבטחה בן <ph name="NUMBER_OF_DIGITS"/> הספרות שמופיע על <ph name="SIDE_OF_CARD"/> כדי שהבנק יוכל לאמת את זהותך</translation>
 <translation id="780301667611848630">לא תודה</translation>
@@ -4067,7 +4057,6 @@ Del</translation>
 <translation id="7844689747373518809">{COUNT,plural, =0{ללא}=1{אפליקציה אחת (<ph name="EXAMPLE_APP_1"/>)}=2{2 אפליקציות (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>)}one{# אפליקציות (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/> <ph name="AND_MORE"/>)}other{# אפליקציות (<ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/> <ph name="AND_MORE"/>)}}</translation>
 <translation id="7846161022626028328">אירעה שגיאה. אפשר לנסות שוב.</translation>
 <translation id="784623644169604270">אין פעילות מהתקופה האחרונה</translation>
-<translation id="7848926355794727168">פעולות אוטומטיות בדפדפן</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">האפשרות "תשלום אחר כך" לא זמינה במטבע הזה</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4106,6 +4095,7 @@ Del</translation>
 <translation id="7916162853251942238">Flexo Base</translation>
 <translation id="7916802424606434188">פתיחת חלון <ph name="WINDOW_INDEX"/>‏ (<ph name="NUM_TABS"/> כרטיסיות) בחלון חדש</translation>
 <translation id="791698251820376781">הארגון שלך לא מאפשר לך להיכנס</translation>
+<translation id="7918936720558783139">אפשר לממש את המבצע השמור באמצעות מילוי אוטומטי בקופה. <ph name="BEGIN_LINK"/>ניהול מבצעים<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">‏אפשר לשמור כרטיסים, אירועים ומידע אחר מדפים שצופים בהם – ולא רק מטפסים שממלאים. כך ניתן לגשת במהירות לכרטיסים, כמו כרטיסים לאירועים וכרטיסי מועדון לקוחות. הפרטים השמורים יכולים להופיע במכשירים שלך ובמוצרים שונים של Brave.</translation>
 <translation id="7930282586031445870">‏מסך התנאים וההגבלות של "קונים עכשיו, משלמים אחר כך (BNPL)" סגור.</translation>
 <translation id="7932035970207573919">כתובת בעבודה, <ph name="ADDRESS"/></translation>
@@ -4113,7 +4103,6 @@ Del</translation>
 <translation id="7932579305932748336">ציפוי</translation>
 <translation id="79338296614623784">עליך להזין מספר טלפון חוקי</translation>
 <translation id="8329449853370113380">‏<ph name="URL"/> רוצה להפעיל תוכן מוגן. זהות המכשיר שלך תאומת על-ידי Brave.</translation>
-<translation id="7935318582918952113">DOM Distiller</translation>
 <translation id="7935520077478121175">יש הרשאה להשתמש בחיישני התנועה</translation>
 <translation id="7937163678541954811">‏כדי שתהליך התשלום יהיה מהיר יותר, קוד האימות (CVC) של הכרטיס הזה יוצפן ויישמר במכשיר שלך</translation>
 <translation id="7937554595067888181">בתוקף עד <ph name="EXPIRATION_DATE_ABBR"/></translation>
@@ -4122,6 +4111,7 @@ Del</translation>
 <translation id="7942349550061667556">אדום</translation>
 <translation id="7943397946612013052">ההורדה נחסמה</translation>
 <translation id="7943893128817522649">האתר יכול לבקש הרשאה להוריד מספר קבצים באופן אוטומטי</translation>
+<translation id="7947144323420971076">בחירה באפשרות הזו תפעיל את השיתוף</translation>
 <translation id="7947285636476623132">יש לבדוק את שנת התפוגה ולנסות שוב</translation>
 <translation id="3227327027957060968">‏<ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, מקישים על Tab ואז על Enter כדי לקבל מידע על התכונות של Brave</translation>
 <translation id="7947964969544524438">‏שמירת מספר ה-KTN באופן מאובטח</translation>
@@ -4159,7 +4149,6 @@ Del</translation>
 <translation id="7997855386298213183">כרטיסיות משותפות</translation>
 <translation id="7999482381722829925">תיצור רשימת משימות לניקוי יסודי של כל החדרים בבית, לפי סדר עדיפויות, עם דגש על מקומות שנוטים לפספס</translation>
 <translation id="800218591365569300">מומלץ לסגור כרטיסיות או תוכניות אחרות וכך לפנות מקום בזיכרון.</translation>
-<translation id="8002230960325005199">הצגת האתרים הקשורים בכרטיסייה חדשה</translation>
 <translation id="8003046808285812021">'<ph name="SEARCH_TERMS"/>'</translation>
 <translation id="8004582292198964060">דפדפן</translation>
 <translation id="8009225694047762179">ניהול סיסמאות</translation>
@@ -4175,6 +4164,7 @@ Del</translation>
 <translation id="8029829038322015001">אדום 1</translation>
 <translation id="8032546467100845887">Transparency</translation>
 <translation id="8035152190676905274">עט</translation>
+<translation id="803703704549420287">ביטול המסננים</translation>
 <translation id="8037117624646282037">מי השתמש במכשיר לאחרונה</translation>
 <translation id="803771048473350947">קובץ</translation>
 <translation id="8038182528865038593">אדום 2</translation>
@@ -4199,7 +4189,6 @@ Del</translation>
 <translation id="8079976827192572403">אתר מסוכן</translation>
 <translation id="8086971161893892807">טיוטה</translation>
 <translation id="8087558780672230449">האפליקציה <ph name="APP_ORIGIN"/> נטענת כדי לעבד את התשלום ב-<ph name="MERCHANT_ORIGIN"/>.</translation>
-<translation id="8088680233425245692">הצגת הפריט נכשלה.</translation>
 <translation id="808894953321890993">שינוי הסיסמה</translation>
 <translation id="8091372947890762290">ההפעלה ממתינה בשרת</translation>
 <translation id="8092254339843485299">‏6x8 אינץ'</translation>
@@ -4247,6 +4236,7 @@ Del</translation>
 <translation id="8172809706700703589">תכין לי רשימת ציוד לנסיעה</translation>
 <translation id="8174047975335711832">מידע מהמכשיר</translation>
 <translation id="8175053171643471349">ניהול כרטיסי מועדון לקוחות</translation>
+<translation id="817536628389054635">הפרטים ליצירת קשר שמולאו: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">‏Brave מציע לשמור את הכרטיסים שלך בחשבון Brave כי התחברת לחשבון. אפשר לשנות את ההתנהגות הזאת בהגדרות.</translation>
 <translation id="8176440868214972690">מנהל המערכת של המכשיר הזה שלח מספר פרטים, כמו הגדרות ומדיניות, לאתרים הבאים.</translation>
 <translation id="818254048113802060">{0,plural, =1{הקובץ <ph name="FILE_NAME"/> נחסם מסיבה שקשורה לתוכן}one{<ph name="FILE_COUNT"/> קבצים נחסמו מסיבות שקשורות לתוכן}two{<ph name="FILE_COUNT"/> קבצים נחסמו מסיבות שקשורות לתוכן}other{<ph name="FILE_COUNT"/> קבצים נחסמו מסיבות שקשורות לתוכן}}</translation>
@@ -4360,6 +4350,7 @@ Del</translation>
 <translation id="8363502534493474904">לכבות את מצב הטיסה</translation>
 <translation id="8363929499301563123">‏קובצי Cookie של אתרים (מצב הכניסה יישמר באתרים שביקרת בהם לאחרונה)</translation>
 <translation id="8364627913115013041">לא מוגדר.</translation>
+<translation id="8364664414979300296">כדי לשפר את החיפוש, אפשר להוסיף כרטיסיות, תמונות ועוד</translation>
 <translation id="836616551641291797">מידע נוסף על ניהול הדפדפן</translation>
 <translation id="8367705492654390392">אפשר לשאול הכל</translation>
 <translation id="8368001212524806591">מעקב אחר המחיר</translation>
@@ -4482,6 +4473,7 @@ Del</translation>
 <translation id="8577348305244205642">הכרטיס הווירטואלי לא זמין</translation>
 <translation id="8579000896558714521">שינוי מקלדת ברירת המחדל</translation>
 <translation id="531351359448899534">‏נכנסת באמצעות שירות של Brave, כמו מנהל הסיסמאות</translation>
+<translation id="8580478010934016252">לאמצעי התשלום</translation>
 <translation id="8581064022803799721">הדף הזה נשמר בתיקייה <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">הוספת מספר טלפון</translation>
 <translation id="8587100480629037893">אין הרשאה למעקב אחר תנועות הידיים</translation>
@@ -4516,6 +4508,7 @@ Del</translation>
 <translation id="8663226718884576429">סיכום הזמנה, <ph name="TOTAL_LABEL"/>, פרטים נוספים</translation>
 <translation id="8663909737634214500">Optical Disc</translation>
 <translation id="8664326323360157684">מחיקת נתוני הגלישה מתבצעת…</translation>
+<translation id="8671317591140346153">כל פעילות הגלישה</translation>
 <translation id="8671519637524426245">הערך של <ph name="SECURE_DNS_SALT"/> לא עומד בדרישות הגודל.</translation>
 <translation id="867224526087042813">חתימה</translation>
 <translation id="8675446170353411473">מתבצעת העלאת קבצים אל <ph name="CLOUD_PROVIDER"/></translation>
@@ -4686,6 +4679,7 @@ Del</translation>
 <translation id="8975263830901772334">שמות הקבצים שמודפסים על ידך</translation>
 <translation id="8982884016487650216">‏הטעינה של קובץ ה-PDF הסתיימה</translation>
 <translation id="8983369100812962543">מעכשיו ניתן לשנות את הגודל של האפליקציה</translation>
+<translation id="8984453891367472218">מיון לפי קבוצות</translation>
 <translation id="8984785270737450103">האפשרות לשיתוף מושבתת כרגע</translation>
 <translation id="8985112471026018799">שמירת הכרטיס לצורך תשלום מהיר יותר</translation>
 <translation id="447219378802101672">‏<ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>, מקישים על Tab ואז על Enter כדי להציג את היסטוריית הגלישה ב-Brave</translation>
@@ -4763,7 +4757,6 @@ Del</translation>
 <translation id="91108059142052966">בהתאם למדיניות מנהל המערכת, שיתוף המסך באמצעות <ph name="APPLICATION_TITLE"/> מושבת כשמוצג תוכן סודי</translation>
 <translation id="9114101423898634479">‏הוספת מספר KTN</translation>
 <translation id="9114524666733003316">אישור הכרטיס מתבצע...</translation>
-<translation id="2628864952962474930">‏<ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, יש להקיש על Tab ואז על Enter להמשך התהליך ולהצגת פעילות רלוונטית בהיסטוריה ב-Brave</translation>
 <translation id="9119042192571987207">הועלה</translation>
 <translation id="9119764377203471454">אי אפשר לצרף קבצים</translation>
 <translation id="9120593907434185157">שמירת הכתובת</translation>
@@ -4789,6 +4782,7 @@ Del</translation>
 <translation id="9155211586651734179">ציוד האודיו הההיקפי מחובר</translation>
 <translation id="9157595877708044936">ההגדרה מתבצעת...</translation>
 <translation id="9158491153040481956">שינית לאחרונה סיסמה שנכללה במידע שדלף בפרצה באבטחת מידע. אם נתקלת בבעיה, מנהל הסיסמאות יכול לעזור לך להיכנס לחשבון.</translation>
+<translation id="9161172953291434881">האם לדעתך הנתונים שלך יהיו בטוחים באתר הזה?</translation>
 <translation id="9161794544616754735">{0,plural, =1{יכול להיות שהקובץ <ph name="FILE_NAME"/> מכיל תוכן רגיש}one{יכול להיות ש-<ph name="FILE_COUNT"/> קבצים מכילים תוכן רגיש}two{יכול להיות ש-<ph name="FILE_COUNT"/> קבצים מכילים תוכן רגיש}other{יכול להיות ש-<ph name="FILE_COUNT"/> קבצים מכילים תוכן רגיש}}</translation>
 <translation id="9162097962559874470">‫<ph name="ORIGIN"/> – כדי לצאת מהמסך המלא, צריך ללחוץ על |<ph name="ACCELERATOR"/>|</translation>
 <translation id="9163287596625611517">‏הודעה ב-Slack</translation>
@@ -4817,12 +4811,10 @@ Del</translation>
 <translation id="9192361865877479444">Metal (Matte)</translation>
 <translation id="9193018794001479794">יצירת פירוט</translation>
 <translation id="9194783551575429711">אפשר לשאול את <ph name="AI_ENGINE_NAME"/></translation>
-<translation id="6436745840109002184">‏כשהארגון מגביל את האפשרות לשמור בחשבון Brave, לא ניתן לשתף קבוצות של כרטיסיות או להצטרף אליהן</translation>
 <translation id="1909245870069628406">‏אפשר לגשת לסוגים אחרים של היסטוריית גלישה בחשבון Brave בכתובת <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>.</translation>
 <translation id="9199905725844810519">ההדפסה חסומה</translation>
 <translation id="9204089334327209740">אחרי שההעלאה תסתיים, אפשר יהיה לשנות את הקבצים ב-<ph name="CLOUD_PROVIDER"/>. הקבצים באחסון המקומי, כולל הקבצים באשפה, יוסרו באופן אוטומטי.</translation>
 <translation id="9205078245616868884">הנתונים שלך מוצפנים באמצעות ביטוי הסיסמה לסנכרון. יש להזין אותו כדי להתחיל בסנכרון.</translation>
-<translation id="9207861905230894330">הוספת הפריט נכשלה.</translation>
 <translation id="9209339767782560829">הייתה בעיה בשימוש באישור ההתחברות שלך.</translation>
 <translation id="9210152531668884481">אני בעניין</translation>
 <translation id="9213433120051936369">התאמה אישית של המראה</translation>

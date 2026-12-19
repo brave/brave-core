@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Aflați mai multe despre Widevine</translation>
-<translation id="3318169548229684688">să descarce un model de recunoaștere vocală (<ph name="DOWNLOAD_SIZE"/>) pentru a procesa vocea pe acest dispozitiv</translation>
+<translation id="1492721339708236137">să descarce un model de recunoaștere vocală (aproximativ 700 MB) pentru a procesa vocea pe acest dispozitiv</translation>
+<translation id="3438207944895781728">să înlocuiască modelul de recunoaștere vocală pentru limba engleză cu un model pentru limba engleză și alte limbi (aproximativ 700 MB) pentru a procesa vocea pe acest dispozitiv</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vă solicită să</translation>
 <translation id="3218385319396786393">Redarea automată a fost blocată pe această pagină</translation>
 <translation id="4988333904713528597">Redare automată întotdeauna pe <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="7404610376221341525">Căutarea Brave</translation>
 <translation id="8184318863960255706">Mai multe informații</translation>
 <translation id="780301667611848630">Nu, mulțumesc</translation>
-<translation id="1162706247109707219">Făcând clic pe OK, confirmați că instalarea browserului Brave NU va primi remedieri esențiale de securitate până când nu veți efectua actualizarea la Windows 10 sau la o versiune ulterioară. Acest avertisment NU va fi afișat din nou.</translation>
+<translation id="8676825130735205504">Făcând clic pe OK, confirmați că instalarea browserului Brave NU va primi remedieri esențiale de securitate până când nu veți efectua actualizarea la Windows 10 versiunea 1809 sau la o versiune ulterioară. Acest avertisment NU va fi afișat din nou.</translation>
 <translation id="2971591422768125177">Făcând clic pe OK, confirmați că instalarea browserului Brave NU va primi remedieri esențiale de securitate până când nu veți efectua actualizarea la macOS 13 sau la o versiune ulterioară. Acest avertisment NU va fi afișat din nou.</translation>
 <translation id="6020553119523541665">Această filă este activă într-o altă fereastră</translation>
 <translation id="4987392683074136770">Dacă dai clic pe filă, vei transfera conținutul său în această fereastră.</translation>
 <translation id="8355523213948477234">Buton de meniu afișare divizată</translation>
+<translation id="5676222075684431564">Previzualizare rapidă a unui link</translation>
 <translation id="6040143037577758943">Închide</translation>
 <translation id="6665472986740899785">Notificare Brave privind reclamele</translation>
 <translation id="5253166205743627564">Îți mulțumim pentru susținerea Brave Search făcând clic pe un anunț privat. Spre deosebire de Big Tech, noi măsurăm performanța anunțurilor în mod anonim pentru a-ți menține confidențialitatea.</translation>
@@ -179,9 +181,17 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="4375473250631001683">Ascundeți pictograma barei laterale</translation>
 <translation id="2613033293035359003">Ascundeți bara laterală</translation>
 <translation id="4233010476457917696">Afișați bara laterală</translation>
+<translation id="2366861772984716643">Afișează versiunea pentru mobil</translation>
+<translation id="2605900499867742421">Afișează versiunea pentru desktop</translation>
+<translation id="5096629228858841636">Deschide în panou</translation>
+<translation id="6323406350879995440">Deschide în filă</translation>
 <translation id="7829322605042304637">Pictograma de ascundere a barei laterale</translation>
 <translation id="7349915168363514678">Ascundeți bara laterală</translation>
 <translation id="5404213409401164238">Afișați bara laterală</translation>
+<translation id="6132192266829502401">Afișează versiunea pentru mobil</translation>
+<translation id="5216791116109025054">Afișează versiunea pentru desktop</translation>
+<translation id="7795485631246221742">Deschide în panou</translation>
+<translation id="7431031462514584914">Deschide în filă</translation>
 <translation id="9149866541089851383">Editează...</translation>
 <translation id="1181037720776840403">Elimină</translation>
 <translation id="7513769021866698486">Editați elementul</translation>
@@ -224,8 +234,14 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="208311458690012764">Nu este disponibilă nicio versiune arhivată</translation>
 <translation id="4515057635283480525">Internet Archive salvează versiunile anterioare ale multor pagini web. Vrei să cauți această pagină în Arhivă?</translation>
 <translation id="8252977752585110703">Ne pare rău, am verificat Internet Archive și nu are o versiune arhivată a acestei pagini.</translation>
+<translation id="8760033542299950706">Internet Archive are o versiune arhivată a acestei pagini.</translation>
+<translation id="9058191570984399120">Accesează versiunea arhivată</translation>
 <translation id="8748778103033196270">Caută în Arhivă</translation>
 <translation id="7369915833843501413">Se caută în Arhivă</translation>
+<translation id="7624590129416334752">Această pagină lipsește, dar este disponibilă o versiune arhivată</translation>
+<translation id="8866449065844831005">Te ducem la versiunea arhivată din <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Te ducem la versiunea arhivată.</translation>
+<translation id="5705005007579711853">Redirecționare în <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave vă este pus la dispoziție sub <ph name="BEGIN_LINK_MPL"/>Licența publică Mozilla 2.0<ph name="END_LINK_MPL"/> (MPL) și include <ph name="BEGIN_LINK_OSS"/>software cu sursă deschisă<ph name="END_LINK_OSS"/> sub diverse alte licențe.
         Puteți citi <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instrucțiuni privind modul în care să descărcați și să construiți pentru dvs.<ph name="END_LINK_BUILD_INSTRUCTIONS"/> exact <ph name="BEGIN_LINK_SOURCE_CODE"/>codul-sursă folosit la crearea acestei copii<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Marchează toate filele...</translation>
@@ -300,6 +316,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="480565261566115689">Minimizați filele</translation>
 <translation id="7194343495483122559">Extindeți filele</translation>
 <translation id="1199054713803577378">Minimizați filele</translation>
+<translation id="620063008506210600">Extinde arborele de file</translation>
+<translation id="4208654390747064450">Restrânge arborele de file</translation>
 <translation id="1337946268962884806">Comandă personalizată</translation>
 <translation id="8373664339577369248">comandă personalizată</translation>
 <translation id="8120600068258956006">Adăugați la Lista de redare</translation>
@@ -379,6 +397,7 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="7103144720752576727">Când este deschis, acesta va trimite automat titlurile și originea tuturor tab-urilor care nu sunt Incognito către Leo pentru a le clasifica. Dacă activezi și trimiterea conținutului paginii, sunt trimise și scurte fragmente din textul fiecărui tab.</translation>
 <translation id="3435896845095436175">Activează</translation>
 <translation id="9031526219709160683">Brave vă poate ajuta să optimizați setările de confidențialitate ale acestui site. Ați dori să revizuiți sugestiile Brave?</translation>
+<translation id="8460673600067363558">Brave poate ajusta automat setările de confidențialitate pe site-urile compatibile pentru o protecție maximă.</translation>
 <translation id="5739953050957336013">Sugestii de căutare</translation>
 <translation id="515462386448976244">Instrument de sugerare a setărilor de confidențialitate</translation>
 <translation id="6911328085206170823">Nu afișa pentru acest site</translation>
@@ -388,6 +407,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="6501807887341963552">Teme și culori</translation>
 <translation id="6724227215236550330">Parolele salvate vor apărea aici. Pentru a importa parole la <ph name="BRAND"/> pe acest dispozitiv, <ph name="BEGIN_LINK"/> selectează un fișier CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Pentru a importa parole la <ph name="BRAND"/> pe acest dispozitiv, selectează un fișier CSV</translation>
+<translation id="6818157257618475668">Completează automat parolele folosind Brave</translation>
+<translation id="7501197127389963009">Dezactivează această opțiune pentru ca Brave să nu mai completeze și să nu mai salveze parole (de exemplu, atunci când folosești un manager de parole terț).</translation>
 <translation id="8570228839666486945">IA la nivel de dispozitiv</translation>
 <translation id="7447041379556102185">Recunoaștere vocală pe dispozitiv</translation>
 <translation id="3456536577668402695">Căutările și conținutul paginilor sunt procesate pe acest dispozitiv. Nimic nu este trimis către Brave sau văzut de evaluatori umani.</translation>
@@ -397,6 +418,7 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="4250680216510889253">Nu</translation>
 <translation id="2356070529366658676">Întreabă-mă</translation>
 <translation id="4472575034687746823">Începeți</translation>
+<translation id="142389341645668510">Personalizează Brave</translation>
 <translation id="8081858229109418493">Nume profil și iconiță</translation>
 <translation id="6786747875388722282">Extensii</translation>
 <translation id="984275831282074731">Metode de plată</translation>
@@ -409,6 +431,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="1336940801687497203">Aceeași cu Windows</translation>
 <translation id="8721331068159819483">La fel ca macOS</translation>
 <translation id="4171684937791228083">Afișați mereu bara de instrumente în modul ecran complet</translation>
+<translation id="3623948252408240879">Mod de Noapte</translation>
+<translation id="391604213407228713">Forțează modul întunecat pentru conținutul web atunci când folosești modul întunecat în browser</translation>
 <translation id="5840822070878669614">Deschide Magazinul web Brave</translation>
 <translation id="1692470335103807198">Obține mai multe teme</translation>
 <translation id="2906510232093002459">Imagini implicite Brave</translation>
@@ -469,7 +493,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="4209092469652827314">Mare</translation>
 <translation id="2658845370685508484">Lățime completă</translation>
 <translation id="1215972473274650670">Utilizați fila orizontală derulabilă</translation>
-<translation id="5219886318310413094">Afișează filele fixate în toate ferestrele</translation>
+<translation id="5405586650297060187">File fixate partajate</translation>
+<translation id="3728057095856923016">Filele fixate vor fi partajate între toate ferestrele din același profil</translation>
 <translation id="2396127686705429331">Afișați butonul pentru marcaje</translation>
 <translation id="443318149139185498">Utilizați logo-ul din contur pe butonul meniului principal</translation>
 <translation id="2814998458708016836">Utilizați bara de adrese lată</translation>
@@ -605,7 +630,7 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="863171915776379000">Permite conectările Facebook și postările încorporate</translation>
 <translation id="7791141927430186653">Permite tweet-uri încorporate X (anterior denumită Twitter)</translation>
 <translation id="958971637207126733">Permite postări LinkedIn încorporate</translation>
-<translation id="1244912498725894944">Anumite setări pentru cookie-uri sunt gestionate de Brave Shields. Le poți vizualiza aici. &lt;a href="/content/braveShields"&gt;aici&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Unele setări pentru cookie-uri sunt gestionate de Brave Shields. Le poți vedea &lt;a href="chrome://settings/content/braveShields"&gt;aici&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Această setare este gestionată de Brave Shields.</translation>
 <translation id="352287031024189516">Această setare este gestionată de Google Sign-in.</translation>
 <translation id="8792121506918889955">Politică de manipulare IP WebRTC</translation>
@@ -617,7 +642,9 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="2224032129673914306">Căutare semantică în istoric</translation>
 <translation id="6045998903985162478">Indexează paginile pe care le vizitezi, astfel încât să le poți găsi cu ușurință în istoric, în filele deschise și în Leo.</translation>
 <translation id="3962946446120925966">Recunoaștere vocală pe dispozitiv</translation>
-<translation id="6408242130028978631">Descarcă un model de recunoaștere vocală (<ph name="DOWNLOAD_SIZE"/>) pentru ca site-urile să poată procesa vocea pe acest dispozitiv. Dezactivează această opțiune pentru a elimina modelul.</translation>
+<translation id="1496673868427056940">Descarcă un model de recunoaștere vocală (aproximativ 700 MB) pentru ca site-urile să poată procesa vocea pe acest dispozitiv. Alege „Dezactivat” pentru a elimina modelul.</translation>
+<translation id="8666678546361132282">Engleză</translation>
+<translation id="8740605753151105820">Engleză și alte limbi</translation>
 <translation id="5813105074916486721">Reținerea istoricului local</translation>
 <translation id="5671611745062206644">Cât timp stochează Brave istoria de navigare local</translation>
 <translation id="7184510058087008090">1 zi</translation>
@@ -669,6 +696,7 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="814018970995616154">Verifică URL într-o listă de siteuri nesigure stocată în Brave.</translation>
 <translation id="1144810021918451336">Nu te protejează de siteurile, descărcările și extensiile periculoase.</translation>
 <translation id="4905744245455598930">Protejează-te împotriva site-urilor, descărcărilor și extensiilor care sunt cunoscute ca fiind periculoase.</translation>
+<translation id="2662389865993375281">Blochează și extensiile semnalate ca malware de Socket.</translation>
 <translation id="5570470519803062774">Setări Site și Shields</translation>
 <translation id="410351446219883937">Redare automată</translation>
 <translation id="3512883292907992390">Permiteți site-urilor să redea automat videoclipurile</translation>

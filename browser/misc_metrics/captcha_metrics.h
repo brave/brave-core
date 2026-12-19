@@ -139,7 +139,7 @@ class CaptchaMetrics {
   static void RegisterPrefs(PrefRegistrySimple* registry);
 
   // Returns a page-load observer when captcha metrics collection is enabled
-  // and |profile| is a regular profile. Returns nullptr otherwise.
+  // and |profile| is a regular or incognito profile. Returns nullptr otherwise.
   static std::unique_ptr<page_load_metrics::PageLoadMetricsObserverInterface>
   CreatePageLoadMetricsObserver(Profile* profile);
 

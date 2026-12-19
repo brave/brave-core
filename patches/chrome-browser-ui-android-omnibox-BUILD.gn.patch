@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/android/omnibox/BUILD.gn b/chrome/browser/ui/android/omnibox/BUILD.gn
+index 664b3a8008dd96c718d389bbe6781f7da590a84a..99b942f966c7fc3f9988af6156602bcdec14d52f 100644
+--- a/chrome/browser/ui/android/omnibox/BUILD.gn
++++ b/chrome/browser/ui/android/omnibox/BUILD.gn
+@@ -505,6 +505,7 @@ android_resources("java_resources") {
+   ]
+ 
+   deps = [
++    "//brave/android:java_resources",
+     "//chrome/browser/ui/android/strings:ui_strings_grd",
+     "//components/browser_ui/strings/android:browser_ui_strings_grd",
+     "//components/browser_ui/styles/android:java_resources",

@@ -266,11 +266,12 @@ public class ContentFilteringFragment extends BravePreferenceFragment
     }
 
     @Override
-    public void onDestroy() {
+    public void onDestroyView() {
+        // Drops pending callbacks, which touch the view.
         if (mFilterListAndroidHandler != null) {
             mFilterListAndroidHandler.close();
             mFilterListAndroidHandler = null;
         }
-        super.onDestroy();
+        super.onDestroyView();
     }
 }

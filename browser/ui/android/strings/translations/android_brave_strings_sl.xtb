@@ -184,6 +184,11 @@
 <translation id="3559735673608367395">Ko se aplikacija zapre</translation>
 <translation id="9140049656798805345">Uniči podatke mesta zdaj</translation>
 <translation id="1680858055899097121">Ne ohranjaj zavihkov med sejami brskanja</translation>
+<translation id="3640032588085310280">Zaklep brskalnika</translation>
+<translation id="6801669043381499140">Zasebni zavihki so zaklenjeni</translation>
+<translation id="3923670775625289769">Odkleni zasebne zavihke</translation>
+<translation id="1898641817963032998">Odpri običajne zavihke</translation>
+<translation id="7948624720465979899">Zaklenite zasebne zavihke ali celotno aplikacijo Brave z zaklepom zaslona naprave</translation>
 <translation id="7142548388914389999">Dovoli analitiko izdelkov, ki varuje zasebnost (P3A)</translation>
 <translation id="5254037869598726291">Anonimizirani podatki P3A pomagajo Braveu oceniti splošno uporabo in zagotoviti, da izboljšujemo priljubljene funkcije.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -239,6 +244,13 @@
 <translation id="6277590914988156928">Prilagodite brskalnik po svojem okusu: tema, položaj naslovne vrstice, bližnjice in več.</translation>
 <translation id="7180865173735832675">Prilagodi</translation>
 <translation id="4485415417734000333">Uporabi privzeto</translation>
+<translation id="142389341645668510">Prilagodi Brave</translation>
+<translation id="157768355422369573">Naprej: bližnjica v orodni vrstici</translation>
+<translation id="3267408532523306551">Naprej: prilagodi meni</translation>
+<translation id="7192842096576108479">Naprej: tema</translation>
+<translation id="2453860139492968684">Dokončaj</translation>
+<translation id="4869146460927742717">Položaj naslovne vrstice</translation>
+<translation id="8595331512840078460">Pokaži spodnjo orodno vrstico</translation>
 <translation id="7818938154803162778">Seveda, pomagal bom</translation>
 <translation id="5298784657468199167">Pošljite poročila o zrušitvah</translation>
 <translation id="6188781052835527980">Pošljite anonimna diagnostična poročila, če pride do okvare ali zamrznitve.</translation>
@@ -388,8 +400,8 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="3974348661685061050">Poskusite brezplačno za 7 dni</translation>
 <translation id="5789441016350810005">Oglasi Brave se pošljejo, ko je brskalnik v ozadju.</translation>
 <translation id="7781069478569868053">Stran »Nov zavihek«</translation>
-<translation id="5927196110206824867">Sponzorirane slike v ozadju podpirajo poslanstvo družbe Brave, da gradi neodvisen in uporabniku prijazen splet. V nasprotju z velikimi tehnološkimi podjetji merimo uspešnost oglasov anonimno, da bi ohranili vašo zasebnost.</translation>
-<translation id="6165508094623778733">Preberite več</translation>
+<translation id="1368293912421988271">Sponzorirano</translation>
+<translation id="4087245663782762873">Pomagajte podpreti poslanstvo Brave pri gradnji neodvisnega spleta, ki daje prednost uporabnikom, s sponzoriranimi oglasi. Uspešnost oglasov merimo zasebno, ne da bi vas identificirali. <ph name="BEGIN_LINK"/>Izvedite več/Možnosti odjave<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Slike ozadja</translation>
 <translation id="8522669544471808198">Prikaži slike ozadja</translation>
 <translation id="6258554626602400736">Prikaži oglase na strani novega zavihka</translation>
@@ -484,7 +496,6 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="8903462729414407077">Prejemajte tedenske novice</translation>
 <translation id="7450323860390658083">Dobivajte obvestila o tem, katere spletne strani, ki jih obiščete, najbolj posegajo v vašo zasebnost.\n\nTo statistiko o zasebnosti lahko vidite le vi. Vaši podatki ali zgodovina brskanja nikoli ne zapustijo brskalnika Brave ali vaše naprave.</translation>
 <translation id="6170159749517116894">Vključite poročila o zasebnosti</translation>
-<translation id="1669047024429367828">Vidnost</translation>
 <translation id="5966707198760109579">Teden</translation>
 <translation id="8987927404178983737">Mesec</translation>
 <translation id="4302754476737420523">3 meseci</translation>
@@ -520,9 +531,16 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="8710601165725654801">Dinamične barve</translation>
 <translation id="7865194971711852999">Tema aplikacije se ujema z barvami ozadja</translation>
 <translation id="1383876407941801731">Išči</translation>
+<translation id="6165508094623778733">Preberite več</translation>
 <translation id="13296465911709339">Vaše besedilo je bilo kopirano v odložišče.</translation>
 <translation id="2735834606413553397">Javni naslov je bil kopiran v odložišče.</translation>
 <translation id="2977461003134694205">Statistika zasebnosti</translation>
+<translation id="5596627076506792578">Več možnosti</translation>
+<translation id="3679710115586761518">Poročilo o zasebnosti</translation>
+<translation id="1339885674700561397">Zaženi povzetek Brave</translation>
+<translation id="8967142489858814610">Skrij statistiko zasebnosti</translation>
+<translation id="2600529277811550000">Vaš povzetek Ščitov je pripravljen</translation>
+<translation id="8429031532928230614">Brave je bil zaposlen z blokiranjem vsega slabega za vas! <ph name="BEGIN_LINK"/>Oglejte si svoj povzetek<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Zasebnost</translation>
 <translation id="5705882733397021510">Pojdi nazaj</translation>
 <translation id="8450375131309292971">Povlecite za osvežitev</translation>
@@ -797,9 +815,6 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="4945690646623486292">Izberite omrežje</translation>
 <translation id="8006088103295786154">Dostop do denarnice Brave</translation>
 <translation id="5308380583665731573">Povezovanje</translation>
-<translation id="8030169304546394654">Prekinjeno</translation>
-<translation id="3423275441470187644">Zaupaj</translation>
-<translation id="2391762656119864333">Prekliči</translation>
 <translation id="3432029672560911238">Uporabniški račun</translation>
 <translation id="5753378322046059140">Preklopi račun</translation>
 <translation id="3897092660631435901">Meni</translation>
@@ -923,6 +938,7 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="616021855350068202">Inicializiraj kovnico</translation>
 <translation id="4377316227435786423">Inicializiraj račun</translation>
 <translation id="7474306790151660826">Inicializiraj multisig</translation>
+<translation id="2391762656119864333">Prekliči</translation>
 <translation id="363258595406850968">Nastavi overitelja</translation>
 <translation id="2091563464450586155">Kovnica v</translation>
 <translation id="1252941298291625577">Negativno stanje</translation>
@@ -955,7 +971,7 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="7751715172931488388">Dodajte pripomoček</translation>
 <translation id="7285167584112910782">Hitro dinamično iskanje Brave</translation>
 <translation id="2326703104633309781">Uporabite prevajalnik Brave</translation>
-<translation id="5802752138057422257">Zaznani so znaki, ki niso ASCII!</translation>
+<translation id="6980520267116175375">Zaznani so nepričakovani znaki</translation>
 <translation id="442709594176931966">Prikaži izvirno sporočilo</translation>
 <translation id="2239252396088484499">Prikaži sporočilo v kodiranju ASCII</translation>
 <translation id="4530494379350999373">Izvor</translation>
@@ -1124,11 +1140,18 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="1336494649091412226">Ste prepričani, da želite zapustiti Brave?</translation>
 <translation id="6061635824229591714">Uniči podatke mesta?</translation>
 <translation id="1265051174491933207">Brisanje bo izbrisalo podatke mesta in zaprlo vse zavihke '<ph name="SITE_NAME"/>'. Tega dejanja ni mogoče razveljaviti.</translation>
+<translation id="6723018374385654082">Razširitve niso na voljo na notranjih straneh</translation>
+<translation id="7139930474949607640">Nameščene razširitve</translation>
+<translation id="5734827796031203983">Nastavitve razširitev</translation>
+<translation id="4477067049793511066">Nastavitve razširitve</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ne more delovati na tej strani</translation>
+<translation id="2695943520968279338">Odkrijte razširitve</translation>
+<translation id="5600670687554041027">Podpora za razširitve je še vedno eksperimentalna. Nekatere razširitve niso zasnovane za mobilne naprave, zato morda ne bodo delovale po pričakovanjih.</translation>
+<translation id="8429928917752180743">Več možnosti za <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Pripeto</translation>
 <translation id="4426990318287827331">Uniči podatke</translation>
 <translation id="7942415993090181327">Zgodovina klepetov</translation>
 <translation id="6859935199732075666">Prikaži napake Varnega brskanja</translation>
-<translation id="2735247450315842119">Omogočite posnetke zaslona v zasebnih zavihkih</translation>
-<translation id="8420414929552321089">Če je omogočeno, bodo zasebni zavihki vidni tudi, ko je odprtih več aplikacij.</translation>
 <translation id="7956713633345437162">Mobilni zaznamki</translation>
 <translation id="7984508421152399880">Kupi zdaj</translation>
 <translation id="6261139507111008244">Podprite naše poslanstvo &amp; odprtokodno delo</translation>

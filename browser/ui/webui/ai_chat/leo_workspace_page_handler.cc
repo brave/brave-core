@@ -5,16 +5,20 @@
 
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_page_handler.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/types/expected.h"
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_ui.h"
 #include "brave/components/ai_chat/core/common/leo_workspace_util.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -22,10 +26,15 @@
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "net/http/http_response_headers.h"
 #include "printing/buildflags/buildflags.h"
+#include "printing/printing_utils.h"
 #include "services/network/public/cpp/header_util.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+
+#if BUILDFLAG(ENABLE_PDF)
+#include "brave/browser/ai_chat/pdf_text_extractor.h"
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 #if BUILDFLAG(ENABLE_PRINTING)
 #include <variant>
@@ -218,5 +227,43 @@ void LeoWorkspacePageHandler::PrintFileToPdf(
       base::unexpected("Printing is not supported on this platform"));
 #endif  // BUILDFLAG(ENABLE_PRINTING)
 }
+
+void LeoWorkspacePageHandler::ExtractPdfText(mojo_base::BigBuffer pdf,
+                                             ExtractPdfTextCallback callback) {
+#if BUILDFLAG(ENABLE_PDF)
+  if (!printing::LooksLikePdf(pdf.byte_span())) {
+    std::move(callback).Run(base::unexpected("The file is not a PDF"));
+    return;
+  }
+  auto extractor = std::make_unique<PdfTextExtractor>();
+  PdfTextExtractor* extractor_ptr = extractor.get();
+  pdf_text_extractors_.push_back(std::move(extractor));
+  extractor_ptr->ExtractText(
+      web_ui_->GetWebContents()->GetBrowserContext(),
+      base::ToVector(pdf.byte_span()), FILE_PATH_LITERAL("pdf"),
+      base::BindOnce(&LeoWorkspacePageHandler::OnPdfTextExtracted,
+                     weak_ptr_factory_.GetWeakPtr(), extractor_ptr,
+                     std::move(callback)));
+#else
+  std::move(callback).Run(
+      base::unexpected("Reading PDFs is not supported on this platform"));
+#endif  // BUILDFLAG(ENABLE_PDF)
+}
+
+#if BUILDFLAG(ENABLE_PDF)
+void LeoWorkspacePageHandler::OnPdfTextExtracted(
+    PdfTextExtractor* extractor,
+    ExtractPdfTextCallback callback,
+    std::optional<std::string> text) {
+  std::erase_if(pdf_text_extractors_,
+                [extractor](const auto& e) { return e.get() == extractor; });
+  if (!text) {
+    std::move(callback).Run(
+        base::unexpected("The text of the PDF could not be extracted"));
+    return;
+  }
+  std::move(callback).Run(base::ok(std::move(*text)));
+}
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 }  // namespace ai_chat

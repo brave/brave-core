@@ -122,9 +122,6 @@ tools/cr/ @brave/chromium-rebase-team
 tools/recipes/ @brave/chromium-rebase-team
 infra/ @brave/chromium-rebase-team
 
-# Android tests
-android/android_browser_tests.gni @brave/android-tests-reviewers
-
 # Android res
 android/java/res @brave/Android
 

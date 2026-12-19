@@ -26,8 +26,14 @@ jest.mock('../header', () => ({
 
 jest.mock('../conversations_list', () => ({
   __esModule: true,
-  default: (props: { setIsConversationsListOpen: (open: boolean) => void }) => (
-    <button onClick={() => props.setIsConversationsListOpen(false)}>
+  default: (props: {
+    coversConversation?: boolean
+    setIsConversationsListOpen: (open: boolean) => void
+  }) => (
+    <button
+      data-covers-conversation={props.coversConversation}
+      onClick={() => props.setIsConversationsListOpen(false)}
+    >
       close list
     </button>
   ),
@@ -119,11 +125,65 @@ describe('Main', () => {
     visibility.mockRestore()
   })
 
+  it('tells the side panel list that it covers the conversation', async () => {
+    const { result, click } = await renderMain(false)
+    await click('open list')
+    expect(result.getByText('close list')).toHaveAttribute(
+      'data-covers-conversation',
+      'true',
+    )
+  })
+
   it('stays visible in the full page, where the list is beside it', async () => {
     const { result, reportConversationIsVisible, click } =
       await renderMain(true)
     await click('open list')
     expect(result.queryByText('close list')).toBeNull()
     expect(reportConversationIsVisible.mock.calls).toEqual([[true]])
+  })
+
+  describe('tools menu', () => {
+    // Puts `text` in the input with the cursor at its end, as if `inputType`
+    // (e.g. typing or pasting) just put `data` there.
+    const enterText = async (
+      result: ReturnType<typeof render>,
+      text: string,
+      init: InputEventInit,
+    ) => {
+      const editor = result.getByTestId('leo-input')
+      await act(async () => {
+        editor.textContent = text
+        const range = document.createRange()
+        range.setStart(editor.firstChild!, text.length)
+        window.getSelection()!.removeAllRanges()
+        window.getSelection()!.addRange(range)
+        editor.dispatchEvent(
+          new InputEvent('input', { bubbles: true, ...init }),
+        )
+      })
+    }
+
+    const getToolsMenu = (result: ReturnType<typeof render>) =>
+      result.container
+        .querySelector('.toolsMenuFooter')!
+        .closest('leo-buttonmenu')
+
+    it('opens when a / is typed at the start of the input', async () => {
+      const { result } = await renderMain(false)
+
+      await enterText(result, '/', { inputType: 'insertText', data: '/' })
+
+      await waitFor(() =>
+        expect(getToolsMenu(result)).toHaveProperty('isOpen', true),
+      )
+    })
+
+    it('stays closed when text starting with a / is pasted', async () => {
+      const { result } = await renderMain(false)
+
+      await enterText(result, '/usr/bin', { inputType: 'insertFromPaste' })
+
+      expect(getToolsMenu(result)).toHaveProperty('isOpen', false)
+    })
   })
 })

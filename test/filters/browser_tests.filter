@@ -153,6 +153,7 @@
 -AttemptFormFillingToolPreClickTest.*
 -AttemptFormFillingToolTest.*
 -AttemptOtpFillingToolBrowserTest.*
+-AttemptOtpFillingToolEndToEndBrowserTest.*
 -AudioControllerBrowserTest.CreatedOnSessionStart
 -AudioProcessMlModelForwarderBrowserTest.TriggerRegistrationWithOptimizationGuide
 -AutofillPrivateApi*Test*.*
@@ -1938,6 +1939,7 @@
 -DataSaverForWorkerBrowserTest.FetchFromServiceWorkerControlledPage_NoFetchHandler/1
 -DataSaverForWorkerBrowserTest.FetchFromServiceWorkerControlledPage_PassThrough/1
 -DataSaverWithServerBrowserTest.ReloadPage
+-GenericMimeHandlerBrowserTest.CSPSandboxDoesNotStoreClearedClientHints
 -QUICClientHintsTest.BasicQUICAlps
 -RedirectUaReductionBrowserTest.NormalRedirectRequest
 -SameOriginUaReductionBrowserTest.IframeRequestUaReduction
@@ -2200,6 +2202,7 @@
 -FileSystemAccessBrowserTest.SafeBrowsing
 -FileSystemAccessBrowserTestForWebUI.*
 -FileSystemAccessDeepScanningBrowserTest.*
+-FileSystemAccessMinWindowSizeBrowserTest.ShowOpenFileThenResizeSmall
 -FileSystemAccessRestorePermissionBubbleViewTest.ShowFileSystemAccessDialog
 -FileSystemObserverTest.ErrorsAfterPermissionsAreRevoked
 -FileSystemObserverTest.ErrorsAfterRevokeAllActiveGrants
@@ -2327,6 +2330,14 @@
 -PinnedTabServiceBrowserTest.MultipleWindowsCloseFirstPinnedTabViaAccelerator
 -PinnedTabServiceBrowserTest.MultipleWindowsCloseLastPinnedTabViaAccelerator
 -TabGroupEditorBubbleViewCopyLinksBrowserTest.CopyLinks_FeatureEnabled_CopiesValidUrls
+
+# #shared-pinned-tabs
+# Shared pinned tabs are on by default, and SharedPinnedTabService crashes when
+# these tests duplicate pinned tabs or move them between windows.
+# https://github.com/brave/brave-browser/issues/62953
+-All/BaseTabStripFocusModeTest.MoveGroupAndPinnedTabsToNewWindowPreservesFocus/*
+-ExtensionTabsTest.TabsMovePinnedBoundaryAcrossWindows
+-TabStripModelBrowserTest.CommandDuplicateSelected
 
 # #restore-last-session-windows
 # This test fails because we default kRestoreOnStartup to "continue where you
@@ -2789,6 +2800,7 @@
 -All/WebUIToolbarWebViewPermissionBrowserTest.PermissionChipE2E/*
 -IncognitoClearBrowsingDataDialogWebUIAvatarOverflowTest.*
 -InitialWebUIUnboundPrerenderBrowserTest.*
+-OmniboxWebUIPopupDeferUntilFirstTabPaintWebUILocationBarBrowserTest.DefersUntilActiveTabFirstPaint
 -SearchAIModeSignInPromoControllerWebUIAvatarOverflowBrowserTest.*
 -SigninViewControllerWebUIAvatarOverflowBrowserTest.*
 -WebUIAppMenuBrowserTest.AppMenuState

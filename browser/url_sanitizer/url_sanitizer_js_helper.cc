@@ -6,8 +6,6 @@
 #include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
 
 #include "base/check.h"
-#include "base/feature_list.h"
-#include "brave/browser/brave_browser_features.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "content/public/browser/render_frame_host.h"
@@ -18,9 +16,6 @@ namespace brave {
 std::optional<GURL> SanitizeURLForJsApi(
     content::RenderFrameHost* render_frame_host,
     const GURL& url) {
-  if (!base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs)) {
-    return std::nullopt;
-  }
   CHECK(render_frame_host);
   CHECK(render_frame_host->GetBrowserContext());
   auto* url_sanitizer_service =

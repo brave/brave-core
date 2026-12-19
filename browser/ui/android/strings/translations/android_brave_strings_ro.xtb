@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Când aplicația se închide</translation>
 <translation id="9140049656798805345">Distruge datele site-ului acum</translation>
 <translation id="1680858055899097121">Nu păstra paginile între sesiunile de navigare</translation>
+<translation id="3640032588085310280">Blocare browser</translation>
+<translation id="6801669043381499140">Tab-urile Incognito sunt blocate</translation>
+<translation id="3923670775625289769">Deblochează tab-urile Incognito</translation>
+<translation id="1898641817963032998">Deschide tab-uri normale</translation>
+<translation id="7948624720465979899">Blochează tab-urile Incognito sau întreaga aplicație Brave cu blocarea ecranului dispozitivului tău</translation>
 <translation id="7142548388914389999">Permiteți datele de analiză referitoare la produs cu menținerea confidențialități (P3A)</translation>
 <translation id="5254037869598726291">Datele analitice anonime despre produs, cu protejarea confidențialității (P3A), ajută Brave să facă estimări privind utilizarea globală și să se asigure că îmbunătățește funcțiile utilizate la scară largă.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Personalizează browserul după preferințe: temă, poziția barei de adrese, scurtături și multe altele.</translation>
 <translation id="7180865173735832675">Personalizează</translation>
 <translation id="4485415417734000333">Folosește setările implicite</translation>
+<translation id="142389341645668510">Personalizează Brave</translation>
+<translation id="157768355422369573">Următorul: Comandă rapidă din bara de instrumente</translation>
+<translation id="3267408532523306551">Următorul: Personalizează meniul</translation>
+<translation id="7192842096576108479">Următorul: Temă</translation>
+<translation id="2453860139492968684">Terminați</translation>
+<translation id="4869146460927742717">Poziția barei de adrese</translation>
+<translation id="8595331512840078460">Afișează bara de instrumente de jos</translation>
 <translation id="7818938154803162778">Sigur, voi ajuta</translation>
 <translation id="5298784657468199167">Trimiteți rapoarte de crash</translation>
 <translation id="6188781052835527980">Trimiteți rapoarte de diagnostic anonime în caz că întâmpinați erori sau blocaje.</translation>
@@ -387,8 +399,8 @@ Sigur doriți să faceți acest lucru?</translation>
 <translation id="3974348661685061050">Încercați gratuit timp de 7 zile</translation>
 <translation id="5789441016350810005">Brave Ads trimise atunci când browser-ul este în fundal</translation>
 <translation id="7781069478569868053">Pagină filă nouă</translation>
-<translation id="5927196110206824867">Imaginile de fundal sponsorizate susțin misiunea Brave de a construi un web independent, centrat pe utilizator. Spre deosebire de marile companii de tehnologie, măsurăm performanța reclamelor în mod anonim, pentru a vă proteja confidențialitatea.</translation>
-<translation id="6165508094623778733">Aflați mai multe</translation>
+<translation id="1368293912421988271">Sponsorizat</translation>
+<translation id="4087245663782762873">Ajută la susținerea misiunii Brave de a construi un Web independent, centrat pe utilizator, cu Reclame sponsorizate. Măsurăm performanța reclamelor în mod privat, fără a te identifica. <ph name="BEGIN_LINK"/>Află mai multe/Opțiuni de dezactivare<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Imagini de fundal</translation>
 <translation id="8522669544471808198">Afișare imagini de fundal</translation>
 <translation id="6258554626602400736">Arată filă nouă pentru reclame</translation>
@@ -486,7 +498,6 @@ Sigur doriți să faceți acest lucru?</translation>
 <translation id="8903462729414407077">Primiți actualizări săptămânale</translation>
 <translation id="7450323860390658083">Informați-vă care dintre site-urile accesate încalcă cel mai mult confidențialitatea.\n\nNumai dvs. puteți vedea aceste statistici de confidențialitate. Browserul Brave nu permite niciodată ca datele cu caracter personal sau istoricul de navigare să părăsească dispozitivul dvs.</translation>
 <translation id="6170159749517116894">Activați rapoartele de confidențialitate</translation>
-<translation id="1669047024429367828">Vizibilitate</translation>
 <translation id="5966707198760109579">Săptămâna</translation>
 <translation id="8987927404178983737">Lună</translation>
 <translation id="4302754476737420523">3 luni</translation>
@@ -522,9 +533,16 @@ Sigur doriți să faceți acest lucru?</translation>
 <translation id="8710601165725654801">Culori dinamice</translation>
 <translation id="7865194971711852999">Tema aplicației se potrivește cu culorile imaginii de fundal</translation>
 <translation id="1383876407941801731">Caută</translation>
+<translation id="6165508094623778733">Aflați mai multe</translation>
 <translation id="13296465911709339">Textul dumneavoastră a fost copiat în clipboard.</translation>
 <translation id="2735834606413553397">Adresa publică a fost copiată în clipboard.</translation>
 <translation id="2977461003134694205">Statistici confidențialitate</translation>
+<translation id="5596627076506792578">Mai multe opțiuni</translation>
+<translation id="3679710115586761518">Raport de confidențialitate</translation>
+<translation id="1339885674700561397">Lansează rezumatul Brave</translation>
+<translation id="8967142489858814610">Ascunde statisticile de confidențialitate</translation>
+<translation id="2600529277811550000">Rezumatul Shields este gata</translation>
+<translation id="8429031532928230614">Brave a fost ocupat să blocheze lucrurile rele pentru tine! <ph name="BEGIN_LINK"/>Vezi rezumatul<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Politica de Confidențialitate</translation>
 <translation id="5705882733397021510">Înapoi</translation>
 <translation id="8450375131309292971">Trage pentru a reîmprospăta</translation>
@@ -799,9 +817,6 @@ Dacă nu acceptați această solicitare, nu se va realiza reconectarea la VPN, i
 <translation id="4945690646623486292">Selectați rețeaua</translation>
 <translation id="8006088103295786154">Accesați portofelul Brave</translation>
 <translation id="5308380583665731573">Conectare</translation>
-<translation id="8030169304546394654">Deconectat</translation>
-<translation id="3423275441470187644">De încredere</translation>
-<translation id="2391762656119864333">Revocați</translation>
 <translation id="3432029672560911238">Cont utilizator</translation>
 <translation id="5753378322046059140">Schimbați contul</translation>
 <translation id="3897092660631435901">Meniu</translation>
@@ -925,6 +940,7 @@ Dacă nu acceptați această solicitare, nu se va realiza reconectarea la VPN, i
 <translation id="616021855350068202">Inițializați emisia</translation>
 <translation id="4377316227435786423">Inițializați contul</translation>
 <translation id="7474306790151660826">Inițializați multisig</translation>
+<translation id="2391762656119864333">Revocați</translation>
 <translation id="363258595406850968">Setați autoritatea</translation>
 <translation id="2091563464450586155">Emiteți la</translation>
 <translation id="1252941298291625577">Epuizați</translation>
@@ -957,7 +973,7 @@ Dacă nu acceptați această solicitare, nu se va realiza reconectarea la VPN, i
 <translation id="7751715172931488388">Adăugați widget</translation>
 <translation id="7285167584112910782">Căutare rapidă Brave</translation>
 <translation id="2326703104633309781">Utilizați Brave Traducere</translation>
-<translation id="5802752138057422257">Caractere NON-ASCII detectate!</translation>
+<translation id="6980520267116175375">Caractere neașteptate detectate</translation>
 <translation id="442709594176931966">Vizualizați mesajul original</translation>
 <translation id="2239252396088484499">Vizualizați mesajul în cod ASCII</translation>
 <translation id="4530494379350999373">Origine</translation>
@@ -1126,11 +1142,18 @@ Dacă nu acceptați această solicitare, nu se va realiza reconectarea la VPN, i
 <translation id="1336494649091412226">Sunteți sigur că vreți să părăsiți Brave?</translation>
 <translation id="6061635824229591714">Distruge datele asociate site-ului?</translation>
 <translation id="1265051174491933207">Distrugerea va șterge datele asociate site-ului și va închide toate filele „<ph name="SITE_NAME"/>”. Această acțiune nu poate fi anulată.</translation>
+<translation id="6723018374385654082">Extensiile nu sunt disponibile pe paginile interne</translation>
+<translation id="7139930474949607640">Extensii instalate</translation>
+<translation id="5734827796031203983">Setări extensii</translation>
+<translation id="4477067049793511066">Setări extensie</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> nu poate rula pe această pagină</translation>
+<translation id="2695943520968279338">Descoperă extensii</translation>
+<translation id="5600670687554041027">Suportul pentru extensii este încă experimental. Unele extensii nu sunt create pentru mobil, așa că este posibil să nu funcționeze conform așteptărilor.</translation>
+<translation id="8429928917752180743">Mai multe opțiuni pentru <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Fixată</translation>
 <translation id="4426990318287827331">Distruge date</translation>
 <translation id="7942415993090181327">Istoricul conversațiilor</translation>
 <translation id="6859935199732075666">Afișează erorile de navigare sigură</translation>
-<translation id="2735247450315842119">Permite capturi de ecran în filele private</translation>
-<translation id="8420414929552321089">Dacă este permis, filele private vor fi vizibile și atunci când sunt deschise mai multe aplicații.</translation>
 <translation id="7956713633345437162">Marcaje mobile</translation>
 <translation id="7984508421152399880">Cumpără acum</translation>
 <translation id="6261139507111008244">Sprijiniți-ne misiunea &amp; muncă open-source</translation>

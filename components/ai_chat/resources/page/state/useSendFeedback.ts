@@ -47,6 +47,7 @@ export const defaultSendFeedbackState: SendFeedbackState = {
  */
 export default function useSendFeedback(
   api: ConversationAPI,
+  isThread: boolean,
 ): SendFeedbackState {
   const aiChat = useAIChat()
 
@@ -122,7 +123,16 @@ export default function useSendFeedback(
   )
 
   // Listen to ratings requests from the child frame
-  aiChat.api.useRateMessage(handleRateMessage, [])
+  aiChat.api.useRateMessage(
+    (turnUuid, isLiked, threadUuid) => {
+      // Already handled by the parent context, which renders the rating UI.
+      if (isThread) {
+        return
+      }
+      handleRateMessage(turnUuid, isLiked, threadUuid)
+    },
+    [isThread],
+  )
 
   function handleFeedbackFormCancel() {
     setIsFeedbackFormVisible(false)

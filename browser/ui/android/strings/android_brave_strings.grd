@@ -516,12 +516,6 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_POPULAR_SUBTITLE" desc="Text for Brave News settings popular sources subtitle">
         Ranked list of sources
       </message>
-      <message name="IDS_SUGGESTIONS" desc="Text for Brave News settings suggestions">
-        Suggestions
-      </message>
-      <message name="IDS_SUGGESTIONS_SUBTITLE" desc="Text for Brave News settings suggestions subtitle">
-        Some sources you might like
-      </message>
       <message name="IDS_CHANNELS" desc="Text for Brave News settings channels">
         Channels
       </message>
@@ -952,9 +946,6 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_BRAVE_SHIELDS_ONBOARDING_TITLE" desc="Title for brave shield page">
         Brave Shields
       </message>
-      <message name="IDS_TERMS_OF_SERVICE" desc="Text for terms of service">
-        Terms of Service
-      </message>
       <message name="IDS_START_BROWSING" desc="Text for start browsing button">
         Start browsing
       </message>
@@ -1009,18 +1000,6 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_DISMISS_SEARCH_PROMO" desc="Omnibox brave search promo dismiss button text">
         Dismiss
       </message>
-      <message name="IDS_BRAVE_UI_MONTH_JAN" desc="Name of a month">JANUARY</message>
-      <message name="IDS_BRAVE_UI_MONTH_FEB" desc="Name of a month">FEBRUARY</message>
-      <message name="IDS_BRAVE_UI_MONTH_MAR" desc="Name of a month">MARCH</message>
-      <message name="IDS_BRAVE_UI_MONTH_APR" desc="Name of a month">APRIL</message>
-      <message name="IDS_BRAVE_UI_MONTH_MAY" desc="Name of a month">MAY</message>
-      <message name="IDS_BRAVE_UI_MONTH_JUN" desc="Name of a month">JUNE</message>
-      <message name="IDS_BRAVE_UI_MONTH_JUL" desc="Name of a month">JULY</message>
-      <message name="IDS_BRAVE_UI_MONTH_AUG" desc="Name of a month">AUGUST</message>
-      <message name="IDS_BRAVE_UI_MONTH_SEP" desc="Name of a month">SEPTEMBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_OCT" desc="Name of a month">OCTOBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_NOV" desc="Name of a month">NOVEMBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_DEC" desc="Name of a month">DECEMBER</message>
       <message name="IDS_BRAVE_UI_BRAVE_REWARDS" desc="Menu item and title for Brave Rewards Settings. [CHAR-LIMIT=27]">
         Brave Rewards
       </message>
@@ -1387,7 +1366,7 @@ Are you sure you want to do this?
         Show Brave Stats
       </message>
       <message name="IDS_SHOW_FREQUENTLY_VISITED_SITES" desc="Option to make the top sites widget show frequently visited sites">
-        Show frequently visited sites
+        Show frequently visited
       </message>
       <message name="IDS_SHOW_FAVORITES" desc="Option to make the top sites widget show favorites (pinned shortcuts)">
         Show favorites
@@ -1787,9 +1766,6 @@ Are you sure you want to do this?
       </message>
       <message name="IDS_NTP_RECAP_BANNER_TEXT" desc="Body of the new tab page banner announcing the Shields recap page. The text between the link tags is underlined; tapping the banner opens the recap.">
         Brave has been busy blocking the bad stuff for you! <ph name="BEGIN_LINK">&lt;link&gt;</ph>See your recap<ph name="END_LINK">&lt;/link&gt;</ph>
-      </message>
-      <message name="IDS_PRIVACY_POLICY" desc="Brave rewards tos text">
-        Privacy Policy
       </message>
       <message name="IDS_GO_BACK" desc="Go back button text">
         Go Back
@@ -3786,9 +3762,6 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     </message>
     <message name="IDS_BRAVE_MENU_SHRED_TEXT" desc="Shred menu item text to delete browsing data securely.">
       Shred site data
-    </message>
-    <message name="IDS_BRAVE_MENU_EXTENSIONS_UNAVAILABLE_ON_INTERNAL_PAGES" desc="Subtitle shown under the Extensions menu item when the current page is an internal browser page.">
-      Extensions are not available on internal pages
     </message>
     <message name="IDS_BRAVE_EXTENSIONS_MENU_INSTALLED_EXTENSIONS" desc="Header of the list of installed extensions in the extensions menu sheet and in the extensions settings.">
       Installed extensions
