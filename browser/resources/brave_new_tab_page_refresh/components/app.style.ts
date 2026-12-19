@@ -9,6 +9,7 @@ import { scoped } from '$web-common/scoped_css'
 export const narrowBreakpoint = '900px'
 export const threeColumnBreakpoint = '1275px'
 export const horizontalContentPadding = 24
+export const captionInlineMargin = 16
 
 const captionMinHeight = 30
 
@@ -190,8 +191,8 @@ export const style = scoped.css`
       inset-block-end: anchor(end);
       inset-inline-end: anchor(start);
       inset-inline-start: 0;
-      margin-inline-start: 16px;
-      margin-inline-end: 16px;
+      margin-inline-start: ${captionInlineMargin}px;
+      margin-inline-end: ${captionInlineMargin}px;
 
       min-width: fit-content;
       min-height: ${captionMinHeight}px;

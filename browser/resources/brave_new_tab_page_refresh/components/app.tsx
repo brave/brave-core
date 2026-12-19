@@ -18,7 +18,7 @@ import { WidgetStack } from './widgets/widget_stack'
 import { useSearchLayoutReady, useWidgetLayoutReady } from './app_layout_ready'
 import useMediaQuery from '$web-common/useMediaQuery'
 
-import { style, threeColumnBreakpoint } from './app.style'
+import { style, threeColumnBreakpoint, captionInlineMargin } from './app.style'
 import { useCurrentBackground } from '../context/background_context'
 
 // <if expr="enable_ai_chat">
@@ -71,9 +71,9 @@ export function App() {
         ? main.clientWidth - widgets.offsetLeft - widgets.offsetWidth
         : widgets.offsetLeft
 
-      // Account for both 16px inline margins.
       const requiredSpace =
-        Math.max(logo.offsetWidth, disclosure?.offsetWidth ?? 0) + 32
+        Math.max(logo.offsetWidth, disclosure?.offsetWidth ?? 0)
+        + 2 * captionInlineMargin
       // CSS anchor positioning can retain the last successful fallback after
       // resizing. Disable the fallback when the preferred position fits.
       if (
