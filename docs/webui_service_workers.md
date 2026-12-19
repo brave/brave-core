@@ -69,3 +69,12 @@ worker client and the worker never serves anything for that host.
 There's normally a shortcut for WebUI navigation - opting into service worker
 registration means all requests will go through the full navigation stack, so
 only opt in WebUIs which need a service worker.
+
+### No navigation can be redirected into WebUI
+
+When the worker doesn't answer a navigation, its data source serves it instead.
+Both the worker and that fallback only ever see navigations that started at the
+opted-in URL. `ChildProcessSecurityPolicyImpl::CanRedirectToURL()` refuses every
+redirect to a WebUI URL (`chrome://`, `chrome-untrusted://` or `devtools://`),
+including one whose safety check was bypassed, e.g. an extension's. That covers
+a worker's own `Response.redirect()` to any WebUI URL, its own host's too.

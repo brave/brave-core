@@ -1,0 +1,22 @@
+diff --git a/content/browser/security/cpsp/child_process_security_policy_impl.cc b/content/browser/security/cpsp/child_process_security_policy_impl.cc
+index abac6444fea518fde6572ff02a135df10d37ce1d..44b70293b9db3a59e865c2a68c5bf6258f49d0df 100644
+--- a/content/browser/security/cpsp/child_process_security_policy_impl.cc
++++ b/content/browser/security/cpsp/child_process_security_policy_impl.cc
+@@ -55,6 +55,7 @@
+ #include "content/public/common/content_client.h"
+ #include "content/public/common/content_features.h"
+ #include "content/public/common/url_constants.h"
++#include "content/public/common/url_utils.h"
+ #include "net/base/filename_util.h"
+ #include "net/base/url_util.h"
+ #include "net/net_buildflags.h"
+@@ -1999,6 +2000,9 @@ bool ChildProcessSecurityPolicyImpl::CanRequestURL(ChildProcessId child_id,
+ }
+ 
+ bool ChildProcessSecurityPolicyImpl::CanRedirectToURL(const GURL& url) {
++  if (HasWebUIScheme(url)) {
++    return false;
++  }
+   if (!url.is_valid()) {
+     return false;  // Can't redirect to invalid URLs.
+   }
