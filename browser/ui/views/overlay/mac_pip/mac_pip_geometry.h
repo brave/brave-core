@@ -78,7 +78,7 @@ inline Corner NearestCorner(Rect frame, Rect work) {
 }
 
 // Never request a change to the media size. If the display is smaller than
-// Chromium's minimum, keep the top of the window with its controls reachable.
+// Chromium's minimum, keep the upper-right close control reachable.
 inline Rect PlaceAtCorner(Rect frame, Rect work, Corner corner,
                           double margin = kMargin) {
   if (!IsValid(frame) || !IsValid(work) || !std::isfinite(margin))
@@ -91,18 +91,20 @@ inline Rect PlaceAtCorner(Rect frame, Rect work, Corner corner,
                      corner == Corner::kUpperRight;
   const bool top = corner == Corner::kUpperLeft ||
                    corner == Corner::kUpperRight;
-  frame.x = work.x + (right ? dx - mx : mx);
-  frame.y = work.y + (top ? dy - my : my) + std::min(0.0, work.height - frame.height);
+  frame.x = work.x + (right ? dx - mx : mx) +
+            std::min(0.0, work.width - frame.width);
+  frame.y = work.y + (top ? dy - my : my) +
+            std::min(0.0, work.height - frame.height);
   return frame;
 }
 
 inline Rect ClampToWorkArea(Rect frame, Rect work) {
   if (!IsValid(frame) || !IsValid(work))
     return frame;
-  frame.x = std::clamp(frame.x, work.x,
-                       work.x + std::max(0.0, work.width - frame.width));
-  const double high = work.y + work.height - frame.height;
-  frame.y = std::clamp(frame.y, std::min(work.y, high), high);
+  const double high_x = work.x + work.width - frame.width;
+  const double high_y = work.y + work.height - frame.height;
+  frame.x = std::clamp(frame.x, std::min(work.x, high_x), high_x);
+  frame.y = std::clamp(frame.y, std::min(work.y, high_y), high_y);
   return frame;
 }
 

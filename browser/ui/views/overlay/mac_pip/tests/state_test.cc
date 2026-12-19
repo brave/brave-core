@@ -187,7 +187,7 @@ void Displays() {
   DockState shrunk;
   const Rect tucked = TuckLeft(shrunk);
   const Screen tiny{{100, 50, 170, 130}, {100, 50, 170, 100}, {}};
-  Same(Target(shrunk.Reflow(tucked, tiny)), {100, -30, 320, 180});
+  Same(Target(shrunk.Reflow(tucked, tiny)), {-50, -30, 320, 180});
   CHECK(!shrunk.tucked());
   CHECK(!TuckedFrame({0, 0, 80, 50}, kScreen, Edge::kRight));
   CHECK(!TuckedFrame({0, 0, 196, 42}, kScreen, Edge::kLeft));

@@ -149,6 +149,9 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
 - (void)restore:(id)sender;
 - (void)reconcile;
 - (void)requestReconcile;
+#ifdef MAC_PIP_STANDALONE_TEST
+- (NSTimer*)reconcileTimerForTesting;
+#endif
 - (void)pollDrag;
 - (void)tick;
 - (NSEvent*)handleEvent:(NSEvent*)event;
@@ -283,8 +286,11 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
   if (_stopped || !w)
     return;
   auto visible = _state.SetForced(forced, ToRect(w.frame), Geometry(w));
-  if (forced)
+  if (forced) {
     [self yieldToBrowser:visible];
+  } else if (!_state.blocked() && _needsReflow) {
+    [self requestReconcile];
+  }
 }
 
 - (void)setOverlayVisible:(BOOL)visible {
@@ -292,8 +298,11 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
   if (_stopped || !w)
     return;
   auto restore = _state.SetPrompt(visible, ToRect(w.frame), Geometry(w));
-  if (visible)
+  if (visible) {
     [self yieldToBrowser:restore];
+  } else if (!_state.blocked() && _needsReflow) {
+    [self requestReconcile];
+  }
 }
 
 - (void)detach {
@@ -343,6 +352,12 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
   });
 }
 
+#ifdef MAC_PIP_STANDALONE_TEST
+- (NSTimer*)reconcileTimerForTesting {
+  return _settle;
+}
+#endif
+
 - (void)environmentChanged:(NSNotification*)note {
   _retries = 0;
   _needsReflow = YES;
@@ -382,12 +397,26 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
     [self moveTo:*target animated:NO];
 }
 
+// Restore clears the tucked state before the slide finishes. A free window
+// has no corner to recompute, so preserve the destination instead of clamping
+// the intermediate frame. placeImmediately: changes only the origin.
+- (void)interruptMotionForResize {
+  if (!_motion) {
+    return;
+  }
+  const PipRect goal = _goal;
+  [self cancelMotion];
+  if (!_state.tucked() && !_state.corner()) {
+    [self placeImmediately:goal];
+  }
+}
+
 - (void)willResize:(NSNotification*)note {
   if (_state.blocked())
     return;
   _resizing = YES;
   [self stopPolling];
-  [self cancelMotion];
+  [self interruptMotionForResize];
   if (_state.tucked()) {
     NSWindow* w = _window;
     auto restore = _state.Restore(ToRect(w.frame), Geometry(w));
@@ -405,8 +434,8 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
 
 - (void)sizeChanged:(NSNotification*)note {
   if (!_applying && !_resizing && !_state.blocked() &&
-      (_state.tucked() || _state.corner() || _motion)) {
-    [self cancelMotion];
+      (_state.tucked() || _state.corner() || _motion || _needsReflow)) {
+    [self interruptMotionForResize];
     _needsReflow = YES;
     [self requestReconcile];
   }
@@ -487,12 +516,14 @@ NSTimer* StartTimer(NSTimeInterval interval, BOOL repeats,
     return;
   if (_poll && LeftDown())
     _command = CommandDown();
-  // The browser or AppKit can reposition the native window independently.
-  // Coalesce event bursts and verify its actual position after the move.
-  if (_state.tucked() && !_motion && !_poll) {
+  // Chromium animates its own untuck after clearing the forced flag.
+  // Restart the pending reflow on each external move until bounds settle.
+  if (!_motion && !_poll && !_resizing) {
     NSWindow* window = _window;
-    if (!mac_pip::NearlySame(ToRect(window.frame), _goal))
+    if (_needsReflow ||
+        (_state.tucked() && !mac_pip::NearlySame(ToRect(window.frame), _goal))) {
       [self requestReconcile];
+    }
   }
 }
 
