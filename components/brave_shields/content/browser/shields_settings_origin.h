@@ -6,14 +6,21 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 
+#include <optional>
+
 #include "base/types/pass_key.h"
 #include "url/gurl.h"
+
+namespace network {
+struct ResourceRequest;
+}
 
 namespace url {
 class Origin;
 }
 
 namespace content {
+struct GlobalRenderFrameHostToken;
 class NavigationHandle;
 class RenderFrameHost;
 class WebContents;
@@ -62,6 +69,15 @@ class ShieldsSettingsOrigin {
   // excluding page activations. May precede our ReadyToCommit observer.
   static ShieldsSettingsOrigin ForCommittingDocument(
       content::NavigationHandle& handle);
+
+  // Returns the key for a network request. A main-frame navigation uses its
+  // current destination, so each redirect hop gets its own key. Other requests
+  // use the key of the outermost page that contains the frame `frame_token`
+  // identifies. Returns nullopt for a request without a frame, such as a
+  // worker's.
+  static std::optional<ShieldsSettingsOrigin> ForRequest(
+      const network::ResourceRequest& request,
+      const content::GlobalRenderFrameHostToken& frame_token);
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.

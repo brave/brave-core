@@ -24,6 +24,8 @@
 #include "content/public/browser/navigation_handle_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "net/base/isolation_info.h"
+#include "services/network/public/cpp/resource_request.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -231,6 +233,23 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
   CHECK(ShouldTrack(&handle));
   CHECK(handle.IsWaitingToCommit() || handle.HasCommitted());
   return GetOrCreateCommitValues(handle).key;
+}
+
+// static
+std::optional<ShieldsSettingsOrigin> ShieldsSettingsOrigin::ForRequest(
+    const network::ResourceRequest& request,
+    const content::GlobalRenderFrameHostToken& frame_token) {
+  // The resource type doesn't identify a main-frame navigation: WebSocket
+  // handshakes leave it at its kMainFrame default, and a service worker
+  // fetching a navigation keeps kMainFrame.
+  if (request.trusted_params &&
+      request.trusted_params->isolation_info.IsMainFrameRequest()) {
+    return ForUrl(request.url, ShieldsSettingsOrigin());
+  }
+  if (auto* frame = content::RenderFrameHost::FromFrameToken(frame_token)) {
+    return ForFrame(*frame);
+  }
+  return std::nullopt;
 }
 
 // static
