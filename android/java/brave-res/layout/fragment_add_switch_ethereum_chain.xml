@@ -111,7 +111,7 @@
             android:textSize="16sp"
             tools:ignore="DuplicateSpeakableTextCheck" />
 
-        <androidx.appcompat.widget.AppCompatButton
+        <org.chromium.chrome.browser.custom_layout.DelayedButton
             android:id="@+id/fragment_add_switch_eth_chain_btn_sign"
             style="@style/BraveWalletButton"
             android:layout_width="wrap_content"

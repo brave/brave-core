@@ -233,6 +233,7 @@ if (is_android) {
     sources = [
       "src/org/chromium/chrome/browser/BraveIntentHandlerUnitTest.java",
       "src/org/chromium/chrome/browser/BravePwaShortcutIconHelperTest.java",
+      "src/org/chromium/chrome/browser/custom_layout/DelayedButtonTest.java",
       "src/org/chromium/components/webapps/BraveAppInstallMenuHandlerTest.java",
     ]
 
