@@ -1,0 +1,73 @@
+diff --git a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
+index 351fff926e82b2838b15246c353df33e9e31f10a..277d3ddcb3322624fb67e682d7c3866ac405e27f 100644
+--- a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
++++ b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
+@@ -13,6 +13,7 @@ import android.util.Pair;
+ import org.chromium.base.metrics.RecordUserAction;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.ephemeral_storage.EphemeralStorageAndroidUtils;
+ import org.chromium.chrome.browser.profiles.Profile;
+ import org.chromium.chrome.browser.tab.ScopedStorageBatch;
+ import org.chromium.chrome.browser.tab.Tab;
+@@ -87,6 +88,9 @@ public class LocalTabGroupMutationHelper {
+         for (SavedTabGroupTab savedTab : tabGroup.savedTabs) {
+             String title = savedTab.title == null ? UNSET_TAB_GROUP_TITLE : savedTab.title;
+             GURL url = assertNonNull(savedTab.url);
++            if (isScheduledForCleanup(url)) {
++                continue;
++            }
+             if (!TabGroupSyncUtils.isSavableUrl(url)) {
+                 title = TabGroupSyncUtils.UNSAVEABLE_TAB_TITLE;
+                 url = TabGroupSyncUtils.UNSAVEABLE_URL_OVERRIDE;
+@@ -100,6 +104,9 @@ public class LocalTabGroupMutationHelper {
+             RecordUserAction.record("TabGroups.Sync.CreatedNewTab");
+         }
+ 
++        if (tabs.isEmpty()) {
++            return;
++        }
+         // Create a new tab group and add the tabs just created. Group ID is the ID of the first new
+         // tab.
+         Tab rootTab = tabs.get(0);
+@@ -216,6 +223,9 @@ public class LocalTabGroupMutationHelper {
+                 localTab =
+                         createTabAndAddToGroup(
+                                 assertNonNull(savedTab.url), title, desiredTabModelIndex, parent);
++                if (localTab == null) {
++                    continue;
++                }
+                 mTabGroupSyncService.updateLocalTabId(
+                         tabGroup.localId, assertNonNull(savedTab.syncId), localTab.getId());
+             } else if (TabGroupSyncPendingReconciliation.isSuppressed(localTab)) {
+@@ -241,8 +251,11 @@ public class LocalTabGroupMutationHelper {
+     }
+ 
+     /** Helper method to create a tab with a given URL and add it to the tab group. */
+-    private Tab createTabAndAddToGroup(
++    private @Nullable Tab createTabAndAddToGroup(
+             GURL url, String title, int desiredTabModelIndex, Tab parentTab) {
++        if (isScheduledForCleanup(url)) {
++            return null;
++        }
+         if (!TabGroupSyncUtils.isSavableUrl(url)) {
+             title = TabGroupSyncUtils.UNSAVEABLE_TAB_TITLE;
+             url = TabGroupSyncUtils.UNSAVEABLE_URL_OVERRIDE;
+@@ -260,6 +273,17 @@ public class LocalTabGroupMutationHelper {
+         return newTab;
+     }
+ 
++    /**
++     * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing
++     * (ephemeral storage) cleanup, in which case a tab group member pointing at it should not
++     * be (re)created.
++     */
++    private boolean isScheduledForCleanup(GURL url) {
++        Profile profile = mTabModel.getProfile();
++        return profile != null
++            && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec());
++    }
++
+     private static ScopedStorageBatch createStorageBatch(@Nullable Profile profile) {
+         if (profile == null) return () -> {};
+         return TabStateStorageServiceFactory.createBatch(profile);

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/tab_group_sync/BUILD.gn b/chrome/browser/tab_group_sync/BUILD.gn
+index a29ad28540d7708f7ebceb5bb0e7693d967f67d0..7010ca6bd3317cc9a3509622bb83c3a60ead1e52 100644
+--- a/chrome/browser/tab_group_sync/BUILD.gn
++++ b/chrome/browser/tab_group_sync/BUILD.gn
+@@ -205,6 +205,7 @@ if (is_android) {
+     deps = [
+       ":features_java",
+       "//base:base_java",
++      "//brave/browser/ephemeral_storage/android:java",
+       "//build/android:build_java",
+       "//chrome/browser/flags:java",
+       "//chrome/browser/preferences:java",
