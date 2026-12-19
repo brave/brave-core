@@ -99,7 +99,14 @@ public class CardBuilderFeedCard {
         mType = type;
         mNewsItem = newsItem;
         mBraveNewsController = braveNewsController;
-        mDeviceWidth = ConfigurationUtils.getDisplayMetrics(activity).get("width");
+        // Clamp to the same cap BraveNewTabPageLayout applies to the RecyclerView on
+        // wide/tablet screens, so the percentages below stay proportional to the card's
+        // actual width instead of the (wider) raw device width.
+        mDeviceWidth =
+                Math.min(
+                        ConfigurationUtils.getDisplayMetrics(activity).get("width"),
+                        activity.getResources()
+                                .getDimensionPixelSize(R.dimen.ntp_recycler_view_max_width));
         mGlide = glide;
 
         mOffersCategory = "";
