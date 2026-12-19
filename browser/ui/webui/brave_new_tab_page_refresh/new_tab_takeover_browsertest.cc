@@ -8,11 +8,14 @@
 #include <string_view>
 
 #include "base/callback_list.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/location.h"
 #include "base/path_service.h"
 #include "base/test/gmock_callback_support.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/values.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_browser_process.h"
@@ -50,6 +53,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_devtools_protocol_client.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
@@ -273,6 +277,108 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
   OpenNewTabAndWaitForLoad();
   VerifyNewTabPageLoadedExpectation();
   WaitForNewTabTakeoverDisclosureLabel();
+}
+
+IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
+                       RepositionsCTAAfterViewportResize) {
+  ON_CALL(GetAdsServiceMock(), GetStatementOfAccounts(::testing::_))
+      .WillByDefault([](brave_ads::GetStatementOfAccountsCallback callback) {
+        std::move(callback).Run(/*mojom_statement=*/nullptr);
+      });
+
+  EXPECT_CALL(GetAdsServiceMock(), MaybeServeNewTabPageAd)
+      .WillOnce(base::test::RunOnceCallback<0>(BuildNewTabPageAd()));
+
+  OpenNewTabAndWaitForLoad();
+  VerifyNewTabPageLoadedExpectation();
+  WaitForElement(".sponsored-logo");
+  WaitForNewTabTakeoverDisclosureLabel();
+
+  content::TestDevToolsProtocolClient client;
+  client.AttachToWebContents(GetActiveWebContents());
+
+  base::ScopedClosureRunner detach_client(
+      base::BindOnce(&content::TestDevToolsProtocolClient::DetachProtocolClient,
+                     base::Unretained(&client)));
+
+  auto resize_and_wait = [&](int width, bool beside_widgets) {
+    base::DictValue params;
+    params.Set("width", width);
+    params.Set("height", 900);
+    params.Set("deviceScaleFactor", 1);
+    params.Set("mobile", false);
+
+    ASSERT_TRUE(client.SendCommandSync("Emulation.setDeviceMetricsOverride",
+                                       std::move(params)));
+
+    ASSERT_EQ(true, content::EvalJs(GetActiveWebContents(),
+                                    content::JsReplace(R"(
+          new Promise((resolve) => {
+            const main = document.querySelector('main');
+            const caption = document.querySelector('.caption-container');
+            const logo = document.querySelector('.sponsored-logo');
+            const widgets = document.querySelector('.widget-container');
+
+            if (!main || !caption || !logo || !widgets) {
+              resolve(false);
+              return;
+            }
+
+            function checkPosition() {
+              if (widgets.children.length !== 3 ||
+                  window.innerWidth !== $1) {
+                return;
+              }
+
+              const cta = logo.getBoundingClientRect();
+              const cards = widgets.getBoundingClientRect();
+
+              if (!cta.width || !cards.height) {
+                return;
+              }
+
+              const correctlyPositioned = $2
+                  ? cta.right <= cards.left &&
+                    cta.bottom > cards.top
+                  : cta.bottom <= cards.top &&
+                    cta.right > cards.left;
+
+              if (correctlyPositioned) {
+                resizeObserver.disconnect();
+                mutationObserver.disconnect();
+                window.removeEventListener('resize', checkPosition);
+                resolve(true);
+              }
+            }
+
+            const resizeObserver = new ResizeObserver(checkPosition);
+            resizeObserver.observe(main);
+            resizeObserver.observe(caption);
+            resizeObserver.observe(widgets);
+            resizeObserver.observe(logo);
+
+            const mutationObserver = new MutationObserver(checkPosition);
+            mutationObserver.observe(caption, {
+              attributes: true,
+              attributeFilter: ['style']
+            });
+            mutationObserver.observe(widgets, {
+              childList: true
+            });
+
+            window.addEventListener('resize', checkPosition);
+
+            checkPosition();
+          })
+        )",
+                                                       width, beside_widgets)))
+        << "Viewport width: " << width;
+  };
+
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
 }
 
 IN_PROC_BROWSER_TEST_F(
