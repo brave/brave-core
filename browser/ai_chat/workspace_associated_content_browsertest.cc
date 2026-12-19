@@ -28,11 +28,16 @@
 #include "base/uuid.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ai_chat/workspace_associated_content_browsertest_base.h"
+#include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
+#include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
+#include "brave/browser/ui/webui/ai_chat/ai_chat_ui_page_handler.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/associated_content_manager.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
+#include "brave/components/ai_chat/core/browser/utils.h"
+#include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
@@ -40,7 +45,10 @@
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -48,8 +56,10 @@
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
 #include "content/public/common/url_constants.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -58,6 +68,7 @@
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -201,7 +212,104 @@ class WorkspaceAssociatedContentBrowserTest
         .GetStoredWorkspaceUrls(stored.GetCallback());
     return stored.Take();
   }
+
+  void CheckOpenWorkspaceFile(
+      ui::mojom::WindowOpenDisposition disposition,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(testing::Message()
+                 << location.ToString() << " disposition=" << disposition);
+    auto* profile = browser()->GetProfile();
+    SetUserOptedIn(profile->GetPrefs(), true);
+    WorkspaceAssociatedContent workspace(std::nullopt, profile,
+                                         base::DoNothing());
+    ASSERT_TRUE(content::WaitForLoadStop(workspace.GetWebContentsForTesting()));
+    ASSERT_TRUE(content::ExecJs(workspace.GetWebContentsForTesting(),
+                                kWriteOpfsFileJs,
+                                content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                                ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+    const auto file_url =
+        WorkspaceAssociatedContent::GetFileUrl(workspace.url(), "note.txt");
+    ASSERT_TRUE(file_url);
+
+    auto* service = AIChatServiceFactory::GetForBrowserContext(profile);
+    const GURL conversation_url =
+        ConversationUrl(service->CreateConversation()->get_conversation_uuid());
+    auto window = browser()->GetWeakPtr();
+    auto* tabs = window->GetTabStripModel();
+    ASSERT_EQ(tabs->count(), 1);
+    auto* original = tabs->GetActiveWebContents();
+    ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(), conversation_url, disposition,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+    const bool only_tab =
+        disposition == ui::mojom::WindowOpenDisposition::kCurrentTab;
+    const int tab_count = only_tab ? 1 : 2;
+    ASSERT_EQ(tabs->count(), tab_count);
+
+    auto* leo = tabs->GetActiveWebContents();
+    auto document = leo->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+    ASSERT_TRUE(leo->GetWebUI());
+    auto* chat_ui = leo->GetWebUI()->GetController()->GetAs<AIChatUI>();
+    ASSERT_TRUE(chat_ui);
+
+    constexpr char kWaitForInput[] = R"JS(
+      new Promise(resolve => {
+        const observer = new MutationObserver(check);
+        function check() {
+          const input = document.querySelector(
+              '[data-testid="' + $1 + '"] [data-testid="leo-input"]');
+          if (!input) return;
+          observer.disconnect();
+          if ($2) input.textContent = $2;
+          resolve(input.textContent);
+        }
+        observer.observe(document.body, {childList: true, subtree: true,
+            attributes: true, attributeFilter: ['data-testid']});
+        check();
+      })
+    )JS";
+    auto wait_for_input = [&](std::string_view mode, std::string_view draft) {
+      return content::EvalJs(leo,
+                             content::JsReplace(kWaitForInput, mode, draft),
+                             content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                             ISOLATED_WORLD_ID_BRAVE_INTERNAL);
+    };
+    ASSERT_EQ("Unsent draft",
+              wait_for_input("standalone-main", "Unsent draft"));
+    ASSERT_TRUE(chat_ui->page_handler());
+
+    content::TestNavigationObserver opened(*file_url);
+    opened.StartWatchingNewWebContents();
+    chat_ui->page_handler()->OpenWorkspaceFile(workspace.url(), "note.txt");
+    opened.Wait();
+
+    ASSERT_TRUE(opened.last_navigation_succeeded());
+    ASSERT_TRUE(window);
+    ASSERT_EQ(tabs->count(), tab_count);
+    EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), *file_url);
+    if (!only_tab) {
+      EXPECT_EQ(tabs->GetWebContentsAt(0), original);
+    }
+
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return window && SidePanelUI::From(window.get())->IsSidePanelShowing() &&
+             GetSidePanelWebContents(window.get()) == leo;
+    }));
+    ASSERT_EQ(document.AsRenderFrameHostIfValid(), leo->GetPrimaryMainFrame());
+    EXPECT_EQ(leo->GetLastCommittedURL(), conversation_url);
+    EXPECT_EQ("Unsent draft", wait_for_input("sidepanel-main", ""));
+  }
 };
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       OpenWorkspaceFileKeepsOnlyTabChatInPanel) {
+  CheckOpenWorkspaceFile(ui::mojom::WindowOpenDisposition::kCurrentTab);
+}
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       OpenWorkspaceFileKeepsChatInPanelAndOtherTab) {
+  CheckOpenWorkspaceFile(ui::mojom::WindowOpenDisposition::kNewForegroundTab);
+}
 
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
                        LoadsHiddenWorkspacePageForPickedFolder) {
