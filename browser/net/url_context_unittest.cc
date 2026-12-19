@@ -9,13 +9,11 @@
 #include <optional>
 #include <utility>
 
-#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "chrome/test/base/testing_profile.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/content_browser_client.h"
 #include "content/public/browser/global_routing_id.h"
-#include "content/public/browser/render_frame_host.h"
 #include "content/public/test/browser_task_environment.h"
 #include "net/base/isolation_info.h"
 #include "net/cookies/site_for_cookies.h"
@@ -35,32 +33,6 @@ net::IsolationInfo MakeIsolationInfo(
   return net::IsolationInfo::Create(
       request_type, top_frame_origin, top_frame_origin,
       net::SiteForCookies::FromOrigin(top_frame_origin));
-}
-
-// Mirror the request owners: resolve the typed key before constructing the
-// context. MakeCTX consumes it without selecting another origin.
-std::unique_ptr<BraveRequestInfo> MakeRequestContext(
-    const network::ResourceRequest& request,
-    content::GlobalRenderFrameHostToken frame_token,
-    uint64_t request_identifier,
-    content::BrowserContext* browser_context,
-    BraveRequestInfo* old_ctx,
-    base::optional_ref<const url::Origin> original_initiator = std::nullopt,
-    std::optional<content::ContentBrowserClient::URLLoaderFactoryType>
-        factory_type = std::nullopt,
-    base::optional_ref<const url::Origin> factory_initiator = std::nullopt,
-    base::optional_ref<const net::IsolationInfo> factory_info = std::nullopt) {
-  std::optional<brave_shields::ShieldsSettingsOrigin> factory_origin;
-  if (factory_type) {
-    factory_origin = brave_shields::ShieldsSettingsOrigin::ForURLLoaderFactory(
-        content::RenderFrameHost::FromFrameToken(frame_token), *factory_type);
-  }
-  const auto settings_origin = brave_shields::ShieldsSettingsOrigin::ForRequest(
-      request, frame_token, factory_origin);
-  return BraveRequestInfo::MakeCTX(request, frame_token, settings_origin,
-                                   request_identifier, browser_context, old_ctx,
-                                   original_initiator, factory_type,
-                                   factory_initiator, factory_info);
 }
 
 class BraveRequestInfoTest : public testing::Test {
@@ -87,8 +59,9 @@ class BraveRequestInfoTest : public testing::Test {
           main_frame ? net::IsolationInfo::RequestType::kMainFrame
                      : net::IsolationInfo::RequestType::kOther);
     }
-    return MakeRequestContext(request, content::GlobalRenderFrameHostToken(), 1,
-                              &profile_, /*old_ctx=*/nullptr);
+    return BraveRequestInfo::MakeCTX(request,
+                                     content::GlobalRenderFrameHostToken(), 1,
+                                     &profile_, /*old_ctx=*/nullptr);
   }
 
   content::BrowserTaskEnvironment task_environment_;
@@ -100,7 +73,6 @@ TEST_F(BraveRequestInfoTest,
   TestingProfile profile;
   network::ResourceRequest request;
   request.url = GURL("https://worker.example/fetch");
-  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kXhr);
   ASSERT_FALSE(request.request_initiator);
   ASSERT_FALSE(request.trusted_params);
 
@@ -111,7 +83,7 @@ TEST_F(BraveRequestInfoTest,
   const net::IsolationInfo factory_isolation_info =
       MakeIsolationInfo(factory_top_frame_origin);
 
-  auto ctx = MakeRequestContext(
+  auto ctx = BraveRequestInfo::MakeCTX(
       request, content::GlobalRenderFrameHostToken(), 1, &profile,
       /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
       content::ContentBrowserClient::URLLoaderFactoryType::kWorkerSubResource,
@@ -120,7 +92,6 @@ TEST_F(BraveRequestInfoTest,
   ASSERT_TRUE(ctx->request_initiator());
   EXPECT_EQ(factory_initiator, *ctx->request_initiator());
   EXPECT_EQ(factory_top_frame_origin.GetURL(), ctx->tab_origin());
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
   EXPECT_EQ(ctx->network_anonymization_key(),
             factory_isolation_info.network_anonymization_key());
 }
@@ -136,7 +107,7 @@ TEST_F(BraveRequestInfoTest, WorkerRequestFallsBackToFactoryInitiator) {
   const url::Origin factory_initiator =
       url::Origin::Create(GURL("https://factory-initiator.example"));
 
-  auto ctx = MakeRequestContext(
+  auto ctx = BraveRequestInfo::MakeCTX(
       request, content::GlobalRenderFrameHostToken(), 1, &profile,
       /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
       content::ContentBrowserClient::URLLoaderFactoryType::kWorkerSubResource,
@@ -155,7 +126,7 @@ TEST_F(BraveRequestInfoTest, OriginalInitiatorOverridesRequestInitiator) {
   request.request_initiator =
       url::Origin::Create(GURL("https://request-initiator.example"));
 
-  auto ctx = MakeRequestContext(
+  auto ctx = BraveRequestInfo::MakeCTX(
       request, content::GlobalRenderFrameHostToken(), 1, &profile,
       /*old_ctx=*/nullptr, original_request_initiator);
 
@@ -178,13 +149,12 @@ TEST_F(BraveRequestInfoTest, RequestContextOverridesFactoryContext) {
 
   network::ResourceRequest request;
   request.url = GURL("https://worker.example/fetch");
-  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kXhr);
   request.request_initiator = request_initiator;
   request.trusted_params = network::ResourceRequest::TrustedParams();
   request.trusted_params->isolation_info =
       MakeIsolationInfo(request_top_frame_origin);
 
-  auto ctx = MakeRequestContext(
+  auto ctx = BraveRequestInfo::MakeCTX(
       request, content::GlobalRenderFrameHostToken(), 1, &profile,
       /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
       content::ContentBrowserClient::URLLoaderFactoryType::kWorkerSubResource,
@@ -193,7 +163,6 @@ TEST_F(BraveRequestInfoTest, RequestContextOverridesFactoryContext) {
   ASSERT_TRUE(ctx->request_initiator());
   EXPECT_EQ(request_initiator, *ctx->request_initiator());
   EXPECT_EQ(request_top_frame_origin.GetURL(), ctx->tab_origin());
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
   EXPECT_EQ(ctx->network_anonymization_key(),
             request.trusted_params->isolation_info.network_anonymization_key());
 }
@@ -203,7 +172,6 @@ TEST_F(BraveRequestInfoTest,
   TestingProfile profile;
   network::ResourceRequest request;
   request.url = GURL("https://document.example/fetch");
-  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kXhr);
   ASSERT_FALSE(request.request_initiator);
   ASSERT_FALSE(request.trusted_params);
 
@@ -212,7 +180,7 @@ TEST_F(BraveRequestInfoTest,
   const url::Origin factory_top_frame_origin =
       url::Origin::Create(GURL("https://factory-top-frame.example"));
 
-  auto ctx = MakeRequestContext(
+  auto ctx = BraveRequestInfo::MakeCTX(
       request, content::GlobalRenderFrameHostToken(), 1, &profile,
       /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
       content::ContentBrowserClient::URLLoaderFactoryType::kDocumentSubResource,
@@ -220,7 +188,6 @@ TEST_F(BraveRequestInfoTest,
 
   EXPECT_FALSE(ctx->request_initiator());
   EXPECT_TRUE(ctx->tab_origin().is_empty());
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
   EXPECT_TRUE(ctx->network_anonymization_key().IsEmpty());
 }
 
@@ -233,90 +200,13 @@ TEST_F(BraveRequestInfoTest, WorkerWebSocketFallsBackToInitiatorTabOrigin) {
   request.request_initiator = initiator;
   ASSERT_FALSE(request.trusted_params);
 
-  auto ctx = MakeRequestContext(request, content::GlobalRenderFrameHostToken(),
-                                1, &profile,
-                                /*old_ctx=*/nullptr);
+  auto ctx = BraveRequestInfo::MakeCTX(
+      request, content::GlobalRenderFrameHostToken(), 1, &profile,
+      /*old_ctx=*/nullptr);
 
   ASSERT_TRUE(ctx->request_initiator());
   EXPECT_EQ(initiator, *ctx->request_initiator());
   EXPECT_EQ(initiator.GetURL(), ctx->tab_origin());
-}
-
-// WebSocket handshakes don't set a resource type, so it defaults to
-// `kMainFrame`, but they are not main frame navigations.
-TEST_F(BraveRequestInfoTest, WebSocketIsNotMainFrameNavigation) {
-  TestingProfile profile;
-  const url::Origin initiator =
-      url::Origin::Create(GURL("https://initiator.example"));
-  network::ResourceRequest request;
-  request.url = GURL("wss://socket.example/socket");
-  request.request_initiator = initiator;
-  ASSERT_EQ(static_cast<int>(blink::mojom::ResourceType::kMainFrame),
-            request.resource_type);
-  ASSERT_FALSE(request.trusted_params);
-
-  auto ctx = MakeRequestContext(request, content::GlobalRenderFrameHostToken(),
-                                1, &profile,
-                                /*old_ctx=*/nullptr);
-
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
-}
-
-// A service worker fetching a navigation request keeps the `kMainFrame`
-// resource type, but uses the service worker's isolation info.
-TEST_F(BraveRequestInfoTest, ServiceWorkerNavigationFetchIsNotMainFrame) {
-  TestingProfile profile;
-  const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
-  network::ResourceRequest request;
-  request.url = GURL("https://b.com/page");
-  request.request_initiator = a_com;
-  request.resource_type =
-      static_cast<int>(blink::mojom::ResourceType::kMainFrame);
-
-  auto ctx = MakeRequestContext(
-      request, content::GlobalRenderFrameHostToken(), 1, &profile,
-      /*old_ctx=*/nullptr, /*original_request_initiator=*/std::nullopt,
-      content::ContentBrowserClient::URLLoaderFactoryType::
-          kServiceWorkerSubResource,
-      a_com, MakeIsolationInfo(a_com));
-
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
-}
-
-// A missing document key cannot be recovered from an opaque precursor.
-TEST_F(BraveRequestInfoTest, OpaqueTopFrameDoesNotUsePrecursor) {
-  TestingProfile profile;
-  const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
-  const url::Origin sandboxed = a_com.DeriveNewOpaqueOrigin();
-  network::ResourceRequest request;
-  request.url = GURL("https://b.com/script.js");
-  request.request_initiator = url::Origin::Create(GURL("https://b.com"));
-  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kScript);
-  request.trusted_params = network::ResourceRequest::TrustedParams();
-  request.trusted_params->isolation_info = MakeIsolationInfo(sandboxed);
-
-  auto ctx = MakeRequestContext(request, content::GlobalRenderFrameHostToken(),
-                                1, &profile,
-                                /*old_ctx=*/nullptr);
-
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
-}
-
-TEST_F(BraveRequestInfoTest, KeepsOpaqueTopFrameOriginWithoutPrecursor) {
-  TestingProfile profile;
-  const url::Origin opaque;
-  network::ResourceRequest request;
-  request.url = GURL("https://b.com/script.js");
-  request.request_initiator = url::Origin::Create(GURL("https://b.com"));
-  request.resource_type = static_cast<int>(blink::mojom::ResourceType::kScript);
-  request.trusted_params = network::ResourceRequest::TrustedParams();
-  request.trusted_params->isolation_info = MakeIsolationInfo(opaque);
-
-  auto ctx = MakeRequestContext(request, content::GlobalRenderFrameHostToken(),
-                                1, &profile,
-                                /*old_ctx=*/nullptr);
-
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
 }
 
 TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesMainFrame) {
@@ -342,80 +232,40 @@ TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesMainFrame) {
                 ->first_party_origin_for_adblock_rules());
 }
 
+// A main frame navigation to a URL that can't be a Shields settings key uses
+// the profile defaults, so its first party is opaque. Neither the initiator
+// nor the precursor of a sandboxed initiator is used.
 TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesOpaqueMainFrameIgnoresInitiator) {
-  const url::Origin initiator =
-      url::Origin::Create(GURL("https://initiator.example"));
-  auto ctx = MakeCTX(GURL("data:text/html,hello"),
-                     blink::mojom::ResourceType::kMainFrame, initiator);
+       FirstPartyOriginForAdblockRulesOpaqueMainFrameUsesDefaults) {
+  const GURL url("data:text/html,hello");
+  constexpr auto kMainFrame = blink::mojom::ResourceType::kMainFrame;
+  const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
 
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
-}
-
-TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesFramelessSubFrameUsesDefaults) {
-  const GURL url("https://example.com/frame");
-  const url::Origin initiator =
-      url::Origin::Create(GURL("https://initiator.example"));
-  const url::Origin top_frame_origin =
-      url::Origin::Create(GURL("https://top-frame.example"));
-  constexpr auto kSubFrame = blink::mojom::ResourceType::kSubFrame;
-
-  // Neither the destination nor the initiator supplies a missing key.
-  EXPECT_TRUE(
-      MakeCTX(url, kSubFrame)->first_party_origin_for_adblock_rules().opaque());
-  EXPECT_TRUE(MakeCTX(url, kSubFrame, initiator)
+  EXPECT_TRUE(MakeCTX(url, kMainFrame)
                   ->first_party_origin_for_adblock_rules()
                   .opaque());
-
-  EXPECT_TRUE(MakeCTX(url, kSubFrame, initiator, top_frame_origin)
+  EXPECT_TRUE(MakeCTX(url, kMainFrame, a_com)
+                  ->first_party_origin_for_adblock_rules()
+                  .opaque());
+  EXPECT_TRUE(MakeCTX(url, kMainFrame, a_com.DeriveNewOpaqueOrigin())
                   ->first_party_origin_for_adblock_rules()
                   .opaque());
 }
 
-TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesFramelessSubresourceUsesDefaults) {
-  const url::Origin top_frame_origin =
-      url::Origin::Create(GURL("https://a.com"));
-  // A subresource of a b.com iframe embedded in a.com.
-  auto ctx = MakeCTX(
-      GURL("https://c.com/script.js"), blink::mojom::ResourceType::kScript,
-      url::Origin::Create(GURL("https://b.com")), top_frame_origin);
+// Requests without a frame, such as a worker's, keep using the request
+// initiator, or the request URL for a main frame resource with a non-opaque
+// initiator.
+TEST_F(BraveRequestInfoTest, FirstPartyOriginForAdblockRulesWithoutFrame) {
+  const url::Origin a_com = url::Origin::Create(GURL("https://a.com"));
+  const url::Origin b_com = url::Origin::Create(GURL("https://b.com"));
 
-  EXPECT_TRUE(ctx->first_party_origin_for_adblock_rules().opaque());
-}
-
-// A frameless request cannot obtain a document's key from its initiator.
-TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesIgnoresSandboxedInitiator) {
-  const auto sandboxed =
-      url::Origin::Create(GURL("https://a.com")).DeriveNewOpaqueOrigin();
-  EXPECT_TRUE(MakeCTX(GURL("https://b.com/frame"),
-                      blink::mojom::ResourceType::kSubFrame, sandboxed)
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
-  EXPECT_TRUE(MakeCTX(GURL("data:text/html,hello"),
-                      blink::mojom::ResourceType::kMainFrame, sandboxed)
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
-  EXPECT_EQ(url::Origin::Create(GURL("https://b.com")),
-            MakeCTX(GURL("https://b.com/page"),
-                    blink::mojom::ResourceType::kMainFrame, sandboxed)
+  EXPECT_EQ(b_com, MakeCTX(GURL("https://c.com/script.js"),
+                           blink::mojom::ResourceType::kScript, b_com, a_com)
+                       ->first_party_origin_for_adblock_rules());
+  EXPECT_EQ(url::Origin::Create(GURL("https://c.com")),
+            MakeCTX(GURL("https://c.com/script.js"),
+                    blink::mojom::ResourceType::kScript)
                 ->first_party_origin_for_adblock_rules());
-}
-
-TEST_F(BraveRequestInfoTest,
-       FirstPartyOriginForAdblockRulesOpaqueWithoutPrecursor) {
-  // An opaque origin without a precursor stays opaque.
-  EXPECT_TRUE(MakeCTX(GURL("https://a.com/frame"),
-                      blink::mojom::ResourceType::kSubFrame, url::Origin())
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
-
-  EXPECT_TRUE(MakeCTX(GURL("data:text/html,hello"),
-                      blink::mojom::ResourceType::kMainFrame)
-                  ->first_party_origin_for_adblock_rules()
-                  .opaque());
 }
 
 }  // namespace

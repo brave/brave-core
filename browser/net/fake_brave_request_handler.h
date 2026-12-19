@@ -47,15 +47,10 @@ class FakeBraveRequestHandler : public BraveRequestHandler<T> {
   using Observation = std::pair<GURL, std::optional<url::Origin>>;
   const std::vector<Observation>& observations() const { return observations_; }
 
-  const std::vector<url::Origin>& first_party_origins() const {
-    return first_party_origins_;
-  }
-
   int OnBeforeURLRequest(T<brave::BraveRequestInfo> ctx,
                          net::CompletionOnceCallback callback,
                          GURL* new_url) override {
     observations_.emplace_back(ctx->request_url(), ctx->request_initiator());
-    first_party_origins_.push_back(ctx->first_party_origin_for_adblock_rules());
     if (new_url && redirect_to_.is_valid() &&
         ctx->request_url() == redirect_from_) {
       *new_url = redirect_to_;
@@ -66,7 +61,6 @@ class FakeBraveRequestHandler : public BraveRequestHandler<T> {
   int OnBeforeStartTransaction(T<brave::BraveRequestInfo> ctx,
                                net::CompletionOnceCallback callback,
                                net::HttpRequestHeaders* headers) override {
-    first_party_origins_.push_back(ctx->first_party_origin_for_adblock_rules());
     return net::OK;
   }
 
@@ -76,7 +70,6 @@ class FakeBraveRequestHandler : public BraveRequestHandler<T> {
       const net::HttpResponseHeaders* original_response_headers,
       scoped_refptr<net::HttpResponseHeaders>* override_response_headers,
       GURL* allowed_unsafe_redirect_url) override {
-    first_party_origins_.push_back(ctx->first_party_origin_for_adblock_rules());
     return net::OK;
   }
 
@@ -86,7 +79,6 @@ class FakeBraveRequestHandler : public BraveRequestHandler<T> {
   GURL redirect_from_;
   GURL redirect_to_;
   std::vector<Observation> observations_;
-  std::vector<url::Origin> first_party_origins_;
 };
 
 #endif  // BRAVE_BROWSER_NET_FAKE_BRAVE_REQUEST_HANDLER_H_

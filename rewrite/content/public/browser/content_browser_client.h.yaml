@@ -36,9 +36,7 @@ substitutions:
                 handshake_client,
             WebSocketOptions options,
             int process_id,
-            const url::Origin& initiator_origin,
-            const net::IsolationInfo& isolation_info,
-            const base::SupportsUserData::Data* worker_context);
+            const url::Origin& initiator_origin);
 
   - description: |
       Declare `ContentBrowserClient::OnNavigationCreated()`.
@@ -60,47 +58,3 @@ substitutions:
         // navigating frame's current RenderFrameHost at that time.
         virtual void OnNavigationCreated(NavigationHandle& navigation,
                                          RenderFrameHost& current_frame_host);
-
-  - description: |
-      Pass the committing document to document-factory interception.
-
-      A reused RenderFrameHost still describes the outgoing document at this
-      point. The default implementation forwards to the upstream hook.
-    add_to_public:
-      class_name: ContentBrowserClient
-      code: |-
-        virtual void WillCreateURLLoaderFactoryWithContext(
-            BrowserContext* browser_context,
-            RenderFrameHost* frame,
-            int render_process_id,
-            URLLoaderFactoryType type,
-            const url::Origin& request_initiator,
-            const net::IsolationInfo& isolation_info,
-            std::optional<int64_t> navigation_id,
-            ukm::SourceIdObj ukm_source_id,
-            network::URLLoaderFactoryBuilder& factory_builder,
-            mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
-                header_client,
-            bool* bypass_redirect_checks,
-            bool* disable_secure_dns,
-            network::mojom::URLLoaderFactoryOverridePtr* factory_override,
-            scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
-            bool is_for_network_service,
-            NavigationHandle* committing_document,
-            const base::SupportsUserData::Data* worker_context);
-
-  - description: 'Capture immutable embedder context when a worker is created.'
-    add_to_public:
-      class_name: ContentBrowserClient
-      code: |-
-        virtual std::unique_ptr<base::SupportsUserData::Data>
-        CaptureWorkerContext(RenderFrameHost* creator);
-
-  - description: 'Persist immutable worker context with its installed version.'
-    add_to_public:
-      class_name: ContentBrowserClient
-      code: |-
-        virtual std::optional<std::string> SerializeWorkerContext(
-            const base::SupportsUserData::Data* context);
-        virtual std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
-            const std::optional<std::string>& serialized);

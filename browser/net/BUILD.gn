@@ -29,7 +29,6 @@ source_set("net") {
 
   public_deps = [
     "//base",
-    "//brave/components/brave_shields/content/browser",
     "//brave/components/brave_wallet/common/buildflags",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
