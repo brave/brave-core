@@ -47,6 +47,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     @Mock private PrefService mPrefService;
+    @Mock private NewTabPageManager mNewTabPageManager;
 
     private int mRemainingDisplayCount = REMAINING_DISPLAY_COUNT;
     private boolean mIsRewardsEnabled;
@@ -93,6 +94,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
                 mRootView,
                 mPrefService,
                 () -> mIsRewardsEnabled,
+                mNewTabPageManager,
                 this::createTooltip,
                 this::runWhenDisclosureLabelSettles,
                 shouldAutoDisplay);

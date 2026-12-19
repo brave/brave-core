@@ -139,6 +139,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     private @Nullable NTPBackgroundImagesBridge mNTPBackgroundImagesBridge;
 
     private @Nullable Tab mTab;
+    private NewTabPageManager mNewTabPageManager;
     private Activity mActivity;
 
     private @Nullable BraveNtpAdapter mNtpAdapter;
@@ -480,6 +481,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                                 mActivity,
                                 profile,
                                 UserPrefs.get(profile),
+                                mNewTabPageManager,
                                 this,
                                 Glide.with(mActivity),
                                 mNewsItemsFeedCard,
@@ -1274,6 +1276,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             Profile profile,
             WindowAndroid windowAndroid) {
 
+        mNewTabPageManager = manager;
         mProfile = profile;
 
         mNTPBackgroundImagesBridge = NTPBackgroundImagesBridge.getInstance(mProfile);
@@ -1365,6 +1368,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             this,
                             UserPrefs.get(mProfile),
                             BraveRewardsHelper::isRewardsEnabled,
+                            mNewTabPageManager,
                             NewTabTakeoverDisclosureTooltip::new,
                             this::runWhenRecyclerViewSettles,
                             mShouldAutoDisplayNewTabTakeoverDisclosureTooltip);
