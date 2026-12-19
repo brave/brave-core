@@ -49,43 +49,48 @@ message types in place of the IDL ones.
 
 First, define IDL schemas for your request and response bodies.
 
-`login_init_bodies.idl`:
+`login_init_bodies.webidl`:
 
 ```cpp
 // Schema for the /v2/auth/login/init request and response.
-namespace endpoints {
-  // JSON sent:
-  // {
-  //   "email": "user@example.com",
-  //   "serializedKE1": "0e85b8e68bd22965e15e..."
-  // }
-  dictionary LoginInitRequestBody {
-    DOMString email;
-    DOMString serializedKE1;
-  };
 
-  // JSON received (2xx):
-  // {
-  //   "loginToken": "eyJhbGciOiJFUzI1NiIs...",
-  //   "serializedKE2": "b4fb94e4f9d3d87c368d..."
-  // }
-  dictionary LoginInitSuccessBody {
-    DOMString loginToken;
-    DOMString serializedKE2;
-  };
+// JSON sent:
+// {
+//   "email": "user@example.com",
+//   "serializedKE1": "0e85b8e68bd22965e15e..."
+// }
+dictionary LoginInitRequestBody {
+  required DOMString email;
+  required DOMString serializedKE1;
+};
 
-  // JSON received (non-2xx):
-  // {
-  //   "code": 14005,
-  //   "error": "incorrect email",
-  //   "status": 401
-  // }
-  dictionary LoginInitErrorBody {
-    // Can be null or a number (long).
-    any code;
-    DOMString error;
-    long status;
-  };
+// JSON received (2xx):
+// {
+//   "loginToken": "eyJhbGciOiJFUzI1NiIs...",
+//   "serializedKE2": "b4fb94e4f9d3d87c368d..."
+// }
+dictionary LoginInitSuccessBody {
+  required DOMString loginToken;
+  required DOMString serializedKE2;
+};
+
+// JSON received (non-2xx):
+// {
+//   "code": 14005,
+//   "error": "incorrect email",
+//   "status": 401
+// }
+dictionary LoginInitErrorBody {
+  // Can be null or a number (long).
+  required any code;
+  required DOMString error;
+  required long status;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };
 ```
 
@@ -96,13 +101,20 @@ request/response classes from the IDL.
 
 ```python
 generated_types("generated_api_types") {
-  sources = [ "login_init_bodies.idl" ]
+  sources = [ "login_init_bodies.webidl" ]
 
   deps = [ "//base" ]
 
   root_namespace = "brave_account::%(namespace)s"
 }
 ```
+
+The trailing `interface` and `partial interface Browser` are required by
+`json_schema_compiler`, which doesn't support types-only WebIDL schemas yet (see
+the "shared types" TODO in `IDLSchema.process()` in
+`tools/json_schema_compiler/web_idl_schema.py`). The attribute name sets the
+namespace (`endpoints` here), and with `root_namespace` the C++ namespace
+becomes `brave_account::endpoints`.
 
 Then define the endpoint in a header file using `BraveEndpoint<>`.
 

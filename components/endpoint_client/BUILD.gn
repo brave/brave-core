@@ -108,7 +108,7 @@ source_set("unit_tests") {
 }
 
 generated_types("json_test_endpoint_bodies") {
-  sources = [ "json_test_endpoint_bodies.idl" ]
+  sources = [ "json_test_endpoint_bodies.webidl" ]
 
   deps = [ "//base" ]
 
