@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//extensions/buildflags/buildflags.gni")
 
@@ -46,6 +47,10 @@ static_library("misc_metrics_impl") {
   sources = [
     "//brave/browser/misc_metrics/captcha_metrics.cc",
     "//brave/browser/misc_metrics/captcha_metrics.h",
+    "//brave/browser/misc_metrics/captcha_metrics_report.cc",
+    "//brave/browser/misc_metrics/captcha_metrics_report.h",
+    "//brave/browser/misc_metrics/captcha_rate_metrics.cc",
+    "//brave/browser/misc_metrics/captcha_rate_metrics.h",
     "//brave/browser/misc_metrics/doh_metrics.cc",
     "//brave/browser/misc_metrics/doh_metrics.h",
     "//brave/browser/misc_metrics/fingerprint_frequency_metrics.cc",
@@ -64,13 +69,17 @@ static_library("misc_metrics_impl") {
     "//base",
     "//brave/browser:browser_process",
     "//brave/browser/brave_search",
+    "//brave/browser/brave_shields",
     "//brave/browser/brave_stats",
     "//brave/browser/misc_metrics",
     "//brave/browser/profiles:util",
     "//brave/browser/search_engines",
     "//brave/browser/serp_metrics",
     "//brave/components/brave_ads/buildflags",
+    "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_shields/core/common:mojom",
+    "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/constants",
     "//brave/components/misc_metrics",
     "//brave/components/ntp_background_images/browser",
@@ -117,6 +126,13 @@ static_library("misc_metrics_impl") {
 
   if (enable_brave_ads) {
     deps += [ "//brave/components/brave_ads/core/public:headers" ]
+  }
+
+  if (enable_brave_vpn) {
+    deps += [
+      "//brave/browser/brave_vpn",
+      "//brave/components/brave_vpn/browser",
+    ]
   }
 
   # profile_misc_metrics_service.cc/profile_misc_metrics_service_factory.cc's
@@ -186,11 +202,32 @@ if (!is_android) {
   }
 }
 
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "captcha_metrics_test_utils.cc",
+    "captcha_metrics_test_utils.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/browser/brave_shields",
+    "//brave/browser/misc_metrics:misc_metrics_impl",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common:mojom",
+    "//brave/components/misc_metrics",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
 
   sources = [
     "captcha_metrics_unittest.cc",
+    "captcha_rate_metrics_unittest.cc",
     "doh_metrics_unittest.cc",
     "fingerprint_frequency_metrics_unittest.cc",
     "media_session_metrics_impl_unittest.cc",
@@ -198,12 +235,17 @@ source_set("unit_tests") {
   ]
 
   deps = [
+    ":test_support",
     "//base",
     "//base/test:test_support",
     "//brave/browser",
+    "//brave/browser/brave_shields",
     "//brave/browser/misc_metrics",
     "//brave/browser/misc_metrics:misc_metrics_impl",
     "//brave/components/brave_rewards/core",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common:mojom",
+    "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/misc_metrics",
     "//brave/components/p3a_utils:test_support",
     "//chrome/browser",
@@ -223,6 +265,14 @@ source_set("unit_tests") {
     "//services/media_session/public/mojom",
     "//testing/gtest",
   ]
+
+  if (enable_brave_vpn) {
+    deps += [
+      "//brave/browser/brave_vpn",
+      "//brave/components/brave_vpn/browser",
+      "//brave/components/brave_vpn/browser:test_support",
+    ]
+  }
 
   if (!is_android) {
     sources += [
@@ -253,6 +303,7 @@ source_set("browser_tests") {
 
   sources = [
     "captcha_metrics_browsertest.cc",
+    "captcha_rate_metrics_browsertest.cc",
     "fingerprint_frequency_metrics_browsertest.cc",
   ]
 
@@ -266,6 +317,7 @@ source_set("browser_tests") {
   }
 
   deps = [
+    ":test_support",
     "//base",
     "//base/test:test_support",
     "//brave/browser:browser_process",
