@@ -65,6 +65,17 @@ ContentBrowserClient::CaptureWorkerContext(RenderFrameHost* creator) {
   return nullptr;
 }
 
+std::optional<std::string> ContentBrowserClient::SerializeWorkerContext(
+    const base::SupportsUserData::Data* context) {
+  return std::nullopt;
+}
+
+std::unique_ptr<base::SupportsUserData::Data>
+ContentBrowserClient::RestoreWorkerContext(
+    const std::optional<std::string>& serialized) {
+  return nullptr;
+}
+
 void ContentBrowserClient::OnNavigationCreated(
     NavigationHandle& navigation,
     RenderFrameHost& current_frame_host) {}

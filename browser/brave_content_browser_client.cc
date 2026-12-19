@@ -1644,6 +1644,18 @@ BraveContentBrowserClient::CaptureWorkerContext(
   return brave_shields::ShieldsSettingsOrigin::CaptureWorkerContext(creator);
 }
 
+std::optional<std::string> BraveContentBrowserClient::SerializeWorkerContext(
+    const base::SupportsUserData::Data* context) {
+  return brave_shields::ShieldsSettingsOrigin::SerializeWorkerContext(context);
+}
+
+std::unique_ptr<base::SupportsUserData::Data>
+BraveContentBrowserClient::RestoreWorkerContext(
+    const std::optional<std::string>& serialized) {
+  return brave_shields::ShieldsSettingsOrigin::RestoreWorkerContext(
+      serialized ? std::string_view(*serialized) : std::string_view());
+}
+
 void BraveContentBrowserClient::OnNavigationCreated(
     content::NavigationHandle& navigation,
     content::RenderFrameHost& current_frame_host) {

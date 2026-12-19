@@ -164,5 +164,45 @@ TEST_F(ShieldsSettingsOriginTest, WebSocketCannotRecoverKeyFromIsolationInfo) {
       ShieldsSettingsOrigin::ForRequest(request, {}).GetURL().is_empty());
 }
 
+TEST_F(ShieldsSettingsOriginTest, WorkerKeyStorageRoundTrip) {
+  const GURL page("https://subdomain.a.test:8443/page");
+  content::NavigationSimulator::NavigateAndCommitFromBrowser(web_contents(),
+                                                             page);
+  auto context = ShieldsSettingsOrigin::CaptureWorkerContext(main_rfh());
+  const auto saved =
+      ShieldsSettingsOrigin::SerializeWorkerContext(context.get());
+  EXPECT_EQ("1:https://subdomain.a.test:8443/", saved);
+  context.reset();
+  content::NavigationSimulator::NavigateAndCommitFromBrowser(
+      web_contents(), GURL("https://b.test/page"));
+  const auto restored = ShieldsSettingsOrigin::RestoreWorkerContext(saved);
+  EXPECT_EQ(url::Origin::Create(page).GetURL(),
+            ShieldsSettingsOrigin::ForWorkerContext(restored.get()).GetURL());
+}
+
+TEST_F(ShieldsSettingsOriginTest, WorkerDefaultKeyStorageRoundTrip) {
+  auto context = ShieldsSettingsOrigin::CaptureWorkerContext(nullptr);
+  const auto saved =
+      ShieldsSettingsOrigin::SerializeWorkerContext(context.get());
+  EXPECT_EQ("1:null", saved);
+  const auto restored = ShieldsSettingsOrigin::RestoreWorkerContext(saved);
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForWorkerContext(restored.get())
+                  .GetURL()
+                  .is_empty());
+}
+
+TEST_F(ShieldsSettingsOriginTest, UnusableWorkerStorageRecordsUseDefaults) {
+  for (const auto* saved :
+       {"", "https://a.test/", "2:https://a.test/", "1:chrome://settings/",
+        "1:https://a.test/path", "1:https://user:pass@a.test/",
+        "1:https://a.test/#x", "1:https://a.test/?x", "1:https://A.TEST/"}) {
+    SCOPED_TRACE(saved);
+    const auto restored = ShieldsSettingsOrigin::RestoreWorkerContext(saved);
+    EXPECT_TRUE(ShieldsSettingsOrigin::ForWorkerContext(restored.get())
+                    .GetURL()
+                    .is_empty());
+  }
+}
+
 }  // namespace
 }  // namespace brave_shields
