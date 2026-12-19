@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Night Mode: page with its own dark theme</title>
+  <style>
+    body { background-color: rgb(255, 255, 255); color: rgb(0, 0, 0); }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: rgb(1, 2, 3); color: rgb(250, 250, 250); }
+    }
+  </style>
+</head>
+<body>
+  <p>This page ships its own dark theme.</p>
+</body>
+</html>
