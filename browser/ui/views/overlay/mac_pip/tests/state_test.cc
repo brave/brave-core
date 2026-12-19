@@ -1,4 +1,8 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Portable tests for the production edge, motion and lifecycle decisions.
 // This binary deliberately does not require AppKit or use mock browser code.
 #include "mac_pip_state.h"

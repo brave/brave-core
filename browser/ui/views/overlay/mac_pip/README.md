@@ -1,5 +1,7 @@
 # Video Picture in Picture on macOS
 
+This implementation is covered by the Brave repository’s MPL-2.0 license.
+
 Brave keeps its existing video surface, media controls, floating level and
 return-to-tab action. This controller attaches to the existing AppKit window.
 Document Picture in Picture uses a different window.
