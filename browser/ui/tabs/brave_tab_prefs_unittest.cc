@@ -58,6 +58,13 @@ TEST(BraveTabPrefsTest, AlwaysUseMiniAccentIconDefaultsToFalse) {
   EXPECT_FALSE(prefs.GetBoolean(brave_tabs::kAlwaysUseMiniAccentIcon));
 }
 
+TEST(BraveTabPrefsTest, SharedPinnedTabDefaultsToFalse) {
+  TestingPrefServiceSimple prefs;
+  brave_tabs::RegisterBraveProfilePrefs(prefs.registry());
+
+  EXPECT_FALSE(prefs.GetBoolean(brave_tabs::kSharedPinnedTab));
+}
+
 TEST(BraveTabPrefsTest, MigrateBraveProfilePrefs_ForceUpstream_MovesVTabPref) {
   TestingPrefServiceSimple prefs;
   brave_tabs::RegisterBraveProfilePrefs(prefs.registry());
