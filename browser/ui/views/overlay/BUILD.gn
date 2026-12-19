@@ -35,4 +35,53 @@ source_set("overlay") {
       "//chrome/browser/ui/views/frame:browser_native_widget_aura_linux",
     ]
   }
+
+  if (is_mac) {
+    sources += [
+      "mac_pip/mac_pip_behavior.h",
+      "mac_pip/mac_pip_behavior.mm",
+      "mac_pip/mac_pip_geometry.h",
+      "mac_pip/mac_pip_state.h",
+    ]
+    deps += [
+      "//ui/base",
+      "//ui/strings:ui_strings",
+    ]
+    frameworks = [ "Cocoa.framework" ]
+  }
+}
+
+# These standalone executables reuse the production geometry/state and AppKit
+# adapter without linking the browser. They supplement brave_browser_tests.
+if (is_mac) {
+  executable("mac_pip_geometry_test") {
+    testonly = true
+    sources = [
+      "mac_pip/mac_pip_geometry.h",
+      "mac_pip/tests/geometry_test.cc",
+    ]
+    include_dirs = [ "mac_pip" ]
+  }
+
+  executable("mac_pip_state_test") {
+    testonly = true
+    sources = [
+      "mac_pip/mac_pip_geometry.h",
+      "mac_pip/mac_pip_state.h",
+      "mac_pip/tests/state_test.cc",
+    ]
+    include_dirs = [ "mac_pip" ]
+  }
+
+  executable("mac_pip_window_smoke") {
+    testonly = true
+    sources = [
+      "mac_pip/mac_pip_geometry.h",
+      "mac_pip/mac_pip_state.h",
+      "mac_pip/tests/mac_fullscreen.inc",
+      "mac_pip/tests/mac_window_smoke.mm",
+    ]
+    include_dirs = [ "mac_pip" ]
+    frameworks = [ "AppKit.framework" ]
+  }
 }
