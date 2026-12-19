@@ -214,6 +214,11 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   std::unique_ptr<base::SupportsUserData::Data> CaptureWorkerContext(
       content::RenderFrameHost* creator) override;
 
+  std::optional<std::string> SerializeWorkerContext(
+      const base::SupportsUserData::Data* context) override;
+  std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
+      const std::optional<std::string>& serialized) override;
+
   void OnNavigationCreated(
       content::NavigationHandle& navigation,
       content::RenderFrameHost& current_frame_host) override;

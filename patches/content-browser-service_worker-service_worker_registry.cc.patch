@@ -1,0 +1,33 @@
+diff --git a/content/browser/service_worker/service_worker_registry.cc b/content/browser/service_worker/service_worker_registry.cc
+index 51adce5595d9213b8a05435dd78eed331ad1261a..90f40ab4e35af4530aa0f369b9f40ac40988e555 100644
+--- a/content/browser/service_worker/service_worker_registry.cc
++++ b/content/browser/service_worker/service_worker_registry.cc
+@@ -35,6 +35,8 @@
+ #include "content/common/service_worker/service_worker_router_evaluator.h"
+ #include "content/public/browser/browser_task_traits.h"
+ #include "content/public/browser/browser_thread.h"
++#include "content/public/browser/content_browser_client.h"
++#include "content/public/common/content_client.h"
+ #include "content/public/common/content_features.h"
+ #include "mojo/public/cpp/bindings/callback_helpers.h"
+ #include "services/network/public/mojom/url_response_head.mojom.h"
+@@ -606,6 +608,9 @@ void ServiceWorkerRegistry::StoreRegistration(
+   data->update_via_cache = registration->update_via_cache();
+   data->fetch_handler_type = version->fetch_handler_type();
+   data->version_id = version->version_id();
++  data->brave_shields_settings_origin =
++      GetContentClient()->browser()->SerializeWorkerContext(
++          version->embedder_context());
+   data->last_update_check = registration->last_update_check();
+   data->is_active = (version == registration->active_version());
+   if (version->origin_trial_tokens())
+@@ -1432,6 +1437,9 @@ ServiceWorkerRegistry::GetOrCreateRegistration(
+             ? PolicyContainerPolicies(*data.policy_container_policies,
+                                       /*is_web_secure_context=*/true)
+             : PolicyContainerPolicies());
++    version->SetEmbedderContext(
++        GetContentClient()->browser()->RestoreWorkerContext(
++            data.brave_shields_settings_origin));
+     version->set_fetch_handler_type(data.fetch_handler_type);
+     // `has_hid_event_handlers_` in ServiceWorkerVersion should be set before
+     // changing the status to ACTIVATED.
