@@ -8,6 +8,7 @@
 #include <string_view>
 #include <utility>
 
+#include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/run_loop.h"
@@ -19,20 +20,27 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/global_routing_id.h"
+#include "content/public/browser/navigation_handle.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/service_worker_context.h"
 #include "content/public/browser/service_worker_context_observer.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/url_data_source.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/browser/webui_config.h"
 #include "content/public/browser/webui_config_map.h"
+#include "content/public/common/bindings_policy.h"
 #include "content/public/common/url_constants.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
 #include "content/public/test/web_ui_browsertest_util.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/service_worker/service_worker_status_code.h"
 #include "third_party/blink/public/common/storage_key/storage_key.h"
@@ -60,6 +68,8 @@ constexpr char kScriptPath[] = "sw.js";
 // that leaves the default alone.
 constexpr char kInterceptedHost[] = "sw-webui";
 constexpr char kNotInterceptedHost[] = "no-sw-webui";
+// A chrome:// host, which never opts in.
+constexpr char kTrustedHost[] = "trusted-webui";
 
 constexpr char kServiceWorkerScriptTemplate[] = R"(
   self.oninstall = e => e.waitUntil(self.skipWaiting());
@@ -72,6 +82,32 @@ constexpr char kServiceWorkerScriptTemplate[] = R"(
         new Response($2, {headers: {'content-type': 'text/html'}}));
   };
 )";
+
+// A web page's service worker, which answers a navigation to
+// kRedirectPath?<url> with a redirect to <url>.
+constexpr char kRedirectingWorkerPath[] = "/redirecting_sw.js";
+constexpr char kRedirectPath[] = "/redirect";
+constexpr char kRedirectingWorkerScript[] = R"(
+  self.oninstall = e => e.waitUntil(self.skipWaiting());
+  self.onfetch = e => {
+    const url = new URL(e.request.url);
+    if (url.pathname === $1) {
+      e.respondWith(Response.redirect(url.search.substring(1)));
+    }
+  };
+)";
+
+std::unique_ptr<net::test_server::HttpResponse> ServeRedirectingWorker(
+    const net::test_server::HttpRequest& request) {
+  if (request.relative_url != kRedirectingWorkerPath) {
+    return nullptr;
+  }
+  auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+  response->set_content_type("text/javascript");
+  response->set_content(
+      content::JsReplace(kRedirectingWorkerScript, kRedirectPath));
+  return response;
+}
 
 GURL GetUntrustedURL(std::string_view host_and_path) {
   return content::GetChromeUntrustedUIURL(std::string(host_and_path));
@@ -118,6 +154,16 @@ class StaticDataSource : public content::URLDataSource {
   const std::string source_;
 };
 
+// A chrome:// page with chrome.send(), as e.g. chrome://settings has.
+class TrustedWebUIController : public content::WebUIController {
+ public:
+  explicit TrustedWebUIController(content::WebUI* web_ui)
+      : content::WebUIController(web_ui) {
+    web_ui->SetBindings(
+        content::BindingsPolicySet({content::BindingsPolicyValue::kWebUi}));
+  }
+};
+
 class StaticWebUIConfig : public content::WebUIConfig {
  public:
   StaticWebUIConfig(std::string_view scheme,
@@ -134,6 +180,9 @@ class StaticWebUIConfig : public content::WebUIConfig {
     content::BrowserContext* browser_context =
         web_ui->GetWebContents()->GetBrowserContext();
     RegisterURLDataSource(browser_context);
+    if (scheme() == content::kChromeUIScheme) {
+      return std::make_unique<TrustedWebUIController>(web_ui);
+    }
     return std::make_unique<ui::UntrustedWebUIController>(web_ui);
   }
 
@@ -181,6 +230,20 @@ class ActivationObserver : public content::ServiceWorkerContextObserver {
 
   const raw_ptr<content::ServiceWorkerContext> context_;
   base::RunLoop run_loop_;
+};
+
+// Lets the next redirect of each navigation skip its safety check, as an
+// extension can authorize for a redirect it made.
+class RedirectCheckBypasser : public content::WebContentsObserver {
+ public:
+  explicit RedirectCheckBypasser(content::WebContents* web_contents)
+      : content::WebContentsObserver(web_contents) {}
+
+  // content::WebContentsObserver:
+  void DidStartNavigation(
+      content::NavigationHandle* navigation_handle) override {
+    navigation_handle->SetBypassRedirectChecksForNextRedirect(true);
+  }
 };
 
 }  // namespace
@@ -272,6 +335,37 @@ class WebUIServiceWorkerBrowserTest : public InProcessBrowserTest {
   content::EvalJsResult IsControlled() {
     return content::EvalJs(web_contents(),
                            "navigator.serviceWorker.controller !== null");
+  }
+
+  // Starts the test server, which also serves kRedirectingWorkerPath.
+  [[nodiscard]] bool StartServerWithRedirectingWorker() {
+    embedded_test_server()->RegisterRequestHandler(
+        base::BindRepeating(&ServeRedirectingWorker));
+    return embedded_test_server()->Start();
+  }
+
+  // Navigates from a web page to `target` through a redirect whose safety
+  // check is bypassed, and returns whether `target` committed. The page's
+  // service worker makes the redirect, as a server redirect is also checked
+  // by BraveProxyingURLLoaderFactory before it gets this far.
+  bool NavigateThroughBypassedRedirect(const GURL& target) {
+    EXPECT_TRUE(content::NavigateToURL(
+        web_contents(), embedded_test_server()->GetURL("/echo")));
+    const std::string register_script = content::JsReplace(
+        "navigator.serviceWorker.register($1)"
+        "    .then(() => navigator.serviceWorker.ready)"
+        "    .then(() => true)",
+        kRedirectingWorkerPath);
+    EXPECT_EQ(true, content::EvalJs(web_contents(), register_script));
+    RedirectCheckBypasser bypasser(web_contents());
+    return content::NavigateToURL(web_contents(),
+                                  embedded_test_server()->GetURL(base::StrCat(
+                                      {kRedirectPath, "?", target.spec()})),
+                                  target);
+  }
+
+  bool HasWebUI() {
+    return web_contents()->GetPrimaryMainFrame()->GetWebUI() != nullptr;
   }
 };
 
@@ -457,4 +551,57 @@ IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
 
   content::TestWebUIConfig trusted_config(kNotInterceptedHost);
   EXPECT_FALSE(trusted_config.ShouldInterceptNavigationsWithServiceWorker());
+}
+
+// The WebUI factory that opted-in hosts fall back to isn't offered to other
+// hosts: as upstream, a web page's navigation that is redirected into WebUI
+// doesn't load it, even when the redirect's safety check was bypassed. Each
+// page is visited first, which registers the data source that would serve it.
+IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
+                       BypassedRedirectDoesNotLoadWebUI) {
+  ASSERT_TRUE(StartServerWithRedirectingWorker());
+  const GURL trusted_url =
+      content::GetWebUIURL(base::StrCat({kTrustedHost, "/page"}));
+  AddWebUIConfig(trusted_url, /*intercept_navigations=*/false);
+  const GURL untrusted_url =
+      GetUntrustedURL(base::StrCat({kNotInterceptedHost, "/page"}));
+  AddWebUIConfig(untrusted_url, /*intercept_navigations=*/false);
+
+  for (const GURL& url : {trusted_url, untrusted_url}) {
+    SCOPED_TRACE(url);
+    ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
+
+    EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+    EXPECT_FALSE(HasWebUI());
+  }
+}
+
+// Only chrome-untrusted:// can opt in. A chrome:// page has WebUI bindings, so
+// it keeps the shortcut even if its config asks for interception: it still
+// loads when navigated to directly, and the fallback factory is never offered
+// to it, so it isn't loaded through a bypassed redirect either.
+IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
+                       TrustedWebUIIgnoresInterceptionOptIn) {
+  ASSERT_TRUE(StartServerWithRedirectingWorker());
+  const GURL url = content::GetWebUIURL(base::StrCat({kTrustedHost, "/page"}));
+  AddWebUIConfig(url, /*intercept_navigations=*/true);
+
+  ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
+  EXPECT_TRUE(HasWebUI());
+
+  EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+  EXPECT_FALSE(HasWebUI());
+}
+
+// Nor is it offered to an opted-in host after a redirect: it serves such a host
+// only at the URL the navigation started with.
+IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
+                       BypassedRedirectDoesNotLoadOptedInWebUI) {
+  ASSERT_TRUE(StartServerWithRedirectingWorker());
+  const GURL url = GetUntrustedURL(base::StrCat({kInterceptedHost, "/page"}));
+  AddWebUIConfig(url, /*intercept_navigations=*/true);
+  ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
+
+  EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+  EXPECT_FALSE(HasWebUI());
 }
