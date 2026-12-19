@@ -5,6 +5,9 @@
 
 #include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 
+#include <optional>
+
+#include "base/unguessable_token.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/test/navigation_simulator.h"
@@ -58,30 +61,48 @@ TEST_F(ShieldsSettingsOriginTest, CommittingDocumentWithoutOpenerData) {
   navigation->Commit();
 }
 
-TEST_F(ShieldsSettingsOriginTest, MainFrameRequestUsesDestination) {
+TEST_F(ShieldsSettingsOriginTest,
+       MainFrameRequestUsesEachDestinationWithNonce) {
   content::NavigationSimulator::NavigateAndCommitFromBrowser(
       web_contents(), GURL("https://a.test/page"));
-  const auto request = MakeRequest(GURL("https://b.test/page"),
-                                   net::IsolationInfo::RequestType::kMainFrame,
-                                   url::Origin::Create(GURL("https://c.test")));
+  auto request = MakeRequest(GURL("https://b.test/page"),
+                             net::IsolationInfo::RequestType::kMainFrame,
+                             url::Origin::Create(GURL("https://c.test")));
+  const auto origin = url::Origin::Create(GURL("https://c.test"));
+  request.trusted_params->isolation_info = net::IsolationInfo::Create(
+      net::IsolationInfo::RequestType::kMainFrame, origin, origin,
+      net::SiteForCookies::FromOrigin(origin),
+      base::UnguessableToken::Create());
+  request.request_initiator = url::Origin::Create(GURL("https://d.test"));
 
-  // Neither the frame's page, the isolation info's top frame nor the initiator
-  // is used.
   EXPECT_EQ(GURL("https://b.test/"),
             ShieldsSettingsOrigin::ForRequest(
                 request, main_rfh()->GetGlobalFrameToken(),
-                url::Origin::Create(GURL("https://d.test")))
+                request.trusted_params->isolation_info)
+                .GetURL());
+  request.url = GURL("https://e.test/redirected");
+  EXPECT_EQ(GURL("https://e.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, main_rfh()->GetGlobalFrameToken(),
+                request.trusted_params->isolation_info)
                 .GetURL());
 }
 
-TEST_F(ShieldsSettingsOriginTest, MainFrameRequestToOpaqueUrlUsesDefaults) {
-  const auto request =
-      MakeRequest(GURL("data:text/html,hello"),
-                  net::IsolationInfo::RequestType::kMainFrame, url::Origin());
-  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(
-                  request, {}, url::Origin::Create(GURL("https://a.test")))
-                  .GetURL()
-                  .is_empty());
+// This fallback cannot reproduce navigation-owned inheritance. It must use
+// available isolation context rather than force defaults or read the outgoing
+// document. See ForRequest()'s documented gap.
+TEST_F(ShieldsSettingsOriginTest,
+       MainFrameRequestWithoutUrlKeyUsesIsolationFallback) {
+  content::NavigationSimulator::NavigateAndCommitFromBrowser(
+      web_contents(), GURL("https://outgoing.test/page"));
+  const auto request = MakeRequest(GURL("about:blank"),
+                                   net::IsolationInfo::RequestType::kMainFrame,
+                                   url::Origin::Create(GURL("https://a.test")));
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, main_rfh()->GetGlobalFrameToken(),
+                request.trusted_params->isolation_info)
+                .GetURL());
 }
 
 TEST_F(ShieldsSettingsOriginTest, SubFrameRequestUsesOutermostPage) {
@@ -91,49 +112,69 @@ TEST_F(ShieldsSettingsOriginTest, SubFrameRequestUsesOutermostPage) {
       content::RenderFrameHostTester::For(main_rfh())->AppendChild("child");
   child = content::NavigationSimulator::NavigateAndCommitFromDocument(
       GURL("https://b.test/frame"), child);
-  const auto request = MakeRequest(GURL("https://c.test/frame"),
-                                   net::IsolationInfo::RequestType::kSubFrame,
-                                   url::Origin::Create(GURL("https://a.test")));
-
-  EXPECT_EQ(GURL("https://a.test/"),
-            ShieldsSettingsOrigin::ForRequest(
-                request, child->GetGlobalFrameToken(),
-                url::Origin::Create(GURL("https://b.test")))
-                .GetURL());
+  auto request = MakeRequest(GURL("https://c.test/frame"),
+                             net::IsolationInfo::RequestType::kSubFrame,
+                             url::Origin::Create(GURL("https://other.test")));
+  request.request_initiator = url::Origin::Create(GURL("https://b.test"));
+  EXPECT_EQ(GURL("https://a.test/"), ShieldsSettingsOrigin::ForRequest(
+                                         request, child->GetGlobalFrameToken(),
+                                         request.trusted_params->isolation_info)
+                                         .GetURL());
 }
 
-// Requests without a frame keep the previous behavior until content carries a
-// worker's key. See the known gaps in the header.
-TEST_F(ShieldsSettingsOriginTest,
-       RequestWithoutFrameUsesCompatibilityFallback) {
-  const auto b_test = url::Origin::Create(GURL("https://b.test"));
+TEST_F(ShieldsSettingsOriginTest, FrameDefaultsOverrideIsolationFallback) {
+  content::NavigationSimulator::NavigateAndCommitFromBrowser(
+      web_contents(), GURL("data:text/html,hello"));
+  const auto request = MakeRequest(
+      GURL("https://c.test/frame"), net::IsolationInfo::RequestType::kSubFrame,
+      url::Origin::Create(GURL("https://a.test")).DeriveNewOpaqueOrigin());
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(
+                  request, main_rfh()->GetGlobalFrameToken(),
+                  request.trusted_params->isolation_info)
+                  .GetURL()
+                  .is_empty());
+}
+
+TEST_F(ShieldsSettingsOriginTest, RequestWithoutFrameUsesIsolationFallback) {
   auto request = MakeRequest(GURL("https://c.test/fetch"),
                              net::IsolationInfo::RequestType::kOther,
                              url::Origin::Create(GURL("https://a.test")));
   request.resource_type = static_cast<int>(blink::mojom::ResourceType::kXhr);
+  request.request_initiator = url::Origin::Create(GURL("https://b.test"));
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, {}, request.trusted_params->isolation_info)
+                .GetURL());
 
-  // The initiator, not the isolation info's top frame.
-  EXPECT_EQ(GURL("https://b.test/"),
-            ShieldsSettingsOrigin::ForRequest(request, {}, b_test).GetURL());
-  // An opaque initiator selects the profile defaults.
-  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(request, {},
-                                                b_test.DeriveNewOpaqueOrigin())
-                  .GetURL()
-                  .is_empty());
-  // The request URL without an initiator.
-  EXPECT_EQ(
-      GURL("https://c.test/"),
-      ShieldsSettingsOrigin::ForRequest(request, {}, std::nullopt).GetURL());
-
-  // A main-frame resource that isn't a main-frame navigation, such as a
-  // service worker's fetch for a navigation, uses the request URL unless its
-  // initiator is opaque.
+  // Service-worker fetches can retain kMainFrame without being navigations.
   request.resource_type =
       static_cast<int>(blink::mojom::ResourceType::kMainFrame);
-  EXPECT_EQ(GURL("https://c.test/"),
-            ShieldsSettingsOrigin::ForRequest(request, {}, b_test).GetURL());
-  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(request, {},
-                                                b_test.DeriveNewOpaqueOrigin())
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, {}, request.trusted_params->isolation_info)
+                .GetURL());
+}
+
+TEST_F(ShieldsSettingsOriginTest, IsolationFallbackUsesOpaquePrecursor) {
+  const auto request = MakeRequest(
+      GURL("https://c.test/fetch"), net::IsolationInfo::RequestType::kOther,
+      url::Origin::Create(GURL("https://a.test")).DeriveNewOpaqueOrigin());
+  EXPECT_EQ(GURL("https://a.test/"),
+            ShieldsSettingsOrigin::ForRequest(
+                request, {}, request.trusted_params->isolation_info)
+                .GetURL());
+}
+
+TEST_F(ShieldsSettingsOriginTest, MissingIsolationKeyDoesNotUseInitiatorOrUrl) {
+  auto request =
+      MakeRequest(GURL("https://c.test/fetch"),
+                  net::IsolationInfo::RequestType::kOther, url::Origin());
+  request.request_initiator = url::Origin::Create(GURL("https://b.test"));
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(
+                  request, {}, request.trusted_params->isolation_info)
+                  .GetURL()
+                  .is_empty());
+  EXPECT_TRUE(ShieldsSettingsOrigin::ForRequest(request, {}, std::nullopt)
                   .GetURL()
                   .is_empty());
 }

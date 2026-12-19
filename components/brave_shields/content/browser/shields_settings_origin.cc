@@ -26,7 +26,6 @@
 #include "content/public/browser/web_contents.h"
 #include "net/base/isolation_info.h"
 #include "services/network/public/cpp/resource_request.h"
-#include "third_party/blink/public/mojom/loader/resource_load_info.mojom-shared.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -240,27 +239,24 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRequest(
     const network::ResourceRequest& request,
     const content::GlobalRenderFrameHostToken& frame_token,
-    const std::optional<url::Origin>& request_initiator) {
-  // The resource type doesn't identify a main-frame navigation: WebSocket
-  // handshakes leave it at its kMainFrame default, and a service worker
-  // fetching a navigation keeps kMainFrame.
-  if (request.trusted_params &&
-      request.trusted_params->isolation_info.IsMainFrameRequest()) {
-    return ForUrl(request.url, ShieldsSettingsOrigin());
+    base::optional_ref<const net::IsolationInfo> isolation_info) {
+  // Compatibility for missing navigation/worker context; see the header.
+  ShieldsSettingsOrigin isolation_origin;
+  if (isolation_info && isolation_info->top_frame_origin()) {
+    isolation_origin = ForUrl(isolation_info->top_frame_origin()
+                                  ->GetTupleOrPrecursorTupleIfOpaque()
+                                  .GetURL(),
+                              ShieldsSettingsOrigin());
+  }
+  // ResourceType does not identify a navigation: WebSockets leave it unset,
+  // and service-worker fetches can retain kMainFrame.
+  if (isolation_info && isolation_info->IsMainFrameRequest()) {
+    return ForUrl(request.url, isolation_origin);
   }
   if (auto* frame = content::RenderFrameHost::FromFrameToken(frame_token)) {
     return ForFrame(*frame);
   }
-  // The compatibility fallback for the gaps described in the header. An
-  // opaque initiator has an empty URL, so it selects the profile defaults.
-  const bool use_initiator_origin =
-      request_initiator &&
-      (static_cast<blink::mojom::ResourceType>(request.resource_type) !=
-           blink::mojom::ResourceType::kMainFrame ||
-       request_initiator->opaque());
-  return ForUrl(
-      use_initiator_origin ? request_initiator->GetURL() : request.url,
-      ShieldsSettingsOrigin());
+  return isolation_origin;
 }
 
 // static
