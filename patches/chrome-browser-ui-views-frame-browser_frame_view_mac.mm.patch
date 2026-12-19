@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
+index 0a99f10090086de7d7cacc8f1da978311a390532..150bfe6369d521e28ab96e80f9cbcef460f8bde5 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
++++ b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
+@@ -471,6 +471,10 @@ void BrowserFrameViewMac::PaintChildren(const views::PaintInfo& info) {
+ 
+ BrowserFrameViewMac::BoundsAndMargins
+ BrowserFrameViewMac::GetCaptionButtonBounds() const {
++  if (GetBrowserView()->browser()->GetType() ==
++      BrowserWindowInterface::Type::TYPE_MINI) {
++    return BoundsAndMargins();
++  }
+   BoundsAndMargins result;
+ 
+   // In popups, the titlebar is system-drawn and the caption buttons aren't part

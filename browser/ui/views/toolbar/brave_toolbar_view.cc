@@ -19,6 +19,7 @@
 #include "base/i18n/rtl.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/app/vector_icons/vector_icons.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -28,6 +29,7 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
+#include "brave/browser/ui/views/mini_brave/mini_brave_profile_button.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
@@ -232,6 +234,12 @@ void BraveToolbarView::Init() {
 
   // For non-normal mode, we don't have to do any more work.
   if (display_mode_ != DisplayMode::kNormal) {
+    brave_initialized_ = true;
+    return;
+  }
+
+  if (mini_brave::IsMiniBrowser(browser_)) {
+    InitForMiniBrave();
     brave_initialized_ = true;
     return;
   }
@@ -463,6 +471,41 @@ void BraveToolbarView::Init() {
   UpdateHorizontalPadding();
 }
 
+void BraveToolbarView::InitForMiniBrave() {
+  // See the comment in Init() about `toolbar_divider_`.
+  if (toolbar_divider_) {
+    auto view = RemoveChildViewT(toolbar_divider_.get());
+    toolbar_divider_ = nullptr;
+  }
+
+  location_bar_is_wide_.Init(
+      kLocationBarIsWide, browser_->GetProfile()->GetPrefs(),
+      base::BindRepeating(&BraveToolbarView::OnLocationBarIsWideChanged,
+                          base::Unretained(this)));
+
+  open_in_brave_button_ = AddChildViewAt(
+      std::make_unique<ToolbarButton>(base::BindRepeating(
+          [](BrowserWindowInterface* browser, const ui::Event& event) {
+            chrome::ExecuteCommandWithDisposition(
+                browser, IDC_OPEN_MINI_BRAVE_IN_BRAVE,
+                ui::DispositionFromEventFlags(event.flags()));
+          },
+          browser_)),
+      *GetIndexOf(app_menu_button_));
+  open_in_brave_button_->SetVectorIcon(kLeoLaunchIcon);
+  // Show the label as a highlight so the button reads as the window's main
+  // action.
+  open_in_brave_button_->SetHighlight(
+      l10n_util::GetStringUTF16(IDS_MINI_BRAVE_OPEN_IN_BRAVE), std::nullopt);
+  open_in_brave_button_->SetTooltipText(
+      l10n_util::GetStringUTF16(IDS_MINI_BRAVE_OPEN_IN_BRAVE_TOOLTIP));
+
+  // Switches the window to another profile, left of the app menu.
+  mini_brave_profile_button_ = AddChildViewAt(
+      std::make_unique<mini_brave::MiniBraveProfileButton>(browser_),
+      *GetIndexOf(app_menu_button_));
+}
+
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 bool BraveToolbarView::IsBraveVPNButtonVisible() const {
   return show_brave_vpn_button_.GetValue() &&
@@ -591,6 +634,44 @@ void BraveToolbarView::ShowBookmarkBubble(const GURL& url,
   BookmarkBubbleView::ShowBubble(
       views::BubbleAnchor(anchor_view), GetWebContents(),
       /*highlighted_button=*/nullptr, browser_, url, already_bookmarked);
+}
+
+void BraveToolbarView::SetCollapsedToLocationBar(bool collapsed) {
+  if (collapsed == collapsed_to_location_bar_) {
+    return;
+  }
+  collapsed_to_location_bar_ = collapsed;
+
+  if (!collapsed) {
+    auto hidden = std::move(hidden_while_collapsed_);
+    for (const auto& tracker : hidden) {
+      if (views::View* view = tracker->view()) {
+        view->SetVisible(true);
+      }
+    }
+    return;
+  }
+
+  for (views::View* child : children()) {
+    if (child != location_bar_view_ && child->GetVisible()) {
+      hidden_while_collapsed_.push_back(
+          std::make_unique<views::ViewTracker>(child));
+      child->SetVisible(false);
+    }
+  }
+}
+
+void BraveToolbarView::ChildVisibilityChanged(views::View* child) {
+  // Keep views that show up later (e.g. extension or download buttons) hidden
+  // while collapsed to the location bar, and show them on expanding.
+  if (collapsed_to_location_bar_ && child != location_bar_view_ &&
+      child->GetVisible()) {
+    hidden_while_collapsed_.push_back(
+        std::make_unique<views::ViewTracker>(child));
+    child->SetVisible(false);
+    return;
+  }
+  ToolbarView::ChildVisibilityChanged(child);
 }
 
 void BraveToolbarView::VisibilityChanged(views::View* starting_from,

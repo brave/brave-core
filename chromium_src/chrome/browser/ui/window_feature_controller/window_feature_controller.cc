@@ -16,6 +16,24 @@ bool BraveShouldShowTitlebar(const ui::UnownedUserDataHost& host);
 
 namespace {
 
+// Mini Brave windows (TYPE_MINI) show a title bar and a full toolbar with
+// an editable location bar, but never a tab strip or bookmark bar.
+bool BraveMiniBrowserSupportsWindowFeature(
+    WindowFeatureController::WindowFeature feature,
+    bool check_can_support,
+    bool is_fullscreen) {
+  switch (feature) {
+    case WindowFeatureController::WindowFeature::kFeatureTitleBar:
+    case WindowFeatureController::WindowFeature::kFeatureToolbar:
+    case WindowFeatureController::WindowFeature::kFeatureLocationBar:
+      return check_can_support || !is_fullscreen;
+    case WindowFeatureController::WindowFeature::kFeatureTabStrip:
+    case WindowFeatureController::WindowFeature::kFeatureBookmarkBar:
+    case WindowFeatureController::WindowFeature::kFeatureNone:
+      return false;
+  }
+}
+
 #if BUILDFLAG(IS_MAC)
 // Immersive is disabled when vertical tabs (or compact mode) were on at
 // startup: overlay_widget_ is not created in that case, so immersive would

@@ -1,0 +1,35 @@
+diff --git a/chrome/browser/ui/window_metadata/window_metadata_controller.cc b/chrome/browser/ui/window_metadata/window_metadata_controller.cc
+index 3a41b2269f6b586bbd6668b74f094498392fb1f5..7ead707d5bd0142d7a717b44a0c07cd00c44bc35 100644
+--- a/chrome/browser/ui/window_metadata/window_metadata_controller.cc
++++ b/chrome/browser/ui/window_metadata/window_metadata_controller.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/window_metadata/window_metadata_controller.h"
+ 
++#include <optional>
+ #include <string>
+ 
+ #include "base/strings/utf_string_conversions.h"
+@@ -33,6 +34,11 @@
+ #include "components/captive_portal/content/captive_portal_tab_helper.h"
+ #endif
+ 
++std::optional<std::u16string> BraveGetMiniBraveWindowTitle(
++    const BrowserWindowInterface* browser,
++    const std::string& user_title,
++    content::WebContents* contents);
++
+ namespace {
+ 
+ using gfx::GetStringWidth;
+@@ -195,6 +201,10 @@ std::u16string WindowMetadataController::GetWindowTitleForMaxWidth(
+ std::u16string WindowMetadataController::GetWindowTitleFromWebContents(
+     bool include_app_name,
+     content::WebContents* contents) const {
++  if (auto mini_brave_title =
++          BraveGetMiniBraveWindowTitle(browser_, user_title_, contents)) {
++    return *mini_brave_title;
++  }
+   std::u16string title = base::UTF8ToUTF16(user_title_);
+ 
+   // |contents| can be NULL because GetWindowTitleForCurrentTab is called by the

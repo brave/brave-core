@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Report Mini Brave windows to extensions as popups.
+
+      A Mini Brave window holds a single tab, so extensions must not treat
+      it as a normal window they can add tabs to. TYPE_MINI doesn't exist on
+      Android, which also builds this file.
+    regex:
+      re_pattern: '(GetTabsWindowType\([^)]*\)\s*\{\s*switch[^{]*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+        #if !BUILDFLAG(IS_ANDROID)
+            case BrowserWindowInterface::TYPE_MINI:
+              return api::tabs::WindowType::kPopup;
+        #endif  // !BUILDFLAG(IS_ANDROID)

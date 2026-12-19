@@ -101,6 +101,7 @@
 #else
 #include "brave/browser/search_engines/search_engine_provider_util.h"
 #include "brave/browser/ui/brave_browser_command_controller.h"
+#include "brave/browser/ui/mini_brave/mini_brave_hotkey_controller.h"
 #include "chrome/browser/first_run/first_run.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #endif
@@ -305,6 +306,8 @@ void BraveBrowserProcessImpl::StartTearDown() {
 #if BUILDFLAG(ENABLE_TOR)
   TorProfileManager::GetInstance().Shutdown();
 #endif
+  // Drop the hotkey controller's pointer to local_state before it's destroyed.
+  mini_brave::MiniBraveHotkeyController::GetInstance()->Shutdown();
   BrowserProcessImpl::StartTearDown();
 }
 
