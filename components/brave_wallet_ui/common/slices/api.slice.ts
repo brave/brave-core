@@ -13,6 +13,7 @@ import { getNetworkId, networkSelectors } from './entities/network.entity'
 
 // api
 import { createWalletApiBase } from './api-base.slice'
+import { autofillCardEndpoints } from './endpoints/autofill.endpoints'
 import { braveRewardsApiEndpoints } from './endpoints/rewards.endpoints'
 import { rewardsCardApiEndpoints } from './endpoints/rewards_card.endpoints'
 import { pricingEndpoints } from './endpoints/pricing.endpoints'
@@ -113,6 +114,8 @@ export function createWalletApi() {
       .injectEndpoints({ endpoints: braveRewardsApiEndpoints })
       // Rewards card freeze state. Mocked until a core API exists.
       .injectEndpoints({ endpoints: rewardsCardApiEndpoints })
+      // saved autofill card endpoints
+      .injectEndpoints({ endpoints: autofillCardEndpoints })
       // price history endpoints
       .injectEndpoints({ endpoints: pricingEndpoints })
       // nfts endpoints
@@ -186,6 +189,8 @@ export const {
   useGetActivePanelOriginQuery,
   useGetAddressByteCodeQuery,
   useGetAddressFromNameServiceUrlQuery,
+  useGetAutofillCardSecretsQuery,
+  useGetAutofillCardsQuery,
   useGetAvailableShieldedAccountQuery,
   useGetBitcoinBalancesQuery,
   useGetChainTipStatusQuery,

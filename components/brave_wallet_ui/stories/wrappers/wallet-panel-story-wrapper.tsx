@@ -30,6 +30,7 @@ import {
 import '../locale'
 
 // Styles
+import { AlertCenter } from '$wallet/page/screens/page-screen.styles'
 import { PanelWrapper } from './wallet_story_wrapper.style'
 
 export interface WalletPanelStoryProps {
@@ -83,6 +84,10 @@ export const WalletPanelStory: React.FC<
     >
       <MemoryRouter initialEntries={['/']}>
         <Provider store={store}>
+          <AlertCenter
+            position='top-center'
+            size='small'
+          />
           {dontWrapInPanelFrame ? (
             children
           ) : (
