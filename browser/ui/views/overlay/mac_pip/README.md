@@ -40,7 +40,13 @@ bash tests/run_mac_smoke.sh --auto
 bash tests/run_mac_smoke.sh --fullscreen
 ```
 
-In a full Brave checkout, build from `src/brave` and run the
+In a full Brave checkout, the standalone executables can also be built
+with GN/Ninja on macOS using the `mac_pip_geometry_test`,
+`mac_pip_state_test` and `mac_pip_window_smoke` targets. Run the binaries
+directly; pass `--auto` to the window smoke executable. The separate-process
+fullscreen setup remains in the shell runner above.
+
+Build from `src/brave` and run the
 `BraveVideoOverlayWindowViewsBoundsBrowserTest.*` tests in
 `brave_browser_tests`. Open `tests/video_check.html` in the built browser,
 then repeat with a normal video that has audio. Verify both edges, Command

@@ -2,7 +2,8 @@
 // Real AppKit test of the production adapter, excluding Chromium glue.
 // Run from a logged-in macOS desktop. No accessibility privileges required.
 #define MAC_PIP_STANDALONE_TEST 1
-#include "../mac_pip_behavior.mm"
+// Compile a standalone variant of the native adapter without browser bindings.
+#include "../mac_pip_behavior.mm"  // nogncheck
 
 #include <cstdio>
 #include <cstdlib>
