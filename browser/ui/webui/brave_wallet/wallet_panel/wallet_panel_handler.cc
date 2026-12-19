@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/strings/string_util.h"
@@ -25,8 +26,10 @@
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_dapp_utils.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_substrate_rpc.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_wallet_service.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/polkadot_bridge.mojom.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_request.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
@@ -88,6 +91,24 @@ brave_wallet::mojom::PendingPermissionRequestPtr MakePendingPermissionRequest(
   url::Origin requesting_origin;
   std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
   for (const auto& request : manager->Requests()) {
+    if (base::FeatureList::IsEnabled(
+            brave_wallet::features::kBraveWalletAccountObjectPermissions)) {
+      // Wallet requests carry their accounts.
+      if (request->request_type() !=
+          permissions::RequestType::kBraveWalletAccount) {
+        continue;
+      }
+      requesting_origin = url::Origin::Create(request->requesting_origin());
+      const auto* wallet_request =
+          static_cast<const permissions::BraveWalletPermissionRequest*>(
+              request.get());
+      for (const auto& account_id : wallet_request->account_ids()) {
+        if (!std::ranges::contains(accounts, account_id)) {
+          accounts.push_back(account_id.Clone());
+        }
+      }
+      continue;
+    }
     const auto content_settings_type =
         permissions::RequestTypeToContentSettingsType(request->request_type());
     std::string identifier;

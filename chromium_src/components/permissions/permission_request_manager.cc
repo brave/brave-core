@@ -22,6 +22,8 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_request.h"
 #endif
 
 namespace permissions {
@@ -57,23 +59,39 @@ namespace permissions {
 bool PermissionRequestManager::ShouldGroupRequests(PermissionRequest* a,
                                                    PermissionRequest* b) const {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  url::Origin origin_a;
-  url::Origin origin_b;
-  if (a->request_type() == RequestType::kBraveEthereum ||
-      a->request_type() == RequestType::kBraveSolana ||
-      a->request_type() == RequestType::kBraveCardano ||
-      a->request_type() == RequestType::kBravePolkadot) {
-    if (a->request_type() == b->request_type() &&
-        RequestTypeToContentSettingsType(a->request_type()) &&
-        brave_wallet::ParseRequestingOriginFromSubRequest(
-            *RequestTypeToContentSettingsType(a->request_type()),
-            url::Origin::Create(a->requesting_origin()), &origin_a, nullptr) &&
-        RequestTypeToContentSettingsType(b->request_type()) &&
-        brave_wallet::ParseRequestingOriginFromSubRequest(
-            *RequestTypeToContentSettingsType(b->request_type()),
-            url::Origin::Create(b->requesting_origin()), &origin_b, nullptr) &&
-        origin_a == origin_b) {
+  if (base::FeatureList::IsEnabled(
+          brave_wallet::features::kBraveWalletAccountObjectPermissions)) {
+    // Upstream only groups media and exclusive-access requests, so wallet
+    // account requests for the same site and coin are grouped here.
+    if (a->request_type() == RequestType::kBraveWalletAccount &&
+        b->request_type() == RequestType::kBraveWalletAccount &&
+        a->requesting_origin() == b->requesting_origin() &&
+        static_cast<BraveWalletPermissionRequest*>(a)->coin() ==
+            static_cast<BraveWalletPermissionRequest*>(b)->coin()) {
       return true;
+    }
+  } else {
+    // Legacy: each account is a sub-request origin, so group by the site.
+    url::Origin origin_a;
+    url::Origin origin_b;
+    if (a->request_type() == RequestType::kBraveEthereum ||
+        a->request_type() == RequestType::kBraveSolana ||
+        a->request_type() == RequestType::kBraveCardano ||
+        a->request_type() == RequestType::kBravePolkadot) {
+      if (a->request_type() == b->request_type() &&
+          RequestTypeToContentSettingsType(a->request_type()) &&
+          brave_wallet::ParseRequestingOriginFromSubRequest(
+              *RequestTypeToContentSettingsType(a->request_type()),
+              url::Origin::Create(a->requesting_origin()), &origin_a,
+              nullptr) &&
+          RequestTypeToContentSettingsType(b->request_type()) &&
+          brave_wallet::ParseRequestingOriginFromSubRequest(
+              *RequestTypeToContentSettingsType(b->request_type()),
+              url::Origin::Create(b->requesting_origin()), &origin_b,
+              nullptr) &&
+          origin_a == origin_b) {
+        return true;
+      }
     }
   }
 #endif
@@ -102,7 +120,8 @@ bool PermissionRequestManager::IsCurrentRequestBraveWalletInitiated() const {
   return request_type == RequestType::kBraveEthereum ||
          request_type == RequestType::kBraveSolana ||
          request_type == RequestType::kBraveCardano ||
-         request_type == RequestType::kBravePolkadot;
+         request_type == RequestType::kBravePolkadot ||
+         request_type == RequestType::kBraveWalletAccount;
 #else
   return false;
 #endif

@@ -132,7 +132,7 @@ GURL PermissionUtil::GetCanonicalOrigin(ContentSettingsType permission,
                                         const GURL& requesting_origin,
                                         const GURL& embedding_origin) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  // Use requesting_origin which will have the account identifier info.
+  // Wallet permissions are keyed on the requesting site, not the embedder.
   if (permission == ContentSettingsType::BRAVE_ETHEREUM ||
       permission == ContentSettingsType::BRAVE_SOLANA ||
       permission == ContentSettingsType::BRAVE_CARDANO ||
