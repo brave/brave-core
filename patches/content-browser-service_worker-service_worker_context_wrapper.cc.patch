@@ -1,72 +1,8 @@
 diff --git a/content/browser/service_worker/service_worker_context_wrapper.cc b/content/browser/service_worker/service_worker_context_wrapper.cc
-index 6f44260b0ed2548f542cc12370aefcb4bc583ba5..aa85e2557f0f0d7d457a0ac4626292cca47559ad 100644
+index 6f44260b0ed2548f542cc12370aefcb4bc583ba5..4e32f45d70e4e23d6f1384c0389032b3206b6e5f 100644
 --- a/content/browser/service_worker/service_worker_context_wrapper.cc
 +++ b/content/browser/service_worker/service_worker_context_wrapper.cc
-@@ -1942,7 +1942,8 @@ scoped_refptr<network::SharedURLLoaderFactory>
- ServiceWorkerContextWrapper::GetLoaderFactoryForUpdateCheck(
-     const GURL& scope,
-     network::mojom::ClientSecurityStatePtr client_security_state,
--    const base::UnguessableToken& creator_network_restrictions_id) {
-+    const base::UnguessableToken& creator_network_restrictions_id,
-+    const base::SupportsUserData::Data* worker_context) {
-   DCHECK_CURRENTLY_ON(BrowserThread::UI);
-   // TODO(crbug.com/40767578): Do we want to instrument this with
-   // devtools? It is currently not recorded at all.
-@@ -1951,7 +1952,7 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForUpdateCheck(
-       /*version_id=*/std::nullopt, std::move(client_security_state),
-       // The network restrictions of the creator (e.g., frame) must be
-       // enforced for service worker script fetches.
--      creator_network_restrictions_id);
-+      creator_network_restrictions_id, worker_context);
- }
- 
- scoped_refptr<network::SharedURLLoaderFactory>
-@@ -1959,13 +1960,14 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForMainScriptFetch(
-     const GURL& scope,
-     int64_t version_id,
-     network::mojom::ClientSecurityStatePtr client_security_state,
--    const base::UnguessableToken& creator_network_restrictions_id) {
-+    const base::UnguessableToken& creator_network_restrictions_id,
-+    const base::SupportsUserData::Data* worker_context) {
-   DCHECK_CURRENTLY_ON(BrowserThread::UI);
-   return GetLoaderFactoryForBrowserInitiatedRequest(
-       scope, version_id, std::move(client_security_state),
-       // The network restrictions of the creator (e.g., frame) must be
-       // enforced for service worker script fetches.
--      creator_network_restrictions_id);
-+      creator_network_restrictions_id, worker_context);
- }
- 
- scoped_refptr<network::SharedURLLoaderFactory>
-@@ -1973,7 +1975,8 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
-     const GURL& scope,
-     std::optional<int64_t> version_id,
-     network::mojom::ClientSecurityStatePtr client_security_state,
--    const base::UnguessableToken& creator_network_restrictions_id) {
-+    const base::UnguessableToken& creator_network_restrictions_id,
-+    const base::SupportsUserData::Data* worker_context) {
-   DCHECK_CURRENTLY_ON(BrowserThread::UI);
- 
-   // TODO(falken): Replace this with URLLoaderInterceptor.
-@@ -1995,7 +1998,7 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
-   // requests for this factory.
-   // TODO(yhirano): Use |factory_override| because someday not just CORS but
-   // ORB/CORP will use the factory and those are not no-ops for it
--  GetContentClient()->browser()->WillCreateURLLoaderFactory(
-+  GetContentClient()->browser()->WillCreateURLLoaderFactoryWithContext(
-       storage_partition_->browser_context(), /*frame=*/nullptr,
-       ChildProcessHost::kInvalidUniqueID,
-       ContentBrowserClient::URLLoaderFactoryType::kServiceWorkerScript,
-@@ -2005,7 +2008,7 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
-       /*disable_secure_dns=*/nullptr,
-       /*factory_override=*/nullptr,
-       /*navigation_response_task_runner=*/nullptr,
--      /*is_for_network_service=*/true);
-+      /*is_for_network_service=*/true, nullptr, worker_context);
- 
-   // If we have a version_id, we are fetching a worker main script. We have a
-   // DevtoolsAgentHost ready for the worker and we can add the devtools override
-@@ -2054,6 +2057,8 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
+@@ -2054,6 +2054,8 @@ ServiceWorkerContextWrapper::GetLoaderFactoryForBrowserInitiatedRequest(
        loader_factory_bundle_info =
            context()->loader_factory_bundle_for_update_check()->Clone();
  

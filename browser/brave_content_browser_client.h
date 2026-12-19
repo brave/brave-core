@@ -143,26 +143,6 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
       bool is_for_network_service) override;
 
-  void WillCreateURLLoaderFactoryWithContext(
-      content::BrowserContext* browser_context,
-      content::RenderFrameHost* frame,
-      int render_process_id,
-      URLLoaderFactoryType type,
-      const url::Origin& request_initiator,
-      const net::IsolationInfo& isolation_info,
-      std::optional<int64_t> navigation_id,
-      ukm::SourceIdObj ukm_source_id,
-      network::URLLoaderFactoryBuilder& factory_builder,
-      mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
-          header_client,
-      bool* bypass_redirect_checks,
-      bool* disable_secure_dns,
-      network::mojom::URLLoaderFactoryOverridePtr* factory_override,
-      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
-      bool is_for_network_service,
-      content::NavigationHandle* committing_document,
-      const base::SupportsUserData::Data* worker_context) override;
-
   content::ContentBrowserClient::WebSocketOptions GetWebSocketOptions(
       content::RenderFrameHost* frame) override;
 
@@ -202,22 +182,12 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
           handshake_client,
       content::ContentBrowserClient::WebSocketOptions options,
       int process_id,
-      const url::Origin& initiator_origin,
-      const net::IsolationInfo& isolation_info,
-      const base::SupportsUserData::Data* worker_context) override;
+      const url::Origin& initiator_origin) override;
 
   void MaybeHideReferrer(content::BrowserContext* browser_context,
                          const GURL& request_url,
                          const GURL& document_url,
                          blink::mojom::ReferrerPtr* referrer) override;
-
-  std::unique_ptr<base::SupportsUserData::Data> CaptureWorkerContext(
-      content::RenderFrameHost* creator) override;
-
-  std::optional<std::string> SerializeWorkerContext(
-      const base::SupportsUserData::Data* context) override;
-  std::unique_ptr<base::SupportsUserData::Data> RestoreWorkerContext(
-      const std::optional<std::string>& serialized) override;
 
   void OnNavigationCreated(
       content::NavigationHandle& navigation,

@@ -500,44 +500,4 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
-TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
-       DocumentFactoryKeepsFirstPartyAfterFrameNavigates) {
-  const GURL page("https://a.test/page");
-  NavigateAndCommit(page);
-  network::URLLoaderFactoryBuilder builder;
-  proxy_ = std::make_unique<BraveProxyingURLLoaderFactory<std::shared_ptr>>(
-      *request_handler_, browser_context(), main_rfh()->GetGlobalFrameToken(),
-      builder,
-      content::ContentBrowserClient::URLLoaderFactoryType::kDocumentSubResource,
-      url::Origin::Create(page), net::IsolationInfo(), std::nullopt,
-      base::MakeRefCounted<RequestIDGenerator>(), base::DoNothing(), nullptr);
-  mojo::Remote<network::mojom::URLLoaderFactory> factory;
-  std::move(builder).Finish(factory.BindNewPipeAndPassReceiver(),
-                            test_factory_.GetSafeWeakWrapper());
-
-  // An inherited popup can retain this factory after the opening frame is
-  // replaced. Its first request must still use the captured key.
-  NavigateAndCommit(GURL("https://b.test/page"));
-  const GURL resource("https://c.test/resource");
-  const GURL redirected("https://d.test/resource");
-  AddRedirectResponse(resource, redirected);
-  test_factory_.AddResponse(redirected.spec(), "ok");
-  network::ResourceRequest request;
-  request.url = resource;
-  request.request_initiator = url::Origin::Create(GURL("https://b.test"));
-  network::TestURLLoaderClient client;
-  mojo::Remote<network::mojom::URLLoader> loader;
-  factory->CreateLoaderAndStart(loader.BindNewPipeAndPassReceiver(), 1, 0,
-                                request, client.CreateRemote(),
-                                net::MutableNetworkTrafficAnnotationTag());
-  client.RunUntilRedirectReceived();
-  loader->FollowRedirect({}, std::nullopt);
-  client.RunUntilComplete();
-  ASSERT_EQ(net::OK, client.completion_status().error_code);
-  ASSERT_GE(request_handler_->first_party_origins().size(), 4u);
-  for (const auto& first_party : request_handler_->first_party_origins()) {
-    EXPECT_EQ(url::Origin::Create(page), first_party);
-  }
-}
-
 }  // namespace
