@@ -1,0 +1,287 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Hide active attributes in `getActiveAttrib`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the attribute details would help identify the GPU and
+      driver. `nullptr` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getActiveAttrib
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'nullptr'
+
+  - description: |-
+      Hide active uniforms in `getActiveUniform`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the uniform details would help identify the GPU and
+      driver. `nullptr` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getActiveUniform
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'nullptr'
+
+  - description: |-
+      Hide attached shaders in `getAttachedShaders`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the list of shaders would help identify the GPU and
+      driver. `std::nullopt` is what upstream returns for a lost context, so
+      pages already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getAttachedShaders
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'std::nullopt'
+
+  - description: |-
+      Hide attribute locations in `getAttribLocation`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) attribute locations would help identify the GPU and
+      driver. `-1` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getAttribLocation
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: '-1'
+
+  - description: |-
+      Hide buffer parameters in `getBufferParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) buffer parameters would help identify the GPU and driver.
+      `null` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getBufferParameter
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide framebuffer attachment parameters in
+      `getFramebufferAttachmentParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) attachment parameters would help identify the GPU and
+      driver. `null` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getFramebufferAttachmentParameter
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide program parameters in `getProgramParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) link status and resource counts would help identify the
+      GPU and driver, so `null` is returned. The check goes after the
+      lost-context `GL_COMPLETION_STATUS_KHR` shortcut, which must keep
+      returning true so pages polling for completion don't loop forever.
+    regex:
+      re_pattern:
+        '(WebGLRenderingContextBase::getProgramParameter\(.*?isContextLost\(\)\s*&&\s*pname\s*==\s*GL_COMPLETION_STATUS_KHR\).*?;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) {
+            return ScriptValue::CreateNull(script_state->GetIsolate());
+          }
+
+  - description: |-
+      Hide the program info log in `getProgramInfoLog`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the linker log would help identify the GPU and driver. An
+      empty string is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getProgramInfoLog
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'String()'
+
+  - description: |-
+      Hide renderbuffer parameters in `getRenderbufferParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) renderbuffer parameters would help identify the GPU and
+      driver. `null` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getRenderbufferParameter
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide shader parameters in `getShaderParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) compile status and shader type details would help
+      identify the GPU and driver, so `null` is returned. The check goes after
+      the lost-context `GL_COMPLETION_STATUS_KHR` shortcut, which must keep
+      returning true so pages polling for completion don't loop forever.
+    regex:
+      re_pattern:
+        '(WebGLRenderingContextBase::getShaderParameter\(.*?isContextLost\(\)\s*&&\s*pname\s*==\s*GL_COMPLETION_STATUS_KHR\).*?;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) {
+            return ScriptValue::CreateNull(script_state->GetIsolate());
+          }
+
+  - description: |-
+      Hide the shader info log in `getShaderInfoLog`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the compiler log would help identify the GPU and driver.
+      An empty string is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getShaderInfoLog
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'String()'
+
+  - description: |-
+      Zero the shader precision format in `getShaderPrecisionFormat`.
+
+      Precision ranges differ between GPUs and help identify the hardware. Under
+      strict fingerprinting protection (the maximum farbling level for WebGL or
+      WebGL2) a valid result is replaced with an all-zero format rather than
+      `null`, so pages that read its fields keep working. Upstream `null`
+      results for invalid arguments are passed through unchanged.
+    after_function_impl:
+      function_name: WebGLRenderingContextBase::getShaderPrecisionFormat
+      result_var: format
+      code: |-
+        if (format && IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())) {
+          return MakeGarbageCollected<WebGLShaderPrecisionFormat>(0, 0, 0);
+        }
+        return format;
+
+  - description: |-
+      Hide the shader source in `getShaderSource`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) the shader source as the driver reports it would help
+      identify the GPU and driver. An empty string is what upstream returns for
+      a lost context, so pages already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getShaderSource
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'String()'
+
+  - description: |-
+      Hide texture parameters in `getTexParameter`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) texture parameters would help identify the GPU and
+      driver. `null` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getTexParameter
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide uniform values in `getUniform`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) uniform values would help identify the GPU and driver.
+      `null` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getUniform
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide uniform locations in `getUniformLocation`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) uniform locations would help identify the GPU and driver.
+      `nullptr` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getUniformLocation
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'nullptr'
+
+  - description: |-
+      Hide vertex attributes in `getVertexAttrib`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) vertex attribute state would help identify the GPU and
+      driver. `null` is what upstream returns for a lost context, so pages
+      already handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getVertexAttrib
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: 'ScriptValue::CreateNull(script_state->GetIsolate())'
+
+  - description: |-
+      Hide vertex attribute offsets in `getVertexAttribOffset`.
+
+      Under strict fingerprinting protection (the maximum farbling level for
+      WebGL or WebGL2) vertex attribute offsets would help identify the GPU and
+      driver. `0` is what upstream returns for a lost context, so pages already
+      handle it.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::getVertexAttribOffset
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+      return_value: '0'
+
+  - description: |-
+      Block pixel reads in `ReadPixelsHelper`.
+
+      Reading rendered pixels back exposes GPU- and driver-specific rendering
+      differences, the core of WebGL canvas fingerprinting. Under strict
+      fingerprinting protection (the maximum farbling level for WebGL or WebGL2)
+      the helper returns before reading, so the destination buffer is left
+      unchanged.
+    preempt_function_impl:
+      function_name: WebGLRenderingContextBase::ReadPixelsHelper
+      return_if: 'IsStrictFingerprintingEnabledForHost(Host(), IsWebGL2())'
+
+  - description: |-
+      Farble `UNMASKED_RENDERER_WEBGL` in `getParameter`.
+
+      The real GPU renderer string from `WEBGL_debug_renderer_info` is a strong
+      fingerprinting signal. `GetWebGLDebugInfoValue` returns it unchanged when
+      farbling is off, "Brave" at the balanced level, and a per-session random
+      string at the maximum level. The upstream extension-enabled check and its
+      error path are kept.
+    regex:
+      re_pattern:
+        '(WebGLRenderingContextBase::getParameter\(.*?case
+        WebGLDebugRendererInfo::kUnmaskedRendererWebgl:.*?)WebGLAny\(script_state,\s*String\(ContextGL\(\)->GetString\(GL_RENDERER\)\)\)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1GetWebGLDebugInfoValue(
+                    script_state, Host(), WebGLDebugRendererInfoType::RENDERER,
+                    String(ContextGL()->GetString(GL_RENDERER)), IsWebGL2())
+
+  - description: |-
+      Farble `UNMASKED_VENDOR_WEBGL` in `getParameter`.
+
+      The real GPU vendor string from `WEBGL_debug_renderer_info` is a strong
+      fingerprinting signal. `GetWebGLDebugInfoValue` returns it unchanged when
+      farbling is off, "Brave" at the balanced level, and a per-session random
+      string at the maximum level. The upstream extension-enabled check and its
+      error path are kept.
+    regex:
+      re_pattern:
+        '(WebGLRenderingContextBase::getParameter\(.*?case
+        WebGLDebugRendererInfo::kUnmaskedVendorWebgl:.*?)WebGLAny\(script_state,\s*String\(ContextGL\(\)->GetString\(GL_VENDOR\)\)\)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1GetWebGLDebugInfoValue(
+                    script_state, Host(), WebGLDebugRendererInfoType::VENDOR,
+                    String(ContextGL()->GetString(GL_VENDOR)), IsWebGL2())
