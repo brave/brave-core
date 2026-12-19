@@ -22,7 +22,7 @@ import {
   BraveTorBrowserProxy,
   BraveTorBrowserProxyImpl
 } from './brave_tor_browser_proxy.js'
-import type {BridgesConfig} from './brave_tor_browser_proxy.js'
+import type {BridgesConfig, CustomProxy} from './brave_tor_browser_proxy.js'
 
 import {getTemplate} from './brave_tor_subpage.html.js'
 
@@ -100,10 +100,55 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
 
       isUsingBridges_: Boolean,
 
+      // The custom proxy stored in prefs; an empty address means the
+      // bundled Tor.
+      loadedCustomProxy_: {
+        type: Object,
+        value: () => ({address: '', port: 0}),
+      },
+
+      // What the address and port fields show.
+      customProxyAddress_: {
+        type: String,
+        value: '',
+      },
+
+      customProxyPort_: {
+        type: String,
+        value: '',
+      },
+
+      isUsingCustomProxy_: {
+        type: Boolean,
+        value: false,
+      },
+
+      // Set when the browser refused the last submitted address.
+      isCustomProxyInvalid_: {
+        type: Boolean,
+        value: false,
+      },
+
+      shouldShowCustomProxy_: {
+        type: Boolean,
+        computed: 'computeShouldShowCustomProxy_(isUsingCustomProxy_, torEnabled_)'
+      },
+
+      isCustomProxyChanged_: {
+        type: Boolean,
+        computed: 'computeIsCustomProxyChanged_(isUsingCustomProxy_, customProxyAddress_, customProxyPort_, loadedCustomProxy_, torEnabled_)'
+      },
+
+      // Bridges only configure the bundled Tor.
+      canUseBridges_: {
+        type: Boolean,
+        computed: 'computeCanUseBridges_(torEnabled_, loadedCustomProxy_)'
+      },
+
       shouldShowBridgesGroup_: {
         type: Boolean,
         value: false,
-        computed: 'computeShouldShowBridgesGroup_(isUsingBridges_, torEnabled_)'
+        computed: 'computeShouldShowBridgesGroup_(isUsingBridges_, canUseBridges_)'
       },
 
       requestedBridgesPlaceholder_: {
@@ -143,7 +188,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
 
       isConfigChanged_: {
         type: Boolean,
-        computed: 'computeIsConfigChanged_(useBridges_, builtinBridges_, requestedBridges_, providedBridges_, loadedConfig_, shouldShowBridgesGroup_, torEnabled_)',
+        computed: 'computeIsConfigChanged_(useBridges_, builtinBridges_, requestedBridges_, providedBridges_, loadedConfig_, shouldShowBridgesGroup_, canUseBridges_)',
         value: false,
         notify: true
       },
@@ -166,6 +211,14 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
   private declare requestedBridges_: string
   private declare providedBridges_: string
   private declare isUsingBridges_: boolean
+  private declare loadedCustomProxy_: CustomProxy
+  private declare customProxyAddress_: string
+  private declare customProxyPort_: string
+  private declare isUsingCustomProxy_: boolean
+  private declare isCustomProxyInvalid_: boolean
+  private declare shouldShowCustomProxy_: boolean
+  private declare isCustomProxyChanged_: boolean
+  private declare canUseBridges_: boolean
   private declare shouldShowBridgesGroup_: boolean
   private declare requestedBridgesPlaceholder_: string
   private declare providedBridgesPlaceholder_: string
@@ -238,6 +291,11 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
       this.builtinBridges_ = config.use_builtin_bridges
       this.requestedBridges_ = config.requested_bridges.join('\n')
       this.providedBridges_ = config.provided_bridges.join('\n')
+    })
+
+    this.browserProxy_.getCustomProxy().then((proxy: CustomProxy) => {
+      this.showCustomProxy_(proxy)
+      this.isUsingCustomProxy_ = proxy.address !== ''
     })
   }
 
@@ -335,7 +393,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
       return true
     }
 
-    if (!this.loadedConfig_ || !this.torEnabled_) {
+    if (!this.loadedConfig_ || !this.canUseBridges_) {
       return false
     }
 
@@ -365,7 +423,69 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
   }
 
   private computeShouldShowBridgesGroup_() {
-    return this.isUsingBridges_ && this.torEnabled_
+    return this.isUsingBridges_ && this.canUseBridges_
+  }
+
+  private computeCanUseBridges_() {
+    return this.torEnabled_ && this.loadedCustomProxy_.address === ''
+  }
+
+  private computeShouldShowCustomProxy_() {
+    return this.isUsingCustomProxy_ && this.torEnabled_
+  }
+
+  private showCustomProxy_(proxy: CustomProxy) {
+    this.loadedCustomProxy_ = proxy
+    this.customProxyAddress_ = proxy.address
+    this.customProxyPort_ = proxy.address === '' ? '' : String(proxy.port)
+  }
+
+  // The proxy the fields would store: an empty address when the toggle is off.
+  private getCurrentCustomProxy_(): CustomProxy {
+    if (!this.isUsingCustomProxy_) {
+      return {address: '', port: 0}
+    }
+    return {
+      address: this.customProxyAddress_.trim(),
+      port: Number(this.customProxyPort_),
+    }
+  }
+
+  private computeIsCustomProxyChanged_() {
+    if (!this.torEnabled_) {
+      return false
+    }
+    const current = this.getCurrentCustomProxy_()
+    if (this.isUsingCustomProxy_ &&
+        (current.address === '' || this.customProxyPort_ === '')) {
+      return false
+    }
+    return current.address !== this.loadedCustomProxy_.address ||
+        current.port !== this.loadedCustomProxy_.port
+  }
+
+  private onUseCustomProxyChange_(event: Event) {
+    event.stopPropagation()
+    this.isUsingCustomProxy_ =
+      (event.target as SettingsToggleButtonElement).checked
+    this.isCustomProxyInvalid_ = false
+  }
+
+  private onCustomProxyInput_() {
+    this.isCustomProxyInvalid_ = false
+  }
+
+  private setCustomProxy_(event: Event) {
+    event.stopPropagation()
+    const proxy = this.getCurrentCustomProxy_()
+    this.isCustomProxyInvalid_ = false
+    this.browserProxy_.setCustomProxy(proxy).then(() => {
+      this.showCustomProxy_(proxy)
+    }, () => {
+      // Nothing was stored, so the Apply button stays available and what the
+      // user typed is still on screen.
+      this.isCustomProxyInvalid_ = true
+    })
   }
 
   private builtInTypeEqual_(item: unknown, selection: unknown) {
