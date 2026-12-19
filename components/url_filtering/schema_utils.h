@@ -3,17 +3,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_COMPONENTS_QUERY_FILTER_COMMON_INTERNAL_SCHEMA_UTILS_H_
-#define BRAVE_COMPONENTS_QUERY_FILTER_COMMON_INTERNAL_SCHEMA_UTILS_H_
+#ifndef BRAVE_COMPONENTS_URL_FILTERING_SCHEMA_UTILS_H_
+#define BRAVE_COMPONENTS_URL_FILTERING_SCHEMA_UTILS_H_
 
 #include <string>
 #include <string_view>
 
 #include "base/containers/flat_set.h"
 #include "base/containers/span.h"
-#include "brave/components/query_filter/common/schema.h"
+#include "brave/components/url_filtering/schema.h"
 
-namespace query_filter {
+namespace url_filtering {
 // Given a set of filter |rules| and a URL |spec|, returns the union of all
 // query parameters that should be stripped from |spec|.
 //
@@ -26,6 +26,6 @@ namespace query_filter {
 base::flat_set<std::string> GetBlocklistedParamsForSpec(
     base::span<const schema::Rule> rules,
     std::string_view spec);
-}  // namespace query_filter
+}  // namespace url_filtering
 
-#endif  // BRAVE_COMPONENTS_QUERY_FILTER_COMMON_INTERNAL_SCHEMA_UTILS_H_
+#endif  // BRAVE_COMPONENTS_URL_FILTERING_SCHEMA_UTILS_H_

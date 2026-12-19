@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/components/query_filter/common/internal/schema_utils.h"
+#include "brave/components/url_filtering/schema_utils.h"
 
 #include <algorithm>
 #include <string_view>
@@ -13,7 +13,7 @@
 #include "components/url_pattern_index/url_pattern.h"
 #include "url/gurl.h"
 
-namespace query_filter {
+namespace url_filtering {
 
 base::flat_set<std::string> GetBlocklistedParamsForSpec(
     base::span<const schema::Rule> rules,
@@ -60,4 +60,4 @@ base::flat_set<std::string> GetBlocklistedParamsForSpec(
   return result;
 }
 
-}  // namespace query_filter
+}  // namespace url_filtering
