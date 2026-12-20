@@ -39,15 +39,18 @@ by each navigation and fixed for the lifetime of the document it creates.
 
 - **New window:** a window opened by a page inherits that page's settings origin
   when it opens, with or without `noopener`. Its initial empty document uses it
-  straight away.
+  straight away. A tab the browser opens, such as with the context menu's "Open
+  link in new tab", has no opener.
 
-- **Navigation started by a page:** a page navigating its own tab, or a tab it
-  is related to, keeps the tab's current inherited origin. It doesn't matter
-  which frame or tab started the navigation.
+- **Navigation:** a navigation keeps the tab's current inherited origin. It
+  doesn't matter which frame or tab started it, or whether the browser did.
 
-- **Navigation started by the browser:** an address-bar navigation or a
-  context-menu "Open link in new tab" has no opener. The resulting document, and
-  later documents in that tab, no longer inherit from the opener.
+- **Address-bar, bookmark or search navigation to another site:** has no opener
+  if the tab has already committed a navigation, because Chromium then moves the
+  tab to a new browsing context group. The resulting document, and later
+  documents in that tab, no longer inherit from the opener. A window still on
+  the `about:blank` page it was opened at hasn't committed a navigation, and
+  Chromium never moves a tab to a new group for a `data:` or `file:` URL.
 
 - **Later changes:** once set, a document's settings origin doesn't change, even
   if the opener later navigates, changes its fragment, removes the opening
@@ -790,8 +793,9 @@ window.open('about:blank') // opens tab 2
 
 ### Tab 1 is on an a.com page with a b.com iframe. The b.com iframe opens tab 2 at `about:blank`. Tab 2's address bar then navigates it to `about:blank`.
 
-**Expected:** Default shield settings, for a fetch from tab 2's new
-`about:blank` page.
+**Expected:** a.com, for a fetch from tab 2's new `about:blank` page. Tab 2 is
+still on the `about:blank` page it was opened at, so the address bar navigation
+keeps it in tab 1's browsing context group.
 
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
@@ -810,6 +814,76 @@ window.open('about:blank') // opens tab 2
 ```
 
 **Step 4.** Tab 2: enter `about:blank` in the address bar.
+
+<a id="sso-a11d81"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Tab 2 navigates itself to `about:blank?before`, its address bar then navigates it to a c.com page, and that page navigates tab 2 to `about:blank?after`.
+
+**Expected:** Default shield settings, for a fetch from tab 2's
+`about:blank?after` page. The address bar navigation moves tab 2 to a new
+browsing context group. Going Back to `about:blank?before` still gives a.com.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'about:blank?before'
+```
+
+**Step 5.** Tab 2: enter `https://c.com/page.html` in the address bar.
+
+**Step 6.** Tab 2, c.com page: run
+
+```js
+location = 'about:blank?after'
+```
+
+<a id="sso-a39e4e"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at a b.com page. Tab 2's address bar then navigates it to another b.com page, and that page navigates tab 2 to `about:blank?after`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?after` page. The
+address bar navigation stays on the same site, so it keeps tab 2 in tab 1's
+browsing context group.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('https://b.com/page.html') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `https://b.com/other.html` in the address bar.
+
+**Step 5.** Tab 2, b.com page: run
+
+```js
+location = 'about:blank?after'
+```
 
 <a id="sso-f06868"></a>
 
@@ -958,7 +1032,8 @@ w.location = 'about:blank'
 
 ### Tab 1 is on an a.com page, which opens tab 2 at another a.com page. The browser then navigates tab 2 to a `data:` URL.
 
-**Expected:** Default shield settings, for a fetch from tab 2.
+**Expected:** a.com, for a fetch from tab 2. Chromium doesn't move a tab to a
+new browsing context group for a `data:` URL.
 
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
