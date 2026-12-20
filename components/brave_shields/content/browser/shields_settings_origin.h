@@ -91,7 +91,7 @@ class ShieldsSettingsOrigin {
   // service worker: the isolation info's top-frame origin, or the origin it was
   // derived from if it is opaque. Without one, the profile defaults apply.
   //
-  // TODO(https://github.com/brave/brave-browser/issues/62124): This is a
+  // TODO(https://github.com/brave/brave-browser/issues/63031): This is a
   // temporary approximation. These requests should use the key of the
   // document that created the worker, once that key is carried to them.
   static ShieldsSettingsOrigin ForFramelessRequest(
