@@ -139,6 +139,35 @@ class ReusedFrameCommitObserver : public content::WebContentsObserver {
   bool observed_ = false;
 };
 
+// Checks, at ReadyToCommit and after Brave's observer, the key that the
+// factories for the committing document get. Content creates them after
+// ReadyToCommit and before the document commits.
+class CommittingDocumentRequestsObserver : public content::WebContentsObserver {
+ public:
+  explicit CommittingDocumentRequestsObserver(content::WebContents* contents)
+      : WebContentsObserver(contents) {}
+
+  bool reused_frame() const { return reused_frame_; }
+  const GURL& outgoing_key() const { return outgoing_key_; }
+  const GURL& document_requests_key() const { return document_requests_key_; }
+
+  void ReadyToCommitNavigation(content::NavigationHandle* handle) override {
+    content::RenderFrameHost* frame = handle->GetRenderFrameHost();
+    reused_frame_ =
+        handle->GetPreviousRenderFrameHostId() == frame->GetGlobalId();
+    outgoing_key_ = KeyOf(frame);
+    document_requests_key_ =
+        ShieldsSettingsOrigin::ForDocumentRequests(*frame).GetURL();
+    EXPECT_EQ(ShieldsSettingsOrigin::ForCommittingDocument(*handle).GetURL(),
+              document_requests_key_);
+  }
+
+ private:
+  bool reused_frame_ = false;
+  GURL outgoing_key_;
+  GURL document_requests_key_;
+};
+
 // Returns the session data that `entry` saves under `key`, after a round trip
 // through session serialization.
 std::string RestoredSessionValue(content::NavigationEntry* entry,
@@ -1125,6 +1154,54 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(observer);
   EXPECT_TRUE(observer->observed());
   EXPECT_EQ(Site("c.com"), KeyOf(tab));
+}
+
+// A new window's first navigation commits into the RenderFrameHost of its
+// initial empty document when it stays in the same site. The factories for
+// the committing document are created while that frame still hosts the
+// initial empty document, so they must get the committing document's key.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       DocumentRequestsInReusedFrameUseCommittingDocument) {
+  NavigateTo(Page("a.com"));
+  auto* opener = AddFrameTo(web_contents(), Page("b.com"));
+  ASSERT_TRUE(opener);
+  content::WebContents* new_window = nullptr;
+  {
+    content::WebContentsAddedObserver added;
+    ASSERT_TRUE(ExecJs(
+        opener,
+        content::JsReplace("window.w = window.open($1)",
+                           embedded_test_server()->GetURL("c.com", "/hung"))));
+    new_window = added.GetWebContents();
+  }
+  new_window->Stop();
+  ASSERT_TRUE(
+      new_window->GetController().GetLastCommittedEntry()->IsInitialEntry());
+  ASSERT_EQ(Site("a.com"), KeyOf(new_window));
+  auto* initial_frame = new_window->GetPrimaryMainFrame();
+
+  CommittingDocumentRequestsObserver observer(new_window);
+  content::TestNavigationObserver navigation(new_window);
+  ASSERT_TRUE(
+      ExecJs(opener, content::JsReplace("w.location = $1", Page("b.com"))));
+  navigation.Wait();
+  ASSERT_TRUE(navigation.last_navigation_succeeded());
+  ASSERT_TRUE(observer.reused_frame());
+  ASSERT_EQ(initial_frame, new_window->GetPrimaryMainFrame());
+  EXPECT_EQ(Site("a.com"), observer.outgoing_key());
+  EXPECT_EQ(Site("b.com"), observer.document_requests_key());
+  EXPECT_EQ(Site("b.com"), ShieldsSettingsOrigin::ForDocumentRequests(
+                               *new_window->GetPrimaryMainFrame())
+                               .GetURL());
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       DocumentRequestsInNewFrameUseCommittingDocument) {
+  NavigateTo(Page("a.com"));
+  CommittingDocumentRequestsObserver observer(web_contents());
+  NavigateTo(Page("b.com"));
+  ASSERT_FALSE(observer.reused_frame());
+  EXPECT_EQ(Site("b.com"), observer.document_requests_key());
 }
 
 // History

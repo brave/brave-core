@@ -70,6 +70,41 @@ class DocumentSettingsOrigin
 };
 DOCUMENT_USER_DATA_KEY_IMPL(DocumentSettingsOrigin);
 
+// The key of the document a navigation is committing into a reused
+// RenderFrameHost, set on the outgoing document from ReadyToCommit. The
+// factories for the committing document are created before it commits, while
+// the RenderFrameHost still hosts the outgoing document. The commit replaces
+// the outgoing document's data.
+class CommittingDocumentSettingsOrigin
+    : public content::DocumentUserData<CommittingDocumentSettingsOrigin> {
+ public:
+  const int64_t navigation_id;
+  const ShieldsSettingsOrigin key;
+
+ private:
+  friend content::DocumentUserData<CommittingDocumentSettingsOrigin>;
+
+  CommittingDocumentSettingsOrigin(content::RenderFrameHost* frame,
+                                   int64_t navigation_id,
+                                   ShieldsSettingsOrigin key)
+      : DocumentUserData(frame), navigation_id(navigation_id), key(key) {}
+
+  DOCUMENT_USER_DATA_KEY_DECL();
+};
+DOCUMENT_USER_DATA_KEY_IMPL(CommittingDocumentSettingsOrigin);
+
+// The reused RenderFrameHost whose outgoing document has the
+// CommittingDocumentSettingsOrigin of this navigation.
+struct ReusedFrameCommit
+    : content::NavigationHandleUserData<ReusedFrameCommit> {
+  ReusedFrameCommit(content::NavigationHandle&,
+                    content::GlobalRenderFrameHostId frame_id)
+      : frame_id(frame_id) {}
+  const content::GlobalRenderFrameHostId frame_id;
+  NAVIGATION_HANDLE_USER_DATA_KEY_DECL();
+};
+NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(ReusedFrameCommit);
+
 struct NavigationOpenerSettingsOrigin
     : content::NavigationHandleUserData<NavigationOpenerSettingsOrigin> {
   NavigationOpenerSettingsOrigin(content::NavigationHandle&,
@@ -236,27 +271,33 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
 }
 
 // static
-ShieldsSettingsOrigin ShieldsSettingsOrigin::ForRequest(
-    const network::ResourceRequest& request,
-    const content::GlobalRenderFrameHostToken& frame_token,
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForDocumentRequests(
+    content::RenderFrameHost& frame) {
+  if (!frame.GetParentOrOuterDocument()) {
+    if (const auto* committing =
+            CommittingDocumentSettingsOrigin::GetForCurrentDocument(&frame)) {
+      return committing->key;
+    }
+  }
+  return ForFrame(frame);
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForMainFrameNavigationRequest(
+    const network::ResourceRequest& request) {
+  return ForUrl(request.url, ShieldsSettingsOrigin());
+}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFramelessRequest(
     base::optional_ref<const net::IsolationInfo> isolation_info) {
-  // Compatibility for missing navigation/worker context; see the header.
-  ShieldsSettingsOrigin isolation_origin;
-  if (isolation_info && isolation_info->top_frame_origin()) {
-    isolation_origin = ForUrl(isolation_info->top_frame_origin()
-                                  ->GetTupleOrPrecursorTupleIfOpaque()
-                                  .GetURL(),
-                              ShieldsSettingsOrigin());
+  if (!isolation_info || !isolation_info->top_frame_origin()) {
+    return ShieldsSettingsOrigin();
   }
-  // ResourceType does not identify a navigation: WebSockets leave it unset,
-  // and service-worker fetches can retain kMainFrame.
-  if (isolation_info && isolation_info->IsMainFrameRequest()) {
-    return ForUrl(request.url, isolation_origin);
-  }
-  if (auto* frame = content::RenderFrameHost::FromFrameToken(frame_token)) {
-    return ForFrame(*frame);
-  }
-  return isolation_origin;
+  return ForUrl(isolation_info->top_frame_origin()
+                    ->GetTupleOrPrecursorTupleIfOpaque()
+                    .GetURL(),
+                ShieldsSettingsOrigin());
 }
 
 // static
@@ -318,17 +359,45 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
   // values until `OnNavigationFinished()`. From ReadyToCommit on, the previous
   // RenderFrameHost id no longer changes.
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
-  if (render_frame_host && render_frame_host->GetGlobalId() !=
-                               handle->GetPreviousRenderFrameHostId()) {
-    SetForDocument(render_frame_host, values.key, values.opener);
+  if (!render_frame_host) {
+    return;
   }
+  if (render_frame_host->GetGlobalId() !=
+      handle->GetPreviousRenderFrameHostId()) {
+    SetForDocument(render_frame_host, values.key, values.opener);
+    return;
+  }
+  if (CommittingDocumentSettingsOrigin::GetForCurrentDocument(
+          render_frame_host)) {
+    CommittingDocumentSettingsOrigin::DeleteForCurrentDocument(
+        render_frame_host);
+  }
+  CommittingDocumentSettingsOrigin::CreateForCurrentDocument(
+      render_frame_host, handle->GetNavigationId(), values.key);
+  ReusedFrameCommit::CreateForNavigationHandle(
+      *handle, render_frame_host->GetGlobalId());
 }
 
 // static
 void ShieldsSettingsOrigin::OnNavigationFinished(
     ObserverPassKey,
     content::NavigationHandle* handle) {
-  if (!ShouldTrack(handle) || !handle->HasCommitted()) {
+  if (!ShouldTrack(handle)) {
+    return;
+  }
+  if (!handle->HasCommitted()) {
+    const auto* reused = ReusedFrameCommit::GetForNavigationHandle(*handle);
+    auto* render_frame_host =
+        reused ? content::RenderFrameHost::FromID(reused->frame_id) : nullptr;
+    const auto* committing =
+        render_frame_host
+            ? CommittingDocumentSettingsOrigin::GetForCurrentDocument(
+                  render_frame_host)
+            : nullptr;
+    if (committing && committing->navigation_id == handle->GetNavigationId()) {
+      CommittingDocumentSettingsOrigin::DeleteForCurrentDocument(
+          render_frame_host);
+    }
     return;
   }
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
