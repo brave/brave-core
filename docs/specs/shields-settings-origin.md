@@ -25,7 +25,7 @@ matters.
      navigate to (for example `http:`, `https:`, `blob:` of those,
      `chrome-extension:`, but not `chrome:`).
 
-   A sandboxed [`https://a.com`](https://a.com/) page still uses a.com, and a
+   A sandboxed `https://a.com` page still uses a.com, and a
    `blob:https://b.com/…` page uses b.com.
 
 2. **Otherwise, the settings origin inherited from its opener.** This applies to
@@ -788,7 +788,7 @@ window.open('about:blank') // opens tab 2
 
 <a id="sso-30c509"></a>
 
-### Tab 1 is on an a.com page with a b.com iframe. The [b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2's address bar then navigates it to `about:blank`.
+### Tab 1 is on an a.com page with a b.com iframe. The b.com iframe opens tab 2 at `about:blank`. Tab 2's address bar then navigates it to `about:blank`.
 
 **Expected:** Default shield settings, for a fetch from tab 2's new
 `about:blank` page.
@@ -901,7 +901,7 @@ location = 'about:blank?new'
 
 <a id="sso-308b0b"></a>
 
-### Tab 1 is on an a.com page with a b.com iframe. The [b.com](http://b.com) iframe opens tab 2 at `about:blank`. Tab 2 navigates itself to a c.com page, and that page navigates tab 2 to `about:blank?self`.
+### Tab 1 is on an a.com page with a b.com iframe. The b.com iframe opens tab 2 at `about:blank`. Tab 2 navigates itself to a c.com page, and that page navigates tab 2 to `about:blank?self`.
 
 **Expected:** a.com, for a fetch from tab 2's `about:blank?self` page.
 
@@ -910,7 +910,7 @@ location = 'about:blank?new'
 **Step 2.** Tab 1, a.com page: run
 
 ```js
-const frame = document.createElement('iframe48')
+const frame = document.createElement('iframe')
 frame.src = 'https://b.com/page.html'
 document.body.appendChild(frame)
 ```
