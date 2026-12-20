@@ -1517,3 +1517,51 @@ const shared = new SharedWorker('https://b.com/fetch-shared-worker.js')
 shared.port.onmessage = ({ data }) => console.log(data)
 shared.port.postMessage('https://e.com/ad.js')
 ```
+
+<a id="sso-36e83a"></a>
+
+### Tab 1 is on a sub.a.com page with a b.com iframe. The iframe's shared or service worker, or a shared worker that the sub.a.com page creates from a `data:` URL, makes a fetch.
+
+**Expected:** sub.a.com, for the fetch, not a.com. sub.a.com has its own Shields
+settings.
+
+**Step 1.** Tab 1: enter `https://sub.a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, sub.a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run one of these.
+
+```js
+// Shared worker:
+const shared = new SharedWorker('https://b.com/fetch-shared-worker.js')
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+
+// Service worker:
+const reg = await navigator.serviceWorker.register('/fetch-service-worker.js')
+await navigator.serviceWorker.ready
+navigator.serviceWorker.onmessage = ({ data }) => console.log(data)
+reg.active.postMessage('https://e.com/ad.js')
+```
+
+**Step 4.** Tab 1, sub.a.com page: run
+
+```js
+const code = `onconnect = ({ ports: [port] }) => {
+  port.onmessage = ({ data }) => fetch(data, { mode: 'no-cors' }).then(
+    () => port.postMessage('loaded'),
+    () => port.postMessage('blocked'),
+  )
+}`
+const shared = new SharedWorker(
+  'data:text/javascript,' + encodeURIComponent(code),
+)
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+```
