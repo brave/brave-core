@@ -364,8 +364,8 @@ ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
     return {ForUrl(handle.GetURL(), ShieldsSettingsOrigin()),
             ShieldsSettingsOrigin()};
   }
-  // A typed, bookmark or search navigation that moves the tab to a new browsing
-  // context group ends its opener relationship, so it has no opener value.
+  // A typed, bookmark or search navigation that Chromium moves to a new
+  // browsing context group has no opener value.
   const ShieldsSettingsOrigin opener =
       handle.BrowsingInstanceSwappedForPageTransition()
           ? ShieldsSettingsOrigin()
