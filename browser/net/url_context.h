@@ -16,6 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
 #include "base/types/optional_ref.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "content/public/browser/content_browser_client.h"
 #include "content/public/browser/global_routing_id.h"
 #include "net/base/isolation_info.h"
@@ -90,9 +91,9 @@ class BraveRequestInfo {
   void set_request_initiator(const std::optional<url::Origin>& value);
 
   // The origin to treat as first party when matching adblock rules against this
-  // request, set by `MakeCTX()` from `ShieldsSettingsOrigin::ForRequest()`. It
-  // is opaque when the profile defaults apply, and then `GetURL()` on it
-  // returns an empty GURL. Use it only for adblock rule matching.
+  // request: the request's Shields settings origin, set by `MakeCTX()`. It is
+  // opaque when the profile defaults apply, and then `GetURL()` on it returns
+  // an empty GURL. Use it only for adblock rule matching.
   const url::Origin& first_party_origin_for_adblock_rules() const;
   void set_first_party_origin_for_adblock_rules(const url::Origin& value);
 
@@ -210,7 +211,9 @@ class BraveRequestInfo {
       base::optional_ref<const url::Origin> factory_request_initiator =
           std::nullopt,
       base::optional_ref<const net::IsolationInfo> factory_isolation_info =
-          std::nullopt);
+          std::nullopt,
+      base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+          document_settings_origin = std::nullopt);
 
   base::WeakPtr<BraveRequestInfo> AsWeakPtr() {
     return weak_factory_.GetWeakPtr();
