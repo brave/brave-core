@@ -1,0 +1,35 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# This is necessary because of the use of `CONTENT_EXPORT` in the class
+# declaration.
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: |
+      Record whether `RenderFrameHostManager` chose the swap because of the
+      navigation's page transition (typed, bookmark or search).
+
+      Brave ends Shields settings inheritance on exactly these navigations, so
+      it follows Chromium's decision, including its exceptions, instead of
+      duplicating the conditions.
+    add_to_public:
+      class_name: BrowsingContextGroupSwap
+      code: |
+        // Whether the swap is selected because of the navigation's page transition
+        // (typed, bookmark or search).
+        bool swapped_for_page_transition() const {
+          return swapped_for_page_transition_;
+        }
+        void set_swapped_for_page_transition(bool value) {
+          swapped_for_page_transition_ = value;
+        }
+
+  - description: |
+      Add the field backing `swapped_for_page_transition()`.
+    regex:
+      re_pattern: '(\n  std::optional<ShouldSwapBrowsingInstance> reason_;\n)'
+      replace: |
+        \1  bool swapped_for_page_transition_ = false;

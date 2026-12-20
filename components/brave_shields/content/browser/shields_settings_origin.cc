@@ -51,7 +51,7 @@ class DocumentSettingsOrigin
     : public content::DocumentUserData<DocumentSettingsOrigin> {
  public:
   const ShieldsSettingsOrigin value;
-  // Renderer-initiated navigations from this document copy it.
+  // Navigations that replace this document copy it.
   const ShieldsSettingsOrigin opener;
 
  private:
@@ -258,22 +258,21 @@ void ShieldsSettingsOrigin::OnNavigationCreated(
   if (!handle.IsInOutermostMainFrame() || handle.IsSameDocument()) {
     return;
   }
-  // A browser-initiated navigation, such as from the address bar or a context
-  // menu, has no opener value even if the tab had one. A renderer-initiated
-  // one, from whichever frame or tab, copies the value of the tab's current
-  // document. A tab still on an initial empty document without values was
-  // opened from a link. The navigation and that document both get the key of
-  // the page it was opened from, which `SetForNewWindow()` would give the
-  // document later, where it runs.
+  // A navigation, whoever started it, copies the value of the tab's current
+  // document. `ForCommit()` drops it if Chromium moves the tab to a new
+  // browsing context group because of the navigation's page transition.
   ShieldsSettingsOrigin opener;
-  if (handle.IsRendererInitiated()) {
-    if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(
-            &current_frame_host)) {
-      opener = data->opener;
-    } else if (current_frame_host.GetController().IsInitialBlankNavigation()) {
-      opener = KeyOfInitiatorPage(handle);
-      SetForDocument(&current_frame_host, opener, opener);
-    }
+  if (const auto* data =
+          DocumentSettingsOrigin::GetForCurrentDocument(&current_frame_host)) {
+    opener = data->opener;
+  } else if (handle.IsRendererInitiated() &&
+             current_frame_host.GetController().IsInitialBlankNavigation()) {
+    // A tab opened from a link that is still on its initial empty document has
+    // no values if DidOpenRequestedURL hasn't run, as on Android. Like
+    // `SetForNewWindow()`, it gets the key of the page that opened it only if
+    // that page opened it; the browser opening it from a context menu doesn't.
+    opener = KeyOfInitiatorPage(handle);
+    SetForDocument(&current_frame_host, opener, opener);
   }
   NavigationOpenerSettingsOrigin::CreateForNavigationHandle(handle, opener);
 }
@@ -365,7 +364,13 @@ ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
     return {ForUrl(handle.GetURL(), ShieldsSettingsOrigin()),
             ShieldsSettingsOrigin()};
   }
-  return {ForUrl(handle.GetURL(), data->opener), data->opener};
+  // A typed, bookmark or search navigation that moves the tab to a new browsing
+  // context group ends its opener relationship, so it has no opener value.
+  const ShieldsSettingsOrigin opener =
+      handle.BrowsingInstanceSwappedForPageTransition()
+          ? ShieldsSettingsOrigin()
+          : data->opener;
+  return {ForUrl(handle.GetURL(), opener), opener};
 }
 
 // static

@@ -17,3 +17,16 @@ substitutions:
         \1 ||
                       BraveShouldUseLastSuccessfulUrl(render_frame_host_.get(),
                                                       dest_url_info.url)
+
+  - description: |-
+      Mark the swap for typed, bookmark and search navigations in
+      `ShouldSwapBrowsingInstancesForNavigation`.
+
+      See `rewrite/content/browser/renderer_host/browsing_context_group_swap.h.yaml`.
+    regex:
+      re_pattern: |-
+        (render_frame_host_->has_committed_any_navigation\(\)\) \{\n)    return BrowsingContextGroupSwap::CreateSecuritySwap\(\);
+      replace: |-
+        \1    auto swap = BrowsingContextGroupSwap::CreateSecuritySwap();
+            swap.set_swapped_for_page_transition(true);
+            return swap;
