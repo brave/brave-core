@@ -4,6 +4,12 @@ Every request uses the Shields settings of one origin, called its **settings
 origin**. If no settings origin can be found, the default Shields settings
 apply.
 
+**Which settings a settings origin selects.** Shields settings are stored per
+host, with the pattern `*://<host>/*`, so the scheme and port of the settings
+origin don't matter: `http://a.com` and `https://a.com:8443` both use a.com's
+settings. Each subdomain has its own settings, so `https://sub.a.com` uses
+sub.a.com's settings, not a.com's.
+
 **Requests inside a tab.** All requests in a tab use the settings origin of the
 tab's top-level document. That includes requests from iframes at any depth,
 workers and WebSockets, and every redirect hop. A subframe's own origin never
