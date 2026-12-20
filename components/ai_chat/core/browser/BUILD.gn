@@ -314,7 +314,7 @@ source_set("test_support") {
 }
 
 generated_types("generated_brave_search_responses") {
-  sources = [ "brave_search_responses.idl" ]
+  sources = [ "brave_search_responses.webidl" ]
   deps = [ "//base" ]
   root_namespace = "ai_chat::%(namespace)s"
   visibility = [ ":browser" ]

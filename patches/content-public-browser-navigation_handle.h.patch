@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/navigation_handle.h b/content/public/browser/navigation_handle.h
-index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..35f9a6c827e46d3c9e8c0f9c846d4952dec2f746 100644
+index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..965f98e1fd2aaae9119e2caf0b3cdfdeaa7ecfb4 100644
 --- a/content/public/browser/navigation_handle.h
 +++ b/content/public/browser/navigation_handle.h
-@@ -993,6 +993,12 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
+@@ -993,6 +993,18 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
    // Returns true if the next redirect should bypass redirect checks, and resets
    // the flag to false.
    virtual bool ConsumeBypassRedirectChecksForNextRedirect() = 0;
@@ -12,6 +12,12 @@ index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..35f9a6c827e46d3c9e8c0f9c846d4952
 +  static bool HasBypassRedirectChecksForNextRedirect(
 +      FrameTreeNodeId frame_tree_node_id,
 +      int64_t navigation_id);
++
++  // Whether the navigation moves to a new browsing context group because of
++  // its page transition (typed, bookmark or search), as opposed to COOP, a
++  // back-forward cache swap or another security swap. Final from
++  // ReadyToCommitNavigation onward.
++  virtual bool BrowsingInstanceSwappedForPageTransition() const;
  };
  
  }  // namespace content
