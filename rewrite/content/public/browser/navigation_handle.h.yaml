@@ -29,10 +29,11 @@ substitutions:
   - description: |
       Declare `NavigationHandle::BrowsingInstanceSwappedForPageTransition()`.
 
-      Brave ends Shields settings inheritance when Chromium moves a tab to a
-      new browsing context group because of a typed, bookmark or search
-      navigation. The decision is made after the navigation starts and can
-      change with redirects.
+      Brave drops a tab's inherited Shields settings origin when Chromium moves
+      the tab to a new browsing context group because of a typed, bookmark or
+      search navigation. Chromium makes that decision after the navigation
+      starts and can change it on redirects, so Brave reads it at
+      ReadyToCommit.
     add_to_public:
       class_name: NavigationHandle
       code: |-
