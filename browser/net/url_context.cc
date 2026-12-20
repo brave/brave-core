@@ -11,7 +11,6 @@
 #include "base/notreached.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
-#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -473,7 +472,9 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     std::optional<content::ContentBrowserClient::URLLoaderFactoryType>
         url_loader_factory_type,
     base::optional_ref<const url::Origin> factory_request_initiator,
-    base::optional_ref<const net::IsolationInfo> factory_isolation_info) {
+    base::optional_ref<const net::IsolationInfo> factory_isolation_info,
+    base::optional_ref<const brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin) {
   auto ctx = std::make_unique<brave::BraveRequestInfo>();
   ctx->set_request_identifier(request_identifier);
   ctx->set_method(request.method);
@@ -498,6 +499,7 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
   ctx->set_render_frame_token(render_frame_token);
 
   // TODO(iefremov): remove tab_url. Change tab_origin from GURL to Origin.
+  // ctx->set_tab_url(request.top_frame_origin);
   const net::IsolationInfo* isolation_info = nullptr;
   if (request.trusted_params) {
     isolation_info = &request.trusted_params->isolation_info;
@@ -517,10 +519,22 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     ctx->set_tab_origin(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
   }
+  brave_shields::ShieldsSettingsOrigin settings_origin;
+  if (document_settings_origin) {
+    settings_origin = *document_settings_origin;
+  } else if (url_loader_factory_type ==
+             content::ContentBrowserClient::URLLoaderFactoryType::kNavigation) {
+    // The factory is for an outermost main frame's navigations, whose hops
+    // each use their destination.
+    settings_origin =
+        brave_shields::ShieldsSettingsOrigin::ForMainFrameNavigationRequest(
+            request);
+  } else {
+    settings_origin = brave_shields::ShieldsSettingsOrigin::ForFramelessRequest(
+        isolation_info);
+  }
   ctx->set_first_party_origin_for_adblock_rules(
-      url::Origin::Create(brave_shields::ShieldsSettingsOrigin::ForRequest(
-                              request, render_frame_token, isolation_info)
-                              .GetURL()));
+      url::Origin::Create(settings_origin.GetURL()));
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
   // (See |BraveProxyingWebSocket|).

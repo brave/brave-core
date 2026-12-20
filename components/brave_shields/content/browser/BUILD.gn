@@ -70,13 +70,11 @@ source_set("unit_tests") {
 
   deps = [
     ":browser",
-    "//base",
     "//content/public/browser",
     "//content/test:test_support",
     "//net",
     "//services/network/public/cpp",
     "//testing/gtest",
-    "//third_party/blink/public/mojom:mojom_platform_headers",
     "//url",
   ]
 }

@@ -23,7 +23,6 @@ class Origin;
 }
 
 namespace content {
-struct GlobalRenderFrameHostToken;
 class NavigationHandle;
 class RenderFrameHost;
 class WebContents;
@@ -73,34 +72,29 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForCommittingDocument(
       content::NavigationHandle& handle);
 
-  // Returns the key for a network request, using the effective request or
-  // factory isolation info. Main-frame navigations use each hop's destination
-  // when it can be a key. Other requests with a frame use the outermost
-  // document's recorded key, including an explicit defaults value.
+  // Returns the key for every request from a URLLoaderFactory or WebSocket
+  // created for the document in `frame`. Call when the factory or WebSocket is
+  // created: `frame` can later host another document, or none, but the key of
+  // the document that created it doesn't change. While a navigation commits
+  // into a reused outermost main frame RenderFrameHost, a factory created for
+  // that frame is for the committing document, so it gets that document's key.
+  static ShieldsSettingsOrigin ForDocumentRequests(
+      content::RenderFrameHost& frame);
+
+  // Returns the key for one hop of an outermost main-frame navigation: its
+  // destination's origin. Network navigations load http(s) URLs, which are
+  // always keys.
+  static ShieldsSettingsOrigin ForMainFrameNavigationRequest(
+      const network::ResourceRequest& request);
+
+  // Returns the key for a request without a frame, such as from a shared or
+  // service worker: the isolation info's top-frame origin, or the origin it was
+  // derived from if it is opaque. Without one, the profile defaults apply.
   //
-  // TODO: Expose the navigation-owned inheritance captured by
-  // OnNavigationCreated() and the values saved on history entries to this
-  // request path before response processing. Main-frame destinations without
-  // a usable key need them; the current frame still hosts the outgoing
-  // document, and a live opener lookup would be too late.
-  //
-  // TODO: Carry the creating document's captured key through content's worker
-  // factories and WebSocket connectors, retaining it across worker lifetimes
-  // and service-worker restarts. Isolation origins do not encode Shields
-  // opener inheritance.
-  //
-  // TODO: Carry a document-owned snapshot for requests that outlive their
-  // document. A frame lookup after navigation or destruction cannot recover
-  // the original document's key.
-  //
-  // Until the missing context is carried, main-frame destinations without a
-  // usable key and frameless requests use the isolation info's top-frame
-  // origin (its precursor if opaque) as a compatibility fallback. Without a
-  // usable isolation origin they use defaults. Neither the initiator nor a
-  // subresource's destination is a substitute for the top-frame context.
-  static ShieldsSettingsOrigin ForRequest(
-      const network::ResourceRequest& request,
-      const content::GlobalRenderFrameHostToken& frame_token,
+  // TODO(https://github.com/brave/brave-browser/issues/62124): This is a
+  // temporary approximation. These requests should use the key of the
+  // document that created the worker, once that key is carried to them.
+  static ShieldsSettingsOrigin ForFramelessRequest(
       base::optional_ref<const net::IsolationInfo> isolation_info);
 
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
@@ -133,12 +127,16 @@ class ShieldsSettingsOrigin {
                                   content::RenderFrameHost& current_frame_host);
 
   // Caches the committing document's values on the navigation and installs
-  // them on a new RenderFrameHost before its document can make requests.
+  // them on a new RenderFrameHost before its document can make requests. For a
+  // reused RenderFrameHost, records the committing document's key for the
+  // factories created for it before it commits.
   static void OnReadyToCommitNavigation(ObserverPassKey,
                                         content::NavigationHandle* handle);
 
   // Sets the values when the commit reused the RenderFrameHost, and saves
-  // them on the document's NavigationEntry for history and session restore.
+  // them on the document's NavigationEntry for history and session restore. A
+  // navigation that doesn't commit drops the key recorded for the factories of
+  // its committing document.
   static void OnNavigationFinished(ObserverPassKey,
                                    content::NavigationHandle* handle);
 

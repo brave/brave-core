@@ -66,6 +66,7 @@
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_navigation_throttle.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
@@ -1554,10 +1555,13 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
   content::BrowserContext* browser_context = nullptr;
   content::GlobalRenderFrameHostToken render_frame_token;
   url::Origin request_initiator;
+  std::optional<brave_shields::ShieldsSettingsOrigin> document_settings_origin;
   if (frame) {
     browser_context = frame->GetBrowserContext();
     render_frame_token = frame->GetGlobalFrameToken();
     request_initiator = frame->GetLastCommittedOrigin();
+    document_settings_origin =
+        brave_shields::ShieldsSettingsOrigin::ForDocumentRequests(*frame);
   } else {
     // Frameless SharedWorker/ServiceWorker handshake (crbug.com/40195467): use
     // the initiator renderer's process and origin instead of a RenderFrameHost.
@@ -1584,7 +1588,8 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
   if (base::FeatureList::IsEnabled(features::kBraveRequestInfoUniquePtr)) {
     auto* proxy = BraveProxyingWebSocket<base::WeakPtr>::ProxyWebSocket(
         browser_context, render_frame_token, request_initiator,
-        std::move(factory), url, site_for_cookies, user_agent);
+        std::move(factory), url, site_for_cookies, user_agent,
+        document_settings_origin);
     CreateChromeWebSocket<base::WeakPtr>(
         frame, browser_context, url, site_for_cookies, user_agent,
         std::move(handshake_client), std::move(options), proxy);
@@ -1594,7 +1599,8 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
     auto* proxy =
         BraveProxyingWebSocket<std::shared_ptr>::ProxyWebSocket(  // nocheck
             browser_context, render_frame_token, request_initiator,
-            std::move(factory), url, site_for_cookies, user_agent);
+            std::move(factory), url, site_for_cookies, user_agent,
+            document_settings_origin);
     CreateChromeWebSocket<std::shared_ptr>(             // nocheck
         frame, browser_context, url, site_for_cookies,  // nocheck
         user_agent, std::move(handshake_client), std::move(options), proxy);
