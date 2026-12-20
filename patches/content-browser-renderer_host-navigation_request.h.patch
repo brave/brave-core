@@ -1,0 +1,13 @@
+diff --git a/content/browser/renderer_host/navigation_request.h b/content/browser/renderer_host/navigation_request.h
+index 9136fe116abed6342365b8e697e20221eab5468d..8fa58d0da7d267e1623b9e7785eed591f40f1cbe 100644
+--- a/content/browser/renderer_host/navigation_request.h
++++ b/content/browser/renderer_host/navigation_request.h
+@@ -2033,6 +2033,8 @@ class CONTENT_EXPORT NavigationRequest
+   // - Updated upon each server redirect.
+   StoragePartition* GetTargetStoragePartition() const;
+ 
++  bool BrowsingInstanceSwappedForPageTransition() const override;
++
+  private:
+   friend class NavigationRequestTest;
+   FRIEND_TEST_ALL_PREFIXES(NavigationRequestTest, SanitizeRedirectsForCommit);

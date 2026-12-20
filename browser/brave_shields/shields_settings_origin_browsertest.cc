@@ -639,19 +639,31 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
+// Chromium keeps a new window that hasn't committed a navigation in its
+// browsing context group when a URL is typed, so it keeps its opener value.
+IN_PROC_BROWSER_TEST_F(
+    ShieldsSettingsOriginBrowserTest,
+    NewWindowUrlBarNavigationFromInitialDocumentKeepsOpener) {
+  auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
+  ASSERT_TRUE(new_window);
+  ASSERT_EQ(new_window, web_contents());
+  NavigateTo(Page("c.com"));
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(new_window,
+                                                 GURL("about:blank?after")));
+  EXPECT_EQ(Site("a.com"), KeyOf(new_window));
+}
+
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       NewWindowUrlBarToAboutBlankUsesDefaults) {
+                       NewWindowUrlBarToAboutBlankKeepsOpenerPage) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
   ASSERT_TRUE(new_window);
   ASSERT_EQ(new_window, web_contents());
   NavigateTo(GURL("about:blank?typed"));
-  EXPECT_EQ(GURL(), KeyOf(new_window));
+  EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Typing the URL the new window is already on still starts a navigation that
-// no frame started.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       NewWindowUrlBarToSameAboutBlankUsesDefaults) {
+                       NewWindowUrlBarToSameAboutBlankKeepsOpenerPage) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
   ASSERT_TRUE(new_window);
   ASSERT_EQ(new_window, web_contents());
@@ -659,7 +671,23 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_EQ(Site("a.com"), KeyOf(new_window));
   NavigateTo(GURL("about:blank"));
   ASSERT_EQ(GURL("about:blank"), new_window->GetLastCommittedURL());
-  EXPECT_EQ(GURL(), KeyOf(new_window));
+  EXPECT_EQ(Site("a.com"), KeyOf(new_window));
+}
+
+// Chromium doesn't move a tab to a new browsing context group for a typed URL
+// on the same site.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NewWindowSameSiteUrlBarNavigationKeepsOpener) {
+  NavigateTo(Page("a.com"));
+  auto* frame = AddFrameTo(web_contents(), Page("b.com"));
+  ASSERT_TRUE(frame);
+  auto* new_window = OpenNewWindow(frame, Page("b.com").spec());
+  ASSERT_EQ(Site("b.com"), KeyOf(new_window));
+  ASSERT_TRUE(content::NavigateToURL(
+      new_window, embedded_test_server()->GetURL("b.com", "/title1.html")));
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(new_window,
+                                                 GURL("about:blank?after")));
+  EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -751,15 +779,17 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
+// Chromium doesn't move a tab to a new browsing context group for a typed
+// data: URL.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
-                       BrowserNavigatesNewWindowToDataUsesDefaults) {
+                       BrowserNavigatesNewWindowToDataKeepsOpenerPage) {
   NavigateTo(Page("a.com"));
   auto* new_window = OpenNewWindow(web_contents(), "/simple.html");
   ASSERT_TRUE(
       content::NavigateToURL(new_window, GURL("data:text/html,<body>")));
   ASSERT_TRUE(
       new_window->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
-  EXPECT_EQ(GURL(), KeyOf(new_window));
+  EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -1023,8 +1053,9 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// A browser-initiated navigation disconnects the new window from its opener
-// for later navigations. Entries already in its history keep their values.
+// A typed URL on another site moves the new window to a new browsing context
+// group, which disconnects it from its opener for later navigations. Entries
+// already in its history keep their values.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowUrlBarNavigationDisconnectsOpener) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();

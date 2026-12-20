@@ -38,10 +38,10 @@ inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
 // Otherwise it is the opener value its navigation recorded:
 // - a new window's initial empty document records the key of its opener's
 //   outermost page;
-// - a renderer-initiated navigation copies the value of the document it
-//   replaces;
-// - a browser-initiated navigation records none, so the profile defaults
-//   apply.
+// - a navigation copies the value of the document it replaces, whoever
+//   started it;
+// - a typed, bookmark or search navigation that Chromium moves to a new
+//   browsing context group records none, so the profile defaults apply.
 // Both values are fixed for the document's lifetime and saved on its
 // NavigationEntry, so history navigations and session restore return to them.
 class ShieldsSettingsOrigin {
@@ -123,7 +123,7 @@ class ShieldsSettingsOrigin {
 
   // Returns the values for the document `handle` commits: the ones saved on
   // its NavigationEntry, otherwise the key for its URL and the opener value
-  // `OnNavigationCreated()` recorded.
+  // `OnNavigationCreated()` recorded, unless the navigation ends it.
   static DocumentValues ForCommit(content::NavigationHandle& handle);
 
   // Returns the navigation-owned snapshot, computing it once on first use.
