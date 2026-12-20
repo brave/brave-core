@@ -8,13 +8,13 @@
 blank_macros_for_ast_parsing: true
 
 substitutions:
-  - description: |
-      Record whether `RenderFrameHostManager` chose the swap because of the
-      navigation's page transition (typed, bookmark or search).
+  - description: |-
+      Record whether the swap is for the navigation's page transition.
 
-      Brave ends Shields settings inheritance on exactly these navigations, so
-      it follows Chromium's decision, including its exceptions, instead of
-      duplicating the conditions.
+      `RenderFrameHostManager` sets it on the swap it chooses for typed,
+      bookmark and search navigations. Brave drops a tab's inherited Shields
+      settings origin on exactly that swap, so it follows Chromium's decision,
+      including its exceptions, instead of duplicating it.
     add_to_public:
       class_name: BrowsingContextGroupSwap
       code: |
@@ -27,9 +27,11 @@ substitutions:
           swapped_for_page_transition_ = value;
         }
 
-  - description: |
+  - description: |-
       Add the field backing `swapped_for_page_transition()`.
     regex:
-      re_pattern: '(\n  std::optional<ShouldSwapBrowsingInstance> reason_;\n)'
-      replace: |
+      re_pattern: '(class CONTENT_EXPORT BrowsingContextGroupSwap \{.*?\n)(\};)'
+      re_flags: [DOTALL]
+      replace: |-
         \1  bool swapped_for_page_transition_ = false;
+        \2

@@ -8,8 +8,11 @@
 blank_macros_for_ast_parsing: true
 
 substitutions:
-  - description: |
-      Implement `NavigationHandle::BrowsingInstanceSwappedForPageTransition()`.
+  - description: |-
+      Declare the `BrowsingInstanceSwappedForPageTransition()` override.
+
+      It is defined in
+      `chromium_src/content/browser/renderer_host/navigation_request.cc`.
     add_to_public:
       class_name: NavigationRequest
       code: |
