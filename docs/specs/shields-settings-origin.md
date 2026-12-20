@@ -1565,3 +1565,84 @@ const shared = new SharedWorker(
 shared.port.onmessage = ({ data }) => console.log(data)
 shared.port.postMessage('https://e.com/ad.js')
 ```
+
+<a id="sso-a57f56"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Tab 2's dedicated or shared worker makes a fetch or opens a WebSocket.
+
+**Expected:** a.com, for the fetch or the WebSocket handshake.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run one of these. Replace the URL with
+`'wss://e.com/echo'` to open a WebSocket instead.
+
+```js
+// Dedicated worker:
+const worker = new Worker('https://b.com/fetch-worker.js')
+worker.onmessage = ({ data }) => console.log(data)
+worker.postMessage('https://e.com/ad.js')
+
+// Shared worker:
+const shared = new SharedWorker('https://b.com/fetch-shared-worker.js')
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+```
+
+<a id="sso-7d65e3"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Tab 2 navigates itself to a c.com page, and that page navigates tab 2 to `about:blank?self`. Tab 2's shared worker makes a fetch or opens a WebSocket.
+
+**Expected:** a.com, for the fetch or the WebSocket handshake.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2, `about:blank` page: run
+
+```js
+location = 'https://c.com/page.html'
+```
+
+**Step 5.** Tab 2, c.com page: run
+
+```js
+location = 'about:blank?self'
+```
+
+**Step 6.** Tab 2, `about:blank?self` page: run the following. c.com serves the
+same `fetch-shared-worker.js` as b.com. Replace the URL with
+`'wss://e.com/echo'` to open a WebSocket instead.
+
+```js
+const shared = new SharedWorker('https://c.com/fetch-shared-worker.js')
+shared.port.onmessage = ({ data }) => console.log(data)
+shared.port.postMessage('https://e.com/ad.js')
+```
