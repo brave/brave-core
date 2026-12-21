@@ -1124,7 +1124,6 @@ test("brave_browser_tests") {
     "//brave/browser/misc_metrics:browser_tests",
     "//brave/browser/net",
     "//brave/browser/net:browser_tests",
-    "//brave/browser/net:proxying_url_loader_factory_browser_tests",
     "//brave/browser/new_tab:browser_tests",
     "//brave/browser/ntp_background",
     "//brave/browser/perf",

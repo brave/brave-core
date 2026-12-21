@@ -23,7 +23,8 @@
 #include "chrome/browser/net/system_network_context_manager.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_key.h"
-#include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "chrome/test/base/profile_destruction_waiter.h"
 #include "components/image_fetcher/core/image_fetcher.h"
 #include "components/image_fetcher/core/image_fetcher_service.h"
@@ -88,10 +89,10 @@ class RequestCounter {
 // own network context, never the browser-wide system network context. Each
 // context gets a fixed-server proxy pointing at its own test server, so the
 // server that receives a request shows which context sent it.
-class OffTheRecordNetworkContextBrowserTest : public InProcessBrowserTest {
+class OffTheRecordNetworkContextBrowserTest : public PlatformBrowserTest {
  protected:
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     // Must exist before the server starts. Only the test that waits on it
     // keeps a request pending; the others' requests get no response.
     held_profile_response_ =
@@ -113,10 +114,12 @@ class OffTheRecordNetworkContextBrowserTest : public InProcessBrowserTest {
         ->FlushProxyConfigMonitorForTesting();
   }
 
+  Profile* GetProfile() { return chrome_test_utils::GetProfile(this); }
+
   // Creates a Private window's profile and points its network context at
   // `profile_proxy_`.
   Profile* CreateOffTheRecordProfile() {
-    Profile* profile = browser()->GetProfile()->GetPrimaryOTRProfile(
+    Profile* profile = GetProfile()->GetPrimaryOTRProfile(
         /*create_if_needed=*/true);
     profile->GetPrefs()->SetDict(
         proxy_config::prefs::kProxy,
@@ -225,7 +228,7 @@ IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
                        RegularProfileImageFetcherServiceIsUnchanged) {
-  FetchImage(browser()->GetProfile());
+  FetchImage(GetProfile());
 
   EXPECT_EQ(1, system_requests())
       << "A regular profile's fetch no longer uses the system network context.";
@@ -240,10 +243,10 @@ IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
   // The regular profile fetches the image once, which stores it in its cache.
   // The system proxy's server answers with an image the cache will keep.
   ASSERT_NE(net::ERR_UNEXPECTED,
-            FetchImage(browser()->GetProfile(),
+            FetchImage(GetProfile(),
                        image_fetcher::ImageFetcherConfig::kDiskCacheOnly));
   ASSERT_EQ(1, system_requests());
-  ASSERT_TRUE(WaitForImageCached(browser()->GetProfile()))
+  ASSERT_TRUE(WaitForImageCached(GetProfile()))
       << "The regular profile did not cache the image.";
 
   Profile* profile = CreateOffTheRecordProfile();
@@ -270,7 +273,7 @@ IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
   held_profile_response().WaitForRequest();
 
   ProfileDestructionWaiter destruction_waiter(profile);
-  browser()->GetProfile()->DestroyOffTheRecordProfile(profile);
+  GetProfile()->DestroyOffTheRecordProfile(profile);
   destruction_waiter.Wait();
 
   EXPECT_EQ(1, profile_requests());
@@ -283,9 +286,9 @@ IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
 // ERR_PROXY_CONNECTION_FAILED and reaches neither test server.
 IN_PROC_BROWSER_TEST_F(OffTheRecordNetworkContextBrowserTest,
                        TorImageFetcherServiceUsesTorProxy) {
-  TorProfileManager::SwitchToTorProfile(browser()->GetProfile());
+  TorProfileManager::SwitchToTorProfile(GetProfile());
   Profile* tor_profile =
-      TorProfileManager::GetInstance().GetTorProfile(browser()->GetProfile());
+      TorProfileManager::GetInstance().GetTorProfile(GetProfile());
   ASSERT_TRUE(tor_profile);
 
   net::EmbeddedTestServer closed_server;

@@ -24,18 +24,21 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/chrome_test_utils.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
 namespace {
@@ -102,7 +105,7 @@ constexpr char kNetworkBody[] = "from-network";
 
 }  // namespace
 
-class QueryFilterServiceWorkerBrowserTest : public InProcessBrowserTest {
+class QueryFilterServiceWorkerBrowserTest : public PlatformBrowserTest {
  public:
   QueryFilterServiceWorkerBrowserTest()
       : feature_list_(
@@ -110,22 +113,22 @@ class QueryFilterServiceWorkerBrowserTest : public InProcessBrowserTest {
         https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
-    InProcessBrowserTest::SetUpCommandLine(command_line);
+    PlatformBrowserTest::SetUpCommandLine(command_line);
     mock_cert_verifier_.SetUpCommandLine(command_line);
   }
 
   void SetUpInProcessBrowserTestFixture() override {
-    InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
+    PlatformBrowserTest::SetUpInProcessBrowserTestFixture();
     mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
   }
 
   void TearDownInProcessBrowserTestFixture() override {
     mock_cert_verifier_.TearDownInProcessBrowserTestFixture();
-    InProcessBrowserTest::TearDownInProcessBrowserTestFixture();
+    PlatformBrowserTest::TearDownInProcessBrowserTestFixture();
   }
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
     https_server_.RegisterRequestHandler(
@@ -137,7 +140,7 @@ class QueryFilterServiceWorkerBrowserTest : public InProcessBrowserTest {
 
   void TearDownOnMainThread() override {
     rules_.reset();
-    InProcessBrowserTest::TearDownOnMainThread();
+    PlatformBrowserTest::TearDownOnMainThread();
   }
 
   content::WebContents* web_contents() {
@@ -162,7 +165,7 @@ class QueryFilterServiceWorkerBrowserTest : public InProcessBrowserTest {
   // run in the page world because `ServiceWorkerContainer.ready` is not
   // implemented for isolated worlds.
   void NavigateAndRegisterServiceWorker() {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), ServerURL("/")));
+    ASSERT_TRUE(content::NavigateToURL(web_contents(), ServerURL("/")));
     EXPECT_EQ(kNetworkBody, EvalPage("document.body.textContent"));
 
     ASSERT_EQ(true, EvalPage(R"(
@@ -277,8 +280,11 @@ IN_PROC_BROWSER_TEST_F(QueryFilterServiceWorkerBrowserTest,
   replacements.SetQueryStr("keep=1");
   const GURL expected = tracked.ReplaceComponents(replacements);
 
-  ui_test_utils::UrlLoadObserver load_observer(expected);
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), tracked));
+  // The navigation to `tracked` is restarted at `expected`.
+  content::TestNavigationObserver load_observer(expected);
+  load_observer.WatchExistingWebContents();
+  web_contents()->GetController().LoadURL(
+      tracked, content::Referrer(), ui::PAGE_TRANSITION_TYPED, std::string());
   load_observer.Wait();
 
   EXPECT_EQ(expected, web_contents()->GetLastCommittedURL()) << tracked;
@@ -301,7 +307,7 @@ IN_PROC_BROWSER_TEST_F(
   ShieldsDown(tracked);
 
   // The navigation is not restarted, so the tracked URL commits unchanged.
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), tracked));
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), tracked));
   EXPECT_EQ(tracked, web_contents()->GetLastCommittedURL());
   ExpectPageServedByWorkerWithVerdict(tracked, "tracking-params-survived");
 

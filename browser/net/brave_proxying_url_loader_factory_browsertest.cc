@@ -55,7 +55,7 @@
 #include "ui/base/window_open_disposition.h"
 
 #if BUILDFLAG(IS_ANDROID)
-#include "brave/browser/brave_browser_features.h"
+#include "extensions/common/mojom/manifest.mojom-shared.h"
 #endif  // BUILDFLAG(IS_ANDROID)
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
@@ -89,12 +89,7 @@ std::unique_ptr<net::test_server::HttpResponse> HandleExtensionRedirectRequest(
 // web_accessible_resource should navigate successfully.
 class BraveProxyingURLLoaderFactoryBrowserTest : public PlatformBrowserTest {
  public:
-  BraveProxyingURLLoaderFactoryBrowserTest() {
-#if BUILDFLAG(IS_ANDROID)
-    // Brave on Android only loads extensions with this feature.
-    feature_list_.InitAndEnableFeature(features::kBraveAndroidExtensions);
-#endif  // BUILDFLAG(IS_ANDROID)
-  }
+  BraveProxyingURLLoaderFactoryBrowserTest() = default;
   ~BraveProxyingURLLoaderFactoryBrowserTest() override = default;
 
   void SetUpOnMainThread() override {
@@ -135,15 +130,19 @@ class BraveProxyingURLLoaderFactoryBrowserTest : public PlatformBrowserTest {
 
     extensions::ChromeTestExtensionLoader loader(
         chrome_test_utils::GetProfile(this));
+#if BUILDFLAG(IS_ANDROID)
+    // Without kBraveAndroidExtensions, which this leaves off so the WebRequest
+    // proxy isn't installed, Android only allows component extensions.
+    loader.set_pack_extension(true);
+    loader.set_location(
+        extensions::mojom::ManifestLocation::kExternalComponent);
+#endif  // BUILDFLAG(IS_ANDROID)
     scoped_refptr<const extensions::Extension> extension =
         loader.LoadExtension(test_extension_dir_.UnpackedPath());
     ASSERT_TRUE(extension) << "Failed to load test extension";
     extension_id_ = extension->id();
   }
 
-#if BUILDFLAG(IS_ANDROID)
-  base::test::ScopedFeatureList feature_list_;
-#endif  // BUILDFLAG(IS_ANDROID)
   // Must outlive the loaded extension.
   extensions::TestExtensionDir test_extension_dir_;
   std::string extension_id_;
