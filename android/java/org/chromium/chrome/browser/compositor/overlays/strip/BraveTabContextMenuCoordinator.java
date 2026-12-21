@@ -18,6 +18,7 @@ import org.chromium.chrome.browser.tabmodel.TabGroupUtils.TabGroupCreationCallba
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.chrome.browser.tasks.tab_management.TabGroupListBottomSheetCoordinator;
+import org.chromium.chrome.browser.tasks.tab_management.data_provider.TabListDataProvider;
 import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
 import org.chromium.chrome.tab_ui.R;
 import org.chromium.components.collaboration.CollaborationService;
@@ -58,7 +59,8 @@ public class BraveTabContextMenuCoordinator extends TabContextMenuCoordinator {
             @Nullable BooleanSupplier canActivateTabLayoutToggleMenuSupplier,
             @TabStripLayoutType int tabStripLayout,
             @Nullable TabGroupUiActionHandler tabGroupUiActionHandler,
-            @Nullable Runnable onMenuDismissedCallback) {
+            @Nullable Runnable onMenuDismissedCallback,
+            @Nullable TabListDataProvider dataProvider) {
         super(
                 tabModelSupplier,
                 tabGroupListBottomSheetCoordinator,
@@ -78,7 +80,8 @@ public class BraveTabContextMenuCoordinator extends TabContextMenuCoordinator {
                 canActivateTabLayoutToggleMenuSupplier,
                 tabStripLayout,
                 tabGroupUiActionHandler,
-                onMenuDismissedCallback);
+                onMenuDismissedCallback,
+                dataProvider);
     }
 
     @Override
