@@ -283,6 +283,15 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForDocumentRequests(
 }
 
 // static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForNavigationRequest(
+    content::NavigationHandle& handle) {
+  if (handle.IsInOutermostMainFrame()) {
+    return ForUrl(handle.GetURL(), ShieldsSettingsOrigin());
+  }
+  return ForFrame(*handle.GetParentFrameOrOuterDocument());
+}
+
+// static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForMainFrameNavigationRequest(
     const network::ResourceRequest& request) {
   return ForUrl(request.url, ShieldsSettingsOrigin());

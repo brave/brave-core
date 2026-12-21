@@ -12,8 +12,7 @@ substitutions:
       replace: |-
         \1
           GetContentClient()->browser()->MaybeHideReferrer(
-              browser_context, common_params_->url,
-              GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
+              *this, &common_params_->referrer);
 
   - description: |
       Hide the referrer in `NavigationRequest::OnStartChecksComplete`
@@ -25,8 +24,7 @@ substitutions:
       re_pattern: '(loader_ = NavigationURLLoader::Create\()'
       replace: |-
         GetContentClient()->browser()->MaybeHideReferrer(
-            browser_context, common_params_->url,
-            GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
+            *this, &common_params_->referrer);
         \1
 
   - description: |

@@ -108,6 +108,10 @@ class BraveContentBrowserClientTest : public InProcessBrowserTest {
     return browser_content_client_.get();
   }
 
+  BraveContentBrowserClient* brave_client() {
+    return browser_content_client_.get();
+  }
+
  private:
   std::unique_ptr<BraveContentBrowserClient> browser_content_client_;
 };
@@ -376,8 +380,8 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientReferrerTest,
 
   // Cross-origin navigations get an origin.
   blink::mojom::ReferrerPtr referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kRequestUrl, kDocumentUrl, &referrer);
 
   // Creating an Origin off a GURL should generally be avoided, but it's ok in
   // this particular case where we're just testing and using the http protocol.
@@ -386,46 +390,46 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientReferrerTest,
 
   // Same-origin navigations get full referrers.
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kSameOriginRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kSameOriginRequestUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, kDocumentUrl);
 
   // Same-site navigations get truncated referrers.
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kSameSiteRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kSameSiteRequestUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, document_url_origin);
 
   // Cross-origin iframe navigations get origins.
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kRequestUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, document_url_origin);
 
   // Same-origin iframe navigations get full referrers.
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kSameOriginRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kSameOriginRequestUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, kDocumentUrl);
 
   // Special rule for extensions.
   const GURL kExtensionUrl("chrome-extension://abc/path?query");
   referrer = kReferrer.Clone();
   referrer->url = kExtensionUrl;
-  client()->MaybeHideReferrer(browser()->GetProfile(), kRequestUrl,
-                              kExtensionUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kRequestUrl, kExtensionUrl, &referrer);
   EXPECT_EQ(referrer->url, kExtensionUrl);
 
   // Special rule for Onion services.
   const GURL kOnionUrl("http://lwkjglkejslkgjel.onion/index.html");
   referrer = kReferrer.Clone();
   referrer->url = kOnionUrl;
-  client()->MaybeHideReferrer(browser()->GetProfile(), kRequestUrl, kOnionUrl,
-                              &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kRequestUrl, kOnionUrl, &referrer);
   EXPECT_EQ(referrer->url, GURL());  // .onion -> normal
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kOnionUrl, kDocumentUrl,
-                              &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kOnionUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, document_url_origin);  // normal -> .onion
 
   // Allow referrers for certain URL.
@@ -434,8 +438,8 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientReferrerTest,
       ContentSettingsPattern::Wildcard(), ContentSettingsType::BRAVE_REFERRERS,
       CONTENT_SETTING_ALLOW);
   referrer = kReferrer.Clone();
-  client()->MaybeHideReferrer(browser()->GetProfile(), kRequestUrl,
-                              kDocumentUrl, &referrer);
+  brave_client()->MaybeHideReferrerForSettingsUrl(
+      browser()->GetProfile(), kRequestUrl, kDocumentUrl, &referrer);
   EXPECT_EQ(referrer->url, kDocumentUrl);
 }
 

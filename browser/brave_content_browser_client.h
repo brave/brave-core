@@ -184,10 +184,15 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
       int process_id,
       const url::Origin& initiator_origin) override;
 
-  void MaybeHideReferrer(content::BrowserContext* browser_context,
-                         const GURL& request_url,
-                         const GURL& document_url,
+  void MaybeHideReferrer(content::NavigationHandle& navigation,
                          blink::mojom::ReferrerPtr* referrer) override;
+
+  // Caps `referrer` for a request to `request_url` unless the Shields settings
+  // of `settings_url` allow referrers or turn Shields off.
+  void MaybeHideReferrerForSettingsUrl(content::BrowserContext* browser_context,
+                                       const GURL& request_url,
+                                       const GURL& settings_url,
+                                       blink::mojom::ReferrerPtr* referrer);
 
   void OnNavigationCreated(
       content::NavigationHandle& navigation,

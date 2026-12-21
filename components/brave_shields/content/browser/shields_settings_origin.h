@@ -81,6 +81,13 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForDocumentRequests(
       content::RenderFrameHost& frame);
 
+  // Returns the key for the current hop of the navigation `handle`: the
+  // destination of an outermost main-frame navigation, otherwise the key of the
+  // page containing the navigating frame. Matches the network side, which
+  // uses `ForMainFrameNavigationRequest()` and `ForDocumentRequests()`.
+  static ShieldsSettingsOrigin ForNavigationRequest(
+      content::NavigationHandle& handle);
+
   // Returns the key for one hop of an outermost main-frame navigation: its
   // destination's origin. Network navigations load http(s) URLs, which are
   // always keys.

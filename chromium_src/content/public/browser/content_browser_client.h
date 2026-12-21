@@ -32,9 +32,8 @@ class Origin;
 // Allow the embedder to clean up the url before copying into the clipboard.
 #define SetBrowserStartupIsCompleteForTesting                                \
   Unused() {}                                                                \
-  virtual void MaybeHideReferrer(                                            \
-      BrowserContext* browser_context, const GURL& request_url,              \
-      const GURL& document_url, blink::mojom::ReferrerPtr* referrer) {}      \
+  virtual void MaybeHideReferrer(NavigationHandle& navigation,               \
+                                 blink::mojom::ReferrerPtr* referrer) {}     \
   virtual std::string GetEffectiveUserAgent(BrowserContext* browser_context, \
                                             const GURL& url);                \
   virtual std::optional<base::UnguessableToken> GetEphemeralStorageToken(    \

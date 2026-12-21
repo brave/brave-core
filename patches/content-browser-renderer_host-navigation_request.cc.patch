@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
-index 40d64434e95d71add7e8c9c0257aff8e133346b6..67d1a1f9a1cf612f5834970436dc9a248350444f 100644
+index 40d64434e95d71add7e8c9c0257aff8e133346b6..5d04091df27343ba1ec69098224d3de556a2441b 100644
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
 @@ -1806,6 +1806,7 @@ NavigationRequest::NavigationRequest(
@@ -20,24 +20,22 @@ index 40d64434e95d71add7e8c9c0257aff8e133346b6..67d1a1f9a1cf612f5834970436dc9a24
  }
  
  NavigationRequest::~NavigationRequest() {
-@@ -4198,6 +4202,9 @@ void NavigationRequest::OnRequestRedirected(
+@@ -4198,6 +4202,8 @@ void NavigationRequest::OnRequestRedirected(
    }
  
    common_params_->referrer->url = GURL(redirect_info.new_referrer);
 +  GetContentClient()->browser()->MaybeHideReferrer(
-+      browser_context, common_params_->url,
-+      GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
++      *this, &common_params_->referrer);
    common_params_->referrer = Referrer::SanitizeForRequest(
        common_params_->url, *common_params_->referrer);
  
-@@ -6641,7 +6648,10 @@ void NavigationRequest::OnStartChecksComplete(
+@@ -6641,7 +6647,9 @@ void NavigationRequest::OnStartChecksComplete(
    bool is_visible = GetWebContents() &&
                      GetWebContents()->GetVisibility() == Visibility::VISIBLE;
  
 -  loader_ = NavigationURLLoader::Create(
 +  GetContentClient()->browser()->MaybeHideReferrer(
-+    browser_context, common_params_->url,
-+    GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
++    *this, &common_params_->referrer);
 +loader_ = NavigationURLLoader::Create(
        browser_context, partition,
        std::make_unique<NavigationRequestInfo>(
