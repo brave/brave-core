@@ -9,7 +9,7 @@ import { skipToken } from '@reduxjs/toolkit/query/react'
 import {
   BraveWallet,
   SerializableTransactionInfo, //
-} from '../../../../constants/types'
+} from '$wallet/constants/types'
 
 // Utils
 import { getLocale, formatLocale } from '$web-common/locale'
@@ -22,41 +22,41 @@ import {
   isBridgeTransaction,
   isSwapTransaction,
   getIsSolanaAssociatedTokenAccountCreation,
-} from '../../../../utils/tx-utils'
-import { getCoinFromTxDataUnion } from '../../../../utils/network-utils'
-import { getAddressLabel } from '../../../../utils/account-utils'
-import { openTab } from '../../../../utils/routes-utils'
-import Amount from '../../../../utils/amount'
+} from '$wallet/utils/tx-utils'
+import { getCoinFromTxDataUnion } from '$wallet/utils/network-utils'
+import { getAddressLabel } from '$wallet/utils/account-utils'
+import { openCrossSiteUrl } from '$wallet/utils/block-explorer-utils'
+import Amount from '$wallet/utils/amount'
 
 // Queries
 import {
   useAccountQuery,
   useGetCombinedTokensListQuery,
-} from '../../../../common/slices/api.slice.extra'
+} from '$wallet/common/slices/api.slice.extra'
 import {
   useGetAccountInfosRegistryQuery,
   useGetNetworkQuery,
   useGetZCashTransactionTypeQuery,
-} from '../../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 import {
   accountInfoEntityAdaptorInitialState, //
-} from '../../../../common/slices/entities/account-info.entity'
+} from '$wallet/common/slices/entities/account-info.entity'
 
 // Hooks
 import {
   useTransactionsNetwork, //
-} from '../../../../common/hooks/use-transactions-network'
+} from '$wallet/common/hooks/use-transactions-network'
 import {
   useSwapTransactionParser, //
-} from '../../../../common/hooks/use-swap-tx-parser'
+} from '$wallet/common/hooks/use-swap-tx-parser'
 import {
   usePolkadotTransactionAddresses, //
-} from '../../../../common/hooks/use_polkadot_transaction_addresses'
-import { useExplorer } from '../../../../common/hooks/explorer'
+} from '$wallet/common/hooks/use_polkadot_transaction_addresses'
+import { useExplorer } from '$wallet/common/hooks/explorer'
 
 // Styled Components
 import { Button, ExplorerIcon } from './common.style'
-import { Row, Text } from '../../../shared/style'
+import { Row, Text } from '$wallet/components/shared/style'
 
 interface Props {
   transaction: SerializableTransactionInfo
@@ -432,7 +432,7 @@ export const TransactionIntent = (props: Props) => {
   const onExplorerClick = React.useCallback(() => {
     // Use swap explorer URL if provided
     if (swapStatus?.explorerUrl) {
-      openTab(swapStatus.explorerUrl)
+      openCrossSiteUrl(swapStatus.explorerUrl)
       return
     }
     // Fallback to existing block explorer logic

@@ -10,19 +10,24 @@
 #include <utility>
 #include <vector>
 
+#include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_cross_site_test_base.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/permissions/test/permission_request_observer.h"
@@ -30,6 +35,7 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -247,4 +253,43 @@ IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
 
   handler->CancelConnectToSite();
   EXPECT_FALSE(granted.Get());
+}
+
+class WalletPanelHandlerOpenCrossSiteUrlBrowserTest
+    : public brave_wallet::WalletCrossSiteTestBase {};
+
+// The panel WebContents is not a tab; OpenCrossSiteUrl still opens a new
+// foreground tab with the wallet origin as initiator.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerOpenCrossSiteUrlBrowserTest,
+                       OpenCrossSiteUrl_WithholdsStrictCookies) {
+  std::unique_ptr<content::WebContents> panel = content::WebContents::Create(
+      content::WebContents::CreateParams(browser()->GetProfile()));
+  webui::SetBrowserWindowInterface(panel.get(), browser());
+  ASSERT_TRUE(
+      content::NavigateToURL(panel.get(), GURL(kBraveUIWalletPanelURL)));
+  ASSERT_TRUE(panel->GetWebUI());
+  auto* panel_ui = panel->GetWebUI()->GetController()->GetAs<WalletPanelUI>();
+  ASSERT_TRUE(panel_ui);
+
+  mojo::Remote<brave_wallet::mojom::PanelHandler> remote;
+  WalletPanelHandler handler(remote.BindNewPipeAndPassReceiver(), panel_ui,
+                             active_contents());
+
+  OpenAndExpectCrossSite(
+      panel.get(), base::BindOnce(&WalletPanelHandler::OpenCrossSiteUrl,
+                                  base::Unretained(&handler), explorer_url_));
+
+  webui::SetBrowserWindowInterface(panel.get(), nullptr);
+}
+
+// Without a WebUI controller there is nothing to open from.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerOpenCrossSiteUrlBrowserTest,
+                       OpenCrossSiteUrl_NoControllerOpensNothing) {
+  const int tab_count = browser()->tab_strip_model()->count();
+
+  mojo::Remote<brave_wallet::mojom::PanelHandler> remote;
+  WalletPanelHandler handler(remote.BindNewPipeAndPassReceiver(),
+                             /*webui_controller=*/nullptr, active_contents());
+  handler.OpenCrossSiteUrl(explorer_url_);
+  EXPECT_EQ(tab_count, browser()->tab_strip_model()->count());
 }
