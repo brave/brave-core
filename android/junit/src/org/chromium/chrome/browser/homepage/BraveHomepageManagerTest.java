@@ -22,6 +22,7 @@ import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
 import org.chromium.components.bookmarks.BookmarkId;
 import org.chromium.components.bookmarks.BookmarkType;
 import org.chromium.url.GURL;
@@ -56,7 +57,8 @@ public class BraveHomepageManagerTest {
 
         ProfileManager.onProfileAdded(mProfile);
 
-        HomepageManager homepageManager = HomepageManager.getInstance();
+        HomepageManager homepageManager =
+                HomepageManager.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN);
         GURL url = homepageManager.getPrefHomepageCustomGurl();
         Assert.assertEquals("chrome-native://bookmarks/folder/" + TEST_BOOKMARK_ID, url.getSpec());
     }

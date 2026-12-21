@@ -372,7 +372,7 @@ public class BraveToolbarManager extends ToolbarManager
                                 .updateHomeButtonState();
                     }
                 };
-        HomepageManager.getInstance().addListener(mBraveHomepageStateListener);
+        HomepageManager.getForContext(mActivity).addListener(mBraveHomepageStateListener);
     }
 
     @Override
@@ -656,7 +656,7 @@ public class BraveToolbarManager extends ToolbarManager
     public void destroy() {
         unregisterHubLayoutObserver();
         super.destroy();
-        HomepageManager.getInstance().removeListener(mBraveHomepageStateListener);
+        HomepageManager.getForContext(mActivity).removeListener(mBraveHomepageStateListener);
         if (mBraveBottomBarActionCoordinator != null) {
             mBraveBottomBarActionCoordinator.destroy();
             mBraveBottomBarActionCoordinator = null;

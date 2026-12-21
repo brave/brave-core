@@ -120,7 +120,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
                     setUrlBarFocusAction.onResult(OmniboxFocusReason.ACCELERATOR_TAP);
                 };
 
-        mHomepageManager = HomepageManager.getInstance();
+        mHomepageManager = HomepageManager.getForContext(root.getContext());
 
         mBrowsingModeCoordinator =
                 new BrowsingModeBottomToolbarCoordinator(

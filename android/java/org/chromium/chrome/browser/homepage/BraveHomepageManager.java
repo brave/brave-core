@@ -9,12 +9,17 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
 import org.chromium.chrome.browser.partnercustomizations.CloseBraveManager;
 import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.proto.ProfileTokenProtos.ProfileToken;
 import org.chromium.url.GURL;
 
 // see org.brave.bytecode.BraveHomepageManagerClassAdapter
 @NullMarked
 public class BraveHomepageManager extends HomepageManager {
     private static final String MOBILE_BOOKMARKS_PATH = "chrome-native://bookmarks/folder/3";
+
+    BraveHomepageManager(ProfileToken profileToken) {
+        super(profileToken);
+    }
 
     @Override
     public boolean shouldCloseAppWithZeroTabs() {
