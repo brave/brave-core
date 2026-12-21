@@ -28,8 +28,6 @@ import org.mockito.quality.Strictness;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileResolver;
-import org.chromium.chrome.browser.profiles.ProfileResolverJni;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.url_constants.ExtensionsUrlOverrideRegistry;
 import org.chromium.components.prefs.PrefService;
@@ -48,15 +46,13 @@ public class BraveBookmarkManagerOpenerTest {
     @Mock private Tab mCurrentTab;
     @Mock private Profile mProfile;
     @Mock private Profile mOriginalProfile;
-    @Mock private ProfileResolver.Natives mProfileResolverNatives;
 
     private Activity mActivity;
 
     @Before
     public void setUp() {
         UserPrefs.setPrefServiceForTesting(mOriginalProfile, PrefService.createForTesting());
-        ProfileResolverJni.setInstanceForTesting(mProfileResolverNatives);
-        when(mProfileResolverNatives.tokenizeProfileToBytes(mProfile)).thenReturn(new byte[] {1});
+        when(mProfile.getBaseName()).thenReturn("Default");
         doReturn(mOriginalProfile).when(mProfile).getOriginalProfile();
         mActivityScenarioRule.getScenario().onActivity(activity -> mActivity = activity);
     }
