@@ -307,7 +307,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
     private void maybeShowTopSitesTooltip() {
         assumeNonNull(mMvTilesContainerLayout);
-        if ((mTopSitesTooltip != null && mTopSitesTooltip.isShowing())
+        if ((mTopSitesTooltip != null && !mTopSitesTooltip.isDismissed())
                 || !NtpUtil.shouldDisplayTopSites()
                 || isTopSitesTooltipDismissed()
                 || mTopSitesTooltipScrolledAway
@@ -347,7 +347,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     // part of the NTP's own view hierarchy, so it does not participate in the omnibox-focus
     // animation that fades/hides the rest of the NTP content and must be dismissed explicitly.
     public void dismissTopSitesTooltip() {
-        if (mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
+        if (mTopSitesTooltip != null) {
             mTopSitesTooltip.dismiss();
         }
     }
@@ -403,7 +403,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     if (mMvTilesContainerLayout == null) return;
                     boolean isEmpty = isFrequentModeEmpty();
                     mMvTilesContainerLayout.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
-                    if (isEmpty && mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
+                    if (isEmpty && mTopSitesTooltip != null) {
                         mTopSitesTooltip.dismiss();
                     }
                 };
@@ -791,7 +791,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             mDisclosureTooltipController.dismiss();
                         }
                         mTopSitesTooltipScrolledAway = true;
-                        if (mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
+                        if (mTopSitesTooltip != null) {
                             mTopSitesTooltip.fadeOutAndDismiss(TOOLTIP_FADE_OUT_DURATION_MS);
                         }
                     }
@@ -934,7 +934,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     protected void onDetachedFromWindow() {
         assertNonNull(mRecyclerView);
 
-        if (mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
+        if (mTopSitesTooltip != null) {
             mTopSitesTooltip.dismiss();
         }
 
@@ -1025,7 +1025,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
         // The tooltip's width is fixed to the tile row's width at build() time, so it needs to
         // be rebuilt (not just repositioned) to match the tile row's new width after rotation.
-        if (mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
+        if (mTopSitesTooltip != null) {
             mTopSitesTooltip.dismiss();
         }
 
