@@ -9,12 +9,10 @@
 #include <string>
 
 #include "base/memory/raw_ptr.h"
-#include "base/memory/weak_ptr.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "content/public/browser/navigation_throttle.h"
 
 class PrefService;
-class GURL;
 
 namespace ephemeral_storage {
 class EphemeralStorageService;
@@ -55,17 +53,12 @@ class RequestOTRNavigationThrottle : public content::NavigationThrottle {
 
  private:
   content::NavigationThrottle::ThrottleCheckResult MaybeShowInterstitial();
-  void Enable1PESAndResume();
-  void On1PESState(bool is_1pes_enabled);
-  void RestartNavigation(const GURL& url);
 
   raw_ptr<RequestOTRService> request_otr_service_ = nullptr;  // not owned
   raw_ptr<ephemeral_storage::EphemeralStorageService>
       ephemeral_storage_service_ = nullptr;      // not owned
   raw_ptr<PrefService> pref_service_ = nullptr;  // not owned
   std::string locale_;
-
-  base::WeakPtrFactory<RequestOTRNavigationThrottle> weak_ptr_factory_{this};
 };
 
 }  // namespace request_otr
