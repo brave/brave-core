@@ -148,20 +148,12 @@ DebounceNavigationThrottle::MaybeRedirect() {
       content::OpenURLParams::FromNavigationHandle(navigation_handle());
   params.url = debounced_url;
   params.transition = ui::PAGE_TRANSITION_CLIENT_REDIRECT;
-  // A history or reload traversal has no initiator and is browser-initiated,
-  // but the debounced URL may come from a server redirect. Make it
-  // renderer-initiated so the pending entry never reaches the omnibox (address
-  // bar spoofing). Other browser-initiated loads (e.g. typed URLs) stay
-  // browser-initiated.
-  const ui::PageTransition page_transition =
-      navigation_handle()->GetPageTransition();
-  const bool is_history_traversal_or_reload =
-      (page_transition & ui::PAGE_TRANSITION_FORWARD_BACK) ||
-      ui::PageTransitionCoreTypeIs(page_transition, ui::PAGE_TRANSITION_RELOAD);
-  if (!params.is_renderer_initiated && is_history_traversal_or_reload) {
-    params.is_renderer_initiated = true;
-  }
-  if (params.is_renderer_initiated && !params.initiator_origin) {
+  // The debounced URL comes from the original URL's query or from a server
+  // redirect, not from the user. Make the navigation renderer-initiated so the
+  // pending entry never reaches the omnibox (address bar spoofing), whatever
+  // started the original load (typed URL, bookmark, home page, history, ...).
+  params.is_renderer_initiated = true;
+  if (!params.initiator_origin) {
     // A renderer-initiated navigation must carry an initiator origin.
     params.initiator_origin = url::Origin::Create(original_url);
   }

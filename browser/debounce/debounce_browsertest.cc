@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "base/base64url.h"
+#include "base/functional/function_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/test/scoped_feature_list.h"
@@ -25,6 +26,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/common/content_client.h"
 #include "content/public/test/browser_test.h"
@@ -34,6 +36,7 @@
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
+#include "ui/base/page_transition_types.h"
 
 namespace {
 constexpr char kTestDataDirectory[] = "debounce-data";
@@ -184,6 +187,24 @@ class DebounceBrowserTest : public BaseLocalDataFilesBrowserTest {
     EXPECT_EQ(web_contents()->GetLastCommittedURL(), landing_url);
   }
 
+  // Runs `start_navigation`, which must start a navigation that the throttle
+  // debounces to `landing_url`, and checks that the visible entry stays
+  // `expected_url` while the debounced request is pending.
+  void ExpectNoPendingEntryWhileDebouncing(
+      const GURL& landing_url,
+      const GURL& expected_url,
+      base::FunctionRef<void()> start_navigation) {
+    content::TestNavigationManager landing_manager(web_contents(), landing_url);
+    start_navigation();
+    ASSERT_TRUE(landing_manager.WaitForRequestStart());
+
+    EXPECT_EQ(web_contents()->GetLastCommittedURL(), expected_url);
+    EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+              expected_url);
+
+    ASSERT_TRUE(landing_manager.WaitForNavigationFinished());
+    EXPECT_EQ(web_contents()->GetLastCommittedURL(), landing_url);
+  }
   void InitAdBlockForDebounce() {
     // Drain the initial empty-catalog engine update first so the observer
     // below can only wake on the rule-load update (not a stale one).
@@ -258,6 +279,11 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackForward) {
   GURL start_url = embedded_test_server()->GetURL("z.com", "/");
   NavigateToURLAndWaitForRedirects(start_url, start_url);
 
+  // The debounced navigation is renderer-initiated, so without a user
+  // activation on the starting page the history manipulation intervention
+  // would mark it as skippable for back/forward.
+  ASSERT_TRUE(content::ExecJs(web_contents(), "true"));
+
   // debounce
   GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
   GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
@@ -275,50 +301,53 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackForward) {
   EXPECT_EQ(web_contents()->GetLastCommittedURL(), landing_url);
 }
 
-// A history traversal has no initiator, but the debounced navigation must not
-// become a visible pending entry (address bar spoofing).
-IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackDebouncedDoesNotSpoofOmnibox) {
+// The debounced URL comes from the original URL, not from the user, so the
+// navigation restarted by the throttle must never become a visible pending
+// entry (address bar spoofing), whatever started the original load: history
+// traversal, reload, or a browser-initiated load (typed URL, bookmark, home
+// page, link from another app).
+IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, DebouncedDoesNotSpoofOmnibox) {
   ASSERT_TRUE(InstallMockExtension());
   GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
   GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
   GURL original_url = add_redirect_param(base_url, landing_url);
   GURL start_url = embedded_test_server()->GetURL("z.com", "/");
 
-  // Commit the debounceable URL while debouncing is off.
-  ToggleDebouncePref(false);
-  NavigateToURLAndWaitForRedirects(original_url, original_url);
-  ToggleDebouncePref(true);
-  NavigateToURLAndWaitForRedirects(start_url, start_url);
+  {
+    SCOPED_TRACE("Reload");
+    // Commit the debounceable URL while debouncing is off.
+    ToggleDebouncePref(false);
+    NavigateToURLAndWaitForRedirects(original_url, original_url);
+    ToggleDebouncePref(true);
+    ExpectNoPendingEntryWhileDebouncing(landing_url, original_url, [&] {
+      web_contents()->GetController().Reload(content::ReloadType::NORMAL,
+                                             false);
+    });
+  }
 
-  content::TestNavigationManager landing_manager(web_contents(), landing_url);
-  web_contents()->GetController().GoBack();
-  ASSERT_TRUE(landing_manager.WaitForRequestStart());
+  for (const ui::PageTransition transition :
+       {ui::PAGE_TRANSITION_TYPED, ui::PAGE_TRANSITION_AUTO_BOOKMARK,
+        ui::PAGE_TRANSITION_HOME_PAGE, ui::PAGE_TRANSITION_LINK}) {
+    SCOPED_TRACE(testing::Message() << "transition " << transition);
+    NavigateToURLAndWaitForRedirects(start_url, start_url);
+    ExpectNoPendingEntryWhileDebouncing(landing_url, start_url, [&] {
+      content::NavigationController::LoadURLParams params(original_url);
+      params.transition_type = transition;
+      web_contents()->GetController().LoadURLWithParams(params);
+    });
+  }
 
-  EXPECT_EQ(web_contents()->GetLastCommittedURL(), start_url);
-  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
-            start_url);
+  {
+    SCOPED_TRACE("Back");
+    ToggleDebouncePref(false);
+    NavigateToURLAndWaitForRedirects(original_url, original_url);
+    ToggleDebouncePref(true);
+    NavigateToURLAndWaitForRedirects(start_url, start_url);
+    ExpectNoPendingEntryWhileDebouncing(landing_url, start_url, [&] {
+      web_contents()->GetController().GoBack();
+    });
+  }
 }
-
-IN_PROC_BROWSER_TEST_F(DebounceBrowserTest,
-                       ReloadDebouncedDoesNotSpoofOmnibox) {
-  ASSERT_TRUE(InstallMockExtension());
-  GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
-  GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
-  GURL original_url = add_redirect_param(base_url, landing_url);
-
-  ToggleDebouncePref(false);
-  NavigateToURLAndWaitForRedirects(original_url, original_url);
-  ToggleDebouncePref(true);
-
-  content::TestNavigationManager landing_manager(web_contents(), landing_url);
-  web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
-  ASSERT_TRUE(landing_manager.WaitForRequestStart());
-
-  EXPECT_EQ(web_contents()->GetLastCommittedURL(), original_url);
-  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
-            original_url);
-}
-
 // Test base64-encoded redirection by query parameter.
 IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, Base64Redirect) {
   ASSERT_TRUE(InstallMockExtension());
