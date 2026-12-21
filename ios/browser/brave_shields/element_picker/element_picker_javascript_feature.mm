@@ -50,9 +50,12 @@ constexpr char kResponseQuitTextKey[] = "btnQuitText";
 
 // Rules are split into lines by adblock-rust and by the Swift custom filter
 // storage, so a selector containing a line break would inject extra rules.
+// Scriptlet rules are rejected since custom filters run with full permissions.
 bool IsValidFilterText(std::string_view selector) {
   return base::IsStringUTF8(selector) &&
-         selector.find_first_of("\r\n") == std::string_view::npos;
+         selector.find_first_of("\r\n") == std::string_view::npos &&
+         !base::TrimWhitespaceASCII(selector, base::TRIM_LEADING)
+              .starts_with("+js(");
 }
 
 }  // namespace
