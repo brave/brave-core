@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Treat Brave's cross-host WebUI sub-resources as shared resources.
+
+      Upstream skips the same-origin check for chrome://resources. Brave WebUIs
+      also load chrome://image, chrome://favicon2 and registered
+      chrome-untrusted:// iframes from other hosts, which
+      `IsBraveAllowedCrossHostSubResource()` admits.
+    regex:
+      re_pattern:
+        '(bool is_shared_resource_request =\s*)(url\.host\(\) ==
+        web::kWebUIResourcesHost)'
+      replace: '\1(\2 || IsBraveAllowedCrossHostSubResource(url))'
