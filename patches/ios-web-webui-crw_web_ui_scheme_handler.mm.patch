@@ -1,5 +1,5 @@
 diff --git a/ios/web/webui/crw_web_ui_scheme_handler.mm b/ios/web/webui/crw_web_ui_scheme_handler.mm
-index 9ba39f9f6a221bb26873f07db0da3f3799bab1d5..f70eeb8aea1235ccdedeef089b320bf4e523b73f 100644
+index 9ba39f9f6a221bb26873f07db0da3f3799bab1d5..ef5080c10159e2d7a31a24a153268ab4dd0fca1d 100644
 --- a/ios/web/webui/crw_web_ui_scheme_handler.mm
 +++ b/ios/web/webui/crw_web_ui_scheme_handler.mm
 @@ -90,7 +90,7 @@ NSInteger GetErrorCodeForRequest(NSURLRequest* request,
@@ -11,3 +11,13 @@ index 9ba39f9f6a221bb26873f07db0da3f3799bab1d5..f70eeb8aea1235ccdedeef089b320bf4
                                      GetErrorCodeForUrl(committed_url) == 0;
    if (!web_state || !web_view_url.is_valid() ||
        (!is_main_document_request && !is_shared_resource_request &&
+@@ -181,7 +181,8 @@ NSInteger GetErrorCodeForRequest(NSURLRequest* request,
+                                   statusCode:200
+                                  HTTPVersion:@"HTTP/1.1"
+                                 headerFields:headers];
+-  [URLSchemeTask didReceiveResponse:response];
++  [URLSchemeTask
++    didReceiveResponse:[self processResponse:response fetcher:fetcher]];
+   [URLSchemeTask didReceiveData:data];
+   [URLSchemeTask didFinish];
+   _map.erase(URLSchemeTask);

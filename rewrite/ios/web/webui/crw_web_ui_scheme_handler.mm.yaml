@@ -16,3 +16,15 @@ substitutions:
         '(bool is_shared_resource_request =\s*)(url\.host\(\) ==
         web::kWebUIResourcesHost)'
       replace: '\1(\2 || IsBraveAllowedCrossHostSubResource(url))'
+
+  - description: |-
+      Pass the fetched response's own headers on to WebKit.
+
+      Upstream builds the response with hard-coded headers. `processResponse:`
+      copies the real ones from the fetcher, so WebKit enforces the WebUI's
+      CSP.
+    regex:
+      pattern: '[URLSchemeTask didReceiveResponse:response];'
+      replace: |-
+        [URLSchemeTask
+            didReceiveResponse:[self processResponse:response fetcher:fetcher]];
