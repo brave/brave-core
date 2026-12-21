@@ -60,7 +60,7 @@ substitutions:
     add_before_line:
       line:
         'if (TextUtils.equals(baseActivity,
-        ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME)) {'
+        BrowserIntentUtils.MAIN_LAUNCHER_ACTIVITY_NAME)) {'
       code: |2-
                 if (org.chromium.chrome.browser.app_icon.BraveAppIconManager.isBraveLauncherAlias(baseActivity)) {
                     baseActivity = ChromeTabbedActivity.class.getName();
