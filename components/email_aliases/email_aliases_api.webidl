@@ -3,11 +3,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Email Aliases - authentication/session JSON types
-// https://brave.github.io/accounts/#/Email%20verification
-[none_as_absent_optional]
-namespace email_aliases {
-
 // Email Aliases - aliases management JSON types
 // Base URL: https://aliases.bravesoftware.com/manage
 
@@ -15,60 +10,64 @@ namespace email_aliases {
 // Expected when alias is successfully created.
 dictionary GenerateAliasResponse {
   // e.g., "created"
-  DOMString message;
+  required DOMString message;
   // Newly created alias email address
-  DOMString alias;
+  required DOMString alias;
 };
 
 // Request body for PUT /manage request (create or update alias metadata)
 dictionary UpdateAliasRequest {
   // Alias email address to create/update
-  DOMString alias;
+  required DOMString alias;
   // e.g., "active"
-  DOMString status;
+  required DOMString status;
 };
 
 // Request body for DELETE /manage (delete alias)
 dictionary DeleteAliasRequest {
   // Alias email address to delete
-  DOMString alias;
+  required DOMString alias;
 };
 
 // Response of PUT or DELETE /manage (created, updated, or deleted)
 dictionary AliasEditedResponse {
   // e.g., "updated", "deleted"
-  DOMString message;
+  required DOMString message;
 };
 
 // Alias items found in response  GET /manage?status=active
 dictionary AliasListEntry {
   // Primary account email (destination for forwarded mail)
-  DOMString email;
+  required DOMString email;
   // Alias email address
-  DOMString alias;
+  required DOMString alias;
   // Date when alias was created
-  DOMString created_at;
+  required DOMString created_at;
   // Date when alias was last used
-  DOMString last_used;
+  required DOMString last_used;
   // Status of alias
-  DOMString status;
+  required DOMString status;
 };
 
 dictionary AliasesAccountInfo {
-  long max_aliases_count;
+  required long max_aliases_count;
 };
 
 // Response to GET /manage?status=active (alias list result)
 dictionary AliasListResponse {
-  AliasesAccountInfo info;
+  required AliasesAccountInfo info;
 
   // Array of AliasListEntry objects.
-  AliasListEntry[] result;
+  required sequence<AliasListEntry> result;
 };
 
 //Error messages returned by Email Aliases backend
 dictionary ErrorMessage {
-  DOMString message;
+  required DOMString message;
 };
 
+interface EmailAliases {};
+
+partial interface Browser {
+  static attribute EmailAliases emailAliases;
 };
