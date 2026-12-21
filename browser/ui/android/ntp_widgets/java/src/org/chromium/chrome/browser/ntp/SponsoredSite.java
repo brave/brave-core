@@ -5,10 +5,13 @@
 
 package org.chromium.chrome.browser.ntp;
 
+import android.graphics.Bitmap;
+
 import org.jni_zero.CalledByNative;
 import org.jni_zero.JniType;
 
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.url.GURL;
 
 @NullMarked
@@ -18,6 +21,7 @@ public final class SponsoredSite {
     private final GURL mTargetUrl;
     private final String mImagePath;
     private final boolean mHasGenuineVisit;
+    private final @Nullable Bitmap mIcon;
 
     @CalledByNative
     public SponsoredSite(
@@ -26,11 +30,28 @@ public final class SponsoredSite {
             @JniType("GURL") GURL targetUrl,
             @JniType("std::string") String imagePath,
             boolean hasGenuineVisit) {
+        this(title, adDisclosure, targetUrl, imagePath, hasGenuineVisit, /* icon= */ null);
+    }
+
+    private SponsoredSite(
+            String title,
+            String adDisclosure,
+            GURL targetUrl,
+            String imagePath,
+            boolean hasGenuineVisit,
+            @Nullable Bitmap icon) {
         mTitle = title;
         mAdDisclosure = adDisclosure;
         mTargetUrl = targetUrl;
         mImagePath = imagePath;
         mHasGenuineVisit = hasGenuineVisit;
+        mIcon = icon;
+    }
+
+    /** Returns a copy of this sponsored site with {@code icon} decoded from its image. */
+    public SponsoredSite withIcon(Bitmap icon) {
+        return new SponsoredSite(
+                mTitle, mAdDisclosure, mTargetUrl, mImagePath, mHasGenuineVisit, icon);
     }
 
     public String getTitle() {
@@ -51,5 +72,10 @@ public final class SponsoredSite {
 
     public boolean hasGenuineVisit() {
         return mHasGenuineVisit;
+    }
+
+    /** Returns the icon decoded by {@link SponsoredSiteTileViewBinder#loadIcons}, if any. */
+    public @Nullable Bitmap getIcon() {
+        return mIcon;
     }
 }
