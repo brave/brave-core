@@ -270,6 +270,7 @@ class AdblockDevtoolsTabTest : public AdblockDevtoolsTest {
         const Logs = await self.runtime.loadLegacyModule('models/logs/logs.js');
         const Network =
             await self.runtime.loadLegacyModule('panels/network/network.js');
+        const UI = await self.runtime.loadLegacyModule('ui/legacy/legacy.js');
         const adblockInfo = (r) => SDK.NetworkManager.NetworkManager
             .forRequest(r).dispatcher.adblockInfoForId(r.requestId());
         let request;
@@ -280,8 +281,17 @@ class AdblockDevtoolsTabTest : public AdblockDevtoolsTest {
           await new Promise(resolve => setTimeout(resolve, 50));
         }
         const itemView = await Network.NetworkPanel.NetworkPanel.instance()
-            .selectAndActivateRequest(request, 'blocking');
-        const adblockView = itemView.tabView('blocking');
+            .selectAndActivateRequest(request, 'brave-adblock');
+        let adblockView;
+        while (!adblockView) {
+          await UI.Widget.Widget.allUpdatesComplete;
+          const element = itemView.contentElement.querySelector(
+              'devtools-tabbed-pane > [id="brave-adblock"]')?.firstElementChild;
+          adblockView = element && UI.Widget.Widget.get(element);
+          if (!adblockView) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+          }
+        }
         await adblockView.updateComplete;
         // The empty state renders in a shadow root, which innerText skips.
         const empty = adblockView.contentElement.querySelector(
