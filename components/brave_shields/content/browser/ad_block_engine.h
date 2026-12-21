@@ -58,7 +58,7 @@ class AdBlockEngine {
 
   base::DictValue GetDebugInfo();
   void DiscardRegex(uint64_t regex_id);
-  void SetupDiscardPolicy(const adblock::RegexManagerDiscardPolicy& policy);
+  void SetupDiscardPolicy(const adblock::RegexDiscardPolicy& policy);
 
   base::DictValue UrlCosmeticResources(const std::string& url);
   base::ListValue HiddenClassIdSelectors(
@@ -95,7 +95,7 @@ class AdBlockEngine {
   friend class ::EphemeralStorage1pDomainBlockBrowserTest;
   friend class ::PerfPredictorTabHelperTest;
 
-  std::optional<adblock::RegexManagerDiscardPolicy> regex_discard_policy_
+  std::optional<adblock::RegexDiscardPolicy> regex_discard_policy_
       GUARDED_BY_CONTEXT(sequence_checker_);
 
   bool is_default_engine_;
