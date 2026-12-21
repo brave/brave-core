@@ -20,6 +20,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// Invoked when the number of bookmarks in the input file has been determined.
 - (void)onBookmarksReady:(NSInteger)count;
 
+/// Invoked when the number of Reading List entries in the input file has been
+/// determined.
+- (void)onReadingListReady:(NSInteger)count;
+
 /// Invoked when the number of history items in the input file has been
 /// determined. Unlike other data types, this is an estimate and not an exact
 /// count. An input file may contain one history file per Safari profile.
@@ -41,6 +45,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// Invoked when importing of bookmarks has completed. `count` is the number
 /// which were successfully imported.
 - (void)onBookmarksImported:(NSInteger)count;
+
+/// Invoked when importing of the Reading List has completed. `count` is the
+/// number of entries which were successfully imported.
+- (void)onReadingListImported:(NSInteger)count;
 
 /// Invoked when importing of history has completed. `count` is the number of
 /// entries which were successfully imported.
