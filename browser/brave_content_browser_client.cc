@@ -1615,27 +1615,36 @@ void BraveContentBrowserClient::OnNavigationCreated(
 }
 
 void BraveContentBrowserClient::MaybeHideReferrer(
+    content::NavigationHandle& navigation,
+    blink::mojom::ReferrerPtr* referrer) {
+  MaybeHideReferrerForSettingsUrl(
+      navigation.GetWebContents()->GetBrowserContext(), navigation.GetURL(),
+      brave_shields::ShieldsSettingsOrigin::ForNavigationRequest(navigation)
+          .GetURL(),
+      referrer);
+}
+
+void BraveContentBrowserClient::MaybeHideReferrerForSettingsUrl(
     content::BrowserContext* browser_context,
     const GURL& request_url,
-    const GURL& document_url,
+    const GURL& settings_url,
     blink::mojom::ReferrerPtr* referrer) {
   DCHECK(referrer && !referrer->is_null());
 #if BUILDFLAG(ENABLE_EXTENSIONS)
-  if (document_url.SchemeIs(extensions::kExtensionScheme) ||
+  if (settings_url.SchemeIs(extensions::kExtensionScheme) ||
       request_url.SchemeIs(extensions::kExtensionScheme)) {
     return;
   }
 #endif
-  if (document_url.SchemeIs(content::kChromeUIScheme) ||
-      request_url.SchemeIs(content::kChromeUIScheme)) {
+  if (request_url.SchemeIs(content::kChromeUIScheme)) {
     return;
   }
 
   Profile* profile = Profile::FromBrowserContext(browser_context);
   const bool allow_referrers = brave_shields::AreReferrersAllowed(
-      HostContentSettingsMapFactory::GetForProfile(profile), document_url);
+      HostContentSettingsMapFactory::GetForProfile(profile), settings_url);
   const bool shields_up = brave_shields::IsBraveShieldsEnabled(
-      HostContentSettingsMapFactory::GetForProfile(profile), document_url);
+      HostContentSettingsMapFactory::GetForProfile(profile), settings_url);
 
   content::Referrer new_referrer;
   if (brave_shields::MaybeChangeReferrer(allow_referrers, shields_up,

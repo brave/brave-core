@@ -40,7 +40,7 @@ bool ApplyPotentialReferrerBlock(T<BraveRequestInfo> ctx) {
 
   content::Referrer new_referrer;
   if (brave_shields::MaybeChangeReferrer(
-          ctx->allow_referrers(), ctx->allow_brave_shields(),
+          ctx->allow_referrers(), ctx->allow_brave_shields_for_referrers(),
           GURL(ctx->referrer()), ctx->request_url(), &new_referrer)) {
     ctx->set_new_referrer(new_referrer.url);
     return true;
@@ -94,7 +94,7 @@ int OnBeforeStartTransaction_SiteHacksWork(
   // Note that this code only affects "Referer" header sent via network - we
   // handle document.referer in content::NavigationRequest (see also
   // |BraveContentBrowserClient::MaybeHideReferrer|).
-  if (!ctx->allow_referrers() && ctx->allow_brave_shields() &&
+  if (!ctx->allow_referrers() && ctx->allow_brave_shields_for_referrers() &&
       ctx->redirect_source().is_valid() &&
       ctx->resource_type() == blink::mojom::ResourceType::kMainFrame &&
       !brave_shields::IsSameOriginNavigation(ctx->redirect_source(),

@@ -23,11 +23,17 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_pattern.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "components/sessions/content/content_serialized_navigation_builder.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "content/public/browser/back_forward_cache.h"
@@ -384,6 +390,40 @@ class ShieldsSettingsOriginBrowserTest : public PlatformBrowserTest {
     EXPECT_TRUE(content::WaitForLoadStop(tab));
     EXPECT_EQ(url, tab->GetLastCommittedURL());
     return tab;
+  }
+
+  // Lets `host`'s Shields settings allow referrers.
+  void AllowReferrers(std::string_view host) {
+    HostContentSettingsMapFactory::GetForProfile(
+        chrome_test_utils::GetProfile(this))
+        ->SetContentSettingCustomScope(
+            brave_shields::GetPatternFromURL(Site(host)),
+            ContentSettingsPattern::Wildcard(),
+            ContentSettingsType::BRAVE_REFERRERS, CONTENT_SETTING_ALLOW);
+  }
+
+  // Makes `frame`'s document send full referrers, so that Brave capping one to
+  // its origin is visible.
+  void SendFullReferrers(const content::ToRenderFrameHost& frame) {
+    ASSERT_TRUE(ExecJs(frame, R"(
+        const meta = document.createElement('meta');
+        meta.name = 'referrer';
+        meta.content = 'unsafe-url';
+        document.head.appendChild(meta);)"));
+  }
+
+  GURL EchoReferer(std::string_view host) {
+    return embedded_test_server()->GetURL(host, "/echoheader?Referer");
+  }
+
+  // Expects `frame`'s document, loaded from `EchoReferer()`, to have received
+  // `referrer` in its Referer header and as document.referrer.
+  void ExpectReferrer(const content::ToRenderFrameHost& frame,
+                      const GURL& referrer,
+                      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    EXPECT_EQ(referrer.spec(), EvalJs(frame, "document.body.textContent"));
+    EXPECT_EQ(referrer.spec(), EvalJs(frame, "document.referrer"));
   }
 
   net::EmbeddedTestServer dynamic_server_;
@@ -1233,6 +1273,75 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   NavigateTo(Page("b.com"));
   ASSERT_FALSE(observer.reused_frame());
   EXPECT_EQ(Site("b.com"), observer.document_requests_key());
+}
+
+// Referrers. Brave caps a cross-origin referrer to its origin unless the
+// request's Shields settings allow referrers.
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NavigationReferrerUsesDestinationSettings) {
+  AllowReferrers("b.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(web_contents(), EchoReferer("b.com")));
+  ExpectReferrer(web_contents(), Page("a.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NavigationReferrerIgnoresSourceSettings) {
+  AllowReferrers("a.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(web_contents(), EchoReferer("b.com")));
+  ExpectReferrer(web_contents(), Site("a.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       RedirectedNavigationReferrerUsesEachDestination) {
+  AllowReferrers("b.com");
+  AllowReferrers("c.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  const GURL redirect = embedded_test_server()->GetURL(
+      "b.com", "/server-redirect?" + EchoReferer("c.com").spec());
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(web_contents(), redirect,
+                                                 EchoReferer("c.com")));
+  ExpectReferrer(web_contents(), Page("a.com"));
+}
+
+// A hop that caps the referrer caps it for the hops after it.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       RedirectHopCapsReferrerForLaterHops) {
+  AllowReferrers("a.com");
+  AllowReferrers("c.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  const GURL redirect = embedded_test_server()->GetURL(
+      "b.com", "/server-redirect?" + EchoReferer("c.com").spec());
+  ASSERT_TRUE(content::NavigateToURLFromRenderer(web_contents(), redirect,
+                                                 EchoReferer("c.com")));
+  ExpectReferrer(web_contents(), Site("a.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       FrameNavigationReferrerUsesPageSettings) {
+  AllowReferrers("a.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  auto* frame = AddFrameTo(web_contents(), EchoReferer("b.com"));
+  ASSERT_TRUE(frame);
+  ExpectReferrer(frame, Page("a.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NewWindowReferrerUsesDestinationSettings) {
+  AllowReferrers("b.com");
+  NavigateTo(Page("a.com"));
+  ASSERT_NO_FATAL_FAILURE(SendFullReferrers(web_contents()));
+  auto* new_window = OpenNewWindow(web_contents(), EchoReferer("b.com").spec());
+  ExpectReferrer(new_window, Page("a.com"));
 }
 
 // History

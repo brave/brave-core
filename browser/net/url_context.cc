@@ -266,6 +266,16 @@ void BraveRequestInfo::set_allow_referrers(bool value) {
   allow_referrers_ = value;
 }
 
+bool BraveRequestInfo::allow_brave_shields_for_referrers() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return allow_brave_shields_for_referrers_;
+}
+
+void BraveRequestInfo::set_allow_brave_shields_for_referrers(bool value) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  allow_brave_shields_for_referrers_ = value;
+}
+
 const content::GlobalRenderFrameHostToken&
 BraveRequestInfo::render_frame_token() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -571,14 +581,13 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
       map && brave_shields::GetCosmeticFilteringControlType(
                  map, ctx->tab_origin()) == brave_shields::ControlType::BLOCK);
 
-  // HACK: after we fix multiple creations of BraveRequestInfo we should
-  // use only tab_origin. Since we recreate BraveRequestInfo during consequent
-  // stages of navigation, |tab_origin| changes and so does |allow_referrers|
-  // flag, which is not what we want for determining referrers.
-  ctx->set_allow_referrers(map && brave_shields::AreReferrersAllowed(
-                                      map, ctx->redirect_source().is_empty()
-                                               ? ctx->tab_origin()
-                                               : ctx->redirect_source()));
+  // Matches `BraveContentBrowserClient::MaybeHideReferrer()` for frame
+  // navigations.
+  ctx->set_allow_referrers(
+      map && brave_shields::AreReferrersAllowed(map, settings_origin.GetURL()));
+  ctx->set_allow_brave_shields_for_referrers(
+      !map ||
+      brave_shields::IsBraveShieldsEnabled(map, settings_origin.GetURL()));
   ctx->set_upload_data(GetUploadData(request));
 
   ctx->set_browser_context(browser_context);

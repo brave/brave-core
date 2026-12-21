@@ -130,8 +130,11 @@ class BraveRequestInfo {
   bool allow_http_upgradable_resource() const;
   void set_allow_http_upgradable_resource(bool value);
 
+  // Referrer decisions use the request's Shields settings origin.
   bool allow_referrers() const;
   void set_allow_referrers(bool value);
+  bool allow_brave_shields_for_referrers() const;
+  void set_allow_brave_shields_for_referrers(bool value);
 
   const content::GlobalRenderFrameHostToken& render_frame_token() const;
   void set_render_frame_token(const content::GlobalRenderFrameHostToken& value);
@@ -253,6 +256,7 @@ class BraveRequestInfo {
   bool aggressive_blocking_ = false;
   bool allow_http_upgradable_resource_ = false;
   bool allow_referrers_ = false;
+  bool allow_brave_shields_for_referrers_ = true;
   // GlobalRenderFrameHostToken: Uniquely identifies a RenderFrameHost instance.
   // FrameTreeNodeId: Identifies a persistent location in the frame tree
   // (remains constant across navigations) and is the primary handle for frame
