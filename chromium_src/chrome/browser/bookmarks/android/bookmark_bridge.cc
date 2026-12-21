@@ -29,7 +29,6 @@ using BraveBookmarkBridge = BookmarkBridge;
 
 #include <chrome/browser/bookmarks/android/bookmark_bridge.cc>
 
-using base::android::JavaRef;
 using user_data_importer::BookmarkParser;
 using user_data_importer::ContentBookmarkParser;
 using user_data_importer::SearchEngineInfo;
