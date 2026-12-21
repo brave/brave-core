@@ -39,7 +39,9 @@ namespace content {
 
 bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
     FrameTreeNodeId frame_tree_node_id,
-    int64_t navigation_id) {
+    int64_t navigation_id,
+    const GURL& from_url,
+    const GURL& target_url) {
   FrameTreeNode* frame_tree_node =
       FrameTreeNode::GloballyFindByID(frame_tree_node_id);
   if (!frame_tree_node) {
@@ -50,10 +52,19 @@ bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
     return false;
   }
 
-  // Only peek: the flag is consumed by NavigationURLLoaderImpl once the
-  // redirect reaches it, so put it back.
-  const bool bypass = request->ConsumeBypassRedirectChecksForNextRedirect();
-  request->SetBypassRedirectChecksForNextRedirect(bypass);
+  return request->HasBypassRedirectChecksForNextRedirect(from_url, target_url);
+}
+
+bool NavigationRequest::HasBypassRedirectChecksForNextRedirect(
+    const GURL& from_url,
+    const GURL& target_url) {
+  // Only peek: the authorization is consumed by NavigationURLLoaderImpl once
+  // the redirect reaches it, so put it back whatever the outcome.
+  const std::optional<BypassRedirectChecksAuthorization> authorization =
+      bypass_redirect_checks_authorization_;
+  const bool bypass =
+      ConsumeBypassRedirectChecksForNextRedirect(from_url, target_url);
+  bypass_redirect_checks_authorization_ = authorization;
   return bypass;
 }
 

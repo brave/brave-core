@@ -82,16 +82,16 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
     void Restart();
 
     // Records on the navigation's NavigationHandle (if this request belongs to
-    // one) that its next redirect was authorized by us, so the eventual
-    // navigation loader doesn't reject it as unsafe.
-    void AuthorizeBypassRedirectChecks();
+    // one) that its next redirect, to `target_url`, was authorized by us, so
+    // the eventual navigation loader doesn't reject it as unsafe.
+    void AuthorizeBypassRedirectChecks(const GURL& target_url);
 
-    // True when the redirect we are about to forward was already authorized on
-    // the navigation's NavigationHandle by an inner proxy, i.e. the WebRequest
-    // proxy synthesizing an extension or DNR redirect. Those redirects are
-    // trusted and must not be re-checked here, as the authorization is
-    // consumed further up by the navigation loader.
-    bool IsBypassRedirectChecksAuthorized() const;
+    // True when the redirect to `target_url` we are about to forward was
+    // already authorized on the navigation's NavigationHandle by an inner
+    // proxy, i.e. the WebRequest proxy synthesizing an extension or DNR
+    // redirect. Those redirects are trusted and must not be re-checked here,
+    // as the authorization is consumed further up by the navigation loader.
+    bool IsBypassRedirectChecksAuthorized(const GURL& target_url) const;
 
     // Called when ThrottlingURLLoader disconnects our proxied_loader_receiver_.
     // For redirect-restart disconnects (kFollowRedirectReason), we forward the

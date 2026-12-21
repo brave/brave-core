@@ -150,28 +150,30 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::Restart() {
 }
 
 template <template <typename> class T>
-void BraveProxyingURLLoaderFactory<
-    T>::InProgressRequest::AuthorizeBypassRedirectChecks() {
+void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
+    AuthorizeBypassRedirectChecks(const GURL& target_url) {
   if (!factory_->navigation_id_) {
     return;
   }
   if (auto* rfh =
           content::RenderFrameHost::FromFrameToken(render_frame_token_)) {
     content::NavigationHandle::SetBypassRedirectChecksForNextRedirect(
-        rfh->GetFrameTreeNodeId(), *factory_->navigation_id_);
+        rfh->GetFrameTreeNodeId(), *factory_->navigation_id_, request_.url,
+        target_url);
   }
 }
 
 template <template <typename> class T>
-bool BraveProxyingURLLoaderFactory<
-    T>::InProgressRequest::IsBypassRedirectChecksAuthorized() const {
+bool BraveProxyingURLLoaderFactory<T>::InProgressRequest::
+    IsBypassRedirectChecksAuthorized(const GURL& target_url) const {
   if (!factory_->navigation_id_) {
     return factory_->bypass_redirect_checks_;
   }
   auto* rfh = content::RenderFrameHost::FromFrameToken(render_frame_token_);
   return rfh &&
          content::NavigationHandle::HasBypassRedirectChecksForNextRedirect(
-             rfh->GetFrameTreeNodeId(), *factory_->navigation_id_);
+             rfh->GetFrameTreeNodeId(), *factory_->navigation_id_, request_.url,
+             target_url);
 }
 
 template <template <typename> class T>
@@ -371,7 +373,7 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveRedirect(
     const net::RedirectInfo& redirect_info,
     network::mojom::URLResponseHeadPtr head) {
-  if (!IsBypassRedirectChecksAuthorized() &&
+  if (!IsBypassRedirectChecksAuthorized(redirect_info.new_url) &&
       !content::IsSafeRedirectTarget(request_.url, redirect_info.new_url)) {
     OnRequestError(
         network::URLLoaderCompletionStatus(net::ERR_UNSAFE_REDIRECT));
@@ -462,7 +464,7 @@ void BraveProxyingURLLoaderFactory<
   head->headers = base::MakeRefCounted<net::HttpResponseHeaders>(
       net::HttpUtil::AssembleRawHeaders(headers));
   head->encoded_data_length = 0;
-  AuthorizeBypassRedirectChecks();
+  AuthorizeBypassRedirectChecks(redirect_info.new_url);
 
   current_response_head_ = std::move(head);
   ctx_->set_internal_redirect(true);
@@ -685,7 +687,7 @@ void BraveProxyingURLLoaderFactory<
     net::RedirectInfo redirect_info = CreateRedirectInfo(
         request_, new_url, override_headers_->response_code(),
         net::RedirectUtil::GetReferrerPolicyHeader(override_headers_.get()));
-    AuthorizeBypassRedirectChecks();
+    AuthorizeBypassRedirectChecks(redirect_info.new_url);
 
     // These will get re-bound if a new request is initiated by
     // |FollowRedirect()|.

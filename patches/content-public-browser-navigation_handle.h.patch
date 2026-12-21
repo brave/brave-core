@@ -1,17 +1,20 @@
 diff --git a/content/public/browser/navigation_handle.h b/content/public/browser/navigation_handle.h
-index faf524805f3dd548f09158879f75e8a58eaaa186..409c733c327c8e589bc5d424d69a2fe07bd3acdd 100644
+index faf524805f3dd548f09158879f75e8a58eaaa186..1c156dba80e1fe328a8570022e4eea927dde9d07 100644
 --- a/content/public/browser/navigation_handle.h
 +++ b/content/public/browser/navigation_handle.h
-@@ -1005,6 +1005,18 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
+@@ -1005,6 +1005,21 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
        int64_t navigation_id,
        const GURL& from_url,
        const GURL& target_url);
 +
-+  // Returns true if the next redirect should bypass redirect checks,
-+  // leaving the flag set for `ConsumeBypassRedirectChecksForNextRedirect`.
++  // Returns true if the next redirect from `from_url` to `target_url`
++  // should bypass redirect checks, leaving the authorization set for
++  // `ConsumeBypassRedirectChecksForNextRedirect`.
 +  static bool HasBypassRedirectChecksForNextRedirect(
 +      FrameTreeNodeId frame_tree_node_id,
-+      int64_t navigation_id);
++      int64_t navigation_id,
++      const GURL& from_url,
++      const GURL& target_url);
 +
 +  // Whether the navigation moves to a new browsing context group because of
 +  // its page transition (typed, bookmark or search), as opposed to COOP, a
