@@ -2208,7 +2208,8 @@ public class BytecodeTest {
                         EdgeToEdgeSystemBarColorHelper.class,
                         DesktopWindowStateManager.class,
                         NonNullObservableSupplier.class,
-                        BrowserControlsStateProvider.class));
+                        BrowserControlsStateProvider.class,
+                        MonotonicObservableSupplier.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/homepage/HomepageManager",
