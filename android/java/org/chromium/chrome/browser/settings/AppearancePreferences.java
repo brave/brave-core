@@ -534,7 +534,8 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                     // settings and the upstream copy would be a second search result for the same
                     // screen.
                     if (!BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)
-                            || !HomepageManager.shouldShowHomepageSettings()) {
+                            || !HomepageManager.getForProfile(profile)
+                                    .shouldShowHomepageSettings()) {
                         indexData.removeEntryForKey(
                                 AppearancePreferences.class.getName(),
                                 AppearanceSettingsFragment.PREF_HOMEPAGE);
