@@ -380,12 +380,16 @@ class DeAmpBrowserInitiatedTest
     : public DeAmpBrowserTest,
       public testing::WithParamInterface<ui::PageTransition> {};
 
-INSTANTIATE_TEST_SUITE_P(All,
-                         DeAmpBrowserInitiatedTest,
-                         testing::Values(ui::PAGE_TRANSITION_TYPED,
-                                         ui::PAGE_TRANSITION_AUTO_BOOKMARK,
-                                         ui::PAGE_TRANSITION_HOME_PAGE,
-                                         ui::PAGE_TRANSITION_LINK));
+INSTANTIATE_TEST_SUITE_P(
+    All,
+    DeAmpBrowserInitiatedTest,
+    testing::Values(ui::PAGE_TRANSITION_TYPED,
+                    ui::PAGE_TRANSITION_AUTO_BOOKMARK,
+                    ui::PAGE_TRANSITION_HOME_PAGE,
+                    ui::PAGE_TRANSITION_GENERATED,
+                    ui::PAGE_TRANSITION_LINK,
+                    ui::PageTransitionFromInt(ui::PAGE_TRANSITION_LINK |
+                                              ui::PAGE_TRANSITION_FROM_API)));
 
 IN_PROC_BROWSER_TEST_P(DeAmpBrowserInitiatedTest,
                        CanonicalDoesNotSpoofOmnibox) {
