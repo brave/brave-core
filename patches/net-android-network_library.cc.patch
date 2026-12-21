@@ -1,12 +1,12 @@
 diff --git a/net/android/network_library.cc b/net/android/network_library.cc
-index 83dd3c6897f4f366531ac12f344b09880251d53c..0fed0330e6be0bb6633a28d03be1ecc8d4879cd9 100644
+index a5427c7923e11e085a823c61e59f420472be118b..1dd78c7b833dd88a56635dd748a64b2ae01188a3 100644
 --- a/net/android/network_library.cc
 +++ b/net/android/network_library.cc
-@@ -164,6 +164,9 @@ bool HaveOnlyLoopbackAddresses() {
+@@ -169,6 +169,9 @@ bool HaveOnlyLoopbackAddresses() {
  }
  
  bool GetMimeTypeFromExtension(std::string_view extension, std::string* result) {
-+  if (!base::android::IsJavaAvailable()) {
++  if (!jni_zero::GetVM()) {
 +    return false;
 +  }
    JNIEnv* env = AttachCurrentThread();

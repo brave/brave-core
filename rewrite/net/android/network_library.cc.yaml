@@ -15,6 +15,6 @@ substitutions:
     preempt_function_impl:
       function_name: GetMimeTypeFromExtension
       code: |-
-        if (!base::android::IsJavaAvailable()) {
+        if (!jni_zero::GetVM()) {
           return false;
         }
