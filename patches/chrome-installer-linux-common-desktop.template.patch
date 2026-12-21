@@ -1,0 +1,74 @@
+diff --git a/chrome/installer/linux/common/desktop.template b/chrome/installer/linux/common/desktop.template
+--- a/chrome/installer/linux/common/desktop.template
++++ b/chrome/installer/linux/common/desktop.template
+@@ -113,7 +113,7 @@
+ Type=Application
+ Categories=Network;WebBrowser;
+ MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;@@uri_scheme
+-Actions=new-window;new-private-window;
++Actions=new-window;new-private-window;new-tor-window;
+ @@extra_desktop_entries
+ 
+ [Desktop Action new-window]
+@@ -221,3 +221,61 @@
+ Name[zh_CN]=新建隐身窗口
+ Name[zh_TW]=新增無痕式視窗
+ Exec=@@desktop_exec --incognito
++
++[Desktop Action new-tor-window]
++Name=New Private Window with Tor
++Name[am]=አዲስ የግል መስኮት ከ Tor ጋር
++Name[ar]=نافذة تصفح خاصة جديدة باستخدام Tor
++Name[bg]=Нов частен прозорец с Tor
++Name[bn]=Tor সহ নতুন ব্যক্তিগত উইন্ডো
++Name[ca]=Finestra privada nova amb Tor
++Name[cs]=Nové anonymní okno s Tor
++Name[da]=Nyt privat vindue med Tor
++Name[de]=Neues privates Fenster mit Tor
++Name[el]=Νέο ιδιωτικό παράθυρο με Tor
++Name[en_GB]=New Private Window with Tor
++Name[es]=Nueva ventana privada con Tor
++Name[et]=Uus privaatne aken Toriga
++Name[fa]=پنجره خصوصی جدید با Tor
++Name[fi]=Uusi yksityinen ikkuna Torilla
++Name[fil]=Bagong pribadong window na may Tor
++Name[fr]=Nouvelle fenêtre de navigation privée en mode Tor
++Name[gu]=Tor સાથે નવી ખાનગી વિંડો
++Name[he]=חלון פרטי חדש עם Tor
++Name[hi]=Tor के साथ नई निजी विंडो
++Name[hr]=Novi privatni prozor s Torom
++Name[hu]=Új privát ablak Torral
++Name[id]=Jendela pribadi baru dengan Tor
++Name[it]=Nuova finestra privata con Tor
++Name[iw]=חלון פרטי חדש עם Tor
++Name[ja]=Tor を使用した新しいプライベート ウィンドウ
++Name[kn]=Tor ಜೊತೆಗೆ ಹೊಸ ಖಾಸಗಿ ವಿಂಡೋ
++Name[ko]=Tor를 사용하는 새 비공개 창
++Name[lt]=Naujas privatus langas su Tor
++Name[lv]=Jauns privātais logs ar Tor
++Name[ml]=Tor ഉപയോഗിച്ചുള്ള പുതിയ സ്വകാര്യ വിൻഡോ
++Name[mr]=Tor सह नवीन खाजगी विंडो
++Name[nb]=Nytt privat vindu med Tor
++Name[nl]=Nieuw privévenster met Tor
++Name[no]=Nytt privat vindu med Tor
++Name[or]=Tor ସହିତ ନୂଆ ବ୍ୟକ୍ତିଗତ ୱିଣ୍ଡୋ
++Name[pl]=Nowe okno prywatne z Tor
++Name[pt]=Nova janela privada com Tor
++Name[pt_BR]=Nova janela privada com Tor
++Name[ro]=Fereastră privată nouă cu Tor
++Name[ru]=Новое приватное окно с Tor
++Name[sk]=Nové súkromné okno s Tor
++Name[sl]=Novo zasebno okno s Torom
++Name[sr]=Нови приватни прозор са Tor-ом
++Name[sv]=Nytt privat fönster med Tor
++Name[sw]=Dirisha jipya la faragha lenye Tor
++Name[ta]=Tor உடன் புதிய தனிப்பட்ட சாளரம்
++Name[te]=Torతో కొత్త ప్రైవేట్ విండో
++Name[th]=หน้าต่างส่วนตัวใหม่พร้อม Tor
++Name[tr]=Tor ile yeni özel pencere
++Name[uk]=Нове приватне вікно з Tor
++Name[vi]=Cửa sổ riêng tư mới với Tor
++Name[zh_CN]=使用 Tor 的新建隐私窗口
++Name[zh_HK]=使用 Tor 的新私人視窗
++Name[zh_TW]=使用 Tor 的新私人視窗
++Exec=@@desktop_exec --incognito --tor
