@@ -1,7 +1,16 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 6ac6f52e9adf6919302b6649c9cca8660fbdd7a7..d19ca1dca834ca66ad45bd8393794c3161802998 100644
+index 6ac6f52e9adf6919302b6649c9cca8660fbdd7a7..9495414ecd4dc9dff22fc6ec77c5f0eb0ebaaa0d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+@@ -459,7 +459,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+     public static final String MAIN_LAUNCHER_ACTIVITY_NAME = "com.google.android.apps.chrome.Main";
+ 
+     public static final Set<String> TABBED_MODE_COMPONENT_NAMES =
+-            Set.of(
++            org.chromium.chrome.browser.app_icon.BraveAppIconManager.setOfWithBraveLauncherAliases(
+                     ChromeTabbedActivity.class.getName(),
+                     ChromeTabbedActivity2.class.getName(),
+                     MAIN_LAUNCHER_ACTIVITY_NAME);
 @@ -1009,6 +1009,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
                          private void closeIfNoTabsAndHomepageEnabled(

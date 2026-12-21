@@ -8,6 +8,7 @@ package org.chromium.chrome.browser.settings.search;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
@@ -79,7 +80,22 @@ public class BraveMainSettingsSearchIndexTest {
     public void testDisplaySectionHeaders() {
         assertHeader(R.string.prefs_section_display, "tabs");
         assertHeader(R.string.prefs_section_display, "accessibility");
+        assertHeader(R.string.prefs_section_display, "app_icon");
         assertHeader(R.string.prefs_section_display, MainSettings.PREF_AUTOFILL_AND_PASSWORDS);
+    }
+
+    @Test
+    @SmallTest
+    public void testAppIconIsFoundByItsAliases() {
+        // The title is "Change app icon", so these only match through the search keywords.
+        assertSearchFindsAppIcon("custom app icon");
+        assertSearchFindsAppIcon("custom icon");
+        assertSearchFindsAppIcon("launcher icon");
+        assertSearchFindsAppIcon("change icon");
+        assertSearchFindsAppIcon("icon");
+        assertSearchFindsAppIcon("logo");
+        // Matching is case insensitive.
+        assertSearchFindsAppIcon("Custom App Icon");
     }
 
     @Test
@@ -93,6 +109,14 @@ public class BraveMainSettingsSearchIndexTest {
     @SmallTest
     public void testAboutSectionHeaders() {
         assertHeader(R.string.prefs_about_section, "about_chrome");
+    }
+
+    private void assertSearchFindsAppIcon(String query) {
+        boolean found = false;
+        for (SettingsIndexData.Entry entry : mIndexData.search(query).getItems()) {
+            if ("app_icon".equals(entry.key)) found = true;
+        }
+        assertTrue("'" + query + "' does not find the Change app icon setting", found);
     }
 
     private void assertHeader(int headerId, String key) {

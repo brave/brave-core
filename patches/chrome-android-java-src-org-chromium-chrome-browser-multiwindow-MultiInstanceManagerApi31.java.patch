@@ -1,0 +1,14 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
+index 16fc9dd4b4eb2260c9ba3dd5704fdf35354cc72a..fa3c0bcd609b1b87f97073a4d3a820ebfb65376e 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
+@@ -667,7 +667,8 @@ class MultiInstanceManagerApi31 extends MultiInstanceManagerImpl
+                                     TextUtils.equals(
+                                                     activityName,
+                                                     ChromeTabbedActivity.class.getName())
+-                                            || TextUtils.equals(activityName, launchActivityName));
++                                            || TextUtils.equals(activityName, launchActivityName)
++                                            || org.chromium.chrome.browser.app_icon.BraveAppIconManager.isBraveLauncherAlias(activityName));
+             sState.addObserver(mOnMultiInstanceStateChanged);
+         }
+         ApplicationStatus.registerStateListenerForActivity(this, mActivity);
