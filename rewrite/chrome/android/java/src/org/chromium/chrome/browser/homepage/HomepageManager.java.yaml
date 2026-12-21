@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Make the `HomepageManager` constructor package-private.
+
+      The bytecode redirect builds `BraveHomepageManager` in its place, and the
+      subclass has to call it.
+    regex:
+      re_pattern: 'private (HomepageManager\(ProfileToken \w+\) \{)'
+      replace: '\1'
