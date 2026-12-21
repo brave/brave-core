@@ -1,7 +1,7 @@
 # Brave checkout image
 
 `Dockerfile` and `build_brave_image.py` build a reusable Linux x64 image with
-Brave and dependencies for macOS x64, Windows x64, Linux x64, and Android arm64.
+Brave and dependencies for macOS x64, Windows x64, Linux x64, and Android x64.
 `create_container.py` starts persistent development containers from that image.
 
 Each script's `--help` is the reference for its requirements, credentials,
