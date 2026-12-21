@@ -328,8 +328,7 @@ void DomainBlockNavigationThrottle::RestartNavigation(const GURL& url) {
   content::WebContents* contents = handle->GetWebContents();
 
   params.url = url;
-  params.transition = static_cast<ui::PageTransition>(
-      params.transition | ui::PAGE_TRANSITION_CLIENT_REDIRECT);
+  params.transition = ui::PAGE_TRANSITION_CLIENT_REDIRECT;
   // The URL comes from ad block rules or a server redirect, not from the user.
   // Make the navigation renderer-initiated so the pending entry never reaches
   // the omnibox (address bar spoofing), whatever started the original load.
