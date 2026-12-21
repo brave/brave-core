@@ -86,6 +86,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
+#include "ui/base/models/list_selection_model.h"
 #include "ui/events/base_event_utils.h"
 #include "ui/events/event.h"
 #include "ui/gfx/animation/animation.h"
@@ -1307,6 +1308,58 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
             tab_model()->GetActiveWebContents());
 }
 
+// Detaching that tab hits the same blank pane by a different route: the
+// removal does change the active tab, but it lands back on the panel, so the
+// refill BrowserView::OnActiveTabChanged() would normally do is skipped.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest,
+                       DetachingTabBehindActivePanelRefillsMainPane) {
+  auto* browser2 = CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(browser2);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kRegularTabURL)));
+  auto* tab_to_detach = tab_model()->GetActiveWebContents();
+  chrome::AddTabAt(browser(), GURL(kUserPinnedTabURL), -1,
+                   /*foreground=*/false);
+  auto* other_contents = tab_model()->GetWebContentsAt(1);
+  ASSERT_NE(tab_to_detach, other_contents);
+
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  ASSERT_EQ(3, tab_model()->count());
+  ASSERT_EQ(tab_to_detach,
+            GetBraveMultiContentsView()->GetMainContentsView()->web_contents());
+
+  const int detach_index = tab_model()->GetIndexOfWebContents(tab_to_detach);
+  ASSERT_EQ(web_panel_controller()->panel_contents(),
+            tab_model()->GetWebContentsAt(0));
+
+  // Stands in for TabDragController::Detach(), which re-adds the pre-drag
+  // active tab to the selection so the strip falls back to it rather than
+  // flashing a wrong tab. With the panel active before the drag, that leaves
+  // the panel selected alongside the dragged tab - which is what makes the
+  // panel survive the removal and become active again. Without this the panel
+  // isn't in the selection and the bug doesn't reproduce.
+  const size_t detach_slot = static_cast<size_t>(detach_index);
+  ui::ListSelectionModel selection;
+  selection.AddIndexToSelection(0u);
+  selection.AddIndexToSelection(detach_slot);
+  selection.set_active(detach_slot);
+  selection.set_anchor(detach_slot);
+  tab_model()->SetSelectionFromModel(selection);
+  ASSERT_EQ(tab_to_detach, tab_model()->GetActiveWebContents());
+
+  auto detached_tab = tab_model()->DetachTabAtForInsertion(detach_index);
+  browser2->tab_strip_model()->InsertDetachedTabAt(0, std::move(detached_tab),
+                                                   AddTabTypes::ADD_ACTIVE);
+
+  // Reactivating the panel is what the drag intends, but the pane beside it
+  // must show the remaining tab rather than go blank.
+  ASSERT_EQ(web_panel_controller()->panel_contents(),
+            tab_model()->GetActiveWebContents());
+  EXPECT_EQ(other_contents,
+            GetBraveMultiContentsView()->GetMainContentsView()->web_contents());
+  EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
+}
+
 // Moving the last ordinary tab to another window has to close this one rather
 // than leave it holding just the panel, even with the pref off - there is no
 // tab left here to replace.
@@ -2050,7 +2103,8 @@ class WebPanelSplitViewBrowserTest : public WebPanelBrowserTest {
   }
 
   // Creates a split, then opens and activates the panel beside it. Shared
-  // setup for ClosingEitherSplitTabBehindActivePanelKeepsSurvivor.
+  // setup for ClosingEitherSplitTabBehindActivePanelKeepsSurvivor and
+  // DetachingSplitBehindActivePanelRefillsMainPane.
   void CreateSplitAndActivatePanel(content::WebContents** main_contents,
                                    content::WebContents** other_contents,
                                    const base::Location& location = FROM_HERE) {
@@ -2241,6 +2295,55 @@ IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
     EXPECT_TRUE(IsWebPanelTabActive(browser()));
     web_panel_controller()->CloseWebPanel();
   }
+}
+
+// Dragging a split out takes both halves at once, as one collection, so the
+// pane the split occupied has to fall back to a tab outside it - not to the
+// other half, which is leaving too, and not to the panel.
+IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
+                       DetachingSplitBehindActivePanelRefillsMainPane) {
+  auto* browser2 = CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(browser2);
+
+  // The only tab that will be left outside the split, so the only thing the
+  // main pane can fall back to.
+  auto* survivor = tab_model()->GetWebContentsAt(0);
+
+  content::WebContents* main_contents = nullptr;
+  content::WebContents* other_contents = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      CreateSplitAndActivatePanel(&main_contents, &other_contents));
+  ASSERT_NE(survivor, main_contents);
+  ASSERT_NE(survivor, other_contents);
+
+  // Mouse-down on the dragged half activates it, then
+  // TabDragController::Detach() re-adds the pre-drag active tab - the panel -
+  // to the selection. Both halves are already selected, since a split is
+  // selected as a unit. See DetachingTabBehindActivePanelRefillsMainPane.
+  const int main_index = tab_model()->GetIndexOfWebContents(main_contents);
+  tab_model()->ActivateTabAt(main_index);
+  ASSERT_FALSE(IsWebPanelTabActive(browser()));
+
+  ui::ListSelectionModel selection;
+  selection.AddIndexToSelection(static_cast<size_t>(PanelIndex()));
+  selection.AddIndexToSelection(static_cast<size_t>(main_index));
+  selection.AddIndexToSelection(
+      static_cast<size_t>(tab_model()->GetIndexOfWebContents(other_contents)));
+  selection.set_active(static_cast<size_t>(main_index));
+  selection.set_anchor(static_cast<size_t>(main_index));
+  tab_model()->SetSelectionFromModel(selection);
+  ASSERT_EQ(main_contents, tab_model()->GetActiveWebContents());
+
+  auto detached_split = tab_model()->DetachSplitTabForInsertion(
+      tab_model()->GetActiveTab()->GetSplit().value());
+  browser2->tab_strip_model()->InsertDetachedSplitTabAt(
+      std::move(detached_split), 0, /*pinned=*/false);
+
+  EXPECT_FALSE(GetBraveMultiContentsView()->IsInSplitView());
+  EXPECT_EQ(survivor,
+            GetBraveMultiContentsView()->GetMainContentsView()->web_contents());
+  EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
+  EXPECT_TRUE(IsWebPanelTabActive(browser()));
 }
 
 // The third command upstream can offer on the panel's tab. With a split

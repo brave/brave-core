@@ -48,12 +48,16 @@ class BraveTabStripModel : public TabStripModel {
   // Exposes a |TabStripModel| api to |BraveTabMenuModel|.
   std::vector<int> GetTabIndicesForCommandAt(int tab_index);
 
-  // Determines the tab that should become active if |tab| closes, skipping
-  // |excluded_contents|. For use when a tab closes behind a mode that
-  // redirects TabStripModel's real activation elsewhere (e.g. Brave's web
-  // panel), so the redirect target must be excluded from being picked as
-  // the replacement for an unrelated closing tab.
-  std::optional<int> DetermineNewSelectedIndexExcluding(
+  // Determines the tab that should become active once |tab| leaves the strip,
+  // skipping |excluded_contents|, or nullptr when there is none. For use when
+  // a tab goes away behind a mode that redirects TabStripModel's real
+  // activation elsewhere (e.g. Brave's web panel), so the redirect target must
+  // be excluded from being picked as the replacement.
+  //
+  // Resolves to a tab in the strip as it is now, so it must be called before
+  // the removal. When |tab| is part of a split the whole split is treated as
+  // leaving, since that is how splits are removed.
+  tabs::TabInterface* DetermineReplacementTabExcluding(
       tabs::TabInterface* tab,
       content::WebContents* excluded_contents) const;
 
