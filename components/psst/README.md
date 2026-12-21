@@ -266,7 +266,7 @@ receives `window.__bravePsstParams.countryId`, the user's country code, which
 can be used to tailor the returned tasks per country.
 
 The output of user script execution is the `UserScriptResult` JSON object (see
-`components/psst/core/common/psst_script_responses.idl`), which contains the
+`components/psst/core/common/psst_script_responses.webidl`), which contains the
 following fields: `user_id` - contains the identifier of the logged-in user for
 the current website. `site_name` - site's name or description that will be shown
 on the consent dialog. `tasks` - list of objects where `url` is the URL of the
@@ -332,7 +332,7 @@ window.__bravePsstParams = {
 ##### Policy script result:
 
 The policy script returns the `PolicyScriptResult` object (see
-`components/psst/core/common/psst_script_responses.idl`):
+`components/psst/core/common/psst_script_responses.webidl`):
 
 ```
 {

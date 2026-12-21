@@ -56,7 +56,7 @@ interface PsstLogSink {
       mojo_base.mojom.DictionaryValue? data);
 };
 
-// Mirrors psst::ConsentStatus (psst_metadata_schema.idl).
+// Mirrors psst::ConsentStatus (psst_metadata_schema.webidl).
 enum ConsentStatus {
   kNone = 0,
   kAsk = 1,
