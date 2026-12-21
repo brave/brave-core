@@ -18,7 +18,7 @@ Builds and image tags:
   Branch images are tagged brave-linux-build:<commit-sha>; tag images are
   tagged brave-linux-build:<tag>. Initialization covers all target operating
   systems, installs Chromium build dependencies, and requests Component builds
-  for macOS x64, Windows x64, Linux x64, and Android arm64. Android falls back
+  for macOS x64, Windows x64, Linux x64, and Android x64. Android falls back
   to Static because component builds are unsupported there. The image is
   committed only after all four builds succeed.
 
@@ -86,7 +86,7 @@ PLATFORMS = (
     ("mac", "x64"),
     ("win", "x64"),
     ("linux", "x64"),
-    ("android", "arm64"),
+    ("android", "x64"),
 )
 IMAGE_FORMAT = "6"
 AGENT_VARIABLES = (
@@ -572,8 +572,6 @@ test "$(git rev-parse HEAD)" = "$commit"
                     platform,
                     "--target_arch",
                     arch,
-                    "-C",
-                    f"image_{platform}_{arch}",
                 ],
                 env=env,
             )
