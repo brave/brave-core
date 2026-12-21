@@ -330,6 +330,14 @@ void DomainBlockNavigationThrottle::RestartNavigation(const GURL& url) {
   params.url = url;
   params.transition = static_cast<ui::PageTransition>(
       params.transition | ui::PAGE_TRANSITION_CLIENT_REDIRECT);
+  // The URL comes from ad block rules or a server redirect, not from the user.
+  // Make the navigation renderer-initiated so the pending entry never reaches
+  // the omnibox (address bar spoofing), whatever started the original load.
+  params.is_renderer_initiated = true;
+  if (!params.initiator_origin) {
+    // A renderer-initiated navigation must carry an initiator origin.
+    params.initiator_origin = url::Origin::Create(handle->GetURL());
+  }
   // We get a DCHECK here if we don't clear the redirect chain because
   // technically this is a new navigation
   params.redirect_chain.clear();
