@@ -16,37 +16,40 @@ declare module '../site_settings/site_list_entry.js' {
   }
 }
 
-injectStyle(SiteListEntryElement, css`
-  #resetSite[disabled] {
-    pointer-events: all;
-    cursor: not-allowed;
-  }
-`)
+injectStyle(
+  SiteListEntryElement,
+  css`
+    #resetSite[disabled] {
+      pointer-events: all;
+      cursor: not-allowed;
+    }
+  `,
+)
 
 enum BraveCookieTypes {
   SHIELDS_DOWN = 'shields down',
   SHIELDS_SETTINGS = 'shields settings',
-  GOOGLE_SIGN_IN = 'google sign-in'
+  GOOGLE_SIGN_IN = 'google sign-in',
 }
 
-SiteListEntryElement.prototype.shouldDisableReset_ = function(
-    this: SiteListEntryElement) {
+SiteListEntryElement.prototype.shouldDisableReset_ = function (
+  this: SiteListEntryElement,
+) {
   return this.model.braveCookieType !== undefined
 }
 
-SiteListEntryElement.prototype.onResetSiteMouseenter_ = function(
-    this: SiteListEntryElement) {
+SiteListEntryElement.prototype.onResetSiteMouseenter_ = function (
+  this: SiteListEntryElement,
+) {
   const button = this.shadowRoot.querySelector('#resetSite')
 
   if (
-    this.model.braveCookieType === BraveCookieTypes.SHIELDS_SETTINGS ||
-    this.model.braveCookieType === BraveCookieTypes.SHIELDS_DOWN
+    this.model.braveCookieType === BraveCookieTypes.SHIELDS_SETTINGS
+    || this.model.braveCookieType === BraveCookieTypes.SHIELDS_DOWN
   ) {
     const text = this.i18n('cookieControlledByShieldsTooltip')
     this.fire('show-tooltip', { target: button, text })
-  } else if (
-    this.model.braveCookieType === BraveCookieTypes.GOOGLE_SIGN_IN
-  ) {
+  } else if (this.model.braveCookieType === BraveCookieTypes.GOOGLE_SIGN_IN) {
     const text = this.i18n('cookieControlledByGoogleSigninTooltip')
     this.fire('show-tooltip', { target: button, text })
   }

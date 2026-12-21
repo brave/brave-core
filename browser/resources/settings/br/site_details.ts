@@ -5,7 +5,10 @@
 
 import type { SiteDetailsPermissionElement } from '../site_settings/site_details_permission.js'
 
-import { RegisterPolymerTemplateModifications, html } from 'chrome://resources/brave/polymer_overriding.js'
+import {
+  RegisterPolymerTemplateModifications,
+  html,
+} from 'chrome://resources/brave/polymer_overriding.js'
 import { loadTimeData } from '../i18n_setup.js'
 
 import 'chrome://resources/brave/leo.bundle.js'
@@ -22,130 +25,181 @@ RegisterPolymerTemplateModifications({
   'site-details': (templateContent: HTMLTemplateElement) => {
     // Add top-padding to subpage
     templateContent.prepend(
-      html`<style>#usage { padding-top: var(--leo-spacing-l); }</style>`)
+      html`<style>
+        #usage {
+          padding-top: var(--leo-spacing-l);
+        }
+      </style>`,
+    )
 
     if (!loadTimeData.getBoolean('isIdleDetectionFeatureEnabled')) {
       const idleDetectionItem =
         templateContent.querySelector<SiteDetailsPermissionElement>(
-          '[category="[[contentSettingsTypesEnum_.IDLE_DETECTION]]"]')
+          '[category="[[contentSettingsTypesEnum_.IDLE_DETECTION]]"]',
+        )
       if (!idleDetectionItem) {
-        console.error('[Settings] Couldn\'t find idle detection item')
+        console.error("[Settings] Couldn't find idle detection item")
       } else {
         idleDetectionItem.hidden = true
       }
     }
-    const adsItem =
-      templateContent.querySelector<SiteDetailsPermissionElement>(
-        '[category="[[contentSettingsTypesEnum_.ADS]]"]')
+    const adsItem = templateContent.querySelector<SiteDetailsPermissionElement>(
+      '[category="[[contentSettingsTypesEnum_.ADS]]"]',
+    )
     if (!adsItem) {
-      console.error('[Settings] Couldn\'t find ads item')
+      console.error("[Settings] Couldn't find ads item")
     } else {
       adsItem.hidden = true
     }
     const firstPermissionItem = templateContent.querySelector(
-      'div.list-frame > site-details-permission:nth-child(1)')
+      'div.list-frame > site-details-permission:nth-child(1)',
+    )
     if (!firstPermissionItem) {
-      console.error('[Settings] Couldn\'t find first permission item')
+      console.error("[Settings] Couldn't find first permission item")
     } else {
-      insertBefore(firstPermissionItem, html`<site-details-permission
-           category="[[contentSettingsTypesEnum_.AUTOPLAY]]"
-           icon="autoplay-on">
-         </site-details-permission>`)
+      insertBefore(
+        firstPermissionItem,
+        html`<site-details-permission
+          category="[[contentSettingsTypesEnum_.AUTOPLAY]]"
+          icon="autoplay-on"
+        >
+        </site-details-permission>`,
+      )
       let curChild = 1
       const autoplaySettings = templateContent.querySelector(
-        `div.list-frame > site-details-permission:nth-child(${curChild})`)
+        `div.list-frame > site-details-permission:nth-child(${curChild})`,
+      )
       if (!autoplaySettings) {
-        console.error('[Settings] Couldn\'t find autoplay settings')
-      }
-      else {
+        console.error("[Settings] Couldn't find autoplay settings")
+      } else {
         autoplaySettings.setAttribute(
-          'label', loadTimeData.getString('siteSettingsAutoplay'))
+          'label',
+          loadTimeData.getString('siteSettingsAutoplay'),
+        )
       }
       curChild++
       // Google Sign-In feature
-      const isGoogleSignInFeatureEnabled =
-        loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
+      const isGoogleSignInFeatureEnabled = loadTimeData.getBoolean(
+        'isGoogleSignInFeatureEnabled',
+      )
       if (isGoogleSignInFeatureEnabled) {
-        insertBefore(firstPermissionItem, html`<site-details-permission
-             category="[[contentSettingsTypesEnum_.GOOGLE_SIGN_IN]]"
-             icon="user">
-           </site-details-permission>`)
+        insertBefore(
+          firstPermissionItem,
+          html`<site-details-permission
+            category="[[contentSettingsTypesEnum_.GOOGLE_SIGN_IN]]"
+            icon="user"
+          >
+          </site-details-permission>`,
+        )
         const googleSignInSettings = templateContent.querySelector(
-          `div.list-frame > site-details-permission:nth-child(${curChild})`)
+          `div.list-frame > site-details-permission:nth-child(${curChild})`,
+        )
         if (!googleSignInSettings) {
-          console.error('[Settings] Couldn\'t find Google signin settings')
-        }
-        else {
+          console.error("[Settings] Couldn't find Google signin settings")
+        } else {
           googleSignInSettings.setAttribute(
-            'label', loadTimeData.getString('siteSettingsGoogleSignIn'))
+            'label',
+            loadTimeData.getString('siteSettingsGoogleSignIn'),
+          )
         }
         curChild++
       }
       // <if expr="enable_ai_chat">
       // AI Chat feature
-      const isOpenAIChatFromBraveSearchEnabled =
-        loadTimeData.getBoolean('isOpenAIChatFromBraveSearchEnabled')
+      const isOpenAIChatFromBraveSearchEnabled = loadTimeData.getBoolean(
+        'isOpenAIChatFromBraveSearchEnabled',
+      )
       if (isOpenAIChatFromBraveSearchEnabled) {
-        insertBefore(firstPermissionItem, html`<site-details-permission
-             category="[[contentSettingsTypesEnum_.BRAVE_OPEN_AI_CHAT]]"
-             icon="user">
-           </site-details-permission>`)
+        insertBefore(
+          firstPermissionItem,
+          html`<site-details-permission
+            category="[[contentSettingsTypesEnum_.BRAVE_OPEN_AI_CHAT]]"
+            icon="user"
+          >
+          </site-details-permission>`,
+        )
         const braveAIChatSettings = templateContent.querySelector(
-          `div.list-frame > site-details-permission:nth-child(${curChild})`)
+          `div.list-frame > site-details-permission:nth-child(${curChild})`,
+        )
         if (!braveAIChatSettings) {
-          console.error('[Settings] Couldn\'t find Brave AI chat settings')
+          console.error("[Settings] Couldn't find Brave AI chat settings")
         } else {
           braveAIChatSettings.setAttribute(
-            'label', loadTimeData.getString('siteSettingsBraveOpenAIChat'))
+            'label',
+            loadTimeData.getString('siteSettingsBraveOpenAIChat'),
+          )
         }
         curChild++
       }
       // </if>
 
       // <if expr="enable_brave_wallet">
-      const isCardanoDappSupportFeatureEnabled =
-          loadTimeData.getBoolean('isCardanoDappSupportFeatureEnabled')
-      const isBraveWalletAllowed =
-          loadTimeData.getBoolean('isBraveWalletAllowed')
+      const isCardanoDappSupportFeatureEnabled = loadTimeData.getBoolean(
+        'isCardanoDappSupportFeatureEnabled',
+      )
+      const isBraveWalletAllowed = loadTimeData.getBoolean(
+        'isBraveWalletAllowed',
+      )
       if (isBraveWalletAllowed) {
-        insertBefore(firstPermissionItem, html`<site-details-permission
-             category="[[contentSettingsTypesEnum_.ETHEREUM]]"
-             icon="ethereum-on">
-           </site-details-permission>`)
+        insertBefore(
+          firstPermissionItem,
+          html`<site-details-permission
+            category="[[contentSettingsTypesEnum_.ETHEREUM]]"
+            icon="ethereum-on"
+          >
+          </site-details-permission>`,
+        )
         const ethereumSettings = templateContent.querySelector(
-          `div.list-frame > site-details-permission:nth-child(${curChild})`)
+          `div.list-frame > site-details-permission:nth-child(${curChild})`,
+        )
         if (!ethereumSettings) {
-          console.error('[Settings] Couldn\'t find Ethereum settings')
+          console.error("[Settings] Couldn't find Ethereum settings")
         } else {
           ethereumSettings.setAttribute(
-            'label', loadTimeData.getString('siteSettingsEthereum'))
+            'label',
+            loadTimeData.getString('siteSettingsEthereum'),
+          )
         }
         curChild++
-        insertBefore(firstPermissionItem, html`<site-details-permission
-             category="[[contentSettingsTypesEnum_.SOLANA]]"
-             icon="solana-on">
-           </site-details-permission>`)
+        insertBefore(
+          firstPermissionItem,
+          html`<site-details-permission
+            category="[[contentSettingsTypesEnum_.SOLANA]]"
+            icon="solana-on"
+          >
+          </site-details-permission>`,
+        )
         const solanaSettings = templateContent.querySelector(
-          `div.list-frame > site-details-permission:nth-child(${curChild})`)
+          `div.list-frame > site-details-permission:nth-child(${curChild})`,
+        )
         if (!solanaSettings) {
-          console.error('[Settings] Couldn\'t find Solana settings')
+          console.error("[Settings] Couldn't find Solana settings")
         } else {
           solanaSettings.setAttribute(
-            'label', loadTimeData.getString('siteSettingsSolana'))
+            'label',
+            loadTimeData.getString('siteSettingsSolana'),
+          )
         }
         if (isCardanoDappSupportFeatureEnabled) {
           curChild++
-          insertBefore(firstPermissionItem, html`<site-details-permission
-               category="[[contentSettingsTypesEnum_.CARDANO]]"
-               icon="cardano-on">
-             </site-details-permission>`)
+          insertBefore(
+            firstPermissionItem,
+            html`<site-details-permission
+              category="[[contentSettingsTypesEnum_.CARDANO]]"
+              icon="cardano-on"
+            >
+            </site-details-permission>`,
+          )
           const cardanoSettings = templateContent.querySelector(
-            `div.list-frame > site-details-permission:nth-child(${curChild})`)
+            `div.list-frame > site-details-permission:nth-child(${curChild})`,
+          )
           if (!cardanoSettings) {
-            console.error('[Settings] Couldn\'t find Cardano settings')
+            console.error("[Settings] Couldn't find Cardano settings")
           } else {
             cardanoSettings.setAttribute(
-              'label', loadTimeData.getString('siteSettingsCardano'))
+              'label',
+              loadTimeData.getString('siteSettingsCardano'),
+            )
           }
         }
       }
@@ -155,7 +209,8 @@ RegisterPolymerTemplateModifications({
         templateContent.querySelector('#adPersonalization')
       if (!adPersonalization) {
         console.error(
-          '[Settings] Could not find adPersonalization element to hide')
+          '[Settings] Could not find adPersonalization element to hide',
+        )
       } else {
         adPersonalization.remove()
       }
@@ -163,8 +218,8 @@ RegisterPolymerTemplateModifications({
 
     // In Chromium, the VR and AR icons are the same but we want to have
     // separate ones.
-    templateContent.
-      querySelector('site-details-permission[icon="settings:vr-headset"]')?.
-      setAttribute('icon', 'smartphone-hand')
-  }
+    templateContent
+      .querySelector('site-details-permission[icon="settings:vr-headset"]')
+      ?.setAttribute('icon', 'smartphone-hand')
+  },
 })

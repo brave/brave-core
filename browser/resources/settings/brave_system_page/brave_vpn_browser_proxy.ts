@@ -3,29 +3,29 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {sendWithPromise} from 'chrome://resources/js/cr.js';
+import { sendWithPromise } from 'chrome://resources/js/cr.js'
 
 export interface BraveVPNBrowserProxy {
-  isWireguardServiceInstalled(): Promise<boolean>;
-  isBraveVpnConnected(): Promise<boolean>;
-  showInSystemTray(): Promise<boolean>;
+  isWireguardServiceInstalled(): Promise<boolean>
+  isBraveVpnConnected(): Promise<boolean>
+  showInSystemTray(): Promise<boolean>
   setShowInSystemTray: (value: boolean) => void
 }
 
 export class BraveVPNBrowserProxyImpl implements BraveVPNBrowserProxy {
-  isWireguardServiceInstalled () {
-    return sendWithPromise<boolean>('isWireguardServiceInstalled');
+  isWireguardServiceInstalled() {
+    return sendWithPromise<boolean>('isWireguardServiceInstalled')
   }
 
-  isBraveVpnConnected () {
-    return sendWithPromise<boolean>('isBraveVpnConnected');
+  isBraveVpnConnected() {
+    return sendWithPromise<boolean>('isBraveVpnConnected')
   }
 
-  showInSystemTray () {
-    return sendWithPromise<boolean>('showInSystemTray');
+  showInSystemTray() {
+    return sendWithPromise<boolean>('showInSystemTray')
   }
 
-  setShowInSystemTray (value: boolean) {
+  setShowInSystemTray(value: boolean) {
     chrome.send('setShowInSystemTray', [value])
   }
 
@@ -34,4 +34,4 @@ export class BraveVPNBrowserProxyImpl implements BraveVPNBrowserProxy {
   }
 }
 
-let instance: BraveVPNBrowserProxy|null = null
+let instance: BraveVPNBrowserProxy | null = null

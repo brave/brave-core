@@ -6,16 +6,14 @@
 import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../../base_mixin.js'
+import { BaseMixin } from '../../base_mixin.js'
 
-import {getTemplate} from './brave_adblock_subscribe_dropdown.html.js'
+import { getTemplate } from './brave_adblock_subscribe_dropdown.html.js'
 
-import type {
-  CrActionMenuElement
-} from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js'
+import type { CrActionMenuElement } from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js'
 
 interface AdBlockSubscribeDropDown {
   $: {
@@ -23,8 +21,7 @@ interface AdBlockSubscribeDropDown {
   }
 }
 
-const AdblockSubscribeDropDownBase =
-  I18nMixin(BaseMixin(PolymerElement))
+const AdblockSubscribeDropDownBase = I18nMixin(BaseMixin(PolymerElement))
 
 class AdBlockSubscribeDropDown extends AdblockSubscribeDropDownBase {
   static get is() {

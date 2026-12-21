@@ -7,21 +7,17 @@ import './config.js'
 
 import {
   RegisterPolymerComponentReplacement,
-  RegisterPolymerTemplateModifications
+  RegisterPolymerTemplateModifications,
 } from 'chrome://resources/brave/polymer_overriding.js'
-import {getTrustedHTML} from 'chrome://resources/js/static_types.js'
+import { getTrustedHTML } from 'chrome://resources/js/static_types.js'
 
-import {loadTimeData} from '../i18n_setup.js'
-import {routes} from '../route.js'
-import {ContentSettingsTypes} from '../site_settings/constants.js'
-import {SettingsSiteSettingsPageElement} from '../site_settings/site_settings_page.js'
+import { loadTimeData } from '../i18n_setup.js'
+import { routes } from '../route.js'
+import { ContentSettingsTypes } from '../site_settings/constants.js'
+import { SettingsSiteSettingsPageElement } from '../site_settings/site_settings_page.js'
 
-const PERMISSIONS_BASIC_REMOVE_IDS = [
-  ContentSettingsTypes.STORAGE_ACCESS,
-]
-const PERMISSIONS_ADVANCED_REMOVE_IDS = [
-  ContentSettingsTypes.BACKGROUND_SYNC,
-]
+const PERMISSIONS_BASIC_REMOVE_IDS = [ContentSettingsTypes.STORAGE_ACCESS]
+const PERMISSIONS_ADVANCED_REMOVE_IDS = [ContentSettingsTypes.BACKGROUND_SYNC]
 const CONTENT_ADVANCED_REMOVE_IDS = [
   ContentSettingsTypes.ADS,
   ContentSettingsTypes.ANTI_ABUSE,
@@ -45,16 +41,18 @@ RegisterPolymerTemplateModifications({
           category-list="[[lists_.shieldsBasic]]"
           focus-config="[[focusConfig]]">
         </settings-site-settings-list>
-      `)
+      `,
+    )
     const siteSettingsShieldsTitle =
       templateContent.getElementById('braveShields')
     if (!siteSettingsShieldsTitle) {
-      console.error('[Settings] Couldn\'t find shields title')
+      console.error("[Settings] Couldn't find shields title")
     } else {
-      siteSettingsShieldsTitle.textContent =
-          loadTimeData.getString('siteSettingsShields')
+      siteSettingsShieldsTitle.textContent = loadTimeData.getString(
+        'siteSettingsShields',
+      )
     }
-  }
+  },
 })
 
 RegisterPolymerComponentReplacement(
@@ -72,23 +70,26 @@ RegisterPolymerComponentReplacement(
           console.error('[Settings] did not get lists.permissionsBasic data')
         } else {
           lists.permissionsBasic = lists.permissionsBasic.filter(
-            item => !PERMISSIONS_BASIC_REMOVE_IDS.includes(item.id))
+            (item) => !PERMISSIONS_BASIC_REMOVE_IDS.includes(item.id),
+          )
         }
         if (!lists.contentAdvanced) {
           console.error('[Settings] did not get lists.contentAdvanced data')
         } else {
           lists.contentAdvanced = lists.contentAdvanced.filter(
-            item => !CONTENT_ADVANCED_REMOVE_IDS.includes(item.id))
+            (item) => !CONTENT_ADVANCED_REMOVE_IDS.includes(item.id),
+          )
         }
         if (!lists.permissionsAdvanced) {
-          console.error(
-            '[Settings] did not get lists.permissionsAdvanced data')
+          console.error('[Settings] did not get lists.permissionsAdvanced data')
         } else {
           lists.permissionsAdvanced = lists.permissionsAdvanced.filter(
-            item => !PERMISSIONS_ADVANCED_REMOVE_IDS.includes(item.id))
+            (item) => !PERMISSIONS_ADVANCED_REMOVE_IDS.includes(item.id),
+          )
           if (!loadTimeData.getBoolean('isIdleDetectionFeatureEnabled')) {
             const indexForIdleDetection = lists.permissionsAdvanced.findIndex(
-              item => item.id === ContentSettingsTypes.IDLE_DETECTION)
+              (item) => item.id === ContentSettingsTypes.IDLE_DETECTION,
+            )
             if (indexForIdleDetection === -1) {
               console.error('Could not find idle detection site settings item')
             } else {
@@ -96,9 +97,12 @@ RegisterPolymerComponentReplacement(
             }
           }
           let indexForAutoplay = lists.permissionsAdvanced.findIndex(
-            item => item.id === ContentSettingsTypes.AUTOMATIC_DOWNLOADS)
+            (item) => item.id === ContentSettingsTypes.AUTOMATIC_DOWNLOADS,
+          )
           if (indexForAutoplay === -1) {
-            console.error('Could not find automatic downloads site settings item')
+            console.error(
+              'Could not find automatic downloads site settings item',
+            )
           } else {
             indexForAutoplay++
             const autoplayItem = {
@@ -107,12 +111,13 @@ RegisterPolymerComponentReplacement(
               label: 'siteSettingsAutoplay',
               icon: 'autoplay-on',
               enabledLabel: 'siteSettingsAutoplayAllow',
-              disabledLabel: 'siteSettingsAutoplayBlock'
+              disabledLabel: 'siteSettingsAutoplayBlock',
             }
             lists.permissionsAdvanced.splice(indexForAutoplay, 0, autoplayItem)
             let currentIndex = indexForAutoplay
-            const isGoogleSignInFeatureEnabled =
-              loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
+            const isGoogleSignInFeatureEnabled = loadTimeData.getBoolean(
+              'isGoogleSignInFeatureEnabled',
+            )
             if (isGoogleSignInFeatureEnabled) {
               currentIndex++
               const googleSignInItem = {
@@ -121,14 +126,18 @@ RegisterPolymerComponentReplacement(
                 label: 'siteSettingsGoogleSignIn',
                 icon: 'user',
                 enabledLabel: 'siteSettingsGoogleSignInAsk',
-                disabledLabel: 'siteSettingsGoogleSignInBlock'
+                disabledLabel: 'siteSettingsGoogleSignInBlock',
               }
-              lists.permissionsAdvanced.splice(currentIndex, 0,
-                googleSignInItem)
+              lists.permissionsAdvanced.splice(
+                currentIndex,
+                0,
+                googleSignInItem,
+              )
             }
             // <if expr="enable_ai_chat">
-            const isOpenAIChatFromBraveSearchEnabled =
-              loadTimeData.getBoolean('isOpenAIChatFromBraveSearchEnabled')
+            const isOpenAIChatFromBraveSearchEnabled = loadTimeData.getBoolean(
+              'isOpenAIChatFromBraveSearchEnabled',
+            )
             if (isOpenAIChatFromBraveSearchEnabled) {
               currentIndex++
               const AIChatItem = {
@@ -137,17 +146,18 @@ RegisterPolymerComponentReplacement(
                 label: 'siteSettingsBraveOpenAIChat',
                 icon: 'product-brave-leo',
                 enabledLabel: 'siteSettingsBraveOpenAIChatAsk',
-                disabledLabel: 'siteSettingsBraveOpenAIChatBlock'
+                disabledLabel: 'siteSettingsBraveOpenAIChatBlock',
               }
-              lists.permissionsAdvanced.splice(currentIndex, 0,
-                AIChatItem)
+              lists.permissionsAdvanced.splice(currentIndex, 0, AIChatItem)
             }
             // </if>
             // <if expr="enable_brave_wallet">
-            const isCardanoDappSupportFeatureEnabled =
-              loadTimeData.getBoolean('isCardanoDappSupportFeatureEnabled')
-            const isBraveWalletAllowed =
-              loadTimeData.getBoolean('isBraveWalletAllowed')
+            const isCardanoDappSupportFeatureEnabled = loadTimeData.getBoolean(
+              'isCardanoDappSupportFeatureEnabled',
+            )
+            const isBraveWalletAllowed = loadTimeData.getBoolean(
+              'isBraveWalletAllowed',
+            )
             if (isBraveWalletAllowed) {
               currentIndex++
               const ethereumItem = {
@@ -156,7 +166,7 @@ RegisterPolymerComponentReplacement(
                 label: 'siteSettingsEthereum',
                 icon: 'ethereum-on',
                 enabledLabel: 'siteSettingsEthereumAsk',
-                disabledLabel: 'siteSettingsEthereumBlock'
+                disabledLabel: 'siteSettingsEthereumBlock',
               }
               lists.permissionsAdvanced.splice(currentIndex, 0, ethereumItem)
               currentIndex++
@@ -166,7 +176,7 @@ RegisterPolymerComponentReplacement(
                 label: 'siteSettingsSolana',
                 icon: 'solana-on',
                 enabledLabel: 'siteSettingsSolanaAsk',
-                disabledLabel: 'siteSettingsSolanaBlock'
+                disabledLabel: 'siteSettingsSolanaBlock',
               }
               lists.permissionsAdvanced.splice(currentIndex, 0, solanaItem)
               if (isCardanoDappSupportFeatureEnabled) {
@@ -177,7 +187,7 @@ RegisterPolymerComponentReplacement(
                   label: 'siteSettingsCardano',
                   icon: 'cardano-on',
                   enabledLabel: 'siteSettingsCardanoAsk',
-                  disabledLabel: 'siteSettingsCardanoBlock'
+                  disabledLabel: 'siteSettingsCardanoBlock',
                 }
                 lists.permissionsAdvanced.splice(currentIndex, 0, cardanoItem)
               }
@@ -185,15 +195,15 @@ RegisterPolymerComponentReplacement(
             // </if>
           }
         }
-        ;(lists as unknown as {shieldsBasic: unknown[]}).shieldsBasic = [
+        ;(lists as unknown as { shieldsBasic: unknown[] }).shieldsBasic = [
           {
             route: routes.SITE_SETTINGS_SHIELDS_STATUS,
             id: ContentSettingsTypes.BRAVE_SHIELDS,
             label: 'siteSettingsShieldsStatus',
             icon: 'shield-done',
             enabledLabel: 'siteSettingsShieldsDescription',
-            disabledLabel: 'siteSettingsShieldsDown'
-          }
+            disabledLabel: 'siteSettingsShieldsDown',
+          },
         ]
 
         return lists
@@ -206,11 +216,13 @@ RegisterPolymerComponentReplacement(
       // settings-site-settings-list shadow DOMs, not directly in this page's
       // shadow root, so we need to search through them.
       const lists = this.shadowRoot?.querySelectorAll(
-          'settings-site-settings-list')
+        'settings-site-settings-list',
+      )
       if (lists) {
         for (const list of lists) {
           const child = list.shadowRoot?.querySelector(
-              `#${childViewId}`) as HTMLElement | null
+            `#${childViewId}`,
+          ) as HTMLElement | null
           if (child) {
             return child
           }
@@ -218,5 +230,5 @@ RegisterPolymerComponentReplacement(
       }
       return super.getAssociatedControlFor(childViewId)
     }
-  }
+  },
 )

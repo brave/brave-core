@@ -27,7 +27,8 @@ export class SettingsBraveContentContainersBackgroundChipElement extends CrLitEl
 
   static override get properties() {
     return {
-      selected: {type: Boolean}, backgroundColor: {type: String},
+      selected: { type: Boolean },
+      backgroundColor: { type: String },
     }
   }
 

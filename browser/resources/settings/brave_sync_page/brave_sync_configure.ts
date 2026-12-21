@@ -3,19 +3,31 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import './brave_sync_code_dialog.js';
-import './brave_sync_delete_account_dialog.js';
+import './brave_sync_code_dialog.js'
+import './brave_sync_delete_account_dialog.js'
 
-import {SyncStatus} from '/shared/settings/people_page/sync_browser_proxy.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js';
-import {DomRepeatEvent, PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { SyncStatus } from '/shared/settings/people_page/sync_browser_proxy.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import {
+  WebUiListenerMixin,
+  WebUiListenerMixinInterface,
+} from '../web_ui_listener_mixin.js'
+import {
+  DomRepeatEvent,
+  PolymerElement,
+} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../base_mixin.js'
-import {Route, Router} from '../router.js';
+import { BaseMixin } from '../base_mixin.js'
+import { Route, Router } from '../router.js'
 
-import {BraveDeviceInfo, BraveSyncBrowserProxy} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_configure.html.js'
+import {
+  BraveDeviceInfo,
+  BraveSyncBrowserProxy,
+} from './brave_sync_browser_proxy.js'
+import { getTemplate } from './brave_sync_configure.html.js'
 
 /**
  * @fileoverview
@@ -23,10 +35,11 @@ import {getTemplate} from './brave_sync_configure.html.js'
  * and updates the sync configuration.
  */
 
-const SettingsBraveSyncConfigureElementBase =
-  I18nMixin(WebUiListenerMixin(BaseMixin(PolymerElement))) as {
-    new(): PolymerElement & WebUiListenerMixinInterface & I18nMixinInterface
-  }
+const SettingsBraveSyncConfigureElementBase = I18nMixin(
+  WebUiListenerMixin(BaseMixin(PolymerElement)),
+) as {
+  new (): PolymerElement & WebUiListenerMixinInterface & I18nMixinInterface
+}
 
 export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigureElementBase {
   static get is() {
@@ -49,7 +62,7 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
        */
       syncCode: {
         type: String,
-        notify: true
+        notify: true,
       },
       /**
        * List of devices in sync chain
@@ -67,24 +80,26 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
        */
       syncDoingDeleteAccount_: {
         type: Boolean,
-        value: false
+        value: false,
       },
-    };
+    }
   }
 
-  private declare syncStatus: SyncStatus;
-  private declare syncCode: string | undefined;
-  private declare deviceList_: BraveDeviceInfo[];
-  private declare syncCodeDialogType_: string | null;
-  private declare syncDoingDeleteAccount_: Boolean | false;
+  declare private syncStatus: SyncStatus
+  declare private syncCode: string | undefined
+  declare private deviceList_: BraveDeviceInfo[]
+  declare private syncCodeDialogType_: string | null
+  declare private syncDoingDeleteAccount_: Boolean | false
 
-  browserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
+  browserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance()
 
   override async connectedCallback() {
     super.connectedCallback()
     const deviceList = await this.browserProxy_.getDeviceList()
     this.addWebUiListener(
-      'device-info-changed', this.handleDeviceInfo_.bind(this))
+      'device-info-changed',
+      this.handleDeviceInfo_.bind(this),
+    )
     this.handleDeviceInfo_(deviceList)
   }
 
@@ -103,8 +118,7 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
    * when sync chain reset
    */
   async ensureSetSyncCode_() {
-    if (!!this.syncCode)
-      return
+    if (!!this.syncCode) return
     const syncCode = await this.browserProxy_.getSyncCode()
     this.syncCode = syncCode
   }
@@ -129,12 +143,12 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
     if (!shouldReset) {
       return
     }
-    await this.browserProxy_.resetSyncChain();
+    await this.browserProxy_.resetSyncChain()
     // Clear sync code because user might use the same page to create a new sync
     // chain without reload
     this.syncCode = undefined
-    const router = Router.getInstance();
-    router.navigateTo((router.getRoutes() as {BRAVE_SYNC: Route}).BRAVE_SYNC);
+    const router = Router.getInstance()
+    router.navigateTo((router.getRoutes() as { BRAVE_SYNC: Route }).BRAVE_SYNC)
   }
 
   onPermanentlyDeleteSyncAccount_() {
@@ -142,7 +156,7 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
     // use the same page to create a new sync chain without reload. In worse
     // case, we will reload the sync code
     this.syncCode = undefined
-    this.syncDoingDeleteAccount_ = true;
+    this.syncDoingDeleteAccount_ = true
   }
 
   async onDeleteDevice_(e: DomRepeatEvent<BraveDeviceInfo>) {
@@ -152,9 +166,11 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
       return
     }
     const device: BraveDeviceInfo = e.model.item
-    await this.browserProxy_.deleteDevice(device.guid);
+    await this.browserProxy_.deleteDevice(device.guid)
   }
 }
 
 customElements.define(
-  SettingsBraveSyncConfigureElement.is, SettingsBraveSyncConfigureElement)
+  SettingsBraveSyncConfigureElement.is,
+  SettingsBraveSyncConfigureElement,
+)

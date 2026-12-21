@@ -3,22 +3,25 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
-import {ChooserType, ContentSettingsTypes} from '../site_settings/constants.js';
+import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import {
+  ChooserType,
+  ContentSettingsTypes,
+} from '../site_settings/constants.js'
 
-import {getTemplate} from './site_settings_ethereum.html.js';
+import { getTemplate } from './site_settings_ethereum.html.js'
 
-const SiteSettingsEthereumPageBase = SettingsViewMixin(PolymerElement);
+const SiteSettingsEthereumPageBase = SettingsViewMixin(PolymerElement)
 
 export class SiteSettingsEthereumPage extends SiteSettingsEthereumPageBase {
   static get is() {
-    return 'site-settings-ethereum-page';
+    return 'site-settings-ethereum-page'
   }
 
   static get template() {
-    return getTemplate();
+    return getTemplate()
   }
 
   static get properties() {
@@ -28,19 +31,19 @@ export class SiteSettingsEthereumPage extends SiteSettingsEthereumPageBase {
         type: Object,
         value: ContentSettingsTypes,
       },
-    };
+    }
   }
 
   // SettingsViewMixin implementation.
   override focusBackButton() {
-    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton();
+    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton()
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'site-settings-ethereum-page': SiteSettingsEthereumPage;
+    'site-settings-ethereum-page': SiteSettingsEthereumPage
   }
 }
 
-customElements.define(SiteSettingsEthereumPage.is, SiteSettingsEthereumPage);
+customElements.define(SiteSettingsEthereumPage.is, SiteSettingsEthereumPage)

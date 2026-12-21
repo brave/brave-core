@@ -52,26 +52,29 @@ const modifiers = ['Control', 'Alt', 'Shift', 'Meta', 'Command']
 // Note: This list of transforms should match what is returned by
 // GetAllModifierNames in accelerator_parsing.
 const keyTransforms = {
-  'Meta': navigator.platform?.includes('Mac') && 'Command'
+  'Meta': navigator.platform?.includes('Mac') && 'Command',
 }
-const getKey = (key: string) => keyTransforms[key as keyof typeof keyTransforms] || key
+const getKey = (key: string) =>
+  keyTransforms[key as keyof typeof keyTransforms] || key
 
 const keyCodeCache: { [code: string]: string } = {}
 const getKeyFromCode = (code: string) => {
   if (modifiers.includes(code)) return code
   if (keyCodeCache[code]) return keyCodeCache[code]
 
-  return commandsCache.getKeyFromCode(code).then(key => keyCodeCache[code] = key)
+  return commandsCache
+    .getKeyFromCode(code)
+    .then((key) => (keyCodeCache[code] = key))
 }
 export const useKeys = (codes: string[]) => {
   const [keys, setKeys] = React.useState<string[]>([])
   React.useEffect(() => {
     let cancelled = false
     const keys = codes.map(getKeyFromCode)
-    Promise.all(keys).then(keys => !cancelled && setKeys(keys))
+    Promise.all(keys).then((keys) => !cancelled && setKeys(keys))
 
     // Eagerly render the keys we already know.
-    setKeys(keys.map(key => typeof key === 'string' ? key : ''))
+    setKeys(keys.map((key) => (typeof key === 'string' ? key : '')))
 
     return () => {
       cancelled = true
@@ -84,7 +87,10 @@ export default function ConfigureShortcut(props: {
   onChange: (info: { codes: string; keys: string }) => void
   onCancel?: () => void
 }) {
-  const [current, setCurrent] = React.useState<{ codes: string[], isValid: boolean }>({ codes: [], isValid: false })
+  const [current, setCurrent] = React.useState<{
+    codes: string[]
+    isValid: boolean
+  }>({ codes: [], isValid: false })
   const commands = useCommands()
   const acceleratorLookup: { [key: string]: number } = React.useMemo(() => {
     return Object.values(commands)
@@ -100,18 +106,18 @@ export default function ConfigureShortcut(props: {
 
       // Enter on it's own is used to accept the current combination, if the
       // current keys are a valid shortcut.
-      if (e.code === "Enter" && !hasModifier && current.isValid) {
+      if (e.code === 'Enter' && !hasModifier && current.isValid) {
         props.onChange({
           codes: keysToString(current.codes),
-          keys: keysToString(keys)
+          keys: keysToString(keys),
         })
-        return;
+        return
       }
 
       // Escape on it's own cancels the change
-      if (e.code === "Escape" && !hasModifier) {
+      if (e.code === 'Escape' && !hasModifier) {
         props.onCancel?.()
-        return;
+        return
       }
 
       e.preventDefault()
@@ -138,7 +144,7 @@ export default function ConfigureShortcut(props: {
         keyCode = e.code
       }
 
-      const codes = [...modifiers, keyCode!].filter(c => c)
+      const codes = [...modifiers, keyCode!].filter((c) => c)
       setCurrent({ codes, isValid: !!keyCode })
     }
 
@@ -148,37 +154,44 @@ export default function ConfigureShortcut(props: {
     }
   }, [current])
 
-  const shortcut = current.codes.join('+');
+  const shortcut = current.codes.join('+')
   const conflict = acceleratorLookup[shortcut]
   // A shortcut cannot be reused if the existing shortcut is unmodifiable.
-  const unmodifiable = commands[conflict]?.accelerators.some((a: Accelerator) => a.codes === shortcut && a.unmodifiable)
+  const unmodifiable = commands[conflict]?.accelerators.some(
+    (a: Accelerator) => a.codes === shortcut && a.unmodifiable,
+  )
   const conflictMessage = React.useMemo(() => {
     if (!conflict) return null
-    return formatLocale(unmodifiable ? S.SHORTCUTS_PAGE_SHORTCUT_UNMODIFIABLE : S.SHORTCUTS_PAGE_SHORTCUT_IN_USE, {
-      $1: <b>"{commands[conflict].name}"</b>
-    })
+    return formatLocale(
+      unmodifiable
+        ? S.SHORTCUTS_PAGE_SHORTCUT_UNMODIFIABLE
+        : S.SHORTCUTS_PAGE_SHORTCUT_IN_USE,
+      {
+        $1: <b>"{commands[conflict].name}"</b>,
+      },
+    )
   }, [conflict, commands, unmodifiable])
 
   return (
-    <StyledDialog isOpen onClose={props.onCancel}>
+    <StyledDialog
+      isOpen
+      onClose={props.onCancel}
+    >
       <KeysContainer>
         {keys.length ? (
-          <Keys keys={keys} large />
+          <Keys
+            keys={keys}
+            large
+          />
         ) : (
-          <HintText>
-            {getLocale(S.SHORTCUTS_PAGE_SHORTCUT_HINT)}
-          </HintText>
+          <HintText>{getLocale(S.SHORTCUTS_PAGE_SHORTCUT_HINT)}</HintText>
         )}
       </KeysContainer>
-      {conflict && (
-        <InUseAlert>
-          {conflictMessage}
-        </InUseAlert>
-      )}
+      {conflict && <InUseAlert>{conflictMessage}</InUseAlert>}
       <div slot='actions'>
         <Button
-          size="large"
-          kind="plain-faint"
+          size='large'
+          kind='plain-faint'
           onClick={() => {
             setCurrent({ codes: [], isValid: false })
             props.onCancel?.()
@@ -187,13 +200,13 @@ export default function ConfigureShortcut(props: {
           {getLocale(S.SHORTCUTS_PAGE_CANCEL_ADD_SHORTCUT)}
         </Button>
         <Button
-          size="large"
-          kind="filled"
+          size='large'
+          kind='filled'
           isDisabled={!current.isValid || unmodifiable}
           onClick={() => {
             props.onChange({
               codes: keysToString(current.codes),
-              keys: keysToString(keys)
+              keys: keysToString(keys),
             })
           }}
         >

@@ -5,8 +5,8 @@
 
 /** @interface */
 export class SettingsPinShortcutPageBrowserProxy {
-   checkShortcutPinState() {}
-   pinShortcut() {}
+  checkShortcutPinState() {}
+  pinShortcut() {}
 }
 
 /**
@@ -15,16 +15,18 @@ export class SettingsPinShortcutPageBrowserProxy {
 export class SettingsPinShortcutPageBrowserProxyImpl {
   /** @override */
   checkShortcutPinState() {
-    chrome.send('checkShortcutPinState');
+    chrome.send('checkShortcutPinState')
   }
 
   pinShortcut() {
-    chrome.send('pinShortcut');
+    chrome.send('pinShortcut')
   }
 
   static getInstance(): SettingsPinShortcutPageBrowserProxy {
-    return instance || (instance = new SettingsPinShortcutPageBrowserProxyImpl())
+    return (
+      instance || (instance = new SettingsPinShortcutPageBrowserProxyImpl())
+    )
   }
 }
 
-let instance: SettingsPinShortcutPageBrowserProxy|null = null
+let instance: SettingsPinShortcutPageBrowserProxy | null = null

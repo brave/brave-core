@@ -6,16 +6,25 @@
 import '../settings_shared.css.js'
 import '../settings_vars.css.js'
 
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from '../pref_service_observer_mixin.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {loadTimeData} from '../i18n_setup.js'
+import {
+  PrefServiceObserverMixin,
+  PrefServiceObserverMixinInterface,
+} from '../pref_service_observer_mixin.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { loadTimeData } from '../i18n_setup.js'
 
-import {getTemplate} from './sidebar.html.js'
+import { getTemplate } from './sidebar.html.js'
 
-const SettingsBraveAppearanceSidebarElementBase =
-    PrefServiceObserverMixin(I18nMixin(PolymerElement)) as {
-  new (): PolymerElement & I18nMixinInterface & PrefServiceObserverMixinInterface
+const SettingsBraveAppearanceSidebarElementBase = PrefServiceObserverMixin(
+  I18nMixin(PolymerElement),
+) as {
+  new (): PolymerElement
+    & I18nMixinInterface
+    & PrefServiceObserverMixinInterface
 }
 
 const kSidebarShowOptionPrefName = 'brave.sidebar.sidebar_show_option'
@@ -35,7 +44,6 @@ export class SettingsBraveAppearanceSidebarElement extends SettingsBraveAppearan
     return getTemplate()
   }
 
-
   static get properties() {
     return {
       sidebarShowEnabledLabel_: {
@@ -50,36 +58,35 @@ export class SettingsBraveAppearanceSidebarElement extends SettingsBraveAppearan
             {
               value: 0,
               name: loadTimeData.getString(
-                'appearanceSettingsShowOptionAlways')
+                'appearanceSettingsShowOptionAlways',
+              ),
             },
             {
               value: 1,
               name: loadTimeData.getString(
-                'appearanceSettingsShowOptionMouseOver')
+                'appearanceSettingsShowOptionMouseOver',
+              ),
             },
             {
               value: 3,
-              name: loadTimeData.getString(
-                'appearanceSettingsShowOptionNever')
+              name: loadTimeData.getString('appearanceSettingsShowOptionNever'),
             },
           ]
-        }
+        },
       },
       sidebarShowOptionPref_: Object,
     }
   }
 
   static get observers() {
-    return [
-      'onShowOptionChanged_(sidebarShowOptionPref_.value)',
-    ]
+    return ['onShowOptionChanged_(sidebarShowOptionPref_.value)']
   }
 
-  private declare sidebarShowOptions_:
-    Array<{value: number, name: string}>
-  private declare sidebarShowEnabledLabel_: string
-  private declare sidebarShowOptionPref_:
-      chrome.settingsPrivate.PrefObject<number>|undefined
+  declare private sidebarShowOptions_: Array<{ value: number; name: string }>
+  declare private sidebarShowEnabledLabel_: string
+  declare private sidebarShowOptionPref_:
+    | chrome.settingsPrivate.PrefObject<number>
+    | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -87,10 +94,14 @@ export class SettingsBraveAppearanceSidebarElement extends SettingsBraveAppearan
   }
 
   private onShowOptionChanged_() {
-    this.sidebarShowEnabledLabel_ = (this.sidebarShowOptionPref_?.value === 3)
+    this.sidebarShowEnabledLabel_ =
+      this.sidebarShowOptionPref_?.value === 3
         ? this.i18n('appearanceSettingsSidebarDisabledDesc')
         : this.i18n('appearanceSettingsSidebarEnabledDesc')
   }
 }
 
-customElements.define(SettingsBraveAppearanceSidebarElement.is, SettingsBraveAppearanceSidebarElement)
+customElements.define(
+  SettingsBraveAppearanceSidebarElement.is,
+  SettingsBraveAppearanceSidebarElement,
+)

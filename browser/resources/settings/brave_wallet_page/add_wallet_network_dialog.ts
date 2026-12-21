@@ -3,32 +3,40 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'chrome://resources/cr_elements/cr_button/cr_button.js';
-import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
-import 'chrome://resources/polymer/v3_0/iron-list/iron-list.js';
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {BaseMixin} from '../base_mixin.js'
-import {loadTimeData} from '../i18n_setup.js'
-import {NetworkInfo, BraveWalletBrowserProxy, BraveWalletBrowserProxyImpl} from './brave_wallet_browser_proxy.js';
-import {CrInputElement} from 'chrome://resources/cr_elements/cr_input/cr_input.js'
-import {getTemplate} from './add_wallet_network_dialog.html.js'
-import '../ui/searchable_drop_down_cros.js';
+import 'chrome://resources/cr_elements/cr_button/cr_button.js'
+import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
+import 'chrome://resources/polymer/v3_0/iron-list/iron-list.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { BaseMixin } from '../base_mixin.js'
+import { loadTimeData } from '../i18n_setup.js'
+import {
+  NetworkInfo,
+  BraveWalletBrowserProxy,
+  BraveWalletBrowserProxyImpl,
+} from './brave_wallet_browser_proxy.js'
+import { CrInputElement } from 'chrome://resources/cr_elements/cr_input/cr_input.js'
+import { getTemplate } from './add_wallet_network_dialog.html.js'
+import '../ui/searchable_drop_down_cros.js'
 
-const SettingsBraveAddWalletNetworkDialogElementBase =
-  I18nMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & I18nMixinInterface
-  }
+const SettingsBraveAddWalletNetworkDialogElementBase = I18nMixin(
+  BaseMixin(PolymerElement),
+) as {
+  new (): PolymerElement & I18nMixinInterface
+}
 
 export interface Url {
-  value: string;
+  value: string
 }
 
 export interface ExtendedNetworkInfo extends NetworkInfo {
-  searchString: string;
+  searchString: string
 }
 
-export type UrlType = 'rpc' | 'icon' | 'block';
+export type UrlType = 'rpc' | 'icon' | 'block'
 
 export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAddWalletNetworkDialogElementBase {
   static get is() {
@@ -43,39 +51,39 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
     return {
       addNewAllowed: {
         type: Boolean,
-        value: false
+        value: false,
       },
       coin: {
         type: Number,
-        value: 0
+        value: 0,
       },
       networks: {
         type: Array,
         value() {
-          return [];
+          return []
         },
       },
       selectedRpcUrl: {
         type: String,
-        value: ''
+        value: '',
       },
       rpcUrls: {
         type: Array,
         value() {
-          return [{ value: '' }];
-        }
+          return [{ value: '' }]
+        },
       },
       iconUrls: {
         type: Array,
         value() {
-          return [{ value: '' }];
-        }
+          return [{ value: '' }]
+        },
       },
       blockUrls: {
         type: Array,
         value() {
-          return [{ value: '' }];
-        }
+          return [{ value: '' }]
+        },
       },
       isRpcPlusButtonDisabled_: {
         type: Boolean,
@@ -116,18 +124,18 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
       },
       submissionErrorMessage_: {
         type: String,
-        value: true
+        value: true,
       },
       selected: {
         type: Object,
-        value: {}
+        value: {},
       },
       currencyNameValue_: String,
       currencySymbolValue_: String,
       currencyDecimalsValue_: Number,
       prepopulatedNetworks_: {
         type: Array,
-        value: []
+        value: [],
       },
       searchValue_: {
         type: String,
@@ -136,46 +144,46 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
       },
       searchItems_: {
         type: Array,
-        value: []
+        value: [],
       },
-    };
+    }
   }
 
-  private declare addNewAllowed: boolean;
-  private declare coin: number;
-  private declare networks: NetworkInfo[];
-  private declare selectedRpcUrl: string;
-  private declare rpcUrls: Url[];
-  private declare iconUrls: Url[];
-  private declare blockUrls: Url[];
-  private declare isRpcPlusButtonDisabled_: boolean;
-  private declare isIconPlusButtonDisabled_: boolean;
-  private declare isBlockPlusButtonDisabled_: boolean;
-  private declare isSubmitButtonEnabled_: boolean;
-  private declare chainIdValue_: string;
-  private declare invalidChainIdMessage_: string;
-  private declare chainIdInvalid_: boolean;
-  private declare chainNameValue_: string;
-  private declare chainNameInvalid_: boolean;
-  private declare isCurrencyErrorHidden_: boolean;
-  private declare isSubmissionErrorHidden_: boolean;
-  private declare submissionErrorMessage_: string;
-  private declare selected: NetworkInfo;
-  private declare currencyNameValue_: string;
-  private declare currencySymbolValue_: string;
-  private declare currencyDecimalsValue_: number;
-  private declare prepopulatedNetworks_: ExtendedNetworkInfo[];
-  private declare searchValue_: string;
-  private declare searchItems_: string[];
+  declare private addNewAllowed: boolean
+  declare private coin: number
+  declare private networks: NetworkInfo[]
+  declare private selectedRpcUrl: string
+  declare private rpcUrls: Url[]
+  declare private iconUrls: Url[]
+  declare private blockUrls: Url[]
+  declare private isRpcPlusButtonDisabled_: boolean
+  declare private isIconPlusButtonDisabled_: boolean
+  declare private isBlockPlusButtonDisabled_: boolean
+  declare private isSubmitButtonEnabled_: boolean
+  declare private chainIdValue_: string
+  declare private invalidChainIdMessage_: string
+  declare private chainIdInvalid_: boolean
+  declare private chainNameValue_: string
+  declare private chainNameInvalid_: boolean
+  declare private isCurrencyErrorHidden_: boolean
+  declare private isSubmissionErrorHidden_: boolean
+  declare private submissionErrorMessage_: string
+  declare private selected: NetworkInfo
+  declare private currencyNameValue_: string
+  declare private currencySymbolValue_: string
+  declare private currencyDecimalsValue_: number
+  declare private prepopulatedNetworks_: ExtendedNetworkInfo[]
+  declare private searchValue_: string
+  declare private searchItems_: string[]
 
-  browserProxy_: BraveWalletBrowserProxy = BraveWalletBrowserProxyImpl.getInstance();
+  browserProxy_: BraveWalletBrowserProxy =
+    BraveWalletBrowserProxyImpl.getInstance()
 
   override ready() {
     super.ready()
     this.updatePrepopulatedNetworks()
 
-    if (Object.keys(this.selected).length === 0)
-      return
+    if (Object.keys(this.selected).length === 0) return
     this.chainIdValue_ = this.selected.chainId
     this.chainNameValue_ = this.selected.chainName
     this.currencyNameValue_ = this.selected.nativeCurrency.name
@@ -184,12 +192,20 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
     if (decimals) {
       this.currencyDecimalsValue_ = decimals
     }
-    this.rpcUrls = this.selected.rpcUrls.map(value => { return { value } })
-    this.selectedRpcUrl = this.selected.rpcUrls[this.selected.activeRpcEndpointIndex] || this.selected.rpcUrls[0]
+    this.rpcUrls = this.selected.rpcUrls.map((value) => {
+      return { value }
+    })
+    this.selectedRpcUrl =
+      this.selected.rpcUrls[this.selected.activeRpcEndpointIndex]
+      || this.selected.rpcUrls[0]
     if (this.selected.iconUrls.length)
-      this.iconUrls = this.selected.iconUrls.map(value => { return { value } })
+      this.iconUrls = this.selected.iconUrls.map((value) => {
+        return { value }
+      })
     if (this.selected.blockExplorerUrls.length)
-      this.blockUrls = this.selected.blockExplorerUrls.map(value => { return { value } })
+      this.blockUrls = this.selected.blockExplorerUrls.map((value) => {
+        return { value }
+      })
     this.isSubmitButtonEnabled_ = true
     this.updatePlusButtonState('rpc')
     this.updatePlusButtonState('icon')
@@ -212,35 +228,36 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
   }
 
   updatePrepopulatedNetworks() {
-    if (!this.addNewAllowed)
-      return
-    this.browserProxy_.getPrepopulatedNetworksList().then(payload => {
-      if (!payload)
-        return
+    if (!this.addNewAllowed) return
+    this.browserProxy_.getPrepopulatedNetworksList().then((payload) => {
+      if (!payload) return
 
       this.prepopulatedNetworks_ = []
-      payload.forEach(item => {
-        this.prepopulatedNetworks_.push(
-          {...item, searchString: `${item.chainId}(${BigInt(item.chainId)}) ${item.chainName}`}
-        )
+      payload.forEach((item) => {
+        this.prepopulatedNetworks_.push({
+          ...item,
+          searchString: `${item.chainId}(${BigInt(item.chainId)}) ${item.chainName}`,
+        })
       })
-      this.searchItems_ = this.prepopulatedNetworks_.map(item => item.searchString)
+      this.searchItems_ = this.prepopulatedNetworks_.map(
+        (item) => item.searchString,
+      )
     })
   }
 
   validateURL(value: string) {
     const url_ = value
     if (url_.trim() == '') {
-      return false;
+      return false
     }
-    let url;
+    let url
     try {
-      url = new URL(url_.trim());
+      url = new URL(url_.trim())
     } catch (e) {
-      return false;
+      return false
     }
 
-    return url.protocol === "http:" || url.protocol === "https:"
+    return url.protocol === 'http:' || url.protocol === 'https:'
   }
 
   chainIdChanged_() {
@@ -259,7 +276,7 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
 
   isInvalidInputForList_(value: string, list: string) {
     if (value.trim() === '') {
-      return (list === 'icon' || list === 'block') ? false : true
+      return list === 'icon' || list === 'block' ? false : true
     }
     return !this.validateURL(value)
   }
@@ -269,14 +286,14 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
       return this.rpcUrls.at(0)!.value
     } else if (list === 'icon') {
       return this.iconUrls.at(0)!.value
-    } else /* (list === 'block') */ {
+    } /* (list === 'block') */ else {
       return this.blockUrls.at(0)!.value
     }
   }
 
   updatePlusButtonState(list: UrlType) {
     const inputElementValue = this.getTailOfUrlsArray(list)
-    const disabled = (!inputElementValue || inputElementValue.trim() === '')
+    const disabled = !inputElementValue || inputElementValue.trim() === ''
     if (list === 'rpc') {
       this.isRpcPlusButtonDisabled_ = disabled
     } else if (list === 'icon') {
@@ -287,32 +304,41 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
   }
 
   updateSubmitButtonState_() {
-    for (const inputElement of this.shadowRoot!.querySelectorAll('.mandatory')) {
+    for (const inputElement of this.shadowRoot!.querySelectorAll(
+      '.mandatory',
+    )) {
       const input = inputElement as CrInputElement
-      if (input && (input.invalid || !input.value || (input.value.trim && input.value.trim() === ''))) {
+      if (
+        input
+        && (input.invalid
+          || !input.value
+          || (input.value.trim && input.value.trim() === ''))
+      ) {
         this.isSubmitButtonEnabled_ = false
-        return;
+        return
       }
     }
-    for (const inputElement of this.shadowRoot!.querySelectorAll('.wallet-input')) {
+    for (const inputElement of this.shadowRoot!.querySelectorAll(
+      '.wallet-input',
+    )) {
       const input = inputElement as CrInputElement
       if (input && input.invalid) {
         this.isSubmitButtonEnabled_ = false
-        return;
+        return
       }
     }
     if (this.chainIdValue_.length === 0) {
       this.isSubmitButtonEnabled_ = false
-      return;
+      return
     }
 
     if (this.chainNameValue_ === '') {
       this.isSubmitButtonEnabled_ = false
-      return;
+      return
     }
     if (!this.hasValidRPCUrls()) {
       this.isSubmitButtonEnabled_ = false
-      return;
+      return
     }
 
     this.isSubmitButtonEnabled_ = true
@@ -330,8 +356,10 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
     this.updateSubmitButtonState_()
     const empty = element.value.trim() === ''
     if (list == 'rpc' && element.invalid) {
-      const text = empty && !this.hasValidRPCUrls() ? this.i18n('walletAddNetworkMandarotyFieldError')
-        : this.i18n('walletAddNetworkInvalidURLInput')
+      const text =
+        empty && !this.hasValidRPCUrls()
+          ? this.i18n('walletAddNetworkMandarotyFieldError')
+          : this.i18n('walletAddNetworkInvalidURLInput')
       element.setAttribute('error-message', text)
     }
     if (!element.invalid || empty) {
@@ -340,33 +368,33 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
   }
 
   hasValidRPCUrls() {
-    return this.rpcUrls.find(element => this.validateURL(element.value))
+    return this.rpcUrls.find((element) => this.validateURL(element.value))
   }
 
   urlChangedIcons_(event: Event) {
-    return this.urlChangedImpl_((event.target as CrInputElement), 'icon')
+    return this.urlChangedImpl_(event.target as CrInputElement, 'icon')
   }
 
   urlChangedRpc_(event: Event) {
-    return this.urlChangedImpl_((event.target as CrInputElement), 'rpc')
+    return this.urlChangedImpl_(event.target as CrInputElement, 'rpc')
   }
 
   urlChangedBlock_(event: Event) {
-    return this.urlChangedImpl_((event.target as CrInputElement), 'block')
+    return this.urlChangedImpl_(event.target as CrInputElement, 'block')
   }
 
   onAddRpcUrlTap_() {
-    this.splice('rpcUrls', 0, 0, { value: '' });
+    this.splice('rpcUrls', 0, 0, { value: '' })
     this.isRpcPlusButtonDisabled_ = true
   }
 
   onAddIconUrlTap_() {
-    this.splice('iconUrls', 0, 0, { value: '' });
+    this.splice('iconUrls', 0, 0, { value: '' })
     this.isIconPlusButtonDisabled_ = true
   }
 
   onAddBlockUrlTap_() {
-    this.splice('blockUrls', 0, 0, { value: '' });
+    this.splice('blockUrls', 0, 0, { value: '' })
     this.isBlockPlusButtonDisabled_ = true
   }
 
@@ -396,19 +424,17 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
   }
 
   addNewNetwork(payload: NetworkInfo) {
-    this.browserProxy_.addChain(payload)
-      .then(([success, errorMessage]) => {
-        this.setSubmissionResult(success, errorMessage)
-        if (success) {
-          this.dispatchEvent(new CustomEvent('close'));
-          return
-        }
-      })
+    this.browserProxy_.addChain(payload).then(([success, errorMessage]) => {
+      this.setSubmissionResult(success, errorMessage)
+      if (success) {
+        this.dispatchEvent(new CustomEvent('close'))
+        return
+      }
+    })
   }
 
   getHexNumber(value: string) {
-    if (!isNaN(Number(value)))
-      return '0x' + Number(value).toString(16)
+    if (!isNaN(Number(value))) return '0x' + Number(value).toString(16)
     return value
   }
 
@@ -420,40 +446,57 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
     const nativeCurrency = Object({
       name: this.currencyNameValue_.trim(),
       symbol: this.currencySymbolValue_.trim(),
-      decimals: this.currencyDecimalsValue_
+      decimals: this.currencyDecimalsValue_,
     })
-    if ((nativeCurrency.name || nativeCurrency.symbol || nativeCurrency.decimals)) {
-      if (!nativeCurrency.name || !nativeCurrency.symbol || !nativeCurrency.decimals) {
+    if (
+      nativeCurrency.name
+      || nativeCurrency.symbol
+      || nativeCurrency.decimals
+    ) {
+      if (
+        !nativeCurrency.name
+        || !nativeCurrency.symbol
+        || !nativeCurrency.decimals
+      ) {
         this.showCurrencyError()
-        return;
+        return
       }
-      payload.nativeCurrency = nativeCurrency;
+      payload.nativeCurrency = nativeCurrency
     }
     payload.coin = this.coin
     payload.rpcUrls = this.transformListForSerializaion_(this.rpcUrls)
-    payload.activeRpcEndpointIndex = payload.rpcUrls.findIndex((it: string) => it === this.selectedRpcUrl)
-    if (payload.activeRpcEndpointIndex < 0)
-      payload.activeRpcEndpointIndex = 0
-    payload.blockExplorerUrls = this.transformListForSerializaion_(this.blockUrls)
+    payload.activeRpcEndpointIndex = payload.rpcUrls.findIndex(
+      (it: string) => it === this.selectedRpcUrl,
+    )
+    if (payload.activeRpcEndpointIndex < 0) payload.activeRpcEndpointIndex = 0
+    payload.blockExplorerUrls = this.transformListForSerializaion_(
+      this.blockUrls,
+    )
     payload.iconUrls = this.transformListForSerializaion_(this.iconUrls)
-    if (this.networks.find(element => { return element.chainId === payload.chainId })) {
+    if (
+      this.networks.find((element) => {
+        return element.chainId === payload.chainId
+      })
+    ) {
       if (!window.confirm(this.i18n('walletAddNetworkDialogReplaceNetwork'))) {
         return
       }
-      this.browserProxy_.removeChain(payload.chainId, this.coin).then((success) => {
-        if (!success)
-          return;
-        this.addNewNetwork(payload)
-      })
+      this.browserProxy_
+        .removeChain(payload.chainId, this.coin)
+        .then((success) => {
+          if (!success) return
+          this.addNewNetwork(payload)
+        })
       return
     }
     this.addNewNetwork(payload)
   }
 
   onSearchValueChanged_(newValue: string) {
-    if (!newValue)
-      return
-    const found = this.prepopulatedNetworks_.find(item => item.searchString === newValue)
+    if (!newValue) return
+    const found = this.prepopulatedNetworks_.find(
+      (item) => item.searchString === newValue,
+    )
     if (found) {
       this.chainIdValue_ = found.chainId
       this.invalidChainIdMessage_ = ''
@@ -466,12 +509,19 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
       if (decimals) {
         this.currencyDecimalsValue_ = decimals
       }
-      this.rpcUrls = found.rpcUrls.map(value => { return { value } })
-      this.selectedRpcUrl = found.rpcUrls[found.activeRpcEndpointIndex] || found.rpcUrls[0]
+      this.rpcUrls = found.rpcUrls.map((value) => {
+        return { value }
+      })
+      this.selectedRpcUrl =
+        found.rpcUrls[found.activeRpcEndpointIndex] || found.rpcUrls[0]
       if (found.iconUrls.length)
-        this.iconUrls = found.iconUrls.map(value => { return { value } })
+        this.iconUrls = found.iconUrls.map((value) => {
+          return { value }
+        })
       if (found.blockExplorerUrls.length)
-        this.blockUrls = found.blockExplorerUrls.map(value => { return { value } })
+        this.blockUrls = found.blockExplorerUrls.map((value) => {
+          return { value }
+        })
       this.isSubmitButtonEnabled_ = true
       this.updatePlusButtonState('rpc')
       this.updatePlusButtonState('icon')
@@ -483,4 +533,6 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
 }
 
 customElements.define(
-  SettingsBraveAddWalletNetworkDialogElement.is, SettingsBraveAddWalletNetworkDialogElement)
+  SettingsBraveAddWalletNetworkDialogElement.is,
+  SettingsBraveAddWalletNetworkDialogElement,
+)

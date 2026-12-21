@@ -3,11 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import {loadTimeData} from 'chrome://resources/js/load_time_data.js'
+import { loadTimeData } from 'chrome://resources/js/load_time_data.js'
 
 import {
   pageVisibility as chromiumPageVisibility,
-  resetPageVisibilityForTesting
+  resetPageVisibilityForTesting,
 } from '../page_visibility.js'
 
 import type { PageVisibility } from '../page_visibility.js'
@@ -36,18 +36,18 @@ declare module '../page_visibility.js' {
     // <if expr="enable_speedreader">
     speedreader?: boolean
     // </if>
-    braveTor?: boolean,
+    braveTor?: boolean
     emailAliases?: boolean
   }
 }
 
 const alwaysTrue = {
-  get: () => true
+  get: () => true,
 }
 
 const alwaysTrueProxy = new Proxy({}, alwaysTrue)
 
-function getPageVisibility () {
+function getPageVisibility() {
   // Use Chromium value defined in page_visibility.ts in guest mode
   // which hides most sections, and add Brave sections to hide.
   if (loadTimeData.getBoolean('isGuest')) {
@@ -120,30 +120,33 @@ function getPageVisibility () {
     trafficControl: loadTimeData.getBoolean('isTrafficControlEnabled'),
     // </if>
     content: alwaysTrueProxy,
-    playlist: loadTimeData.getBoolean('isPlaylistFeatureEnabled') &&
-              !loadTimeData.getBoolean('isPlaylistDisabledByPolicy'),
+    playlist:
+      loadTimeData.getBoolean('isPlaylistFeatureEnabled')
+      && !loadTimeData.getBoolean('isPlaylistDisabledByPolicy'),
     // <if expr="enable_speedreader">
     speedreader: loadTimeData.getBoolean('isSpeedreaderAllowed'),
     // </if>
     // <if expr="enable_tor">
-    braveTor: !loadTimeData.getBoolean('braveTorDisabledByPolicy') ||
-              loadTimeData.getBoolean('shouldExposeElementsForTesting'),
+    braveTor:
+      !loadTimeData.getBoolean('braveTorDisabledByPolicy')
+      || loadTimeData.getBoolean('shouldExposeElementsForTesting'),
     // </if>
     // <if expr="enable_email_aliases">
     emailAliases: loadTimeData.getBoolean('isEmailAliasesEnabled'),
     // </if>
-    origin: loadTimeData.getBoolean('isBraveOriginPurchased') &&
-            !loadTimeData.getBoolean('isBraveOriginBrandedBuild'),
+    origin:
+      loadTimeData.getBoolean('isBraveOriginPurchased')
+      && !loadTimeData.getBoolean('isBraveOriginBrandedBuild'),
   }
   // Proxy so we can respond to any other property
   return new Proxy(staticProps, {
-    get: function(target, prop) {
+    get: function (target, prop) {
       if (prop in target) {
         return target[prop as keyof Object]
       }
       // default to allow, like chromium
       return true
-    }
+    },
   })
 }
 
