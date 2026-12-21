@@ -1,32 +1,20 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 76fae29e58107f66ffc0539387735647c212f336..a7ed73d292e589bc90a2519ae12cfaa40869c400 100644
+index 76fae29e58107f66ffc0539387735647c212f336..7c71925ec080404f52e5d377998908ed5e0dd85f 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -374,6 +374,9 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
-   custom_handlers::ProtocolHandlerRegistry* registry =
-       ProtocolHandlerRegistryFactory::GetForBrowserContext(profile_);
-   for (auto& tab : tabs) {
-+    if (BraveIsScheduledForCleanup(tab.url, profile_)) {
-+      continue;
-+    }
-     // We skip URLs that we'd have to launch an external protocol handler for.
-     // This avoids us getting into an infinite loop asking ourselves to open
-     // a URL, should the handler be (incorrectly) configured to be us. Anyone
-@@ -431,7 +434,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -431,6 +431,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
        params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
--      Navigate(&params);
-+      BraveNavigateStartupTab(tab, browser, params);
++      BraveModifyStartupTabNavigationParams(tab, browser, params);
+       Navigate(&params);
        continue;
      }
- 
-@@ -466,7 +469,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -466,6 +467,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      }
  #endif  // BUILDFLAG(ENABLE_RLZ)
  
--    Navigate(&params);
-+    BraveNavigateStartupTab(tab, browser, params);
++    BraveModifyStartupTabNavigationParams(tab, browser, params);
+     Navigate(&params);
      first_tab = false;
    }
-   if (!browser->GetTabStripModel()->GetActiveWebContents() &&
