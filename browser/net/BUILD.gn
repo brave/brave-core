@@ -194,6 +194,7 @@ source_set("browser_tests") {
   ]
   deps = [
     ":net",
+    "//brave/browser:brave_browser_features",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//brave/components/brave_user_agent/browser",
@@ -244,7 +245,6 @@ source_set("browser_tests") {
   }
   if (enable_extensions_core) {
     deps += [
-      "//brave/browser:brave_browser_features",
       "//chrome/browser/extensions:test_support",
       "//extensions:test_support",
       "//extensions/buildflags",
