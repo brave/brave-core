@@ -17,8 +17,8 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.base.test.BaseRobolectricTestRunner;
-import org.chromium.chrome.browser.ActivityUtils;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 
 import java.util.List;
 
@@ -65,7 +65,7 @@ public class BraveLauncherAliasTest {
     public void aliasComponentsResolveToChromeTabbedActivity() {
         for (String alias : LAUNCHER_ALIASES) {
             Intent intent = new Intent();
-            ActivityUtils.setNonAliasedComponentForMainBrowsingActivity(
+            BrowserIntentUtils.setNonAliasedComponentForMainBrowsingActivity(
                     intent, new ComponentName(ContextUtils.getApplicationContext(), alias));
 
             assertEquals(

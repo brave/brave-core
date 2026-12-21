@@ -18,8 +18,8 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.base.test.BaseRobolectricTestRunner;
-import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app_icon.BraveAppIconManager.AppIcon;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 
 import java.util.Set;
 
@@ -46,7 +46,7 @@ public class BraveAppIconManagerTest {
             assertEquals(icon, BraveAppIconManager.getIcon());
             assertEquals(
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    stateOf(ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME));
+                    stateOf(BrowserIntentUtils.MAIN_LAUNCHER_ACTIVITY_NAME));
             for (AppIcon other : AppIcon.values()) {
                 if (other == AppIcon.DEFAULT) continue;
                 assertEquals(
@@ -80,8 +80,7 @@ public class BraveAppIconManagerTest {
         Context context = ContextUtils.getApplicationContext();
         context.getPackageManager()
                 .setComponentEnabledSetting(
-                        new ComponentName(
-                                context, ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME),
+                        new ComponentName(context, BrowserIntentUtils.MAIN_LAUNCHER_ACTIVITY_NAME),
                         PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                         PackageManager.DONT_KILL_APP);
 
