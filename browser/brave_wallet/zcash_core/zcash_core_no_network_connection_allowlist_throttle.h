@@ -3,12 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_
-#define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_
+#ifndef BRAVE_BROWSER_BRAVE_WALLET_ZCASH_CORE_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_
+#define BRAVE_BROWSER_BRAVE_WALLET_ZCASH_CORE_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_
 
 #include <memory>
 
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 class GURL;
 
@@ -35,4 +38,4 @@ class ZCashCoreNoNetworkConnectionAllowlistThrottle
 
 }  // namespace brave_wallet
 
-#endif  // BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_
+#endif  // BRAVE_BROWSER_BRAVE_WALLET_ZCASH_CORE_ZCASH_CORE_NO_NETWORK_CONNECTION_ALLOWLIST_THROTTLE_H_

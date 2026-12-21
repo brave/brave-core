@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_page_binding.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/zcash_core/resources/grit/zcash_core_generated_map.h"
 #include "components/grit/brave_components_resources.h"
@@ -18,6 +19,8 @@
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/webui/webui_util.h"
 
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
+
 namespace brave_wallet {
 
 UntrustedZCashCoreUI::UntrustedZCashCoreUI(content::WebUI* web_ui)
@@ -27,7 +30,7 @@ UntrustedZCashCoreUI::UntrustedZCashCoreUI(content::WebUI* web_ui)
       web_ui->GetWebContents()->GetBrowserContext(), kUntrustedZCashCoreURL);
   webui::SetupWebUIDataSource(source, kZcashCoreGenerated,
                               IDR_BRAVE_WALLET_ZCASH_CORE_HTML);
-  // Deny everything not granted explicitly below.
+  // Deny everything not granted explicitly.
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::DefaultSrc, "default-src 'none';");
   // The page bundle.

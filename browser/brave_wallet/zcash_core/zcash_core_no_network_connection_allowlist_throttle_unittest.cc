@@ -3,10 +3,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/components/brave_wallet/browser/zcash/zcash_core_no_network_connection_allowlist_throttle.h"
+#include "brave/browser/brave_wallet/zcash_core/zcash_core_no_network_connection_allowlist_throttle.h"
 
 #include "base/memory/scoped_refptr.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "net/http/http_response_headers.h"
 #include "services/network/public/cpp/connection_allowlist.h"
@@ -15,6 +16,8 @@
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
@@ -36,8 +39,7 @@ network::mojom::URLResponseHeadPtr MakeWebUIResponse() {
 
 }  // namespace
 
-class ZCashCoreNoNetworkConnectionAllowlistThrottleTest
-    : public testing::Test {
+class ZCashCoreNoNetworkConnectionAllowlistThrottleTest : public testing::Test {
  protected:
   base::test::ScopedFeatureList feature_list_{
       network::features::kConnectionAllowlists};
@@ -45,29 +47,33 @@ class ZCashCoreNoNetworkConnectionAllowlistThrottleTest
 
 TEST_F(ZCashCoreNoNetworkConnectionAllowlistThrottleTest,
        CreatedForZCashCoreOrigin) {
-  EXPECT_TRUE(ZCashCoreNoNetworkConnectionAllowlistThrottle::
-                  MaybeCreateThrottleFor(CoreUrl()));
-  EXPECT_TRUE(ZCashCoreNoNetworkConnectionAllowlistThrottle::
-                  MaybeCreateThrottleFor(CoreUrl().Resolve("app.bundle.js")));
+  EXPECT_TRUE(
+      ZCashCoreNoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(
+          CoreUrl()));
+  EXPECT_TRUE(
+      ZCashCoreNoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(
+          CoreUrl().Resolve("app.bundle.js")));
 }
 
 TEST_F(ZCashCoreNoNetworkConnectionAllowlistThrottleTest,
        NotCreatedForOtherOrigins) {
-  EXPECT_FALSE(ZCashCoreNoNetworkConnectionAllowlistThrottle::
-                   MaybeCreateThrottleFor(
-                       GURL("chrome-untrusted://other-page/")));
+  EXPECT_FALSE(
+      ZCashCoreNoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(
+          GURL("chrome-untrusted://other-page/")));
   GURL::Replacements https;
   https.SetSchemeStr("https");
-  EXPECT_FALSE(ZCashCoreNoNetworkConnectionAllowlistThrottle::
-                   MaybeCreateThrottleFor(CoreUrl().ReplaceComponents(https)));
+  EXPECT_FALSE(
+      ZCashCoreNoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(
+          CoreUrl().ReplaceComponents(https)));
 }
 
 TEST_F(ZCashCoreNoNetworkConnectionAllowlistThrottleTest,
        NotCreatedWhenFeatureDisabled) {
   feature_list_.Reset();
   feature_list_.InitAndDisableFeature(network::features::kConnectionAllowlists);
-  EXPECT_FALSE(ZCashCoreNoNetworkConnectionAllowlistThrottle::
-                   MaybeCreateThrottleFor(CoreUrl()));
+  EXPECT_FALSE(
+      ZCashCoreNoNetworkConnectionAllowlistThrottle::MaybeCreateThrottleFor(
+          CoreUrl()));
 }
 
 TEST_F(ZCashCoreNoNetworkConnectionAllowlistThrottleTest,
@@ -78,7 +84,8 @@ TEST_F(ZCashCoreNoNetworkConnectionAllowlistThrottleTest,
 
   throttle.WillProcessResponse(CoreUrl(), head.get(), &defer);
 
-  EXPECT_EQ(head->headers->GetNormalizedHeader("Connection-Allowlist"), "()");
+  EXPECT_EQ(head->headers->GetNormalizedHeader("Connection-Allowlist"),
+            "();redirects=block;webrtc=block");
   EXPECT_TRUE(head->parsed_headers.Equals(
       network::PopulateParsedHeaders(head->headers.get(), CoreUrl())));
 

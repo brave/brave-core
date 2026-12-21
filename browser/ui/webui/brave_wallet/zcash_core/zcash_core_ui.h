@@ -8,11 +8,14 @@
 
 #include <memory>
 
-#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom-forward.h"
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "ui/webui/mojo_web_ui_controller.h"
 #include "ui/webui/untrusted_web_ui_controller.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 

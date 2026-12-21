@@ -7,9 +7,12 @@
 #define BRAVE_BROWSER_BRAVE_WALLET_ZCASH_CORE_ZCASH_CORE_PAGE_BINDING_H_
 
 #include "base/functional/callback.h"
-#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom-forward.h"
 #include "content/public/browser/web_contents_user_data.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 

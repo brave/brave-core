@@ -19,6 +19,6 @@ interface ZCashCore {
   // `input`.
   MockCall(string input) => (string? result, string? error);
 
-  // Keeps a mock request in flight until the browser test kills the renderer.
-  HoldMockCallForTesting() => (string? result, string? error);
+  // Keeps a request in flight until the browser test kills the renderer.
+  PlaceholderCallForTesting() => (string? result, string? error);
 };

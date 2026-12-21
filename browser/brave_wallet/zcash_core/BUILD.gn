@@ -11,6 +11,10 @@ source_set("zcash_core") {
   sources = [
     "zcash_core_host_controller.cc",
     "zcash_core_host_controller.h",
+    "zcash_core_network_blocker.cc",
+    "zcash_core_network_blocker.h",
+    "zcash_core_no_network_connection_allowlist_throttle.cc",
+    "zcash_core_no_network_connection_allowlist_throttle.h",
     "zcash_core_page_binding.cc",
     "zcash_core_page_binding.h",
   ]
@@ -20,8 +24,10 @@ source_set("zcash_core") {
     "//brave/components/background_web_contents/core",
     "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet/common/buildflags",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//third_party/blink/public/common",
   ]
 
   deps = [
@@ -30,6 +36,31 @@ source_set("zcash_core") {
     "//brave/components/background_web_contents/content",
     "//brave/components/brave_wallet/common:common_constants",
     "//chrome/browser/profiles:profile",
+    "//content/public/common",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "zcash_core_network_blocker_unittest.cc",
+    "zcash_core_no_network_connection_allowlist_throttle_unittest.cc",
+  ]
+  deps = [
+    ":zcash_core",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_wallet/common:common_constants",
+    "//net",
+    "//net:test_support",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//testing/gtest",
     "//url",
   ]
 }

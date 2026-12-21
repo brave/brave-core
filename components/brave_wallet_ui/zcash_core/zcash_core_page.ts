@@ -21,7 +21,7 @@ class ZCashCoreImpl implements ZCashCoreInterface {
     return { result: kMockCallPrefix + input, error: null }
   }
 
-  async holdMockCallForTesting(): Promise<{
+  async placeholderCallForTesting(): Promise<{
     result: string | null
     error: string | null
   }> {

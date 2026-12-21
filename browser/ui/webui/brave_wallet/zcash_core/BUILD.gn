@@ -16,6 +16,7 @@ source_set("zcash_core") {
     "//brave/browser/brave_wallet/zcash_core",
     "//brave/components/brave_wallet/common:common_constants",
     "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/brave_wallet_ui:resources",
     "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated",
     "//brave/components/resources:static_resources_grit",

@@ -14,10 +14,13 @@
 #include "base/sequence_checker.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/remote.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
@@ -40,8 +43,8 @@ class ZCashCoreClient {
 
   void MockCall(std::string_view input,
                 mojom::ZCashCore::MockCallCallback callback);
-  void HoldMockCallForTesting(
-      mojom::ZCashCore::HoldMockCallForTestingCallback callback);
+  void PlaceholderCallForTesting(
+      mojom::ZCashCore::PlaceholderCallForTestingCallback callback);
 
   base::WeakPtr<ZCashCoreClient> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();
@@ -50,6 +53,8 @@ class ZCashCoreClient {
   bool IsBoundForTesting() const {
     return core_.is_bound() && !launch_timer_.IsRunning();
   }
+
+  ZCashCoreLauncher* ReturnLauncherForTesting() { return launcher_.get(); }
 
  private:
   void EnsureLaunched();

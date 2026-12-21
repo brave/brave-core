@@ -248,6 +248,9 @@ source_set("unit_tests") {
       deps += [ ":external_wallets_importer" ]
     }
   }
+  if (enable_zcash_wasm_core) {
+    deps += [ "//brave/browser/brave_wallet/zcash_core:unit_tests" ]
+  }
 }
 
 source_set("browser_tests") {
@@ -309,6 +312,12 @@ source_set("browser_tests") {
         "//brave/browser/brave_wallet/zcash_core",
         "//brave/browser/ui/webui/brave_wallet/zcash_core",
         "//chrome/browser/profiles:profile",
+        "//chrome/test/base:chrome_test_utils",
+        "//ipc:mojom_constants",
+        "//net",
+        "//net:test_support",
+        "//services/network/public/cpp",
+        "//services/network/public/mojom",
       ]
     }
   }

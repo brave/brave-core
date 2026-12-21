@@ -8,16 +8,22 @@
 #include <optional>
 #include <utility>
 
+#include "base/check.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/background_web_contents/background_web_contents_factory.h"
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_page_binding.h"
 #include "brave/components/background_web_contents/content/background_web_contents_impl.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
+#include "services/network/public/cpp/features.h"
 #include "url/gurl.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
@@ -29,6 +35,11 @@ ZCashCoreHostController::~ZCashCoreHostController() {
 
 void ZCashCoreHostController::Launch(BoundCallback on_bound) {
   Shutdown();
+  // Without Connection-Allowlist, the browser does not block the page's
+  // WebRTC, navigations or redirects. Dropping `on_bound` fails the launch.
+  if (!base::FeatureList::IsEnabled(network::features::kConnectionAllowlists)) {
+    return;
+  }
   on_bound_ = std::move(on_bound);
 
   background_web_contents::CreateBackgroundWebContents(
@@ -58,9 +69,10 @@ void ZCashCoreHostController::OnBackgroundContentsCreated(
     std::unique_ptr<background_web_contents::BackgroundWebContents>
         background_web_contents,
     Profile* otr_profile) {
-  if (!on_bound_) {
-    return;
-  }
+  // Shutdown() invalidates this reply, and BindCore() can't run before the
+  // page binding is attached below.
+  CHECK(on_bound_);
+  // Guest-profile creation failed or this delegate went away.
   if (!background_web_contents || !otr_profile) {
     on_bound_.Reset();
     return;

@@ -7,6 +7,10 @@
 
 #include <utility>
 
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
+
 namespace brave_wallet {
 
 ZCashCorePageBinding::ZCashCorePageBinding(content::WebContents* web_contents,

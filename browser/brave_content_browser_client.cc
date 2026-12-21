@@ -418,8 +418,9 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/browser/ui/webui/brave_wallet/snaps_container/snaps_container_ui.h"
 #endif
 #if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/browser/brave_wallet/zcash_core/zcash_core_network_blocker.h"
+#include "brave/browser/brave_wallet/zcash_core/zcash_core_no_network_connection_allowlist_throttle.h"
 #include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
-#include "brave/components/brave_wallet/browser/zcash/zcash_core_no_network_connection_allowlist_throttle.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #endif
 #endif
@@ -1428,6 +1429,14 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     network::mojom::URLLoaderFactoryOverridePtr* factory_override,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
     bool is_for_network_service) {
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Nothing needs to see requests that never leave the browser.
+  if (brave_wallet::MaybeBlockZCashCoreNetworkFactory(
+          request_initiator, is_for_network_service, factory_builder)) {
+    return;
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+
   // TODO(iefremov): Skip proxying for certain requests?
   base::OnceCallback<void(bool)> set_bypass_redirect_checks;
   if (base::FeatureList::IsEnabled(features::kBraveRequestInfoUniquePtr)) {
@@ -1492,8 +1501,16 @@ BraveContentBrowserClient::GetWebSocketOptions(
 // request handling (e.g. ad blocking). Shared and service workers have no
 // RenderFrameHost; see crbug.com/40195467.
 bool BraveContentBrowserClient::WillInterceptWebSocket(
-    content::RenderFrameHost*,
+    content::RenderFrameHost* frame,
     content::BrowserContext*) {
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Routes the ZCash core's handshakes to CreateWebSocketWithFrameId(), which
+  // refuses them.
+  if (frame &&
+      brave_wallet::IsZCashCoreOrigin(frame->GetLastCommittedOrigin())) {
+    return true;
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
   return base::FeatureList::IsEnabled(
       features::kBraveEnableShieldsForWebSocketsFromWorkers);
 }
@@ -1506,6 +1523,15 @@ void BraveContentBrowserClient::WillCreateWebTransport(
     mojo::PendingRemote<network::mojom::WebTransportHandshakeClient>
         handshake_client,
     WillCreateWebTransportCallback callback) {
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  if (brave_wallet::IsZCashCoreOrigin(initiator_origin)) {
+    auto error = network::mojom::WebTransportError::New();
+    error->net_error = net::ERR_BLOCKED_BY_CLIENT;
+    std::move(callback).Run(std::move(handshake_client), std::move(error));
+    return;
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+
   if (auto* render_process_host =
           content::RenderProcessHost::FromID(process_id)) {
     if (ShouldBlockOnionRequest(render_process_host->GetBrowserContext(),
@@ -1592,6 +1618,15 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
     browser_context = process->GetBrowserContext();
     request_initiator = initiator_origin;
   }
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  if (brave_wallet::IsZCashCoreOrigin(request_initiator)) {
+    mojo::Remote<network::mojom::WebSocketHandshakeClient> client(
+        std::move(handshake_client));
+    client->OnFailure(std::string(), net::ERR_BLOCKED_BY_CLIENT, 0);
+    return;
+  }
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 
   if (ShouldBlockOnionRequest(browser_context, url)) {
     mojo::Remote<network::mojom::WebSocketHandshakeClient> client(

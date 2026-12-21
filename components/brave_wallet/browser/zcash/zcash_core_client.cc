@@ -15,7 +15,10 @@
 #include "base/check_op.h"
 #include "base/functional/bind.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
@@ -48,11 +51,11 @@ void ZCashCoreClient::MockCall(std::string_view input,
                             UnavailableError()));
 }
 
-void ZCashCoreClient::HoldMockCallForTesting(
-    mojom::ZCashCore::HoldMockCallForTestingCallback callback) {
+void ZCashCoreClient::PlaceholderCallForTesting(
+    mojom::ZCashCore::PlaceholderCallForTestingCallback callback) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   EnsureLaunched();
-  core_->HoldMockCallForTesting(TrackCall(
+  core_->PlaceholderCallForTesting(TrackCall(  // IN-TEST
       std::move(callback), std::optional<std::string>(), UnavailableError()));
 }
 

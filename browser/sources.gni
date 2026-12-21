@@ -391,8 +391,10 @@ if (enable_brave_wallet) {
     ]
   }
   if (enable_zcash_wasm_core) {
-    brave_chrome_browser_deps +=
-        [ "//brave/browser/ui/webui/brave_wallet/zcash_core" ]
+    brave_chrome_browser_deps += [
+      "//brave/browser/brave_wallet/zcash_core",
+      "//brave/browser/ui/webui/brave_wallet/zcash_core",
+    ]
   }
   if (enable_snap) {
     brave_chrome_browser_deps += [

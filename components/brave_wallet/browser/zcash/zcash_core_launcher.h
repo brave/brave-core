@@ -7,8 +7,11 @@
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_ZCASH_ZCASH_CORE_LAUNCHER_H_
 
 #include "base/functional/callback.h"
-#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom-forward.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
+
+static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
@@ -23,7 +26,8 @@ class ZCashCoreLauncher {
   virtual ~ZCashCoreLauncher() = default;
 
   // Starts the host, replacing a running one. `on_bound` runs once, when the
-  // page has bound the core; never if the host fails first.
+  // page has bound the core. If the host fails first, `on_bound` is dropped
+  // without running.
   virtual void Launch(BoundCallback on_bound) = 0;
 
   // Stops the host. Its mojo endpoints disconnect.
