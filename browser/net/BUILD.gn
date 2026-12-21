@@ -244,6 +244,7 @@ source_set("browser_tests") {
   }
   if (enable_extensions_core) {
     deps += [
+      "//brave/browser:brave_browser_features",
       "//chrome/browser/extensions:test_support",
       "//extensions:test_support",
       "//extensions/buildflags",

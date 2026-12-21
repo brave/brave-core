@@ -55,6 +55,8 @@
 #include "ui/base/window_open_disposition.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include "base/feature_list.h"
+#include "brave/browser/brave_browser_features.h"
 #include "extensions/common/mojom/manifest.mojom-shared.h"
 #endif  // BUILDFLAG(IS_ANDROID)
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
@@ -133,9 +135,11 @@ class BraveProxyingURLLoaderFactoryBrowserTest : public PlatformBrowserTest {
 #if BUILDFLAG(IS_ANDROID)
     // Without kBraveAndroidExtensions, which this leaves off so the WebRequest
     // proxy isn't installed, Android only allows component extensions.
-    loader.set_pack_extension(true);
-    loader.set_location(
-        extensions::mojom::ManifestLocation::kExternalComponent);
+    if (!base::FeatureList::IsEnabled(features::kBraveAndroidExtensions)) {
+      loader.set_pack_extension(true);
+      loader.set_location(
+          extensions::mojom::ManifestLocation::kExternalComponent);
+    }
 #endif  // BUILDFLAG(IS_ANDROID)
     scoped_refptr<const extensions::Extension> extension =
         loader.LoadExtension(test_extension_dir_.UnpackedPath());
