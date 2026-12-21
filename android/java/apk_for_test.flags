@@ -40,7 +40,12 @@
 }
 
 -keep class org.chromium.chrome.browser.homepage.HomepageManager {
+    <init>(...);
     *** shouldCloseAppWithZeroTabs(...);
+}
+
+-keep class org.chromium.chrome.browser.homepage.BraveHomepageManager {
+    <init>(...);
 }
 
 -keep class org.chromium.chrome.browser.ntp.NewTabPageLayout {
