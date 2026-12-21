@@ -328,9 +328,9 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, DebouncedDoesNotSpoofOmnibox) {
   for (const ui::PageTransition transition :
        {ui::PAGE_TRANSITION_TYPED, ui::PAGE_TRANSITION_AUTO_BOOKMARK,
         ui::PAGE_TRANSITION_HOME_PAGE, ui::PAGE_TRANSITION_GENERATED,
-       ui::PAGE_TRANSITION_LINK,
-       ui::PageTransitionFromInt(ui::PAGE_TRANSITION_LINK |
-                                 ui::PAGE_TRANSITION_FROM_API)}) {
+        ui::PAGE_TRANSITION_LINK,
+        ui::PageTransitionFromInt(ui::PAGE_TRANSITION_LINK |
+                                  ui::PAGE_TRANSITION_FROM_API)}) {
     SCOPED_TRACE(testing::Message() << "transition " << transition);
     NavigateToURLAndWaitForRedirects(start_url, start_url);
     ExpectNoPendingEntryWhileDebouncing(landing_url, start_url, [&] {
