@@ -1,49 +1,20 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 23a56131e3f17654eec61d54b9fdc8577657e1c4..5bfdf9a660e3bda53d0079594ba3210b7f7bb8f5 100644
+index 6b030c1f66d7a67f7a3bca718d765f5bff82ebe2..8f5f67bb41796c339cb85bfd3a4c9ec219bb5dd7 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -375,6 +375,9 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
-   custom_handlers::ProtocolHandlerRegistry* registry =
-       ProtocolHandlerRegistryFactory::GetForBrowserContext(profile_);
-   for (auto& tab : tabs) {
-+    if (BraveIsScheduledForCleanup(tab.url, profile_)) {
-+      continue;
-+    }
-     // We skip URLs that we'd have to launch an external protocol handler for.
-     // This avoids us getting into an infinite loop asking ourselves to open
-     // a URL, should the handler be (incorrectly) configured to be us. Anyone
-@@ -432,7 +435,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
-       params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
+@@ -428,6 +428,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+       params.disposition = WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
--      Navigate(&params);
-+      BraveNavigateStartupTab(tab, browser, params);
++      BraveModifyStartupTabNavigationParams(tab, browser, params);
+       Navigate(&params);
        continue;
      }
- 
-@@ -467,7 +470,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -462,6 +463,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      }
  #endif  // BUILDFLAG(ENABLE_RLZ)
  
--    Navigate(&params);
-+    BraveNavigateStartupTab(tab, browser, params);
++    BraveModifyStartupTabNavigationParams(tab, browser, params);
+     Navigate(&params);
      first_tab = false;
-   }
-   if (!browser->GetTabStripModel()->GetActiveWebContents() &&
-@@ -546,7 +549,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
-       whats_new::ShouldShowForState(local_state, promotions_enabled);
- 
-   auto result = DetermineStartupTabs(
--      StartupTabProviderImpl(), process_startup, is_incognito_or_guest,
-+      BraveStartupTabProviderImpl(), process_startup, is_incognito_or_guest,
-       is_post_crash_launch, promotions_enabled, whats_new_enabled);
-   StartupTabs tabs = std::move(result.tabs);
- 
-@@ -882,6 +885,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
- void StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast(
-     BrowserWindowInterface* browser,
-     std::string_view current_version_string) {
-+  if ((true)) return;
-   if (!browser) {
-     return;
    }
