@@ -16,9 +16,11 @@ import android.view.ViewStub;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.Callback;
 import org.chromium.base.CallbackController;
 import org.chromium.base.ContextUtils;
+import org.chromium.base.MutableFlagWithSafeDefault;
 import org.chromium.base.supplier.LazyOneshotSupplier;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
@@ -27,6 +29,7 @@ import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
+import org.chromium.base.version_info.VersionInfo;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.cc.input.BrowserControlsState;
 import org.chromium.chrome.R;
@@ -49,6 +52,7 @@ import org.chromium.chrome.browser.customtabs.FullScreenCustomTabActivity;
 import org.chromium.chrome.browser.data_sharing.DataSharingTabManager;
 import org.chromium.chrome.browser.ephemeraltab.EphemeralTabCoordinator;
 import org.chromium.chrome.browser.findinpage.FindToolbarManager;
+import org.chromium.chrome.browser.flags.ChromeFeatureMap;
 import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.glic.toolbar_button.GlicButtonDelegate;
 import org.chromium.chrome.browser.homepage.HomepageManager;
@@ -84,6 +88,7 @@ import org.chromium.chrome.browser.toolbar.bottom.BottomControlsContentDelegate;
 import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.bottom.BraveBottomControlsCoordinator;
+import org.chromium.chrome.browser.toolbar.bottom.BraveCollapsedUrlChipCoordinator;
 import org.chromium.chrome.browser.toolbar.bottom.BraveScrollingBottomViewResourceFrameLayout;
 import org.chromium.chrome.browser.toolbar.menu_button.BraveMenuButtonCoordinator;
 import org.chromium.chrome.browser.toolbar.menu_button.MenuButtonCoordinator;
@@ -187,7 +192,17 @@ public class BraveToolbarManager extends ToolbarManager
     private final Supplier<ShareDelegate> mShareDelegateSupplier;
     private final @Nullable ActionRegistry mBraveActionRegistry;
     private @Nullable BraveBottomBarActionCoordinator mBraveBottomBarActionCoordinator;
+    private @Nullable BraveCollapsedUrlChipCoordinator mBraveCollapsedUrlChipCoordinator;
 
+    // One flag object per feature per process: Flag asserts against duplicate creation in
+    // test builds, so tests constructing several ToolbarManagers share this instance.
+    private static final MutableFlagWithSafeDefault sBraveAndroidCollapsedUrlChipFlag =
+            new MutableFlagWithSafeDefault(
+                    ChromeFeatureMap.getInstance(),
+                    BraveFeatureList.BRAVE_ANDROID_COLLAPSED_URL_CHIP,
+                    // Must match the native default (kBraveAndroidCollapsedUrlChip is
+                    // FEATURE_ENABLED_BY_DEFAULT) so pre- and post-native reads agree.
+                    /* defaultValue= */ true);
     // Hub layout state provider and observer for hiding the toolbar when the hub is shown.
     // See https://github.com/brave/brave-browser/issues/57997.
     private boolean mIsHubHiding;
@@ -357,6 +372,13 @@ public class BraveToolbarManager extends ToolbarManager
         mShareDelegateSupplier = shareDelegateSupplier;
         mBraveActionRegistry = actionRegistry;
 
+        // The collapsed URL chip is device-independent (chip on phones and tablets alike), so
+        // create it unconditionally here rather than from enableBottomControls(), which
+        // upstream skips on tablets. Upstream ctor dependencies are all assigned by now.
+        PostTask.postTask(
+                TaskTraits.UI_DEFAULT,
+                mCallbackController.makeCancelable(this::initBraveCollapsedUrlChip));
+
         if (isToolbarPhone()) {
             updateBraveBottomControlsVisibility();
         }
@@ -384,18 +406,45 @@ public class BraveToolbarManager extends ToolbarManager
             mBottomControlsEnabled = true;
             if (!BottomToolbarConfiguration.isBraveBottomControlsEnabled()) {
                 super.enableBottomControls();
-                return;
+            } else {
+                // Defer bottom controls inflation to avoid ANR from GPU contention
+                // during startup. All consumers null-check the coordinator supplier.
+                // The bottom toolbar starts with visibility="gone", so the one-frame
+                // delay is imperceptible to the user. Using makeCancelable ensures
+                // the task is auto-cancelled when mCallbackController.destroy() is
+                // called during Activity teardown, preventing use-after-destroy.
+                PostTask.postTask(
+                        TaskTraits.UI_DEFAULT,
+                        mCallbackController.makeCancelable(this::initBraveBottomControls));
             }
         }
-        // Defer bottom controls inflation to avoid ANR from GPU contention
-        // during startup. All consumers null-check the coordinator supplier.
-        // The bottom toolbar starts with visibility="gone", so the one-frame
-        // delay is imperceptible to the user. Using makeCancelable ensures
-        // the task is auto-cancelled when mCallbackController.destroy() is
-        // called during Activity teardown, preventing use-after-destroy.
-        PostTask.postTask(
-                TaskTraits.UI_DEFAULT,
-                mCallbackController.makeCancelable(this::initBraveBottomControls));
+    }
+
+    /** Creates the collapsed URL chip on every device, regardless of bottom toolbar config. */
+    private void initBraveCollapsedUrlChip() {
+        if (mBraveCollapsedUrlChipCoordinator != null) return;
+        BrowserStateBrowserControlsVisibilityDelegate controlsVisibilityDelegate =
+                mBrowserControlsSizer.getBrowserVisibilityDelegate();
+        assert controlsVisibilityDelegate != null;
+        // Release-safe bail-out: `assert` is stripped in release builds, and the delegate is
+        // only null before browser-controls init, which the chip never needs to precede.
+        if (controlsVisibilityDelegate == null) return;
+        // Safe default: the chip init can run before native flags are cached, and the
+        // MutableFlagWithSafeDefault falls back to its safe default (enabled, matching native)
+        // there instead of crashing, which also keeps tests without native stable.
+        // The chip ships enabled by default on Nightly only (isCanaryBuild()); the flag
+        // is the Nightly kill-switch. The safe default stays true because the channel
+        // check already gates the pre-native window without needing native.
+        Supplier<Boolean> chipEnabled =
+                () -> VersionInfo.isCanaryBuild() && sBraveAndroidCollapsedUrlChipFlag.isEnabled();
+        mBraveCollapsedUrlChipCoordinator =
+                new BraveCollapsedUrlChipCoordinator(
+                        mActivity,
+                        mBrowserControlsSizer,
+                        mActivityTabProvider.asObservable(),
+                        chipEnabled,
+                        mFullscreenManager.getPersistentFullscreenModeSupplier(),
+                        controlsVisibilityDelegate);
     }
 
     private void initBraveBottomControls() {
@@ -658,6 +707,10 @@ public class BraveToolbarManager extends ToolbarManager
         if (mBraveBottomBarActionCoordinator != null) {
             mBraveBottomBarActionCoordinator.destroy();
             mBraveBottomBarActionCoordinator = null;
+        }
+        if (mBraveCollapsedUrlChipCoordinator != null) {
+            mBraveCollapsedUrlChipCoordinator.destroy();
+            mBraveCollapsedUrlChipCoordinator = null;
         }
     }
 
