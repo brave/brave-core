@@ -62,7 +62,7 @@ XIP_IO_CHUNK_BYTES = 1024 * 1024
 # `xcodereleases.com` aggregates every Xcode release alongside the build
 # numbers of the SDKs it bundles, and we use it as a source of truth for which
 # Xcode version/build to use.
-XCODE_RELEASES_API_URL = 'https://xcodereleases.com/api/all.json'
+XCODE_RELEASES_API_URL = 'https://xcodereleases.com/api/1/released.json'
 
 # A local cache of Xcode installs used in our infra (this bucket is not
 # accessible to the public).
@@ -362,41 +362,56 @@ class EphemeralXcode:
         target_build = mac_sdk_info.product_build_version
         data = _fetch_xcode_releases()
 
-        candidates: list[XcodeRelease] = []
+        candidates: list[tuple[XcodeRelease, bool]] = []
         for entry in data:
-            # The catalog lists other products (Swift Playgrounds, Command Line
-            # Tools, ...) alongside Xcode; we only care about Xcode entries.
+            # The catalog lists other products (e.g. `Xcode Tools`) and the
+            # separate arm64-only `Xcode (Apple Silicon)` listings alongside
+            # Xcode; we only care about the plain Xcode entries.
             if entry.get('name') != 'Xcode':
                 continue
-            version = entry['version']
-            # Only final releases: the `release` object carries a truthy
-            # `release` key. Betas (`{'beta': N}`), release candidates
-            # (`{'rc': N}`), GM seeds, etc. all lack it and are skipped.
-            if not (version.get('release') or {}).get('release'):
+            # Only final releases. Golden masters (`gm`), betas and release
+            # candidates have a different `releaseKind`.
+            if (entry.get('releaseKind') or {}).get('name') != 'release':
                 continue
             # Xcode releases from before the catalog tracked bundled SDKs at
-            # all (Xcode 2.x-6.x) have no `sdks` key whatsoever.
-            macos_sdks = (entry.get('sdks') or {}).get('macOS') or []
-            if not any(sdk.get('build') == target_build for sdk in macos_sdks):
+            # all (Xcode 2.x-6.x) have a missing or null `sdks`.
+            if not any(
+                sdk.get('platform') == 'macOS'
+                and (sdk.get('version') or {}).get('build') == target_build
+                for sdk in entry.get('sdks') or []
+            ):
                 continue
-            url = ((entry.get('links') or {}).get('download') or {}).get('url')
-            if not url:
-                continue
-            candidates.append(
-                XcodeRelease(
-                    version=version.get('number'),
-                    build=version.get('build'),
-                    download_url=url,
-                    xip_filename=url.rsplit('/', 1)[-1],
-                    sha1=entry['checksums']['sha1'],
+            version = entry['version']
+            # Each Xcode link is one downloadable archive carrying its own
+            # checksum. Only `.xip` archives can be expanded here; newer
+            # releases may also list a `.aea` or a `.dmg`.
+            for link in entry.get('links') or []:
+                url = link.get('url') or ''
+                sha1 = (link.get('checksums') or {}).get('sha1')
+                if (
+                    (link.get('kind') or {}).get('name') != 'Xcode'
+                    or not url.endswith('.xip')
+                    or not sha1
+                ):
+                    continue
+                candidates.append(
+                    (
+                        XcodeRelease(
+                            version=version['number'],
+                            build=version['build'],
+                            download_url=url,
+                            xip_filename=url.rsplit('/', 1)[-1],
+                            sha1=sha1,
+                        ),
+                        'x86_64' in (link.get('architectures') or []),
+                    )
                 )
-            )
 
-        # Brave mirrors the Universal package. That's the default. Only if no
-        # Universal archive is listed do we consider the remaining
-        # (e.g. arm64-only) candidates.
-        universal = [c for c in candidates if 'Universal' in c.xip_filename]
-        chosen = universal or candidates
+        # Brave mirrors the Universal package (the one that also runs on
+        # Intel). That's the default. Only if no Universal archive is listed
+        # do we consider the remaining (e.g. arm64-only) candidates.
+        universal = [r for r, is_universal in candidates if is_universal]
+        chosen = universal or [r for r, _ in candidates]
         if not chosen:
             raise RuntimeError(
                 f'No released Xcode on {XCODE_RELEASES_API_URL} bundles macOS '

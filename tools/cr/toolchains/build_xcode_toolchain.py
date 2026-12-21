@@ -17,7 +17,7 @@ vpython3 tools/cr/toolchains/build_xcode_toolchain.py \
 What it does in summary:
 
   1. Reads the macOS SDK build Chromium pins in `build/config/mac/mac_sdk.gni`
-     at `--chromium-tag`, then consults `https://xcodereleases.com/api/all.json`
+     at `--chromium-tag`, then consults `https://xcodereleases.com/api/1/released.json`
      to map that SDK build to the exact released Xcode (version, build and
      `.xip` filename) that shipped it.
   2. Deploys that Xcode: reuses one already expanded on the node (keyed by
