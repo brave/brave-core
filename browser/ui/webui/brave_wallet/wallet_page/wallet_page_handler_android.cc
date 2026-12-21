@@ -16,6 +16,7 @@
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
 
@@ -62,11 +63,16 @@ void WalletPageHandler::OpenTab(const GURL& url) {
     return;
   }
 
-  wc->OpenURL(content::OpenURLParams(
-                  url, content::Referrer(),
-                  ui::mojom::WindowOpenDisposition::kNewForegroundTab,
-                  ui::PageTransition::PAGE_TRANSITION_LINK, false),
-              /*navigation_handle_callback=*/{});
+  content::OpenURLParams params(
+      url, content::Referrer(),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui::PageTransition::PAGE_TRANSITION_LINK,
+      /*is_renderer_initiated=*/false);
+  // These URLs can come from websites, e.g. the block explorer of a network a
+  // dApp added, so open them as a cross-site link would be: without
+  // SameSite=Strict cookies.
+  params.initiator_origin = url::Origin();
+  wc->OpenURL(params, /*navigation_handle_callback=*/{});
 }
 
 }  // namespace brave_wallet
