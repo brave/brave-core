@@ -6,7 +6,9 @@
 #ifndef BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 #define BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/weak_ptr.h"
@@ -169,7 +171,7 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   // SpeedreaderDelegate:
   bool IsPageDistillationAllowed() override;
-  bool IsPageContentPresent() override;
+  bool IsPageContentFor(int64_t navigation_id, const GURL& url) override;
   std::string TakePageContent() override;
   void OnDistillComplete(DistillationResult result) override;
   void OnDistilledDocumentSent() override;
@@ -197,6 +199,8 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   void OnGetDocumentSource(bool success, std::string html);
 
+  void DropSingleShowContent();
+
   void TransitStateTo(const DistillState& desired_state,
                       bool no_reload = false);
 
@@ -212,6 +216,11 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   std::string single_show_content_;
   GURL single_show_content_url_;
+  // Set when Speedreader has requested the reload which shows the content and
+  // the reload hasn't started yet.
+  bool single_show_content_reload_pending_ = false;
+  // The reload the content is bound to, once it has started.
+  std::optional<int64_t> single_show_content_navigation_id_;
 
   DistillState distill_state_{ViewOriginal()};
 
