@@ -5,6 +5,8 @@
 
 #include "chrome/browser/policy/configuration_policy_handler_list_factory.h"
 
+#include <memory>
+
 #include "brave/browser/policy/brave_simple_policy_map.h"
 #include "brave/browser/policy/handlers/brave_adblock_policy_handler.h"
 #include "brave/browser/policy/handlers/brave_fingerprinting_v2_policy_handler.h"
@@ -12,29 +14,24 @@
 #include "brave/browser/policy/handlers/brave_referrers_policy_handler.h"
 #include "brave/browser/policy/handlers/brave_remember_1p_storage_policy_handler.h"
 #include "components/policy/core/browser/configuration_policy_handler.h"
-
-#define BuildHandlerList BuildHandlerList_ChromiumImpl
-#include <chrome/browser/policy/configuration_policy_handler_list_factory.cc>
-#undef BuildHandlerList
+#include "components/policy/core/browser/configuration_policy_handler_list.h"
 
 namespace policy {
+namespace {
 
-std::unique_ptr<ConfigurationPolicyHandlerList> BuildHandlerList(
-    const Schema& chrome_schema) {
-  std::unique_ptr<ConfigurationPolicyHandlerList> handlers =
-      BuildHandlerList_ChromiumImpl(chrome_schema);
-
+void AddBraveHandlers(ConfigurationPolicyHandlerList& handlers) {
   for (const auto& entry : kBraveSimplePolicyMap) {
-    handlers->AddHandler(entry.CreateHandler());
+    handlers.AddHandler(entry.CreateHandler());
   }
 
-  handlers->AddHandler(std::make_unique<BraveAdblockPolicyHandler>());
-  handlers->AddHandler(std::make_unique<BraveFingerprintingV2PolicyHandler>());
-  handlers->AddHandler(std::make_unique<BraveHttpsUpgradePolicyHandler>());
-  handlers->AddHandler(std::make_unique<BraveReferrersPolicyHandler>());
-  handlers->AddHandler(std::make_unique<BraveRemember1PStoragePolicyHandler>());
-
-  return handlers;
+  handlers.AddHandler(std::make_unique<BraveAdblockPolicyHandler>());
+  handlers.AddHandler(std::make_unique<BraveFingerprintingV2PolicyHandler>());
+  handlers.AddHandler(std::make_unique<BraveHttpsUpgradePolicyHandler>());
+  handlers.AddHandler(std::make_unique<BraveReferrersPolicyHandler>());
+  handlers.AddHandler(std::make_unique<BraveRemember1PStoragePolicyHandler>());
 }
 
+}  // namespace
 }  // namespace policy
+
+#include <chrome/browser/policy/configuration_policy_handler_list_factory.cc>
