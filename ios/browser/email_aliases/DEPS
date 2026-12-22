@@ -1,4 +1,6 @@
 include_rules = [
+  "+brave/components/brave_account",
   "+brave/components/email_aliases",
+  "+brave/ios/browser/brave_account",
   "+brave/ios/components/prefs",
 ]

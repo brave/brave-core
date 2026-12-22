@@ -1,3 +1,5 @@
 include_rules = [
   "+brave/components/brave_account/features.h",
+  "+brave/components/email_aliases/buildflags",
+  "+brave/components/email_aliases/features.h",
 ]

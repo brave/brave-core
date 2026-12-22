@@ -1179,54 +1179,73 @@ class SettingsViewController: TableViewController {
   }
 
   private lazy var autofillSection: Static.Section = {
-    return Section(
-      header: .title(Strings.Autofill.settingsSectionTitle),
-      rows: [
-        Row(
-          text: Strings.Autofill.managePasswordsTitle,
-          selection: { [unowned self] in
-            let configuration = BraveWebViewConfiguration(profile: braveCore.profile)
-            if let autofillDataManager = configuration.autofillDataManager {
-              let viewModel = ManagePasswordsViewModel(autofillDataManager: autofillDataManager)
-              let controller = UIHostingController(
-                rootView:
-                  ManagePasswordsView(viewModel: viewModel)
-                  .environment(
-                    \.openURL,
-                    OpenURLAction { [weak self] url in
-                      self?.settingsDelegate?.settingsOpenURLInNewTab(url)
-                      return .handled
-                    }
-                  )
-                  // Failed privacy-lock auth must exit the entire navigation flow: `dismiss` only pops the
-                  // top SwiftUI screen, so from second order stack i.e detail/group
-                  // we would not return to settings. `popToViewController` unwinds every `NavigationLink`-pushed host;
-                  .environment(
-                    \.autofillPrivacyLockExitOnFailure,
-                    AutofillPrivacyLockExitOnFailureAction { [weak self] in
-                      guard let self, let nav = self.navigationController else { return }
-                      nav.popToViewController(self, animated: true)
-                    }
-                  )
-              )
+    var rows: [Row] = [
+      Row(
+        text: Strings.Autofill.managePasswordsTitle,
+        selection: { [unowned self] in
+          let configuration = BraveWebViewConfiguration(profile: braveCore.profile)
+          if let autofillDataManager = configuration.autofillDataManager {
+            let viewModel = ManagePasswordsViewModel(autofillDataManager: autofillDataManager)
+            let controller = UIHostingController(
+              rootView:
+                ManagePasswordsView(viewModel: viewModel)
+                .environment(
+                  \.openURL,
+                  OpenURLAction { [weak self] url in
+                    self?.settingsDelegate?.settingsOpenURLInNewTab(url)
+                    return .handled
+                  }
+                )
+                // Failed privacy-lock auth must exit the entire navigation flow: `dismiss` only pops the
+                // top SwiftUI screen, so from second order stack i.e detail/group
+                // we would not return to settings. `popToViewController` unwinds every `NavigationLink`-pushed host;
+                .environment(
+                  \.autofillPrivacyLockExitOnFailure,
+                  AutofillPrivacyLockExitOnFailureAction { [weak self] in
+                    guard let self, let nav = self.navigationController else { return }
+                    nav.popToViewController(self, animated: true)
+                  }
+                )
+            )
 
-              navigationController?.pushViewController(controller, animated: true)
-            } else {
-              let loginsPasswordsViewController = LoginListViewController(
-                passwordAPI: passwordAPI,
-                windowProtection: windowProtection
-              )
-              loginsPasswordsViewController.settingsDelegate = self.settingsDelegate
-              self.navigationController?.pushViewController(
-                loginsPasswordsViewController,
-                animated: true
-              )
-            }
+            navigationController?.pushViewController(controller, animated: true)
+          } else {
+            let loginsPasswordsViewController = LoginListViewController(
+              passwordAPI: passwordAPI,
+              windowProtection: windowProtection
+            )
+            loginsPasswordsViewController.settingsDelegate = self.settingsDelegate
+            self.navigationController?.pushViewController(
+              loginsPasswordsViewController,
+              animated: true
+            )
+          }
+        },
+        image: UIImage(braveSystemNamed: "leo.key"),
+        accessory: .disclosureIndicator
+      )
+    ]
+
+    if IsEmailAliasesEnabled(braveCore.profile.prefs) {
+      rows.append(
+        Row(
+          text: L10nUtils.string(messageId: .SETTINGS_EMAIL_ALIASES_LABEL),
+          selection: { [unowned self] in
+            let page = EmailAliasesWebUIController(profile: braveCore.profile)
+            (navigationController ?? self).present(
+              UINavigationController(rootViewController: page),
+              animated: true
+            )
           },
-          image: UIImage(braveSystemNamed: "leo.key"),
+          image: UIImage(braveSystemNamed: "leo.email-shield"),
           accessory: .disclosureIndicator
         )
-      ]
+      )
+    }
+
+    return Section(
+      header: .title(Strings.Autofill.settingsSectionTitle),
+      rows: rows
     )
   }()
 
