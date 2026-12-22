@@ -226,7 +226,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &features::kReadAnythingOmniboxChip,
 #endif
       &features::kRoundedIcons,
-      &features::kSCTAuditingHashdance,
       &features::kServiceWorkerAutoPreload,
       &features::kSkillsEnabled,
       &features::kTabHoverCardImages,
