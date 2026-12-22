@@ -46,11 +46,27 @@ by each navigation and fixed for the lifetime of the document it creates.
   doesn't matter which frame or tab started it, or whether the browser did.
 
 - **Address-bar, bookmark or search navigation to another site:** has no opener
-  if the tab has already committed a navigation, because Chromium then moves the
-  tab to a new browsing context group. The resulting document, and later
-  documents in that tab, no longer inherit from the opener. A window still on
-  the `about:blank` page it was opened at hasn't committed a navigation, and
-  Chromium never moves a tab to a new group for a `data:` or `file:` URL.
+  if Chromium moves the tab to a new browsing context group for it. The
+  resulting document, and later documents in that tab, no longer inherit from
+  the opener. Brave follows Chromium's decision, including its exceptions.
+
+  Chromium started moving tabs to a new group on these navigations to avoid
+  unneeded process sharing, treating them as a sign that it's OK to break the
+  opener relationship ([crbug.com/803367](https://crbug.com/803367),
+  [7e26ecaa672c0](https://chromium.googlesource.com/chromium/src/+/7e26ecaa672c0)).
+  It keeps the tab in its group:
+
+  - for `data:` and `file:` URLs;
+  - for a URL on the same site;
+  - if the tab hasn't committed a navigation yet, such as a window that is still
+    on the `about:blank` page it was opened at. Chromium added this condition so
+    that the first New Tab Page could use the spare renderer
+    ([crbug.com/1094088](https://crbug.com/1094088),
+    [eb70e975cc73a](https://chromium.googlesource.com/chromium/src/+/eb70e975cc73a)).
+    As a side effect, typing a URL in such a window, even one on another site,
+    keeps it connected to its opener, so it keeps its inherited origin. Once the
+    window has committed any navigation, typing a URL on another site ends
+    inheritance.
 
 - **Later changes:** once set, a document's settings origin doesn't change, even
   if the opener later navigates, changes its fragment, removes the opening
@@ -789,13 +805,49 @@ window.open('about:blank') // opens tab 2
 
 **Step 4.** Tab 2: enter `https://c.com/page.html` in the address bar.
 
+<a id="sso-aa135a"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Tab 2's address bar then navigates it to a c.com page, and that page navigates tab 2 to `about:blank?after`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?after` page. The
+address bar navigation keeps the inherited origin because tab 2 hadn't committed
+a navigation yet: Chromium doesn't move a window that is still on the
+`about:blank` page it was opened at to a new browsing context group
+([crbug.com/1094088](https://crbug.com/1094088)).
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('about:blank') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `https://c.com/page.html` in the address bar.
+
+**Step 5.** Tab 2, c.com page: run
+
+```js
+location = 'about:blank?after'
+```
+
 <a id="sso-30c509"></a>
 
 ### Tab 1 is on an a.com page with a b.com iframe. The b.com iframe opens tab 2 at `about:blank`. Tab 2's address bar then navigates it to `about:blank`.
 
-**Expected:** a.com, for a fetch from tab 2's new `about:blank` page. Tab 2 is
-still on the `about:blank` page it was opened at, so the address bar navigation
-keeps it in tab 1's browsing context group.
+**Expected:** a.com, for a fetch from tab 2's new `about:blank` page. The
+address bar navigation keeps the inherited origin because tab 2 hadn't committed
+a navigation yet: Chromium doesn't move a window that is still on the
+`about:blank` page it was opened at to a new browsing context group
+([crbug.com/1094088](https://crbug.com/1094088)).
 
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
@@ -820,8 +872,11 @@ window.open('about:blank') // opens tab 2
 ### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Tab 2 navigates itself to `about:blank?before`, its address bar then navigates it to a c.com page, and that page navigates tab 2 to `about:blank?after`.
 
 **Expected:** Default shield settings, for a fetch from tab 2's
-`about:blank?after` page. The address bar navigation moves tab 2 to a new
-browsing context group. Going Back to `about:blank?before` still gives a.com.
+`about:blank?after` page. Tab 2 committed `about:blank?before` first, so the
+address bar navigation to another site moves it to a new browsing context group
+and ends inheritance. Without step 4, tab 2 would keep a.com, as in
+[this scenario](#sso-aa135a). Going Back to `about:blank?before` still gives
+a.com.
 
 **Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
 
