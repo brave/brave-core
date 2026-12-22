@@ -1,19 +1,17 @@
 diff --git a/content/browser/renderer_host/render_frame_host_manager.cc b/content/browser/renderer_host/render_frame_host_manager.cc
-index 5d4b9305128d3c741f9fe53b9fe43ad740318635..f6f6706980caf3a9f0cb9d73962152221aebdefb 100644
+index 5d4b9305128d3c741f9fe53b9fe43ad740318635..cde0d0d2b13e07309fbd8fdeb11583c18d14009e 100644
 --- a/content/browser/renderer_host/render_frame_host_manager.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager.cc
-@@ -2933,7 +2933,9 @@ RenderFrameHostManager::ShouldSwapBrowsingInstancesForNavigation(
+@@ -2933,7 +2933,7 @@ RenderFrameHostManager::ShouldSwapBrowsingInstancesForNavigation(
        IsBrowsingInstanceSwapAllowedForPageTransition(transition,
                                                       destination_url) &&
        render_frame_host_->has_committed_any_navigation()) {
 -    return BrowsingContextGroupSwap::CreateSecuritySwap();
-+    auto swap = BrowsingContextGroupSwap::CreateSecuritySwap();
-+    swap.set_swapped_for_page_transition(true);
-+    return swap;
++    return BrowsingContextGroupSwap::CreateSecuritySwapForPageTransition();
    }
  
    // Experimental mode to swap BrowsingInstances on most navigations when there
-@@ -3135,7 +3137,9 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
+@@ -3135,7 +3135,9 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(
        GetNavigationController().GetBrowserContext();
    const GURL& last_successful_url = render_frame_host_->last_successful_url();
    const GURL& current_effective_url =

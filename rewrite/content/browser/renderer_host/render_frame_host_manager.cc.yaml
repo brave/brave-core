@@ -19,14 +19,13 @@ substitutions:
                                                       dest_url_info.url)
 
   - description: |-
-      Mark the swap for typed, bookmark and search navigations.
+      Create the swap for typed, bookmark and search navigations so it records
+      its page transition.
 
       Brave drops a tab's inherited Shields settings origin on this swap, but
       not on the other swaps `ShouldSwapBrowsingInstancesForNavigation` chooses.
     regex:
       re_pattern: |-
-        (IsBrowsingInstanceSwapAllowedForPageTransition\([^{]+\{\s+)return BrowsingContextGroupSwap::CreateSecuritySwap\(\);
+        (IsBrowsingInstanceSwapAllowedForPageTransition\([^{]+\{\s+return BrowsingContextGroupSwap::CreateSecuritySwap)\(\);
       replace: |-
-        \1auto swap = BrowsingContextGroupSwap::CreateSecuritySwap();
-            swap.set_swapped_for_page_transition(true);
-            return swap;
+        \1ForPageTransition();
