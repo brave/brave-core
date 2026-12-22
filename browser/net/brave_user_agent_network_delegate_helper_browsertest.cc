@@ -15,9 +15,8 @@
 #include "brave/components/brave_user_agent/common/brand_names.h"
 #include "brave/components/brave_user_agent/common/features.h"
 #include "brave/components/constants/brave_paths.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -51,7 +50,7 @@ std::unique_ptr<::net::test_server::HttpResponse> CreateBasicHttpResponse(
 }
 
 class BraveUserAgentNetworkDelegateBrowserTest
-    : public InProcessBrowserTest,
+    : public PlatformBrowserTest,
       public ::testing::WithParamInterface<bool> {
  public:
   BraveUserAgentNetworkDelegateBrowserTest() {
@@ -65,7 +64,7 @@ class BraveUserAgentNetworkDelegateBrowserTest
   }
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     if (GetParam()) {
       // Add excepted domains for testing
       auto* exceptions =
@@ -97,6 +96,9 @@ class BraveUserAgentNetworkDelegateBrowserTest
   void StartTracking();
   const std::vector<HeaderCapture>& header_capture();
   net::EmbeddedTestServer& https_server();
+  content::WebContents* web_contents() {
+    return chrome_test_utils::GetActiveWebContents(this);
+  }
   void RunBrandHeaderTest(const std::string& domain, const std::string& path);
   void NavigateAndWait(const GURL& url);
   void ExpectBrands(const std::string& brands,
@@ -232,11 +234,9 @@ BraveUserAgentNetworkDelegateBrowserTest::https_server() {
 
 void BraveUserAgentNetworkDelegateBrowserTest::NavigateAndWait(
     const GURL& url) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-  auto* rfh = browser()
-                  ->tab_strip_model()
-                  ->GetActiveWebContents()
-                  ->GetPrimaryMainFrame();
+  // Some URLs redirect, so don't expect to commit `url` itself.
+  content::NavigateToURLBlockUntilNavigationsComplete(web_contents(), url, 1);
+  auto* rfh = web_contents()->GetPrimaryMainFrame();
   ASSERT_TRUE(content::ExecJs(rfh, R"(
     new Promise(resolve => {
       if (document.readyState === 'complete') resolve();
@@ -281,8 +281,7 @@ void BraveUserAgentNetworkDelegateBrowserTest::ExpectUserAgentDataBrands(
     const std::string& domain,
     bool allows_brave_brand) {
   NavigateAndWait(https_server().GetURL(domain, "/" + domain + "/simple.html"));
-  ExpectBrandsInFrame(browser()->tab_strip_model()->GetActiveWebContents(),
-                      allows_brave_brand);
+  ExpectBrandsInFrame(web_contents(), allows_brave_brand);
 }
 
 void BraveUserAgentNetworkDelegateBrowserTest::RunBrandHeaderTest(
@@ -332,10 +331,7 @@ IN_PROC_BROWSER_TEST_P(BraveUserAgentNetworkDelegateBrowserTest,
 IN_PROC_BROWSER_TEST_P(BraveUserAgentNetworkDelegateBrowserTest,
                        UserAgentDataBrandsInIframeFollowsTopFrame) {
   NavigateAndWait(https_server().GetURL("a.test", "/a.test/simple.html"));
-  content::RenderFrameHost* main_frame = browser()
-                                             ->tab_strip_model()
-                                             ->GetActiveWebContents()
-                                             ->GetPrimaryMainFrame();
+  content::RenderFrameHost* main_frame = web_contents()->GetPrimaryMainFrame();
   ASSERT_TRUE(content::ExecJs(
       main_frame, content::JsReplace(
                       R"(
@@ -356,10 +352,7 @@ IN_PROC_BROWSER_TEST_P(BraveUserAgentNetworkDelegateBrowserTest,
 IN_PROC_BROWSER_TEST_P(BraveUserAgentNetworkDelegateBrowserTest,
                        UserAgentDataBrandsInDedicatedWorker) {
   NavigateAndWait(https_server().GetURL("a.test", "/a.test/simple.html"));
-  content::RenderFrameHost* main_frame = browser()
-                                             ->tab_strip_model()
-                                             ->GetActiveWebContents()
-                                             ->GetPrimaryMainFrame();
+  content::RenderFrameHost* main_frame = web_contents()->GetPrimaryMainFrame();
   const content::EvalJsResult result = content::EvalJs(main_frame, R"(
         new Promise(resolve => {
           const source = `Promise.all([

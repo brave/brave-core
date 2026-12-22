@@ -22,13 +22,16 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/common/referrer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/http/http_request_headers.h"
@@ -36,6 +39,7 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -43,6 +47,8 @@
 #include "brave/browser/tor/tor_profile_manager.h"
 #include "brave/components/tor/tor_navigation_throttle.h"
 #include "brave/net/proxy_resolution/proxy_config_service_tor.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #endif
 
 namespace {
@@ -62,13 +68,13 @@ std::unique_ptr<net::test_server::HttpResponse> HandlePingScriptRequest(
 
 }  // namespace
 
-class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
+class BraveSiteHacksNetworkDelegateBrowserTest : public PlatformBrowserTest {
  public:
   BraveSiteHacksNetworkDelegateBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
 
@@ -126,7 +132,7 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
     net::ProxyConfigServiceTor::SetBypassTorProxyConfigForTesting(false);
     tor::TorNavigationThrottle::SetSkipWaitForTorConnectedForTesting(false);
 #endif
-    InProcessBrowserTest::TearDownOnMainThread();
+    PlatformBrowserTest::TearDownOnMainThread();
   }
 
   void HandleRequest(const net::test_server::HttpRequest& request) {
@@ -155,24 +161,29 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
     seen_urls_.push_back(request.GetURL());
   }
 
+  Profile* GetProfile() { return chrome_test_utils::GetProfile(this); }
+
+  content::WebContents* web_contents() {
+    return chrome_test_utils::GetActiveWebContents(this);
+  }
+
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(
-        browser()->GetProfile());
+    return HostContentSettingsMapFactory::GetForProfile(GetProfile());
   }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
-    InProcessBrowserTest::SetUpCommandLine(command_line);
+    PlatformBrowserTest::SetUpCommandLine(command_line);
     mock_cert_verifier_.SetUpCommandLine(command_line);
   }
 
   void SetUpInProcessBrowserTestFixture() override {
-    InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
+    PlatformBrowserTest::SetUpInProcessBrowserTestFixture();
     mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
   }
 
   void TearDownInProcessBrowserTestFixture() override {
     mock_cert_verifier_.TearDownInProcessBrowserTestFixture();
-    InProcessBrowserTest::TearDownInProcessBrowserTestFixture();
+    PlatformBrowserTest::TearDownInProcessBrowserTestFixture();
     testing_filter_rules_.reset();
   }
 
@@ -270,7 +281,7 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
   }
 
   bool LoadThirdPartyScript(const GURL& script_url) {
-    return content::EvalJs(contents(browser()),
+    return content::EvalJs(web_contents(),
                            content::JsReplace(R"(
                  new Promise((resolve) => {
                    const script = document.createElement('script');
@@ -288,17 +299,22 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
 
   net::test_server::EmbeddedTestServer& https_server() { return https_server_; }
 
+#if BUILDFLAG(ENABLE_TOR)
   content::WebContents* contents(BrowserWindowInterface* browser) {
     return browser->tab_strip_model()->GetActiveWebContents();
   }
+#endif
 
-  void NavigateToURLAndWaitForRedirects(BrowserWindowInterface* browser,
+  void NavigateToURLAndWaitForRedirects(content::WebContents* web_contents,
                                         const GURL& original_url,
                                         const GURL& landing_url) {
-    ui_test_utils::UrlLoadObserver load_complete(landing_url);
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser, original_url));
+    content::TestNavigationObserver load_complete(landing_url);
+    load_complete.WatchExistingWebContents();
+    web_contents->GetController().LoadURL(original_url, content::Referrer(),
+                                          ui::PAGE_TRANSITION_TYPED,
+                                          std::string());
     load_complete.Wait();
-    EXPECT_EQ(contents(browser)->GetLastCommittedURL(), landing_url);
+    EXPECT_EQ(web_contents->GetLastCommittedURL(), landing_url);
   }
 
  private:
@@ -340,27 +356,26 @@ class BraveSiteHacksNetworkDelegateBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
                        QueryStringFilterDoesNotSendThirdPartyCookies) {
   brave_shields::SetCookieControlType(
-      content_settings(), browser()->GetProfile()->GetPrefs(),
+      content_settings(), GetProfile()->GetPrefs(),
       brave_shields::ControlType::BLOCK_THIRD_PARTY, GURL());
 
   const GURL cookie_url = https_server().GetURL(
       "b.com", "/set-cookie?tp_none=1;SameSite=None;Secure");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), cookie_url));
-  EXPECT_EQ("tp_none=1",
-            content::GetCookies(browser()->GetProfile(), cookie_url));
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), cookie_url));
+  EXPECT_EQ("tp_none=1", content::GetCookies(GetProfile(), cookie_url));
 
   const GURL first_party_url =
       landing_url("fbclid=1", https_server().GetURL("b.com", "/simple.html"));
   const GURL filtered_first_party_url =
       https_server().GetURL("b.com", "/simple.html");
-  NavigateToURLAndWaitForRedirects(browser(), first_party_url,
+  NavigateToURLAndWaitForRedirects(web_contents(), first_party_url,
                                    filtered_first_party_url);
   EXPECT_TRUE(RequestedUrl(filtered_first_party_url));
   EXPECT_THAT(last_cookie(filtered_first_party_url),
               testing::HasSubstr("tp_none=1"));
 
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(
-      browser(), https_server().GetURL("a.com", "/simple.html")));
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(), https_server().GetURL("a.com", "/simple.html")));
 
   const GURL filtered_script =
       landing_url("fbclid=1", https_server().GetURL("b.com", "/ping.js"));
@@ -408,7 +423,7 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
 
   for (auto [input, output] : std::views::zip(kInputs, kOutputs)) {
     NavigateToURLAndWaitForRedirects(
-        browser(),
+        web_contents(),
         url(landing_url(input, simple_landing_url()), cross_site_url()),
         landing_url(output, simple_landing_url()));
   }
@@ -417,7 +432,7 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
 IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
                        QueryStringCrossSitePost) {
   NavigateToURLAndWaitForRedirects(
-      browser(),
+      web_contents(),
       url(landing_url("fbclid=1", simple_landing_url()), cross_site_post_url()),
       landing_url("fbclid=1", simple_landing_url()));
 }
@@ -431,8 +446,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   for (auto input : kInputs) {
     const GURL dest_url = landing_url(input, simple_landing_url());
     brave_shields::SetBraveShieldsEnabled(content_settings(), false, dest_url);
-    NavigateToURLAndWaitForRedirects(browser(), url(dest_url, cross_site_url()),
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(web_contents(),
+                                     url(dest_url, cross_site_url()), dest_url);
   }
 }
 
@@ -444,12 +459,10 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   const GURL iframe_url = landing_url("fbclid=1", simple_landing_url());
   brave_shields::SetBraveShieldsEnabled(content_settings(), false, parent_url);
 
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), parent_url));
-  ASSERT_TRUE(
-      content::NavigateIframeToURL(contents(browser()), "test", iframe_url));
-  EXPECT_EQ(
-      iframe_url,
-      content::ChildFrameAt(contents(browser()), 0)->GetLastCommittedURL());
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), parent_url));
+  ASSERT_TRUE(content::NavigateIframeToURL(web_contents(), "test", iframe_url));
+  EXPECT_EQ(iframe_url,
+            content::ChildFrameAt(web_contents(), 0)->GetLastCommittedURL());
 }
 
 // Shields up on the embedding page filter its cross-site iframes, even when
@@ -460,12 +473,10 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   const GURL iframe_url = landing_url("fbclid=1", simple_landing_url());
   brave_shields::SetBraveShieldsEnabled(content_settings(), false, iframe_url);
 
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), parent_url));
-  ASSERT_TRUE(
-      content::NavigateIframeToURL(contents(browser()), "test", iframe_url));
-  EXPECT_EQ(
-      simple_landing_url(),
-      content::ChildFrameAt(contents(browser()), 0)->GetLastCommittedURL());
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), parent_url));
+  ASSERT_TRUE(content::NavigateIframeToURL(web_contents(), "test", iframe_url));
+  EXPECT_EQ(simple_landing_url(),
+            content::ChildFrameAt(web_contents(), 0)->GetLastCommittedURL());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
@@ -479,7 +490,7 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
 
   for (auto input : kInputs) {
     NavigateToURLAndWaitForRedirects(
-        browser(),
+        web_contents(),
         url(landing_url(input, simple_landing_url()), same_site_url()),
         landing_url(input, simple_landing_url()));
   }
@@ -505,7 +516,7 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
     // Same-site navigations to a cross-site redirect go through the query
     // filter.
     NavigateToURLAndWaitForRedirects(
-        browser(),
+        web_contents(),
         url(landing_url(input, redirect_to_cross_site_landing_url()),
             same_site_url()),
         landing_url(output, simple_landing_url()));
@@ -523,7 +534,7 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
     // Same-site navigations to a same-site redirect are exempted from the query
     // filter.
     NavigateToURLAndWaitForRedirects(
-        browser(),
+        web_contents(),
         url(landing_url(input, redirect_to_same_site_landing_url()),
             same_site_url()),
         landing_url(input, simple_landing_url()));
@@ -550,10 +561,9 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
 
   for (const auto [input, output] : std::views::zip(kInputs, kOutputs)) {
     // Direct navigations go through the query filter.
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(
-        browser(), landing_url(input, simple_landing_url())));
-    EXPECT_EQ(contents(browser())->GetLastCommittedURL(),
-              landing_url(output, simple_landing_url()));
+    ASSERT_TRUE(content::NavigateToURL(
+        web_contents(), landing_url(input, simple_landing_url()),
+        landing_url(output, simple_landing_url())));
   }
 }
 
@@ -563,14 +573,14 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   net::ProxyConfigServiceTor::SetBypassTorProxyConfigForTesting(true);
   tor::TorNavigationThrottle::SetSkipWaitForTorConnectedForTesting(true);
   BrowserWindowInterface* tor_browser =
-      TorProfileManager::SwitchToTorProfile(browser()->GetProfile());
+      TorProfileManager::SwitchToTorProfile(GetProfile());
 
   // Same-origin navigations
   {
     const GURL dest_url = reflect_referrer_same_origin_url();
     const GURL same_origin_test_url = url(dest_url, onion_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, same_origin_test_url,
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     same_origin_test_url, dest_url);
     EXPECT_EQ(last_referrer(dest_url), same_origin_test_url.spec());
     EXPECT_EQ(last_origin(dest_url), "");
 
@@ -578,8 +588,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
     const GURL intermediate_url = reflect_referrer_same_origin_redirect_url();
     const GURL same_origin_redirect_test_url =
         url(intermediate_url, onion_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, same_origin_redirect_test_url,
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     same_origin_redirect_test_url, dest_url);
     EXPECT_EQ(last_referrer(dest_url), same_origin_redirect_test_url.spec());
     EXPECT_EQ(last_origin(dest_url), "");
   }
@@ -587,8 +597,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
     // POST
     const GURL dest_url = reflect_referrer_same_origin_url();
     const GURL same_origin_test_url = url(dest_url, onion_post_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, same_origin_test_url,
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     same_origin_test_url, dest_url);
     EXPECT_EQ(last_referrer(dest_url), same_origin_test_url.spec());
     std::string full_origin =
         url::Origin::Create(same_origin_test_url).GetURL().spec();
@@ -599,8 +609,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
     const GURL intermediate_url = reflect_referrer_same_origin_redirect_url();
     const GURL same_origin_redirect_test_url =
         url(intermediate_url, onion_post_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, same_origin_redirect_test_url,
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     same_origin_redirect_test_url, dest_url);
     EXPECT_EQ(last_referrer(dest_url), same_origin_redirect_test_url.spec());
     EXPECT_EQ(last_origin(dest_url), full_origin);
   }
@@ -608,35 +618,37 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   // Cross-origin navigations
   {
     const GURL dest_url = reflect_referrer_cross_origin_url();
-    NavigateToURLAndWaitForRedirects(tor_browser, url(dest_url, onion_url()),
-                                     dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     url(dest_url, onion_url()), dest_url);
     EXPECT_EQ(last_referrer(dest_url), "");
     EXPECT_EQ(last_origin(dest_url), "");
 
     // Redirect
     const GURL intermediate_url = reflect_referrer_cross_origin_redirect_url();
     NavigateToURLAndWaitForRedirects(
-        tor_browser, url(intermediate_url, onion_url()), dest_url);
+        contents(tor_browser), url(intermediate_url, onion_url()), dest_url);
     EXPECT_EQ(last_referrer(dest_url), "");
     EXPECT_EQ(last_origin(dest_url), "");
   }
   {
     // POST
     const GURL dest_url = reflect_referrer_cross_origin_url();
-    NavigateToURLAndWaitForRedirects(tor_browser,
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
                                      url(dest_url, onion_post_url()), dest_url);
     EXPECT_EQ(last_referrer(dest_url), "");
     EXPECT_EQ(last_origin(dest_url), "null");
 
     // Redirect
     const GURL intermediate_url = reflect_referrer_cross_origin_redirect_url();
-    NavigateToURLAndWaitForRedirects(
-        tor_browser, url(intermediate_url, onion_post_url()), dest_url);
+    NavigateToURLAndWaitForRedirects(contents(tor_browser),
+                                     url(intermediate_url, onion_post_url()),
+                                     dest_url);
     EXPECT_EQ(last_referrer(dest_url), "");
     EXPECT_EQ(last_origin(dest_url), "null");
   }
 
-  NavigateToURLAndWaitForRedirects(tor_browser, images_url(), images_url());
+  NavigateToURLAndWaitForRedirects(contents(tor_browser), images_url(),
+                                   images_url());
 
   // Same-origin sub-requests
   std::string full_origin = url::Origin::Create(images_url()).GetURL().spec();
@@ -668,14 +680,14 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   net::ProxyConfigServiceTor::SetBypassTorProxyConfigForTesting(true);
   tor::TorNavigationThrottle::SetSkipWaitForTorConnectedForTesting(true);
   BrowserWindowInterface* tor_browser =
-      TorProfileManager::SwitchToTorProfile(browser()->GetProfile());
+      TorProfileManager::SwitchToTorProfile(GetProfile());
 
   // Same-origin .onion iframes
   {
     const GURL inner_url = onion_iframe_inner_url();
     const GURL same_origin_test_url = url(inner_url, onion_iframe_outer_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, same_origin_test_url,
-                                     same_origin_test_url);
+    NavigateToURLAndWaitForRedirects(
+        contents(tor_browser), same_origin_test_url, same_origin_test_url);
     EXPECT_EQ(last_referrer(inner_url), same_origin_test_url.spec());
 
     content::RenderFrameHost* inner_frame =
@@ -692,8 +704,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   {
     const GURL inner_url = iframe_inner_url();
     const GURL cross_origin_test_url = url(inner_url, onion_iframe_outer_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, cross_origin_test_url,
-                                     cross_origin_test_url);
+    NavigateToURLAndWaitForRedirects(
+        contents(tor_browser), cross_origin_test_url, cross_origin_test_url);
     EXPECT_EQ(last_referrer(inner_url), "");
 
     content::RenderFrameHost* inner_frame =
@@ -707,8 +719,8 @@ IN_PROC_BROWSER_TEST_F(BraveSiteHacksNetworkDelegateBrowserTest,
   {
     const GURL inner_url = onion_iframe_inner_url();
     const GURL cross_origin_test_url = url(inner_url, iframe_outer_url());
-    NavigateToURLAndWaitForRedirects(tor_browser, cross_origin_test_url,
-                                     cross_origin_test_url);
+    NavigateToURLAndWaitForRedirects(
+        contents(tor_browser), cross_origin_test_url, cross_origin_test_url);
     std::string iframe_origin =
         url::Origin::Create(iframe_outer_url()).GetURL().spec();
     EXPECT_EQ(last_referrer(inner_url), iframe_origin);
