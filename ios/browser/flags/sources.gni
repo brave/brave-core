@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
+
 brave_flags_deps = [
   "//base",
   "//brave/components/ai_chat/core/common",
@@ -18,6 +20,7 @@ brave_flags_deps = [
   "//brave/components/brave_wallet/common",
   "//brave/components/de_amp/common",
   "//brave/components/debounce/core/common",
+  "//brave/components/email_aliases/buildflags",
   "//brave/components/playlist/core/common",
   "//brave/components/skus/common",
   "//brave/ios/browser/brave_wallet",
@@ -29,3 +32,7 @@ brave_flags_deps = [
   "//components/webui/flags",
   "//net",
 ]
+
+if (enable_email_aliases) {
+  brave_flags_deps += [ "//brave/components/email_aliases:features" ]
+}
