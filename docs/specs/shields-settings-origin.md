@@ -4,6 +4,28 @@ Every request uses the Shields settings of one origin, called its **settings
 origin**. If no settings origin can be found, the default Shields settings
 apply.
 
+> [!IMPORTANT]
+>
+> **A document's settings origin is decided once and stored with it.** It is set
+> when the document commits, or for a new window's initial empty document when
+> the window opens, and it doesn't change for the document's lifetime. This
+> holds whether it is the document's own origin or one inherited from an opener:
+> it stays the same even if the opener later navigates, changes its fragment,
+> removes the opening frame, or closes. Code must use the stored value. It must
+> not work the settings origin out again when a request is made from the current
+> state of the tab or its opener, such as the top frame's current URL, the
+> opener's current URL, whether the opener still exists, or a pending
+> navigation: these can change after the document commits. These scenarios catch
+> such checks:
+>
+> - [the opener navigates or changes its URL](#sso-188215);
+> - [the opener closes](#sso-4899ef);
+> - [the opening frame navigates or is removed](#sso-75a675);
+> - [an opener further up the chain closes or navigates](#sso-85145d);
+> - [going Back after the opener navigates or closes](#sso-2e53dd);
+> - [a navigation that hasn't committed yet](#sso-96165d);
+> - [a canceled navigation](#sso-6b44b6).
+
 **Which settings a settings origin selects.** Shields settings are stored per
 host, with the pattern `*://<host>/*`, so the scheme and port of the settings
 origin don't matter: `http://a.com` and `https://a.com:8443` both use a.com's
@@ -68,10 +90,6 @@ by each navigation and fixed for the lifetime of the document it creates.
     on another site, keep the window connected to its opener, so it keeps its
     inherited origin. Once the window has committed any navigation, typing a URL
     on another site ends inheritance.
-
-- **Later changes:** once set, a document's settings origin doesn't change, even
-  if the opener later navigates, changes its fragment, removes the opening
-  frame, or closes.
 
 **History, reload and session restore.** Going back or forward, reloading, or
 restoring a session returns to the settings origin and inherited origin saved
