@@ -15,6 +15,7 @@
 #include "base/test/scoped_feature_list.h"
 #include "base/values.h"
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
@@ -26,6 +27,7 @@
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "content/public/test/browser_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/gfx/vector_icon_types.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/common/features.h"
@@ -148,6 +150,34 @@ TEST_F(ProfileBuiltInItemProviderTest, ItemsAreValid) {
     EXPECT_TRUE(item.IsValidItem())
         << static_cast<int>(item.built_in_item_type);
     EXPECT_TRUE(item.is_built_in_type());
+  }
+}
+
+// Every offered item can be drawn. GetBuiltInItemIcon() CHECKs rather than
+// returning a placeholder, so a row whose icon went missing fails here instead
+// of the first time the sidebar paints.
+TEST_F(ProfileBuiltInItemProviderTest, EveryItemHasAnIcon) {
+  const auto items = Items();
+  ASSERT_FALSE(items.empty());
+  for (const auto& item : items) {
+    EXPECT_FALSE(GetBuiltInItemIcon(item.built_in_item_type).is_empty())
+        << static_cast<int>(item.built_in_item_type);
+  }
+}
+
+// A kSidePanel item must resolve to a registered entry, and the panel id must
+// round-trip back to the same item - the two directions read one catalog, and
+// this is what pins them to each other.
+TEST_F(ProfileBuiltInItemProviderTest, SidePanelIdsRoundTrip) {
+  const auto items = Items();
+  ASSERT_FALSE(items.empty());
+  for (const auto& item : items) {
+    if (!item.is_side_panel_type()) {
+      continue;
+    }
+    const auto id = SidePanelIdFromSideBarItemType(item.built_in_item_type);
+    EXPECT_EQ(item.built_in_item_type, BuiltInItemTypeFromSidePanelId(id))
+        << static_cast<int>(item.built_in_item_type);
   }
 }
 

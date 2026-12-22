@@ -28,15 +28,10 @@
 #include "brave/browser/ui/views/sidebar/sidebar_edit_item_bubble_delegate_view.h"
 #include "brave/browser/ui/views/sidebar/sidebar_item_added_feedback_bubble.h"
 #include "brave/browser/ui/views/sidebar/sidebar_item_view.h"
-#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
-#include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
-#include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
@@ -655,49 +650,18 @@ void SidebarItemsContentsView::OnItemPressed(const views::View* item,
 ui::ImageModel SidebarItemsContentsView::GetImageForBuiltInItems(
     sidebar::SidebarItem::BuiltInItemType type,
     views::Button::ButtonState state) const {
-  const auto get_image_model = [](const gfx::VectorIcon& icon,
-                                  views::Button::ButtonState state) {
-    ui::ColorId color_id;
-    if (state == views::Button::STATE_DISABLED) {
-      color_id = kColorToolbarButtonIconInactive;
-    } else if (state == views::Button::STATE_PRESSED) {
-      color_id = kColorSidebarButtonPressed;
-    } else {
-      color_id = kColorSidebarButtonBase;
-    }
-    return ui::ImageModel::FromVectorIcon(
-        icon, color_id, SidebarButtonView::GetDefaultIconSize());
-  };
-
-  switch (type) {
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    case sidebar::SidebarItem::BuiltInItemType::kWallet:
-      return get_image_model(kLeoProductBraveWalletIcon, state);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-    case sidebar::SidebarItem::BuiltInItemType::kBraveTalk:
-      return get_image_model(kLeoProductBraveTalkIcon, state);
-#endif
-    case sidebar::SidebarItem::BuiltInItemType::kBookmarks:
-      return get_image_model(kLeoProductBookmarksIcon, state);
-    case sidebar::SidebarItem::BuiltInItemType::kReadingList:
-      return get_image_model(kLeoReadingListIcon, state);
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    case sidebar::SidebarItem::BuiltInItemType::kPlaylist:
-      return get_image_model(kLeoProductPlaylistIcon, state);
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    case sidebar::SidebarItem::BuiltInItemType::kChatUI:
-      return get_image_model(kLeoProductBraveLeoIcon, state);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    case sidebar::SidebarItem::BuiltInItemType::kBraveNews:
-      return get_image_model(kLeoProductBraveNewsIcon, state);
-#endif
-    default:
-      break;
+  ui::ColorId color_id;
+  if (state == views::Button::STATE_DISABLED) {
+    color_id = kColorToolbarButtonIconInactive;
+  } else if (state == views::Button::STATE_PRESSED) {
+    color_id = kColorSidebarButtonPressed;
+  } else {
+    color_id = kColorSidebarButtonBase;
   }
-  NOTREACHED() << "we don't ask image for other types";
+
+  return ui::ImageModel::FromVectorIcon(
+      sidebar::GetBuiltInItemIcon(type), color_id,
+      SidebarButtonView::GetDefaultIconSize());
 }
 
 void SidebarItemsContentsView::OnWidgetDestroying(views::Widget* widget) {
