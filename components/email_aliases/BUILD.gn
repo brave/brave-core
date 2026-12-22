@@ -82,6 +82,27 @@ static_library("service") {
   ]
 }
 
+source_set("settings_ui_base") {
+  sources = [ "email_aliases_settings_ui_base.h" ]
+
+  public_deps = [
+    ":mojom",
+    ":service",
+    "//base",
+    "//brave/components/brave_account",
+    "//brave/components/brave_account/mojom",
+    "//brave/components/brave_account/resources",
+    "//brave/components/resources:static_resources_grit",
+    "//brave/components/resources:strings_grit",
+    "//mojo/public/cpp/bindings",
+    "//services/network/public/mojom:mojom_content_security_policy",
+    "//ui/base",
+    "//ui/webui",
+  ]
+
+  deps = [ ":features" ]
+}
+
 source_set("test_utils") {
   testonly = true
 
@@ -115,7 +136,6 @@ source_set("unit_tests") {
     "//brave/components/brave_account/mojom",
     "//brave/components/constants",
     "//brave/components/resources:strings_grit",
-    "//components/os_crypt/async/browser:test_support",
     "//components/prefs:test_support",
     "//services/network:test_support",
     "//services/network/public/cpp",
