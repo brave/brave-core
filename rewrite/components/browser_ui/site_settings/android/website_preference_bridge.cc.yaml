@@ -1,0 +1,42 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Turn Brave's Google Sign-In permission on to ask.
+
+      `SetContentSettingEnabled()` only accepts the types its switch lists.
+    regex:
+      re_pattern: >-
+        (JNI_WebsitePreferenceBridge_SetContentSettingEnabled\(.*?switch
+        \(type\) \{.*?)(\n\s*value = CONTENT_SETTING_ASK;)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+              case ContentSettingsType::BRAVE_GOOGLE_SIGN_IN:\2
+
+  - description: |-
+      Turn autoplay on to allow.
+
+      `SetContentSettingEnabled()` only accepts the types its switch lists.
+    regex:
+      re_pattern: >-
+        (JNI_WebsitePreferenceBridge_SetContentSettingEnabled\(.*?switch
+        \(type\) \{.*?)(\n\s*value = CONTENT_SETTING_ALLOW;)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+              case ContentSettingsType::AUTOPLAY:\2
+
+  - description: |-
+      Clear the site's Shields metadata with its cookies.
+
+      `BraveClearShieldsMetadata()` lives in the chromium_src shadow.
+    after_function_impl:
+      function_name: JNI_WebsitePreferenceBridge_ClearCookieData
+      code: |-
+        BraveClearShieldsMetadata(
+            GetHostContentSettingsMap(jbrowser_context_handle),
+            GURL(ConvertJavaStringToUTF8(env, jorigin)));

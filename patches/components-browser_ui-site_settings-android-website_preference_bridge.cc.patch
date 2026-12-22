@@ -1,0 +1,39 @@
+diff --git a/components/browser_ui/site_settings/android/website_preference_bridge.cc b/components/browser_ui/site_settings/android/website_preference_bridge.cc
+index 37f59a356ea8afeb1faaca09d8d864d384d07293..c6d3e498ffbcfaa7c069e1b4466f1752862cff29 100644
+--- a/components/browser_ui/site_settings/android/website_preference_bridge.cc
++++ b/components/browser_ui/site_settings/android/website_preference_bridge.cc
+@@ -955,6 +955,7 @@ static void JNI_WebsitePreferenceBridge_ClearCookieData(
+     JNIEnv* env,
+     JavaRef<JBrowserContextHandle> jbrowser_context_handle,
+     JavaRef<jstring> jorigin) {
++  [&]() -> void {
+   BrowserContext* browser_context = unwrap(jbrowser_context_handle);
+   GURL url(ConvertJavaStringToUTF8(env, jorigin));
+ 
+@@ -962,6 +963,10 @@ static void JNI_WebsitePreferenceBridge_ClearCookieData(
+   auto* cookie_manager = storage_partition->GetCookieManagerForBrowserProcess();
+   cookie_manager->GetAllCookies(
+       base::BindOnce(&OnCookiesReceived, cookie_manager, url));
++  }();
++  BraveClearShieldsMetadata(
++      GetHostContentSettingsMap(jbrowser_context_handle),
++      GURL(ConvertJavaStringToUTF8(env, jorigin)));
+ }
+ 
+ static void JNI_WebsitePreferenceBridge_ClearBannerData(
+@@ -1077,6 +1082,7 @@ static void JNI_WebsitePreferenceBridge_SetContentSettingEnabled(
+       case ContentSettingsType::USB_GUARD:
+       case ContentSettingsType::VR:
+       case ContentSettingsType::WINDOW_MANAGEMENT:
++      case ContentSettingsType::BRAVE_GOOGLE_SIGN_IN:
+         value = CONTENT_SETTING_ASK;
+         break;
+       case ContentSettingsType::ADS:
+@@ -1092,6 +1098,7 @@ static void JNI_WebsitePreferenceBridge_SetContentSettingEnabled(
+       case ContentSettingsType::REQUEST_DESKTOP_SITE:
+       case ContentSettingsType::SENSORS:
+       case ContentSettingsType::SOUND:
++      case ContentSettingsType::AUTOPLAY:
+         value = CONTENT_SETTING_ALLOW;
+         break;
+       default:
