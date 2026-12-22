@@ -37,11 +37,11 @@ interface AdblockInfo {
 }
 
 const styles = `
-  .code {
+  .adblock-rule-text {
     font-family: var(--monospace-font-family);
     font-size: var(--monospace-font-size);
   }
-  .verdict-icon {
+  .adblock-verdict-icon {
     margin: 0 0.3em var(--sys-size-2) 0;
     vertical-align: middle;
     &.blocked {
@@ -65,7 +65,7 @@ function renderRow(
     <devtools-report-key>${key}</devtools-report-key>
     <devtools-report-value
       >${isCode
-        ? html`<span class="code">${value}</span>`
+        ? html`<span class="adblock-rule-text">${value}</span>`
         : value}</devtools-report-value
     >
   `
@@ -87,7 +87,7 @@ function renderVerdict(info: AdblockInfo): Lit.LitTemplate {
   }
   return html`
     <devtools-icon
-      class="verdict-icon medium ${info.blocked ? 'blocked' : 'allowed'}"
+      class="adblock-verdict-icon medium ${info.blocked ? 'blocked' : 'allowed'}"
       name=${info.blocked ? 'cross-circle-filled' : 'check-circle'}
     ></devtools-icon>
     <strong>${label}</strong>${notes.length ? ` (${notes.join(', ')})` : ''}
