@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_wallet/common/value_conversion_utils.h"
 
+#include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -679,7 +681,7 @@ TEST(ValueConversionUtilsUnitTest, PermissionRequestResponseToValue) {
   //   "context":[
   //     "https://github.com/MetaMask/rpc-cap"
   //   ],
-  //   "date":1.637594791027276e+12,
+  //   "date":1.637594791027e+12,
   //   "id":"2485c0da-2131-4801-9918-26e8de929a29",
   //   "invoker":"https://brave.com",
   //   "parentCapability":"eth_accounts"
@@ -705,8 +707,11 @@ TEST(ValueConversionUtilsUnitTest, PermissionRequestResponseToValue) {
         "parentCapability": "eth_accounts"
       })")));
 
-  // date and id vary per call, so only check they are present.
-  EXPECT_TRUE(param0.FindDouble("date"));
+  // date and id vary per call. date must be whole milliseconds, like
+  // `Date.now()`, so it doesn't expose a finer clock to pages.
+  const std::optional<double> date = param0.FindDouble("date");
+  ASSERT_TRUE(date);
+  EXPECT_EQ(*date, std::floor(*date));
   EXPECT_TRUE(param0.FindString("id"));
 }
 
