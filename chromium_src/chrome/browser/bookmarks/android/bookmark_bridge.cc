@@ -118,9 +118,9 @@ std::unique_ptr<TemplateURL> CreateTemplateURL(const std::u16string& url,
 
 void BookmarkBridge::ImportBookmarks(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj,
-    const base::android::JavaRef<jobject>& java_window,
-    const base::android::JavaRef<jstring>& j_import_path) {
+    const jni_zero::JavaRef<jobject>& obj,
+    const jni_zero::JavaRef<jobject>& java_window,
+    const jni_zero::JavaRef<jstring>& j_import_path) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   ui::WindowAndroid* window =
       ui::WindowAndroid::FromJavaWindowAndroid(java_window);

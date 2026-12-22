@@ -36,15 +36,15 @@ BraveShieldsContentSettings* g_brave_shields_content_settings = nullptr;
 
 static void JNI_BraveShieldsContentSettings_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+    const jni_zero::JavaRef<jobject>& jcaller) {
   g_brave_shields_content_settings =
       new BraveShieldsContentSettings(env, jcaller);
 }
 
 BraveShieldsContentSettings::BraveShieldsContentSettings(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj)
-    : jobj_(base::android::ScopedJavaGlobalRef<jobject>(obj)) {
+    const jni_zero::JavaRef<jobject>& obj)
+    : jobj_(jni_zero::ScopedJavaGlobalRef<jobject>(obj)) {
   Java_BraveShieldsContentSettings_setNativePtr(env, obj,
       reinterpret_cast<intptr_t>(this));
 }
@@ -59,7 +59,7 @@ void BraveShieldsContentSettings::Destroy(JNIEnv* env) {
 
 void BraveShieldsContentSettings::DispatchBlockedEventToJava(int tab_id,
         const std::string& block_type, const std::string& subresource) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveShieldsContentSettings_blockedEvent(
       env, jobj_, tab_id,
       base::android::ConvertUTF8ToJavaString(env, block_type),
@@ -68,7 +68,7 @@ void BraveShieldsContentSettings::DispatchBlockedEventToJava(int tab_id,
 
 void BraveShieldsContentSettings::DispatchSavedBandwidthToJava(
   uint64_t savings) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveShieldsContentSettings_savedBandwidth(env, jobj_, savings);
 }
 
@@ -94,8 +94,8 @@ void BraveShieldsContentSettings::DispatchBlockedEvent(int tab_id,
 void JNI_BraveShieldsContentSettings_SetBraveShieldsEnabled(
     JNIEnv* env,
     jboolean enabled,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetBraveShieldsEnabled(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -105,8 +105,8 @@ void JNI_BraveShieldsContentSettings_SetBraveShieldsEnabled(
 
 bool JNI_BraveShieldsContentSettings_IsBraveShieldsEnabled(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   return brave_shields::IsBraveShieldsEnabled(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -115,9 +115,9 @@ bool JNI_BraveShieldsContentSettings_IsBraveShieldsEnabled(
 
 void JNI_BraveShieldsContentSettings_SetAdControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetAdControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -127,11 +127,11 @@ void JNI_BraveShieldsContentSettings_SetAdControlType(
       g_browser_process->local_state());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetAdControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType control_type = brave_shields::GetAdControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -143,9 +143,9 @@ JNI_BraveShieldsContentSettings_GetAdControlType(
 
 void JNI_BraveShieldsContentSettings_SetCookieControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -158,9 +158,9 @@ void JNI_BraveShieldsContentSettings_SetCookieControlType(
 
 void JNI_BraveShieldsContentSettings_SetCosmeticFilteringControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetCosmeticFilteringControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -173,24 +173,24 @@ void JNI_BraveShieldsContentSettings_SetCosmeticFilteringControlType(
 
 void JNI_BraveShieldsContentSettings_ResetCosmeticFilter(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url) {
+    const jni_zero::JavaRef<jstring>& url) {
   g_brave_browser_process->ad_block_service()->ResetCosmeticFilter(
       GURL(base::android::ConvertJavaStringToUTF8(env, url)).host());
 }
 
 jboolean JNI_BraveShieldsContentSettings_AreAnyBlockedElementsPresent(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url) {
+    const jni_zero::JavaRef<jstring>& url) {
   return g_brave_browser_process->ad_block_service()
       ->AreAnyBlockedElementsPresent(
           GURL(base::android::ConvertJavaStringToUTF8(env, url)).host());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetCookieControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType control_type = brave_shields::GetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -204,9 +204,9 @@ JNI_BraveShieldsContentSettings_GetCookieControlType(
 
 void JNI_BraveShieldsContentSettings_SetFingerprintingControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetFingerprintingControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -217,11 +217,11 @@ void JNI_BraveShieldsContentSettings_SetFingerprintingControlType(
       Profile::FromJavaObject(j_profile)->GetPrefs());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetFingerprintingControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetFingerprintingControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -234,9 +234,9 @@ JNI_BraveShieldsContentSettings_GetFingerprintingControlType(
 
 void JNI_BraveShieldsContentSettings_SetHttpsUpgradeControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetHttpsUpgradeControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -246,11 +246,11 @@ void JNI_BraveShieldsContentSettings_SetHttpsUpgradeControlType(
       g_browser_process->local_state());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetHttpsUpgradeControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetHttpsUpgradeControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -261,11 +261,11 @@ JNI_BraveShieldsContentSettings_GetHttpsUpgradeControlType(
       brave_shields::ControlTypeToString(control_type));
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetCosmeticFilteringControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType cosmetic_type =
       brave_shields::GetCosmeticFilteringControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -278,9 +278,9 @@ JNI_BraveShieldsContentSettings_GetCosmeticFilteringControlType(
 
 void JNI_BraveShieldsContentSettings_SetNoScriptControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& type,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& type,
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::SetNoScriptControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -290,11 +290,11 @@ void JNI_BraveShieldsContentSettings_SetNoScriptControlType(
       g_browser_process->local_state());
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetNoScriptControlType(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetNoScriptControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -308,8 +308,8 @@ JNI_BraveShieldsContentSettings_GetNoScriptControlType(
 void JNI_BraveShieldsContentSettings_SetForgetFirstPartyStorageEnabled(
     JNIEnv* env,
     jboolean enabled,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -319,8 +319,8 @@ void JNI_BraveShieldsContentSettings_SetForgetFirstPartyStorageEnabled(
 
 jboolean JNI_BraveShieldsContentSettings_GetForgetFirstPartyStorageEnabled(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -330,8 +330,8 @@ jboolean JNI_BraveShieldsContentSettings_GetForgetFirstPartyStorageEnabled(
 
 void JNI_BraveShieldsContentSettings_ResetSiteToDefaults(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   GURL site_url(base::android::ConvertJavaStringToUTF8(env, url));
 
@@ -360,8 +360,8 @@ void JNI_BraveShieldsContentSettings_SetAllowElementBlockerInPrivateModeEnabled(
 void JNI_BraveShieldsContentSettings_SetAutoShredMode(
     JNIEnv* env,
     jint mode,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   std::optional<brave_shields::mojom::AutoShredMode> maybe_mode =
       brave_shields::traits::SettingTraits<
           brave_shields::mojom::AutoShredMode>::From(mode);
@@ -377,8 +377,8 @@ void JNI_BraveShieldsContentSettings_SetAutoShredMode(
 
 jint JNI_BraveShieldsContentSettings_GetAutoShredMode(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& url,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jstring>& url,
+    const jni_zero::JavaRef<jobject>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -391,7 +391,7 @@ jint JNI_BraveShieldsContentSettings_GetAutoShredMode(
 
 bool JNI_BraveShieldsContentSettings_IsShredBrowsingHistoryEnabled(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jobject>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -401,7 +401,7 @@ bool JNI_BraveShieldsContentSettings_IsShredBrowsingHistoryEnabled(
 void JNI_BraveShieldsContentSettings_SetShredBrowsingHistory(
     JNIEnv* env,
     bool enabled,
-    const base::android::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<jobject>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));

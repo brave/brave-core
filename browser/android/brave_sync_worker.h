@@ -7,13 +7,14 @@
 #define BRAVE_BROWSER_ANDROID_BRAVE_SYNC_WORKER_H_
 
 #include <jni.h>
+
 #include <string>
 
-#include "base/android/jni_weak_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_multi_source_observation.h"
 #include "components/sync/service/sync_service.h"
 #include "components/sync/service/sync_service_observer.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 class Profile;
 
@@ -26,18 +27,16 @@ namespace android {
 
 class BraveSyncWorker : public syncer::SyncServiceObserver {
  public:
-  BraveSyncWorker(JNIEnv* env,
-                  const base::android::JavaRef<jobject>& obj);
+  BraveSyncWorker(JNIEnv* env, const jni_zero::JavaRef<jobject>& obj);
   BraveSyncWorker(const BraveSyncWorker&) = delete;
   BraveSyncWorker& operator=(const BraveSyncWorker&) = delete;
   ~BraveSyncWorker() override;
 
   void Destroy(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetSyncCodeWords(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetSyncCodeWords(JNIEnv* env);
 
-  void SaveCodeWords(JNIEnv* env,
-                     const base::android::JavaRef<jstring>& passphrase);
+  void SaveCodeWords(JNIEnv* env, const jni_zero::JavaRef<jstring>& passphrase);
 
   void RequestSync(JNIEnv* env);
 
@@ -47,13 +46,11 @@ class BraveSyncWorker : public syncer::SyncServiceObserver {
 
   void ResetSync(JNIEnv* env);
 
-  void PermanentlyDeleteAccount(
-      JNIEnv* env,
-      const base::android::JavaRef<jobject>& callback);
+  void PermanentlyDeleteAccount(JNIEnv* env,
+                                const jni_zero::JavaRef<jobject>& callback);
 
-  void SetJoinSyncChainCallback(
-      JNIEnv* env,
-      const base::android::JavaRef<jobject>& callback);
+  void SetJoinSyncChainCallback(JNIEnv* env,
+                                const jni_zero::JavaRef<jobject>& callback);
 
   void ClearAccountDeletedNoticePending(JNIEnv* env);
   bool IsAccountDeletedNoticePending(JNIEnv* env);
@@ -71,7 +68,7 @@ class BraveSyncWorker : public syncer::SyncServiceObserver {
   void SetEncryptionPassphrase(syncer::SyncService* service);
   void SetDecryptionPassphrase(syncer::SyncService* service);
 
-  JavaObjectWeakGlobalRef weak_java_brave_sync_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_sync_worker_;
   raw_ptr<Profile> profile_ = nullptr;
 
   std::string passphrase_;

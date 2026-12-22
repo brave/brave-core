@@ -44,30 +44,30 @@ class NTPBackgroundImagesBridge
 
   void WallpaperLogoClicked(
       JNIEnv* env,
-      const base::android::JavaRef<jobject>& obj,
-      const base::android::JavaRef<jstring>& jwallpaperId,
-      const base::android::JavaRef<jstring>& jcreativeInstanceId,
-      const base::android::JavaRef<jstring>& jdestinationUrl,
+      const jni_zero::JavaRef<jobject>& obj,
+      const jni_zero::JavaRef<jstring>& jwallpaperId,
+      const jni_zero::JavaRef<jstring>& jcreativeInstanceId,
+      const jni_zero::JavaRef<jstring>& jdestinationUrl,
       int metricType);
   void GetCurrentWallpaper(JNIEnv* env,
-                           const base::android::JavaRef<jobject>& obj,
-                           const base::android::JavaRef<jobject>& callback,
+                           const jni_zero::JavaRef<jobject>& obj,
+                           const jni_zero::JavaRef<jobject>& callback,
                            bool allow_sponsored_content);
 
-  base::android::ScopedJavaLocalRef<jobject> GetJavaObject();
+  jni_zero::ScopedJavaLocalRef<jobject> GetJavaObject();
 
  private:
   void GetCurrentWallpaperCallback(
-      base::android::ScopedJavaGlobalRef<jobject> callback,
+      jni_zero::ScopedJavaGlobalRef<jobject> callback,
       std::optional<base::DictValue> data);
   void OnBackgroundImagesDataDidUpdate(
       ntp_background_images::NTPBackgroundImagesData* data) override;
   void DeprecatedOnSponsoredContentDidUpdate(
       ntp_background_images::NTPSponsoredContentData* data) override;
 
-  base::android::ScopedJavaLocalRef<jobject> CreateWallpaper(
+  jni_zero::ScopedJavaLocalRef<jobject> CreateWallpaper(
       const base::DictValue& data);
-  base::android::ScopedJavaLocalRef<jobject> CreateNewTabTakeoverWallpaper(
+  jni_zero::ScopedJavaLocalRef<jobject> CreateNewTabTakeoverWallpaper(
       const base::DictValue& data);
 
   raw_ptr<Profile> profile_ = nullptr;
@@ -77,7 +77,7 @@ class NTPBackgroundImagesBridge
       ntp_background_images::NTPBackgroundImagesService,
       ntp_background_images::NTPBackgroundImagesService::Observer>
       ntp_background_images_service_observation_{this};
-  base::android::ScopedJavaGlobalRef<jobject> java_object_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_object_;
 
   base::WeakPtrFactory<NTPBackgroundImagesBridge> weak_ptr_factory_{this};
 };

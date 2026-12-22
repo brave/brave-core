@@ -45,7 +45,7 @@ namespace android {
 
 BraveRewardsNativeWorker::BraveRewardsNativeWorker(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj,
+    const jni_zero::JavaRef<jobject>& obj,
     Profile& profile)
     : weak_java_brave_rewards_native_worker_(env, obj), weak_factory_(this) {
   Java_BraveRewardsNativeWorker_setNativePtr(env, obj,
@@ -155,7 +155,7 @@ bool BraveRewardsNativeWorker::ShouldShowSelfCustodyInvite(JNIEnv* env) {
 
 void BraveRewardsNativeWorker::CreateRewardsWallet(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& country_code) {
+    const jni_zero::JavaRef<jstring>& country_code) {
   if (brave_rewards_service_) {
     brave_rewards_service_->CreateRewardsWallet(
         base::android::ConvertJavaStringToUTF8(env, country_code),
@@ -166,7 +166,7 @@ void BraveRewardsNativeWorker::CreateRewardsWallet(
 
 void BraveRewardsNativeWorker::OnCreateRewardsWallet(
     brave_rewards::mojom::CreateRewardsWalletResult result) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onCreateRewardsWallet(
       env, weak_java_brave_rewards_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, StringifyResult(result)));
@@ -187,13 +187,13 @@ void BraveRewardsNativeWorker::OnGetRewardsParameters(
     parameters_ = std::move(parameters);
   }
 
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onRewardsParameters(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
 
 void BraveRewardsNativeWorker::OnTermsOfServiceUpdateAccepted() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onTermsOfServiceUpdateAccepted(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
@@ -208,8 +208,8 @@ double BraveRewardsNativeWorker::GetVbatDeadline(JNIEnv* env) {
   return 0.0;
 }
 
-base::android::ScopedJavaLocalRef<jstring>
-BraveRewardsNativeWorker::GetPayoutStatus(JNIEnv* env) {
+jni_zero::ScopedJavaLocalRef<jstring> BraveRewardsNativeWorker::GetPayoutStatus(
+    JNIEnv* env) {
   std::string wallet_type;
   std::string payout_status;
   if (brave_rewards_service_) {
@@ -232,7 +232,7 @@ void BraveRewardsNativeWorker::GetUserType(JNIEnv* env) {
 
 void BraveRewardsNativeWorker::OnGetUserType(
     const brave_rewards::mojom::UserType user_type) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onGetUserType(
       env, weak_java_brave_rewards_native_worker_.get(env),
       static_cast<int>(user_type));
@@ -251,7 +251,7 @@ void BraveRewardsNativeWorker::OnBalance(
     balance_ = *balance;
   }
 
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onBalance(
       env, weak_java_brave_rewards_native_worker_.get(env), !!balance);
 }
@@ -259,7 +259,7 @@ void BraveRewardsNativeWorker::OnBalance(
 void BraveRewardsNativeWorker::GetPublisherInfo(
     JNIEnv* env,
     int tabId,
-    const base::android::JavaRef<jstring>& host) {
+    const jni_zero::JavaRef<jstring>& host) {
   if (brave_rewards_service_) {
     brave_rewards_service_->NotifyPublisherPageVisit(
         tabId, base::android::ConvertJavaStringToUTF8(env, host));
@@ -271,7 +271,7 @@ void BraveRewardsNativeWorker::OnPanelPublisherInfo(
     const brave_rewards::mojom::Result result,
     const brave_rewards::mojom::PublisherInfo* info,
     uint64_t tabId) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   if (!info) {
     // Notify Java with an empty publisher ID so the UI clears any stale
     // verified-publisher checkmark from a previously visited tab/site.
@@ -282,7 +282,7 @@ void BraveRewardsNativeWorker::OnPanelPublisherInfo(
   }
   brave_rewards::mojom::PublisherInfoPtr pi = info->Clone();
   map_publishers_info_[tabId] = std::move(pi);
-  base::android::ScopedJavaLocalRef<jstring> res =
+  jni_zero::ScopedJavaLocalRef<jstring> res =
       base::android::ConvertUTF8ToJavaString(env, info->id);
   Java_BraveRewardsNativeWorker_onPublisherInfo(
       env, weak_java_brave_rewards_native_worker_.get(env), tabId, res);
@@ -295,16 +295,17 @@ void BraveRewardsNativeWorker::OnReconcileComplete(
     const double amount,
     const brave_rewards::mojom::RewardsType type,
     const brave_rewards::mojom::ContributionProcessor processor) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onReconcileComplete(
       env, weak_java_brave_rewards_native_worker_.get(env),
       static_cast<int>(result), static_cast<int>(type), amount);
 }
 
-base::android::ScopedJavaLocalRef<jstring>
-BraveRewardsNativeWorker::GetPublisherURL(JNIEnv* env, uint64_t tabId) {
-  base::android::ScopedJavaLocalRef<jstring> res =
-    base::android::ConvertUTF8ToJavaString(env, "");
+jni_zero::ScopedJavaLocalRef<jstring> BraveRewardsNativeWorker::GetPublisherURL(
+    JNIEnv* env,
+    uint64_t tabId) {
+  jni_zero::ScopedJavaLocalRef<jstring> res =
+      base::android::ConvertUTF8ToJavaString(env, "");
 
   PublishersInfoMap::const_iterator iter(map_publishers_info_.find(tabId));
   if (iter != map_publishers_info_.end()) {
@@ -314,10 +315,10 @@ BraveRewardsNativeWorker::GetPublisherURL(JNIEnv* env, uint64_t tabId) {
   return res;
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 BraveRewardsNativeWorker::GetPublisherFavIconURL(JNIEnv* env, uint64_t tabId) {
-  base::android::ScopedJavaLocalRef<jstring> res =
-    base::android::ConvertUTF8ToJavaString(env, "");
+  jni_zero::ScopedJavaLocalRef<jstring> res =
+      base::android::ConvertUTF8ToJavaString(env, "");
 
   PublishersInfoMap::const_iterator iter(map_publishers_info_.find(tabId));
   if (iter != map_publishers_info_.end()) {
@@ -330,8 +331,8 @@ BraveRewardsNativeWorker::GetPublisherFavIconURL(JNIEnv* env, uint64_t tabId) {
 
 void BraveRewardsNativeWorker::StartAttestation(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& captcha_id,
-    const base::android::JavaRef<jstring>& payment_id) {
+    const jni_zero::JavaRef<jstring>& captcha_id,
+    const jni_zero::JavaRef<jstring>& payment_id) {
   if (!adaptive_captcha_service_) {
     return;
   }
@@ -360,7 +361,7 @@ void BraveRewardsNativeWorker::OnStartAttestation(
 
   // The Play Integrity token must be obtained on the Java side using the
   // server-issued nonce; Java then calls back into AttestPaymentId().
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onAttestationNeedsIntegrityToken(
       env, weak_java_brave_rewards_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, captcha_id),
@@ -370,11 +371,11 @@ void BraveRewardsNativeWorker::OnStartAttestation(
 
 void BraveRewardsNativeWorker::AttestPaymentId(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& captcha_id,
-    const base::android::JavaRef<jstring>& payment_id,
-    const base::android::JavaRef<jstring>& integrity_token,
-    const base::android::JavaRef<jstring>& unique_value,
-    const base::android::JavaRef<jstring>& package_name) {
+    const jni_zero::JavaRef<jstring>& captcha_id,
+    const jni_zero::JavaRef<jstring>& payment_id,
+    const jni_zero::JavaRef<jstring>& integrity_token,
+    const jni_zero::JavaRef<jstring>& unique_value,
+    const jni_zero::JavaRef<jstring>& package_name) {
   if (!adaptive_captcha_service_) {
     return;
   }
@@ -405,10 +406,10 @@ void BraveRewardsNativeWorker::OnAttestResult(bool success) {
   }
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 BraveRewardsNativeWorker::GetPublisherName(JNIEnv* env, uint64_t tabId) {
-  base::android::ScopedJavaLocalRef<jstring> res =
-    base::android::ConvertUTF8ToJavaString(env, "");
+  jni_zero::ScopedJavaLocalRef<jstring> res =
+      base::android::ConvertUTF8ToJavaString(env, "");
 
   PublishersInfoMap::const_iterator iter(map_publishers_info_.find(tabId));
   if (iter != map_publishers_info_.end()) {
@@ -418,10 +419,11 @@ BraveRewardsNativeWorker::GetPublisherName(JNIEnv* env, uint64_t tabId) {
   return res;
 }
 
-base::android::ScopedJavaLocalRef<jstring>
-BraveRewardsNativeWorker::GetPublisherId(JNIEnv* env, uint64_t tabId) {
-  base::android::ScopedJavaLocalRef<jstring> res =
-    base::android::ConvertUTF8ToJavaString(env, "");
+jni_zero::ScopedJavaLocalRef<jstring> BraveRewardsNativeWorker::GetPublisherId(
+    JNIEnv* env,
+    uint64_t tabId) {
+  jni_zero::ScopedJavaLocalRef<jstring> res =
+      base::android::ConvertUTF8ToJavaString(env, "");
 
   PublishersInfoMap::const_iterator iter(map_publishers_info_.find(tabId));
   if (iter != map_publishers_info_.end()) {
@@ -473,7 +475,7 @@ void BraveRewardsNativeWorker::RemovePublisherFromMap(JNIEnv* env,
   }
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 BraveRewardsNativeWorker::GetWalletBalance(JNIEnv* env) {
   base::DictValue root;
   root.Set("total", balance_.total);
@@ -488,7 +490,7 @@ BraveRewardsNativeWorker::GetWalletBalance(JNIEnv* env) {
       env, base::WriteJson(root).value_or(""));
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 BraveRewardsNativeWorker::GetExternalWalletType(JNIEnv* env) {
   std::string wallet_type;
   if (brave_rewards_service_) {
@@ -513,7 +515,7 @@ void BraveRewardsNativeWorker::GetAdsAccountStatement(JNIEnv* env) {
 
 void BraveRewardsNativeWorker::OnGetAdsAccountStatement(
     brave_ads::mojom::StatementInfoPtr statement) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   if (!statement) {
     Java_BraveRewardsNativeWorker_onGetAdsAccountStatement(
         env, weak_java_brave_rewards_native_worker_.get(env),
@@ -558,7 +560,7 @@ bool BraveRewardsNativeWorker::CanConnectAccount(JNIEnv* env) {
       });
 }
 
-base::android::ScopedJavaLocalRef<jdoubleArray>
+jni_zero::ScopedJavaLocalRef<jdoubleArray>
 BraveRewardsNativeWorker::GetTipChoices(JNIEnv* env) {
   return base::android::ToJavaDoubleArray(
       env, parameters_ ? parameters_->tip_choices : std::vector<double>());
@@ -585,8 +587,8 @@ void BraveRewardsNativeWorker::OnGetCurrentBalanceReport(
     brave_rewards::RewardsService* rewards_service,
     const brave_rewards::mojom::Result result,
     brave_rewards::mojom::BalanceReportInfoPtr report) {
-  base::android::ScopedJavaLocalRef<jdoubleArray> java_array;
-  JNIEnv* env = base::android::AttachCurrentThread();
+  jni_zero::ScopedJavaLocalRef<jdoubleArray> java_array;
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   if (report) {
     std::vector<double> values;
     values.push_back(report->earning_from_ads);
@@ -601,7 +603,7 @@ void BraveRewardsNativeWorker::OnGetCurrentBalanceReport(
 
 void BraveRewardsNativeWorker::Donate(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher_key,
+    const jni_zero::JavaRef<jstring>& publisher_key,
     double amount,
     bool recurring) {
   if (brave_rewards_service_) {
@@ -614,7 +616,7 @@ void BraveRewardsNativeWorker::Donate(
 }
 
 void BraveRewardsNativeWorker::OnSendContribution(bool result) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onSendContribution(
       env, weak_java_brave_rewards_native_worker_.get(env), result);
 }
@@ -627,7 +629,7 @@ void BraveRewardsNativeWorker::GetAllNotifications(JNIEnv* env) {
 
 void BraveRewardsNativeWorker::DeleteNotification(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& notification_id) {
+    const jni_zero::JavaRef<jstring>& notification_id) {
   if (rewards_notification_service_observation_.IsObserving()) {
     rewards_notification_service_observation_.GetSource()->DeleteNotification(
         base::android::ConvertJavaStringToUTF8(env, notification_id));
@@ -649,14 +651,14 @@ void BraveRewardsNativeWorker::OnGetRecurringTips(
     map_recurrent_publishers_[item->id] = item->Clone();
   }
 
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onRecurringDonationUpdated(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
 
 bool BraveRewardsNativeWorker::IsCurrentPublisherInRecurrentDonations(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher) {
+    const jni_zero::JavaRef<jstring>& publisher) {
   return map_recurrent_publishers_.find(
     base::android::ConvertJavaStringToUTF8(env, publisher)) !=
       map_recurrent_publishers_.end();
@@ -681,14 +683,14 @@ void BraveRewardsNativeWorker::ResetTheWholeState(JNIEnv* env) {
 }
 
 void BraveRewardsNativeWorker::OnCompleteReset(const bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   Java_BraveRewardsNativeWorker_onCompleteReset(
       env, weak_java_brave_rewards_native_worker_.get(env), success);
 }
 
 void BraveRewardsNativeWorker::OnResetTheWholeState(const bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   Java_BraveRewardsNativeWorker_onResetTheWholeState(
       env, weak_java_brave_rewards_native_worker_.get(env), success);
@@ -696,7 +698,7 @@ void BraveRewardsNativeWorker::OnResetTheWholeState(const bool success) {
 
 double BraveRewardsNativeWorker::GetPublisherRecurrentDonationAmount(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher) {
+    const jni_zero::JavaRef<jstring>& publisher) {
   double amount(0.0);
   auto it = map_recurrent_publishers_.find(
     base::android::ConvertJavaStringToUTF8(env, publisher));
@@ -709,7 +711,7 @@ double BraveRewardsNativeWorker::GetPublisherRecurrentDonationAmount(
 
 void BraveRewardsNativeWorker::RemoveRecurring(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher) {
+    const jni_zero::JavaRef<jstring>& publisher) {
   if (brave_rewards_service_) {
     brave_rewards_service_->RemoveRecurringTip(
         base::android::ConvertJavaStringToUTF8(env, publisher));
@@ -723,7 +725,7 @@ void BraveRewardsNativeWorker::RemoveRecurring(
 }
 
 void BraveRewardsNativeWorker::OnGetGetReconcileStamp(uint64_t timestamp) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   Java_BraveRewardsNativeWorker_onGetReconcileStamp(
       env, weak_java_brave_rewards_native_worker_.get(env), timestamp);
@@ -733,7 +735,7 @@ void BraveRewardsNativeWorker::OnNotificationAdded(
     brave_rewards::RewardsNotificationService* rewards_notification_service,
     const brave_rewards::RewardsNotificationService::RewardsNotification&
       notification) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   Java_BraveRewardsNativeWorker_onNotificationAdded(
       env, weak_java_brave_rewards_native_worker_.get(env),
@@ -746,7 +748,7 @@ void BraveRewardsNativeWorker::OnGetAllNotifications(
     brave_rewards::RewardsNotificationService* rewards_notification_service,
     const brave_rewards::RewardsNotificationService::RewardsNotificationsList&
       notifications_list) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   // Notify about notifications count
   Java_BraveRewardsNativeWorker_onNotificationsCount(
@@ -776,7 +778,7 @@ void BraveRewardsNativeWorker::OnNotificationDeleted(
       brave_rewards::RewardsNotificationService* rewards_notification_service,
       const brave_rewards::RewardsNotificationService::RewardsNotification&
         notification) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
 
   Java_BraveRewardsNativeWorker_onNotificationDeleted(
       env, weak_java_brave_rewards_native_worker_.get(env),
@@ -827,8 +829,8 @@ void BraveRewardsNativeWorker::AcceptTermsOfServiceUpdate(JNIEnv* env) {
   }
 }
 
-base::android::ScopedJavaLocalRef<jstring>
-BraveRewardsNativeWorker::GetCountryCode(JNIEnv* env) {
+jni_zero::ScopedJavaLocalRef<jstring> BraveRewardsNativeWorker::GetCountryCode(
+    JNIEnv* env) {
   std::string country_code;
   if (brave_rewards_service_) {
     country_code = brave_rewards_service_->GetCountryCode();
@@ -847,7 +849,7 @@ void BraveRewardsNativeWorker::GetAvailableCountries(JNIEnv* env) {
 
 void BraveRewardsNativeWorker::OnGetAvailableCountries(
     std::vector<std::string> countries) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onGetAvailableCountries(
       env, weak_java_brave_rewards_native_worker_.get(env),
       base::android::ToJavaArrayOfStrings(env, countries));
@@ -862,14 +864,14 @@ void BraveRewardsNativeWorker::GetPublishersVisitedCount(JNIEnv* env) {
 }
 
 void BraveRewardsNativeWorker::OnGetPublishersVisitedCount(int count) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onGetPublishersVisitedCount(
       env, weak_java_brave_rewards_native_worker_.get(env), count);
 }
 
 void BraveRewardsNativeWorker::GetPublisherBanner(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher_key) {
+    const jni_zero::JavaRef<jstring>& publisher_key) {
   if (brave_rewards_service_) {
     brave_rewards_service_->GetPublisherBanner(
         base::android::ConvertJavaStringToUTF8(env, publisher_key),
@@ -904,7 +906,7 @@ void BraveRewardsNativeWorker::onPublisherBanner(
     dict.Set("status", static_cast<int32_t>(banner->status));
     json_banner_info = base::WriteJson(dict).value_or("");
   }
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onPublisherBanner(
       env, weak_java_brave_rewards_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, json_banner_info));
@@ -938,7 +940,7 @@ void BraveRewardsNativeWorker::OnGetExternalWallet(
     dict.Set("account_url", wallet->account_url);
     json_wallet = base::WriteJson(dict).value_or("");
   }
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onGetExternalWallet(
       env, weak_java_brave_rewards_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, json_wallet));
@@ -949,26 +951,26 @@ void BraveRewardsNativeWorker::DisconnectWallet(JNIEnv* env) {
 }
 
 void BraveRewardsNativeWorker::OnExternalWalletConnected() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onExternalWalletConnected(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
 
 void BraveRewardsNativeWorker::OnExternalWalletLoggedOut() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onExternalWalletLoggedOut(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
 
 void BraveRewardsNativeWorker::OnExternalWalletReconnected() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onExternalWalletReconnected(
       env, weak_java_brave_rewards_native_worker_.get(env));
 }
 
 void BraveRewardsNativeWorker::RefreshPublisher(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& publisher_key) {
+    const jni_zero::JavaRef<jstring>& publisher_key) {
   if (!brave_rewards_service_) {
     return;
   }
@@ -981,7 +983,7 @@ void BraveRewardsNativeWorker::RefreshPublisher(
 void BraveRewardsNativeWorker::OnRefreshPublisher(
     const brave_rewards::mojom::PublisherStatus status,
     const std::string& publisher_key) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveRewardsNativeWorker_onRefreshPublisher(
       env, weak_java_brave_rewards_native_worker_.get(env),
       static_cast<int>(status),
@@ -997,7 +999,7 @@ void BraveRewardsNativeWorker::RecordPanelTrigger(JNIEnv* env) {
 
 static void JNI_BraveRewardsNativeWorker_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+    const jni_zero::JavaRef<jobject>& jcaller) {
   // The process can be started by AlarmManager just to deliver a retention
   // notification broadcast: the native library is loaded, but full browser
   // startup hasn't run, so there is no browser process to get a profile from.

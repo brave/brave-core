@@ -35,7 +35,7 @@ namespace android {
 
 BraveVpnNativeWorker::BraveVpnNativeWorker(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj)
+    const jni_zero::JavaRef<jobject>& obj)
     : weak_java_brave_vpn_native_worker_(env, obj), weak_factory_(this) {
   Java_BraveVpnNativeWorker_setNativePtr(env, obj,
                                          reinterpret_cast<intptr_t>(this));
@@ -43,9 +43,8 @@ BraveVpnNativeWorker::BraveVpnNativeWorker(
 
 BraveVpnNativeWorker::~BraveVpnNativeWorker() {}
 
-void BraveVpnNativeWorker::Destroy(
-    JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+void BraveVpnNativeWorker::Destroy(JNIEnv* env,
+                                   const jni_zero::JavaRef<jobject>& jcaller) {
   delete this;
 }
 
@@ -61,7 +60,7 @@ void BraveVpnNativeWorker::GetTimezonesForRegions(JNIEnv* env) {
 void BraveVpnNativeWorker::OnGetTimezonesForRegions(
     const std::string& timezones_json,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onGetTimezonesForRegions(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, timezones_json), success);
@@ -69,8 +68,8 @@ void BraveVpnNativeWorker::OnGetTimezonesForRegions(
 
 void BraveVpnNativeWorker::GetHostnamesForRegion(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& region,
-    const base::android::JavaRef<jstring>& region_precision) {
+    const jni_zero::JavaRef<jstring>& region,
+    const jni_zero::JavaRef<jstring>& region_precision) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->GetHostnamesForRegion(
@@ -84,7 +83,7 @@ void BraveVpnNativeWorker::GetHostnamesForRegion(
 void BraveVpnNativeWorker::OnGetHostnamesForRegion(
     const std::string& hostnames_json,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onGetHostnamesForRegion(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, hostnames_json), success);
@@ -92,9 +91,9 @@ void BraveVpnNativeWorker::OnGetHostnamesForRegion(
 
 void BraveVpnNativeWorker::GetWireguardProfileCredentials(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& subscriber_credential,
-    const base::android::JavaRef<jstring>& public_key,
-    const base::android::JavaRef<jstring>& hostname) {
+    const jni_zero::JavaRef<jstring>& subscriber_credential,
+    const jni_zero::JavaRef<jstring>& public_key,
+    const jni_zero::JavaRef<jstring>& hostname) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->GetWireguardProfileCredentials(
@@ -109,7 +108,7 @@ void BraveVpnNativeWorker::GetWireguardProfileCredentials(
 void BraveVpnNativeWorker::OnGetWireguardProfileCredentials(
     const std::string& wireguard_profile_credentials_json,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onGetWireguardProfileCredentials(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(
@@ -119,10 +118,10 @@ void BraveVpnNativeWorker::OnGetWireguardProfileCredentials(
 
 void BraveVpnNativeWorker::VerifyCredentials(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& hostname,
-    const base::android::JavaRef<jstring>& client_id,
-    const base::android::JavaRef<jstring>& subscriber_credential,
-    const base::android::JavaRef<jstring>& api_auth_token) {
+    const jni_zero::JavaRef<jstring>& hostname,
+    const jni_zero::JavaRef<jstring>& client_id,
+    const jni_zero::JavaRef<jstring>& subscriber_credential,
+    const jni_zero::JavaRef<jstring>& api_auth_token) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->VerifyCredentials(
@@ -138,7 +137,7 @@ void BraveVpnNativeWorker::VerifyCredentials(
 void BraveVpnNativeWorker::OnVerifyCredentials(
     const std::string& verify_credentials_json,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onVerifyCredentials(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, verify_credentials_json),
@@ -147,10 +146,10 @@ void BraveVpnNativeWorker::OnVerifyCredentials(
 
 void BraveVpnNativeWorker::InvalidateCredentials(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& hostname,
-    const base::android::JavaRef<jstring>& client_id,
-    const base::android::JavaRef<jstring>& subscriber_credential,
-    const base::android::JavaRef<jstring>& api_auth_token) {
+    const jni_zero::JavaRef<jstring>& hostname,
+    const jni_zero::JavaRef<jstring>& client_id,
+    const jni_zero::JavaRef<jstring>& subscriber_credential,
+    const jni_zero::JavaRef<jstring>& api_auth_token) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->InvalidateCredentials(
@@ -166,7 +165,7 @@ void BraveVpnNativeWorker::InvalidateCredentials(
 void BraveVpnNativeWorker::OnInvalidateCredentials(
     const std::string& invalidate_credentials_json,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onInvalidateCredentials(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, invalidate_credentials_json),
@@ -175,11 +174,11 @@ void BraveVpnNativeWorker::OnInvalidateCredentials(
 
 void BraveVpnNativeWorker::GetSubscriberCredential(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& product_type,
-    const base::android::JavaRef<jstring>& product_id,
-    const base::android::JavaRef<jstring>& validation_method,
-    const base::android::JavaRef<jstring>& purchase_token,
-    const base::android::JavaRef<jstring>& bundle_id) {
+    const jni_zero::JavaRef<jstring>& product_type,
+    const jni_zero::JavaRef<jstring>& product_id,
+    const jni_zero::JavaRef<jstring>& validation_method,
+    const jni_zero::JavaRef<jstring>& purchase_token,
+    const jni_zero::JavaRef<jstring>& bundle_id) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->GetSubscriberCredential(
@@ -205,7 +204,7 @@ void BraveVpnNativeWorker::GetSubscriberCredentialV12(JNIEnv* env) {
 void BraveVpnNativeWorker::OnGetSubscriberCredential(
     const std::string& subscriber_credential,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onGetSubscriberCredential(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, subscriber_credential),
@@ -214,10 +213,10 @@ void BraveVpnNativeWorker::OnGetSubscriberCredential(
 
 void BraveVpnNativeWorker::VerifyPurchaseToken(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& purchase_token,
-    const base::android::JavaRef<jstring>& product_id,
-    const base::android::JavaRef<jstring>& product_type,
-    const base::android::JavaRef<jstring>& bundle_id) {
+    const jni_zero::JavaRef<jstring>& purchase_token,
+    const jni_zero::JavaRef<jstring>& product_id,
+    const jni_zero::JavaRef<jstring>& product_type,
+    const jni_zero::JavaRef<jstring>& bundle_id) {
   auto* brave_vpn_service = GetBraveVpnService();
   if (brave_vpn_service) {
     brave_vpn_service->VerifyPurchaseToken(
@@ -238,7 +237,7 @@ void BraveVpnNativeWorker::OnVerifyPurchaseToken(
     const std::string& product_id,
     const std::string& json_response,
     bool success) {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveVpnNativeWorker_onVerifyPurchaseToken(
       env, weak_java_brave_vpn_native_worker_.get(env),
       base::android::ConvertUTF8ToJavaString(env, json_response),
@@ -287,7 +286,7 @@ void BraveVpnNativeWorker::ReportBackgroundP3A(JNIEnv* env,
 
 static void JNI_BraveVpnNativeWorker_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+    const jni_zero::JavaRef<jobject>& jcaller) {
   new BraveVpnNativeWorker(env, jcaller);
 }
 

@@ -20,7 +20,7 @@ namespace brave_ads {
 // static
 jboolean JNI_BraveAdsNativeHelper_IsSupportedRegion(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile_android) {
+    const jni_zero::JavaRef<jobject>& j_profile_android) {
   Profile* profile = Profile::FromJavaObject(j_profile_android);
   AdsService* ads_service = AdsServiceFactory::GetForProfile(profile);
   if (!ads_service) {
@@ -33,7 +33,7 @@ jboolean JNI_BraveAdsNativeHelper_IsSupportedRegion(
 // static
 void JNI_BraveAdsNativeHelper_ClearData(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile_android) {
+    const jni_zero::JavaRef<jobject>& j_profile_android) {
   Profile* profile = Profile::FromJavaObject(j_profile_android);
   AdsService* ads_service = AdsServiceFactory::GetForProfile(profile);
   if (!ads_service) {
@@ -46,8 +46,8 @@ void JNI_BraveAdsNativeHelper_ClearData(
 // static
 void JNI_BraveAdsNativeHelper_OnNotificationAdShown(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile_android,
-    const base::android::JavaRef<jstring>& j_notification_id) {
+    const jni_zero::JavaRef<jobject>& j_profile_android,
+    const jni_zero::JavaRef<jstring>& j_notification_id) {
   Profile* profile = Profile::FromJavaObject(j_profile_android);
   AdsService* ads_service = AdsServiceFactory::GetForProfile(profile);
   if (!ads_service) {
@@ -62,8 +62,8 @@ void JNI_BraveAdsNativeHelper_OnNotificationAdShown(
 // static
 void JNI_BraveAdsNativeHelper_OnNotificationAdClosed(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile_android,
-    const base::android::JavaRef<jstring>& j_notification_id,
+    const jni_zero::JavaRef<jobject>& j_profile_android,
+    const jni_zero::JavaRef<jstring>& j_notification_id,
     jboolean j_by_user) {
   Profile* profile = Profile::FromJavaObject(j_profile_android);
   AdsService* ads_service = AdsServiceFactory::GetForProfile(profile);
@@ -79,8 +79,8 @@ void JNI_BraveAdsNativeHelper_OnNotificationAdClosed(
 // static
 void JNI_BraveAdsNativeHelper_OnNotificationAdClicked(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile_android,
-    const base::android::JavaRef<jstring>& j_notification_id) {
+    const jni_zero::JavaRef<jobject>& j_profile_android,
+    const jni_zero::JavaRef<jstring>& j_notification_id) {
   Profile* profile = Profile::FromJavaObject(j_profile_android);
   AdsService* ads_service = AdsServiceFactory::GetForProfile(profile);
   if (!ads_service) {

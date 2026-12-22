@@ -54,7 +54,7 @@ namespace chrome {
 namespace android {
 
 BraveSyncWorker::BraveSyncWorker(JNIEnv* env,
-                                 const base::android::JavaRef<jobject>& obj)
+                                 const jni_zero::JavaRef<jobject>& obj)
     : weak_java_brave_sync_worker_(env, obj) {
   Java_BraveSyncWorker_setNativePtr(env, obj, reinterpret_cast<intptr_t>(this));
 
@@ -68,7 +68,7 @@ void BraveSyncWorker::Destroy(JNIEnv* env) {
   delete this;
 }
 
-base::android::ScopedJavaLocalRef<jstring> BraveSyncWorker::GetSyncCodeWords(
+jni_zero::ScopedJavaLocalRef<jstring> BraveSyncWorker::GetSyncCodeWords(
     JNIEnv* env) {
   auto* sync_service = GetSyncService();
   std::string sync_code;
@@ -82,7 +82,7 @@ base::android::ScopedJavaLocalRef<jstring> BraveSyncWorker::GetSyncCodeWords(
 
 void BraveSyncWorker::SaveCodeWords(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& passphrase) {
+    const jni_zero::JavaRef<jstring>& passphrase) {
   std::string str_passphrase =
       base::android::ConvertJavaStringToUTF8(passphrase);
 
@@ -242,7 +242,7 @@ std::string GetErrorDescription(
 
 void NativePermanentlyDeleteAccountCallback(
     JNIEnv* env,
-    const base::android::ScopedJavaGlobalRef<jobject>& callback,
+    const jni_zero::ScopedJavaGlobalRef<jobject>& callback,
     const syncer::SyncProtocolError& sync_protocol_error) {
   std::string error_description = GetErrorDescription(sync_protocol_error);
 
@@ -253,12 +253,12 @@ void NativePermanentlyDeleteAccountCallback(
 
 void BraveSyncWorker::PermanentlyDeleteAccount(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& callback) {
+    const jni_zero::JavaRef<jobject>& callback) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   auto* sync_service = GetSyncService();
   CHECK_NE(sync_service, nullptr);
 
-  base::android::ScopedJavaGlobalRef<jobject> java_callback;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_callback;
   java_callback.Reset(env, callback);
 
   sync_service->PermanentlyDeleteAccount(base::BindOnce(
@@ -267,19 +267,18 @@ void BraveSyncWorker::PermanentlyDeleteAccount(
 
 namespace {
 
-base::android::ScopedJavaLocalRef<jobject> GetJavaBoolean(
-    JNIEnv* env,
-    const bool& native_bool) {
+jni_zero::ScopedJavaLocalRef<jobject> GetJavaBoolean(JNIEnv* env,
+                                                     const bool& native_bool) {
   jclass booleanClass = env->FindClass("java/lang/Boolean");
   jmethodID methodID = env->GetMethodID(booleanClass, "<init>", "(Z)V");
   jobject booleanObject = env->NewObject(booleanClass, methodID, native_bool);
 
-  return base::android::ScopedJavaLocalRef<jobject>::Adopt(env, booleanObject);
+  return jni_zero::ScopedJavaLocalRef<jobject>::Adopt(env, booleanObject);
 }
 
 void NativeJoinSyncChainCallback(
     JNIEnv* env,
-    const base::android::ScopedJavaGlobalRef<jobject>& callback,
+    const jni_zero::ScopedJavaGlobalRef<jobject>& callback,
     bool result) {
   Java_BraveSyncWorker_onJoinSyncChainResult(env, callback,
                                              GetJavaBoolean(env, result));
@@ -289,12 +288,12 @@ void NativeJoinSyncChainCallback(
 
 void BraveSyncWorker::SetJoinSyncChainCallback(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& callback) {
+    const jni_zero::JavaRef<jobject>& callback) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   auto* sync_service = GetSyncService();
   CHECK_NE(sync_service, nullptr);
 
-  base::android::ScopedJavaGlobalRef<jobject> java_callback;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_callback;
   java_callback.Reset(env, callback);
 
   sync_service->SetJoinChainResultCallback(
@@ -317,14 +316,14 @@ bool BraveSyncWorker::IsAccountDeletedNoticePending(JNIEnv* env) {
 
 static void JNI_BraveSyncWorker_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+    const jni_zero::JavaRef<jobject>& jcaller) {
   new BraveSyncWorker(env, jcaller);
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetSeedHexFromWords(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& seed_words) {
+    const jni_zero::JavaRef<jstring>& seed_words) {
   std::string str_seed_words =
       base::android::ConvertJavaStringToUTF8(seed_words);
   DCHECK(!str_seed_words.empty());
@@ -364,19 +363,18 @@ std::string GetWordsFromSeedHex(const std::string& str_seed_hex) {
   return sync_code_words;
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetWordsFromSeedHex(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& seed_hex) {
+    const jni_zero::JavaRef<jstring>& seed_hex) {
   std::string str_seed_hex = base::android::ConvertJavaStringToUTF8(seed_hex);
   std::string sync_code_words = GetWordsFromSeedHex(str_seed_hex);
   return ConvertUTF8ToJavaString(env, sync_code_words);
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
-JNI_BraveSyncWorker_GetQrDataJson(
+static jni_zero::ScopedJavaLocalRef<jstring> JNI_BraveSyncWorker_GetQrDataJson(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& seed_hex) {
+    const jni_zero::JavaRef<jstring>& seed_hex) {
   std::string str_seed_hex = base::android::ConvertJavaStringToUTF8(seed_hex);
   DCHECK(!str_seed_hex.empty());
 
@@ -388,7 +386,7 @@ JNI_BraveSyncWorker_GetQrDataJson(
 
 int JNI_BraveSyncWorker_GetQrCodeValidationResult(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& json_qr) {
+    const jni_zero::JavaRef<jstring>& json_qr) {
   std::string str_json_qr = base::android::ConvertJavaStringToUTF8(json_qr);
   DCHECK(!str_json_qr.empty());
   return static_cast<int>(
@@ -397,7 +395,7 @@ int JNI_BraveSyncWorker_GetQrCodeValidationResult(
 
 int JNI_BraveSyncWorker_GetWordsValidationResult(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& time_limited_words) {
+    const jni_zero::JavaRef<jstring>& time_limited_words) {
   std::string str_time_limited_words =
       base::android::ConvertJavaStringToUTF8(time_limited_words);
   DCHECK(!str_time_limited_words.empty());
@@ -411,10 +409,10 @@ int JNI_BraveSyncWorker_GetWordsValidationResult(
   return static_cast<int>(pure_words_with_status.error());
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetPureWordsFromTimeLimited(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& time_limited_words) {
+    const jni_zero::JavaRef<jstring>& time_limited_words) {
   std::string str_time_limited_words =
       base::android::ConvertJavaStringToUTF8(time_limited_words);
   DCHECK(!str_time_limited_words.empty());
@@ -428,7 +426,7 @@ JNI_BraveSyncWorker_GetPureWordsFromTimeLimited(
 
 static int64_t JNI_BraveSyncWorker_GetNotAfterFromFromTimeLimitedWords(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& time_limited_words) {
+    const jni_zero::JavaRef<jstring>& time_limited_words) {
   std::string str_time_limited_words =
       base::android::ConvertJavaStringToUTF8(time_limited_words);
   DCHECK(!str_time_limited_words.empty());
@@ -438,7 +436,7 @@ static int64_t JNI_BraveSyncWorker_GetNotAfterFromFromTimeLimitedWords(
   return not_after.InMillisecondsSinceUnixEpoch() / 1000;
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetFormattedTimeDelta(JNIEnv* env, jlong seconds) {
   auto delta = base::Seconds(seconds);
 
@@ -485,10 +483,10 @@ JNI_BraveSyncWorker_GetFormattedTimeDelta(JNIEnv* env, jlong seconds) {
   return base::android::ConvertUTF16ToJavaString(env, duration_string);
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetTimeLimitedWordsFromPure(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& pure_words) {
+    const jni_zero::JavaRef<jstring>& pure_words) {
   std::string str_pure_words =
       base::android::ConvertJavaStringToUTF8(pure_words);
   DCHECK(!str_pure_words.empty());
@@ -500,10 +498,10 @@ JNI_BraveSyncWorker_GetTimeLimitedWordsFromPure(
                                                 time_limited_words.value());
 }
 
-static base::android::ScopedJavaLocalRef<jstring>
+static jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveSyncWorker_GetSeedHexFromQrJson(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& json_qr) {
+    const jni_zero::JavaRef<jstring>& json_qr) {
   std::string str_json_qr = base::android::ConvertJavaStringToUTF8(json_qr);
   DCHECK(!str_json_qr.empty());
 
@@ -523,7 +521,7 @@ JNI_BraveSyncWorker_GetSeedHexFromQrJson(
 
 static int JNI_BraveSyncWorker_GetWordsCount(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& words) {
+    const jni_zero::JavaRef<jstring>& words) {
   return TimeLimitedWords::GetWordsCount(
       base::android::ConvertJavaStringToUTF8(words));
 }

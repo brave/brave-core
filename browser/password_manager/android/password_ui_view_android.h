@@ -16,8 +16,6 @@
 #include <string>
 #include <vector>
 
-#include "base/android/jni_weak_ref.h"
-#include "base/android/scoped_java_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "brave/browser/password_entry_edit/android/credential_edit_bridge.h"
@@ -27,6 +25,7 @@
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "components/password_manager/core/browser/password_store/password_store_consumer.h"
 #include "components/password_manager/core/browser/ui/saved_passwords_presenter.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 class Profile;
 
@@ -64,8 +63,8 @@ class PasswordUiViewAndroid
   ~PasswordUiViewAndroid() override;
 
   // Calls from Java.
-  base::android::ScopedJavaLocalRef<jobject> GetSavedPasswordEntry(JNIEnv* env,
-                                                                   int index);
+  jni_zero::ScopedJavaLocalRef<jobject> GetSavedPasswordEntry(JNIEnv* env,
+                                                              int index);
   std::string GetSavedPasswordException(JNIEnv* env, int index);
   void InsertPasswordEntryForTesting(JNIEnv* env,
                                      const std::u16string& origin,
@@ -77,21 +76,21 @@ class PasswordUiViewAndroid
   void HandleSerializePasswords(
       JNIEnv* env,
       const std::string& java_target_directory,
-      const base::android::JavaRef<jobject>& success_callback,
-      const base::android::JavaRef<jobject>& error_callback);
+      const jni_zero::JavaRef<jobject>& success_callback,
+      const jni_zero::JavaRef<jobject>& error_callback);
   void HandleShowPasswordEntryEditingView(
       JNIEnv* env,
-      const base::android::JavaRef<jobject>& context,
+      const jni_zero::JavaRef<jobject>& context,
       int index);
   void HandleShowBlockedCredentialView(
       JNIEnv* env,
-      const base::android::JavaRef<jobject>& context,
+      const jni_zero::JavaRef<jobject>& context,
       int index);
   void HandleImportPasswordsFromCsv(
       JNIEnv* env,
       const std::string& csv_content,
-      const base::android::JavaRef<jobject>& success_callback,
-      const base::android::JavaRef<jobject>& error_callback);
+      const jni_zero::JavaRef<jobject>& success_callback,
+      const jni_zero::JavaRef<jobject>& error_callback);
   jboolean IsWaitingForPasswordStore(JNIEnv* env);
   // Destroy the native implementation.
   void Destroy(JNIEnv*);
@@ -136,8 +135,8 @@ class PasswordUiViewAndroid
   // Sends |serialization_result| to Java via |success_callback| or
   // |error_callback|, depending on whether the result is a success or an error.
   void PostSerializedPasswords(
-      const base::android::JavaRef<jobject>& success_callback,
-      const base::android::JavaRef<jobject>& error_callback,
+      const jni_zero::JavaRef<jobject>& success_callback,
+      const jni_zero::JavaRef<jobject>& error_callback,
       SerializationResult serialization_result);
 
   // The |state_| must only be accessed on the main task runner.
@@ -167,7 +166,7 @@ class PasswordUiViewAndroid
       credential_provider_for_testing_ = nullptr;
 
   // Java side of UI controller.
-  JavaObjectWeakGlobalRef weak_java_ui_controller_;
+  jni_zero::ScopedJavaGlobalWeakRef weak_java_ui_controller_;
 
   // Used to open the view/edit/delete UI.
   std::unique_ptr<CredentialEditBridge> credential_edit_bridge_;

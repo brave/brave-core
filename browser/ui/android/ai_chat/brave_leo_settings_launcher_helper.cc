@@ -14,42 +14,42 @@ namespace ai_chat {
 
 void ShowBraveLeoSettings(content::WebContents* web_contents) {
   Java_BraveLeoSettingsLauncherHelper_showBraveLeoSettings(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 void GoPremium(content::WebContents* web_contents) {
   Java_BraveLeoSettingsLauncherHelper_goPremium(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 void ManagePremium(content::WebContents* web_contents) {
   Java_BraveLeoSettingsLauncherHelper_managePremium(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 void OpenURL(const std::string& url) {
   Java_BraveLeoSettingsLauncherHelper_openURL(
-      base::android::AttachCurrentThread(),
-      base::android::ConvertUTF8ToJavaString(
-          base::android::AttachCurrentThread(), url));
+      jni_zero::AttachCurrentThread(),
+      base::android::ConvertUTF8ToJavaString(jni_zero::AttachCurrentThread(),
+                                             url));
 }
 
 void HandleVoiceRecognition(content::WebContents* web_contents,
                             const std::string& conversation_uuid) {
   Java_BraveLeoSettingsLauncherHelper_handleVoiceRecognition(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents(),
-      base::android::ConvertUTF8ToJavaString(
-          base::android::AttachCurrentThread(), conversation_uuid));
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents(),
+      base::android::ConvertUTF8ToJavaString(jni_zero::AttachCurrentThread(),
+                                             conversation_uuid));
 }
 
 void CloseActivity(content::WebContents* web_contents) {
   Java_BraveLeoSettingsLauncherHelper_closeActivity(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 void HandleShowSoftKeyboard(content::WebContents* web_contents) {
   Java_BraveLeoSettingsLauncherHelper_handleShowSoftKeyboard(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
+      jni_zero::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
 }  // namespace ai_chat

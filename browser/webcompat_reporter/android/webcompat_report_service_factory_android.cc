@@ -16,7 +16,7 @@ namespace android {
 static jlong
 JNI_WebcompatReporterServiceFactory_GetInterfaceToWebcompatReporterService(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<jobject>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   auto pending =
       webcompat_reporter::WebcompatReporterServiceFactory::GetInstance()

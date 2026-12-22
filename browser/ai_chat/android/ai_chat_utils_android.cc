@@ -24,9 +24,9 @@ namespace ai_chat {
 
 static void JNI_BraveLeoUtils_OpenLeoQuery(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jweb_contents,
-    const base::android::JavaRef<jstring>& conversation_uuid,
-    const base::android::JavaRef<jstring>& query) {
+    const jni_zero::JavaRef<jobject>& jweb_contents,
+    const jni_zero::JavaRef<jstring>& conversation_uuid,
+    const jni_zero::JavaRef<jstring>& query) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);
   AIChatService* ai_chat_service = AIChatServiceFactory::GetForBrowserContext(
@@ -73,7 +73,7 @@ static void JNI_BraveLeoUtils_OpenLeoQuery(
 
 static void JNI_BraveLeoUtils_OpenLeoUrlForTab(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jweb_contents) {
+    const jni_zero::JavaRef<jobject>& jweb_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);
   AIChatService* ai_chat_service = AIChatServiceFactory::GetForBrowserContext(
