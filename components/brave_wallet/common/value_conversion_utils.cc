@@ -470,7 +470,7 @@ base::ListValue PermissionRequestResponseToValue(
 
   // Whole milliseconds, like `Date.now()`, so this doesn't expose a finer clock
   // to pages.
-  dict.Set("date", static_cast<double>(
+  dict.Set("date", base::checked_cast<double>(
                        base::Time::Now().InMillisecondsSinceUnixEpoch()));
   dict.Set("invoker", origin.Serialize());
   dict.Set("parentCapability", "eth_accounts");
