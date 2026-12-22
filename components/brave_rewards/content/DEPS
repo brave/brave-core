@@ -23,13 +23,6 @@ include_rules = [
 ]
 
 specific_include_rules = {
-  # `brave_unit_tests` links the real `BraveWebUIControllerFactory`, which
-  # DCHECKs on a plain `content::TestBrowserContext` during a real navigation;
-  # `chrome_render_view_host_test_harness.h` is the only harness that avoids
-  # that DCHECK.
-  "rewards_protocol_navigation_throttle_unittest\\.cc": [
-    "+chrome/test/base/chrome_render_view_host_test_harness.h",
-  ],
   "test_util\\.cc": [
     "+components/sync_preferences/pref_service_mock_factory.h",
     # component unit tests should not have chrome or brave / browser deps

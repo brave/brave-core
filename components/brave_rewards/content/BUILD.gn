@@ -113,10 +113,7 @@ source_set("testutil") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [
-    "rewards_p3a_unittest.cc",
-    "rewards_protocol_navigation_throttle_unittest.cc",
-  ]
+  sources = [ "rewards_p3a_unittest.cc" ]
 
   deps = [
     ":content",
@@ -125,14 +122,26 @@ source_set("unit_tests") {
     "//base/test:test_support",
     "//brave/components/brave_rewards/core",
     "//brave/components/brave_rewards/core:features",
-    "//brave/components/brave_rewards/core/buildflags:endpoint_buildflags",
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/l10n/common:test_support",
     "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
-    "//chrome/test/base:chrome_render_view_host_test_harness",
     "//components/prefs",
-    "//components/user_prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}
+
+source_set("navigation_throttle_unit_tests") {
+  testonly = true
+
+  sources = [ "rewards_protocol_navigation_throttle_unittest.cc" ]
+
+  deps = [
+    ":content",
+    "//base",
+    "//brave/components/brave_rewards/core/buildflags:endpoint_buildflags",
     "//content/public/browser",
     "//content/public/common",
     "//content/test:test_support",

@@ -6,13 +6,15 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_REWARDS_CONTENT_REWARDS_PROTOCOL_NAVIGATION_THROTTLE_H_
 #define BRAVE_COMPONENTS_BRAVE_REWARDS_CONTENT_REWARDS_PROTOCOL_NAVIGATION_THROTTLE_H_
 
+#include <optional>
+
 #include "content/public/browser/navigation_throttle.h"
+#include "url/gurl.h"
 
 namespace brave_rewards {
 
-// Intercepts `rewards://` OAuth callback navigations and redirects them to
-// `chrome://rewards/<provider>/authorization` when initiated by the primary
-// main frame of an allowlisted wallet provider.
+class RewardsService;
+
 class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
  public:
   explicit RewardsProtocolNavigationThrottle(
@@ -24,9 +26,8 @@ class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
   RewardsProtocolNavigationThrottle& operator=(
       const RewardsProtocolNavigationThrottle&) = delete;
 
-  // Creates and registers the throttle for eligible primary main-frame
-  // navigations when Rewards is enabled.
-  static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry);
+  static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry,
+                                RewardsService* rewards_service);
 
   // Implements content::NavigationThrottle.
   ThrottleCheckResult WillStartRequest() override;
@@ -35,6 +36,11 @@ class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
 
  private:
   ThrottleCheckResult MaybeRedirect();
+
+  // The last committed URL of the primary main frame, if that frame's current
+  // document initiated this navigation. Captured when the throttle is created,
+  // since the initiator is fixed for the lifetime of the navigation.
+  const std::optional<GURL> initiator_url_;
 };
 
 }  // namespace brave_rewards

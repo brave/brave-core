@@ -7,18 +7,18 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "base/check.h"
 #include "base/containers/span.h"
-#include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
-#include "base/task/sequenced_task_runner.h"
 #include "brave/components/brave_domains/urls.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
@@ -27,10 +27,13 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/referrer.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
@@ -44,36 +47,123 @@ namespace brave_rewards {
 
 namespace {
 
-bool IsInitiatedByMainFrame(
-    NavigationHandle& navigation_handle,
-    const content::GlobalRenderFrameHostToken& main_frame_token,
-    const url::Origin& current_origin) {
-  // Reject browser-initiated navigations (e.g. omnibox, bookmarks).
-  if (!navigation_handle.IsRendererInitiated()) {
-    return false;
-  }
-
-  // The initiator must be this WebContents' primary main frame, not a subframe
-  // or another tab (e.g. opener).
-  const auto& local_token = navigation_handle.GetInitiatorFrameToken();
-  if (!local_token) {
-    return false;
-  }
-  content::GlobalRenderFrameHostToken initiator_frame_token(
-      navigation_handle.GetInitiatorProcessId(), *local_token);
-  if (initiator_frame_token != main_frame_token) {
-    return false;
-  }
-
-  // The initiator must have a non-opaque origin matching the currently
-  // committed document, guarding against sandboxed origins, RenderFrameHost
-  // reuse, and history navigations.
+// Returns the last committed URL of the primary main frame if the navigation
+// was initiated by that frame's current document, otherwise `std::nullopt`.
+std::optional<GURL> GetMainFrameInitiatorUrl(
+    NavigationHandle& navigation_handle) {
+  const auto& initiator_frame_token =
+      navigation_handle.GetInitiatorFrameToken();
   const auto& initiator_origin = navigation_handle.GetInitiatorOrigin();
-  return initiator_origin && !initiator_origin->opaque() &&
-         initiator_origin->IsSameOriginWith(current_origin);
+  if (!navigation_handle.IsRendererInitiated() || !initiator_frame_token ||
+      !initiator_origin) {
+    return std::nullopt;
+  }
+
+  content::RenderFrameHost* main_frame =
+      navigation_handle.GetWebContents()->GetPrimaryMainFrame();
+  if (content::GlobalRenderFrameHostToken(
+          navigation_handle.GetInitiatorProcessId(), *initiator_frame_token) !=
+          main_frame->GetGlobalFrameToken() ||
+      !initiator_origin->IsSameOriginWith(
+          main_frame->GetLastCommittedOrigin())) {
+    return std::nullopt;
+  }
+
+  return main_frame->GetLastCommittedURL();
 }
 
-const std::map<std::string, std::vector<GURL>>& GetAllowedReferrerUrls() {
+}  // namespace
+
+// static
+void RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
+    content::NavigationThrottleRegistry& registry,
+    RewardsService* rewards_service) {
+  if (!rewards_service) {
+    return;
+  }
+
+  auto* pref_service = user_prefs::UserPrefs::Get(
+      registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
+  if (!pref_service->GetBoolean(brave_rewards::prefs::kEnabled)) {
+    return;
+  }
+
+  registry.AddThrottle(
+      std::make_unique<RewardsProtocolNavigationThrottle>(registry));
+}
+
+RewardsProtocolNavigationThrottle::RewardsProtocolNavigationThrottle(
+    content::NavigationThrottleRegistry& registry)
+    : NavigationThrottle(registry),
+      initiator_url_(GetMainFrameInitiatorUrl(registry.GetNavigationHandle())) {
+}
+
+RewardsProtocolNavigationThrottle::~RewardsProtocolNavigationThrottle() =
+    default;
+
+NavigationThrottle::ThrottleCheckResult
+RewardsProtocolNavigationThrottle::WillStartRequest() {
+  return MaybeRedirect();
+}
+
+NavigationThrottle::ThrottleCheckResult
+RewardsProtocolNavigationThrottle::WillRedirectRequest() {
+  return MaybeRedirect();
+}
+
+bool IsValidWalletProviderRedirect(
+    const GURL& referrer_url,
+    const GURL& redirect_url,
+    const std::map<std::string, std::vector<GURL>>& allowed_referrer_urls) {
+  if (!referrer_url.is_valid() || !referrer_url.SchemeIs(url::kHttpsScheme) ||
+      !redirect_url.is_valid()) {
+    LOG(ERROR) << "Input validation failed!";
+    return false;
+  }
+
+  std::string wallet_provider;
+  const auto redirect_path_segments =
+      base::SplitStringPiece(redirect_url.path(), "/", base::TRIM_WHITESPACE,
+                             base::SPLIT_WANT_NONEMPTY);
+  if (!redirect_path_segments.empty()) {
+    wallet_provider = redirect_path_segments[0];
+  }
+
+  if (std::ranges::none_of(
+          allowed_referrer_urls.contains(wallet_provider)
+              ? allowed_referrer_urls.at(wallet_provider)
+              : std::vector<GURL>{},
+          [&](std::string_view host_piece) {
+            return referrer_url.DomainIs(host_piece);
+          },
+          &GURL::host)) {
+    LOG(ERROR) << referrer_url.host() << " was trying to redirect to "
+               << redirect_url.scheme() << "://" << redirect_url.host()
+               << redirect_url.path() << ", but it's not allowed.";
+    return false;
+  }
+
+  return true;
+}
+
+GURL TransformUrl(const GURL& url) {
+  DCHECK(url.is_valid());
+
+  return GURL(base::StrCat(
+      {"chrome", url::kStandardSchemeSeparator, "rewards/", url.host(), "/",
+       base::TrimString(url.path(), "/", base::TrimPositions::TRIM_LEADING),
+       url.has_query() ? "?" + base::EscapeExternalHandlerValue(url.query())
+                       : ""}));
+}
+
+void MaybeLoadRewardsURL(const GURL& initiator_url,
+                         base::span<const GURL> redirect_chain,
+                         const GURL& redirect_url,
+                         WebContents* web_contents) {
+  if (!web_contents) {
+    return;
+  }
+
   // TODO(https://github.com/brave/brave-browser/issues/48713): This is a case
   // of `-Wexit-time-destructors` violation and `[[clang::no_destroy]]` has been
   // added in the meantime to fix the build error. Remove this attribute and
@@ -109,91 +199,19 @@ const std::map<std::string, std::vector<GURL>>& GetAllowedReferrerUrls() {
 
     return allowed_urls;
   }()};
-  return kAllowedReferrerUrls;
-}
 
-bool IsAllowedProviderUrl(const GURL& url,
-                          const std::vector<GURL>& allowed_urls) {
-  if (!url.is_valid() || !url.SchemeIs(url::kHttpsScheme)) {
-    return false;
-  }
-  return std::ranges::any_of(
-      allowed_urls, [&](std::string_view host) { return url.DomainIs(host); },
-      &GURL::host);
-}
+  const auto transformed_url = TransformUrl(redirect_url);
+  const auto is_valid_referrer = [&](const GURL& referrer_url) {
+    return IsValidWalletProviderRedirect(referrer_url, transformed_url,
+                                         kAllowedReferrerUrls);
+  };
 
-bool IsAllowedReferrerUrl(const GURL& url) {
-  return std::ranges::any_of(GetAllowedReferrerUrls(), [&](const auto& entry) {
-    return IsAllowedProviderUrl(url, entry.second);
-  });
-}
-
-bool IsValidWalletProviderRedirect(
-    const GURL& current_url,
-    base::span<const GURL> redirect_chain,
-    const GURL& transformed_url,
-    const std::map<std::string, std::vector<GURL>>& allowed_referrer_urls) {
-  if (!transformed_url.is_valid()) {
-    return false;
-  }
-
-  const auto path_segments =
-      base::SplitStringPiece(transformed_url.path(), "/", base::TRIM_WHITESPACE,
-                             base::SPLIT_WANT_NONEMPTY);
-
-  // The path must have the form `/<provider>/authorization`.
-  if (path_segments.size() != 2 || path_segments[1] != "authorization") {
-    return false;
-  }
-
-  const std::string wallet_provider(path_segments[0]);
-  auto it = allowed_referrer_urls.find(wallet_provider);
-  if (it == allowed_referrer_urls.end()) {
-    return false;
-  }
-  const auto& allowed_urls = it->second;
-
-  // The currently committed URL must be HTTPS and in the allow list for this
-  // provider.
-  if (!IsAllowedProviderUrl(current_url, allowed_urls)) {
-    return false;
-  }
-
-  // Every intermediate hop before the final `rewards://` URL must also be HTTPS
-  // and in the allow list for this provider.
-  if (redirect_chain.size() > 1) {
-    const auto intermediate_hops =
-        redirect_chain.first(redirect_chain.size() - 1);
-    if (!std::ranges::all_of(intermediate_hops, [&](const GURL& hop_url) {
-          return IsAllowedProviderUrl(hop_url, allowed_urls);
-        })) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-GURL TransformUrl(const GURL& url) {
-  DCHECK(url.is_valid());
-
-  return GURL(base::StrCat(
-      {"chrome", url::kStandardSchemeSeparator, "rewards/", url.host(), "/",
-       base::TrimString(url.path(), "/", base::TrimPositions::TRIM_LEADING),
-       url.has_query() ? "?" + base::EscapeExternalHandlerValue(url.query())
-                       : ""}));
-}
-
-void MaybeLoadRewardsURL(const GURL& current_url,
-                         base::span<const GURL> redirect_chain,
-                         const GURL& redirect_url,
-                         WebContents* web_contents) {
-  CHECK(web_contents);
-
-  if (const auto transformed_url = TransformUrl(redirect_url);
-      IsValidWalletProviderRedirect(current_url, redirect_chain,
-                                    transformed_url,
-                                    GetAllowedReferrerUrls())) {
+  // The initiating document and every server redirect hop before the
+  // `rewards://` URL must be on an allowlisted host for the wallet provider.
+  // `redirect_chain` always ends with the `rewards://` URL itself.
+  if (is_valid_referrer(initiator_url) &&
+      std::ranges::all_of(redirect_chain.first(redirect_chain.size() - 1),
+                          is_valid_referrer)) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(
                        [](base::WeakPtr<WebContents> web_contents,
@@ -209,81 +227,24 @@ void MaybeLoadRewardsURL(const GURL& current_url,
   }
 }
 
-}  // namespace
-
-// static
-void RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
-    content::NavigationThrottleRegistry& registry) {
-  auto& navigation_handle = registry.GetNavigationHandle();
-
-  // Ignore subframes and non-primary frame trees (e.g. prerender, fenced
-  // frames).
-  if (!navigation_handle.IsInPrimaryMainFrame()) {
-    return;
-  }
-
-  // Ignore inner WebContents.
-  auto* web_contents = navigation_handle.GetWebContents();
-  if (!web_contents || web_contents->GetOuterWebContents()) {
-    return;
-  }
-
-  auto* pref_service =
-      user_prefs::UserPrefs::Get(web_contents->GetBrowserContext());
-  if (!pref_service->GetBoolean(brave_rewards::prefs::kEnabled)) {
-    return;
-  }
-
-  // Only attach when the primary main frame is on an allowlisted HTTPS origin
-  // and initiated the navigation itself.
-  auto* main_frame = web_contents->GetPrimaryMainFrame();
-  if (!main_frame || !IsAllowedReferrerUrl(main_frame->GetLastCommittedURL()) ||
-      !IsInitiatedByMainFrame(navigation_handle,
-                              main_frame->GetGlobalFrameToken(),
-                              main_frame->GetLastCommittedOrigin())) {
-    return;
-  }
-
-  registry.AddThrottle(
-      std::make_unique<RewardsProtocolNavigationThrottle>(registry));
-}
-
-RewardsProtocolNavigationThrottle::RewardsProtocolNavigationThrottle(
-    content::NavigationThrottleRegistry& registry)
-    : NavigationThrottle(registry) {}
-
-RewardsProtocolNavigationThrottle::~RewardsProtocolNavigationThrottle() =
-    default;
-
-NavigationThrottle::ThrottleCheckResult
-RewardsProtocolNavigationThrottle::WillStartRequest() {
-  return MaybeRedirect();
-}
-
-NavigationThrottle::ThrottleCheckResult
-RewardsProtocolNavigationThrottle::WillRedirectRequest() {
-  return MaybeRedirect();
-}
-
 NavigationThrottle::ThrottleCheckResult
 RewardsProtocolNavigationThrottle::MaybeRedirect() {
   WebContents* web_contents = navigation_handle()->GetWebContents();
-  if (!web_contents) {
+  if (!web_contents || !navigation_handle()->IsInPrimaryMainFrame()) {
     return NavigationThrottle::PROCEED;
   }
 
   GURL original_url = navigation_handle()->GetURL();
-  if (!original_url.SchemeIs("rewards")) {
-    return NavigationThrottle::PROCEED;
+  if (original_url.SchemeIs("rewards")) {
+    if (initiator_url_) {
+      MaybeLoadRewardsURL(*initiator_url_,
+                          navigation_handle()->GetRedirectChain(), original_url,
+                          web_contents);
+    }
+    return NavigationThrottle::CANCEL;
   }
 
-  if (auto* main_frame = web_contents->GetPrimaryMainFrame()) {
-    MaybeLoadRewardsURL(main_frame->GetLastCommittedURL(),
-                        navigation_handle()->GetRedirectChain(), original_url,
-                        web_contents);
-  }
-
-  return NavigationThrottle::CANCEL;
+  return NavigationThrottle::PROCEED;
 }
 
 const char* RewardsProtocolNavigationThrottle::GetNameForLogging() {
