@@ -1,8 +1,8 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..b775259fcee54c6eca25176cbfcb22537686f817 100644
+index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..68ff77868f368dd24cc02f436a23915e5aadc1b8 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
-@@ -105,7 +105,7 @@ constexpr base::FeatureState kDisabledByPinningLaunch =
+@@ -105,19 +105,14 @@ constexpr base::FeatureState kDisabledByPinningLaunch =
  namespace contextual_tasks {
  
  // Enables the contextual tasks side panel while browsing.
@@ -11,7 +11,21 @@ index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..b775259fcee54c6eca25176cbfcb2253
  BASE_FEATURE(kContextualTasksPrivateApiNoAnimation,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -433,7 +433,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
+ // Enables the contextual tasks side panel infrastructure without full product
+ // capabilities.
+-BASE_FEATURE(kContextualTasksSidePanel,
+-#if BUILDFLAG(IS_ANDROID)
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#endif
+-);
++BASE_OVERRIDDEN_FEATURE(kContextualTasksSidePanel,
++base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Aligns the contextual tasks side panel height with the primary web contents
+ // below the browser toolbar.
+@@ -433,7 +428,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables prefetching of cookies for contextual tasks.

@@ -26,6 +26,7 @@
 #include "components/content_settings/core/common/features.h"
 #include "components/contextual_tasks/public/features.h"
 #include "components/critical_actions/core/browser/features.h"
+#include "components/facilitated_payments/core/features/features.h"
 #include "components/feature_engagement/public/feature_constants.h"
 #include "components/heap_profiling/in_process/heap_profiler_parameters.h"
 #include "components/history/core/browser/features.h"
@@ -149,6 +150,9 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &blink::features::kPreloadingEagerViewportHeuristics,
       &blink::features::kPreloadingModerateViewportHeuristics,
       &browser_actuator::kBrowserActuator,
+#if BUILDFLAG(IS_MAC)
+      &browser_actuator::kBrowserActuatorLocalActuationService,
+#endif
 #if !BUILDFLAG(IS_ANDROID)
       &child_module::features::kDynamicPatching,
 #endif
@@ -165,6 +169,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &compose::features::kComposeEligible,
       &contextual_tasks::kContextualTasks,
       &contextual_tasks::kContextualTasksCookiePrefetch,
+      &contextual_tasks::kContextualTasksSidePanel,
       &critical_actions::features::kCriticalActionHistory,
 #if !BUILDFLAG(IS_ANDROID)
       &default_browser::kDefaultBrowserPromptSurfaces,
@@ -206,6 +211,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &features::kEmailVerificationProtocol,
       &features::kFedCm,
       &features::kGeic,
+      &features::kGlicNetworkWarmup,
       &features::kGlicTextSelectionContextMenu,
       &features::kHttpsFirstBalancedMode,
       &features::kIndigo,
@@ -271,6 +277,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &omnibox::internal::kWebUIOmniboxPopup,
       &omnibox::internal::kWebUIOmniboxAimPopup,
       &omnibox::kAimEnabled,
+      &omnibox::kAimServerEligibilitySaveCookiesEnabled,
       &omnibox::kMlUrlScoring,
 #if BUILDFLAG(IS_ANDROID)
       &omnibox::kOmniboxMobileParityUpdateV2,
@@ -293,6 +300,7 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &password_manager::features::kRemoteActorCredentialSharing,
       &password_manager::features::kRemoteActorCredentialSharingSearch,
 #endif
+      &payments::facilitated::kEnablePixAccountLinkingNative,
       &permissions::features::kCpssUseTfliteSignatureRunner,
       &permissions::features::kPermissionsPromptSurvey,
       &permissions::features::kPermissionPredictionsV2,

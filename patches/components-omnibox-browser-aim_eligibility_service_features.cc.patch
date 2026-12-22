@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/aim_eligibility_service_features.cc b/components/omnibox/browser/aim_eligibility_service_features.cc
-index 1eef46d3b3c5c8c3501a9fc4fd85318c8228466f..d16addc54310be1b66502191185c73c9ac5919ef 100644
+index 1eef46d3b3c5c8c3501a9fc4fd85318c8228466f..84604c3494c4dba59e6d44c14c3f039e865e261d 100644
 --- a/components/omnibox/browser/aim_eligibility_service_features.cc
 +++ b/components/omnibox/browser/aim_eligibility_service_features.cc
 @@ -8,7 +8,7 @@
@@ -11,3 +11,14 @@ index 1eef46d3b3c5c8c3501a9fc4fd85318c8228466f..d16addc54310be1b66502191185c73c9
  
  BASE_FEATURE(kAimServerEligibilityEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
  
+@@ -29,8 +29,8 @@ BASE_FEATURE(kAimServerEligibilitySendFullVersionListEnabled,
+ BASE_FEATURE(kAimServerEligibilitySendSearchCapabilitiesHeaderEnabled,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kAimServerEligibilitySaveCookiesEnabled,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kAimServerEligibilitySaveCookiesEnabled,
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kAimServerEligibilityCustomRetryPolicyEnabled,
+              base::FEATURE_DISABLED_BY_DEFAULT);
