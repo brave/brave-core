@@ -112,13 +112,12 @@ class BraveTabStripModel : public TabStripModel {
   [[nodiscard]] base::AutoReset<std::optional<TreeTabDragTarget>>
   ScopedTreeTabDragTarget(TreeTabDragTarget target);
 
-  // Returns the indices of the tabs moved by a drag, in ascending order: the
-  // tabs of |dragged_group| when the group is dragged by its header, or the
-  // selected tabs otherwise.
-  std::vector<int> GetTreeTabDraggedIndices(
-      std::optional<tab_groups::TabGroupId> dragged_group) const;
+  // Returns the indices of the tabs in |group| if it's set, or of the selected
+  // tabs otherwise, in ascending order.
+  std::vector<int> GetGroupOrSelectedTabIndices(
+      std::optional<tab_groups::TabGroupId> group) const;
 
-  // Returns true if the dragged tabs (see GetTreeTabDraggedIndices()) are
+  // Returns true if the dragged tabs (see GetGroupOrSelectedTabIndices()) are
   // already nested in the current tree as |target| requests, i.e. where a move
   // would place them with |target| set. Used to tell whether another move is
   // needed. Tree tabs must be enabled.
@@ -126,7 +125,7 @@ class BraveTabStripModel : public TabStripModel {
       const TreeTabDragTarget& target,
       std::optional<tab_groups::TabGroupId> dragged_group);
 
-  // Moves the dragged tabs (see GetTreeTabDraggedIndices()) to where they
+  // Moves the dragged tabs (see GetGroupOrSelectedTabIndices()) to where they
   // already are, so that only their nesting changes as the pending drag target
   // requests.
   void MoveTreeTabDraggedTabsInPlace(

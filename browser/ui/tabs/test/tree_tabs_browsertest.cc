@@ -4983,6 +4983,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest,
   EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
   EXPECT_NE(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_c));
   EXPECT_NE(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_b));
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_d));
   EXPECT_TRUE(
       tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
 }
@@ -5010,7 +5011,7 @@ IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, HintForGroupHeaderDrag) {
   // The group isn't selected.
   tab_strip_model().ActivateTabAt(0);
   ASSERT_EQ(std::vector<int>{2},
-            tab_strip_model().GetTreeTabDraggedIndices(group_id));
+            tab_strip_model().GetGroupOrSelectedTabIndices(group_id));
 
   // The group becomes a child of B at the same index.
   const TreeTabDragTarget child_of_b{TreeTabDragHint::kChild,

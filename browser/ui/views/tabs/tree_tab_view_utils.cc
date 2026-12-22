@@ -521,7 +521,7 @@ bool HandleDraggedTabsIntoPosition(TabDragHandler& drag_handler,
   }
 
   const std::vector<int> dragged_indices =
-      model->GetTreeTabDraggedIndices(dragged_group);
+      model->GetGroupOrSelectedTabIndices(dragged_group);
   const std::optional<TreeTabDragTarget> drag_target = GetTreeTabDragTarget(
       drag_handler, *model, dragged_indices, layout, target, dragged_bounds);
   if (!drag_target) {

@@ -216,12 +216,11 @@ BraveTabStripModel::ScopedTreeTabDragTarget(TreeTabDragTarget target) {
   return delegate->SetPendingDragTargetForScope(target);
 }
 
-std::vector<int> BraveTabStripModel::GetTreeTabDraggedIndices(
-    std::optional<tab_groups::TabGroupId> dragged_group) const {
+std::vector<int> BraveTabStripModel::GetGroupOrSelectedTabIndices(
+    std::optional<tab_groups::TabGroupId> group) const {
   std::vector<int> indices;
-  if (dragged_group) {
-    const gfx::Range range =
-        group_model()->GetTabGroup(*dragged_group)->ListTabs();
+  if (group) {
+    const gfx::Range range = group_model()->GetTabGroup(*group)->ListTabs();
     for (size_t i = range.start(); i < range.end(); ++i) {
       indices.push_back(static_cast<int>(i));
     }
@@ -243,7 +242,7 @@ bool BraveTabStripModel::IsTreeTabDragTargetSatisfied(
   // they are and that they're next to where |drag_target| points.
   CHECK(tree_tab_model_);
   const std::vector<int> dragged_indices =
-      GetTreeTabDraggedIndices(dragged_group);
+      GetGroupOrSelectedTabIndices(dragged_group);
   // The hint is never set for pinned tabs.
   CHECK(!IsTabPinned(dragged_indices.front()));
 
