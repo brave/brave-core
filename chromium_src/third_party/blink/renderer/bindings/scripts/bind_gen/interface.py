@@ -19,11 +19,6 @@ _IS_PG_WEBAPI_PROBES_ENABLED = brave_chromium_utils.get_json_value(
     "gn_args_page_graph.json", "enable_brave_page_graph_webapi_probes"
 )
 
-# Workaround attribute to set when is_observable_array codegen is active. This
-# codegen breaks "return value" assumption, i.e. it says that a return value
-# exists, but in fact it doesn't exist.
-_IS_OBSERVABLE_ARRAY_SETTER = "pg_is_observable_array_setter"
-
 # Allowed WebAPIs to track.
 _PAGE_GRAPH_TRACKED_ITEMS = {
     "AudioContext": {"*"},
@@ -203,6 +198,17 @@ def _bind_page_graph_local_vars(code_node, cg_context):
     code_node.register_code_symbol(page_graph_binding_name_node)
 
 
+# The observable array setter codegen declares a return value that it never
+# binds.
+def _is_observable_array_setter(cg_context):
+    return bool(
+        cg_context.attribute_set
+        and cg_context.attribute.idl_type.unwrap(
+            typedef=True
+        ).is_observable_array
+    )
+
+
 # probe::RegisterPageGraphWebAPICallWithResult() generator.
 def _append_report_page_graph_api_call_event(cg_context, expr):
     assert isinstance(cg_context, CodeGenContext)
@@ -243,9 +249,7 @@ def _append_report_page_graph_api_call_event(cg_context, expr):
         not cg_context.return_type
         or cg_context.return_type.unwrap().is_undefined
     ) and not cg_context.does_override_idl_return_type
-    if is_return_type_undefined or hasattr(
-        cg_context, _IS_OBSERVABLE_ARRAY_SETTER
-    ):
+    if is_return_type_undefined or _is_observable_array_setter(cg_context):
         return_value = "std::nullopt"
     else:
         return_value = _to_page_graph_value("return_value")
@@ -326,21 +330,3 @@ def _make_blink_api_call(
         code_node, cg_context, num_of_args, overriding_args
     )
     return _append_report_page_graph_api_call_event(cg_context, expr)
-
-
-@override_utils.override_function(
-    globals(), condition=_IS_PG_WEBAPI_PROBES_ENABLED
-)
-def make_attribute_set_callback_def(
-    original_function, cg_context, function_name
-):
-    is_observable_array = cg_context.attribute.idl_type.unwrap(
-        typedef=True
-    ).is_observable_array
-    if not is_observable_array:
-        return original_function(cg_context, function_name)
-
-    with override_utils.override_scope_variable(
-        cg_context, _IS_OBSERVABLE_ARRAY_SETTER, True, fail_if_not_found=False
-    ):
-        return original_function(cg_context, function_name)
