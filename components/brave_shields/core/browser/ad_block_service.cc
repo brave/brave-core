@@ -199,7 +199,7 @@ AdBlockService::AdBlockService(
 
   if (base::FeatureList::IsEnabled(
           features::kAdblockOverrideRegexDiscardPolicy)) {
-    adblock::RegexManagerDiscardPolicy policy;
+    adblock::RegexDiscardPolicy policy;
     policy.cleanup_interval_secs =
         features::kAdblockOverrideRegexDiscardPolicyCleanupIntervalSec.Get();
     policy.discard_unused_secs =
@@ -433,7 +433,7 @@ void AdBlockService::DropDATCache() {
 }
 
 void AdBlockService::SetupDiscardPolicy(
-    const adblock::RegexManagerDiscardPolicy& policy) {
+    const adblock::RegexDiscardPolicy& policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   engine_wrapper_.AsyncCall(&AdBlockEngineWrapper::SetupDiscardPolicy)
       .WithArgs(policy);
