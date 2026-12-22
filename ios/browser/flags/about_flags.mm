@@ -17,6 +17,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/de_amp/common/features.h"
 #include "brave/components/debounce/core/common/features.h"
+#include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/features.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/ios/browser/api/translate/features.h"
@@ -41,6 +42,10 @@
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/common/features.h"
 #include "brave/ios/browser/brave_wallet/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+#include "brave/components/email_aliases/features.h"
 #endif
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
@@ -306,6 +311,23 @@ const flags_ui::FeatureEntry::FeatureVariation
       flags_ui::kOsIos,                                         \
       FEATURE_VALUE_TYPE(topsites::features::kTopsitesEnabled), \
   })
+
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+#define EMAIL_ALIASES_FEATURE_ENTRIES                                         \
+  EXPAND_FEATURE_ENTRIES({                                                    \
+      "brave-email-aliases",                                                  \
+      "Enable Email Aliases",                                                 \
+      "Enable Email Aliases to create unique, private "                       \
+      "addresses that forward to your primary inbox. This allows you to "     \
+      "sign up for services anonymously and keep your main account free "     \
+      "from spam.",                                                           \
+      flags_ui::kOsIos,                                                       \
+      FEATURE_VALUE_TYPE(email_aliases::features::kEmailAliases),             \
+  })
+#else
+#define EMAIL_ALIASES_FEATURE_ENTRIES
+#endif
+
 // Keep the last item empty.
 #define LAST_BRAVE_FEATURE_ENTRIES_ITEM
 
@@ -465,4 +487,5 @@ const flags_ui::FeatureEntry::FeatureVariation
   BRAVE_WALLET_FEATURE_ENTRIES                                                 \
   BRAVE_PLAYLIST_FEATURE_ENTRIES                                               \
   TOPSITES_FEATURE_ENTRIES                                                     \
+  EMAIL_ALIASES_FEATURE_ENTRIES                                                \
   LAST_BRAVE_FEATURE_ENTRIES_ITEM  // Keep it as the last item.
