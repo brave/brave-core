@@ -83,7 +83,7 @@ function renderVerdict(info: AdblockInfo): Lit.LitTemplate {
     notes.push('$important rule')
   }
   if (!info.blocked && info.hasMockData) {
-    notes.push('a redirect rule matched but was not applied')
+    notes.push("a redirect rule matched but wasn't applied")
   }
   return html`
     <devtools-icon
