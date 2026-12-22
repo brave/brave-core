@@ -50,9 +50,9 @@ bool QueryFilterData::PopulateDataFromComponent(std::string_view json_data) {
     return false;
   }
 
-  std::vector<schema::Rule> new_rules;
+  std::vector<url_filtering::schema::Rule> new_rules;
   for (const base::Value& rule_raw : parsed->GetList()) {
-    auto rule = schema::Rule::FromValue(rule_raw);
+    auto rule = url_filtering::schema::Rule::FromValue(rule_raw);
     if (!rule.has_value()) {
       LOG(ERROR) << "query-filter.json parse error: " << rule.error();
     } else {
