@@ -15,6 +15,18 @@ substitutions:
       feature_name: kLocationProviderManager
       value: base::FEATURE_ENABLED_BY_DEFAULT
 
+  - description: |-
+      Don't prefer the location portal in Flatpak and Snap sandboxes.
+
+      Brave keeps Linux without a platform location provider
+      (`rewrite/services/device/geolocation/location_provider_linux_portal.cc.yaml`),
+      so the `kHybridPlatform2` mode the portal would select leaves no provider
+      at all, and sandboxed installs would lose network location.
+    preempt_function_impl:
+      function_name: ShouldPreferLocationPortal
+      return_if: '/* DISABLES CODE */ (true)'
+      return_value: 'false'
+
   - description: 'Ship kSensorsAllowAskBlockPermissionModel enabled.'
     set_feature_flag_default_state:
       feature_name: kSensorsAllowAskBlockPermissionModel

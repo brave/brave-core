@@ -85,3 +85,9 @@
 # the host's own partition, and the test's request looks it up in its
 # NetworkAnonymizationKey's, so it isn't upgraded.
 -WebSocketFactoryHandshakeTest.FrameInterceptorMatchesUpgradedUrlAfterHstsUpgrade
+
+# #linux-no-location-portal
+# These tests expect sandboxed Linux installs to prefer the location portal,
+# which Brave keeps off.
+-DeviceFeaturesLinuxTest.LocationProviderManagerModeFlatpak
+-DeviceFeaturesLinuxTest.LocationProviderManagerModeSnap
