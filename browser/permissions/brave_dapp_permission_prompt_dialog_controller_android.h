@@ -45,7 +45,7 @@ class BraveDappPermissionPromptDialogController {
   // `unique_key` strings.
   void OnPrimaryButtonClicked(
       JNIEnv* env,
-      const jni_zero::JavaRef<jobjectArray>& account_unique_keys,
+      const jni_zero::JavaRef<JArray<jstring>>& account_unique_keys,
       int permission_lifetime_option);
   void OnNegativeButtonClicked(JNIEnv* env);
   void OnDialogDismissed(JNIEnv* env);

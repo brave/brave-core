@@ -9,12 +9,14 @@
 #include <memory>
 #include <optional>
 
+#include "base/android/callback_android.h"
 #include "base/android/jni_android.h"
 #include "base/compiler_specific.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
+#include "chrome/android/chrome_jni_headers/NTPBackgroundImagesBridge_shared_jni.h"
 #include "components/keyed_service/content/browser_context_keyed_service_factory.h"
 #include "components/keyed_service/core/keyed_service.h"
 
@@ -49,16 +51,17 @@ class NTPBackgroundImagesBridge
       const jni_zero::JavaRef<jstring>& jcreativeInstanceId,
       const jni_zero::JavaRef<jstring>& jdestinationUrl,
       int metricType);
-  void GetCurrentWallpaper(JNIEnv* env,
-                           const jni_zero::JavaRef<jobject>& obj,
-                           const jni_zero::JavaRef<jobject>& callback,
-                           bool allow_sponsored_content);
+  void GetCurrentWallpaper(
+      JNIEnv* env,
+      const jni_zero::JavaRef<jobject>& obj,
+      const jni_zero::JavaRef<JCallback<JNTPImage>>& callback,
+      bool allow_sponsored_content);
 
   jni_zero::ScopedJavaLocalRef<jobject> GetJavaObject();
 
  private:
   void GetCurrentWallpaperCallback(
-      jni_zero::ScopedJavaGlobalRef<jobject> callback,
+      jni_zero::ScopedJavaGlobalRef<JCallback<JNTPImage>> callback,
       std::optional<base::DictValue> data);
   void OnBackgroundImagesDataDidUpdate(
       ntp_background_images::NTPBackgroundImagesData* data) override;

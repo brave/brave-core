@@ -64,7 +64,7 @@ void BraveDappPermissionPromptDialogController::ShowDialog() {
 
 void BraveDappPermissionPromptDialogController::OnPrimaryButtonClicked(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobjectArray>& account_unique_keys,
+    const jni_zero::JavaRef<JArray<jstring>>& account_unique_keys,
     int permission_lifetime_option) {
   std::vector<std::string> unique_keys;
   base::android::AppendJavaStringArrayToStringVector(env, account_unique_keys,

@@ -17,7 +17,7 @@ namespace android {
 
 static void JNI_WalletNativeUtils_ResetWallet(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   DCHECK(profile);
 

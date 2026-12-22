@@ -197,7 +197,7 @@ void AIChatSettingsHelper::BindInterface(
 #if BUILDFLAG(IS_ANDROID)
 static jlong JNI_BraveLeoMojomHelper_Init(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& jbrowser_context_handle) {
+    const jni_zero::JavaRef<JBrowserContextHandle>& jbrowser_context_handle) {
   content::BrowserContext* browser_context =
       content::BrowserContextFromJavaHandle(jbrowser_context_handle);
   AIChatSettingsHelper* settings_helper =

@@ -17,7 +17,7 @@ namespace youtube_script_injector {
 // static
 void JNI_BraveYouTubeScriptInjectorNativeHelper_SetFullscreen(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& jweb_contents) {
+    const jni_zero::JavaRef<JWebContents>& jweb_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);
   DCHECK(web_contents);
@@ -34,7 +34,7 @@ void JNI_BraveYouTubeScriptInjectorNativeHelper_SetFullscreen(
 // static
 jboolean JNI_BraveYouTubeScriptInjectorNativeHelper_IsPictureInPictureAvailable(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& jweb_contents) {
+    const jni_zero::JavaRef<JWebContents>& jweb_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);
   DCHECK(web_contents);

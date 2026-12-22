@@ -22,3 +22,14 @@ substitutions:
       list_name: deps
       values:
         - //components/user_data_importer/utility:bookmarks
+
+  - description: |-
+      Depend on `//ui/android` for the bookmark bridge's import and export.
+
+      Brave's import and export methods on the bridge take a `JWindowAndroid`,
+      which `ui/android/window_android.h` declares.
+    insert_into_list:
+      target: android
+      list_name: deps
+      values:
+        - //ui/android

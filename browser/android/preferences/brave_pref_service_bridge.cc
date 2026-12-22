@@ -122,21 +122,21 @@ jboolean JNI_BravePrefServiceBridge_GetDesktopModeEnabled(JNIEnv* env) {
 
 jlong JNI_BravePrefServiceBridge_GetTrackersBlockedCount(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(kTrackersBlocked);
 }
 
 jlong JNI_BravePrefServiceBridge_GetAdsBlockedCount(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(kAdsBlocked);
 }
 
 jlong JNI_BravePrefServiceBridge_GetDataSaved(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   return profile->GetPrefs()->GetUint64(
       brave_perf_predictor::prefs::kBandwidthSavedBytes);
@@ -144,7 +144,7 @@ jlong JNI_BravePrefServiceBridge_GetDataSaved(
 
 void JNI_BravePrefServiceBridge_SetOldTrackersBlockedCount(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;
@@ -157,7 +157,7 @@ void JNI_BravePrefServiceBridge_SetOldTrackersBlockedCount(
 
 void JNI_BravePrefServiceBridge_SetOldAdsBlockedCount(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;
@@ -169,7 +169,7 @@ void JNI_BravePrefServiceBridge_SetOldAdsBlockedCount(
 
 void JNI_BravePrefServiceBridge_SetOldHttpsUpgradesCount(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile,
+    const jni_zero::JavaRef<JProfile>& j_profile,
     jlong count) {
   if (count <= 0) {
     return;

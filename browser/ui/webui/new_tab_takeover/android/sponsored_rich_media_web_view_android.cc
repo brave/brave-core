@@ -13,7 +13,7 @@
 
 static void JNI_SponsoredRichMediaWebView_SetSafeArea(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& jweb_contents,
+    const jni_zero::JavaRef<JWebContents>& jweb_contents,
     float x,
     float y,
     float width,

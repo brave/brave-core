@@ -99,7 +99,7 @@ NTPBackgroundImagesBridge::~NTPBackgroundImagesBridge() {
 
 static jni_zero::ScopedJavaLocalRef<jobject>
 JNI_NTPBackgroundImagesBridge_GetInstance(JNIEnv* env,
-                                          const JavaRef<jobject>& j_profile) {
+                                          const JavaRef<JProfile>& j_profile) {
   auto* profile = Profile::FromJavaObject(j_profile);
   return ntp_background_images::NTPBackgroundImagesBridgeFactory::GetInstance()
       ->GetForProfile(profile)
@@ -214,7 +214,7 @@ NTPBackgroundImagesBridge::CreateNewTabTakeoverWallpaper(
 void NTPBackgroundImagesBridge::GetCurrentWallpaper(
     JNIEnv* env,
     const JavaRef<jobject>& obj,
-    const JavaRef<jobject>& jcallback,
+    const JavaRef<JCallback<JNTPImage>>& jcallback,
     bool allow_sponsored_content) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   if (!view_counter_service_) {
@@ -222,7 +222,7 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaper(
     return;
   }
 
-  jni_zero::ScopedJavaGlobalRef<jobject> callback(jcallback);
+  jni_zero::ScopedJavaGlobalRef<JCallback<JNTPImage>> callback(jcallback);
   view_counter_service_->GetCurrentWallpaperForDisplay(
       base::BindOnce(&NTPBackgroundImagesBridge::GetCurrentWallpaperCallback,
                      weak_ptr_factory_.GetWeakPtr(), std::move(callback)),
@@ -230,7 +230,7 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaper(
 }
 
 void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
-    jni_zero::ScopedJavaGlobalRef<jobject> callback,
+    jni_zero::ScopedJavaGlobalRef<JCallback<JNTPImage>> callback,
     std::optional<base::DictValue> data) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   if (!data) {
@@ -245,7 +245,7 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
   jni_zero::ScopedJavaLocalRef<jobject> wallpaper =
       is_background ? CreateWallpaper(*data)
                     : CreateNewTabTakeoverWallpaper(*data);
-  base::android::RunObjectCallbackAndroid(callback, wallpaper);
+  base::android::RunObjectCallbackAndroid(callback, wallpaper.As<JNTPImage>());
 }
 
 void NTPBackgroundImagesBridge::OnBackgroundImagesDataDidUpdate(

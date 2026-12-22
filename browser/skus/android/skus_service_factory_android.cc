@@ -15,7 +15,7 @@ namespace android {
 
 static jlong JNI_SkusServiceFactory_GetInterfaceToSkusService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   auto pending = mojo::PendingRemote<skus::mojom::SkusService>();
   if (profile) {

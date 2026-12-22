@@ -218,8 +218,8 @@ void PasswordUiViewAndroid::HandleRemoveSavedPasswordException(JNIEnv* env,
 void PasswordUiViewAndroid::HandleSerializePasswords(
     JNIEnv* env,
     const std::string& java_target_directory,
-    const JavaRef<jobject>& success_callback,
-    const JavaRef<jobject>& error_callback) {
+    const JavaRef<JIntStringCallback>& success_callback,
+    const JavaRef<JCallback<jstring>>& error_callback) {
   switch (state_) {
     case State::ALIVE:
       state_ = State::ALIVE_SERIALIZATION_PENDING;
@@ -249,11 +249,12 @@ void PasswordUiViewAndroid::HandleSerializePasswords(
       FROM_HERE, {base::TaskPriority::USER_VISIBLE, base::MayBlock()},
       base::BindOnce(&SerializePasswords, base::FilePath(java_target_directory),
                      std::move(credentials)),
-      base::BindOnce(
-          &PasswordUiViewAndroid::PostSerializedPasswords,
-          base::Unretained(this),
-          jni_zero::ScopedJavaGlobalRef<jobject>(env, success_callback),
-          jni_zero::ScopedJavaGlobalRef<jobject>(env, error_callback)));
+      base::BindOnce(&PasswordUiViewAndroid::PostSerializedPasswords,
+                     base::Unretained(this),
+                     jni_zero::ScopedJavaGlobalRef<JIntStringCallback>(
+                         env, success_callback),
+                     jni_zero::ScopedJavaGlobalRef<JCallback<jstring>>(
+                         env, error_callback)));
 }
 
 void PasswordUiViewAndroid::HandleShowPasswordEntryEditingView(
@@ -312,8 +313,8 @@ jboolean PasswordUiViewAndroid::IsWaitingForPasswordStore(JNIEnv* env) {
 void PasswordUiViewAndroid::HandleImportPasswordsFromCsv(
     JNIEnv* env,
     const std::string& csv_content,
-    const JavaRef<jobject>& success_callback,
-    const JavaRef<jobject>& error_callback) {
+    const JavaRef<JCallback<JInteger>>& success_callback,
+    const JavaRef<JCallback<JInteger>>& error_callback) {
   // Create a PasswordImporter instance
   auto importer = std::make_unique<password_manager::PasswordImporter>(
       saved_passwords_presenter_);
@@ -323,8 +324,8 @@ void PasswordUiViewAndroid::HandleImportPasswordsFromCsv(
 
   // Create callbacks that will be called when import completes
   auto results_callback = base::BindOnce(
-      [](const jni_zero::JavaRef<jobject>& success_callback,
-         const jni_zero::JavaRef<jobject>& error_callback,
+      [](const jni_zero::JavaRef<JCallback<JInteger>>& success_callback,
+         const jni_zero::JavaRef<JCallback<JInteger>>& error_callback,
          std::unique_ptr<password_manager::PasswordImporter> importer,
          const password_manager::ImportResults& results) {
         if (results.status ==
@@ -338,8 +339,8 @@ void PasswordUiViewAndroid::HandleImportPasswordsFromCsv(
               error_callback, static_cast<int32_t>(results.status));
         }
       },
-      jni_zero::ScopedJavaGlobalRef<jobject>(env, success_callback),
-      jni_zero::ScopedJavaGlobalRef<jobject>(env, error_callback),
+      jni_zero::ScopedJavaGlobalRef<JCallback<JInteger>>(env, success_callback),
+      jni_zero::ScopedJavaGlobalRef<JCallback<JInteger>>(env, error_callback),
       std::move(importer));
 
   // Start the import with the CSV content
@@ -388,8 +389,8 @@ void PasswordUiViewAndroid::UpdatePasswordLists() {
 }
 
 void PasswordUiViewAndroid::PostSerializedPasswords(
-    const jni_zero::JavaRef<jobject>& success_callback,
-    const jni_zero::JavaRef<jobject>& error_callback,
+    const jni_zero::JavaRef<JIntStringCallback>& success_callback,
+    const jni_zero::JavaRef<JCallback<jstring>>& error_callback,
     SerializationResult serialization_result) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   switch (state_) {
