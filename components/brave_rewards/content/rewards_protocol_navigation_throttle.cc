@@ -201,30 +201,37 @@ void MaybeLoadRewardsURL(const GURL& initiator_url,
   }()};
 
   const auto transformed_url = TransformUrl(redirect_url);
-  const auto is_valid_referrer = [&](const GURL& referrer_url) {
-    return IsValidWalletProviderRedirect(referrer_url, transformed_url,
-                                         kAllowedReferrerUrls);
-  };
 
-  // The initiating document and every server redirect hop before the
-  // `rewards://` URL must be on an allowlisted host for the wallet provider.
-  // `redirect_chain` always ends with the `rewards://` URL itself.
-  if (is_valid_referrer(initiator_url) &&
-      std::ranges::all_of(redirect_chain.first(redirect_chain.size() - 1),
-                          is_valid_referrer)) {
-    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-        FROM_HERE, base::BindOnce(
-                       [](base::WeakPtr<WebContents> web_contents,
-                          const GURL& transformed_url) {
-                         if (!web_contents) {
-                           return;
-                         }
-                         web_contents->GetController().LoadURL(
-                             transformed_url, content::Referrer(),
-                             ui::PAGE_TRANSITION_AUTO_TOPLEVEL, "");
-                       },
-                       web_contents->GetWeakPtr(), transformed_url));
+  // The page that initiated the navigation must be an allowlisted host for the
+  // wallet provider.
+  if (!IsValidWalletProviderRedirect(initiator_url, transformed_url,
+                                     kAllowedReferrerUrls)) {
+    return;
   }
+
+  // So must every server redirect hop before the `rewards://` URL, which is the
+  // last entry in `redirect_chain`.
+  if (!std::ranges::all_of(redirect_chain.first(redirect_chain.size() - 1),
+                           [&](const GURL& hop_url) {
+                             return IsValidWalletProviderRedirect(
+                                 hop_url, transformed_url,
+                                 kAllowedReferrerUrls);
+                           })) {
+    return;
+  }
+
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<WebContents> web_contents,
+                        const GURL& transformed_url) {
+                       if (!web_contents) {
+                         return;
+                       }
+                       web_contents->GetController().LoadURL(
+                           transformed_url, content::Referrer(),
+                           ui::PAGE_TRANSITION_AUTO_TOPLEVEL, "");
+                     },
+                     web_contents->GetWeakPtr(), transformed_url));
 }
 
 NavigationThrottle::ThrottleCheckResult
