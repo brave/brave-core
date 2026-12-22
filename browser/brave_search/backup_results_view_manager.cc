@@ -77,7 +77,7 @@ BackupResultsViewManager::BackupResultsViewManager(
 #if BUILDFLAG(IS_ANDROID)
   auto* native_view = web_contents->GetNativeView();
   window_ = ui::WindowAndroid::FromJavaWindowAndroid(
-      Java_BackupResultsWindowFactory_create(jni_zero::AttachCurrentThread()));
+      BackupResultsWindowFactoryJni::create(jni_zero::AttachCurrentThread()));
   if (window_) {
     window_->AddChild(native_view);
   }

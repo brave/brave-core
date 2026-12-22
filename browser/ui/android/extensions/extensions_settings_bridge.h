@@ -10,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+#include "base/android/callback_android.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
@@ -19,6 +20,7 @@
 #include "extensions/browser/extension_registry_observer.h"
 #include "extensions/common/extension_id.h"
 #include "third_party/jni_zero/jni_zero.h"
+#include "ui/gfx/android/java_bitmap.h"
 
 class Profile;
 
@@ -47,7 +49,7 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver,
   void LoadIcon(JNIEnv* env,
                 const ExtensionId& extension_id,
                 int32_t size_px,
-                const jni_zero::JavaRef<jobject>& callback);
+                const jni_zero::JavaRef<JCallback<JBitmap>>& callback);
   // Returns true if the extension is now in the requested state. Returns false
   // if the registry has shut down, the extension is unknown, or policy or a
   // non-user disable reason blocks the toggle.

@@ -126,7 +126,7 @@ void ExampleServiceFactory::BindRemoteForProfile(
 
 static jlong JNI_ExampleService_GetForProfile(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   auto pending =
       ExampleServiceFactory::GetInstance()->GetRemoteService(profile);

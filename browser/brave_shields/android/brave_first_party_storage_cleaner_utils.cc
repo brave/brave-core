@@ -21,7 +21,7 @@ namespace brave_shields {
 
 static void JNI_BraveFirstPartyStorageCleanerUtils_CleanupTLDFirstPartyStorage(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& tab_object) {
+    const jni_zero::JavaRef<JTab>& tab_object) {
   CHECK(env);
   // Validate that GetNativeTab returned a valid TabAndroid pointer
   // GetNativeTab handles null JavaRef validation internally
@@ -54,7 +54,7 @@ static void JNI_BraveFirstPartyStorageCleanerUtils_CleanupTLDFirstPartyStorage(
 static void
 JNI_BraveFirstPartyStorageCleanerUtils_TriggerCurrentAppStateNotification(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   CHECK(env);
   Profile* profile = Profile::FromJavaObject(j_profile);
   if (!profile) {

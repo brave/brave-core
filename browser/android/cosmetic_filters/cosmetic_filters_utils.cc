@@ -15,7 +15,7 @@ namespace cosmetic_filters {
 
 static jboolean JNI_BraveCosmeticFiltersUtils_LaunchContentPickerForWebContent(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& tab) {
+    const jni_zero::JavaRef<JTab>& tab) {
   TabAndroid* tab_android = TabAndroid::GetNativeTab(env, tab);
   content::WebContents* web_contents = tab_android->web_contents();
   if (!web_contents) {

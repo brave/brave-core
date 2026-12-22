@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
-index 644814b9fcc64b2fbc06542efe4998b1873e8008..a23ad4176265c9315a98662f8cec02a2877f5ed6 100644
+index 161629680999266b58ad4982bcf2382a5a76b93c..ec0d2b34272e8cc631b97e2bf8a4e696d88f08ad 100644
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.h
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
 @@ -18,6 +18,7 @@
@@ -7,15 +7,16 @@ index 644814b9fcc64b2fbc06542efe4998b1873e8008..a23ad4176265c9315a98662f8cec02a2
  #include "base/strings/utf_string_conversions.h"
  #include "base/supports_user_data.h"
 +#include "base/threading/sequence_bound.h"
+ #include "chrome/browser/bookmarks/android/jni_headers/BookmarkBridge_shared_jni.h"
  #include "chrome/browser/partnerbookmarks/partner_bookmarks_shim.h"
  #include "chrome/browser/profiles/profile.h"
- #include "chrome/browser/profiles/profile_observer.h"
-@@ -34,9 +35,14 @@
+@@ -35,9 +36,15 @@
  #include "components/reading_list/core/reading_list_model.h"
  #include "components/reading_list/core/reading_list_model_observer.h"
  #include "components/signin/public/identity_manager/identity_manager.h"
 +#include "components/user_data_importer/utility/bookmark_parser.h"
  #include "third_party/jni_zero/jni_zero.h"
++#include "ui/android/window_android.h"
  #include "url/android/gurl_android.h"
  
 +namespace user_data_importer {
@@ -25,14 +26,14 @@ index 644814b9fcc64b2fbc06542efe4998b1873e8008..a23ad4176265c9315a98662f8cec02a2
  class BookmarkBridgeTest;
  
  namespace bookmarks {
-@@ -318,6 +324,21 @@ class BookmarkBridge : public ProfileObserver,
+@@ -318,6 +325,21 @@ class BookmarkBridge : public ProfileObserver,
      return loading_notification_sent_;
    }
  
 +  void ImportBookmarks(
 +      JNIEnv* env,
 +      const jni_zero::JavaRef<jobject>& obj,
-+      const jni_zero::JavaRef<jobject>& java_window,
++      const jni_zero::JavaRef<JWindowAndroid>& java_window,
 +      const jni_zero::JavaRef<jstring>& import_file_path);
 +  void OnParseFinished(
 +      user_data_importer::BookmarkParser::BookmarkParsingResult result);
@@ -41,9 +42,9 @@ index 644814b9fcc64b2fbc06542efe4998b1873e8008..a23ad4176265c9315a98662f8cec02a2
 +  void ExportBookmarks(
 +      JNIEnv* env,
 +      const jni_zero::JavaRef<jobject>& obj,
-+      const jni_zero::JavaRef<jobject>& java_window,
++      const jni_zero::JavaRef<JWindowAndroid>& java_window,
 +      const jni_zero::JavaRef<jstring>& export_file_path);
 +
   private:
-   jni_zero::ScopedJavaLocalRef<jobject> CreateJavaBookmark(
+   jni_zero::ScopedJavaLocalRef<JBookmarkItem> CreateJavaBookmark(
        const bookmarks::BookmarkNode* node);

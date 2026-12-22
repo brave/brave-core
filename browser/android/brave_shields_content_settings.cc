@@ -95,7 +95,7 @@ void JNI_BraveShieldsContentSettings_SetBraveShieldsEnabled(
     JNIEnv* env,
     jboolean enabled,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetBraveShieldsEnabled(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -106,7 +106,7 @@ void JNI_BraveShieldsContentSettings_SetBraveShieldsEnabled(
 bool JNI_BraveShieldsContentSettings_IsBraveShieldsEnabled(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   return brave_shields::IsBraveShieldsEnabled(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -117,7 +117,7 @@ void JNI_BraveShieldsContentSettings_SetAdControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetAdControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -131,7 +131,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetAdControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType control_type = brave_shields::GetAdControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -145,7 +145,7 @@ void JNI_BraveShieldsContentSettings_SetCookieControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -160,7 +160,7 @@ void JNI_BraveShieldsContentSettings_SetCosmeticFilteringControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetCosmeticFilteringControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -190,7 +190,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetCookieControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType control_type = brave_shields::GetCookieControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -206,7 +206,7 @@ void JNI_BraveShieldsContentSettings_SetFingerprintingControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetFingerprintingControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -221,7 +221,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetFingerprintingControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetFingerprintingControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -236,7 +236,7 @@ void JNI_BraveShieldsContentSettings_SetHttpsUpgradeControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetHttpsUpgradeControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -250,7 +250,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetHttpsUpgradeControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetHttpsUpgradeControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -265,7 +265,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetCosmeticFilteringControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType cosmetic_type =
       brave_shields::GetCosmeticFilteringControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -280,7 +280,7 @@ void JNI_BraveShieldsContentSettings_SetNoScriptControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& type,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::SetNoScriptControlType(
       HostContentSettingsMapFactory::GetForProfile(
           Profile::FromJavaObject(j_profile)),
@@ -294,7 +294,7 @@ jni_zero::ScopedJavaLocalRef<jstring>
 JNI_BraveShieldsContentSettings_GetNoScriptControlType(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   brave_shields::ControlType control_type =
       brave_shields::GetNoScriptControlType(
           HostContentSettingsMapFactory::GetForProfile(
@@ -309,7 +309,7 @@ void JNI_BraveShieldsContentSettings_SetForgetFirstPartyStorageEnabled(
     JNIEnv* env,
     jboolean enabled,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -320,7 +320,7 @@ void JNI_BraveShieldsContentSettings_SetForgetFirstPartyStorageEnabled(
 jboolean JNI_BraveShieldsContentSettings_GetForgetFirstPartyStorageEnabled(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -331,7 +331,7 @@ jboolean JNI_BraveShieldsContentSettings_GetForgetFirstPartyStorageEnabled(
 void JNI_BraveShieldsContentSettings_ResetSiteToDefaults(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   GURL site_url(base::android::ConvertJavaStringToUTF8(env, url));
 
@@ -361,7 +361,7 @@ void JNI_BraveShieldsContentSettings_SetAutoShredMode(
     JNIEnv* env,
     jint mode,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   std::optional<brave_shields::mojom::AutoShredMode> maybe_mode =
       brave_shields::traits::SettingTraits<
           brave_shields::mojom::AutoShredMode>::From(mode);
@@ -378,7 +378,7 @@ void JNI_BraveShieldsContentSettings_SetAutoShredMode(
 jint JNI_BraveShieldsContentSettings_GetAutoShredMode(
     JNIEnv* env,
     const jni_zero::JavaRef<jstring>& url,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -391,7 +391,7 @@ jint JNI_BraveShieldsContentSettings_GetAutoShredMode(
 
 bool JNI_BraveShieldsContentSettings_IsShredBrowsingHistoryEnabled(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));
@@ -401,7 +401,7 @@ bool JNI_BraveShieldsContentSettings_IsShredBrowsingHistoryEnabled(
 void JNI_BraveShieldsContentSettings_SetShredBrowsingHistory(
     JNIEnv* env,
     bool enabled,
-    const jni_zero::JavaRef<jobject>& j_profile) {
+    const jni_zero::JavaRef<JProfile>& j_profile) {
   auto* brave_shields_settings =
       BraveShieldsSettingsServiceFactory::GetForProfile(
           Profile::FromJavaObject(j_profile));

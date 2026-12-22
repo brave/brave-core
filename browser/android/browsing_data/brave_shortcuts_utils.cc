@@ -27,7 +27,7 @@ class ShortcutsInitCallbackObserver
  public:
   ShortcutsInitCallbackObserver(
       scoped_refptr<ShortcutsBackend> backend,
-      jni_zero::ScopedJavaGlobalRef<jobject> j_callback,
+      jni_zero::ScopedJavaGlobalRef<JRunnable> j_callback,
       base::SelfDeletingPassKey key)
       : SelfDeleting(key),
         backend_(std::move(backend)),
@@ -44,15 +44,15 @@ class ShortcutsInitCallbackObserver
   ~ShortcutsInitCallbackObserver() override { backend_->RemoveObserver(this); }
 
   scoped_refptr<ShortcutsBackend> backend_;
-  jni_zero::ScopedJavaGlobalRef<jobject> j_callback_;
+  jni_zero::ScopedJavaGlobalRef<JRunnable> j_callback_;
 };
 
 }  // namespace
 
 void JNI_BraveShortcutsUtils_InitThenRun(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile,
-    const jni_zero::JavaRef<jobject>& j_callback) {
+    const jni_zero::JavaRef<JProfile>& j_profile,
+    const jni_zero::JavaRef<JRunnable>& j_callback) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   auto backend = ShortcutsBackendFactory::GetForProfile(profile);
   if (!backend || backend->initialized()) {
@@ -60,7 +60,7 @@ void JNI_BraveShortcutsUtils_InitThenRun(
     return;
   }
   base::MakeSelfDeleting<ShortcutsInitCallbackObserver>(
-      std::move(backend), jni_zero::ScopedJavaGlobalRef<jobject>(j_callback));
+      std::move(backend), jni_zero::ScopedJavaGlobalRef<JRunnable>(j_callback));
 }
 
 }  // namespace brave

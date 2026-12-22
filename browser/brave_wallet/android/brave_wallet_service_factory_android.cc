@@ -18,7 +18,7 @@ namespace android {
 namespace {
 template <class T>
 int64_t BindWalletService(JNIEnv* env,
-                          const jni_zero::JavaRef<jobject>& profile_android) {
+                          const jni_zero::JavaRef<JProfile>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   if (auto* brave_wallet_service =
           brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
@@ -33,49 +33,49 @@ int64_t BindWalletService(JNIEnv* env,
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToBraveWalletService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::BraveWalletService>(
       env, profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToJsonRpcService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::JsonRpcService>(
       env, profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToKeyringService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::KeyringService>(
       env, profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToTxService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::TxService>(env,
                                                            profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToAssetRatioService(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::AssetRatioService>(
       env, profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToEthTxManagerProxy(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::EthTxManagerProxy>(
       env, profile_android);
 }
 
 static int64_t JNI_BraveWalletServiceFactory_GetInterfaceToSolanaTxManagerProxy(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<JProfile>& profile_android) {
   return BindWalletService<brave_wallet::mojom::SolanaTxManagerProxy>(
       env, profile_android);
 }
