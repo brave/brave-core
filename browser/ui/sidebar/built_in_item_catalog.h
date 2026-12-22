@@ -28,9 +28,9 @@ namespace sidebar {
 // live in kBuiltInItems in the .cc, in default display order.
 //
 // To add a built-in item: give it the next unused value in
-// SidebarItem::BuiltInItemType, then add a row here. The row is the whole
-// change - nothing in //brave/components/sidebar needs reading, and no other
-// file in the browser layer needs editing.
+// SidebarItem::BuiltInItemType, then add a row to kBuiltInItems. The row is the
+// whole change - nothing in //brave/components/sidebar needs reading, and no
+// other file in the browser layer needs editing.
 struct BuiltInItemDescriptor {
   // The item's persisted id.
   SidebarItem::BuiltInItemType type;
