@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <map>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -48,15 +47,14 @@ namespace brave_rewards {
 namespace {
 
 // Returns the last committed URL of the primary main frame if the navigation
-// was initiated by that frame's current document, otherwise `std::nullopt`.
-std::optional<GURL> GetMainFrameInitiatorUrl(
-    NavigationHandle& navigation_handle) {
+// was initiated by that frame's current document, otherwise an empty URL.
+GURL GetMainFrameInitiatorUrl(NavigationHandle& navigation_handle) {
   const auto& initiator_frame_token =
       navigation_handle.GetInitiatorFrameToken();
   const auto& initiator_origin = navigation_handle.GetInitiatorOrigin();
   if (!navigation_handle.IsRendererInitiated() || !initiator_frame_token ||
       !initiator_origin) {
-    return std::nullopt;
+    return GURL();
   }
 
   content::RenderFrameHost* main_frame =
@@ -66,7 +64,7 @@ std::optional<GURL> GetMainFrameInitiatorUrl(
           main_frame->GetGlobalFrameToken() ||
       !initiator_origin->IsSameOriginWith(
           main_frame->GetLastCommittedOrigin())) {
-    return std::nullopt;
+    return GURL();
   }
 
   return main_frame->GetLastCommittedURL();
@@ -117,7 +115,6 @@ bool IsValidWalletProviderRedirect(
     const std::map<std::string, std::vector<GURL>>& allowed_referrer_urls) {
   if (!referrer_url.is_valid() || !referrer_url.SchemeIs(url::kHttpsScheme) ||
       !redirect_url.is_valid()) {
-    LOG(ERROR) << "Input validation failed!";
     return false;
   }
 
@@ -203,7 +200,8 @@ void MaybeLoadRewardsURL(const GURL& initiator_url,
   const auto transformed_url = TransformUrl(redirect_url);
 
   // The page that initiated the navigation must be an allowlisted host for the
-  // wallet provider.
+  // wallet provider. `initiator_url` is empty if the navigation was not
+  // initiated by the primary main frame, which fails this check.
   if (!IsValidWalletProviderRedirect(initiator_url, transformed_url,
                                      kAllowedReferrerUrls)) {
     return;
@@ -243,11 +241,8 @@ RewardsProtocolNavigationThrottle::MaybeRedirect() {
 
   GURL original_url = navigation_handle()->GetURL();
   if (original_url.SchemeIs("rewards")) {
-    if (initiator_url_) {
-      MaybeLoadRewardsURL(*initiator_url_,
-                          navigation_handle()->GetRedirectChain(), original_url,
-                          web_contents);
-    }
+    MaybeLoadRewardsURL(initiator_url_, navigation_handle()->GetRedirectChain(),
+                        original_url, web_contents);
     return NavigationThrottle::CANCEL;
   }
 
