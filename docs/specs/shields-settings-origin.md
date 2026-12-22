@@ -63,10 +63,11 @@ by each navigation and fixed for the lifetime of the document it creates.
     that the first New Tab Page could use the spare renderer
     ([crbug.com/1094088](https://crbug.com/1094088),
     [eb70e975cc73a](https://chromium.googlesource.com/chromium/src/+/eb70e975cc73a)).
-    As a side effect, typing a URL in such a window, even one on another site,
-    keeps it connected to its opener, so it keeps its inherited origin. Once the
-    window has committed any navigation, typing a URL on another site ends
-    inheritance.
+    Its effect on popups appears to be unintended: the change was about the New
+    Tab Page, and it accidentally made typing a URL in such a window, even one
+    on another site, keep the window connected to its opener, so it keeps its
+    inherited origin. Once the window has committed any navigation, typing a URL
+    on another site ends inheritance.
 
 - **Later changes:** once set, a document's settings origin doesn't change, even
   if the opener later navigates, changes its fragment, removes the opening
