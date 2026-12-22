@@ -430,8 +430,10 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
+// Unauthorized navigation redirects are left for NavigationURLLoaderImpl to
+// reject; see BraveProxyingURLLoaderFactoryNavigationRedirectTest.
 TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
-       BlocksUnsafeNavigationRedirectWithoutAuthorization) {
+       ForwardsUnsafeNavigationRedirectWithoutAuthorization) {
   const GURL request_url("https://example.com/redirect");
   const GURL file_url("file:///tmp/test_file.html");
 
@@ -451,10 +453,12 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   factory->CreateLoaderAndStart(loader.BindNewPipeAndPassReceiver(), 1, 0,
                                 request, client.CreateRemote(),
                                 net::MutableNetworkTrafficAnnotationTag());
-  client.RunUntilComplete();
+  client.RunUntilRedirectReceived();
 
-  EXPECT_FALSE(client.has_received_redirect());
-  EXPECT_EQ(net::ERR_UNSAFE_REDIRECT, client.completion_status().error_code);
+  ASSERT_TRUE(client.has_received_redirect());
+  EXPECT_EQ(file_url, client.redirect_info().new_url);
+  EXPECT_FALSE(client.has_received_completion());
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
 TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,

@@ -163,18 +163,6 @@ void BraveProxyingURLLoaderFactory<
 }
 
 template <template <typename> class T>
-bool BraveProxyingURLLoaderFactory<
-    T>::InProgressRequest::IsBypassRedirectChecksAuthorized() const {
-  if (!factory_->navigation_id_) {
-    return factory_->bypass_redirect_checks_;
-  }
-  auto* rfh = content::RenderFrameHost::FromFrameToken(render_frame_token_);
-  return rfh &&
-         content::NavigationHandle::HasBypassRedirectChecksForNextRedirect(
-             rfh->GetFrameTreeNodeId(), *factory_->navigation_id_);
-}
-
-template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnLoaderDisconnected(
     uint32_t custom_reason,
     const std::string& description) {
@@ -370,7 +358,11 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveRedirect(
     const net::RedirectInfo& redirect_info,
     network::mojom::URLResponseHeadPtr head) {
-  if (!IsBypassRedirectChecksAuthorized() &&
+  // Navigation redirects are checked by NavigationURLLoaderImpl, which honors
+  // authorizations recorded on the NavigationHandle by inner proxies.
+  if (factory_->url_loader_factory_type_ !=
+          content::ContentBrowserClient::URLLoaderFactoryType::kNavigation &&
+      !factory_->bypass_redirect_checks_ &&
       !content::IsSafeRedirectTarget(request_.url, redirect_info.new_url)) {
     OnRequestError(
         network::URLLoaderCompletionStatus(net::ERR_UNSAFE_REDIRECT));
