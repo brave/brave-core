@@ -67,10 +67,16 @@ by each navigation and fixed for the lifetime of the document it creates.
 - **Navigation:** a navigation keeps the tab's current inherited origin. It
   doesn't matter which frame or tab started it, or whether the browser did.
 
-- **Address-bar, bookmark or search navigation to another site:** has no opener
-  if Chromium moves the tab to a new browsing context group for it. The
-  resulting document, and later documents in that tab, no longer inherit from
-  the opener. Brave follows Chromium's decision, including its exceptions.
+- **Typed, bookmark or search navigation to another site:** has no opener if
+  Chromium moves the tab to a new browsing context group because of the
+  navigation's page transition. Chromium does this for top-level navigations
+  whose page transition is `PAGE_TRANSITION_TYPED`,
+  `PAGE_TRANSITION_AUTO_BOOKMARK`, `PAGE_TRANSITION_GENERATED` or
+  `PAGE_TRANSITION_KEYWORD`, such as entering a URL in the address bar, opening
+  a bookmark or searching. What matters is the page transition, not which part
+  of the browser starts the navigation. The resulting document, and later
+  documents in that tab, no longer inherit from the opener. Brave follows
+  Chromium's decision, including its exceptions.
 
   Chromium started moving tabs to a new group on these navigations to avoid
   unneeded process sharing, treating them as a sign that it's OK to break the
