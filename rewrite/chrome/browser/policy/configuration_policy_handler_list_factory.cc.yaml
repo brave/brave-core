@@ -1,0 +1,13 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Register Brave's policy handlers after upstream's.
+    after_function_impl:
+      function_name: BuildHandlerList
+      result_var: handler_list
+      code: |-
+        AddBraveHandlers(*handler_list);
+        return handler_list;
