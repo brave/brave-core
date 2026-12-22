@@ -965,6 +965,73 @@ window.open('https://b.com/page.html') // opens tab 2
 location = 'about:blank?after'
 ```
 
+<a id="sso-e4a074"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at a b.com page. Tab 2's address bar then navigates it to a b.com URL that redirects to a c.com page, and that page navigates tab 2 to `about:blank?after`.
+
+**Expected:** Default shield settings, for a fetch from tab 2's
+`about:blank?after` page. Chromium decides again whether to move tab 2 to a new
+browsing context group when the navigation redirects, and its final decision
+applies: the redirect leads to another site, so tab 2 moves to a new group.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('https://b.com/page.html') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `https://b.com/to-c` in the address bar. The b.com
+server answers it with `302 Found` and `Location: https://c.com/page.html`.
+
+**Step 5.** Tab 2, c.com page: run
+
+```js
+location = 'about:blank?after'
+```
+
+<a id="sso-17d809"></a>
+
+### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at a b.com page. Tab 2's address bar then navigates it to a c.com URL that redirects to another b.com page, and that page navigates tab 2 to `about:blank?after`.
+
+**Expected:** a.com, for a fetch from tab 2's `about:blank?after` page. The
+redirect leads back to the same site, so Chromium's final decision keeps tab 2
+in tab 1's browsing context group.
+
+**Step 1.** Tab 1: enter `https://a.com/page.html` in the address bar.
+
+**Step 2.** Tab 1, a.com page: run
+
+```js
+const frame = document.createElement('iframe')
+frame.src = 'https://b.com/page.html'
+document.body.appendChild(frame)
+```
+
+**Step 3.** Tab 1, b.com iframe: run
+
+```js
+window.open('https://b.com/page.html') // opens tab 2
+```
+
+**Step 4.** Tab 2: enter `https://c.com/to-b` in the address bar. The c.com
+server answers it with `302 Found` and `Location: https://b.com/other.html`.
+
+**Step 5.** Tab 2, b.com page: run
+
+```js
+location = 'about:blank?after'
+```
+
 <a id="sso-f06868"></a>
 
 ### Tab 1 is on an a.com page with a b.com iframe, which opens tab 2 at `about:blank`. Clicking a link in tab 2 navigates it to a c.com page.
