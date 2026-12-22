@@ -18,13 +18,13 @@ namespace {
 using VerifyDeleteTestCase = EndpointTestCase<VerifyDelete>;
 
 const VerifyDeleteTestCase* Success() {
-  static const base::NoDestructor<VerifyDeleteTestCase> kSuccess(
+  static const base::NoDestructor<VerifyDeleteTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_NO_CONTENT,
        .raw_response_body = "",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_NO_CONTENT}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -42,7 +42,7 @@ const VerifyDeleteTestCase* Success() {
 //   - plain text errors returned by AWS/load balancer
 // clang-format on
 const VerifyDeleteTestCase* Error() {
-  static const base::NoDestructor<VerifyDeleteTestCase> kError(
+  static const base::NoDestructor<VerifyDeleteTestCase> kTestCase(
       {.test_name = "error",
        .http_status_code = net::HTTP_BAD_REQUEST,
        .raw_response_body =
@@ -51,7 +51,7 @@ const VerifyDeleteTestCase* Error() {
                 "status": 400 })",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_BAD_REQUEST}});
-  return kError.get();
+  return kTestCase.get();
 }
 
 using VerifyDeleteTest = EndpointTest<VerifyDelete>;

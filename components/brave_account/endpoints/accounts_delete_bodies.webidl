@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the /v2/accounts response.
+// Schema for the DELETE /v2/accounts response.
 dictionary AccountsDeleteSuccessBody {};
 
 // The `interface` and `partial interface Browser` below are required by

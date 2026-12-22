@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the /v2/accounts/password/init request and response.
+// Schema for the POST /v2/accounts/password/init request and response.
 dictionary PasswordInitRequestBody {
   required DOMString blindedMessage;
   DOMString newAccountEmail;
