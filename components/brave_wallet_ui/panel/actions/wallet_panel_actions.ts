@@ -20,4 +20,6 @@ export const {
   navigateTo,
   setHardwareWalletInteractionError,
   setHardwareWalletOperation,
+  occlusionChanged,
+  acknowledgeOcclusion,
 } = PanelSliceActions

@@ -473,6 +473,10 @@ enum PermissionLifetimeOption {
 interface PanelHandlerObserver {
   // Fired when the origin of the tab attached to the panel changes.
   OnActivePanelOriginChanged(OriginInfo origin_info);
+
+  // Fired when the observer is added, with whether another window covers the
+  // panel then, and again whenever that changes.
+  OnOccludedChanged(bool occluded);
 };
 
 // A dApp request to connect accounts that is pending on the tab attached to
