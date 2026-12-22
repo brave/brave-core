@@ -320,6 +320,10 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 .start();
     }
 
+    public boolean isDismissed() {
+        return mDismissed;
+    }
+
     public boolean isShowing() {
         return mPopupWindow != null && mPopupWindow.isShowing();
     }

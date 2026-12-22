@@ -75,4 +75,19 @@ public class PopupWindowTooltipTest {
 
         assertFalse(tooltip.isShowing());
     }
+
+    @Test
+    public void testIsDismissedWhileShowIsPending() {
+        PopupWindowTooltip tooltip = createTooltip();
+
+        tooltip.show();
+
+        // show() only posts the popup; it is not on screen until the main looper runs the post.
+        // Callers that guard on isShowing() would skip dismissing it in this window.
+        assertFalse(tooltip.isShowing());
+        assertFalse(tooltip.isDismissed());
+
+        tooltip.dismiss();
+        assertTrue(tooltip.isDismissed());
+    }
 }
