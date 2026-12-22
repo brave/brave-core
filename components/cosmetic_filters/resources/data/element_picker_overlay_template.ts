@@ -36,14 +36,28 @@ export const elementPickerOverlayStyle: string = /* CSS */ `
 `
 
 export const elementPickerOverlayMarkup: string = /* HTML */ `
-<svg xmlns="http://www.w3.org/2000/svg" id="picker-ui">
-  <defs>
-    <mask id="highlight-mask">
-      <rect x="0" y="0" width="100%" height="100%" fill="white">
-      </rect>
-    </mask>
-  </defs>
-  <rect id="darken" x="0" y="0" width="100%" height="100vh" mask="url(#highlight-mask)">
-  </rect>
-</svg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    id="picker-ui"
+  >
+    <defs>
+      <mask id="highlight-mask">
+        <rect
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          fill="white"
+        ></rect>
+      </mask>
+    </defs>
+    <rect
+      id="darken"
+      x="0"
+      y="0"
+      width="100%"
+      height="100vh"
+      mask="url(#highlight-mask)"
+    ></rect>
+  </svg>
 `

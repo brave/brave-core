@@ -24,9 +24,7 @@ transpile_web_ui("cosmetic_filters_resources") {
         rebase_path("element_picker_card.ts"),
       ],
     ]
-    deps = [
-      "//brave/components/cosmetic_filters/common:element_picker_card_mojom_ts__generator",
-    ]
+    deps = [ "//brave/components/cosmetic_filters/common:element_picker_card_mojom_ts__generator" ]
   } else {
     # iOS builds the element picker as a JavaScriptFeature script instead, see
     # //brave/ios/browser/brave_shields/element_picker.

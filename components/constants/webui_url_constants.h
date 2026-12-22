@@ -64,7 +64,8 @@ inline constexpr char kAIChatUntrustedConversationUIURL[] =
 inline constexpr char kAIChatUntrustedConversationUIHost[] =
     "leo-ai-conversation-entries";
 inline constexpr char kElementPickerHost[] = "element-picker";
-inline constexpr char kElementPickerURL[] = "chrome-untrusted://element-picker/";
+inline constexpr char kElementPickerURL[] =
+    "chrome-untrusted://element-picker/";
 inline constexpr char kBraveGettingStartedURL[] = "chrome://getting-started/";
 inline constexpr char kBraveGettingStartedHost[] = "getting-started";
 inline constexpr char kRewriterUIURL[] = "chrome://rewriter/";

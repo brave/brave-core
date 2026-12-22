@@ -18,11 +18,10 @@ import {
 // halves separately. Kept as a module so both the webpack and rollup builds
 // can consume it without a raw-text loader.
 export const elementPickerTemplate: string = /* HTML */ `
-<style>
-${elementPickerCardStyle}
-${elementPickerOverlayStyle}
-${elementPickerCardShadowLayoutStyle}
-</style>
-${elementPickerOverlayMarkup}
-${elementPickerCardMarkup}
+  <style>
+    ${elementPickerCardStyle}
+    ${elementPickerOverlayStyle}
+    ${elementPickerCardShadowLayoutStyle}
+  </style>
+  ${elementPickerOverlayMarkup} ${elementPickerCardMarkup}
 `
