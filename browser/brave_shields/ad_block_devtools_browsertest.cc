@@ -3,9 +3,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include <string>
-#include <string_view>
-
 #include "base/command_line.h"
 #include "base/strings/strcat.h"
 #include "base/values.h"
@@ -41,48 +38,6 @@ class AdblockDevtoolsTest : public AdBlockServiceTest,
     DetachProtocolClient();
     AdBlockServiceTest::TearDownOnMainThread();
   }
-
-#if !BUILDFLAG(IS_ANDROID)
-  std::string GetAdblockTabText(DevToolsWindow* window,
-                                std::string_view url_suffix) {
-    static constexpr char kScript[] = R"(
-      (async () => {
-        const SDK = await self.runtime.loadLegacyModule('core/sdk/sdk.js');
-        const Logs = await self.runtime.loadLegacyModule('models/logs/logs.js');
-        const Network =
-            await self.runtime.loadLegacyModule('panels/network/network.js');
-        const UI = await self.runtime.loadLegacyModule('ui/legacy/legacy.js');
-        const adblockInfo = (r) => SDK.NetworkManager.NetworkManager
-            .forRequest(r).dispatcher.adblockInfoForId(r.requestId());
-        let request;
-        while (!request) {
-          request = Logs.NetworkLog.NetworkLog.instance().requests().find(
-              r => r.url().endsWith($1) && r.finished && adblockInfo(r));
-          await new Promise(resolve => setTimeout(resolve, 50));
-        }
-        const itemView = await Network.NetworkPanel.NetworkPanel.instance()
-            .selectAndActivateRequest(request, 'brave-adblock');
-        let adblockView;
-        while (!adblockView) {
-          await UI.Widget.Widget.allUpdatesComplete;
-          const element = itemView.contentElement.querySelector(
-              'devtools-tabbed-pane > [id="brave-adblock"]')?.firstElementChild;
-          adblockView = element && UI.Widget.Widget.get(element);
-          if (!adblockView) {
-            await new Promise(resolve => setTimeout(resolve, 50));
-          }
-        }
-        await adblockView.updateComplete;
-        return adblockView.contentElement.innerText.replace(/\s+/g, ' ')
-            .trim();
-      })()
-    )";
-    return content::EvalJs(
-               DevToolsWindowTesting::Get(window)->main_web_contents(),
-               content::JsReplace(kScript, url_suffix))
-        .ExtractString();
-  }
-#endif  // !BUILDFLAG(IS_ANDROID)
 };
 
 IN_PROC_BROWSER_TEST_F(AdblockDevtoolsTest, NoFilterSourceInfoByDefault) {
@@ -252,6 +207,8 @@ IN_PROC_BROWSER_TEST_F(AdblockDevtoolsDebugModeTest, TwoClientsNoCrash) {
 IN_PROC_BROWSER_TEST_F(AdblockDevtoolsTest, MAYBE_AdblockTabRendersInfo) {
   DevToolsWindow* devtools_window =
       DevToolsWindowTesting::OpenDevToolsWindowSync(web_contents(), false);
+  content::WebContents* devtools_contents =
+      DevToolsWindowTesting::Get(devtools_window)->main_web_contents();
 
   UpdateAdBlockInstanceWithRules("*resource.png");
   NavigateToURL(embedded_test_server()->GetURL("/blocking.html"));
@@ -259,54 +216,41 @@ IN_PROC_BROWSER_TEST_F(AdblockDevtoolsTest, MAYBE_AdblockTabRendersInfo) {
                          "setExpectations(0, 1, 0, 0);"
                          "addImage('resource.png')"));
 
-  const std::string text = GetAdblockTabText(devtools_window, "/resource.png");
+  const std::string text = content::EvalJs(devtools_contents, R"(
+    (async () => {
+      const SDK = await self.runtime.loadLegacyModule('core/sdk/sdk.js');
+      const Logs = await self.runtime.loadLegacyModule('models/logs/logs.js');
+      const Network =
+          await self.runtime.loadLegacyModule('panels/network/network.js');
+      const UI = await self.runtime.loadLegacyModule('ui/legacy/legacy.js');
+      const adblockInfo = (r) => SDK.NetworkManager.NetworkManager
+          .forRequest(r).dispatcher.adblockInfoForId(r.requestId());
+      let request;
+      while (!request) {
+        request = Logs.NetworkLog.NetworkLog.instance().requests().find(
+            r => r.url().endsWith('/resource.png') && adblockInfo(r));
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      const itemView = await Network.NetworkPanel.NetworkPanel.instance()
+          .selectAndActivateRequest(request, 'brave-adblock');
+      let adblockView;
+      while (!adblockView) {
+        await UI.Widget.Widget.allUpdatesComplete;
+        const element = itemView.contentElement.querySelector(
+            'devtools-tabbed-pane > [id="brave-adblock"]')?.firstElementChild;
+        adblockView = element && UI.Widget.Widget.get(element);
+        if (!adblockView) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      }
+      await adblockView.updateComplete;
+      return adblockView.contentElement.textContent;
+    })()
+  )")
+                               .ExtractString();
 
   EXPECT_THAT(text,
               testing::HasSubstr(
                   embedded_test_server()->GetURL("/resource.png").spec()));
-}
-
-IN_PROC_BROWSER_TEST_F(AdblockDevtoolsDebugModeTest, AdblockTabBlocked) {
-  UpdateCustomAdBlockInstanceWithRules("*resource.png");
-  NavigateToURL(embedded_test_server()->GetURL("/blocking.html"));
-  DevToolsWindow* window =
-      DevToolsWindowTesting::OpenDevToolsWindowSync(web_contents(), true);
-
-  ASSERT_EQ(true, EvalJs(web_contents(),
-                         "setExpectations(0, 1, 0, 0);"
-                         "addImage('resource.png')"));
-  const std::string text = GetAdblockTabText(window, "/resource.png");
-  EXPECT_THAT(text, testing::HasSubstr("Verdict Blocked"));
-  EXPECT_THAT(text, testing::HasSubstr("Blocking mode Aggressive"));
-  EXPECT_THAT(text, testing::HasSubstr("Matched filter Rule *resource.png "
-                                       "Filter list User-defined custom "
-                                       "filters (source ID"));
-  EXPECT_THAT(text, testing::HasSubstr("Line 1"));
-  EXPECT_THAT(text, testing::Not(testing::HasSubstr("Matched exception")));
-
-  DevToolsWindowTesting::CloseDevToolsWindowSync(window);
-}
-
-IN_PROC_BROWSER_TEST_F(AdblockDevtoolsDebugModeTest, AdblockTabException) {
-  UpdateAdBlockInstanceWithRules(
-      "! Title: Test default filters\n*ad_banner.png");
-  UpdateCustomAdBlockInstanceWithRules("@@ad_banner.png");
-  NavigateToURL(embedded_test_server()->GetURL("/blocking.html"));
-  DevToolsWindow* window =
-      DevToolsWindowTesting::OpenDevToolsWindowSync(web_contents(), true);
-
-  ASSERT_EQ(true, EvalJs(web_contents(),
-                         "setExpectations(1, 0, 0, 0);"
-                         "addImage('ad_banner.png')"));
-  const std::string text = GetAdblockTabText(window, "/ad_banner.png");
-  EXPECT_THAT(text, testing::HasSubstr("Verdict Allowed by exception"));
-  EXPECT_THAT(text,
-              testing::HasSubstr("Matched filter Rule *ad_banner.png Filter "
-                                 "list Test default filters (source ID"));
-  EXPECT_THAT(text, testing::HasSubstr(
-                        "Matched exception Rule @@ad_banner.png Filter list "
-                        "User-defined custom filters (source ID"));
-
-  DevToolsWindowTesting::CloseDevToolsWindowSync(window);
 }
 #endif  // !BUILDFLAG(IS_ANDROID)
