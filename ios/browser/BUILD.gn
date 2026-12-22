@@ -50,6 +50,7 @@ group("browser") {
     "//brave/ios/browser/brave_origin",
     "//brave/ios/browser/brave_vpn",
     "//brave/ios/browser/brave_wallet",
+    "//brave/ios/browser/email_aliases",
     "//brave/ios/browser/global_privacy_control",
     "//brave/ios/browser/most_visited_sites",
     "//brave/ios/browser/omnibox",
