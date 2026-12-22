@@ -3920,6 +3920,12 @@
 # BraveContentSettingsAgentImpl::GetBraveShieldsSettings() DCHECKs.
 -InsecureContentPolicyTest.AppliesInOffTheRecordProfile
 
+# #sct-hashdance-disabled
+# These tests expect SCT auditing hashdance lookups, which Brave keeps off.
+-SCTHashdanceBrowserTest.HashdanceReportCountIncremented
+-SCTHashdanceBrowserTest.HashdanceReportCountNotIncrementedOnRetry
+-SCTHashdanceBrowserTest.ReportSCTNotFound
+
 # #p3a-infobar-small-window
 # These tests fail because Brave's P3A consent infobar takes the remaining
 # height of a tiny window, leaving the web contents 0px tall, so the contents
