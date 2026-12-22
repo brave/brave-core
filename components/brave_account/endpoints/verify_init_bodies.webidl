@@ -4,15 +4,19 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/verify/init request and response.
-namespace endpoints {
-  dictionary VerifyInitRequestBody {
-    DOMString email;
-    DOMString intent;
-    DOMString locale;
-    DOMString service;
-  };
+dictionary VerifyInitRequestBody {
+  required DOMString email;
+  required DOMString intent;
+  required DOMString locale;
+  required DOMString service;
+};
 
-  dictionary VerifyInitSuccessBody {
-    DOMString verificationToken;
-  };
+dictionary VerifyInitSuccessBody {
+  required DOMString verificationToken;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

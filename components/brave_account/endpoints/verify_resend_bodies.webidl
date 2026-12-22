@@ -3,9 +3,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the /v2/auth/validate response.
-namespace endpoints {
-  dictionary AuthValidateSuccessBody {
-    DOMString email;
-  };
+// Schema for the /v2/verify/resend request and response.
+dictionary VerifyResendRequestBody {
+  required DOMString locale;
+};
+
+dictionary VerifyResendSuccessBody {};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

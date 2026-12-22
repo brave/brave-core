@@ -4,13 +4,17 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/accounts/password/finalize request and response.
-namespace endpoints {
-  dictionary PasswordFinalizeRequestBody {
-    DOMString serializedRecord;
-  };
+dictionary PasswordFinalizeRequestBody {
+  required DOMString serializedRecord;
+};
 
-  dictionary PasswordFinalizeSuccessBody {
-    // either DOMString, or null, but must always be present
-    any authToken;
-  };
+dictionary PasswordFinalizeSuccessBody {
+  // either DOMString, or null, but must always be present
+  required any authToken;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

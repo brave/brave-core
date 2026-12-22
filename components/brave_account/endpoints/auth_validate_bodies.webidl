@@ -3,14 +3,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the /v2/auth/login/finalize request and response.
-namespace endpoints {
-  dictionary LoginFinalizeRequestBody {
-    DOMString clientMac;
-  };
+// Schema for the /v2/auth/validate response.
+dictionary AuthValidateSuccessBody {
+  required DOMString email;
+};
 
-  dictionary LoginFinalizeSuccessBody {
-    DOMString authToken;
-    DOMString email;
-  };
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };

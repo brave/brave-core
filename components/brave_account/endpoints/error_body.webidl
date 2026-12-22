@@ -4,9 +4,13 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // Schema for the /v2/accounts/* errors.
-namespace endpoints {
-  dictionary ErrorBody {
-    // either long, or null, but must always be present
-    any code;
-  };
+dictionary ErrorBody {
+  // either long, or null, but must always be present
+  required any code;
+};
+
+interface Endpoints {};
+
+partial interface Browser {
+  static attribute Endpoints endpoints;
 };
