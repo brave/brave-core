@@ -205,7 +205,7 @@ void AdBlockEngine::DiscardRegex(uint64_t regex_id) {
 }
 
 void AdBlockEngine::SetupDiscardPolicy(
-    const adblock::RegexManagerDiscardPolicy& policy) {
+    const adblock::RegexDiscardPolicy& policy) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   regex_discard_policy_ = policy;
   ad_block_client_->set_regex_discard_policy(policy);

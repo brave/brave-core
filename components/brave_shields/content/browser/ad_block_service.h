@@ -48,7 +48,7 @@ class ComponentUpdateService;
 }  // namespace component_updater
 
 namespace adblock {
-struct RegexManagerDiscardPolicy;
+struct RegexDiscardPolicy;
 }  // namespace adblock
 namespace brave_shields {
 
@@ -192,7 +192,7 @@ class AdBlockService {
   void DiscardRegex(uint64_t regex_id);
   void DropDATCache();
 
-  void SetupDiscardPolicy(const adblock::RegexManagerDiscardPolicy& policy);
+  void SetupDiscardPolicy(const adblock::RegexDiscardPolicy& policy);
 
   bool IsDebugMode() const;
   void SetDebugMode(bool debug_mode);

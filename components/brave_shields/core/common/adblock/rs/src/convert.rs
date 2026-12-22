@@ -7,19 +7,18 @@ use std::time::Duration;
 
 use crate::ffi::{
     AddedFiltersRecord, BlockerResult, DebugInfo, FilterListMetadata, FilterRuleInfo,
-    OptionalString, OptionalU16, RegexDebugEntry, RegexManagerDiscardPolicy, SourceInfo,
+    OptionalString, OptionalU16, RegexDebugEntry, RegexDiscardPolicy, SourceInfo,
 };
 use adblock::blocker::BlockerResult as InnerBlockerResult;
-use adblock::engine::{EngineDebugInfo as InnerEngineDebugInfo, SourceInfo as InnerSourceInfo};
+use adblock::engine::{
+    EngineDebugInfo as InnerEngineDebugInfo, RegexDebugEntry as InnerRegexDebugEntry,
+    RegexDiscardPolicy as InnerRegexDiscardPolicy, SourceInfo as InnerSourceInfo,
+};
 use adblock::lists::{
     AddedFiltersRecord as InnerAddedFiltersRecord, ExpiresInterval,
     FilterListMetadata as InnerFilterListMetadata,
 };
 
-use adblock::regex_manager::{
-    RegexDebugEntry as InnerRegexDebugEntry,
-    RegexManagerDiscardPolicy as InnerRegexManagerDiscardPolicy,
-};
 use adblock::sourcemap::FilterRuleDebugInfo as InnerFilterRuleDebugInfo;
 use cxx::UniquePtr;
 
@@ -112,8 +111,8 @@ pub fn to_blocker_result(result: InnerBlockerResult, source_titles: &[String]) -
     }
 }
 
-impl From<&RegexManagerDiscardPolicy> for InnerRegexManagerDiscardPolicy {
-    fn from(policy: &RegexManagerDiscardPolicy) -> Self {
+impl From<&RegexDiscardPolicy> for InnerRegexDiscardPolicy {
+    fn from(policy: &RegexDiscardPolicy) -> Self {
         Self {
             cleanup_interval: Duration::from_secs(policy.cleanup_interval_secs),
             discard_unused_time: Duration::from_secs(policy.discard_unused_secs),
