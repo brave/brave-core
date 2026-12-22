@@ -115,6 +115,7 @@ bool IsValidWalletProviderRedirect(
     const std::map<std::string, std::vector<GURL>>& allowed_referrer_urls) {
   if (!referrer_url.is_valid() || !referrer_url.SchemeIs(url::kHttpsScheme) ||
       !redirect_url.is_valid()) {
+    LOG(ERROR) << "Input validation failed!";
     return false;
   }
 
