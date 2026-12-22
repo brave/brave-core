@@ -400,6 +400,10 @@ dictionary HTTPError {
   required DOMString error;
 };
 
+// The `interface` and `partial interface Browser` below are required by
+// `json_schema_compiler`, which doesn't support types-only WebIDL schemas yet
+// (see the "shared types" TODO in `IDLSchema.process()` in
+// `tools/json_schema_compiler/web_idl_schema.py`).
 interface SimulationResponses {};
 
 partial interface Browser {
