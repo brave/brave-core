@@ -49,7 +49,7 @@
 # the two Brave changes that do sit in session bus code paths cannot post this
 # task - patches/components-os_crypt-async-browser-freedesktop_secret_key_
 # provider.h.patch only renames string constants, and
-# chromium_src/services/device/geolocation/location_provider_linux_portal.cc
+# rewrite/services/device/geolocation/location_provider_linux_portal.cc.yaml
 # removes a session bus user by returning nullptr from
 # NewSystemLocationProvider(). patches/chrome-browser-global_features.cc.patch
 # does make GlobalFeatures::Init() create a BraveGlobalFeatures, but that
