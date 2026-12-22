@@ -132,9 +132,9 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   // The page hosting the workspace's tools; see page_url().
   const GURL page_url_;
 
-  // The folder path for new workspaces. Empty for empty workspaces, and for
-  // restored workspaces, which get their FileSystemDirectoryHandle from
-  // IndexedDB instead.
+  // The folder path for new workspaces, until it's delivered to the page. Empty
+  // for empty workspaces, and for restored workspaces, which get their
+  // FileSystemDirectoryHandle from IndexedDB instead.
   std::optional<base::FilePath> folder_path_;
   std::unique_ptr<content::WebContents> web_contents_;
 

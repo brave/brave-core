@@ -39,6 +39,8 @@
 #include "brave/components/constants/webui_url_constants.h"
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/file_system_access/chrome_file_system_access_permission_context.h"
+#include "chrome/browser/file_system_access/file_system_access_permission_context_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -46,6 +48,8 @@
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
@@ -54,6 +58,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "content/public/test/test_utils.h"
 #include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -126,25 +131,26 @@ class WorkspaceAssociatedContentBrowserTest
     return browser()->GetProfile()->GetPath().AppendASCII(name);
   }
 
-  ContentSetting GetSetting(const GURL& url, ContentSettingsType type) {
+  // The setting with which File System Access keeps an origin's grants.
+  ContentSetting GetFolderAccessSetting(const GURL& url) {
     return HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile())
-        ->GetContentSetting(url, url, type);
+        ->GetContentSetting(
+            url, url,
+            ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION);
   }
 
-  // The user-set setting for `url`, without the session's `WebUIAllowlist`
-  // grant, which outlives the workspace's data until restart.
-  ContentSetting GetPersistedSetting(const GURL& url,
-                                     ContentSettingsType type) {
-    for (const ContentSettingPatternSource& setting :
-         HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile())
-             ->GetSettingsForOneType(type)) {
-      if (setting.source == content_settings::ProviderType::kPrefProvider &&
-          setting.primary_pattern.Matches(url) &&
-          setting.secondary_pattern.Matches(url)) {
-        return setting.GetContentSetting();
-      }
-    }
-    return CONTENT_SETTING_ASK;
+  bool HasStoredGrants(const GURL& url) {
+    return !HostContentSettingsMapFactory::GetForProfile(
+                browser()->GetProfile())
+                ->GetWebsiteSetting(
+                    url, GURL(),
+                    ContentSettingsType::FILE_SYSTEM_ACCESS_CHOOSER_DATA)
+                .is_none();
+  }
+
+  ChromeFileSystemAccessPermissionContext* permission_context() {
+    return FileSystemAccessPermissionContextFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   // Navigates the active tab to `url`, returning whether a document at that URL
@@ -193,6 +199,22 @@ class WorkspaceAssociatedContentBrowserTest
     service->GetReferencedWorkspaceUrls(referenced.GetCallback());
     ASSERT_TRUE(referenced.Get().has_value());
     EXPECT_TRUE(referenced.Get()->contains(workspace_url));
+  }
+
+  [[nodiscard]] static bool Reload(content::WebContents* web_contents) {
+    web_contents->GetController().Reload(content::ReloadType::NORMAL,
+                                         /*check_for_repost=*/false);
+    return content::WaitForLoadStop(web_contents);
+  }
+
+  // The read/write permission |web_contents|'s page has for the folder handle
+  // it stored. Runs without a user gesture, with which the page could prompt.
+  static std::string GetFolderPermission(content::WebContents* web_contents) {
+    return content::EvalJs(web_contents, base::StrCat({kGetStoredHandleJs, R"JS(
+          .then(handle => handle.queryPermission({mode: 'readwrite'}))
+      )JS"}),
+                           content::EXECUTE_SCRIPT_NO_USER_GESTURE)
+        .ExtractString();
   }
 
   base::flat_set<GURL> GetStoredWorkspaceUrls() {
@@ -253,24 +275,14 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   const base::FilePath folder = CreateWorkspaceFolder();
   auto* content = CreateContent(folder);
   const GURL workspace_url = content->page_url();
-  ASSERT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(workspace_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  ASSERT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(workspace_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  ASSERT_EQ(CONTENT_SETTING_ASK, GetFolderAccessSetting(workspace_url));
 
   ASSERT_TRUE(content::WaitForLoadStop(content->GetWebContentsForTesting()));
   ASSERT_TRUE(base::test::RunUntil([&] { return content->tools_attached(); }));
 
   // The handle is delivered without a permission prompt, which requires the
   // workspace origin to hold read/write File System Access grants.
-  EXPECT_EQ(
-      CONTENT_SETTING_ALLOW,
-      GetSetting(workspace_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  EXPECT_EQ(
-      CONTENT_SETTING_ALLOW,
-      GetSetting(workspace_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ALLOW, GetFolderAccessSetting(workspace_url));
 
   // The handle the page received is for the folder this content was created
   // with.
@@ -301,13 +313,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
         GURL(base::StrCat({content::kChromeUIUntrustedScheme,
                            url::kStandardSchemeSeparator, "other",
                            kAIChatLeoWorkspaceUIHostSuffix, "/"}))}) {
-    EXPECT_EQ(
-        CONTENT_SETTING_ASK,
-        GetSetting(other_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD))
-        << other_url;
-    EXPECT_EQ(
-        CONTENT_SETTING_ASK,
-        GetSetting(other_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD))
+    EXPECT_EQ(CONTENT_SETTING_ASK, GetFolderAccessSetting(other_url))
         << other_url;
   }
 }
@@ -416,12 +422,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   const GURL workspace_url = content->url();
   const GURL page_url = content->page_url();
   ASSERT_TRUE(WaitForStoredHandle(content));
-  ASSERT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  ASSERT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW, GetFolderAccessSetting(page_url));
+  ASSERT_TRUE(HasStoredGrants(page_url));
   DestroyContents();
 
   // A second workspace must be left alone.
@@ -433,15 +435,10 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
       .DeleteWorkspaceData(workspace_url, deleted.GetCallback());
   ASSERT_TRUE(deleted.Wait());
 
-  EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
-  EXPECT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(other->page_url(),
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK, GetFolderAccessSetting(page_url));
+  EXPECT_FALSE(HasStoredGrants(page_url));
+  EXPECT_EQ(CONTENT_SETTING_ALLOW, GetFolderAccessSetting(other->page_url()));
+  EXPECT_TRUE(HasStoredGrants(other->page_url()));
 
   // The restored page finds no saved handle.
   auto restored = WorkspaceAssociatedContent::CreateFromUrl(
@@ -469,23 +466,15 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
       CreateWorkspaceFolder(), browser()->GetProfile(), base::DoNothing());
   const GURL page_url = content->page_url();
   ASSERT_TRUE(WaitForStoredHandle(content.get()));
-  ASSERT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW, GetFolderAccessSetting(page_url));
   service->AssociateOwnedContent(std::move(content), conversation_uuid);
 
   service->DeleteConversation(conversation_uuid);
 
   // Deleting the conversation and clearing the workspace's data are both
   // asynchronous.
-  EXPECT_TRUE(base::test::RunUntil([&] {
-    return GetPersistedSetting(page_url,
-                               ContentSettingsType::FILE_SYSTEM_READ_GUARD) ==
-           CONTENT_SETTING_ASK;
-  }));
-  EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(page_url,
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return GetFolderAccessSetting(page_url) == CONTENT_SETTING_ASK; }));
 }
 
 // The folder a PRE_ test leaves for the restart has to be under the system temp
@@ -545,6 +534,143 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
           .then(handle => handle.queryPermission({mode: 'readwrite'}))
       )JS"})));
 
+  // The toolbar offers Remove access only for active access.
+  EXPECT_TRUE(permission_context()->OriginHasReadAccess(content->GetOrigin()));
+  EXPECT_TRUE(permission_context()->OriginHasWriteAccess(content->GetOrigin()));
+
+  permission_context()->RevokeGrants(content->GetOrigin());
+  ASSERT_TRUE(Reload(content->GetWebContentsForTesting()));
+  EXPECT_EQ("prompt", GetFolderPermission(content->GetWebContentsForTesting()));
+  EXPECT_FALSE(
+      permission_context()->OriginHasWriteAccess(content->GetOrigin()));
+
+  EXPECT_TRUE(
+      base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));
+}
+
+// Neither a page that is already open nor a reloaded one gets back the access
+// the user removed with the toolbar's Remove access button.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       RemovedFolderAccessIsNotRestoredByThePage) {
+  const base::FilePath folder = CreateWorkspaceFolder();
+  auto* content = CreateContent(folder);
+  ASSERT_TRUE(WaitForStoredHandle(content));
+
+  // The page is also open in a tab, as when the user opens a file from it.
+  ASSERT_TRUE(NavigateActiveTabAndGetSuccess(content->page_url()));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_EQ("granted", GetFolderPermission(tab));
+
+  permission_context()->RevokeGrants(content->GetOrigin());
+  EXPECT_EQ("prompt", GetFolderPermission(tab));
+
+  for (content::WebContents* web_contents :
+       {tab, content->GetWebContentsForTesting()}) {
+    ASSERT_TRUE(Reload(web_contents));
+    EXPECT_EQ("prompt", GetFolderPermission(web_contents));
+  }
+
+  // The workspace's data must still be found, to be deleted with its
+  // conversation.
+  EXPECT_TRUE(GetStoredWorkspaceUrls().contains(content->url()));
+
+  // Attaching the folder again restores access to it.
+  auto* reattached = CreateContent(folder);
+  ASSERT_TRUE(WaitForStoredHandle(reattached));
+  EXPECT_EQ("granted",
+            GetFolderPermission(reattached->GetWebContentsForTesting()));
+}
+
+// Site settings can also remove a single folder.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       FolderRemovedInSiteSettingsIsNotRestoredByThePage) {
+  const base::FilePath folder = CreateWorkspaceFolder();
+  auto* content = CreateContent(folder);
+  ASSERT_TRUE(WaitForStoredHandle(content));
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  ASSERT_EQ("granted", GetFolderPermission(web_contents));
+
+  permission_context()->RevokeGrant(content->GetOrigin(), folder);
+  EXPECT_EQ("prompt", GetFolderPermission(web_contents));
+
+  ASSERT_TRUE(Reload(web_contents));
+  EXPECT_EQ("prompt", GetFolderPermission(web_contents));
+}
+
+// Unchecking "Allow on every visit" keeps the access for this session, so the
+// toolbar must still offer to remove it.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       SessionFolderAccessCanBeRemovedAfterReload) {
+  auto* content = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(WaitForStoredHandle(content));
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+
+  permission_context()->RemoveOriginExtendedPermissionByUser(
+      content->GetOrigin());
+  ASSERT_TRUE(Reload(web_contents));
+  EXPECT_EQ("granted", GetFolderPermission(web_contents));
+  EXPECT_TRUE(permission_context()->OriginHasWriteAccess(content->GetOrigin()));
+}
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       BlockingFileAccessAppliesAfterReload) {
+  for (auto guard : {ContentSettingsType::FILE_SYSTEM_READ_GUARD,
+                     ContentSettingsType::FILE_SYSTEM_WRITE_GUARD}) {
+    SCOPED_TRACE(static_cast<int>(guard));
+    auto* content = CreateContent(CreateWorkspaceFolder());
+    ASSERT_TRUE(WaitForStoredHandle(content));
+    content::WebContents* web_contents = content->GetWebContentsForTesting();
+    ASSERT_EQ("granted", GetFolderPermission(web_contents));
+
+    auto* settings =
+        HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+    settings->SetDefaultContentSetting(guard, CONTENT_SETTING_BLOCK);
+    // The old document keeps its access until it's gone.
+    content::RenderFrameDeletedObserver old_document(
+        web_contents->GetPrimaryMainFrame());
+    ASSERT_TRUE(Reload(web_contents));
+    old_document.WaitUntilDeleted();
+    EXPECT_NE("granted", GetFolderPermission(web_contents));
+    settings->SetDefaultContentSetting(guard, CONTENT_SETTING_DEFAULT);
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       PRE_RemovedFolderAccessStaysRemovedAfterRestart) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  base::FilePath folder;
+  ASSERT_TRUE(
+      base::CreateNewTempDirectory(FILE_PATH_LITERAL("workspace"), &folder));
+  auto content = std::make_unique<WorkspaceAssociatedContent>(
+      folder, browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(WaitForStoredHandle(content.get()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_url"),
+                              content->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_folder"),
+                              folder.AsUTF8Unsafe()));
+
+  permission_context()->RevokeGrants(content->GetOrigin());
+  PersistConversationWithWorkspace(std::move(content));
+}
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       RemovedFolderAccessStaysRemovedAfterRestart) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  std::string workspace_url;
+  std::string folder;
+  ASSERT_TRUE(base::ReadFileToString(GetRestoreStatePath("workspace_url"),
+                                     &workspace_url));
+  ASSERT_TRUE(
+      base::ReadFileToString(GetRestoreStatePath("workspace_folder"), &folder));
+
+  auto content = WorkspaceAssociatedContent::CreateFromUrl(
+      GURL(workspace_url), /*content_uuid=*/std::nullopt,
+      browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(content);
+  ASSERT_TRUE(content::WaitForLoadStop(content->GetWebContentsForTesting()));
+  EXPECT_EQ("prompt", GetFolderPermission(content->GetWebContentsForTesting()));
+
   EXPECT_TRUE(
       base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));
 }
@@ -559,8 +685,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
   auto* folder_workspace = CreateContent(CreateWorkspaceFolder());
   ASSERT_TRUE(WaitForStoredHandle(folder_workspace));
   ASSERT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(folder_workspace->page_url(),
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+            GetFolderAccessSetting(folder_workspace->page_url()));
 
   // Has no folder, so only what it writes to its origin private file system,
   // and no site settings.
@@ -579,7 +704,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
   HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile())
       ->SetContentSettingDefaultScope(
           grant_only_page_url, grant_only_page_url,
-          ContentSettingsType::FILE_SYSTEM_WRITE_GUARD, CONTENT_SETTING_ALLOW);
+          ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION,
+          CONTENT_SETTING_ALLOW);
 
   // The folder must outlive this test for the handle to be read back.
   base::FilePath folder;
@@ -629,9 +755,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
            !stored.contains(opfs_workspace_url);
   }));
   EXPECT_TRUE(GetStoredWorkspaceUrls().contains(referenced_workspace_url));
-  EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(grant_only_page_url,
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK, GetFolderAccessSetting(grant_only_page_url));
 
   // Checked through the pages too, as what's found to have been stored is what
   // decides what's deleted.
@@ -645,11 +769,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
   };
   auto folder_workspace = restore(folder_workspace_url);
   EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(folder_workspace->page_url(),
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  EXPECT_EQ(CONTENT_SETTING_ASK,
-            GetPersistedSetting(folder_workspace->page_url(),
-                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+            GetFolderAccessSetting(folder_workspace->page_url()));
   EXPECT_EQ(false, content::EvalJs(folder_workspace->GetWebContentsForTesting(),
                                    kHasStoredHandleJs));
 
@@ -659,8 +779,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
 
   auto referenced_workspace = restore(referenced_workspace_url);
   EXPECT_EQ(CONTENT_SETTING_ALLOW,
-            GetPersistedSetting(referenced_workspace->page_url(),
-                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+            GetFolderAccessSetting(referenced_workspace->page_url()));
   EXPECT_EQ(true,
             content::EvalJs(referenced_workspace->GetWebContentsForTesting(),
                             kHasStoredHandleJs));
@@ -783,12 +902,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
             viewer->GetLastCommittedOrigin());
 
   // Grants are per-origin, and only the workspace is granted one.
-  EXPECT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(viewer_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  EXPECT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(viewer_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK, GetFolderAccessSetting(viewer_url));
 }
 
 // Framing another workspace's viewer would let a workspace present unrelated
@@ -914,6 +1028,21 @@ class WorkspaceAssociatedContentWebMcpBrowserTest
  public:
   WorkspaceAssociatedContentWebMcpBrowserTest()
       : WorkspaceAssociatedContentBrowserTest(/*enable_web_mcp=*/true) {}
+
+ protected:
+  static void ExpectToolsRequirePermission(WorkspaceAssociatedContent* content,
+                                           bool expected) {
+    base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> tools;
+    content->GetContentTools(tools.GetCallback());
+    ASSERT_FALSE(tools.Get().empty());
+    auto tool_use = mojom::ToolUseEvent::New();
+    for (const auto& tool : tools.Get()) {
+      EXPECT_EQ(expected,
+                std::holds_alternative<mojom::PermissionChallengePtr>(
+                    tool->RequiresUserInteractionBeforeHandling(*tool_use)))
+          << tool->Name();
+    }
+  }
 };
 
 // The workspace page registers its file tools via WebMCP from the
@@ -982,34 +1111,29 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   auto content = std::make_unique<WorkspaceAssociatedContent>(
       /*folder_path=*/std::nullopt, browser()->GetProfile(), base::DoNothing());
   ASSERT_TRUE(base::test::RunUntil([&] { return content->tools_attached(); }));
-
-  base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> tools;
-  content->GetContentTools(tools.GetCallback());
-  ASSERT_FALSE(tools.Get().empty());
-  auto tool_use = mojom::ToolUseEvent::New();
-  for (const auto& tool : tools.Get()) {
-    auto result = tool->RequiresUserInteractionBeforeHandling(*tool_use);
-    ASSERT_TRUE(std::holds_alternative<bool>(result)) << tool->Name();
-    EXPECT_FALSE(std::get<bool>(result)) << tool->Name();
-  }
+  ExpectToolsRequirePermission(content.get(), false);
 }
 
 // A workspace with a user-picked folder can change real files, so its tools
 // still ask.
-IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
-                       FolderWorkspaceToolsRequirePermission) {
+IN_PROC_BROWSER_TEST_F(
+    WorkspaceAssociatedContentWebMcpBrowserTest,
+    FolderWorkspaceToolsRequirePermissionUntilAccessIsRemoved) {
   auto* content = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(WaitForStoredHandle(content));
   ASSERT_TRUE(base::test::RunUntil([&] { return content->tools_attached(); }));
+  ExpectToolsRequirePermission(content, true);
 
-  base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> tools;
-  content->GetContentTools(tools.GetCallback());
-  ASSERT_FALSE(tools.Get().empty());
-  auto tool_use = mojom::ToolUseEvent::New();
-  for (const auto& tool : tools.Get()) {
-    EXPECT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(
-        tool->RequiresUserInteractionBeforeHandling(*tool_use)))
-        << tool->Name();
-  }
+  // Unchecking "Allow on every visit" keeps the access for this session.
+  permission_context()->RemoveOriginExtendedPermissionByUser(
+      content->GetOrigin());
+  EXPECT_EQ("granted",
+            GetFolderPermission(content->GetWebContentsForTesting()));
+  ExpectToolsRequirePermission(content, true);
+
+  // Without the folder, they can only reach the workspace's own OPFS.
+  permission_context()->RevokeGrants(content->GetOrigin());
+  ExpectToolsRequirePermission(content, false);
 }
 
 // The viewer has no tools of its own. It is a cross-origin iframe without
