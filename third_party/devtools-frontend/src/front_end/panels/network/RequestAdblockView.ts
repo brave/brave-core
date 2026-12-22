@@ -55,19 +55,14 @@ const styles = `
 
 function renderRow(
   key: string,
-  value: string | Lit.LitTemplate | undefined,
-  isCode = false
+  value: string | Lit.LitTemplate | undefined
 ): Lit.LitTemplate {
   if (value === undefined || value === '') {
     return Lit.nothing
   }
   return html`
     <devtools-report-key>${key}</devtools-report-key>
-    <devtools-report-value
-      >${isCode
-        ? html`<span class="adblock-rule-text">${value}</span>`
-        : value}</devtools-report-value
-    >
+    <devtools-report-value>${value}</devtools-report-value>
   `
 }
 
@@ -77,10 +72,12 @@ function renderVerdict(info: AdblockInfo): Lit.LitTemplate {
     label = info.hasMockData ? 'Blocked, replaced with a stub resource' : 'Blocked'
   }
   const notes = []
-  if (info.blocked && info.didMatchImportantRule && info.didMatchException) {
-    notes.push('an $important rule overrides the exception')
-  } else if (info.didMatchImportantRule) {
-    notes.push('$important rule')
+  if (info.didMatchImportantRule) {
+    notes.push(
+      info.blocked && info.didMatchException
+        ? 'an $important rule overrides the exception'
+        : '$important rule'
+    )
   }
   if (!info.blocked && info.hasMockData) {
     notes.push("a redirect rule matched but wasn't applied")
@@ -109,7 +106,10 @@ function renderRuleSection(
   }
   return html`
     <devtools-report-section-header>${title}</devtools-report-section-header>
-    ${renderRow('Rule', rule.rawLine, true)}
+    ${renderRow(
+      'Rule',
+      html`<span class="adblock-rule-text">${rule.rawLine}</span>`
+    )}
     ${renderRow('Filter list', list)}
     ${renderRow(
       'Line',
@@ -120,7 +120,6 @@ function renderRuleSection(
 }
 
 function renderReport(info: AdblockInfo): Lit.LitTemplate {
-  // The engine only keeps rule text while adblock debug mode is on.
   const ruleUnavailable =
     !info.filter &&
     !info.exception &&
@@ -131,21 +130,22 @@ function renderReport(info: AdblockInfo): Lit.LitTemplate {
       ${renderRow('Verdict', renderVerdict(info))}
       ${renderRow('Blocking mode', info.aggressive ? 'Aggressive' : 'Standard')}
       ${renderRow('Rewritten URL', info.rewrittenUrl)}
-      ${ruleUnavailable
-        ? renderRow(
-            'Matched rule',
-            'Turn on Debug mode in brave://adblock-internals and restart ' +
+      ${renderRow(
+        'Matched rule',
+        ruleUnavailable
+          ? 'Turn on Debug mode in brave://adblock-internals and restart ' +
               'the browser to see which rule matched.'
-          )
-        : Lit.nothing}
+          : undefined
+      )}
       <devtools-report-divider></devtools-report-divider>
       ${renderRuleSection('Matched filter', info.filter)}
       ${renderRuleSection('Matched exception', info.exception)}
       <devtools-report-section-header>Request</devtools-report-section-header>
       ${renderRow('Request URL', info.requestUrl)}
-      ${info.checkedUrl !== info.requestUrl
-        ? renderRow('Checked URL', info.checkedUrl)
-        : Lit.nothing}
+      ${renderRow(
+        'Checked URL',
+        info.checkedUrl !== info.requestUrl ? info.checkedUrl : undefined
+      )}
       ${renderRow('Initiator host', info.sourceHost)}
       ${renderRow('Resource type', info.resourceType)}
     </devtools-report>
