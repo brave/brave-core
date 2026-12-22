@@ -137,13 +137,13 @@ export const elementPickerCardStyle: string = /* CSS */ `
 
   /* The card is sized to its own content, so it cannot answer
      \`@media (orientation: ...)\` for the page. The embedder sets these. */
-  #main-section:not(.desktop).portrait {
+  #main-section:not(.desktop):not(.minimized).portrait {
     border-radius: 28px 28px 0 0;
     padding-top: 41px;
     border: none;
   }
 
-  #main-section:not(.desktop).landscape {
+  #main-section:not(.desktop):not(.minimized).landscape {
     padding-top: 36px;
   }
 
@@ -357,6 +357,13 @@ export const elementPickerCardShadowLayoutStyle: string = /* CSS */ `
     #main-section:not(.desktop) {
       padding-top: 36px;
     }
+  }
+`
+
+// Reserves room above the card for the collapse handle.
+export const elementPickerCardFrameLayoutStyle: string = /* CSS */ `
+  #main-section:not(.desktop):not(.minimized) {
+    margin-top: 16px;
   }
 `
 

@@ -10,6 +10,7 @@
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "build/build_config.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -161,6 +162,46 @@ constexpr char kWaitForMinimizedCard[] = R"(
     check()
   })
 )";
+
+// The minimized card's size, which the page agent sizes the frame to.
+#if BUILDFLAG(IS_ANDROID)
+constexpr char kMinimizedCardInFrame[] = "frame 30x30 card 30+0+0";
+#else   // BUILDFLAG(IS_ANDROID)
+constexpr char kMinimizedCardInFrame[] = "frame 56x56 card 56+0+0";
+#endif  // BUILDFLAG(IS_ANDROID)
+
+// Waits for the card's frame to stop changing size, then reports how much of
+// the frame is left over above and below the card itself.
+constexpr char kWaitForSettledCard[] = R"(
+  new Promise((resolve) => {
+    let previous = ''
+    const check = () => {
+      const rect = document
+        .getElementById('element-picker-card')
+        .getBoundingClientRect()
+      // The reported height is rounded up, so allow the card's bottom edge the
+      // same slack; anything clipped off still reads as a negative gap.
+      const state = `above ${Math.round(rect.top)}`
+        + ` below ${Math.floor(window.innerHeight - rect.bottom)}`
+      if (window.innerHeight > 0 && state === previous) {
+        resolve(state)
+      } else {
+        previous = state
+        setTimeout(check, 50)
+      }
+    }
+    check()
+  })
+)";
+
+// The mobile card's collapse handle is centred on its top edge, so the frame
+// has to be 16px taller than the card to fit the half that hangs above it. The
+// desktop card has no handle and fills its frame.
+#if BUILDFLAG(IS_ANDROID)
+constexpr char kCardInFrame[] = "above 16 below 0";
+#else   // BUILDFLAG(IS_ANDROID)
+constexpr char kCardInFrame[] = "above 0 below 0";
+#endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace
 
@@ -368,8 +409,8 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
           content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
 }
 
-// A minimized card is a 56px square that has to sit flush in its frame:
-// anything else and the pill is clipped.
+// A minimized card is a square that has to sit flush in its frame: anything
+// else and the bubble is clipped.
 IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest, MinimizedCardFitsItsFrame) {
   content::RenderFrameHost* card = LaunchPickerOnPage();
   ASSERT_TRUE(card);
@@ -378,8 +419,18 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest, MinimizedCardFitsItsFrame) {
   ASSERT_TRUE(content::ExecJs(main_frame(), "cf_worker.setCardMinimized(true)",
                               content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
                               kIsolatedWorldId));
-  EXPECT_EQ("frame 56x56 card 56+0+0",
+  EXPECT_EQ(kMinimizedCardInFrame,
             content::EvalJs(card, kWaitForMinimizedCard));
+}
+
+// The frame has to leave room for the parts of the card that are drawn outside
+// its box, since the frame clips them.
+IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest, CardFitsItsFrame) {
+  content::RenderFrameHost* card = LaunchPickerOnPage();
+  ASSERT_TRUE(card);
+  ASSERT_GT(content::EvalJs(card, kWaitForViewport).ExtractInt(), 0);
+
+  EXPECT_EQ(kCardInFrame, content::EvalJs(card, kWaitForSettledCard));
 }
 
 // Escape in the page tears the picker down, taking the card's frame with it.

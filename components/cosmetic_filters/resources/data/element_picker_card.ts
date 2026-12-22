@@ -17,6 +17,7 @@ import {
 } from 'gen/brave/components/cosmetic_filters/common/element_picker_card.mojom-webui.js'
 
 import {
+  elementPickerCardFrameLayoutStyle,
   elementPickerCardMarkup,
   elementPickerCardStyle,
 } from './element_picker_card_template'
@@ -81,7 +82,8 @@ class Card {
 
     this.root = host.attachShadow({ mode: 'closed' })
     const style = document.createElement('style')
-    style.textContent = elementPickerCardStyle
+    style.textContent =
+      elementPickerCardStyle + elementPickerCardFrameLayoutStyle
     this.root.append(style, parseMarkup(elementPickerCardMarkup))
 
     this.section = this.root.getElementById('main-section')!
@@ -260,11 +262,13 @@ class Card {
     const minimized = this.section.classList.contains('minimized')
     const rect = this.section.getBoundingClientRect()
     // Only a minimized card knows its own width; otherwise the embedder picks
-    // the width for the page's layout and the card just fills it.
+    // the width for the page's layout and the card just fills it. The height is
+    // taken from the card's bottom edge so that whatever
+    // `elementPickerCardFrameLayoutStyle` reserves above the card is included.
     handler.setCardSize(
       minimized,
       minimized ? Math.ceil(rect.width) : 0,
-      Math.ceil(rect.height),
+      Math.ceil(rect.bottom),
     )
   }
 }
