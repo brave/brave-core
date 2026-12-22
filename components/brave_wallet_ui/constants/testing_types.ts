@@ -23,6 +23,11 @@ export interface WalletApiDataOverrides {
   signSolTransactionsRequests?: BraveWallet.SignSolTransactionsRequest[]
   signCardanoTransactionRequests?: BraveWallet.SignCardanoTransactionRequest[]
   signMessageRequests?: BraveWallet.SignMessageRequest[]
+  signPolkadotTransactionRequests?: BraveWallet.SignPolkadotTransactionRequest[]
+  polkadotSignRequestDetails?: Record<
+    number,
+    BraveWallet.PolkadotSignRequestDetails | null
+  >
 }
 
 export type BraveRewardsProxyOverrides = Partial<{

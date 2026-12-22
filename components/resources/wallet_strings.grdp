@@ -1160,6 +1160,7 @@
   <message name="IDS_BRAVE_WALLET_AUTO_DISCOVERY_EMPTY_STATE_REFRESH" desc="NFTs tab empty state refreshing text" formatter_data="webui=Wallet">Refreshing</message>
   <message name="IDS_BRAVE_WALLET_NETWORK_FEES" desc="Label for blockchain network fees" formatter_data="webui=Wallet">Network fees</message>
   <message name="IDS_BRAVE_WALLET_NETWORK_FEE" desc="Label for blockchain network fee" formatter_data="webui=Wallet">Network fee</message>
+  <message name="IDS_BRAVE_WALLET_POLKADOT_TIP" desc="Label for the priority tip a Polkadot dapp added to a signing request, paid to the block author on top of the network fee" formatter_data="webui=Wallet">Tip</message>
   <message name="IDS_BRAVE_WALLET_CUSTOM_FEE_AMOUNT" desc="Label for custom fee amount" formatter_data="webui=Wallet">Custom fee amount</message>
   <message name="IDS_BRAVE_WALLET_GAS_TIP_LIMIT" desc="Label for gas tip limit" formatter_data="webui=Wallet">Gas tip limit</message>
   <message name="IDS_BRAVE_WALLET_GAS_PRICE_LIMIT" desc="Label for gas price limit" formatter_data="webui=Wallet">Gas price limit</message>
