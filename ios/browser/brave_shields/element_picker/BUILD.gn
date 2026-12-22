@@ -64,6 +64,10 @@ compile_ts("element_picker_shared") {
   sources = [
     "//brave/components/cosmetic_filters/resources/data/element_picker.ts",
     "//brave/components/cosmetic_filters/resources/data/element_picker_api.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_card_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_overlay.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_overlay_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_selector.ts",
     "//brave/components/cosmetic_filters/resources/data/element_picker_template.ts",
   ]
 }

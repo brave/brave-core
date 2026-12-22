@@ -17,5 +17,15 @@ source_set("common") {
 mojom("mojom") {
   sources = [ "cosmetic_filters.mojom" ]
 
-  deps = [ "//mojo/public/mojom/base" ]
+  public_deps = [
+    "//mojo/public/mojom/base",
+    "//third_party/blink/public/mojom/tokens",
+  ]
+}
+
+mojom("element_picker_card_mojom") {
+  sources = [ "element_picker_card.mojom" ]
+
+  # The picker card is a WebUI and imports these bindings as a module.
+  webui_module_path = "/brave/components/cosmetic_filters/common"
 }
