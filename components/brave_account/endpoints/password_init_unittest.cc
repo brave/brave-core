@@ -24,11 +24,10 @@ const PasswordInitTestCase* RegistrationSuccess() {
   static const base::NoDestructor<PasswordInitTestCase> kTestCase(
       {.test_name = "registration_success",
        .http_status_code = net::HTTP_OK,
-       .raw_response_body = R"(
-         { "serializedResponse": "34c375d933e3c",
-           "verificationToken": "eyJhbGciOiJFUz",
-           "verificationTokenExpiresAt": "2026-06-11T16:02:59.234260946Z" }
-        )",
+       .raw_response_body =
+           R"({ "serializedResponse": "34c375d933e3c",
+                "verificationToken": "eyJhbGciOiJFUz",
+                "verificationTokenExpiresAt": "2026-06-11T16:02:59Z" })",
        .expected_response = {
            .net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
              PasswordInit::Response::SuccessBody body;

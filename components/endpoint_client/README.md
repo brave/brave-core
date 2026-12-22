@@ -52,7 +52,7 @@ First, define IDL schemas for your request and response bodies.
 `login_init_bodies.webidl`:
 
 ```cpp
-// Schema for the /v2/auth/login/init request and response.
+// Schema for the POST /v2/auth/login/init request and response.
 
 // JSON sent:
 // {
