@@ -5,10 +5,14 @@
 
 #include "brave/browser/ui/containers/containers_bookmark_menu_model_delegate.h"
 
+#include <utility>
+
 #include "base/check.h"
 #include "base/check_is_test.h"
+#include "base/functional/bind.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/components/containers/core/common/features.h"
+#include "chrome/browser/ui/bookmarks/bookmark_utils_desktop.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "ui/compositor/compositor.h"
@@ -16,10 +20,34 @@
 
 namespace containers {
 
+namespace {
+
+// Runs `open` right away, or after the user confirms when opening many
+// bookmarks, matching `bookmarks::OpenAllIfAllowed()`.
+void OpenAllIfAllowed(BrowserWindowInterface* browser,
+                      size_t url_count,
+                      base::OnceClosure open) {
+  if (url_count < bookmarks::kNumBookmarkUrlsBeforePrompting) {
+    std::move(open).Run();
+    return;
+  }
+  bookmarks::BookmarkNavigationWrapper().PromptForOpenAll(
+      browser, url_count,
+      base::BindOnce(
+          [](base::OnceClosure open, bool confirmed) {
+            if (confirmed) {
+              std::move(open).Run();
+            }
+          },
+          std::move(open)));
+}
+
+}  // namespace
+
 ContainersBookmarkMenuModelDelegate::ContainersBookmarkMenuModelDelegate(
     BrowserWindowInterface* browser,
-    const GURL& bookmark_url)
-    : browser_(browser), bookmark_url_(bookmark_url) {
+    std::vector<GURL> bookmark_urls)
+    : browser_(browser), bookmark_urls_(std::move(bookmark_urls)) {
   CHECK(base::FeatureList::IsEnabled(features::kContainers));
 }
 
@@ -29,19 +57,45 @@ ContainersBookmarkMenuModelDelegate::~ContainersBookmarkMenuModelDelegate() =
 void ContainersBookmarkMenuModelDelegate::OnContainerSelected(
     const mojom::ContainerPtr& container) {
   CHECK(browser_);
-  brave::OpenUrlInContainer(base::to_address(browser_), bookmark_url_,
-                            container);
+  if (bookmark_urls_.empty()) {
+    return;
+  }
+  OpenAllIfAllowed(
+      base::to_address(browser_), bookmark_urls_.size(),
+      base::BindOnce(
+          [](BrowserWindowInterface* browser, std::vector<GURL> urls,
+             mojom::ContainerPtr container) {
+            for (const auto& url : urls) {
+              brave::OpenUrlInContainer(browser, url, container);
+            }
+          },
+          base::to_address(browser_), bookmark_urls_, container.Clone()));
 }
 
 void ContainersBookmarkMenuModelDelegate::OnNoContainerSelected() {
   CHECK(browser_);
-  brave::OpenUrlWithoutContainer(base::to_address(browser_), bookmark_url_);
+  if (bookmark_urls_.empty()) {
+    return;
+  }
+  OpenAllIfAllowed(
+      base::to_address(browser_), bookmark_urls_.size(),
+      base::BindOnce(
+          [](BrowserWindowInterface* browser, std::vector<GURL> urls) {
+            for (const auto& url : urls) {
+              brave::OpenUrlWithoutContainer(browser, url);
+            }
+          },
+          base::to_address(browser_), bookmark_urls_));
 }
 
 void ContainersBookmarkMenuModelDelegate::OnNewTemporaryContainerSelected() {
   CHECK(browser_);
-  brave::CreateTemporaryContainerAndOpenUrl(base::to_address(browser_),
-                                            bookmark_url_);
+  if (bookmark_urls_.empty()) {
+    return;
+  }
+  OpenAllIfAllowed(base::to_address(browser_), bookmark_urls_.size(),
+                   base::BindOnce(&brave::CreateTemporaryContainerAndOpenUrls,
+                                  base::to_address(browser_), bookmark_urls_));
 }
 
 base::flat_set<std::string>
