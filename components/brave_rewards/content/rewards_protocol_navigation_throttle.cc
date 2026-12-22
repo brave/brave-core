@@ -73,6 +73,45 @@ bool IsInitiatedByMainFrame(
          initiator_origin->IsSameOriginWith(current_origin);
 }
 
+const std::map<std::string, std::vector<GURL>>& GetAllowedReferrerUrls() {
+  // TODO(https://github.com/brave/brave-browser/issues/48713): This is a case
+  // of `-Wexit-time-destructors` violation and `[[clang::no_destroy]]` has been
+  // added in the meantime to fix the build error. Remove this attribute and
+  // provide a proper fix.
+  [[clang::no_destroy]] static const auto kAllowedReferrerUrls{[] {
+    const GURL gate3_url = brave_domains::GetGate3URL();
+    std::map<std::string, std::vector<GURL>> allowed_urls{
+        {"bitflyer",
+         {
+             GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)),
+             GURL(BUILDFLAG(BITFLYER_SANDBOX_URL)),
+             gate3_url,
+         }},
+        {"uphold",
+         {
+             GURL(BUILDFLAG(UPHOLD_PRODUCTION_OAUTH_URL)),
+             GURL(BUILDFLAG(UPHOLD_SANDBOX_OAUTH_URL)),
+             gate3_url,
+         }},
+        {"zebpay",
+         {
+             GURL(BUILDFLAG(ZEBPAY_PRODUCTION_OAUTH_URL)),
+             GURL(BUILDFLAG(ZEBPAY_SANDBOX_OAUTH_URL)),
+             gate3_url,
+         }}};
+
+    for (const auto& [wallet_provider, urls] : allowed_urls) {
+      DCHECK(std::ranges::none_of(
+          urls,
+          [](const GURL& url) { return !url.is_valid() || !url.has_host(); }))
+          << wallet_provider << " has malformed referrer URL(s)!";
+    }
+
+    return allowed_urls;
+  }()};
+  return kAllowedReferrerUrls;
+}
+
 bool IsAllowedProviderUrl(const GURL& url,
                           const std::vector<GURL>& allowed_urls) {
   if (!url.is_valid() || !url.SchemeIs(url::kHttpsScheme)) {
@@ -81,6 +120,12 @@ bool IsAllowedProviderUrl(const GURL& url,
   return std::ranges::any_of(
       allowed_urls, [&](std::string_view host) { return url.DomainIs(host); },
       &GURL::host);
+}
+
+bool IsAllowedReferrerUrl(const GURL& url) {
+  return std::ranges::any_of(GetAllowedReferrerUrls(), [&](const auto& entry) {
+    return IsAllowedProviderUrl(url, entry.second);
+  });
 }
 
 bool IsValidWalletProviderRedirect(
@@ -145,45 +190,10 @@ void MaybeLoadRewardsURL(const GURL& current_url,
                          WebContents* web_contents) {
   CHECK(web_contents);
 
-  // TODO(https://github.com/brave/brave-browser/issues/48713): This is a case
-  // of `-Wexit-time-destructors` violation and `[[clang::no_destroy]]` has been
-  // added in the meantime to fix the build error. Remove this attribute and
-  // provide a proper fix.
-  [[clang::no_destroy]] static const auto kAllowedReferrerUrls{[] {
-    const GURL gate3_url = brave_domains::GetGate3URL();
-    std::map<std::string, std::vector<GURL>> allowed_urls{
-        {"bitflyer",
-         {
-             GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)),
-             GURL(BUILDFLAG(BITFLYER_SANDBOX_URL)),
-             gate3_url,
-         }},
-        {"uphold",
-         {
-             GURL(BUILDFLAG(UPHOLD_PRODUCTION_OAUTH_URL)),
-             GURL(BUILDFLAG(UPHOLD_SANDBOX_OAUTH_URL)),
-             gate3_url,
-         }},
-        {"zebpay",
-         {
-             GURL(BUILDFLAG(ZEBPAY_PRODUCTION_OAUTH_URL)),
-             GURL(BUILDFLAG(ZEBPAY_SANDBOX_OAUTH_URL)),
-             gate3_url,
-         }}};
-
-    for (const auto& [wallet_provider, urls] : allowed_urls) {
-      DCHECK(std::ranges::none_of(
-          urls,
-          [](const GURL& url) { return !url.is_valid() || !url.has_host(); }))
-          << wallet_provider << " has malformed referrer URL(s)!";
-    }
-
-    return allowed_urls;
-  }()};
-
   if (const auto transformed_url = TransformUrl(redirect_url);
       IsValidWalletProviderRedirect(current_url, redirect_chain,
-                                    transformed_url, kAllowedReferrerUrls)) {
+                                    transformed_url,
+                                    GetAllowedReferrerUrls())) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(
                        [](base::WeakPtr<WebContents> web_contents,
@@ -224,10 +234,13 @@ void RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
     return;
   }
 
+  // Only attach when the primary main frame is on an allowlisted HTTPS origin
+  // and initiated the navigation itself.
   auto* main_frame = web_contents->GetPrimaryMainFrame();
-  if (!main_frame || !IsInitiatedByMainFrame(
-                         navigation_handle, main_frame->GetGlobalFrameToken(),
-                         main_frame->GetLastCommittedOrigin())) {
+  if (!main_frame || !IsAllowedReferrerUrl(main_frame->GetLastCommittedURL()) ||
+      !IsInitiatedByMainFrame(navigation_handle,
+                              main_frame->GetGlobalFrameToken(),
+                              main_frame->GetLastCommittedOrigin())) {
     return;
   }
 

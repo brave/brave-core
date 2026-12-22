@@ -159,6 +159,28 @@ TEST_F(RewardsProtocolNavigationThrottleTest,
 }
 
 TEST_F(RewardsProtocolNavigationThrottleTest,
+       DoesNotRegisterForUnallowedCommittedUrl) {
+  NavigateAndCommit(GURL("https://unknown.com/authorize"));
+
+  content::MockNavigationHandle handle(GURL("rewards://uphold/authorization"),
+                                       main_rfh());
+  ConfigureValidInitiator(handle);
+
+  EXPECT_FALSE(RegistersThrottle(handle));
+}
+
+TEST_F(RewardsProtocolNavigationThrottleTest,
+       DoesNotRegisterForHttpCommittedUrl) {
+  NavigateAndCommit(MakeHttpUrl(UpholdUrl("/authorize")));
+
+  content::MockNavigationHandle handle(GURL("rewards://uphold/authorization"),
+                                       main_rfh());
+  ConfigureValidInitiator(handle);
+
+  EXPECT_FALSE(RegistersThrottle(handle));
+}
+
+TEST_F(RewardsProtocolNavigationThrottleTest,
        DoesNotRegisterForBrowserInitiatedNavigation) {
   content::MockNavigationHandle handle(GURL("rewards://uphold/authorization"),
                                        main_rfh());
@@ -291,8 +313,7 @@ INSTANTIATE_TEST_SUITE_P(
         InvalidRedirectParam{"no_redirect_to_enable", BitflyerUrl(),
                              "rewards://enable"},
         InvalidRedirectParam{"no_redirect_for_unknown_wallet_providers",
-                             GURL("https://unknown.com"),
-                             "rewards://unknown/authorization"},
+                             UpholdUrl(), "rewards://unknown/authorization"},
         InvalidRedirectParam{"no_redirect_to_each_others_redirect_url",
                              BitflyerUrl(), "rewards://uphold/authorization"},
         InvalidRedirectParam{"no_redirect_to_non_authorization_path",
@@ -303,9 +324,7 @@ INSTANTIATE_TEST_SUITE_P(
                              UpholdUrl(),
                              "rewards://uphold/authorization/extra"},
         InvalidRedirectParam{"no_redirect_via_path_traversal", UpholdUrl(),
-                             "rewards://uphold/../settings"},
-        InvalidRedirectParam{"no_redirect_from_http", MakeHttpUrl(UpholdUrl()),
-                             "rewards://uphold/authorization"}),
+                             "rewards://uphold/../settings"}),
     [](const auto& info) { return std::get<0>(info.param); });
 
 TEST_F(RewardsProtocolNavigationThrottleTest,
