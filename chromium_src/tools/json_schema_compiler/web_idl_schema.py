@@ -7,8 +7,7 @@ import override_utils
 
 
 # Upstream doesn't know the Brave-only [none_as_absent_optional] attribute. Map
-# it to the compiler option that Brave's cc_generator.py patch reads, as the
-# idl_schema.py patch does for .idl schemas.
+# it to the compiler option that Brave's cc_generator.py patch reads.
 @override_utils.override_method(Namespace)
 def process(self, original_method):
     result = original_method(self)
