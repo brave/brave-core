@@ -3,7 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-export const supportedENSExtensions = ['.eth']
+// `.asi` names resolve like ENS, through their own Universal Resolver
+// (see `kAsiUniversalResolverAddress` in ens_resolver_task.h).
+export const supportedENSExtensions = ['.eth', '.asi']
 export const supportedSNSExtensions = ['.sol']
 // Should match `kUDPattern` array from json_rpc_service.cc.
 export const supportedUDExtensions = [
