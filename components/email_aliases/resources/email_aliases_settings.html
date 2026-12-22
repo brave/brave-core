@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="chrome://resources/brave/fonts/inter.css">
   <link rel="stylesheet" href="chrome://resources/brave/css/nala.css">
   <link rel="stylesheet" href="brave_account_page.css">
+  <if expr="is_ios">
+    <!-- TODO(crbug.com/487000): Remove this once injected by web. -->
+    <script src="//resources/js/ios/web_ui.js"></script>
+    <script type="module" src="//resources/js/ios/mojo_api.js"></script>
+  </if>
   <script src="chrome://resources/js/load_time_data_deprecated.js"></script>
   <script src="/strings.js"></script>
   <script type="module" src="./strings.m.js"></script>
