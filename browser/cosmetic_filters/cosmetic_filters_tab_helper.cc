@@ -52,6 +52,13 @@ bool IsValidFilterText(std::string_view selector) {
     return false;
   }
 
+  // Custom filters are loaded with full scriptlet permissions, so the picker
+  // must never be able to save a scriptlet rule.
+  if (base::TrimWhitespaceASCII(selector, base::TRIM_LEADING)
+          .starts_with("+js(")) {
+    return false;
+  }
+
   return true;
 }
 }  // namespace
