@@ -141,7 +141,13 @@ source_set("navigation_throttle_unit_tests") {
   deps = [
     ":content",
     "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_ads/browser/test:fake_rewards_service",
+    "//brave/components/brave_rewards/core",
     "//brave/components/brave_rewards/core/buildflags:endpoint_buildflags",
+    "//components/prefs",
+    "//components/prefs:test_support",
+    "//components/user_prefs",
     "//content/public/browser",
     "//content/public/common",
     "//content/test:test_support",

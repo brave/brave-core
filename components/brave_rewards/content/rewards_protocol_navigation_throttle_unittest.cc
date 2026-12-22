@@ -12,8 +12,16 @@
 #include <tuple>
 #include <vector>
 
-#include "base/run_loop.h"
+#include "base/location.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/test/test_future.h"
+#include "brave/components/brave_ads/browser/test/fake_rewards_service.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
+#include "brave/components/brave_rewards/core/pref_names.h"
+#include "components/prefs/pref_registry_simple.h"
+#include "components/prefs/pref_service.h"
+#include "components/prefs/testing_pref_service.h"
+#include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -161,6 +169,8 @@ class RewardsProtocolNavigationThrottleNavigationTest
  protected:
   void SetUp() override {
     content::RenderViewHostTestHarness::SetUp();
+    prefs_.registry()->RegisterBooleanPref(prefs::kEnabled, true);
+    user_prefs::UserPrefs::Set(browser_context(), &prefs_);
     NavigateAndCommit(ProviderUrl("/authorize"));
   }
 
@@ -185,10 +195,20 @@ class RewardsProtocolNavigationThrottleNavigationTest
     content::MockNavigationThrottleRegistry registry(
         &handle,
         content::MockNavigationThrottleRegistry::RegistrationMode::kHold);
-    RewardsProtocolNavigationThrottle throttle(registry);
+    RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(registry,
+                                                         &rewards_service_);
+    EXPECT_EQ(1u, registry.throttles().size());
+    if (registry.throttles().empty()) {
+      return content::NavigationThrottle::PROCEED;
+    }
+    auto& throttle = *registry.throttles().front();
     const auto action = is_redirect ? throttle.WillRedirectRequest().action()
                                     : throttle.WillStartRequest().action();
-    base::RunLoop().RunUntilIdle();
+    // Wait behind the callback load posted by the throttle on this sequence.
+    base::test::TestFuture<void> after_callback;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, after_callback.GetCallback());
+    EXPECT_TRUE(after_callback.Wait());
     return action;
   }
 
@@ -197,10 +217,44 @@ class RewardsProtocolNavigationThrottleNavigationTest
   }
 
  private:
+  TestingPrefServiceSimple prefs_;
+  brave_ads::test::FakeRewardsService rewards_service_;
   TestRewardsWebUIControllerFactory web_ui_controller_factory_;
   content::ScopedWebUIControllerFactoryRegistration
       web_ui_controller_factory_registration_{&web_ui_controller_factory_};
 };
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotRegisterWithoutRewardsService) {
+  content::MockNavigationHandle handle(GURL("rewards://uphold/authorization"),
+                                       main_rfh());
+  SetMainFrameInitiator(handle);
+  content::MockNavigationThrottleRegistry registry(
+      &handle,
+      content::MockNavigationThrottleRegistry::RegistrationMode::kHold);
+
+  RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(registry, nullptr);
+
+  EXPECT_TRUE(registry.throttles().empty());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotRegisterWhenRewardsDisabled) {
+  user_prefs::UserPrefs::Get(browser_context())
+      ->SetBoolean(prefs::kEnabled, false);
+  content::MockNavigationHandle handle(GURL("rewards://uphold/authorization"),
+                                       main_rfh());
+  SetMainFrameInitiator(handle);
+  content::MockNavigationThrottleRegistry registry(
+      &handle,
+      content::MockNavigationThrottleRegistry::RegistrationMode::kHold);
+  brave_ads::test::FakeRewardsService rewards_service;
+
+  RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(registry,
+                                                       &rewards_service);
+
+  EXPECT_TRUE(registry.throttles().empty());
+}
 
 TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
        LoadsRewardsPageWhenInitiatedByProviderPage) {
