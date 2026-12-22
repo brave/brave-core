@@ -14,7 +14,7 @@ namespace chrome {
 namespace android {
 static jlong JNI_UrlSanitizerServiceFactory_GetInterfaceToUrlSanitizerService(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& profile_android) {
+    const jni_zero::JavaRef<jobject>& profile_android) {
   auto* profile = Profile::FromJavaObject(profile_android);
   auto pending =
       brave::URLSanitizerServiceFactory::GetInstance()->GetRemoteForProfile(

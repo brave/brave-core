@@ -46,8 +46,8 @@
 
 namespace android {
 
-using base::android::AttachCurrentThread;
-using base::android::JavaRef;
+using jni_zero::AttachCurrentThread;
+using jni_zero::JavaRef;
 using password_manager::PasswordForm;
 using password_manager::TestPasswordStore;
 

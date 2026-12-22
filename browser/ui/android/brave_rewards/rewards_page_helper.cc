@@ -13,9 +13,9 @@ namespace brave_rewards {
 
 void OpenURLForRewardsPage(const std::string& url) {
   Java_TabUtils_openURLWithBraveActivity(
-      base::android::AttachCurrentThread(),
-      base::android::ConvertUTF8ToJavaString(
-          base::android::AttachCurrentThread(), url));
+      jni_zero::AttachCurrentThread(),
+      base::android::ConvertUTF8ToJavaString(jni_zero::AttachCurrentThread(),
+                                             url));
 }
 
 }  // namespace brave_rewards

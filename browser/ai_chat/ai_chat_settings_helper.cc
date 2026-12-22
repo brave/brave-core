@@ -26,9 +26,9 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 
 #if BUILDFLAG(IS_ANDROID)
-#include "base/android/scoped_java_ref.h"
 #include "chrome/android/chrome_jni_headers/BraveLeoMojomHelper_jni.h"
 #include "content/public/browser/android/browser_context_handle.h"
+#include "third_party/jni_zero/jni_zero.h"
 #endif
 
 namespace ai_chat {
@@ -197,7 +197,7 @@ void AIChatSettingsHelper::BindInterface(
 #if BUILDFLAG(IS_ANDROID)
 static jlong JNI_BraveLeoMojomHelper_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jbrowser_context_handle) {
+    const jni_zero::JavaRef<jobject>& jbrowser_context_handle) {
   content::BrowserContext* browser_context =
       content::BrowserContextFromJavaHandle(jbrowser_context_handle);
   AIChatSettingsHelper* settings_helper =

@@ -37,7 +37,7 @@ void OpenOriginSettingsForRestart(Profile* profile) {
     return;
   }
   Java_BraveOriginSettingsLauncherHelper_showOriginSettingsForRestart(
-      base::android::AttachCurrentThread());
+      jni_zero::AttachCurrentThread());
 }
 
 }  // namespace brave_origin

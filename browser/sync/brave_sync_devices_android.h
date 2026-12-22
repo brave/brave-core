@@ -8,11 +8,11 @@
 
 #include <jni.h>
 
-#include "base/android/jni_weak_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/values.h"
 #include "components/sync_device_info/device_info_tracker.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 class Profile;
 
@@ -25,16 +25,14 @@ namespace android {
 
 class BraveSyncDevicesAndroid : public syncer::DeviceInfoTracker::Observer {
  public:
-  BraveSyncDevicesAndroid(JNIEnv* env,
-                          const base::android::JavaRef<jobject>& obj);
+  BraveSyncDevicesAndroid(JNIEnv* env, const jni_zero::JavaRef<jobject>& obj);
   ~BraveSyncDevicesAndroid() override;
 
   void Destroy(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetSyncDeviceListJson(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetSyncDeviceListJson(JNIEnv* env);
 
-  void DeleteDevice(JNIEnv* env,
-                    const base::android::JavaRef<jstring>& device_guid);
+  void DeleteDevice(JNIEnv* env, const jni_zero::JavaRef<jstring>& device_guid);
 
  private:
   // syncer::DeviceInfoTracker::Observer
@@ -48,7 +46,7 @@ class BraveSyncDevicesAndroid : public syncer::DeviceInfoTracker::Observer {
                           syncer::DeviceInfoTracker::Observer>
       device_info_tracker_observer_{this};
 
-  JavaObjectWeakGlobalRef weak_java_brave_sync_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_sync_worker_;
   raw_ptr<Profile> profile_ = nullptr;
 };
 

@@ -45,9 +45,9 @@
 // Must come after all headers that specialize FromJniType() / ToJniType().
 #include "brave/browser/ui/android/extensions/jni_headers/ExtensionsSettingsBridge_jni.h"
 
-using base::android::JavaRef;
-using base::android::ScopedJavaGlobalRef;
-using base::android::ScopedJavaLocalRef;
+using jni_zero::JavaRef;
+using jni_zero::ScopedJavaGlobalRef;
+using jni_zero::ScopedJavaLocalRef;
 
 namespace extensions {
 
@@ -332,7 +332,7 @@ void ExtensionsSettingsBridge::PostChanged() {
 void ExtensionsSettingsBridge::NotifyChanged() {
   change_pending_ = false;
   Java_ExtensionsSettingsBridge_onExtensionsChanged(
-      base::android::AttachCurrentThread(), java_object_);
+      jni_zero::AttachCurrentThread(), java_object_);
 }
 
 static jni_zero::JniUniquePtr<ExtensionsSettingsBridge>

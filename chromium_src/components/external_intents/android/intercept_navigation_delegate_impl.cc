@@ -82,8 +82,8 @@ class BraveInterceptNavigationDelegate : public InterceptNavigationDelegate {
 
 static void JNI_InterceptNavigationDelegateImpl_AssociateWithWebContents(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jdelegate,
-    const base::android::JavaRef<jobject>& jweb_contents) {
+    const jni_zero::JavaRef<jobject>& jdelegate,
+    const jni_zero::JavaRef<jobject>& jweb_contents) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);

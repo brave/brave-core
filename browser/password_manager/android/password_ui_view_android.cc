@@ -17,8 +17,6 @@
 #include "base/android/callback_android.h"
 #include "base/android/int_string_callback.h"
 #include "base/android/jni_string.h"
-#include "base/android/jni_weak_ref.h"
-#include "base/android/scoped_java_ref.h"
 #include "base/files/file.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
@@ -56,8 +54,8 @@
 
 namespace {
 
-using base::android::JavaRef;
-using base::android::ScopedJavaLocalRef;
+using jni_zero::JavaRef;
+using jni_zero::ScopedJavaLocalRef;
 using IsInsecureCredential = CredentialEditBridge::IsInsecureCredential;
 
 PasswordUiViewAndroid::SerializationResult SerializePasswords(
@@ -254,8 +252,8 @@ void PasswordUiViewAndroid::HandleSerializePasswords(
       base::BindOnce(
           &PasswordUiViewAndroid::PostSerializedPasswords,
           base::Unretained(this),
-          base::android::ScopedJavaGlobalRef<jobject>(env, success_callback),
-          base::android::ScopedJavaGlobalRef<jobject>(env, error_callback)));
+          jni_zero::ScopedJavaGlobalRef<jobject>(env, success_callback),
+          jni_zero::ScopedJavaGlobalRef<jobject>(env, error_callback)));
 }
 
 void PasswordUiViewAndroid::HandleShowPasswordEntryEditingView(
@@ -325,8 +323,8 @@ void PasswordUiViewAndroid::HandleImportPasswordsFromCsv(
 
   // Create callbacks that will be called when import completes
   auto results_callback = base::BindOnce(
-      [](const base::android::JavaRef<jobject>& success_callback,
-         const base::android::JavaRef<jobject>& error_callback,
+      [](const jni_zero::JavaRef<jobject>& success_callback,
+         const jni_zero::JavaRef<jobject>& error_callback,
          std::unique_ptr<password_manager::PasswordImporter> importer,
          const password_manager::ImportResults& results) {
         if (results.status ==
@@ -340,8 +338,8 @@ void PasswordUiViewAndroid::HandleImportPasswordsFromCsv(
               error_callback, static_cast<int32_t>(results.status));
         }
       },
-      base::android::ScopedJavaGlobalRef<jobject>(env, success_callback),
-      base::android::ScopedJavaGlobalRef<jobject>(env, error_callback),
+      jni_zero::ScopedJavaGlobalRef<jobject>(env, success_callback),
+      jni_zero::ScopedJavaGlobalRef<jobject>(env, error_callback),
       std::move(importer));
 
   // Start the import with the CSV content
@@ -357,7 +355,7 @@ jint JNI_PasswordUiView_GetMaxPasswordsPerCsvFile(JNIEnv* env) {
 // static
 static jni_zero::JniRawPtr<PasswordUiViewAndroid> JNI_PasswordUiView_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj,
+    const jni_zero::JavaRef<jobject>& obj,
     Profile* profile) {
   // Not a JniUniquePtr: Destroy() may postpone the deletion until pending
   // serialization tasks complete, so Java must not delete the object itself.
@@ -379,7 +377,7 @@ void PasswordUiViewAndroid::UpdatePasswordLists() {
       passwords_.push_back(std::move(credential));
     }
   }
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   ScopedJavaLocalRef<jobject> ui_controller = weak_java_ui_controller_.get(env);
   if (!ui_controller.is_null()) {
     Java_PasswordUiView_passwordListAvailable(
@@ -390,8 +388,8 @@ void PasswordUiViewAndroid::UpdatePasswordLists() {
 }
 
 void PasswordUiViewAndroid::PostSerializedPasswords(
-    const base::android::JavaRef<jobject>& success_callback,
-    const base::android::JavaRef<jobject>& error_callback,
+    const jni_zero::JavaRef<jobject>& success_callback,
+    const jni_zero::JavaRef<jobject>& error_callback,
     SerializationResult serialization_result) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   switch (state_) {

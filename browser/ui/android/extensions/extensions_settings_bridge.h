@@ -10,7 +10,6 @@
 #include <memory>
 #include <vector>
 
-#include "base/android/scoped_java_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
@@ -19,6 +18,7 @@
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_registry_observer.h"
 #include "extensions/common/extension_id.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 class Profile;
 
@@ -33,7 +33,7 @@ namespace extensions {
 class ExtensionsSettingsBridge : public ExtensionRegistryObserver,
                                  public ExtensionUninstallDialog::Delegate {
  public:
-  ExtensionsSettingsBridge(const base::android::JavaRef<jobject>& java_object,
+  ExtensionsSettingsBridge(const jni_zero::JavaRef<jobject>& java_object,
                            Profile* profile);
   ExtensionsSettingsBridge(const ExtensionsSettingsBridge&) = delete;
   ExtensionsSettingsBridge& operator=(const ExtensionsSettingsBridge&) = delete;
@@ -41,14 +41,13 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver,
 
   // Returns the extensions shown in settings, or none once the registry has
   // shut down.
-  std::vector<base::android::ScopedJavaLocalRef<jobject>> GetExtensions(
-      JNIEnv* env);
+  std::vector<jni_zero::ScopedJavaLocalRef<jobject>> GetExtensions(JNIEnv* env);
   // Always runs `callback`, possibly synchronously. The bitmap is null if the
   // extension is unknown, has no icon, or the conversion runs out of memory.
   void LoadIcon(JNIEnv* env,
                 const ExtensionId& extension_id,
                 int32_t size_px,
-                const base::android::JavaRef<jobject>& callback);
+                const jni_zero::JavaRef<jobject>& callback);
   // Returns true if the extension is now in the requested state. Returns false
   // if the registry has shut down, the extension is unknown, or policy or a
   // non-user disable reason blocks the toggle.
@@ -98,7 +97,7 @@ class ExtensionsSettingsBridge : public ExtensionRegistryObserver,
   void PostChanged();
   void NotifyChanged();
 
-  base::android::ScopedJavaGlobalRef<jobject> java_object_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_object_;
   bool change_pending_ = false;
   base::ScopedObservation<ExtensionRegistry, ExtensionRegistryObserver>
       registry_observation_{this};

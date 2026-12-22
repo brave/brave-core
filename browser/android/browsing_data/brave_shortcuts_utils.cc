@@ -5,13 +5,13 @@
 
 #include <jni.h>
 
-#include "base/android/scoped_java_ref.h"
 #include "base/memory/self_deleting.h"
 #include "chrome/android/chrome_jni_headers/BraveShortcutsUtils_jni.h"
 #include "chrome/browser/autocomplete/shortcuts_backend_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/omnibox/browser/shortcuts_backend.h"
 #include "third_party/jni_zero/common_apis.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace brave {
 
@@ -27,7 +27,7 @@ class ShortcutsInitCallbackObserver
  public:
   ShortcutsInitCallbackObserver(
       scoped_refptr<ShortcutsBackend> backend,
-      base::android::ScopedJavaGlobalRef<jobject> j_callback,
+      jni_zero::ScopedJavaGlobalRef<jobject> j_callback,
       base::SelfDeletingPassKey key)
       : SelfDeleting(key),
         backend_(std::move(backend)),
@@ -44,7 +44,7 @@ class ShortcutsInitCallbackObserver
   ~ShortcutsInitCallbackObserver() override { backend_->RemoveObserver(this); }
 
   scoped_refptr<ShortcutsBackend> backend_;
-  base::android::ScopedJavaGlobalRef<jobject> j_callback_;
+  jni_zero::ScopedJavaGlobalRef<jobject> j_callback_;
 };
 
 }  // namespace
@@ -60,8 +60,7 @@ void JNI_BraveShortcutsUtils_InitThenRun(
     return;
   }
   base::MakeSelfDeleting<ShortcutsInitCallbackObserver>(
-      std::move(backend),
-      base::android::ScopedJavaGlobalRef<jobject>(j_callback));
+      std::move(backend), jni_zero::ScopedJavaGlobalRef<jobject>(j_callback));
 }
 
 }  // namespace brave

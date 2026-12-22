@@ -6,16 +6,16 @@
 #include "brave/browser/android/cosmetic_filters/cosmetic_filters_utils.h"
 
 #include "base/android/jni_android.h"
-#include "base/android/scoped_java_ref.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "chrome/android/chrome_jni_headers/BraveCosmeticFiltersUtils_jni.h"
 #include "chrome/browser/android/tab_android.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace cosmetic_filters {
 
 static jboolean JNI_BraveCosmeticFiltersUtils_LaunchContentPickerForWebContent(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& tab) {
+    const jni_zero::JavaRef<jobject>& tab) {
   TabAndroid* tab_android = TabAndroid::GetNativeTab(env, tab);
   content::WebContents* web_contents = tab_android->web_contents();
   if (!web_contents) {
@@ -28,12 +28,12 @@ static jboolean JNI_BraveCosmeticFiltersUtils_LaunchContentPickerForWebContent(
 }
 
 void ShowCustomFilterSettings() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveCosmeticFiltersUtils_showCustomFilterSettings(env);
 }
 
 int32_t GetThemeBackgroundColor() {
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   return Java_BraveCosmeticFiltersUtils_getThemeBackgroundColor(env);
 }
 
