@@ -6,6 +6,7 @@
 #include "brave/components/brave_rewards/content/rewards_protocol_navigation_throttle.h"
 
 #include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -19,9 +20,13 @@
 #include "content/public/browser/navigation_throttle.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
+#include "content/public/browser/web_ui_controller_factory.h"
 #include "content/public/common/child_process_id.h"
 #include "content/public/test/mock_navigation_handle.h"
 #include "content/public/test/mock_navigation_throttle_registry.h"
+#include "content/public/test/scoped_web_ui_controller_factory_registration.h"
 #include "content/public/test/test_renderer_host.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -120,6 +125,37 @@ INSTANTIATE_TEST_SUITE_P(
 );
 // clang-format on
 
+// Serves a plain `WebUIController` for chrome://rewards so that the throttle
+// can load the Rewards page without a browser-layer WebUI factory.
+class TestRewardsWebUIControllerFactory
+    : public content::WebUIControllerFactory {
+ public:
+  std::unique_ptr<content::WebUIController> CreateWebUIControllerForURL(
+      content::WebUI* web_ui,
+      const GURL& url) override {
+    return IsRewardsUrl(url)
+               ? std::make_unique<content::WebUIController>(web_ui)
+               : nullptr;
+  }
+
+  content::WebUI::TypeID GetWebUIType(content::BrowserContext* browser_context,
+                                      const GURL& url) override {
+    return IsRewardsUrl(url) ? &kWebUITypeId : content::WebUI::kNoWebUI;
+  }
+
+  bool UseWebUIForURL(content::BrowserContext* browser_context,
+                      const GURL& url) override {
+    return IsRewardsUrl(url);
+  }
+
+ private:
+  static bool IsRewardsUrl(const GURL& url) {
+    return url.SchemeIs("chrome") && url.host() == "rewards";
+  }
+
+  static constexpr int kWebUITypeId = 0;
+};
+
 class RewardsProtocolNavigationThrottleNavigationTest
     : public content::RenderViewHostTestHarness {
  protected:
@@ -159,6 +195,11 @@ class RewardsProtocolNavigationThrottleNavigationTest
   const content::NavigationEntry* GetPendingEntry() {
     return web_contents()->GetController().GetPendingEntry();
   }
+
+ private:
+  TestRewardsWebUIControllerFactory web_ui_controller_factory_;
+  content::ScopedWebUIControllerFactoryRegistration
+      web_ui_controller_factory_registration_{&web_ui_controller_factory_};
 };
 
 TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
