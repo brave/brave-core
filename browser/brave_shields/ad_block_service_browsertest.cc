@@ -3375,6 +3375,38 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
   }
 }
 
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPickerRejectsScriptlets) {
+  const GURL tab_url =
+      embedded_test_server()->GetURL("a.com", "/cosmetic_filtering.html");
+  NavigateToURL(tab_url);
+
+  content::ContextMenuParams params;
+  params.page_url = tab_url;
+  TestRenderViewContextMenu menu(*web_contents()->GetPrimaryMainFrame(),
+                                 params);
+  menu.Init();
+  menu.ExecuteCommand(IDC_ADBLOCK_CONTEXT_BLOCK_ELEMENTS, 0);
+
+  // Messages on the same pipe are ordered, so once the valid rule is saved
+  // the scriptlet rules have been processed too.
+  ASSERT_TRUE(content::ExecJs(
+      web_contents(),
+      "cf_worker.addSiteCosmeticFilter('+js(set-constant, a, 1)');"
+      "cf_worker.addSiteCosmeticFilter('  +js(set-constant, b, 1)');"
+      "cf_worker.addSiteCosmeticFilter('#ad-banner');",
+      content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+      ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return local_state()
+        ->GetString(brave_shields::prefs::kAdBlockCustomFilters)
+        .contains("a.com###ad-banner");
+  }));
+  EXPECT_FALSE(local_state()
+                   ->GetString(brave_shields::prefs::kAdBlockCustomFilters)
+                   .contains("+js("));
+}
+
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
                        ContentPickerInPrivateModeIsNotAvailableByDefault) {
   const GURL tab_url =
