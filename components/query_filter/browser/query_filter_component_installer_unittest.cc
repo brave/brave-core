@@ -58,7 +58,7 @@ class QueryFilterComponentInstallerTest : public testing::Test {
     query_filter::QueryFilterData::GetInstance()->ResetRulesForTesting();
   }
 
-  const std::vector<query_filter::schema::Rule>& GetQueryFilterRules() const {
+  const std::vector<url_filtering::schema::Rule>& GetQueryFilterRules() const {
     return query_filter::QueryFilterData::GetInstance()->rules();
   }
 

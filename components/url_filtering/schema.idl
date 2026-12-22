@@ -3,8 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Schema for the query filter, processed by the JSON compiler. Keep in sync with
-// adblock-lists/brave-lists/query-filter.json.
+// Schema for the query filter and URL sanitizer rules, processed by the JSON
+// compiler. Keep in sync with adblock-lists/brave-lists/query-filter.json and
+// adblock-lists/brave-lists/clean-urls.json.
 // Please ensure any changes here are also reflected in the remote list, and vice versa.
 // Also note that, when you add new attributes to this schema, older clients will ignore the newer attributes.
 [generate_error_messages]
