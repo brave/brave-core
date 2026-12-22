@@ -25,8 +25,7 @@ std::unique_ptr<ConfigurationPolicyHandlerList> BuildHandlerList(
       BuildHandlerList_ChromiumImpl(chrome_schema);
 
   for (const auto& entry : kBraveSimplePolicyMap) {
-    handlers->AddHandler(std::make_unique<SimplePolicyHandler>(
-        entry.policy_name, entry.preference_path, entry.value_type));
+    handlers->AddHandler(entry.CreateHandler());
   }
 
   handlers->AddHandler(std::make_unique<BraveAdblockPolicyHandler>());
