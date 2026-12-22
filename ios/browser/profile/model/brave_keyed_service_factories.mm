@@ -6,6 +6,7 @@
 #include "brave/ios/browser/profile/model/brave_keyed_service_factories.h"
 
 #include "brave/components/brave_account/features.h"
+#include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/ios/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/ios/browser/ai_chat/model_service_factory.h"
 #include "brave/ios/browser/ai_chat/tab_tracker_service_factory.h"
@@ -23,6 +24,11 @@
 #include "brave/ios/browser/skus/skus_service_factory.h"
 #include "brave/ios/browser/url_sanitizer/url_sanitizer_service_factory+private.h"
 
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+#include "brave/components/email_aliases/features.h"
+#include "brave/ios/browser/email_aliases/email_aliases_service_factory_ios.h"
+#endif
+
 namespace brave {
 
 void EnsureProfileKeyedServiceFactoriesBuilt() {
@@ -33,6 +39,11 @@ void EnsureProfileKeyedServiceFactoriesBuilt() {
   if (brave_account::features::IsBraveAccountEnabled()) {
     brave_account::BraveAccountDependentServicesFactoryIOS::GetInstance();
     brave_account::BraveAccountServiceFactoryIOS::GetInstance();
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+    if (email_aliases::features::IsEmailAliasesEnabled()) {
+      email_aliases::EmailAliasesServiceFactoryIOS::GetInstance();
+    }
+#endif
   }
   brave_ads::AdsServiceFactoryIOS::GetInstance();
   serp_metrics::SerpMetricsServiceFactoryIOS::GetInstance();

@@ -18,7 +18,24 @@ source_set("email_aliases") {
   ]
 
   if (enable_email_aliases) {
-    deps += [ "//brave/components/email_aliases:features" ]
+    sources += [
+      "email_aliases_service_factory_ios.h",
+      "email_aliases_service_factory_ios.mm",
+    ]
+
+    deps += [
+      "//brave/components/brave_account",
+      "//brave/components/brave_account:features",
+      "//brave/components/brave_account/mojom",
+      "//brave/components/email_aliases:features",
+      "//brave/components/email_aliases:mojom",
+      "//brave/components/email_aliases:service",
+      "//brave/ios/browser/brave_account",
+      "//components/prefs",
+      "//ios/chrome/browser/shared/model/profile",
+      "//ios/chrome/browser/shared/model/profile:profile_keyed_service_factory",
+      "//mojo/public/cpp/bindings",
+    ]
   }
 
   frameworks = [ "Foundation.framework" ]
