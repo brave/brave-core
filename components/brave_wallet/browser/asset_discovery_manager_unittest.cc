@@ -17,6 +17,7 @@
 #include "base/run_loop.h"
 #include "base/test/bind.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
@@ -295,8 +296,10 @@ TEST_F(AssetDiscoveryManagerUnitTest, AccountsAdded) {
   base::Time current_assets_last_discovered_at =
       GetPrefs()->GetTime(kBraveWalletLastDiscoveredAssetsAt);
   ASSERT_EQ(current_assets_last_discovered_at, base::Time());
-  ASSERT_TRUE(keyring_service_->RestoreWalletSync(kMnemonicDivideCruise,
-                                                  kTestWalletPassword, false));
+  base::test::TestFuture<bool> restore_future;
+  keyring_service_->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
+                                  false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   wallet_service_observer_->WaitForOnDiscoverAssetsCompleted({});
   base::Time previous_assets_last_discovered_at =
       current_assets_last_discovered_at;

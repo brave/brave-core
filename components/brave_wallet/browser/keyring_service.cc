@@ -21,6 +21,8 @@
 #include "base/command_line.h"
 #include "base/containers/enum_set.h"
 #include "base/containers/span.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/metrics/histogram_macros.h"
 #include "base/notreached.h"
@@ -47,6 +49,7 @@
 #include "brave/components/brave_wallet/browser/filecoin_keyring.h"
 #include "brave/components/brave_wallet/browser/json_keystore_parser.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/keyring/keyrings_manager.h"
 #include "brave/components/brave_wallet/browser/keyring_service_prefs.h"
 #include "brave/components/brave_wallet/browser/password_encryptor.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_import_keyring.h"
@@ -1097,13 +1100,6 @@ void SetCreateSaltCallbackForTesting(
   g_create_salt_callback_for_testing = callback;
 }
 
-struct KeyringSeed {
-  std::vector<uint8_t> eth_seed;
-  std::vector<uint8_t> seed;
-  std::vector<uint8_t> entropy;
-  std::array<uint8_t, bip39::kSeedSize> polkadot_seed = {};
-};
-
 std::optional<KeyringSeed> MakeSeedFromMnemonic(
     std::string_view mnemonic,
     bool use_legacy_eth_seed_format) {
@@ -1149,6 +1145,7 @@ KeyringService::KeyringService(JsonRpcService* json_rpc_service,
   DCHECK(profile_prefs);
   DCHECK(local_state);
   auto_lock_timer_ = std::make_unique<base::OneShotTimer>();
+  keyrings_manager_ = std::make_unique<KeyringsManager>();
 
   pref_change_registrar_ = std::make_unique<PrefChangeRegistrar>();
   pref_change_registrar_->Init(profile_prefs);
@@ -1166,6 +1163,7 @@ KeyringService::KeyringService(JsonRpcService* json_rpc_service,
 }
 
 KeyringService::~KeyringService() {
+  CancelKeyringsCreation();
   auto_lock_timer_.reset();
 }
 
@@ -1237,15 +1235,10 @@ void KeyringService::CreateWalletWithMnemonic(
           std::move(callback)));
 }
 
-bool KeyringService::CreateWalletInternal(const std::string& mnemonic,
+bool KeyringService::SetupWalletEncryptor(const std::string& mnemonic,
                                           const std::string& password,
-                                          bool is_legacy_eth_seed_format,
-                                          bool from_restore) {
+                                          bool is_legacy_eth_seed_format) {
   if (encryptor_) {
-    return false;
-  }
-  auto keyring_seed = MakeSeedFromMnemonic(mnemonic, is_legacy_eth_seed_format);
-  if (!keyring_seed) {
     return false;
   }
 
@@ -1265,13 +1258,126 @@ bool KeyringService::CreateWalletInternal(const std::string& mnemonic,
                                 CreateNonceArray()));
   profile_prefs_->SetString(kBraveWalletEncryptorSalt,
                             base::Base64Encode(salt));
+  return true;
+}
 
-  CreateKeyrings(*keyring_seed);
-  if (!CreateDefaultAccounts()) {
-    Reset(true);
+bool KeyringService::CreateWalletInternalAsync(const std::string& mnemonic,
+                                               const std::string& password,
+                                               bool is_legacy_eth_seed_format,
+                                               bool from_restore) {
+  auto keyring_seed = MakeSeedFromMnemonic(mnemonic, is_legacy_eth_seed_format);
+  if (!keyring_seed) {
     return false;
   }
 
+  if (!SetupWalletEncryptor(mnemonic, password, is_legacy_eth_seed_format)) {
+    return false;
+  }
+
+  pending_create_from_restore_ = from_restore;
+  pending_created_mnemonic_ = mnemonic;
+  if (!StartKeyringsCreation(*keyring_seed)) {
+    Reset(true);
+    return false;
+  }
+  SubscribeToKeyringsCreation();
+  return true;
+}
+
+bool KeyringService::IsKeyringEnabled(mojom::KeyringId keyring_id) const {
+  return std::ranges::contains(enabled_keyrings_, keyring_id);
+}
+
+bool KeyringService::StartKeyringsCreation(const KeyringSeed& keyring_seed) {
+  return keyrings_manager_->Create(keyring_seed, enabled_keyrings_);
+}
+
+void KeyringService::SubscribeToKeyringsCreation() {
+  keyrings_manager_->Subscribe(base::BindOnce(
+      &KeyringService::OnKeyringsCreated, weak_ptr_factory_.GetWeakPtr()));
+}
+
+void KeyringService::OnKeyringsCreated(bool success) {
+  if (HasPendingWalletCreation()) {
+    if (!success || !CreateDefaultAccounts()) {
+      // Also fails the pending create/restore callback.
+      Reset(true);
+      return;
+    }
+    FinishCreateWallet(pending_create_from_restore_);
+    if (pending_create_wallet_callback_) {
+      std::move(pending_create_wallet_callback_).Run(pending_created_mnemonic_);
+    }
+    if (pending_restore_wallet_callback_) {
+      std::move(pending_restore_wallet_callback_).Run(true);
+    }
+    pending_created_mnemonic_.reset();
+    return;
+  }
+
+  if (!success) {
+    encryptor_.reset();
+    ClearKeyrings();
+    RunPendingUnlockCallbacks(false);
+    return;
+  }
+
+  LoadAllAccountsFromPrefs();
+  FinishUnlock();
+  RunPendingUnlockCallbacks(true);
+}
+
+void KeyringService::CancelKeyringsCreation() {
+  keyrings_manager_->Cancel();
+  pending_created_mnemonic_.reset();
+  RunPendingUnlockCallbacks(false);
+  if (pending_create_wallet_callback_) {
+    std::move(pending_create_wallet_callback_).Run(std::nullopt);
+  }
+  if (pending_restore_wallet_callback_) {
+    std::move(pending_restore_wallet_callback_).Run(false);
+  }
+}
+
+bool KeyringService::HasInFlightKeyringsCreation() const {
+  return keyrings_manager_->IsCreating() ||
+         !pending_unlock_callbacks_.empty() || HasPendingWalletCreation();
+}
+
+bool KeyringService::HasPendingWalletCreation() const {
+  return !pending_create_wallet_callback_.is_null() ||
+         !pending_restore_wallet_callback_.is_null();
+}
+
+void KeyringService::RunPendingUnlockCallbacks(bool success) {
+  auto callbacks = std::move(pending_unlock_callbacks_);
+  pending_unlock_callbacks_.clear();
+  for (auto& callback : callbacks) {
+    std::move(callback).Run(success);
+  }
+}
+
+const KeyringsBundle* KeyringService::GetBundle() const {
+  return keyrings_manager_->bundle();
+}
+
+void KeyringService::FinishUnlock() {
+  UpdateLastUnlockPref(local_state_);
+  request_unlock_pending_ = false;
+
+  ReportUsageMetrics();
+
+  for (const auto& observer : observers_) {
+    observer->Unlocked();
+  }
+  ResetAutoLockTimer();
+
+  // Defer BlockchainRegistry list parsing until unlock so startup does not
+  // pay for ParseLists when the wallet is never opened.
+  WalletDataFilesInstaller::GetInstance().OnWalletUnlocked();
+}
+
+void KeyringService::FinishCreateWallet(bool from_restore) {
   ReportUsageMetrics();
 
   for (const auto& observer : observers_) {
@@ -1284,120 +1390,10 @@ bool KeyringService::CreateWalletInternal(const std::string& mnemonic,
 
   ResetAutoLockTimer();
   UpdateLastUnlockPref(local_state_);
-
-  return true;
-}
-
-bool KeyringService::IsKeyringEnabled(mojom::KeyringId keyring_id) const {
-  return std::ranges::contains(enabled_keyrings_, keyring_id);
-}
-
-void KeyringService::CreateKeyrings(const KeyringSeed& keyring_seed) {
-  auto is_address_allowed = base::BindRepeating([](const std::string& address) {
-    return !BlockchainRegistry::GetInstance()->IsRestrictedAddress(address);
-  });
-
-  ethereum_keyring_ = std::make_unique<EthereumKeyring>(keyring_seed.eth_seed,
-                                                        is_address_allowed);
-
-  solana_keyring_ =
-      std::make_unique<SolanaKeyring>(keyring_seed.seed, is_address_allowed);
-
-  filecoin_mainnet_keyring_ = std::make_unique<FilecoinKeyring>(
-      keyring_seed.seed, KeyringId::kFilecoin, is_address_allowed);
-  filecoin_testnet_keyring_ = std::make_unique<FilecoinKeyring>(
-      keyring_seed.seed, KeyringId::kFilecoinTestnet, is_address_allowed);
-
-  if (IsKeyringEnabled(KeyringId::kBitcoin84)) {
-    bitcoin_hd_mainnet_keyring_ = std::make_unique<BitcoinHDKeyring>(
-        keyring_seed.seed, KeyringId::kBitcoin84, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kBitcoin84Testnet)) {
-    bitcoin_hd_testnet_keyring_ = std::make_unique<BitcoinHDKeyring>(
-        keyring_seed.seed, KeyringId::kBitcoin84Testnet, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kBitcoinImport)) {
-    bitcoin_import_mainnet_keyring_ =
-        std::make_unique<BitcoinImportKeyring>(KeyringId::kBitcoinImport);
-  }
-  if (IsKeyringEnabled(KeyringId::kBitcoinImportTestnet)) {
-    bitcoin_import_testnet_keyring_ = std::make_unique<BitcoinImportKeyring>(
-        KeyringId::kBitcoinImportTestnet);
-  }
-  if (IsKeyringEnabled(KeyringId::kBitcoinHardware)) {
-    bitcoin_hardware_mainnet_keyring_ =
-        std::make_unique<BitcoinHardwareKeyring>(KeyringId::kBitcoinHardware);
-  }
-  if (IsKeyringEnabled(KeyringId::kBitcoinHardwareTestnet)) {
-    bitcoin_hardware_testnet_keyring_ =
-        std::make_unique<BitcoinHardwareKeyring>(
-            KeyringId::kBitcoinHardwareTestnet);
-  }
-
-  if (IsKeyringEnabled(KeyringId::kZCashMainnet)) {
-    zcash_hd_mainnet_keyring_ = std::make_unique<ZCashKeyring>(
-        keyring_seed.seed, KeyringId::kZCashMainnet, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kZCashTestnet)) {
-    zcash_hd_testnet_keyring_ = std::make_unique<ZCashKeyring>(
-        keyring_seed.seed, KeyringId::kZCashTestnet, is_address_allowed);
-  }
-
-  if (IsKeyringEnabled(KeyringId::kCardanoMainnet)) {
-    cardano_hd_mainnet_keyring_ = std::make_unique<CardanoHDKeyring>(
-        keyring_seed.entropy, KeyringId::kCardanoMainnet);
-  }
-  if (IsKeyringEnabled(KeyringId::kCardanoTestnet)) {
-    cardano_hd_testnet_keyring_ = std::make_unique<CardanoHDKeyring>(
-        keyring_seed.entropy, KeyringId::kCardanoTestnet);
-  }
-  if (IsKeyringEnabled(KeyringId::kPolkadotMainnet)) {
-    auto polkadot_seed =
-        base::span(keyring_seed.polkadot_seed).first<kPolkadotSeedSize>();
-    polkadot_mainnet_keyring_ = std::make_unique<PolkadotKeyring>(
-        polkadot_seed, KeyringId::kPolkadotMainnet, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kPolkadotTestnet)) {
-    auto polkadot_seed =
-        base::span(keyring_seed.polkadot_seed).first<kPolkadotSeedSize>();
-    polkadot_testnet_keyring_ = std::make_unique<PolkadotKeyring>(
-        polkadot_seed, KeyringId::kPolkadotTestnet, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kPolkadotImport)) {
-    polkadot_import_mainnet_keyring_ = std::make_unique<PolkadotImportKeyring>(
-        KeyringId::kPolkadotImport, is_address_allowed);
-  }
-  if (IsKeyringEnabled(KeyringId::kPolkadotImportTestnet)) {
-    polkadot_import_testnet_keyring_ = std::make_unique<PolkadotImportKeyring>(
-        KeyringId::kPolkadotImportTestnet, is_address_allowed);
-  }
 }
 
 void KeyringService::ClearKeyrings() {
-  ethereum_keyring_.reset();
-
-  solana_keyring_.reset();
-
-  filecoin_mainnet_keyring_.reset();
-  filecoin_testnet_keyring_.reset();
-
-  bitcoin_hd_mainnet_keyring_.reset();
-  bitcoin_hd_testnet_keyring_.reset();
-  bitcoin_import_mainnet_keyring_.reset();
-  bitcoin_import_testnet_keyring_.reset();
-  bitcoin_hardware_mainnet_keyring_.reset();
-  bitcoin_hardware_testnet_keyring_.reset();
-
-  zcash_hd_mainnet_keyring_.reset();
-  zcash_hd_testnet_keyring_.reset();
-
-  cardano_hd_mainnet_keyring_.reset();
-  cardano_hd_testnet_keyring_.reset();
-
-  polkadot_mainnet_keyring_.reset();
-  polkadot_testnet_keyring_.reset();
-  polkadot_import_mainnet_keyring_.reset();
-  polkadot_import_testnet_keyring_.reset();
+  keyrings_manager_->Cancel();
 }
 
 bool KeyringService::CreateDefaultAccounts() {
@@ -1429,24 +1425,36 @@ void KeyringService::LoadAllAccountsFromPrefs() {
 
 template <>
 EthereumKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
   if (IsEthereumKeyring(keyring_id)) {
-    return ethereum_keyring_.get();
+    return bundle->ethereum_keyring.get();
   }
   return nullptr;
 }
 
 template <>
 SolanaKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
   if (IsSolanaKeyring(keyring_id)) {
-    return solana_keyring_.get();
+    return bundle->solana_keyring.get();
   }
   return nullptr;
 }
 
 template <>
 FilecoinKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
-  for (auto* keyring :
-       {filecoin_mainnet_keyring_.get(), filecoin_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->filecoin_mainnet_keyring.get(),
+                        bundle->filecoin_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1484,8 +1492,12 @@ FilecoinKeyring* KeyringService::GetKeyring(
 template <>
 BitcoinImportKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
-  for (auto* keyring : {bitcoin_import_mainnet_keyring_.get(),
-                        bitcoin_import_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->bitcoin_import_mainnet_keyring.get(),
+                        bundle->bitcoin_import_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1496,8 +1508,12 @@ BitcoinImportKeyring* KeyringService::GetKeyring(
 template <>
 BitcoinHardwareKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
-  for (auto* keyring : {bitcoin_hardware_mainnet_keyring_.get(),
-                        bitcoin_hardware_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->bitcoin_hardware_mainnet_keyring.get(),
+                        bundle->bitcoin_hardware_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1508,8 +1524,12 @@ BitcoinHardwareKeyring* KeyringService::GetKeyring(
 template <>
 BitcoinHDKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
-  for (auto* keyring :
-       {bitcoin_hd_mainnet_keyring_.get(), bitcoin_hd_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->bitcoin_hd_mainnet_keyring.get(),
+                        bundle->bitcoin_hd_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1538,8 +1558,12 @@ BitcoinBaseKeyring* KeyringService::GetKeyring(
 template <>
 CardanoHDKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
-  for (auto* keyring :
-       {cardano_hd_mainnet_keyring_.get(), cardano_hd_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->cardano_hd_mainnet_keyring.get(),
+                        bundle->cardano_hd_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1550,8 +1574,12 @@ CardanoHDKeyring* KeyringService::GetKeyring(
 
 template <>
 ZCashKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
-  for (auto* keyring :
-       {zcash_hd_mainnet_keyring_.get(), zcash_hd_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->zcash_hd_mainnet_keyring.get(),
+                        bundle->zcash_hd_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1562,8 +1590,12 @@ ZCashKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
 
 template <>
 PolkadotKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
-  for (auto* keyring :
-       {polkadot_mainnet_keyring_.get(), polkadot_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->polkadot_mainnet_keyring.get(),
+                        bundle->polkadot_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1575,8 +1607,12 @@ PolkadotKeyring* KeyringService::GetKeyring(mojom::KeyringId keyring_id) const {
 template <>
 PolkadotImportKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
-  for (auto* keyring : {polkadot_import_mainnet_keyring_.get(),
-                        polkadot_import_testnet_keyring_.get()}) {
+  const auto* bundle = GetBundle();
+  if (!bundle) {
+    return nullptr;
+  }
+  for (auto* keyring : {bundle->polkadot_import_mainnet_keyring.get(),
+                        bundle->polkadot_import_testnet_keyring.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1702,19 +1738,29 @@ bool KeyringService::CanResumeWallet(const std::string& mnemonic,
           IsLegacyEthSeedFormat(profile_prefs_) == is_legacy_eth_seed_format);
 }
 
-bool KeyringService::RestoreWalletSync(const std::string& mnemonic,
-                                       const std::string& password,
-                                       bool is_legacy_eth_seed_format) {
+void KeyringService::RestoreWalletAsync(const std::string& mnemonic,
+                                        const std::string& password,
+                                        bool is_legacy_eth_seed_format,
+                                        RestoreWalletCallback callback) {
+  if (HasInFlightKeyringsCreation()) {
+    std::move(callback).Run(false);
+    return;
+  }
+
   MaybeRunPasswordMigrations(profile_prefs_, password);
 
   if (CanResumeWallet(mnemonic, password, is_legacy_eth_seed_format)) {
-    UnlockSync(password);
-    return true;
+    Unlock(password, std::move(callback));
+    return;
   }
 
   Reset(false);
-  return CreateWalletInternal(mnemonic, password, is_legacy_eth_seed_format,
-                              true);
+  pending_restore_wallet_callback_ = std::move(callback);
+  if (!CreateWalletInternalAsync(mnemonic, password, is_legacy_eth_seed_format,
+                                 true) &&
+      pending_restore_wallet_callback_) {
+    std::move(pending_restore_wallet_callback_).Run(false);
+  }
 }
 
 void KeyringService::VerifyMnemonicForRecovery(
@@ -1730,9 +1776,54 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
                                    bool is_legacy_eth_seed_format,
                                    bool allow_imported_account_removal,
                                    RecoverWalletCallback callback) {
-  std::move(callback).Run(RecoverWalletSync(mnemonic, new_password,
-                                            is_legacy_eth_seed_format,
-                                            allow_imported_account_removal));
+  // Re-encrypting prefs now would leave the in-flight unlock with a stale
+  // encryptor.
+  if (HasInFlightKeyringsCreation()) {
+    std::move(callback).Run(mojom::RecoverWalletResult::kInternalError);
+    return;
+  }
+
+  auto verification_result =
+      VerifyMnemonicForRecoverySync(mnemonic, is_legacy_eth_seed_format);
+  if (verification_result != mojom::RecoverWalletResult::kSuccess) {
+    std::move(callback).Run(verification_result);
+    return;
+  }
+
+  MaybeRunPasswordMigrations(profile_prefs_, new_password);
+  // Unlock wallet if password matches old one.
+  if (ValidatePasswordInternal(new_password)) {
+    Unlock(new_password,
+           base::BindOnce(
+               [](RecoverWalletCallback callback, bool unlocked) {
+                 std::move(callback).Run(
+                     unlocked ? mojom::RecoverWalletResult::kSuccess
+                              : mojom::RecoverWalletResult::kInternalError);
+               },
+               std::move(callback)));
+    return;
+  }
+
+  if (!allow_imported_account_removal &&
+      HasImportedAccounts(profile_prefs_->GetDict(kBraveWalletKeyrings))) {
+    std::move(callback).Run(
+        mojom::RecoverWalletResult::kImportedAccountsPresent);
+    return;
+  }
+
+  if (!ReEncryptWallet(mnemonic, new_password, is_legacy_eth_seed_format)) {
+    std::move(callback).Run(mojom::RecoverWalletResult::kInternalError);
+    return;
+  }
+
+  Unlock(new_password,
+         base::BindOnce(
+             [](RecoverWalletCallback callback, bool unlocked) {
+               std::move(callback).Run(
+                   unlocked ? mojom::RecoverWalletResult::kSuccess
+                            : mojom::RecoverWalletResult::kInternalError);
+             },
+             std::move(callback)));
 }
 
 std::optional<std::string> KeyringService::GetDefaultEthAccountFromSeed(
@@ -1781,8 +1872,6 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
   profile_prefs_->SetDict(kBraveWalletMnemonic, std::move(encrypted_mnemonic));
   profile_prefs_->SetString(kBraveWalletEncryptorSalt, encoded_salt);
 
-  const bool unlocked = UnlockSync(new_password);
-
   if (had_imported_accounts) {
     if (delegate_) {
       for (const auto& account_id : removed_imported_accounts) {
@@ -1800,7 +1889,7 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
     NotifyWalletBackupComplete();
   }
 
-  return unlocked;
+  return true;
 }
 
 mojom::RecoverWalletResult KeyringService::VerifyMnemonicForRecoverySync(
@@ -1834,35 +1923,6 @@ mojom::RecoverWalletResult KeyringService::VerifyMnemonicForRecoverySync(
   }
 
   return mojom::RecoverWalletResult::kSuccess;
-}
-
-mojom::RecoverWalletResult KeyringService::RecoverWalletSync(
-    const std::string& mnemonic,
-    const std::string& new_password,
-    bool is_legacy_eth_seed_format,
-    bool allow_imported_account_removal) {
-  auto verification_result =
-      VerifyMnemonicForRecoverySync(mnemonic, is_legacy_eth_seed_format);
-  if (verification_result != mojom::RecoverWalletResult::kSuccess) {
-    return verification_result;
-  }
-
-  MaybeRunPasswordMigrations(profile_prefs_, new_password);
-  // Unlock wallet if password matches old one.
-  if (ValidatePasswordInternal(new_password)) {
-    return UnlockSync(new_password)
-               ? mojom::RecoverWalletResult::kSuccess
-               : mojom::RecoverWalletResult::kInternalError;
-  }
-
-  if (!allow_imported_account_removal &&
-      HasImportedAccounts(profile_prefs_->GetDict(kBraveWalletKeyrings))) {
-    return mojom::RecoverWalletResult::kImportedAccountsPresent;
-  }
-
-  return ReEncryptWallet(mnemonic, new_password, is_legacy_eth_seed_format)
-             ? mojom::RecoverWalletResult::kSuccess
-             : mojom::RecoverWalletResult::kInternalError;
 }
 
 void KeyringService::AddAccount(mojom::CoinType coin,
@@ -1899,6 +1959,12 @@ void KeyringService::CreateDefaultAccountsForSelectedNetworks(
     CreateDefaultAccountsForSelectedNetworksCallback callback) {
   if (account_args.empty()) {
     return std::move(callback).Run(std::vector<mojom::AccountInfoPtr>{});
+  }
+
+  // Without this a missing keyring would be treated as a failure below and
+  // reset the wallet.
+  if (HasInFlightKeyringsCreation()) {
+    return std::move(callback).Run(std::nullopt);
   }
 
   std::vector<mojom::AccountInfoPtr> account_infos;
@@ -2425,6 +2491,11 @@ mojom::AccountInfoPtr KeyringService::ImportAccountForKeyring(
     mojom::KeyringId keyring_id,
     const std::string& account_name,
     base::span<const uint8_t> private_key) {
+  // Keyrings are still being created.
+  if (!GetBundle()) {
+    return nullptr;
+  }
+
   std::optional<std::string> address;
   if (auto* ethereum_keyring = GetKeyring<EthereumKeyring>(keyring_id)) {
     address = ethereum_keyring->ImportAccount(private_key);
@@ -2779,7 +2850,8 @@ bool KeyringService::IsLockedSync() {
     return false;
   }
 
-  return !encryptor_;
+  // Keyrings are unusable until their creation finishes.
+  return !encryptor_ || !GetBundle();
 }
 
 bool KeyringService::HasPendingUnlockRequest() const {
@@ -2787,15 +2859,27 @@ bool KeyringService::HasPendingUnlockRequest() const {
 }
 
 void KeyringService::Lock() {
-  if (IsLockedSync()) {
+  // Wallet is not created until default accounts are added, so drop the
+  // partially written wallet instead of leaving it without accounts.
+  if (HasPendingWalletCreation()) {
+    Reset(false);
     return;
   }
 
+  if (IsWalletCreatedSync() && !encryptor_) {
+    return;
+  }
+
+  // Observers were not notified about an unlock that has not finished.
+  const bool notify_observers = pending_unlock_callbacks_.empty();
+  CancelKeyringsCreation();
   ClearKeyrings();
   encryptor_.reset();
 
-  for (const auto& observer : observers_) {
-    observer->Locked();
+  if (notify_observers) {
+    for (const auto& observer : observers_) {
+      observer->Locked();
+    }
   }
   StopAutoLockTimer();
 }
@@ -2808,10 +2892,28 @@ void KeyringService::ReportUsageMetrics() {
 
 void KeyringService::Unlock(const std::string& password,
                             KeyringService::UnlockCallback callback) {
-  std::move(callback).Run(UnlockSync(password));
+  if (HasPendingWalletCreation()) {
+    std::move(callback).Run(false);
+    return;
+  }
+
+  // Join the unlock that is already in progress.
+  if (!pending_unlock_callbacks_.empty()) {
+    if (!ValidatePasswordInternal(password)) {
+      std::move(callback).Run(false);
+      return;
+    }
+    pending_unlock_callbacks_.push_back(std::move(callback));
+    return;
+  }
+
+  pending_unlock_callbacks_.push_back(std::move(callback));
+  if (!UnlockInternal(password)) {
+    RunPendingUnlockCallbacks(false);
+  }
 }
 
-bool KeyringService::UnlockSync(const std::string& password) {
+bool KeyringService::UnlockInternal(const std::string& password) {
   MaybeRunPasswordMigrations(profile_prefs_, password);
 
   auto encryptor = PasswordEncryptor::CreateEncryptor(
@@ -2833,23 +2935,12 @@ bool KeyringService::UnlockSync(const std::string& password) {
 
   encryptor_ = std::move(encryptor);
 
-  CreateKeyrings(*keyring_seed);
-  LoadAllAccountsFromPrefs();
-
-  UpdateLastUnlockPref(local_state_);
-  request_unlock_pending_ = false;
-
-  ReportUsageMetrics();
-
-  for (const auto& observer : observers_) {
-    observer->Unlocked();
+  if (!StartKeyringsCreation(*keyring_seed)) {
+    encryptor_.reset();
+    ClearKeyrings();
+    return false;
   }
-  ResetAutoLockTimer();
-
-  // Defer BlockchainRegistry list parsing until unlock so startup does not
-  // pay for ParseLists when the wallet is never opened.
-  WalletDataFilesInstaller::GetInstance().OnWalletUnlocked();
-
+  SubscribeToKeyringsCreation();
   return true;
 }
 
@@ -2872,6 +2963,7 @@ void KeyringService::Reset(bool notify_observer) {
 
   ResetAllAccountInfosCache();
   StopAutoLockTimer();
+  CancelKeyringsCreation();
   encryptor_.reset();
   ClearKeyrings();
   ClearKeyringServiceProfilePrefs(profile_prefs_);
@@ -4098,7 +4190,7 @@ void KeyringService::MaybeUnlockWithCommandLine() {
       base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
           kDevWalletPassword);
   if (!dev_wallet_password.empty()) {
-    UnlockSync(dev_wallet_password);
+    Unlock(dev_wallet_password, base::DoNothing());
   }
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET_DEV_CMD_LINE_UNLOCK)
 }
@@ -4107,10 +4199,15 @@ void KeyringService::OnCreateWalletRegisterComponentUpdater(
     const std::string& mnemonic,
     const std::string& password,
     CreateWalletCallback callback) {
-  if (CreateWalletInternal(mnemonic, password, false, false)) {
-    std::move(callback).Run(mnemonic);
-  } else {
+  if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(std::nullopt);
+    return;
+  }
+
+  pending_create_wallet_callback_ = std::move(callback);
+  if (!CreateWalletInternalAsync(mnemonic, password, false, false) &&
+      pending_create_wallet_callback_) {
+    std::move(pending_create_wallet_callback_).Run(std::nullopt);
   }
 }
 
@@ -4119,10 +4216,8 @@ void KeyringService::OnRestoreWalletRegisterComponentUpdater(
     const std::string& password,
     bool is_legacy_eth_seed_format,
     RestoreWalletCallback callback) {
-  bool is_valid_mnemonic =
-      RestoreWalletSync(mnemonic, password, is_legacy_eth_seed_format);
-
-  std::move(callback).Run(is_valid_mnemonic);
+  RestoreWalletAsync(mnemonic, password, is_legacy_eth_seed_format,
+                     std::move(callback));
 }
 
 }  // namespace brave_wallet

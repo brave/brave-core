@@ -55,20 +55,34 @@ std::unique_ptr<HDKeyZip32> ConstructOrchardAccountsRootKey(
 }  // namespace
 
 ZCashKeyring::ZCashKeyring(
-    base::span<const uint8_t> seed,
     mojom::KeyringId keyring_id,
     base::RepeatingCallback<bool(const std::string&)> is_address_allowed)
     : Secp256k1HDKeyring(std::move(is_address_allowed)),
       keyring_id_(keyring_id) {
   CHECK(IsZCashKeyring(keyring_id));
-  accounts_root_ = ConstructAccountsRootKey(seed, IsTestnet());
-
-  if (!seed.empty() && IsZCashShieldedTransactionsEnabled()) {
-    orchard_accounts_root_ = ConstructOrchardAccountsRootKey(seed, IsTestnet());
-  }
 }
 
 ZCashKeyring::~ZCashKeyring() = default;
+
+void ZCashKeyring::Init(base::span<const uint8_t> seed,
+                        base::OnceCallback<void(bool)> callback) {
+  std::move(callback).Run(InitSync(seed));
+}
+
+bool ZCashKeyring::InitSync(base::span<const uint8_t> seed) {
+  accounts_root_ = ConstructAccountsRootKey(seed, IsTestnet());
+  if (!accounts_root_) {
+    orchard_accounts_root_.reset();
+    return false;
+  }
+
+  if (!seed.empty() && IsZCashShieldedTransactionsEnabled()) {
+    orchard_accounts_root_ = ConstructOrchardAccountsRootKey(seed, IsTestnet());
+  } else {
+    orchard_accounts_root_.reset();
+  }
+  return true;
+}
 
 mojom::ZCashAddressPtr ZCashKeyring::GetTransparentAddress(
     const mojom::ZCashKeyId& key_id) {
@@ -205,6 +219,10 @@ std::optional<OrchardSpendingKey> ZCashKeyring::GetOrchardSpendingKey(
 }
 
 std::unique_ptr<HDKey> ZCashKeyring::DeriveAccount(uint32_t index) const {
+  if (!accounts_root_) {
+    return nullptr;
+  }
+
   // Mainnet - m/44'/133'/{index}'
   // Testnet - m/44'/1'/{index}'
   return accounts_root_->DeriveChild(DerivationIndex::Hardened(index));

@@ -262,8 +262,10 @@ class EthAllowanceManagerUnitTest : public testing::Test {
         contract_addresses.push_back(tkn->contract_address);
       }
     }
-    ASSERT_TRUE(keyring_service_->RestoreWalletSync(kMnemonicDivideCruise,
-                                                    kPasswordBrave, false));
+    base::test::TestFuture<bool> restore_future;
+    keyring_service_->RestoreWallet(kMnemonicDivideCruise, kPasswordBrave,
+                                    false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     for (int i = 0; i < (eth_account_count - 1); i++) {
       AddEthAccount("additonal eth account");
     }

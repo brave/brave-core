@@ -439,6 +439,11 @@ class BraveWalletService : public KeyedService,
       base::OnceCallback<void(bool, const std::optional<std::string>&)>
           callback,
       base::expected<ImportInfo, ImportError> info);
+  void OnImportWalletRestored(
+      size_t extra_eth_accounts,
+      base::OnceCallback<void(bool, const std::optional<std::string>&)>
+          callback,
+      bool success);
   void OnGetEthNftStandard(mojom::BlockchainTokenPtr token,
                            AddUserAssetCallback callback,
                            const std::optional<std::string>& standard,
