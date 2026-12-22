@@ -320,64 +320,66 @@ IN_PROC_BROWSER_TEST_F(WalletPanelHandlerOpenCrossSiteUrlBrowserTest,
                              /*webui_controller=*/nullptr, active_contents());
   handler.OpenCrossSiteUrl(explorer_url_);
   EXPECT_EQ(tab_count, browser()->tab_strip_model()->count());
-  // What an observer is told first is how things stand when it starts
-  // listening. There is nothing to be covered when there is no panel to ask, so
-  // it does not claim it is.
-  IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
-                         AddObserver_StartsWithNotOccludedWithoutAPanel) {
-    auto handler = CreateHandler();
-    FakePanelHandlerObserver observer;
+}
 
-    handler->AddObserver(observer.BindNewPipeAndPassRemote());
+// What an observer is told first is how things stand when it starts
+// listening. There is nothing to be covered when there is no panel to ask, so
+// it does not claim it is.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       AddObserver_StartsWithNotOccludedWithoutAPanel) {
+  auto handler = CreateHandler();
+  FakePanelHandlerObserver observer;
 
-    ASSERT_TRUE(base::test::RunUntil(
-        [&] { return !observer.occluded_changes().empty(); }));
-    EXPECT_THAT(observer.occluded_changes(), testing::ElementsAre(false));
-  }
+  handler->AddObserver(observer.BindNewPipeAndPassRemote());
 
-  // The WebUI hears about every change after that, in order, whichever
-  // observers it set up.
-  IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
-                         OccludedChanged_ReachesEveryObserver) {
-    auto handler = CreateHandler();
-    FakePanelHandlerObserver first;
-    FakePanelHandlerObserver second;
-    handler->AddObserver(first.BindNewPipeAndPassRemote());
-    handler->AddObserver(second.BindNewPipeAndPassRemote());
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !observer.occluded_changes().empty(); }));
+  EXPECT_THAT(observer.occluded_changes(), testing::ElementsAre(false));
+}
 
-    handler->OnOccludedChanged(true);
-    handler->OnOccludedChanged(false);
-    handler->OnOccludedChanged(true);
+// The WebUI hears about every change after that, in order, whichever
+// observers it set up.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       OccludedChanged_ReachesEveryObserver) {
+  auto handler = CreateHandler();
+  FakePanelHandlerObserver first;
+  FakePanelHandlerObserver second;
+  handler->AddObserver(first.BindNewPipeAndPassRemote());
+  handler->AddObserver(second.BindNewPipeAndPassRemote());
 
-    // The first of each is the state when it was added.
-    ASSERT_TRUE(base::test::RunUntil([&] {
-      return first.occluded_changes().size() == 4u &&
-             second.occluded_changes().size() == 4u;
-    }));
-    EXPECT_THAT(first.occluded_changes(),
-                testing::ElementsAre(false, true, false, true));
-    EXPECT_THAT(second.occluded_changes(),
-                testing::ElementsAre(false, true, false, true));
-  }
+  handler->OnOccludedChanged(true);
+  handler->OnOccludedChanged(false);
+  handler->OnOccludedChanged(true);
 
-  // An observer added later does not get what came before it, only how things
-  // stand.
-  IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
-                         OccludedChanged_DoesNotReplayOnALaterObserver) {
-    auto handler = CreateHandler();
-    FakePanelHandlerObserver early;
-    handler->AddObserver(early.BindNewPipeAndPassRemote());
-    handler->OnOccludedChanged(true);
-    handler->OnOccludedChanged(false);
+  // The first of each is the state when it was added.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return first.occluded_changes().size() == 4u &&
+           second.occluded_changes().size() == 4u;
+  }));
+  EXPECT_THAT(first.occluded_changes(),
+              testing::ElementsAre(false, true, false, true));
+  EXPECT_THAT(second.occluded_changes(),
+              testing::ElementsAre(false, true, false, true));
+}
 
-    FakePanelHandlerObserver late;
-    handler->AddObserver(late.BindNewPipeAndPassRemote());
+// An observer added later does not get what came before it, only how things
+// stand.
+IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
+                       OccludedChanged_DoesNotReplayOnALaterObserver) {
+  auto handler = CreateHandler();
+  FakePanelHandlerObserver early;
+  handler->AddObserver(early.BindNewPipeAndPassRemote());
+  handler->OnOccludedChanged(true);
+  handler->OnOccludedChanged(false);
 
-    ASSERT_TRUE(base::test::RunUntil([&] {
-      return early.occluded_changes().size() == 3u &&
-             !late.occluded_changes().empty();
-    }));
-    EXPECT_THAT(early.occluded_changes(),
-                testing::ElementsAre(false, true, false));
-    EXPECT_THAT(late.occluded_changes(), testing::ElementsAre(false));
-  }
+  FakePanelHandlerObserver late;
+  handler->AddObserver(late.BindNewPipeAndPassRemote());
+
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return early.occluded_changes().size() == 3u &&
+           !late.occluded_changes().empty();
+  }));
+  EXPECT_THAT(early.occluded_changes(),
+              testing::ElementsAre(false, true, false));
+  EXPECT_THAT(late.occluded_changes(), testing::ElementsAre(false));
+}

@@ -67,6 +67,15 @@ const clickShowWallet = () => {
   })
 }
 
+// Whether the page has told the button it is disabled. A leo-button keeps that
+// as a property.
+const isShowWalletDisabled = () =>
+  (
+    screen.getByText(
+      S.BRAVE_WALLET_PANEL_COVERED_SHOW_WALLET_BUTTON,
+    ) as HTMLElement & { isDisabled?: boolean }
+  ).isDisabled === true
+
 const isRequestOutOfReach = () =>
   screen.getByText(requestText).closest('[inert]') !== null
 
@@ -207,6 +216,58 @@ describe('OcclusionGate', () => {
     clickShowWallet()
     expect(store.getState().panel.occlusionDetected).toBe(true)
     expect(isRequestOutOfReach()).toBe(true)
+  })
+
+  it('does not let the user continue when covered again while the grace period runs', () => {
+    jest.useFakeTimers()
+    const store = renderGate({
+      occluded: false,
+      occlusionDetected: true,
+      occlusionUncoveredAt: performance.now(),
+    })
+    expect(isShowWalletDisabled()).toBe(true)
+
+    // Covered again halfway through, while the timer for the first uncovering
+    // is running.
+    act(() => {
+      jest.advanceTimersByTime(OCCLUSION_GRACE_PERIOD_MS / 2)
+    })
+    act(() => {
+      store.dispatch(PanelActions.occlusionChanged(true))
+    })
+    expect(isShowWalletDisabled()).toBe(true)
+
+    // The first grace period would have ended by now. That must not matter
+    // while the panel is covered.
+    act(() => {
+      jest.advanceTimersByTime(OCCLUSION_GRACE_PERIOD_MS)
+    })
+    expect(isShowWalletDisabled()).toBe(true)
+    clickShowWallet()
+    expect(store.getState().panel.occlusionDetected).toBe(true)
+
+    // Uncovered again: a full grace period starts over from here.
+    act(() => {
+      store.dispatch(PanelActions.occlusionChanged(false))
+    })
+    expect(isShowWalletDisabled()).toBe(true)
+
+    act(() => {
+      jest.advanceTimersByTime(OCCLUSION_GRACE_PERIOD_MS - 1)
+    })
+    expect(isShowWalletDisabled()).toBe(true)
+    clickShowWallet()
+    expect(store.getState().panel.occlusionDetected).toBe(true)
+
+    act(() => {
+      jest.advanceTimersByTime(1)
+    })
+    expect(isShowWalletDisabled()).toBe(false)
+    // Leo updates the button in a microtask, which fake timers hold back.
+    jest.runAllTicks()
+    clickShowWallet()
+    expect(store.getState().panel.occlusionDetected).toBe(false)
+    expect(isRequestOutOfReach()).toBe(false)
   })
 
   it('lets the user continue once the grace period has passed', () => {

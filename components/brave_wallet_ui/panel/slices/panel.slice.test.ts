@@ -107,15 +107,35 @@ describe('panel slice occlusion', () => {
     expect(state.occlusionDetected).toBe(false)
   })
 
+  it('cannot continue when covered again before the grace period ended', () => {
+    let state = reduce(mockPanelState, 0, () => occlusionChanged(true))
+    state = reduce(state, 100, () => occlusionChanged(false))
+    // Covered again while the grace period of the first uncovering runs.
+    state = reduce(state, 400, () => occlusionChanged(true))
+    expect(state.occlusionUncoveredAt).toBeUndefined()
+
+    // That grace period is over by now, but the panel is covered.
+    state = reduce(state, 100 + OCCLUSION_GRACE_PERIOD_MS + 1, () =>
+      acknowledgeOcclusion(),
+    )
+    expect(state.occlusionDetected).toBe(true)
+  })
+
   it('starts the grace period again when covered again', () => {
     let state = reduce(mockPanelState, 0, () => occlusionChanged(true))
     state = reduce(state, 100, () => occlusionChanged(false))
     state = reduce(state, 400, () => occlusionChanged(true))
     state = reduce(state, 450, () => occlusionChanged(false))
 
-    // Past the first uncovering by more than the grace period, but not the
-    // second.
-    state = reduce(state, 600, () => acknowledgeOcclusion())
+    // The grace period of the first uncovering is over, the second one is not.
+    state = reduce(state, 100 + OCCLUSION_GRACE_PERIOD_MS, () =>
+      acknowledgeOcclusion(),
+    )
+    expect(state.occlusionDetected).toBe(true)
+
+    state = reduce(state, 450 + OCCLUSION_GRACE_PERIOD_MS - 1, () =>
+      acknowledgeOcclusion(),
+    )
     expect(state.occlusionDetected).toBe(true)
 
     state = reduce(state, 450 + OCCLUSION_GRACE_PERIOD_MS, () =>
