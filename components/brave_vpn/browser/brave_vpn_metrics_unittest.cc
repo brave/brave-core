@@ -10,7 +10,7 @@
 
 #include "base/test/metrics/histogram_tester.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
-#include "brave/components/constants/pref_names.h"
+#include "brave/components/brave_vpn/common/pref_names.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "content/public/test/browser_task_environment.h"
@@ -21,7 +21,6 @@
 #endif
 
 #if BUILDFLAG(IS_ANDROID)
-#include "brave/components/brave_vpn/common/pref_names.h"
 #include "brave/components/time_period_storage/scoped_timezone_for_testing.h"
 #endif
 
@@ -75,8 +74,8 @@ class BraveVpnMetricsTest : public testing::Test {
     if (base::Time::FromString("2023-01-04", &future_mock_time)) {
       task_environment_.AdvanceClock(future_mock_time - base::Time::Now());
     }
-    profile_prefs_.registry()->RegisterBooleanPref(kNewTabPageShowBraveVPN,
-                                                   true);
+    profile_prefs_.registry()->RegisterBooleanPref(
+        prefs::kNewTabPageShowBraveVPN, true);
     brave_vpn::RegisterLocalStatePrefs(local_state_.registry());
 
     metrics_ = std::make_unique<BraveVpnMetrics>(
@@ -168,10 +167,10 @@ TEST_F(BraveVpnMetricsTest, WidgetUsageAndHideMetrics) {
   metrics_->RecordWidgetUsage(true);
   histogram_tester_.ExpectBucketCount(kWidgetUsageHistogramName, 1, 2);
 
-  profile_prefs_.SetBoolean(kNewTabPageShowBraveVPN, true);
+  profile_prefs_.SetBoolean(prefs::kNewTabPageShowBraveVPN, true);
   histogram_tester_.ExpectTotalCount(kHideWidgetHistogramName, 0);
   // Test hide widget metric
-  profile_prefs_.SetBoolean(kNewTabPageShowBraveVPN, false);
+  profile_prefs_.SetBoolean(prefs::kNewTabPageShowBraveVPN, false);
   histogram_tester_.ExpectUniqueSample(kHideWidgetHistogramName, true, 1);
 
   histogram_tester_.ExpectTotalCount(kWidgetUsageHistogramName, 3);

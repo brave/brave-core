@@ -75,7 +75,6 @@ static_library("v1_utils") {
   deps = [
     "connection",
     "connection:common",
-    "//brave/components/constants",
     "//brave/components/p3a_utils",
     "//brave/components/resources:strings",
     "//brave/components/version_info",
@@ -121,7 +120,6 @@ source_set("unit_tests") {
     "//base",
     "//brave/components/brave_vpn/common",
     "//brave/components/brave_vpn/common/mojom",
-    "//brave/components/constants",
     "//brave/components/skus/browser",
     "//brave/components/skus/common",
     "//brave/components/skus/common:mojom",
