@@ -25,3 +25,11 @@ substitutions:
       replace: |-
         \1
           if ((true)) return;
+
+  - description: |-
+      Don't play upstream's page info Lottie animation.
+
+      It draws upstream's page info shape over Brave's Leo icon.
+    preempt_function_impl:
+      function_name: LocationIconView::MaybeAnimateIcon
+      return_if: '/* DISABLES CODE */ (true)'
