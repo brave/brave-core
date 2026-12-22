@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc b/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
+index 1b840b8b3e97f349756eb81470cdf1b90466f3e2..5e51918d10dd08709a05c40627d58a1ae79b26a8 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
++++ b/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
+@@ -130,7 +130,7 @@ void BookmarkPageActionController::SetStarred(bool starred,
+               : omnibox::kStarChromeRefreshOldIcon),
+       starred ? page_actions::PageActionColorSource::kCascadingAccent
+               : page_actions::PageActionColorSource::kForeground,
+-      should_animate
++      should_animate && /* DISABLES CODE */ (false)
+           ? std::make_optional<page_actions::PageActionAnimationParams>(
+                 {.resource_id = IDR_STAR_LOTTIE,
+                  .start_offset = starred ? 0.0f : 0.5f,

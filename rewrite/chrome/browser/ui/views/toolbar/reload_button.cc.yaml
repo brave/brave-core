@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Don't play upstream's reload and stop Lottie animations.
+
+      They draw upstream's reload and stop shapes over Brave's Leo icons.
+    regex:
+      re_pattern:
+        '(ReloadButton::SetVisibleMode\(.*?const bool play_animation = )'
+      re_flags: [DOTALL]
+      replace: '\1/* DISABLES CODE */ (false) && '
