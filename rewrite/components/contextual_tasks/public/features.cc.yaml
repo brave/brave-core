@@ -13,3 +13,8 @@ substitutions:
     set_feature_flag_default_state:
       feature_name: kContextualTasksCookiePrefetch
       value: base::FEATURE_DISABLED_BY_DEFAULT
+
+  - description: 'Ship kContextualTasksSidePanel disabled.'
+    set_feature_flag_default_state:
+      feature_name: kContextualTasksSidePanel
+      value: base::FEATURE_DISABLED_BY_DEFAULT

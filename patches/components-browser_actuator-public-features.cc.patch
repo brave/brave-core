@@ -1,8 +1,8 @@
 diff --git a/components/browser_actuator/public/features.cc b/components/browser_actuator/public/features.cc
-index 85085d468e0778f8b9840fd57d34d2fda67b939c..6929e610ff34b651a2fb4278542375f816159d30 100644
+index 85085d468e0778f8b9840fd57d34d2fda67b939c..9996bd761dd6e47ae8f180e5bbb39de13e4a907d 100644
 --- a/components/browser_actuator/public/features.cc
 +++ b/components/browser_actuator/public/features.cc
-@@ -32,7 +32,7 @@ const base::FeatureParam<std::string> kRecordLogsPathParam{
+@@ -32,14 +32,14 @@ const base::FeatureParam<std::string> kRecordLogsPathParam{
  
  }  // namespace
  
@@ -11,3 +11,11 @@ index 85085d468e0778f8b9840fd57d34d2fda67b939c..6929e610ff34b651a2fb4278542375f8
  BASE_FEATURE(kBrowserActuatorInternals, base::FEATURE_DISABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_MAC)
  BASE_FEATURE(kBrowserActuatorColocationProof,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kBrowserActuatorProfileRegistry,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kBrowserActuatorLocalActuationService,
++BASE_OVERRIDDEN_FEATURE(kBrowserActuatorLocalActuationService,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif  // BUILDFLAG(IS_MAC)
+ BASE_FEATURE(kEnableBrowserActuatorForGlicExperimentalTriggering,

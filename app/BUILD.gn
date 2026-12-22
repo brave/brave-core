@@ -173,6 +173,7 @@ source_set("unit_tests") {
     "//components/device_signals/core/common:features",
     "//components/embedder_support",
     "//components/enterprise/connectors/core",
+    "//components/facilitated_payments/core/features",
     "//components/feature_engagement/public:feature_constants",
     "//components/feed:feature_list",
     "//components/heap_profiling/in_process",
