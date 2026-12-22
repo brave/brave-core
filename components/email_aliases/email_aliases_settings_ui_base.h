@@ -29,7 +29,6 @@
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/base/webui/resource_path.h"
-#include "ui/webui/webui_util.h"
 
 namespace email_aliases {
 
@@ -115,10 +114,6 @@ class EmailAliasesSettingsUIBase : public brave_account::mojom::SettingsOpener {
     source->OverrideContentSecurityPolicy(
         network::mojom::CSPDirectiveName::RequireTrustedTypesFor,
         "require-trusted-types-for 'script';");
-    source->OverrideContentSecurityPolicy(
-        network::mojom::CSPDirectiveName::TrustedTypes,
-        base::StrCat(
-            {webui::kDefaultTrustedTypesPolicies, " 'allow-duplicates';"}));
 
     source->UseStringsJs();
     source->EnableReplaceI18nInJS();

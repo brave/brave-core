@@ -9,7 +9,6 @@ include_rules = [
   "+services/network/public/mojom/content_security_policy.mojom.h",
   "+services/network/test",
   "+services/preferences/public/cpp",
-  "+ui/webui/webui_util.h",
 ]
 
 specific_include_rules = {

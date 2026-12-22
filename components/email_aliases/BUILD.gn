@@ -97,7 +97,6 @@ source_set("settings_ui_base") {
     "//mojo/public/cpp/bindings",
     "//services/network/public/mojom:mojom_content_security_policy",
     "//ui/base",
-    "//ui/webui",
   ]
 
   deps = [ ":features" ]
