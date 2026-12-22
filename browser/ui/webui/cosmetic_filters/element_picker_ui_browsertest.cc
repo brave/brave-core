@@ -138,6 +138,30 @@ constexpr char kSettleAndCountHits[] = R"(
 
 constexpr char kLastReport[] = "window.reports.at(-1)";
 
+// Waits for the frame to be resized down to the minimized card, then reports
+// the frame's box together with where the card ended up in it.
+constexpr char kWaitForMinimizedCard[] = R"(
+  new Promise((resolve) => {
+    const check = () => {
+      if (window.innerWidth > 0 && window.innerWidth <= 100) {
+        requestAnimationFrame(() => {
+          const rect = document
+            .getElementById('element-picker-card')
+            .getBoundingClientRect()
+          resolve(
+            `frame ${window.innerWidth}x${window.innerHeight}`
+            + ` card ${Math.round(rect.height)}`
+            + `+${Math.round(rect.left)}+${Math.round(rect.top)}`,
+          )
+        })
+      } else {
+        setTimeout(check, 10)
+      }
+    }
+    check()
+  })
+)";
+
 }  // namespace
 
 class ElementPickerUIBrowserTest : public PlatformBrowserTest {
@@ -342,6 +366,20 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
       content::EvalJs(
           main_frame(), content::JsReplace(kWaitForReport, "#picker-target-b"),
           content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
+}
+
+// A minimized card is a 56px square that has to sit flush in its frame:
+// anything else and the pill is clipped.
+IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest, MinimizedCardFitsItsFrame) {
+  content::RenderFrameHost* card = LaunchPickerOnPage();
+  ASSERT_TRUE(card);
+  ASSERT_GT(content::EvalJs(card, kWaitForViewport).ExtractInt(), 0);
+
+  ASSERT_TRUE(content::ExecJs(main_frame(), "cf_worker.setCardMinimized(true)",
+                              content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                              kIsolatedWorldId));
+  EXPECT_EQ("frame 56x56 card 56+0+0",
+            content::EvalJs(card, kWaitForMinimizedCard));
 }
 
 // Escape in the page tears the picker down, taking the card's frame with it.

@@ -80,6 +80,15 @@ export const elementPickerCardStyle: string = /* CSS */ `
     height: auto;
   }
 
+  /* Centres the expand icon. Also keeps the icon's spacing from collapsing out
+     of the card, which would push it past the bottom of its frame: unlike the
+     expanded card, this one has no padding to stop that. */
+  #main-section.minimized {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   #main-section.minimized.desktop {
     width: 56px;
     padding: 0px;
@@ -106,7 +115,6 @@ export const elementPickerCardStyle: string = /* CSS */ `
     height: 18px;
     width: 18px;
     cursor: pointer;
-    margin: 6px;
   }
 
   #main-section.minimized .minimized-icon path {
@@ -116,7 +124,6 @@ export const elementPickerCardStyle: string = /* CSS */ `
   #main-section.minimized.desktop .minimized-icon {
     height: 25px;
     width: 25px;
-    margin: 15px;
   }
 
   #main-section.minimized.desktop .minimized-icon path {
