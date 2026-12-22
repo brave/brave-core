@@ -53,7 +53,6 @@ export function getBuildArgs(config: Config) {
     is_official_build: config.isOfficialBuild(),
     is_debug: config.isDebug(),
     brave_channel: config.channel,
-    enable_hangout_services_extension: config.enable_hangout_services_extension,
     enable_cdm_host_verification: config.enableCDMHostVerification(),
     skip_signing: !config.shouldSign(),
     use_remoteexec: config.useRemoteExec,
@@ -288,10 +287,6 @@ export function getBuildArgs(config: Config) {
     if (args.dcheck_always_on === false) {
       args.enable_java_asserts = false
     }
-
-    // These do not exist on android
-    // TODO - recheck
-    delete args.enable_hangout_services_extension
   }
 
   if (config.targetOS === 'ios') {
@@ -320,7 +315,6 @@ export function getBuildArgs(config: Config) {
 
     args.brave_ios_developer_options_code = config.braveIOSDeveloperOptionsCode
 
-    delete args.enable_hangout_services_extension
     delete args.brave_google_api_key
     delete args.use_blink_v8_binding_new_idl_interface
     delete args.v8_enable_verify_heap

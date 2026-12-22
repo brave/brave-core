@@ -76,7 +76,6 @@ export class Config {
   gypTargetArch: string
   channel: string
   ignore_compile_failure: boolean
-  enable_hangout_services_extension: boolean
   sign_widevine_cert: string
   sign_widevine_key: string
   sign_widevine_passwd: string
@@ -152,7 +151,6 @@ export class Config {
     this.gypTargetArch = 'x64'
     this.channel = 'development'
     this.ignore_compile_failure = false
-    this.enable_hangout_services_extension = false
     this.sign_widevine_cert = process.env.SIGN_WIDEVINE_CERT || ''
     this.sign_widevine_key = process.env.SIGN_WIDEVINE_KEY || ''
     this.sign_widevine_passwd = process.env.SIGN_WIDEVINE_PASSPHRASE || ''

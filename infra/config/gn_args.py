@@ -198,7 +198,6 @@ gn_args.config(
 gn_args.config(
     name='ci_desktop_defaults',
     args={
-        'enable_hangout_services_extension': False,
         'use_libfuzzer': False,
     },
 )
