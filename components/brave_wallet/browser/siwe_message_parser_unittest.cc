@@ -9,6 +9,7 @@
 #include <string>
 
 #include "base/strings/strcat.h"
+#include "base/test/gmock_expected_support.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -27,6 +28,7 @@ constexpr char kExampleResourceURI2[] =
     "https://example.com/my-web2-claim.json";
 }  // namespace
 
+using Error = SIWEMessageParser::Error;
 using State = SIWEMessageParser::State;
 
 class SIWEMessageParserTest : public testing::Test {
@@ -113,17 +115,61 @@ TEST_F(SIWEMessageParserTest, Start) {
            std::string(""),
            std::string("\n"),
            std::string("wants you to sign in with your Ethereum account:\n"),
+           std::string("Hello world"),
+           std::string("example.com Wants you to sign in with your Ethereum "
+                       "account:\n"),
+           std::string("example.com wants you to sign in with your Ethereum "
+                       "account\n"),
+           std::string(
+               "example.comwants you to sign in with your Ethereum account:\n"),
+       }) {
+    SCOPED_TRACE(testing::Message() << "\"" << invalid_case << "\"");
+    EXPECT_THAT(parser_.Parse(invalid_case),
+                base::test::ErrorIs(Error::kNonSIWE));
+    EXPECT_EQ(parser_.state(), State::kStart);
+  }
+  for (const std::string& invalid_case : {
            starting_token(),
            base::StrCat({starting_token(), "\n"}),
            base::StrCat({"example.com", starting_token(), kExampleAddress}),
-           std::string(
-               "example.comwants you to sign in with your Ethereum account:\n"),
            base::StrCat({"://example.com", starting_token(), "\n"}),
            base::StrCat({"example.com:abc", starting_token(), "\n"}),
            base::StrCat({"example.com::3388", starting_token(), "\n"}),
+           base::StrCat({"http://example.com:3388", starting_token(), "\n"}),
+           base::StrCat({"example.com/login", starting_token(), "\n"}),
+           base::StrCat({"https://a.b:3000//", starting_token(), "\n"}),
+           base::StrCat({"https://example.com/login", starting_token(), "\n"}),
+           base::StrCat({"https://example.com?x=1", starting_token(), "\n"}),
+           base::StrCat({"https://example.com#frag", starting_token(), "\n"}),
+           base::StrCat({"user@example.com", starting_token(), "\n"}),
+           base::StrCat({"user:pass@example.com", starting_token(), "\n"}),
+           base::StrCat({"https://user@example.com", starting_token(), "\n"}),
+           base::StrCat({"https://:pass@example.com", starting_token(), "\n"}),
+           base::StrCat({"evil.com@example.com", starting_token(), "\n"}),
+           base::StrCat({"example.com?", starting_token(), "\n"}),
+           base::StrCat({"example.com#", starting_token(), "\n"}),
+           base::StrCat({"example.com:65536", starting_token(), "\n"}),
+           base::StrCat({"ws://example.com", starting_token(), "\n"}),
+           base::StrCat({"wss://example.com", starting_token(), "\n"}),
+           base::StrCat({"file:///example.com", starting_token(), "\n"}),
+           base::StrCat({"javascript:alert(1)", starting_token(), "\n"}),
+           base::StrCat({"data:text/plain,a", starting_token(), "\n"}),
+           base::StrCat({"example.com", starting_token(), "\r\n"}),
+           base::StrCat({"Do not sign: example.com", starting_token(), " x"}),
+           base::StrCat({"ftp://example.com", starting_token(), "\n"}),
+           base::StrCat({"https://a.b://c.d", starting_token(), "\n"}),
+           base::StrCat({"https://a.b:3000://c.d", starting_token(), "\n"}),
+           base::StrCat({"example.com:3388", starting_token(), "\n"}),
+           base::StrCat({"localhost:3000", starting_token(), "\n"}),
+           base::StrCat({"127.0.0.1", starting_token(), "\n"}),
+           base::StrCat({"127.0.0.1:3388", starting_token(), "\n"}),
+           base::StrCat({"https://127.0.0.1", starting_token(), "\n"}),
+           base::StrCat({"[::1]:3000", starting_token(), "\n"}),
+           base::StrCat({"https://[::1]:3000", starting_token(), "\n"}),
        }) {
     SCOPED_TRACE(testing::Message() << "\"" << invalid_case << "\"");
-    EXPECT_FALSE(parser_.Parse(invalid_case));
+    EXPECT_THAT(parser_.Parse(invalid_case),
+                base::test::ErrorIs(Error::kCorruptedOrigin));
     EXPECT_EQ(parser_.state(), State::kStart);
   }
   const struct {
@@ -131,30 +177,36 @@ TEST_F(SIWEMessageParserTest, Start) {
     std::string expected_origin_str;
   } valid_cases[] = {
       {"example.com", "https://example.com"},
-      {"example.com:3388", "https://example.com:3388"},
-      {"http://example.com:3388", "http://example.com:3388"},
+      {"https://localhost:3000", "https://localhost:3000"},
+      {"https://example.com:3388", "https://example.com:3388"},
       {"https://example.com", "https://example.com"},
+      {"https://example.com/", "https://example.com"},
+      {"example.com/", "https://example.com"},
+      {"sub.example.com", "https://sub.example.com"},
+      {"Example.COM", "https://example.com"},
+      {"HTTPS://example.com", "https://example.com"},
+      {"https://example.com:443", "https://example.com"},
   };
   for (const auto& valid_case : valid_cases) {
     const std::string message =
         base::StrCat({valid_case.origin_str, valid_start_suffix()});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
     auto result = parser_.Parse(message);
-    ASSERT_TRUE(result);
-    EXPECT_EQ(result->origin,
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result.value()->origin,
               url::Origin::Create(GURL(valid_case.expected_origin_str)));
     // rest of the fields
-    EXPECT_EQ(result->address, kExampleAddress);
-    EXPECT_FALSE(result->statement);
-    EXPECT_EQ(result->uri, GURL(kExampleUri));
-    EXPECT_EQ(result->version, 1u);
-    EXPECT_EQ(result->chain_id, 5u);
-    EXPECT_EQ(result->nonce, kExampleNonce);
-    EXPECT_EQ(result->issued_at, kExampleISO8601Time);
-    EXPECT_FALSE(result->expiration_time);
-    EXPECT_FALSE(result->not_before);
-    EXPECT_FALSE(result->request_id);
-    EXPECT_FALSE(result->resources);
+    EXPECT_EQ(result.value()->address, kExampleAddress);
+    EXPECT_FALSE(result.value()->statement);
+    EXPECT_EQ(result.value()->uri, GURL(kExampleUri));
+    EXPECT_EQ(result.value()->version, 1u);
+    EXPECT_EQ(result.value()->chain_id, 5u);
+    EXPECT_EQ(result.value()->nonce, kExampleNonce);
+    EXPECT_EQ(result.value()->issued_at, kExampleISO8601Time);
+    EXPECT_FALSE(result.value()->expiration_time);
+    EXPECT_FALSE(result.value()->not_before);
+    EXPECT_FALSE(result.value()->request_id);
+    EXPECT_FALSE(result.value()->resources);
   }
 }
 
@@ -169,7 +221,8 @@ TEST_F(SIWEMessageParserTest, AddressError) {
     const std::string message =
         base::StrCat({valid_start_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kAddress);
   }
 }
@@ -182,7 +235,8 @@ TEST_F(SIWEMessageParserTest, Statement) {
     const std::string message =
         base::StrCat({valid_address_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kStatement);
   }
   for (const std::string& valid_case : {
@@ -193,25 +247,26 @@ TEST_F(SIWEMessageParserTest, Statement) {
         {valid_address_prefix(), valid_case, valid_statement_suffix()});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
     auto result = parser_.Parse(message);
-    ASSERT_TRUE(result);
+    ASSERT_TRUE(result.has_value());
     if (valid_case == "\n\n") {
-      EXPECT_FALSE(result->statement);
+      EXPECT_FALSE(result.value()->statement);
     } else {
-      ASSERT_TRUE(result->statement);
-      EXPECT_EQ(*(result->statement), "example statement");
+      ASSERT_TRUE(result.value()->statement);
+      EXPECT_EQ(*(result.value()->statement), "example statement");
     }
     // rest of the fields
-    EXPECT_EQ(result->origin, url::Origin::Create(GURL("https://example.com")));
-    EXPECT_EQ(result->address, kExampleAddress);
-    EXPECT_EQ(result->uri, GURL(kExampleUri));
-    EXPECT_EQ(result->version, 1u);
-    EXPECT_EQ(result->chain_id, 5u);
-    EXPECT_EQ(result->nonce, kExampleNonce);
-    EXPECT_EQ(result->issued_at, kExampleISO8601Time);
-    EXPECT_FALSE(result->expiration_time);
-    EXPECT_FALSE(result->not_before);
-    EXPECT_FALSE(result->request_id);
-    EXPECT_FALSE(result->resources);
+    EXPECT_EQ(result.value()->origin,
+              url::Origin::Create(GURL("https://example.com")));
+    EXPECT_EQ(result.value()->address, kExampleAddress);
+    EXPECT_EQ(result.value()->uri, GURL(kExampleUri));
+    EXPECT_EQ(result.value()->version, 1u);
+    EXPECT_EQ(result.value()->chain_id, 5u);
+    EXPECT_EQ(result.value()->nonce, kExampleNonce);
+    EXPECT_EQ(result.value()->issued_at, kExampleISO8601Time);
+    EXPECT_FALSE(result.value()->expiration_time);
+    EXPECT_FALSE(result.value()->not_before);
+    EXPECT_FALSE(result.value()->request_id);
+    EXPECT_FALSE(result.value()->resources);
   }
 }
 
@@ -275,7 +330,8 @@ TEST_F(SIWEMessageParserTest, CommonErrors) {
         message = base::StrCat({state_info.prefix, invalid_case});
       }
       SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-      EXPECT_FALSE(parser_.Parse(message));
+      EXPECT_THAT(parser_.Parse(message),
+                  base::test::ErrorIs(Error::kCorruptedSIWE));
       EXPECT_EQ(parser_.state(), state_info.state);
     }
   }
@@ -290,7 +346,8 @@ TEST_F(SIWEMessageParserTest, URIError) {
     const std::string message =
         base::StrCat({valid_statement_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kURI);
   }
 }
@@ -303,7 +360,8 @@ TEST_F(SIWEMessageParserTest, VersionError) {
     const std::string message =
         base::StrCat({valid_uri_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kVersion);
   }
 }
@@ -319,7 +377,8 @@ TEST_F(SIWEMessageParserTest, ChainIdError) {
     const std::string message =
         base::StrCat({valid_version_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kChainId);
   }
 }
@@ -333,7 +392,8 @@ TEST_F(SIWEMessageParserTest, NonceError) {
     const std::string message =
         base::StrCat({valid_chain_id_prefix(), invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kNonce);
   }
 }
@@ -353,34 +413,35 @@ TEST_F(SIWEMessageParserTest, OptionalStringFields) {
         {valid_issued_at_prefix(), "\n", state_info.token, state_info.value});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
     auto result = parser_.Parse(message);
-    ASSERT_TRUE(result);
+    ASSERT_TRUE(result.has_value());
     std::optional<std::string> field;
     if (state_info.token == expiration_time_token()) {
-      field = result->expiration_time;
-      EXPECT_FALSE(result->not_before);
-      EXPECT_FALSE(result->request_id);
+      field = result.value()->expiration_time;
+      EXPECT_FALSE(result.value()->not_before);
+      EXPECT_FALSE(result.value()->request_id);
     } else if (state_info.token == not_before_token()) {
-      field = result->not_before;
-      EXPECT_FALSE(result->expiration_time);
-      EXPECT_FALSE(result->request_id);
+      field = result.value()->not_before;
+      EXPECT_FALSE(result.value()->expiration_time);
+      EXPECT_FALSE(result.value()->request_id);
     } else {
-      field = result->request_id;
-      EXPECT_FALSE(result->expiration_time);
-      EXPECT_FALSE(result->not_before);
+      field = result.value()->request_id;
+      EXPECT_FALSE(result.value()->expiration_time);
+      EXPECT_FALSE(result.value()->not_before);
     }
     ASSERT_TRUE(field);
     EXPECT_EQ(*field, state_info.value);
     EXPECT_EQ(parser_.state(), State::kEnd);
     // rest of the fields
-    EXPECT_EQ(result->origin, url::Origin::Create(GURL("https://example.com")));
-    EXPECT_EQ(result->address, kExampleAddress);
-    EXPECT_FALSE(result->statement);
-    EXPECT_EQ(result->uri, GURL(kExampleUri));
-    EXPECT_EQ(result->version, 1u);
-    EXPECT_EQ(result->chain_id, 5u);
-    EXPECT_EQ(result->nonce, kExampleNonce);
-    EXPECT_EQ(result->issued_at, kExampleISO8601Time);
-    EXPECT_FALSE(result->resources);
+    EXPECT_EQ(result.value()->origin,
+              url::Origin::Create(GURL("https://example.com")));
+    EXPECT_EQ(result.value()->address, kExampleAddress);
+    EXPECT_FALSE(result.value()->statement);
+    EXPECT_EQ(result.value()->uri, GURL(kExampleUri));
+    EXPECT_EQ(result.value()->version, 1u);
+    EXPECT_EQ(result.value()->chain_id, 5u);
+    EXPECT_EQ(result.value()->nonce, kExampleNonce);
+    EXPECT_EQ(result.value()->issued_at, kExampleISO8601Time);
+    EXPECT_FALSE(result.value()->resources);
   }
 }
 
@@ -388,7 +449,8 @@ TEST_F(SIWEMessageParserTest, RequestIdError) {
   // contains non-pchar
   const std::string message =
       base::StrCat({valid_issued_at_prefix(), kExampleRequestId, ">|||<\n"});
-  EXPECT_FALSE(parser_.Parse(message));
+  EXPECT_THAT(parser_.Parse(message),
+              base::test::ErrorIs(Error::kCorruptedSIWE));
   EXPECT_EQ(parser_.state(), State::kOptionalFields);
 }
 
@@ -405,7 +467,8 @@ TEST_F(SIWEMessageParserTest, OptionalResources) {
     const std::string message =
         base::StrCat({valid_issued_at_prefix(), "\n", invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
     EXPECT_EQ(parser_.state(), State::kOptionalFields);
   }
   const std::string message =
@@ -413,22 +476,41 @@ TEST_F(SIWEMessageParserTest, OptionalResources) {
                     resources_seperator(), kExampleResourceURI1, "\n",
                     resources_seperator(), kExampleResourceURI2});
   auto result = parser_.Parse(message);
-  ASSERT_TRUE(result->resources);
-  EXPECT_EQ(result->resources->size(), 2u);
-  EXPECT_EQ(result->resources->at(0), GURL(kExampleResourceURI1));
-  EXPECT_EQ(result->resources->at(1), GURL(kExampleResourceURI2));
+  ASSERT_TRUE(result.has_value());
+  ASSERT_TRUE(result.value()->resources);
+  EXPECT_EQ(result.value()->resources->size(), 2u);
+  EXPECT_EQ(result.value()->resources->at(0), GURL(kExampleResourceURI1));
+  EXPECT_EQ(result.value()->resources->at(1), GURL(kExampleResourceURI2));
   // rest of the fields
-  EXPECT_EQ(result->origin, url::Origin::Create(GURL("https://example.com")));
-  EXPECT_EQ(result->address, kExampleAddress);
-  EXPECT_FALSE(result->statement);
-  EXPECT_EQ(result->uri, GURL(kExampleUri));
-  EXPECT_EQ(result->version, 1u);
-  EXPECT_EQ(result->chain_id, 5u);
-  EXPECT_EQ(result->nonce, kExampleNonce);
-  EXPECT_EQ(result->issued_at, kExampleISO8601Time);
-  EXPECT_FALSE(result->expiration_time);
-  EXPECT_FALSE(result->not_before);
-  EXPECT_FALSE(result->request_id);
+  EXPECT_EQ(result.value()->origin,
+            url::Origin::Create(GURL("https://example.com")));
+  EXPECT_EQ(result.value()->address, kExampleAddress);
+  EXPECT_FALSE(result.value()->statement);
+  EXPECT_EQ(result.value()->uri, GURL(kExampleUri));
+  EXPECT_EQ(result.value()->version, 1u);
+  EXPECT_EQ(result.value()->chain_id, 5u);
+  EXPECT_EQ(result.value()->nonce, kExampleNonce);
+  EXPECT_EQ(result.value()->issued_at, kExampleISO8601Time);
+  EXPECT_FALSE(result.value()->expiration_time);
+  EXPECT_FALSE(result.value()->not_before);
+  EXPECT_FALSE(result.value()->request_id);
+}
+
+TEST_F(SIWEMessageParserTest, TrailingData) {
+  for (const auto& trailing_data : {
+           std::string("\n"),
+           std::string("\nUnknown: value"),
+           base::StrCat({"\n", resources_token()}),
+           base::StrCat({"\n", expiration_time_token(), kExampleISO8601Time,
+                         "\n", expiration_time_token(), kExampleISO8601Time}),
+       }) {
+    const std::string message =
+        base::StrCat({valid_issued_at_prefix(), trailing_data});
+    SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
+    EXPECT_EQ(parser_.state(), State::kOptionalFields);
+  }
 }
 
 TEST_F(SIWEMessageParserTest, OptionalFieldsOrder) {
@@ -457,7 +539,8 @@ TEST_F(SIWEMessageParserTest, OptionalFieldsOrder) {
     const std::string message =
         base::StrCat({valid_issued_at_prefix(), "\n", invalid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_FALSE(parser_.Parse(message));
+    EXPECT_THAT(parser_.Parse(message),
+                base::test::ErrorIs(Error::kCorruptedSIWE));
   }
   for (const auto& valid_case : {
            base::StrCat({expiration_time_token(), kExampleISO8601Time, "\n",
@@ -492,7 +575,7 @@ TEST_F(SIWEMessageParserTest, OptionalFieldsOrder) {
     const std::string message =
         base::StrCat({valid_issued_at_prefix(), "\n", valid_case});
     SCOPED_TRACE(testing::Message() << "\"" << message << "\"");
-    EXPECT_TRUE(parser_.Parse(message));
+    EXPECT_TRUE(parser_.Parse(message).has_value());
   }
 }
 
