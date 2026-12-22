@@ -266,16 +266,15 @@ const flags_ui::FeatureEntry::FeatureVariation
           FEATURE_VALUE_TYPE(ai_chat::features::kAIChatUserChoiceTool),     \
       })
 
-#define BRAVE_WALLET_FEATURE_ENTRIES                                      \
-  EXPAND_FEATURE_ENTRIES(                                                 \
-      {                                                                   \
-          "brave-wallet-cardano-dapp-support-ios",                        \
-          "Enable Cardano dApp Support for Brave Wallet(WebUI) iOS",      \
-          "Enables Cardano dApp Support for Brave Wallet(WebUI)",         \
-          flags_ui::kOsIos,                                               \
-          FEATURE_VALUE_TYPE(                                             \
-              brave_wallet::features::kBraveWalletCardanoDAppSupportIOS), \
-      })
+#define BRAVE_WALLET_FEATURE_ENTRIES                                  \
+  EXPAND_FEATURE_ENTRIES({                                            \
+      "brave-wallet-cardano-dapp-support-ios",                        \
+      "Enable Cardano dApp Support for Brave Wallet(WebUI) iOS",      \
+      "Enables Cardano dApp Support for Brave Wallet(WebUI)",         \
+      flags_ui::kOsIos,                                               \
+      FEATURE_VALUE_TYPE(                                             \
+          brave_wallet::features::kBraveWalletCardanoDAppSupportIOS), \
+  })
 #else
 #define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES
 #define BRAVE_WALLET_FEATURE_ENTRIES
