@@ -950,16 +950,17 @@ TEST_F(SimulationServiceUnitTest, SimulateEvmTransactionProbesBalances) {
                       Word("0x0"), tx_call, Word("0x62"))};
   std::vector<base::Value> requests;
   SetSequentialInterceptor(&responses, &requests);
-  auto get_block = [&requests](size_t index) {
-    return requests[index]
-        .GetDict()
-        .FindList("params")
-        ->front()
-        .GetDict()
-        .FindList("blockStateCalls")
-        ->front()
-        .GetDict()
-        .Clone();
+  // The first block of request `index`, or null if the request has none.
+  auto get_block = [&requests](size_t index) -> const base::DictValue* {
+    const auto* params = requests[index].GetDict().FindList("params");
+    if (!params || params->empty() || !params->front().is_dict()) {
+      return nullptr;
+    }
+    const auto* blocks = params->front().GetDict().FindList("blockStateCalls");
+    if (!blocks || blocks->empty()) {
+      return nullptr;
+    }
+    return blocks->front().GetIfDict();
   };
 
   auto [result, error, error_message] = SimulateEvmTransaction();
@@ -974,10 +975,12 @@ TEST_F(SimulationServiceUnitTest, SimulateEvmTransactionProbesBalances) {
           mojom::EvmSimulationAssetKind::kErc20, kToken, "", "0x62", true));
 
   ASSERT_EQ(requests.size(), 2u);
-  auto first_block = get_block(0);
-  auto second_block = get_block(1);
-  const auto* first_calls = first_block.FindList("calls");
-  const auto* second_calls = second_block.FindList("calls");
+  const auto* first_block = get_block(0);
+  const auto* second_block = get_block(1);
+  ASSERT_TRUE(first_block);
+  ASSERT_TRUE(second_block);
+  const auto* first_calls = first_block->FindList("calls");
+  const auto* second_calls = second_block->FindList("calls");
   ASSERT_TRUE(first_calls);
   ASSERT_TRUE(second_calls);
   ASSERT_EQ(first_calls->size(), 1u);
@@ -989,8 +992,8 @@ TEST_F(SimulationServiceUnitTest, SimulateEvmTransactionProbesBalances) {
   const auto probe_data = (*second_calls)[0].GetDict().FindStr("data");
   ASSERT_TRUE(probe_data);
   EXPECT_TRUE(probe_data->starts_with(base::StrCat({kToken, "70a08231"})));
-  EXPECT_TRUE(second_block.FindDict("stateOverrides"));
-  EXPECT_FALSE(first_block.FindDict("stateOverrides"));
+  EXPECT_TRUE(second_block->FindDict("stateOverrides"));
+  EXPECT_FALSE(first_block->FindDict("stateOverrides"));
 
   // The second request failing fails the simulation.
   requests.clear();

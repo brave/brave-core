@@ -665,7 +665,9 @@ TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1ProbedBlock) {
   for (auto& item : probes) {
     expected.Append(std::move(item));
   }
-  EXPECT_EQ(*block->FindList("calls"), expected);
+  const auto* calls = block->FindList("calls");
+  ASSERT_TRUE(calls);
+  EXPECT_EQ(*calls, expected);
 
   EXPECT_FALSE(evm::EncodeSimulateV1ProbedBlock(
       tx_call.Clone(), {{mojom::EvmSimulationAssetKind::kErc20, kToken}},
