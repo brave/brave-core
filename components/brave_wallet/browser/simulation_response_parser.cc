@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/numerics/checked_math.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/eth_abi_decoder.h"
@@ -1010,12 +1011,17 @@ mojom::EvmSimulationBalanceChangePtr MakeBalanceChange(AssetKind kind,
       is_incoming);
 }
 
-// The account's net native balance change, from the native transfer logs.
-mojom::EvmSimulationBalanceChangePtr GetNativeBalanceChange(
-    const std::vector<Log>& logs,
-    const std::string& account) {
+struct NativeTotals {
   uint256_t incoming = 0;
   uint256_t outgoing = 0;
+};
+
+// The native amounts the account receives and sends, from the native transfer
+// logs. Returns nullopt if a total overflows, which real amounts can't.
+std::optional<NativeTotals> GetNativeTotals(const std::vector<Log>& logs,
+                                            const std::string& account) {
+  base::CheckedNumeric<uint256_t> incoming = 0;
+  base::CheckedNumeric<uint256_t> outgoing = 0;
   for (const auto& log : logs) {
     auto transfer = NativeTransferEvent::FromLog(log);
     if (!transfer) {
@@ -1028,7 +1034,10 @@ mojom::EvmSimulationBalanceChangePtr GetNativeBalanceChange(
       incoming += transfer->value;
     }
   }
-  return MakeBalanceChange(AssetKind::kNative, "", "", outgoing, incoming);
+  if (!incoming.IsValid() || !outgoing.IsValid()) {
+    return std::nullopt;
+  }
+  return NativeTotals{incoming.ValueOrDie(), outgoing.ValueOrDie()};
 }
 
 // The account's balance of `asset` from a balance probe's result. For ERC-721
@@ -1199,9 +1208,14 @@ mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
   }
 
   const auto account = base::ToLowerASCII(account_address);
+  const auto native = GetNativeTotals(tx_call.logs, account);
+  if (!native) {
+    return nullptr;
+  }
   result->success = true;
-  if (auto native = GetNativeBalanceChange(tx_call.logs, account)) {
-    result->balance_changes.push_back(std::move(native));
+  if (auto change = MakeBalanceChange(AssetKind::kNative, "", "",
+                                      native->outgoing, native->incoming)) {
+    result->balance_changes.push_back(std::move(change));
   }
   Approvals approvals = GetLoggedApprovals(tx_call.logs, account);
   for (size_t i = 0; i < asset_count; ++i) {

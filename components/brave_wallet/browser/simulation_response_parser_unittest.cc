@@ -2324,6 +2324,16 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1Eip7708NativeTransfer) {
       Changes(BalanceChange::New(AssetKind::kNative, "", "", "0x1", false)));
 }
 
+// Real native amounts can't overflow, so ones that do mean a broken response.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1NativeOverflowFails) {
+  EXPECT_FALSE(
+      GetResult({TransferLog(kTraceTransfersLog, kOther, kAccount, kMaxUint256),
+                 TransferLog(kTraceTransfersLog, kOther, kAccount, "0x1")}));
+  EXPECT_FALSE(
+      GetResult({TransferLog(kTraceTransfersLog, kAccount, kOther, kMaxUint256),
+                 TransferLog(kTraceTransfersLog, kAccount, kOther, "0x1")}));
+}
+
 TEST(SimulationResponseParserUnitTest, EthSimulateV1UnwrapNative) {
   const std::vector<Log> logs = {
       MakeLog(kWeth, {Topic("Withdrawal(address,uint256)"), Word(kAccount)},
