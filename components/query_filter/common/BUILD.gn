@@ -16,7 +16,7 @@ source_set("common") {
 }
 
 generated_types("schema") {
-  sources = [ "schema.idl" ]
+  sources = [ "schema.webidl" ]
   root_namespace = "query_filter::%(namespace)s"
   deps = [ "//base" ]
 }

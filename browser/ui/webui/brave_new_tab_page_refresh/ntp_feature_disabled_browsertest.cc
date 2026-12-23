@@ -46,6 +46,7 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/components/brave_vpn/common/features.h"
+#include "brave/components/brave_vpn/common/pref_names.h"
 #include "brave/components/skus/common/features.h"
 #endif
 
@@ -162,8 +163,8 @@ class NTPVPNDisabledByPolicyTest : public NTPFeatureDisabledTestBase {
 
   void SetUpOnMainThread() override {
     NTPFeatureDisabledTestBase::SetUpOnMainThread();
-    browser()->GetProfile()->GetPrefs()->SetBoolean(kNewTabPageShowBraveVPN,
-                                                    true);
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        brave_vpn::prefs::kNewTabPageShowBraveVPN, true);
   }
 
  private:

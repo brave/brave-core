@@ -98,14 +98,14 @@ source_set("common_constants") {
 }
 
 generated_types("generated_json_rpc_requests") {
-  sources = [ "json_rpc_requests.idl" ]
+  sources = [ "json_rpc_requests.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [ ":common" ]
 }
 
 generated_types("generated_eth_requests") {
-  sources = [ "eth_requests.idl" ]
+  sources = [ "eth_requests.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [

@@ -8,7 +8,6 @@
 #include "base/metrics/histogram_macros.h"
 #include "brave/components/brave_vpn/common/brave_vpn_constants.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
-#include "brave/components/constants/pref_names.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/p3a_utils/feature_usage.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -41,7 +40,7 @@ BraveVpnMetrics::BraveVpnMetrics(
           prefs::kBraveVPNConnectedMinutesWeeklyStorage) {
   pref_change_registrar_.Init(profile_prefs);
   pref_change_registrar_.Add(
-      kNewTabPageShowBraveVPN,
+      prefs::kNewTabPageShowBraveVPN,
       base::BindRepeating(&BraveVpnMetrics::HandleShowWidgetChange,
                           base::Unretained(this)));
   RecordAllMetrics(false);
@@ -121,7 +120,7 @@ void BraveVpnMetrics::RecordWidgetUsage(bool new_usage) {
 }
 
 void BraveVpnMetrics::HandleShowWidgetChange() {
-  if (profile_prefs_->GetBoolean(kNewTabPageShowBraveVPN)) {
+  if (profile_prefs_->GetBoolean(prefs::kNewTabPageShowBraveVPN)) {
     return;
   }
   UMA_HISTOGRAM_BOOLEAN(kHideWidgetHistogramName, true);

@@ -212,6 +212,14 @@ export class MockedWalletApiProxy {
   private signCardanoTransactionRequests =
     [] as BraveWallet.SignCardanoTransactionRequest[]
 
+  private signPolkadotTransactionRequests =
+    [] as BraveWallet.SignPolkadotTransactionRequest[]
+
+  private polkadotSignRequestDetails: Record<
+    number,
+    BraveWallet.PolkadotSignRequestDetails | null
+  > = {}
+
   constructor(overrides?: WalletApiDataOverrides | undefined) {
     this.applyOverrides(overrides)
   }
@@ -240,6 +248,11 @@ export class MockedWalletApiProxy {
     this.signCardanoTransactionRequests =
       overrides.signCardanoTransactionRequests
       ?? this.signCardanoTransactionRequests
+    this.signPolkadotTransactionRequests =
+      overrides.signPolkadotTransactionRequests
+      ?? this.signPolkadotTransactionRequests
+    this.polkadotSignRequestDetails =
+      overrides.polkadotSignRequestDetails ?? this.polkadotSignRequestDetails
     this.signMessageRequests =
       overrides.signMessageRequests ?? this.signMessageRequests
     this.isWalletCreated = overrides.isWalletCreated ?? this.isWalletCreated
@@ -1332,6 +1345,23 @@ export class MockedWalletApiProxy {
     },
   }
 
+  // Only bound when the UI is running as the panel, so the endpoints that read
+  // it are expected to handle it being absent. It is stubbed here anyway, since
+  // the panel stories render the panel.
+  panelHandler: Partial<
+    InstanceType<typeof BraveWallet.PanelHandlerInterface>
+  > = {
+    showUI: () => {},
+    closeUI: () => {},
+    closeSidePanel: () => {},
+    focus: () => {},
+    getPolkadotSignRequestDetails: async (requestId: number) => {
+      return {
+        details: this.polkadotSignRequestDetails[requestId] ?? null,
+      }
+    },
+  }
+
   txService: Partial<InstanceType<typeof BraveWallet.TxServiceInterface>> = {
     getAllTransactionInfo: async (coinType, chainId, from) => {
       // return all txs if filters are null
@@ -1390,6 +1420,15 @@ export class MockedWalletApiProxy {
   polkadotWalletService: Partial<
     InstanceType<typeof BraveWallet.PolkadotWalletServiceInterface>
   > = {
+    getPendingSignPolkadotTransactionRequests: async () => {
+      return {
+        requests: this.signPolkadotTransactionRequests,
+      }
+    },
+    notifySignPolkadotTransactionRequestProcessed: (approved, id, error) => {
+      this.signPolkadotTransactionRequests =
+        this.signPolkadotTransactionRequests.filter((req) => req.id !== id)
+    },
     getCompatibleNetworks: async (accountId) => {
       const account = this.accountInfos.find(
         (item) => item.accountId.uniqueKey === accountId.uniqueKey,

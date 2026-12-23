@@ -650,7 +650,7 @@ source_set("wallet_handler") {
 }
 
 generated_types("generated_blockchain_list_schemas") {
-  sources = [ "blockchain_list_schemas.idl" ]
+  sources = [ "blockchain_list_schemas.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -660,7 +660,7 @@ generated_types("generated_blockchain_list_schemas") {
 }
 
 generated_types("generated_json_rpc_responses") {
-  sources = [ "json_rpc_responses.idl" ]
+  sources = [ "json_rpc_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -670,7 +670,7 @@ generated_types("generated_json_rpc_responses") {
 }
 
 generated_types("generated_simulation_responses") {
-  sources = [ "simulation_responses.idl" ]
+  sources = [ "simulation_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -680,7 +680,7 @@ generated_types("generated_simulation_responses") {
 }
 
 generated_types("generated_swap_responses") {
-  sources = [ "swap_responses.idl" ]
+  sources = [ "swap_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -690,7 +690,7 @@ generated_types("generated_swap_responses") {
 }
 
 generated_types("meld_integration_responses") {
-  sources = [ "meld_integration_responses.idl" ]
+  sources = [ "meld_integration_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [

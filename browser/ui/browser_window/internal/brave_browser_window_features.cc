@@ -13,9 +13,7 @@
 #include "base/functional/bind.h"
 #include "base/types/to_address.h"
 #include "base/unguessable_token.h"
-#include "brave/browser/ui/peek/peek_controller_impl.h"
-#include "brave/browser/ui/peek/peek_features.h"
-#include "brave/browser/ui/peek/public/peek_controller.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
@@ -68,6 +66,12 @@
 #include "brave/browser/email_aliases/email_aliases_service_factory.h"
 #include "brave/browser/ui/email_aliases/email_aliases_controller.h"
 #include "brave/components/email_aliases/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/browser/ui/peek/peek_controller_impl.h"
+#include "brave/browser/ui/peek/peek_features.h"
+#include "brave/browser/ui/peek/public/peek_controller.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
@@ -237,6 +241,7 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
             *browser_, browser_->GetUnownedUserDataHost());
   }
 
+#if BUILDFLAG(ENABLE_PEEK)
   if (base::FeatureList::IsEnabled(peek::features::kBravePeek) &&
       browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
     auto* browser_view =
@@ -245,6 +250,7 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
     peek_controller_ = GetUserDataFactory().CreateInstance<PeekControllerImpl>(
         *browser_, *browser_, *browser_view);
   }
+#endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (base::FeatureList::IsEnabled(
@@ -262,7 +268,9 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
 void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   shields_help_bubble_controller_.reset();
   tab_cycling_controller_.reset();
+#if BUILDFLAG(ENABLE_PEEK)
   peek_controller_.reset();
+#endif
   screenshot_controller_.reset();
 #if BUILDFLAG(ENABLE_AI_CHAT)
   ai_chat_side_panel_tab_transfer_bridge_.reset();
