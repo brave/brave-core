@@ -1,0 +1,14 @@
+diff --git a/components/search_engines/android/template_url_service_android.cc b/components/search_engines/android/template_url_service_android.cc
+index da6b78f0e115edb44a6d10ffef3c5147ff6d81e4..43223a83d337deaf0ec62fe150d47afc1325ec4b 100644
+--- a/components/search_engines/android/template_url_service_android.cc
++++ b/components/search_engines/android/template_url_service_android.cc
+@@ -159,6 +159,9 @@ bool TemplateUrlServiceAndroid::IsSearchByImageAvailable() {
+ }
+ 
+ bool TemplateUrlServiceAndroid::DoesDefaultSearchEngineHaveLogo() {
++  if (IsDefaultSearchEngineGoogle()) {
++    return false;
++  }
+   // |kSearchProviderLogoURL| applies to all search engines (Google or
+   // third-party).
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
