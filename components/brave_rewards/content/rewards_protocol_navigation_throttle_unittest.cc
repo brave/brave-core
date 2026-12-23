@@ -90,6 +90,11 @@ TEST(TransformUrl, RewardsProtocolNavigationThrottleTest) {
             GURL("chrome://rewards/uphold/authorization"));
   EXPECT_EQ(TransformUrl(GURL("rewards://uphold/../settings")),
             GURL("chrome://rewards/uphold/settings"));
+  // `\` is not a path separator for `rewards:` URLs, but it is for the
+  // chrome://rewards URL. It must be resolved within the callback path.
+  EXPECT_EQ(
+      TransformUrl(GURL("rewards://uphold/authorization\\..\\..\\settings")),
+      GURL("chrome://rewards/uphold/settings"));
   EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization/?code=123")),
             GURL("chrome://rewards/uphold/authorization/?code=123"));
   EXPECT_FALSE(TransformUrl(GURL("rewards:///authorization")).is_valid());
