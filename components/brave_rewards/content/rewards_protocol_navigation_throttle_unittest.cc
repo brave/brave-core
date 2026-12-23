@@ -96,6 +96,8 @@ TEST(TransformUrl, RewardsProtocolNavigationThrottleTest) {
       TransformUrl(GURL("rewards://uphold/authorization\\..\\..\\settings")),
       GURL("chrome://rewards/uphold/settings"));
   EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization/?code=123")),
+            GURL("chrome://rewards/uphold/authorization?code=123"));
+  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization//?code=123")),
             GURL("chrome://rewards/uphold/authorization/?code=123"));
   EXPECT_FALSE(TransformUrl(GURL("rewards:///authorization")).is_valid());
 }
@@ -153,6 +155,12 @@ INSTANTIATE_TEST_SUITE_P(
       "no_redirect_to_nested_authorization_path",
       "https://uphold.com",
       "rewards://uphold/authorization/extra",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_with_two_trailing_slashes",
+      "https://uphold.com",
+      "rewards://uphold/authorization//",
       false
     },
     RewardsProtocolNavigationThrottleTestParamType{
@@ -481,7 +489,7 @@ TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
 
   EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
   ASSERT_TRUE(GetPendingEntry());
-  EXPECT_EQ(GURL("chrome://rewards/uphold/authorization/?code=123"),
+  EXPECT_EQ(GURL("chrome://rewards/uphold/authorization?code=123"),
             GetPendingEntry()->GetURL());
 }
 

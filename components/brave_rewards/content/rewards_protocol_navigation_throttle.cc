@@ -121,19 +121,22 @@ bool IsValidWalletProviderRedirect(
   }
 
   // Only allow the OAuth callback route of an allowlisted provider,
-  // `/<provider>/authorization`, optionally with a trailing slash.
-  // `redirect_url` comes from TransformUrl(), so its path is canonical.
-  const auto provider =
-      std::ranges::find_if(allowed_referrer_urls, [&](const auto& entry) {
-        const std::string callback_path =
-            base::StrCat({"/", entry.first, "/authorization"});
-        return redirect_url.path() == callback_path ||
-               redirect_url.path() == base::StrCat({callback_path, "/"});
-      });
+  // `/<provider>/authorization`. `redirect_url` comes from TransformUrl(), so
+  // its path is canonical and has no trailing slash.
+  const std::vector<GURL>* allowed_urls = nullptr;
+  for (const auto& [provider, urls] : allowed_referrer_urls) {
+    if (redirect_url.path() ==
+        base::StrCat({"/", provider, "/authorization"})) {
+      allowed_urls = &urls;
+      break;
+    }
+  }
+  if (!allowed_urls) {
+    return false;
+  }
 
-  if (provider == allowed_referrer_urls.end() ||
-      std::ranges::none_of(
-          provider->second,
+  if (std::ranges::none_of(
+          *allowed_urls,
           [&](std::string_view host_piece) {
             return referrer_url.DomainIs(host_piece);
           },
@@ -165,10 +168,18 @@ GURL TransformUrl(const GURL& url) {
     return GURL();
   }
 
+  // Canonicalization keeps a trailing slash, so drop a single one to give
+  // `/<provider>/authorization/` the same path as `/<provider>/authorization`.
+  std::string_view canonical_path =
+      path_output.view().substr(path.begin, path.len);
+  if (canonical_path.size() > 1 && canonical_path.ends_with('/')) {
+    canonical_path.remove_suffix(1);
+  }
+
   // The canonical path always starts with `/`, so it is appended as is.
   return GURL(base::StrCat(
       {"chrome", url::kStandardSchemeSeparator, "rewards/", host,
-       path_output.view().substr(path.begin, path.len),
+       canonical_path,
        url.has_query() ? "?" + base::EscapeExternalHandlerValue(url.query())
                        : ""}));
 }
