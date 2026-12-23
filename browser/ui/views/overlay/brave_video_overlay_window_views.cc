@@ -14,6 +14,7 @@
 #include "brave/components/vector_icons/vector_icons.h"
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
+#include "chrome/browser/picture_in_picture/auto_picture_in_picture_tab_helper.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/overlay/back_to_tab_button.h"
 #include "chrome/browser/ui/views/overlay/back_to_tab_label_button.h"
@@ -364,4 +365,31 @@ void BraveVideoOverlayWindowViews::OnKeyEvent(ui::KeyEvent* event) {
   }
 
   VideoOverlayWindowViews::OnKeyEvent(event);
+}
+
+bool BraveVideoOverlayWindowViews::IsTrustedForMediaPlayback() const {
+  if (VideoOverlayWindowViews::IsTrustedForMediaPlayback()) {
+    return true;
+  }
+
+  content::PictureInPictureWindowController* controller = GetController();
+  content::WebContents* web_contents =
+      controller ? controller->GetWebContents() : nullptr;
+  if (!web_contents) {
+    return false;
+  }
+
+  // Brave doesn't ship Chrome's preloaded Media Engagement list, so upstream's
+  // check keeps the top scrim permanently visible on first open until 20+
+  // sessions (and always in private windows or iframes). Only keep it pinned
+  // for automatically triggered PiP (CVE-2025-11208).
+  if (const auto* auto_pip_tab_helper =
+          AutoPictureInPictureTabHelper::FromWebContents(web_contents);
+      auto_pip_tab_helper &&
+      (auto_pip_tab_helper->AreAutoPictureInPicturePreconditionsMet() ||
+       auto_pip_tab_helper->IsInAutoPictureInPicture())) {
+    return false;
+  }
+
+  return true;
 }

@@ -35,6 +35,7 @@ class BraveVideoOverlayWindowViews : public VideoOverlayWindowViews {
   void SetUpViews() override;
   void OnUpdateControlsBounds() override;
   void OnKeyEvent(ui::KeyEvent* event) override;
+  bool IsTrustedForMediaPlayback() const override;
 
  private:
   // Upstream only remembers the window bounds per tab. These keep the most
