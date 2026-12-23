@@ -99,7 +99,8 @@ void MaybeAddHistoryEmbeddingsProvider(
 std::optional<bool> BraveShouldRunProvider(
     const AutocompleteProvider* provider,
     const AutocompleteInput& input,
-    TemplateURLService* template_url_service) {
+    TemplateURLService* template_url_service,
+    bool is_off_the_record) {
   if (!provider ||
       provider->type() != AutocompleteProvider::Type::kHistoryEmbeddings) {
     return std::nullopt;
@@ -110,7 +111,7 @@ std::optional<bool> BraveShouldRunProvider(
   AutocompleteInput keyword_input = input;
   const TemplateURL* keyword_turl =
       AutocompleteInput::GetSubstitutingTemplateURLForInput(
-          template_url_service, &keyword_input);
+          template_url_service, &keyword_input, is_off_the_record);
   return keyword_turl &&
          keyword_turl->starter_pack_id() ==
              template_url_starter_pack_data::StarterPackId::kHistory;

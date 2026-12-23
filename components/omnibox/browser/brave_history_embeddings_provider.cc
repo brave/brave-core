@@ -57,8 +57,8 @@ void BraveHistoryEmbeddingsProvider::Start(const AutocompleteInput& input,
   // Remove the keyword from input if we're in keyword mode for a starter pack
   // engine.
   const auto [adjusted_input, starter_pack_engine] =
-      AdjustInputForStarterPackKeyword(input,
-                                       client()->GetTemplateURLService());
+      AdjustInputForStarterPackKeyword(input, client()->GetTemplateURLService(),
+                                       client()->IsOffTheRecord());
   input_ = adjusted_input;
   starter_pack_engine_ = starter_pack_engine;
 

@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
-index 9af6c3ce320dda4b366c0a31541014dc1614db55..86b3a39582b9f1a2994e159c4cd61ce439e74b36 100644
+index f3e1492bb02294774ede8e24f689e194e993c61a..7519370a3e4a36d5a80ef13cc3dc11af5fa5f352 100644
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
 @@ -920,7 +920,8 @@ void AutocompleteController::OnProviderUpdate(
@@ -12,18 +12,19 @@ index 9af6c3ce320dda4b366c0a31541014dc1614db55..86b3a39582b9f1a2994e159c4cd61ce4
         provider->type() == AutocompleteProvider::Type::kContextualSearch ||
         provider->type() ==
             AutocompleteProvider::Type::kEnterpriseSearchAggregator);
-@@ -1178,6 +1179,10 @@ std::u16string AutocompleteController::GetSuggestionGroupHeaderText(
+@@ -1178,6 +1179,11 @@ std::u16string AutocompleteController::GetSuggestionGroupHeaderText(
  
  bool AutocompleteController::ShouldRunProvider(
      const AutocompleteProvider* provider) const {
-+  if (auto run = BraveShouldRunProvider(provider, input_,
-+                                        template_url_service_)) {
++  if (auto run = BraveShouldRunProvider(
++          provider, input_, template_url_service_,
++          provider_client_->IsOffTheRecord())) {
 +    return *run;
 +  }
    if (!provider) {
      return false;
    }
-@@ -1387,6 +1392,7 @@ void AutocompleteController::InitializeAsyncProviders(int provider_types) {
+@@ -1396,6 +1402,7 @@ void AutocompleteController::InitializeAsyncProviders(int provider_types) {
          base::MakeRefCounted<SearchProvider>(provider_client_.get(), this);
      search_provider_ = search_provider.get();
      providers_.push_back(std::move(search_provider));
@@ -31,7 +32,7 @@ index 9af6c3ce320dda4b366c0a31541014dc1614db55..86b3a39582b9f1a2994e159c4cd61ce4
    }
    // Providers run in the order they're added.  Add `HistoryURLProvider` after
    // `SearchProvider` because:
-@@ -1684,6 +1690,7 @@ void AutocompleteController::UpdateResult(UpdateType update_type,
+@@ -1693,6 +1700,7 @@ void AutocompleteController::UpdateResult(UpdateType update_type,
      StartStopTimer();
    }
  
