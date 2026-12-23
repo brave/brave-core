@@ -1014,6 +1014,8 @@ enum KeyringId {
   kPolkadotTestnet = 15,
   kPolkadotImport = 16,
   kPolkadotImportTestnet = 17,
+  kZCashHardware = 18,
+  kZCashHardwareTestnet = 19,
 };
 
 enum FilecoinAddressProtocol {
@@ -1025,10 +1027,20 @@ enum FilecoinAddressProtocol {
 enum HardwareVendor {
   kLedger = 1,
   kTrezor = 2,
+  kKeystone = 3,
 };
 
 struct HardwareWalletAccount {
-  string address;  // Account's address or account's xpub for BTC.
+  // Account's address, xpub for BTC, or hex-encoded 96-byte Orchard FVK for
+  // ZEC. For ZEC this accepts ONLY the raw hex Orchard FVK. In PR 1 the ZEC
+  // import (`KeyringService::AddZCashHardwareAccountSync`) is browser-process
+  // only and is not exposed on the renderer-facing `KeyringService` Mojo
+  // interface, because the raw hex is only length/hex/non-zero checked.
+  // PR 2 adds browser-side UFVK (uview...) Bech32m decoding with checksum,
+  // type-code, HRP/network and structural `FullViewingKey::from_bytes` checks
+  // in the Rust layer, enforced inside the import itself, and only then
+  // exposes a Mojo method that takes the UFVK.
+  string address;
   string derivation_path;
   string name;
   HardwareVendor hardware_vendor;

@@ -19,6 +19,7 @@
 #include "base/threading/thread_restrictions.h"
 #include "brave/components/brave_wallet/browser/bitcoin/bitcoin_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/keyring_service_prefs.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_test_utils.h"
 #include "brave/components/brave_wallet/browser/tx_storage.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
@@ -66,6 +67,10 @@ std::string NewAccName(mojom::KeyringId keyring_id, uint32_t index) {
         return "Polkadot Imported Account";
       case mojom::KeyringId::kPolkadotImportTestnet:
         return "Polkadot Imported Testnet Account";
+      case mojom::KeyringId::kZCashHardware:
+        return "Zcash Hardware Account";
+      case mojom::KeyringId::kZCashHardwareTestnet:
+        return "Zcash Hardware Testnet Account";
     }
     NOTREACHED() << keyring_id;
   };
@@ -206,6 +211,30 @@ mojom::AccountInfoPtr AccountUtils::CreateImportedAccount(
 mojom::AccountInfoPtr AccountUtils::CreateHardwareAccount(
     mojom::KeyringId keyring_id,
     const std::string& name) {
+  if (IsZCashHardwareKeyring(keyring_id)) {
+    // Dummy 96-byte (192 hex chars) filler that passes PR 1's length/hex
+    // checks only. It is NOT a structurally valid Orchard FVK; real FVK
+    // vectors arrive with PR 2's Rust validation.
+    // Distinct per account index, because a keyring rejects importing the
+    // same FVK twice.
+    OrchardFullViewKey test_fvk{};
+    test_fvk.fill(0xaa);
+    if (auto next_index =
+            GetPrefForKeyring(keyring_service_->profile_prefs_,
+                              kNextAccountIndex, keyring_id)) {
+      test_fvk[0] = base::checked_cast<uint8_t>(
+          1 + next_index->GetIfInt().value_or(0));
+    }
+    const std::string test_fvk_hex = base::HexEncode(test_fvk);
+    auto hw_account = mojom::HardwareWalletAccount::New(
+        test_fvk_hex, "m/32'/133'/0'", name, mojom::HardwareVendor::kKeystone,
+        "keystone_device_id", keyring_id);
+    auto acc =
+        keyring_service_->AddZCashHardwareAccountSync(std::move(hw_account));
+    EXPECT_TRUE(acc);
+    return acc;
+  }
+
   EXPECT_TRUE(IsBitcoinHardwareKeyring(keyring_id));
   const auto network = GetNetworkForBitcoinKeyring(keyring_id);
 
@@ -244,7 +273,8 @@ mojom::AccountInfoPtr AccountUtils::EnsureAccount(mojom::KeyringId keyring_id,
     EXPECT_TRUE(acc);
     return acc;
   }
-  if (IsBitcoinHardwareKeyring(keyring_id)) {
+  if (IsBitcoinHardwareKeyring(keyring_id) ||
+      IsZCashHardwareKeyring(keyring_id)) {
     for (auto i = 0u; i <= index; ++i) {
       if (!GetHardwareAccount(keyring_id, i)) {
         EXPECT_TRUE(
