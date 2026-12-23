@@ -1,0 +1,12 @@
+diff --git a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h b/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
+index 65132fcd521c6d359c2457ff8a7eaaf3c4458d9b..340abf14b54d0fe9baa0e65e8cafefd751bbd440 100644
+--- a/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
++++ b/third_party/blink/renderer/core/frame/web_frame_widget_impl.h
+@@ -439,6 +439,7 @@ class CORE_EXPORT WebFrameWidgetImpl
+   void ReleaseMouseLockAndPointerCaptureForTesting() override;
+   const viz::FrameSinkId& GetFrameSinkId() override;
+   WebHitTestResult HitTestResultAt(const gfx::PointF&) override;
++  WebHitTestResult HitTestResultForContextMenuAt(const gfx::PointF&) override;
+   void SetZoomLevelForTesting(double zoom_level) override;
+   void ResetZoomLevelForTesting() override;
+   void SetDeviceScaleFactorForTesting(float factor) override;

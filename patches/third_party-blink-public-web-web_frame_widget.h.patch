@@ -1,0 +1,13 @@
+diff --git a/third_party/blink/public/web/web_frame_widget.h b/third_party/blink/public/web/web_frame_widget.h
+index cf17669dd67fff93206057e59f22ad2ecb4b6eac..148b65ae76ea64913e04ac571ed82339a2c6da3b 100644
+--- a/third_party/blink/public/web/web_frame_widget.h
++++ b/third_party/blink/public/web/web_frame_widget.h
+@@ -289,6 +289,8 @@ class WebFrameWidget : public WebWidget {
+   // where this widget is being displayed.
+   virtual float GetOriginalDeviceScaleFactor() = 0;
+ 
++  virtual WebHitTestResult HitTestResultForContextMenuAt(const gfx::PointF&) = 0;
++
+  private:
+   // This is a private virtual method so we don't expose cc::LayerTreeHost
+   // outside of this class. Friend classes may be added in order to access it.
