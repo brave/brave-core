@@ -167,7 +167,7 @@ test("brave_components_unittests") {
       ]
     }
     if (enable_brave_rewards) {
-      deps += [ "//brave/components/brave_rewards/content:navigation_throttle_unit_tests" ]
+      deps += [ "//brave/components/brave_rewards/content:unit_tests" ]
     }
   }
 

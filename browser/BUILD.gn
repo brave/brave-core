@@ -145,10 +145,6 @@ group("browser") {
     "//brave/browser/*",
     "//brave/components/brave_rewards/core/engine:headers",
     "//brave/test:*",
-
-    # these are layering violation and need to be fixed
-    "//brave/components/brave_rewards/content:testutil",
-    "//brave/components/brave_rewards/test:brave_rewards_unit_tests",
   ]
 
   # Group depending on upstream's counterpart to make it easier to manage

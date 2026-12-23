@@ -9,7 +9,6 @@ include_rules = [
   "+components/os_crypt/async",
   "+components/prefs",
   "+components/regional_capabilities",
-  "+components/sync_preferences/testing_pref_service_syncable.h",
   "+components/user_prefs",
   "+content/public/browser",
   "+content/public/common",
@@ -21,16 +20,3 @@ include_rules = [
   "+ui/base",
   "+ui/gfx",
 ]
-
-specific_include_rules = {
-  "test_util\\.cc": [
-    "+components/sync_preferences/pref_service_mock_factory.h",
-    # component unit tests should not have chrome or brave / browser deps
-    "!brave/browser/brave_rewards/rewards_service_factory.h",
-    "!chrome/test/base/testing_browser_process.h",
-    "!chrome/browser/bitmap_fetcher/bitmap_fetcher_service_factory.h",
-    "!chrome/browser/prefs/browser_prefs.h",
-    "!chrome/test/base/testing_profile.h",
-    "!chrome/test/base/testing_profile_manager.h",
-  ],
-}
