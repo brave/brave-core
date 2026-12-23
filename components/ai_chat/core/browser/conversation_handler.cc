@@ -1667,15 +1667,14 @@ void ConversationHandler::ProcessPermissionChallenge(
     }
   }
 
-  if (!tool_ptr) {
+  // Notify tool that permission was granted, and for which challenge.
+  if (tool_ptr) {
+    tool_ptr->UserPermissionGranted(tool_use_id, *answered_challenge);
+  } else {
     DLOG(ERROR) << "Tool not found: " << tool_use->tool_name;
-    return;
   }
 
-  // Notify tool that permission was granted, and for which challenge.
-  tool_ptr->UserPermissionGranted(tool_use_id, *answered_challenge);
-
-  // Continue with tool execution
+  // Continue with tool execution, or tell the model that the tool has gone.
   MaybeRespondToNextToolUseRequest(thread_uuid);
 }
 

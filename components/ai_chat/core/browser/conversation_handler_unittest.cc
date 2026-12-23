@@ -8710,6 +8710,29 @@ void StageHaltedToolUse(ConversationHandler* conversation_handler,
   conversation_handler->SetChatHistoryForTesting(std::move(history));
 }
 
+TEST_F(ConversationHandlerUnitTest,
+       PermissionChallenge_ApprovedAfterToolIsGoneTellsTheModel) {
+  // E.g. the tool was an older workspace's, and the new one is still loading.
+  conversation_handler_->associated_content_manager()->ClearContent();
+  StageHaltedToolUse(conversation_handler_.get(), "missing_tool",
+                     mojom::PermissionChallenge::New(
+                         std::nullopt, std::nullopt, /*title=*/std::nullopt,
+                         std::nullopt, std::nullopt,
+                         /*supports_allow_session=*/true));
+
+  conversation_handler_->ProcessPermissionChallenge(
+      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+
+  const auto& tool_use = conversation_handler_->GetConversationHistory()
+                             .front()
+                             ->events->front()
+                             ->get_tool_use_event();
+  ASSERT_TRUE(tool_use->output);
+  EXPECT_MOJOM_EQ(
+      *tool_use->output,
+      CreateContentBlocksForText("The missing_tool tool is not available."));
+}
+
 TEST_F(ConversationHandlerUnitTest, PermissionChallenge_UserAllowsForSession) {
   NiceMock<MockAssociatedContent> content;
   content.SetUrl(GURL("https://example.com/cart"));

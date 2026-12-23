@@ -1020,7 +1020,8 @@ AIChatDatabase::GetArchiveContentsForConversation(
       " FROM associated_content"
       " WHERE conversation_uuid=?"
       " AND (last_contents IS NOT NULL OR content_type = 2)"
-      " ORDER BY uuid ASC";
+      // Keeps the order of workspaces, as Leo uses the newest.
+      " ORDER BY IIF(content_type = 2, rowid, 0) ASC, uuid ASC";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
   statement.BindString(0, conversation_uuid);

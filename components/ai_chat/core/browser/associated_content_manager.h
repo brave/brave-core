@@ -281,6 +281,10 @@ class AssociatedContentManager : public ToolProvider,
   void RunContentToolsAddedCallbacks(const std::string& content_uuid,
                                      size_t tool_count);
 
+  // Whether |origin| is that of a workspace attached before another one. Leo
+  // only uses the newest, as every workspace has tools of the same names.
+  bool IsOlderWorkspace(const url::Origin& origin) const;
+
   // The number of tools from |origin| in the current generation loop.
   size_t GetLoopToolCount(const url::Origin& origin) const;
 
