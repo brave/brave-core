@@ -750,7 +750,10 @@ public class BrowserViewController: UIViewController {
       minViewportInset.top += readerModeBar.bounds.height
       maxViewportInset.top += readerModeBar.bounds.height
     }
-    webViewProxy.setMinimumViewportInset(minViewportInset, maximumViewportInset: maxViewportInset)
+    webViewProxy.updateMinimumViewportInset(
+      minViewportInset,
+      maximumViewportInset: maxViewportInset
+    )
 
     let toolbarInsets = UIEdgeInsets(
       top: max(
