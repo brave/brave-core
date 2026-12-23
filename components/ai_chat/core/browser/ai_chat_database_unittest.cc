@@ -1899,9 +1899,7 @@ class AIChatDatabaseSyncTest : public testing::Test {
     CHECK(temp_directory_.CreateUniqueTempDir());
     os_crypt_ = os_crypt_async::GetTestOSCryptAsyncForTesting(
         /*is_sync_for_unittests=*/true);
-    base::test::TestFuture<scoped_refptr<os_crypt_async::Encryptor>> future;
-    os_crypt_->GetInstance(future.GetCallback());
-    db_ = std::make_unique<AIChatDatabase>(db_file_path(), future.Take());
+    OpenDatabase();
   }
 
   void TearDown() override {
@@ -1911,6 +1909,15 @@ class AIChatDatabaseSyncTest : public testing::Test {
 
   base::FilePath db_file_path() {
     return temp_directory_.GetPath().AppendASCII("test_sync_ai_chat.db");
+  }
+
+  // Opens the database file, closing it first if it's open, as a browser
+  // restart does.
+  void OpenDatabase() {
+    db_.reset();
+    base::test::TestFuture<scoped_refptr<os_crypt_async::Encryptor>> future;
+    os_crypt_->GetInstance(future.GetCallback());
+    db_ = std::make_unique<AIChatDatabase>(db_file_path(), future.Take());
   }
 
  protected:
@@ -2555,19 +2562,20 @@ TEST_F(AIChatDatabaseSyncTest, AddConversationEntrySetsModifiedTime) {
   conversation->uuid = "conv";
   ASSERT_TRUE(db_->AddConversation(std::move(conversation), {},
                                    CreateQueryEntry("entry-1")));
-  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
-              IsModifiedAt(base::Time::Now()));
+  // Stamped 1µs after the conversation, which is stamped first.
+  const base::Time added = base::Time::Now() + base::Microseconds(1);
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(added));
 
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddConversationEntry("conv", CreateQueryEntry("entry-2")));
   EXPECT_THAT(db_->GetEntryModifiedTime("entry-2"),
               IsModifiedAt(base::Time::Now()));
-  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
-              IsModifiedAt(base::Time::Now() - base::Minutes(1)));
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(added));
 
   // An edit is saved by removing the entry and adding it back with the edit.
   // Sync sends the edited entry under the original entry's uuid, so that's
-  // the entry whose time moves.
+  // the entry whose time moves. Adding the entry and then its edit each stamp
+  // it, so it ends 1µs after the current time.
   task_environment_.FastForwardBy(base::Minutes(1));
   auto edited = CreateQueryEntry("entry-1");
   edited->edits.emplace();
@@ -2575,7 +2583,7 @@ TEST_F(AIChatDatabaseSyncTest, AddConversationEntrySetsModifiedTime) {
   ASSERT_TRUE(db_->DeleteConversationEntry("entry-1"));
   ASSERT_TRUE(db_->AddConversationEntry("conv", std::move(edited)));
   EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
-              IsModifiedAt(base::Time::Now()));
+              IsModifiedAt(base::Time::Now() + base::Microseconds(1)));
 }
 
 TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
@@ -2584,14 +2592,16 @@ TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
   conversation->associated_content = CreatePageContent();
   ASSERT_TRUE(db_->AddConversation(std::move(conversation), {"page text"},
                                    CreateQueryEntry("entry-1")));
-  const base::Time added = base::Time::Now();
+  const std::optional<AIChatDatabase::ModifiedTime> added =
+      db_->GetEntryModifiedTime("entry-1");
+  ASSERT_TRUE(added);
 
   // Each new entry saves all of the conversation's content again. Content
   // that hasn't changed leaves its entry's time alone.
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
                                                 {"page text"}));
-  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(added));
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(added->time));
 
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
@@ -2708,6 +2718,85 @@ TEST_F(AIChatDatabaseSyncTest, ApplyRemoteEntryStoresRecordTime) {
   ASSERT_TRUE(db_->ApplyRemoteEntry("conv", make_entry(), base::Time(),
                                     CreatePageContent(), {"page text"}));
   EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(base::Time()));
+}
+
+// Another device's clock is ahead of this one's. A rename made here after its
+// record arrived is still the later change, so it's stamped 1µs after the
+// record's time rather than with this device's clock.
+TEST_F(AIChatDatabaseSyncTest, LocalChangeIsStampedAfterANewerRecord) {
+  const base::Time record_time = base::Time::Now() + base::Minutes(10);
+  auto conversation = mojom::Conversation::New();
+  conversation->uuid = "conv";
+  ASSERT_TRUE(db_->ApplyRemoteConversationMetadata(std::move(conversation),
+                                                   record_time));
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+  ASSERT_TRUE(db_->UpdateConversationTitle("conv", "Renamed"));
+  EXPECT_THAT(db_->GetConversationModifiedTime("conv"),
+              IsModifiedAt(record_time + base::Microseconds(1)));
+}
+
+// An edit deletes the entry and adds it back, so the entry's stored time is
+// gone when the edit is stamped. The edit is still stamped after the record
+// it follows.
+TEST_F(AIChatDatabaseSyncTest, EditIsStampedAfterANewerRecord) {
+  auto conversation = mojom::Conversation::New();
+  conversation->uuid = "conv";
+  ASSERT_TRUE(db_->AddConversation(std::move(conversation), {},
+                                   CreateQueryEntry("entry-1")));
+  const base::Time record_time = base::Time::Now() + base::Minutes(10);
+  ASSERT_TRUE(db_->ApplyRemoteEntry("conv", CreateQueryEntry("entry-1"),
+                                    record_time, {}, {}));
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+  auto edited = CreateQueryEntry("entry-1");
+  edited->edits.emplace();
+  edited->edits->push_back(CreateQueryEntry("edit-1"));
+  ASSERT_TRUE(db_->DeleteConversationEntry("entry-1"));
+  ASSERT_TRUE(db_->AddConversationEntry("conv", std::move(edited)));
+  const std::optional<AIChatDatabase::ModifiedTime> edit_time =
+      db_->GetEntryModifiedTime("entry-1");
+  ASSERT_TRUE(edit_time);
+  ASSERT_TRUE(edit_time->exists);
+  EXPECT_GT(edit_time->time, record_time);
+}
+
+// The latest stored time, from either table, is read again when the database
+// opens, so a change made after a restart is still stamped after it.
+TEST_F(AIChatDatabaseSyncTest, LatestModifiedTimeIsReadOnOpen) {
+  auto conversation = mojom::Conversation::New();
+  conversation->uuid = "conv";
+  ASSERT_TRUE(db_->ApplyRemoteConversationMetadata(
+      std::move(conversation), base::Time::Now() + base::Minutes(5)));
+  const base::Time entry_time = base::Time::Now() + base::Minutes(10);
+  ASSERT_TRUE(db_->ApplyRemoteEntry("conv", CreateQueryEntry("entry-1"),
+                                    entry_time, {}, {}));
+
+  OpenDatabase();
+  ASSERT_TRUE(db_->UpdateConversationTitle("conv", "Renamed"));
+  const base::Time renamed = entry_time + base::Microseconds(1);
+  EXPECT_THAT(db_->GetConversationModifiedTime("conv"), IsModifiedAt(renamed));
+
+  OpenDatabase();
+  ASSERT_TRUE(db_->AddConversationEntry("conv", CreateQueryEntry("entry-2")));
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-2"),
+              IsModifiedAt(renamed + base::Microseconds(1)));
+}
+
+// Two changes in the same instant get different times, so the second counts
+// as newer than the first.
+TEST_F(AIChatDatabaseSyncTest, LocalChangesInOneInstantGetIncreasingTimes) {
+  auto conversation = mojom::Conversation::New();
+  conversation->uuid = "conv";
+  ASSERT_TRUE(db_->ApplyRemoteConversationMetadata(
+      std::move(conversation), base::Time::Now() - base::Days(1)));
+
+  ASSERT_TRUE(db_->UpdateConversationTitle("conv", "First"));
+  EXPECT_THAT(db_->GetConversationModifiedTime("conv"),
+              IsModifiedAt(base::Time::Now()));
+  ASSERT_TRUE(db_->UpdateConversationTitle("conv", "Second"));
+  EXPECT_THAT(db_->GetConversationModifiedTime("conv"),
+              IsModifiedAt(base::Time::Now() + base::Microseconds(1)));
 }
 
 // Test the migration for each version upgrade
@@ -3222,6 +3311,7 @@ TEST_P(AIChatDatabaseMigrationTest,
   ASSERT_TRUE(db_->UpdateConversationTitle(kConversationUuid, "Renamed"));
   EXPECT_THAT(db_->GetConversationModifiedTime(kConversationUuid),
               IsModifiedAt(base::Time::Now()));
+  task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddConversationEntry(kConversationUuid,
                                         CreateQueryEntry("new-entry")));
   EXPECT_THAT(db_->GetEntryModifiedTime("new-entry"),

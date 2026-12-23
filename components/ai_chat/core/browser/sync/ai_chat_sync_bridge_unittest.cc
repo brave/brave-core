@@ -752,19 +752,24 @@ TEST_F(AIChatSyncBridgeTest, PutSendsModifiedTime) {
   const base::Time added = base::Time::Now();
   CreateBridge();
 
+  // The database stamps writes made in the same instant 1µs apart, and
+  // AddConversation() stamps the conversation before its first entry.
   EXPECT_CALL(*mock_processor_, Put("c:conv", HasModifiedTime(added), _));
   EXPECT_CALL(*mock_processor_,
-              Put("e:" + entry_uuid, HasModifiedTime(added), _));
+              Put("e:" + entry_uuid,
+                  HasModifiedTime(added + base::Microseconds(1)), _));
   EXPECT_FALSE(bridge_->MergeFullSyncData(bridge_->CreateMetadataChangeList(),
                                           syncer::EntityChangeList()));
   testing::Mock::VerifyAndClearExpectations(mock_processor_.get());
 
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->UpdateConversationTitle("conv", "Renamed"));
+  task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddConversationEntry("conv", MakeTestEntry("entry-2")));
 
-  EXPECT_CALL(*mock_processor_,
-              Put("c:conv", HasModifiedTime(base::Time::Now()), _));
+  EXPECT_CALL(
+      *mock_processor_,
+      Put("c:conv", HasModifiedTime(base::Time::Now() - base::Minutes(1)), _));
   EXPECT_CALL(*mock_processor_,
               Put("e:entry-2", HasModifiedTime(base::Time::Now()), _));
   bridge_->OnConversationModified("conv");
@@ -785,8 +790,10 @@ TEST_F(AIChatSyncBridgeTest, GetDataForCommitSendsModifiedTime) {
     sent[key] =
         GetModifiedTimeFromSpecifics(data->specifics.ai_chat_conversation());
   }
+  // AddConversation() stamps the entry 1µs after the conversation.
   EXPECT_THAT(sent, ElementsAre(Pair("c:conv", base::Time::Now()),
-                                Pair("e:" + entry_uuid, added)));
+                                Pair("e:" + entry_uuid,
+                                     added + base::Microseconds(1))));
 }
 
 TEST_F(AIChatSyncBridgeTest, ApplyIncrementalSyncChangesDeleteConversation) {
@@ -1651,8 +1658,11 @@ TEST_F(AIChatSyncBridgeTest, MergeKeepsEntryEditTheServerLacks) {
   ASSERT_TRUE(db_->DeleteConversationEntry(entry_uuid));
   ASSERT_TRUE(db_->AddConversationEntry("conv", std::move(edited)));
 
-  EXPECT_CALL(*mock_processor_,
-              Put("e:" + entry_uuid, HasModifiedTime(base::Time::Now()), _));
+  // Adding the entry and then its edit each stamp it, 1µs apart.
+  EXPECT_CALL(
+      *mock_processor_,
+      Put("e:" + entry_uuid,
+          HasModifiedTime(base::Time::Now() + base::Microseconds(1)), _));
   EXPECT_CALL(*mock_processor_, Put("c:conv", _, _)).Times(0);
   ASSERT_FALSE(bridge_
                    ->MergeFullSyncData(bridge_->CreateMetadataChangeList(),
@@ -1842,6 +1852,32 @@ TEST_F(AIChatSyncBridgeTest, ApplyWritesNewerRemoteRecord) {
   EXPECT_THAT(last_affected_conversation_uuids_, ElementsAre("conv"));
 }
 
+// This device's clock is 10 minutes behind another device's. A rename from
+// that device arrives, and a minute later the user renames the conversation
+// again here. The rename here is sent with a later time than the record's, so
+// the other device takes it instead of keeping its own and sending it back.
+TEST_F(AIChatSyncBridgeTest, RenameAfterRecordFromClockAheadIsSentAsNewer) {
+  AddTestConversation("conv", "Title");
+  CreateBridge();
+  const base::Time remote_time = base::Time::Now() + base::Minutes(10);
+  syncer::EntityChangeList changes;
+  changes.push_back(syncer::EntityChange::CreateUpdate(
+      "c:conv",
+      WithModifiedTime(MakeRemoteConversation("conv", "Remote"), remote_time)));
+  ASSERT_FALSE(bridge_
+                   ->ApplyIncrementalSyncChanges(
+                       bridge_->CreateMetadataChangeList(), std::move(changes))
+                   .has_value());
+  ASSERT_EQ(GetConversationTitle("conv"), "Remote");
+
+  task_environment_.FastForwardBy(base::Minutes(1));
+  ASSERT_TRUE(db_->UpdateConversationTitle("conv", "Renamed"));
+  EXPECT_CALL(
+      *mock_processor_,
+      Put("c:conv", HasModifiedTime(remote_time + base::Microseconds(1)), _));
+  bridge_->OnConversationModified("conv");
+}
+
 // A record without a time, as from a local copy saved before records carried
 // one, counts as the oldest. It loses to a local copy that has a time, which
 // is sent instead, with that time, once ApplyIncrementalSyncChanges() has
@@ -1882,10 +1918,11 @@ TEST_F(AIChatSyncBridgeTest, NotifiesOnlyConversationsWithNewerRecords) {
       "c:older-conv",
       WithModifiedTime(MakeRemoteConversation("older-conv", "Remote"),
                        local_time - base::Minutes(1))));
-  changes.push_back(syncer::EntityChange::CreateUpdate(
-      "c:same-conv",
-      WithModifiedTime(MakeRemoteConversation("same-conv", "Remote"),
-                       local_time)));
+  // This device's own record, at the time stored with it.
+  syncer::EntityChangeList same =
+      GetLocalRecordsAsRemoteChanges({"c:same-conv"});
+  ASSERT_EQ(same.size(), 1u);
+  changes.push_back(std::move(same[0]));
   changes.push_back(syncer::EntityChange::CreateUpdate(
       "c:newer-conv",
       WithModifiedTime(MakeRemoteConversation("newer-conv", "Remote"),
@@ -1924,10 +1961,12 @@ TEST_F(AIChatSyncBridgeTest, KeptLocalCopyIsSentAfterTheIncrementalApply) {
                    .has_value());
   testing::Mock::VerifyAndClearExpectations(mock_processor_.get());
 
+  // AddConversation() stamps the entry 1µs after the conversation.
   EXPECT_CALL(*mock_processor_, Put("c:conv", HasModifiedTime(local_time), _))
       .WillOnce(RecordLocalChangeMetadata());
   EXPECT_CALL(*mock_processor_,
-              Put("e:" + entry_uuid, HasModifiedTime(local_time), _))
+              Put("e:" + entry_uuid,
+                  HasModifiedTime(local_time + base::Microseconds(1)), _))
       .WillOnce(RecordLocalChangeMetadata());
   RunPostedTasks();
 
@@ -2077,6 +2116,8 @@ TEST_F(AIChatSyncBridgeTest, ResolveConflictKeepsTheNewerCopy) {
   const std::string entry_uuid = AddTestConversation("conv", "Title");
   const std::string entry_key = "e:" + entry_uuid;
   const base::Time local_time = base::Time::Now();
+  // AddConversation() stamps the entry 1µs after the conversation.
+  const base::Time local_entry_time = local_time + base::Microseconds(1);
   const base::Time older = local_time - base::Minutes(1);
   const base::Time newer = local_time + base::Minutes(1);
   auto untimed = mojom::Conversation::New();
@@ -2107,7 +2148,7 @@ TEST_F(AIChatSyncBridgeTest, ResolveConflictKeepsTheNewerCopy) {
 
   EXPECT_EQ(bridge_->ResolveConflict(entry_key, entry(older)),
             syncer::ConflictResolution::kUseLocal);
-  EXPECT_EQ(bridge_->ResolveConflict(entry_key, entry(local_time)),
+  EXPECT_EQ(bridge_->ResolveConflict(entry_key, entry(local_entry_time)),
             syncer::ConflictResolution::kUseLocal);
   EXPECT_EQ(bridge_->ResolveConflict(entry_key, entry(base::Time())),
             syncer::ConflictResolution::kUseLocal);
