@@ -21,8 +21,9 @@ substitutions:
       Origin branded builds it shows a purchase validation dialog before any
       browser window or profile picker opens, and returns true so Start() ends
       here. When the dialog closes with a successful validation its callback
-      calls Start() again to continue the normal startup flow. Everywhere else
-      it returns false and Start() runs unchanged.
+      calls Start() again to continue the normal startup flow. On macOS it may
+      also defer startup for Mini Brave, re-entering Start() the same way.
+      Everywhere else it returns false and Start() runs unchanged.
     preempt_function_impl:
       function_name: StartupBrowserCreator::Start
       code: |-

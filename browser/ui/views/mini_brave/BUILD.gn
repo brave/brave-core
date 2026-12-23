@@ -1,0 +1,47 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("mini_brave") {
+  sources = [
+    "mini_brave_launcher_controller.cc",
+    "mini_brave_launcher_controller.h",
+    "mini_brave_profile_button.cc",
+    "mini_brave_profile_button.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/browser/ui/mini_brave",
+    "//brave/browser/ui/views/profiles",
+    "//chrome/browser/profiles:profile_util",
+    "//chrome/browser/ui/views/profiles:avatar_toolbar_button",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx/geometry",
+    "//ui/menus",
+    "//ui/views",
+  ]
+
+  # Uses BraveToolbarView from //brave/browser/ui, which lists this target in
+  # brave_ui_allow_circular_includes_from.
+  deps = [
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//components/prefs",
+    "//ui/display",
+    "//ui/events",
+  ]
+}

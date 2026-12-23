@@ -1,0 +1,13 @@
+diff --git a/chrome/installer/linux/common/desktop.template b/chrome/installer/linux/common/desktop.template
+index ea38c7e34e2e3f3ac260f490a662db799a1fe060..3f88fe96e49e9289396e0150fb4db52f87be0cfb 100644
+--- a/chrome/installer/linux/common/desktop.template
++++ b/chrome/installer/linux/common/desktop.template
+@@ -105,7 +105,7 @@ Comment[vi]=Truy cập Internet
+ Comment[zh_CN]=访问互联网
+ Comment[zh_HK]=連線到網際網路
+ Comment[zh_TW]=連線到網際網路
+-Exec=@@desktop_exec %U
++Exec=@@desktop_exec --source-desktop-entry %U
+ StartupNotify=true
+ StartupWMClass=@@startup_wm_class
+ Terminal=false

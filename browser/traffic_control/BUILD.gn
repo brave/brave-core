@@ -22,6 +22,7 @@ source_set("traffic_control") {
   deps = [
     "//base",
     "//brave/browser/containers",
+    "//brave/browser/ui/mini_brave",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/mojom",
@@ -51,6 +52,7 @@ source_set("browser_tests") {
   deps = [
     ":traffic_control",
     "//brave/browser/containers",
+    "//brave/browser/ui/mini_brave",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/browser:test_support",
@@ -60,6 +62,9 @@ source_set("browser_tests") {
     "//brave/components/traffic_control/core/common",
     "//brave/components/traffic_control/core/mojom",
     "//chrome/browser",
+    "//chrome/browser/ui/actions:actions_headers",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/views/page_action:page_action_test_support",
     "//chrome/common",
     "//chrome/test:test_support",
     "//content/public/browser",

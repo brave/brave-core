@@ -13,6 +13,8 @@
 #include "base/functional/bind.h"
 #include "base/types/to_address.h"
 #include "base/unguessable_token.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/peek/peek_controller_impl.h"
 #include "brave/browser/ui/peek/peek_features.h"
 #include "brave/browser/ui/peek/public/peek_controller.h"
@@ -28,6 +30,7 @@
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/brave_help_bubble/shields_help_bubble_controller.h"
 #include "brave/browser/ui/views/frame/brave_non_client_hit_test_helper.h"
+#include "brave/browser/ui/views/mini_brave/mini_brave_launcher_controller.h"
 #include "brave/browser/ui/views/page_info/brave_shields_ui_contents_cache.h"
 #include "brave/browser/ui/views/toolbar/screenshot_preview_dialog.h"
 #include "brave/browser/ui/views/workspaces/workspaces_bubble_controller.h"
@@ -230,6 +233,13 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
           base::BindRepeating(&screenshot::ShowScreenshotPreviewDialog));
 #endif
 
+  if (mini_brave::IsMiniBrowser(base::to_address(browser_))) {
+    mini_brave_launcher_ =
+        GetUserDataFactory()
+            .CreateInstance<mini_brave::MiniBraveLauncherController>(*browser_,
+                                                                     *browser_);
+  }
+
   if (base::FeatureList::IsEnabled(features::kWorkspaces) &&
       browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
     workspaces_bubble_controller_ =
@@ -260,6 +270,7 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
 }
 
 void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
+  mini_brave_launcher_.reset();
   shields_help_bubble_controller_.reset();
   tab_cycling_controller_.reset();
   peek_controller_.reset();

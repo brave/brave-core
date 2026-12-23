@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/window_sizer/window_sizer.cc b/chrome/browser/ui/window_sizer/window_sizer.cc
+index 4f5176418a8919034d1add956d6ea5a43207039b..115d487a17bf4978afaf62c6e65135df3b6dbf82 100644
+--- a/chrome/browser/ui/window_sizer/window_sizer.cc
++++ b/chrome/browser/ui/window_sizer/window_sizer.cc
+@@ -109,6 +109,10 @@ class DefaultStateProvider : public WindowSizer::StateProvider {
+   bool GetLastActiveWindowState(
+       gfx::Rect* bounds,
+       ui::mojom::WindowShowState* show_state) const override {
++    if (browser_ &&
++        browser_->GetType() == BrowserWindowInterface::Type::TYPE_MINI) {
++      return false;
++    }
+     CHECK(show_state, base::NotFatalUntil::M162);
+     // Legacy Applications and Devtools are always restored with the same
+     // position.

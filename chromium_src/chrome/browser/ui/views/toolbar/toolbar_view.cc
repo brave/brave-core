@@ -8,6 +8,7 @@
 // brave/rewrite/chrome/browser/ui/views/toolbar/toolbar_view.cc.yaml
 #include "brave/browser/ui/views/profiles/brave_avatar_toolbar_button.h"
 #include "brave/browser/ui/views/toolbar/brave_browser_app_menu_button.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "extensions/buildflags/buildflags.h"
 
@@ -20,5 +21,15 @@ using LocationBarViewAlias = BraveLocationBarView;
 #else
 using LocationBarViewAlias = LocationBarView;
 #endif
+
+namespace {
+
+// Mini Brave windows use the normal toolbar, minus the buttons that don't
+// apply to a single-tab window (see toolbar_view.cc.yaml).
+bool IsMiniBraveWindow(const BrowserWindowInterface* browser) {
+  return browser->GetType() == BrowserWindowInterface::Type::TYPE_MINI;
+}
+
+}  // namespace
 
 #include <chrome/browser/ui/views/toolbar/toolbar_view.cc>
