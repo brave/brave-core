@@ -41,6 +41,7 @@ source_set("ai_chat") {
     "//brave/browser/misc_metrics",
     "//brave/browser/ui/side_panel/ai_chat",
     "//brave/browser/ui/webui:brave_webui_source",
+    "//brave/browser/ui/webui:untrusted_favicon_source",
     "//brave/browser/ui/webui:untrusted_sanitized_image_source",
     "//brave/common:webui_url_constants",
     "//brave/components/ai_chat/content/browser",
@@ -205,14 +206,20 @@ source_set("browser_tests") {
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/constants",
+    "//chrome/browser/favicon",
     "//chrome/browser/profiles:profile",
     "//chrome/test",
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_test_utils",
+    "//components/favicon/core",
+    "//components/favicon_base",
+    "//components/keyed_service/core",
     "//content/test:test_support",
     "//net:test_support",
+    "//skia",
     "//testing/gmock",
     "//testing/gtest",
+    "//ui/gfx",
   ]
 
   if (!is_android) {

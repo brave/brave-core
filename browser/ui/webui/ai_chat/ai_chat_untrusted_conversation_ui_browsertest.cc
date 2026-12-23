@@ -27,10 +27,14 @@
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
+#include "components/favicon/core/favicon_service.h"
+#include "components/favicon_base/favicon_types.h"
+#include "components/keyed_service/core/service_access_type.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -46,6 +50,9 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/skia/include/core/SkBitmap.h"
+#include "third_party/skia/include/core/SkColor.h"
+#include "ui/gfx/image/image.h"
 #include "url/gurl.h"
 
 namespace {
@@ -64,6 +71,23 @@ constexpr char kLoadImageScript[] = R"(
     const img = new Image();
     img.onload = () => resolve(true);
     img.onerror = () => resolve(false);
+    img.src = $1;
+  })
+)";
+
+// Loads the image with CORS so that its pixels can be read.
+constexpr char kReadImagePixelScript[] = R"(
+  new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      // Browser tests have no GPU drawing, so keep the canvas in software.
+      const context = canvas.getContext('2d', {willReadFrequently: true});
+      context.drawImage(img, 0, 0);
+      resolve(context.getImageData(0, 0, 1, 1).data.join());
+    };
+    img.onerror = () => resolve('error');
     img.src = $1;
   })
 )";
@@ -136,6 +160,31 @@ IN_PROC_BROWSER_TEST_F(AIChatUntrustedConversationUIBrowserTest,
                        LoadsUntrustedFavicon) {
   EXPECT_EQ(true, LoadImage("chrome-untrusted://favicon2?size=64&pageUrl="
                             "https%3A%2F%2Fexample.com"));
+}
+
+// The source must serve the icon stored for the page, not only the default one.
+IN_PROC_BROWSER_TEST_F(AIChatUntrustedConversationUIBrowserTest,
+                       LoadsStoredFavicon) {
+  const GURL page_url("https://example.com/");
+  SkBitmap bitmap;
+  bitmap.allocN32Pixels(64, 64);
+  bitmap.eraseColor(SK_ColorRED);
+  favicon::FaviconService* favicon_service =
+      FaviconServiceFactory::GetForProfile(chrome_test_utils::GetProfile(this),
+                                           ServiceAccessType::EXPLICIT_ACCESS);
+  ASSERT_TRUE(favicon_service);
+  favicon_service->SetFavicons({page_url}, page_url.Resolve("favicon.ico"),
+                               favicon_base::IconType::kFavicon,
+                               gfx::Image::CreateFrom1xBitmap(bitmap));
+
+  EXPECT_EQ("255,0,0,255",
+            content::EvalJs(
+                content::RenderFrameHost::FromID(conversation_frame_id_),
+                content::JsReplace(
+                    kReadImagePixelScript,
+                    base::StrCat({kUntrustedFavicon2URL, "?size=64&pageUrl=",
+                                  base::EscapeQueryParamValue(
+                                      page_url.spec(), /*use_plus=*/false)}))));
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatUntrustedConversationUIBrowserTest,

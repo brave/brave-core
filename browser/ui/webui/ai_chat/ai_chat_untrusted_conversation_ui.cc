@@ -23,6 +23,7 @@
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
+#include "brave/browser/ui/webui/untrusted_favicon_source.h"
 #include "brave/browser/ui/webui/untrusted_sanitized_image_source.h"
 #include "brave/common/webui_url_constants.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
@@ -41,9 +42,7 @@
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/webui/favicon_source.h"
 #include "chrome/browser/ui/webui/theme_source.h"
-#include "components/favicon_base/favicon_url_parser.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_webui_strings.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -577,10 +576,8 @@ AIChatUntrustedConversationUI::AIChatUntrustedConversationUI(
       base::StrCat({"frame-ancestors ", kAIChatUIURL, ";"}));
 
   Profile* profile = Profile::FromWebUI(web_ui);
-  content::URLDataSource::Add(profile,
-                              std::make_unique<FaviconSource>(
-                                  profile, chrome::FaviconUrlFormat::kFavicon2,
-                                  /*serve_untrusted=*/true));
+  content::URLDataSource::Add(
+      profile, std::make_unique<UntrustedFaviconSource>(profile));
   content::URLDataSource::Add(
       profile, std::make_unique<UntrustedSanitizedImageSource>(profile));
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(

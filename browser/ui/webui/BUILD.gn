@@ -11,14 +11,6 @@ import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 import("//ui/webui/webui_features.gni")
 
-source_set("favicon_source_chromium_impl") {
-  sources = [ "favicon_source.cc" ]
-  deps = [
-    "//base",
-    "//brave/components/constants",
-  ]
-}
-
 source_set("brave_webui_source") {
   sources = [
     "brave_webui_source.cc",
@@ -87,6 +79,21 @@ source_set("brave_sanitized_image_source") {
     "//skia",
     "//third_party/blink/public/common",
     "//ui/gfx",
+  ]
+}
+
+source_set("untrusted_favicon_source") {
+  sources = [
+    "untrusted_favicon_source.cc",
+    "untrusted_favicon_source.h",
+  ]
+
+  public_deps = [ "//chrome/browser/ui/webui:favicon_source" ]
+
+  deps = [
+    "//base",
+    "//brave/components/constants",
+    "//components/favicon_base",
   ]
 }
 
@@ -183,11 +190,13 @@ source_set("unit_tests") {
   sources = [
     "brave_sanitized_image_source_unittest.cc",
     "brave_theme_source_unittest.cc",
+    "untrusted_favicon_source_unittest.cc",
     "untrusted_sanitized_image_source_unittest.cc",
     "web_ui_range_request_unittest.cc",
   ]
   deps = [
     ":brave_sanitized_image_source",
+    ":untrusted_favicon_source",
     ":untrusted_sanitized_image_source",
     "//base",
     "//base/test:test_support",
