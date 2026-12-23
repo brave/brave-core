@@ -139,9 +139,9 @@ constexpr char kSettleAndCountHits[] = R"(
       requestAnimationFrame(() => resolve(window.hits.length)))
   })
 )";
-#endif  // BUILDFLAG(IS_ANDROID)
 
 constexpr char kLastReport[] = "window.reports.at(-1)";
+#endif  // BUILDFLAG(IS_ANDROID)
 
 // Waits for the frame to be resized down to the minimized card, then reports
 // the frame's box together with where the card ended up in it.
