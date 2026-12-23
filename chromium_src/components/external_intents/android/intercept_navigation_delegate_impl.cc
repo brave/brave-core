@@ -39,9 +39,10 @@ using navigation_interception::InterceptNavigationThrottle;
 
 class BraveInterceptNavigationDelegate : public InterceptNavigationDelegate {
  public:
-  BraveInterceptNavigationDelegate(JNIEnv* env,
-                                   const jni_zero::JavaRef<jobject>& jdelegate,
-                                   PrefService* pref_service)
+  BraveInterceptNavigationDelegate(
+      JNIEnv* env,
+      jni_zero::JavaRef<JInterceptNavigationDelegate> jdelegate,
+      PrefService* pref_service)
       : InterceptNavigationDelegate(env, jdelegate) {
     pref_service_ = pref_service;
   }
@@ -82,15 +83,15 @@ class BraveInterceptNavigationDelegate : public InterceptNavigationDelegate {
 
 static void JNI_InterceptNavigationDelegateImpl_AssociateWithWebContents(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& jdelegate,
-    const jni_zero::JavaRef<JWebContents>& jweb_contents) {
+    jni_zero::JavaRef<JInterceptNavigationDelegateImpl> jdelegate,
+    jni_zero::JavaRef<JWebContents> jweb_contents) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(jweb_contents);
   InterceptNavigationDelegate::Associate(
       web_contents,
       std::make_unique<BraveInterceptNavigationDelegate>(
-          env, jdelegate,
+          env, jdelegate.As<JInterceptNavigationDelegate>(),
           user_prefs::UserPrefs::Get(web_contents->GetBrowserContext())));
 }
 
