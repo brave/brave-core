@@ -79,6 +79,7 @@
 #include "net/test/test_data_directory.h"
 #include "services/network/host_resolver.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/common/switches.h"
 
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
@@ -2833,6 +2834,60 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CosmeticFilteringGenerichideRemove) {
                        "wait('.blockme', existence(false)))");
   ASSERT_TRUE(result.is_ok());
   EXPECT_EQ(base::Value(true), result);
+}
+
+class CosmeticFilteringGarbageCollectionTest : public AdBlockServiceTest {
+ public:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    AdBlockServiceTest::SetUpCommandLine(command_line);
+    command_line->AppendSwitchASCII(blink::switches::kJavaScriptFlags,
+                                    "--expose-gc");
+  }
+};
+
+// Elements that the page adds and then removes must be collectable when
+// `$generichide` is active alongside a procedural filter.
+IN_PROC_BROWSER_TEST_F(CosmeticFilteringGarbageCollectionTest,
+                       GenerichideReleasesRemovedElements) {
+  UpdateAdBlockInstanceWithRules(
+      "@@||b.com^$generichide\n"
+      "b.com##.blockme:remove()");
+
+  GURL tab_url =
+      embedded_test_server()->GetURL("b.com", "/cosmetic_filtering.html");
+  NavigateToURL(tab_url);
+
+  content::WebContents* contents = web_contents();
+
+  // The dynamically added elements disappear once the observer is running.
+  ASSERT_EQ(true, EvalJs(contents,
+                         "addElementsDynamically();\n"
+                         "wait('.dontblockme', existence(true)).then(() =>"
+                         "wait('.blockme', existence(false)))"));
+
+  EXPECT_EQ(true, EvalJs(contents, R"((async () => {
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    // A separate function, so this async one never holds an element.
+    const addElement = () => {
+      const e = document.createElement('div');
+      e.className = 'removed-later';
+      e.innerHTML = '<span class="child"></span>';
+      document.documentElement.appendChild(e);
+      return new WeakRef(e);
+    };
+    const refs = Array.from({length: 10}, addElement);
+    // Let the mutation observer see the elements before they go away.
+    await sleep(100);
+    document.querySelectorAll('.removed-later').forEach(e => e.remove());
+    for (let i = 0; i < 50; i++) {
+      await gc({type: 'major', execution: 'async'});
+      if (refs.every(ref => ref.deref() === undefined)) {
+        return true;
+      }
+      await sleep(100);
+    }
+    return false;
+  })())"));
 }
 
 // Test rules overridden by hostname-specific exception rules
