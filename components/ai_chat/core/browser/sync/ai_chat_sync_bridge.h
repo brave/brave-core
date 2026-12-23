@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include "base/containers/flat_set.h"
@@ -130,18 +131,23 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // than the remote one: each storage key, with the local copy's modified time.
   using KeptLocalCopies = absl::flat_hash_map<std::string, base::Time>;
 
-  // What ApplyRemoteChange() did with one change from a batch.
-  struct AppliedChange {
-    // The conversation the change wrote to or deleted from, as
-    // |on_remote_changes_applied_| reports it. A conversation's tombstone names
-    // that conversation even when this device doesn't have it. Empty when
-    // there's none, as for an entry's tombstone naming an entry this device
-    // doesn't have.
-    std::string conversation_uuid;
-    // This device's modified time, when its copy was kept because it's newer
-    // than the remote one.
-    std::optional<base::Time> kept_local_time;
+  // A change from a batch wrote to or deleted from the conversation |uuid|, as
+  // |on_remote_changes_applied_| reports it. A conversation's tombstone names
+  // that conversation even when this device doesn't have it.
+  struct ChangedConversation {
+    std::string uuid;
   };
+  // This device's copy of a change's record was kept, because it's newer than
+  // the remote one.
+  struct KeptLocalCopy {
+    // This device's modified time.
+    base::Time local_time;
+  };
+  // What ApplyRemoteChange() did with one change from a batch. std::monostate
+  // is a change that wrote nothing: a record that was skipped or is the same
+  // version, or a tombstone naming an entry this device doesn't have.
+  using AppliedChange =
+      std::variant<std::monostate, ChangedConversation, KeptLocalCopy>;
 
   // Forwards a sync model error to the change processor. Bound as a WeakPtr
   // callback for the metadata store's error reporting.

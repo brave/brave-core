@@ -104,13 +104,12 @@ std::optional<AIChatDatabase::ModifiedTime> ReadModifiedTime(
     sql::Statement& statement) {
   if (statement.Step()) {
     // A NULL column reads as 0, which is the null time.
-    return AIChatDatabase::ModifiedTime{.exists = true,
-                                        .time = statement.ColumnTime(0)};
+    return AIChatDatabase::ModifiedTime::ForRow(statement.ColumnTime(0));
   }
   if (!statement.Succeeded()) {
     return std::nullopt;
   }
-  return AIChatDatabase::ModifiedTime();
+  return AIChatDatabase::ModifiedTime::NoRow();
 }
 
 // Returns the latest modified_time of any conversation or entry row, the null

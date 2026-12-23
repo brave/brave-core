@@ -52,13 +52,13 @@ namespace {
 // Matches the result of GetConversationModifiedTime() or
 // GetEntryModifiedTime() for a row whose modified time is |time|.
 MATCHER_P(IsModifiedAt, time, "") {
-  return arg && arg->exists && arg->time == time;
+  return arg && arg->exists() && arg->time() == time;
 }
 
 // Matches the result of GetConversationModifiedTime() or
 // GetEntryModifiedTime() for no such row, or a stub conversation.
 MATCHER(IsNoRow, "") {
-  return arg && !arg->exists;
+  return arg && !arg->exists();
 }
 
 // Every table whose rows belong to a single conversation_entry row.
@@ -2601,7 +2601,8 @@ TEST_F(AIChatDatabaseSyncTest, AssociatedContentChangesSetEntryModifiedTime) {
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
                                                 {"page text"}));
-  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"), IsModifiedAt(added->time));
+  EXPECT_THAT(db_->GetEntryModifiedTime("entry-1"),
+              IsModifiedAt(added->time()));
 
   task_environment_.FastForwardBy(base::Minutes(1));
   ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", CreatePageContent(),
@@ -2757,8 +2758,8 @@ TEST_F(AIChatDatabaseSyncTest, EditIsStampedAfterANewerRecord) {
   const std::optional<AIChatDatabase::ModifiedTime> edit_time =
       db_->GetEntryModifiedTime("entry-1");
   ASSERT_TRUE(edit_time);
-  ASSERT_TRUE(edit_time->exists);
-  EXPECT_GT(edit_time->time, record_time);
+  ASSERT_TRUE(edit_time->exists());
+  EXPECT_GT(edit_time->time(), record_time);
 }
 
 // The latest stored time, from either table, is read again when the database

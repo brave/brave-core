@@ -90,14 +90,28 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual std::optional<std::vector<std::string>> GetConversationEntryUuids(
       std::string_view conversation_uuid);
 
-  // What GetConversationModifiedTime() and GetEntryModifiedTime() return.
-  struct ModifiedTime {
-    // False when there is no such row. A stub conversation, which only holds
-    // synced entries until its metadata record arrives, reads as no row.
-    bool exists = false;
-    // Null, meaning the oldest, when no time is recorded, as for rows saved
-    // before the modified_time column was added.
-    base::Time time;
+  // What GetConversationModifiedTime() and GetEntryModifiedTime() return: a
+  // row's modified time, or that there is no such row.
+  class ModifiedTime {
+   public:
+    // There is no such row. A stub conversation, which only holds synced
+    // entries until its metadata record arrives, reads as no row.
+    static ModifiedTime NoRow() { return ModifiedTime(std::nullopt); }
+    // A row modified at |time|. That's null, meaning the oldest, when no time
+    // is recorded, as for rows saved before the modified_time column was
+    // added.
+    static ModifiedTime ForRow(base::Time time) { return ModifiedTime(time); }
+
+    bool exists() const { return row_time_.has_value(); }
+    // The row's time, or null when there is no row.
+    base::Time time() const { return row_time_.value_or(base::Time()); }
+
+   private:
+    explicit ModifiedTime(std::optional<base::Time> row_time)
+        : row_time_(row_time) {}
+
+    // nullopt when there is no row.
+    std::optional<base::Time> row_time_;
   };
 
   // These return when a conversation's title or model, or an entry's content,

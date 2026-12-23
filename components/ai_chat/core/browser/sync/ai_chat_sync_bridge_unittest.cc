@@ -61,7 +61,7 @@ MATCHER_P(HasModifiedTime, time, "") {
 // Matches the result of AIChatDatabase::GetConversationModifiedTime() or
 // GetEntryModifiedTime() for a row whose modified time is |time|.
 MATCHER_P(IsModifiedAt, time, "") {
-  return arg && arg->exists && arg->time == time;
+  return arg && arg->exists() && arg->time() == time;
 }
 
 // Stands in for the processor recording a local Put() or Delete() in its
