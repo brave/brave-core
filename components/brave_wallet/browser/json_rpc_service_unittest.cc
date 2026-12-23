@@ -2814,7 +2814,7 @@ TEST_F(JsonRpcServiceUnitTest, EthSimulateV1) {
   // temporary.
   constexpr char kSuccess[] = R"({"jsonrpc":"2.0","id":1,
       "result":[{"calls":[{"status":"0x1","logs":[]}]}]})";
-  clock.Advance(base::Minutes(59));
+  clock.Advance(kEthSimulateV1UnsupportedRetryDelay - base::Minutes(1));
   std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
   EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
   EXPECT_EQ(request_count, 2);

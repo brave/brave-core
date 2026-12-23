@@ -46,6 +46,11 @@ class PrefService;
 
 namespace brave_wallet {
 
+// How long an RPC that reported eth_simulateV1 as unsupported is not asked
+// again. Short enough to recover from a temporary misconfiguration.
+inline constexpr base::TimeDelta kEthSimulateV1UnsupportedRetryDelay =
+    base::Hours(1);
+
 class EnsResolverTask;
 class NetworkManager;
 struct PendingAddChainRequest;

@@ -126,10 +126,6 @@ using brave_wallet::mojom::ResolveMethod;
 using decentralized_dns::EnsOffchainResolveMethod;
 using decentralized_dns::ResolveMethodTypes;
 
-// How long an RPC that reported eth_simulateV1 as unsupported is not asked
-// again. Short enough to recover from a temporary misconfiguration.
-constexpr base::TimeDelta kEthSimulateV1UnsupportedRetryDelay = base::Hours(1);
-
 // The domain name should be a-z | A-Z | 0-9 and hyphen(-).
 // The domain name should not start or end with hyphen (-).
 // The domain name can be a subdomain.
