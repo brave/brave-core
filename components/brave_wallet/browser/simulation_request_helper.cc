@@ -13,7 +13,6 @@
 #include "base/base64.h"
 #include "base/check.h"
 #include "base/containers/extend.h"
-#include "base/strings/strcat.h"
 #include "base/values.h"
 #include "brave/components/brave_wallet/browser/eth_data_builder.h"
 #include "brave/components/brave_wallet/browser/json_rpc_requests_helper.h"
@@ -205,17 +204,18 @@ std::optional<base::DictValue> EncodeSimulateV1ProbedBlock(
       encoded = erc1155::BalanceOf(account_address, asset.token_id, &data);
     }
     const auto contract = EthAddress::From0xHex(asset.contract_address);
-    if (!encoded || !contract) {
+    std::string probe_data;
+    if (!encoded || !contract ||
+        !ConcatHexStrings(contract->ToHex(), data, &probe_data)) {
       return std::nullopt;
     }
     // Sent from the zero address so the account's nonce, and with it the
     // address of any contract the transaction creates, stays the same.
-    probes.Append(
-        base::DictValue()
-            .Set("from", EthAddress::ZeroAddress().ToHex())
-            .Set("to", kProbeContractAddress)
-            .Set("data", base::StrCat({contract->ToHex(), data.substr(2)}))
-            .Set("gas", kBalanceProbeGas));
+    probes.Append(base::DictValue()
+                      .Set("from", EthAddress::ZeroAddress().ToHex())
+                      .Set("to", kProbeContractAddress)
+                      .Set("data", std::move(probe_data))
+                      .Set("gas", kBalanceProbeGas));
   }
 
   base::ListValue calls = probes.Clone();
