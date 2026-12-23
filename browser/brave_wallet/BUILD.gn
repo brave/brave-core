@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 
@@ -270,8 +271,6 @@ source_set("browser_tests") {
       "//brave/browser",
       "//brave/browser/ui",
       "//brave/browser/ui:browser_commands",
-      "//brave/browser/ui/sidebar",
-      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/components/brave_wallet/browser",
       "//brave/components/brave_wallet/browser:pref_names",
       "//brave/components/brave_wallet/browser:test_support",
@@ -280,7 +279,7 @@ source_set("browser_tests") {
       "//brave/components/brave_wallet/common:common_constants",
       "//brave/components/brave_wallet/renderer",
       "//brave/components/constants",
-      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/tor/buildflags",
       "//chrome/browser/hid",
       "//chrome/browser/ui/browser_window",
@@ -299,6 +298,15 @@ source_set("browser_tests") {
       "//testing/gtest",
       "//url",
     ]
+
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/sidebar:sidebar_impl",
+        "//brave/components/sidebar/browser",
+      ]
+    }
+
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
     if (enable_snap) {

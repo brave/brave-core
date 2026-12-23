@@ -57,6 +57,7 @@
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
 #include "brave/components/search_engines/brave_prepopulated_engines.h"
 #include "brave/components/serp_metrics/pref_names.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/web_discovery/buildflags/buildflags.h"
@@ -160,8 +161,11 @@
 #if defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/darker_theme/features.h"
 #include "brave/browser/ui/darker_theme/pref_names.h"
-#include "brave/components/sidebar/browser/pref_names.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/browser/pref_names.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
 #include "extensions/common/feature_switch.h"
@@ -348,14 +352,14 @@ void RegisterProfilePrefsForMigration(
 #endif
 
   // Added May 2023
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   registry->RegisterBooleanPref(sidebar::kSidebarAlignmentChangedTemporarily,
                                 false);
 
   // Added 2026-06
   // Upstream handles panel width from sidebar v2.
   registry->RegisterIntegerPref(sidebar::kSidePanelWidth, 0);
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // Added 2023-09
   ntp_background_images::RegisterProfilePrefsForMigration(registry);

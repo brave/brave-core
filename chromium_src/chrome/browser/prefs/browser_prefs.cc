@@ -35,6 +35,7 @@
 #include "brave/components/p3a/metric_log_store.h"
 #include "brave/components/p3a/rotation_scheduler.h"
 #include "brave/components/psst/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/common/pref_names.h"
@@ -105,9 +106,9 @@ void MaybeApplyVerticalTabMigrationTestingOverride(PrefService* prefs);
 #include "brave/browser/ntp_background/ntp_background_prefs.h"
 #endif
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
 #include "brave/components/sidebar/browser/pref_names.h"
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/components/speedreader/speedreader_pref_migration.h"
@@ -212,7 +213,7 @@ void MigrateObsoleteBraveProfilePrefsAfterChromium(
   tor::TorProfileService::MigrateObsoleteProfilePrefs(profile_prefs);
 #endif
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Added May 2023
   if (profile_prefs->GetBoolean(sidebar::kSidebarAlignmentChangedTemporarily)) {
     // If temporarily changed, it means sidebar is set to right.
@@ -224,7 +225,7 @@ void MigrateObsoleteBraveProfilePrefsAfterChromium(
 
   // Added 2026-06
   profile_prefs->ClearPref(sidebar::kSidePanelWidth);
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   brave_news::p3a::prefs::MigrateObsoleteProfileNewsMetricsPrefs(profile_prefs);

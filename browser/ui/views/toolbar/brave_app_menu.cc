@@ -20,12 +20,11 @@
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/toolbar/brave_app_menu_model.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/misc_metrics/menu_metrics.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "brave/ui/color/nala/nala_color_id.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -56,6 +55,11 @@
 #include "brave/browser/ui/views/toolbar/brave_vpn_toggle_button.h"
 #endif
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
 using views::MenuItemView;
 
 namespace {
@@ -81,6 +85,7 @@ bool IsTabGroupsCommand(int command_id) {
           kTabGroupsCommandIdOffset);
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // A button that resides inside menu item.
 class SidebarShowOptionInMenuButton : public views::LabelButton,
                                       sidebar::SidebarService::Observer {
@@ -189,6 +194,7 @@ SidebarShowOptionMenu::SidebarShowOptionMenu(BraveAppMenu* app_menu,
   off_button_ = AddChildView(
       std::make_unique<SidebarShowOptionInMenuButton>(app_menu, model_, 2));
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace
 
@@ -302,6 +308,7 @@ void BraveAppMenu::UpdateMenuItemView() {
   }
 #endif
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (auto* sidebar_item =
           root_menu_item()->GetMenuItemByID(IDC_SIDEBAR_SHOW_OPTION_MENU)) {
     // Find button model for Sidebar visibility
@@ -320,4 +327,5 @@ void BraveAppMenu::UpdateMenuItemView() {
     sidebar_item->AddChildView(
         std::make_unique<SidebarShowOptionMenu>(this, sidebar_model));
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }

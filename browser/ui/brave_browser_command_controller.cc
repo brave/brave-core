@@ -24,7 +24,6 @@
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
@@ -43,6 +42,7 @@
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
@@ -105,6 +105,10 @@
 #include "brave/components/brave_news/common/features.h"
 #include "brave/components/brave_news/common/pref_names.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/components/brave_rewards/core/pref_names.h"
@@ -280,10 +284,12 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
   // join a split. Refuse here rather than disabling the command: its enabled
   // state is owned by upstream, which re-enables it from tab strip
   // notifications Brave doesn't all observe, so the disable would go stale.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (id == IDC_NEW_SPLIT_TAB &&
       sidebar::IsWebPanelTabActive(base::to_address(browser_))) {
     return true;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
@@ -418,12 +424,23 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_TOGGLE_VERTICAL_TABS_WINDOW_TITLE, true);
   UpdateCommandEnabled(IDC_TOGGLE_VERTICAL_TABS_EXPANDED, true);
 
+  const bool is_normal =
+      browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL;
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   UpdateCommandEnabled(IDC_CONFIGURE_BRAVE_NEWS,
                        !browser_->GetProfile()->IsOffTheRecord() &&
                            !browser_->GetProfile()->GetPrefs()->GetBoolean(
                                brave_news::prefs::kBraveNewsDisabledByPolicy));
+  UpdateCommandEnabled(
+      IDC_TOGGLE_BRAVE_NEWS_SIDE_PANEL,
+      is_normal &&
+          base::FeatureList::IsEnabled(
+              brave_news::features::kBraveNewsSidebar) &&
+          brave_news::IsEnabled(browser_->GetProfile()->GetPrefs()));
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
+
+  UpdateCommandEnabled(IDC_TOGGLE_BOOKMARKS_SIDE_PANEL, is_normal);
+  UpdateCommandEnabled(IDC_TOGGLE_READING_LIST_SIDE_PANEL, is_normal);
 
   UpdateCommandEnabled(
       IDC_CONFIGURE_SHORTCUTS,
@@ -587,26 +604,15 @@ void BraveBrowserCommandController::UpdateCommandForTor() {
 #endif
 
 void BraveBrowserCommandController::UpdateCommandForSidebar() {
-  if (sidebar::CanUseSidebar(&*browser_)) {
-    UpdateCommandEnabled(IDC_SIDEBAR_SHOW_OPTION_MENU, true);
-    UpdateCommandEnabled(IDC_SIDEBAR_TOGGLE_POSITION, true);
-    UpdateCommandEnabled(IDC_TOGGLE_SIDEBAR, true);
-    UpdateCommandEnabled(IDC_TOGGLE_BOOKMARKS_SIDE_PANEL, true);
-    UpdateCommandEnabled(IDC_TOGGLE_READING_LIST_SIDE_PANEL, true);
-#if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-    UpdateCommandEnabled(
-        IDC_TOGGLE_PLAYLIST_SIDE_PANEL,
-        playlist::IsPlaylistAllowed(browser_->GetProfile()->GetPrefs()));
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    // The Brave News side panel is only shown when the sidebar feature is on
-    // and the user has opted into Brave News.
-    UpdateCommandEnabled(
-        IDC_TOGGLE_BRAVE_NEWS_SIDE_PANEL,
-        base::FeatureList::IsEnabled(brave_news::features::kBraveNewsSidebar) &&
-            brave_news::IsEnabled(browser_->GetProfile()->GetPrefs()));
-#endif
-  }
+  bool enabled = false;
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+  enabled = sidebar::CanUseSidebar(&*browser_);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
+  UpdateCommandEnabled(IDC_SIDEBAR_SHOW_OPTION_MENU, enabled);
+  UpdateCommandEnabled(IDC_SIDEBAR_TOGGLE_POSITION, enabled);
+  UpdateCommandEnabled(IDC_TOGGLE_SIDEBAR, enabled);
 }
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -614,8 +620,10 @@ void BraveBrowserCommandController::UpdateCommandForAIChat() {
   // AI Chat command implementation needs sidebar
   bool allowed_for_context =
       ai_chat::IsAllowedForContext(browser_->GetProfile());
-  UpdateCommandEnabled(IDC_TOGGLE_AI_CHAT, sidebar::CanUseSidebar(&*browser_) &&
-                                               allowed_for_context);
+  UpdateCommandEnabled(
+      IDC_TOGGLE_AI_CHAT,
+      browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
+          allowed_for_context);
   UpdateCommandEnabled(
       IDC_OPEN_FULL_PAGE_CHAT,
       ai_chat::features::IsAIChatHistoryEnabled() && allowed_for_context);
@@ -663,6 +671,9 @@ void BraveBrowserCommandController::UpdateCommandForPlaylist() {
         browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
             playlist::PlaylistServiceFactory::GetForBrowserContext(
                 browser_->GetProfile()));
+    UpdateCommandEnabled(
+        IDC_TOGGLE_PLAYLIST_SIDE_PANEL,
+        browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL);
   }
 #endif
 }
@@ -877,7 +888,7 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       brave::ToggleSidebarPosition(&*browser_);
       break;
     case IDC_TOGGLE_SIDEBAR:
-      brave::ToggleSidebar(&*browser_);
+      brave::ToggleSidePanel(&*browser_);
       break;
     case IDC_TOGGLE_BOOKMARKS_SIDE_PANEL:
       brave::ToggleSidePanel(&*browser_, SidePanelEntryId::kBookmarks);

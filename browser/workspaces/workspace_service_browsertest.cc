@@ -15,19 +15,12 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/uuid.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/workspaces/features.h"
 #include "brave/browser/workspaces/workspace_metadata.h"
 #include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/browser/workspaces/workspace_session_utils.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_init_state.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -51,6 +44,17 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/base_window.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // Covers the behaviour a workspace switch has to get right: tabs are never
 // rebuilt or lost, a workspace is released when it leaves the screen, and
@@ -593,6 +597,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
       << "The unmanaged window is what session restore should bring back";
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
+
 // A sidebar web panel is backed by a pinned tab, but it is not one of the
 // user's tabs. Chromium's own persistence paths already drop it --
 // pinned_tab_codec.cc filters it out of prefs::kPinnedTabs, and
@@ -827,3 +833,5 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceWebPanelBrowserTest,
       << "The space reopened on a different tab than the one that took over "
          "from the panel";
 }
+
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)

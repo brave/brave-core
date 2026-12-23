@@ -9,10 +9,10 @@
 
 #include "base/check.h"
 #include "base/functional/bind.h"
+#include "base/notreached.h"
 #include "brave/browser/ui/brave_scheme_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_outline.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_outline.h"
@@ -20,6 +20,11 @@
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 #include "ui/views/layout/flex_layout.h"
 
 namespace {
@@ -129,12 +134,17 @@ bool BraveMultiContentsViewMiniToolbar::UsesSplitBorder() const {
 }
 
 void BraveMultiContentsViewMiniToolbar::CloseWebPanel() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* sidebar_controller =
       sidebar::SidebarController::From(browser_view_->browser());
   CHECK(sidebar_controller);
   auto* web_panel_controller = sidebar_controller->GetWebPanelController();
   CHECK(web_panel_controller);
   web_panel_controller->CloseWebPanel();
+#else
+  // Style::kWebPanel is never set without sidebar, so this is unreachable.
+  NOTREACHED();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 BEGIN_METADATA(BraveMultiContentsViewMiniToolbar)

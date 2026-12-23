@@ -6,11 +6,15 @@
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view_delegate_impl.h"
 
 #include "base/types/to_address.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/tabs/public/tab_interface.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 BraveMultiContentsViewDelegateImpl::BraveMultiContentsViewDelegateImpl(
     BrowserWindowInterface& browser)
@@ -32,6 +36,7 @@ void BraveMultiContentsViewDelegateImpl::WebContentsFocused(
     return;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Web panel's tab is a plain pinned tab, not part of a split, so
   // upstream's split-only activation logic never activates it when
   // its contents area is clicked/focused. Likewise, it never reactivates
@@ -49,6 +54,7 @@ void BraveMultiContentsViewDelegateImpl::WebContentsFocused(
     }
     return;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   MultiContentsViewDelegateImpl::WebContentsFocused(contents);
 }

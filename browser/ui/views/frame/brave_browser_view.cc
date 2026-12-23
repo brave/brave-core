@@ -26,8 +26,6 @@
 #include "brave/browser/ui/focus_mode/focus_mode_features.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
 #include "brave/browser/ui/page_info/features.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -40,7 +38,6 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
-#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
@@ -51,8 +48,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commands/common/features.h"
 #include "brave/components/constants/pref_names.h"
-#include "brave/components/sidebar/browser/constants.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/ui/color/nala/nala_color_id.h"
@@ -123,6 +119,13 @@
 #include "brave/browser/ui/speedreader/reader_mode_toolbars.h"
 #include "brave/browser/ui/views/speedreader/reader_mode_toolbar_view.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -299,6 +302,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
                           base::Unretained(this)));
 #endif
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Only normal window (tabbed) should have sidebar.
   const bool can_have_sidebar = sidebar::CanUseSidebar(browser_);
   if (can_have_sidebar) {
@@ -334,6 +338,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
 
     UpdateSideBarHorizontalAlignment();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   const bool supports_vertical_tabs =
       VerticalTabController::From(browser_)->SupportsBraveVerticalTabs();
@@ -402,6 +407,7 @@ void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
 }
 
 void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   DCHECK(sidebar_container_view_);
 
   const bool on_left = !GetProfile()->GetPrefs()->GetBoolean(
@@ -414,6 +420,7 @@ void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
   }
 
   DeprecatedLayoutImmediately();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 BraveBrowserView::~BraveBrowserView() {
@@ -653,6 +660,7 @@ void BraveBrowserView::OnTabStripModelChanged(
 
 void BraveBrowserView::OnSplitTabChanged(const SplitTabChange& change) {
   std::optional<base::AutoReset<bool>> ignore_web_panel;
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (change.type == SplitTabChange::Type::kRemoved &&
       multi_contents_view_->IsInSplitView() &&
       sidebar::IsWebPanelTabActive(browser())) {
@@ -663,6 +671,7 @@ void BraveBrowserView::OnSplitTabChanged(const SplitTabChange& change) {
     ignore_web_panel =
         GetBraveMultiContentsView()->IgnoreWebPanelActiveForScope();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   BrowserView::OnSplitTabChanged(change);
 }
@@ -709,10 +718,12 @@ bool BraveBrowserView::MaybeUpdateDevtools(content::WebContents* web_contents) {
   // split tab is active when MultiContentsView shows split view now.
   // But, it could not when web panel is active and split view is opened
   // together. Early return to avoid crash from that.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar::IsWebPanelTab(browser_, web_contents) && IsInSplitView()) {
     return DevtoolsUIController::From(browser_)->UpdateDevtools(web_contents,
                                                                 false);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   bool result = BrowserView::MaybeUpdateDevtools(web_contents);
 
@@ -730,10 +741,12 @@ bool BraveBrowserView::MaybeUpdateSplitView(
   // But, it could not when web panel is active and split view is opened
   // together. Early return to avoid crash from that. If |web_contents| is not
   // related with split tab, don't need to call base class' method.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar::IsWebPanelTab(browser_, web_contents) &&
       multi_contents_view_->IsInSplitView()) {
     return false;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return BrowserView::MaybeUpdateSplitView(web_contents);
 }
@@ -749,9 +762,11 @@ void BraveBrowserView::OnWidgetActivationChanged(views::Widget* widget,
   // from other windows. So, simply trying to update when window activation
   // state is changed. With this, active window could have correct sidebar
   // item state.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar_container_view_) {
     sidebar_container_view_->UpdateSidebarItemsState();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveBrowserView::OnWidgetWindowModalVisibilityChanged(
@@ -1021,9 +1036,11 @@ void BraveBrowserView::HandleBrowserWindowMouseEvent(
   const gfx::PointF point_in_screen(
       display::Screen::Get()->GetCursorScreenPoint());
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar_container_view_) {
     sidebar_container_view_->ShowSidebarOnMouseOver(point_in_screen);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   if (vertical_tab_strip_container_view_ &&
       VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
@@ -1087,7 +1104,11 @@ void BraveBrowserView::OnImmersiveModeControllerDestroyed() {
 }
 
 bool BraveBrowserView::IsSidebarVisible() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return sidebar_container_view_ && sidebar_container_view_->IsSidebarVisible();
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveBrowserView::IsWebPanelVisible() const {
@@ -1103,9 +1124,12 @@ bool BraveBrowserView::IsSidePanelVisible() const {
 }
 
 bool BraveBrowserView::IsSidebarOnLeft() const {
-  return sidebar_container_view_
-             ? sidebar_container_view_->sidebar_on_left()
-             : (side_panel_ && !side_panel_->IsRightAligned());
+#if BUILDFLAG(ENABLE_SIDEBAR)
+  if (sidebar_container_view_) {
+    return sidebar_container_view_->sidebar_on_left();
+  }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+  return side_panel_ && !side_panel_->IsRightAligned();
 }
 
 void BraveBrowserView::UpdateContentsCornerRadii(

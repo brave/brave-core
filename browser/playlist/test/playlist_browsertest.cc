@@ -16,7 +16,6 @@
 #include "base/test/test_future.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/playlist/playlist_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
 #include "brave/browser/ui/views/playlist/playlist_add_bubble_view.h"
 #include "brave/browser/ui/views/playlist/playlist_bubble_view.h"
@@ -31,7 +30,7 @@
 #include "brave/components/playlist/core/common/features.h"
 #include "brave/components/playlist/core/common/mojom/playlist.mojom.h"
 #include "brave/components/playlist/core/common/pref_names.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
@@ -57,6 +56,11 @@
 #include "ui/base/page_transition_types.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace playlist {
 class PlaylistBrowserTest : public PlatformBrowserTest {
@@ -418,17 +422,21 @@ IN_PROC_BROWSER_TEST_F(PlaylistBrowserTest, DISABLED_PlayWithoutLocalCache) {
 }
 
 IN_PROC_BROWSER_TEST_F(PlaylistBrowserTest, UIHiddenWhenDisabled) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* sidebar_service =
       sidebar::SidebarServiceFactory::GetForProfile(browser()->GetProfile());
   ASSERT_TRUE(sidebar_service);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   auto* prefs = browser()->GetProfile()->GetPrefs();
 
   prefs->SetBoolean(playlist::kPlaylistEnabledPref, false);
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   const auto visible_items = sidebar_service->items();
   const auto playlist_iter = std::ranges::find(
       visible_items, sidebar::SidebarItem::BuiltInItemType::kPlaylist,
       &sidebar::SidebarItem::built_in_item_type);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   ASSERT_TRUE(content::NavigateToURL(GetActiveWebContents(),
                                      GetURL("/playlist/site_with_video.html")));
@@ -440,8 +448,10 @@ IN_PROC_BROWSER_TEST_F(PlaylistBrowserTest, UIHiddenWhenDisabled) {
   auto playlist_icon = GetPlaylistIcon();
   EXPECT_FALSE(playlist_icon.GetVisible());
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   EXPECT_EQ(playlist_iter, visible_items.end())
       << "Playlist item should not be visible when disabled";
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 IN_PROC_BROWSER_TEST_F(PlaylistBrowserTest, PlaylistTabHelper) {

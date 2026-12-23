@@ -3,9 +3,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import("//build/config/ui.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 
-assert(toolkit_views)
+assert(enable_sidebar)
 
 # Pure sidebar item bookkeeping: which items a profile has, in what order, and
 # how that persists. It deliberately knows nothing about the features it shows -

@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 
 source_set("split_view") {
@@ -21,7 +22,6 @@ source_set("split_view") {
 
   deps = [
     "//brave/browser/ui:brave_scheme_utils",
-    "//brave/browser/ui/sidebar",
     "//brave/browser/ui/tabs:tab_model",
     "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/animations",
@@ -50,7 +50,14 @@ source_set("split_view") {
     "//ui/views",
   ]
 
-  public_deps = [ "//brave/components/speedreader/common/buildflags" ]
+  public_deps = [
+    "//brave/components/sidebar/buildflags",
+    "//brave/components/speedreader/common/buildflags",
+  ]
+
+  if (enable_sidebar) {
+    deps += [ "//brave/browser/ui/sidebar" ]
+  }
 
   if (enable_speedreader) {
     deps += [ "//brave/browser/ui/views/speedreader" ]

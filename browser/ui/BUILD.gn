@@ -25,6 +25,7 @@ import("//brave/components/ntp_background_images/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//brave/components/text_recognition/common/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
@@ -61,9 +62,6 @@ source_set("ui") {
     "//brave/browser/ui/commands:unit_tests",
     "//brave/browser/ui/darker_theme:browser_tests",
     "//brave/browser/ui/geolocation:browser_tests",
-    "//brave/browser/ui/sidebar:browser_tests",
-    "//brave/browser/ui/sidebar:interactive_ui_tests",
-    "//brave/browser/ui/sidebar:test_support",
     "//brave/browser/ui/tabs:browser_tests",
     "//brave/browser/ui/tabs:impl",
     "//brave/browser/ui/tabs/test:browser_tests",
@@ -91,6 +89,14 @@ source_set("ui") {
     "//brave/test:*",
     "//chrome/browser/ui/webui:configs",
   ]
+
+  if (enable_sidebar) {
+    visibility += [
+      "//brave/browser/ui/sidebar:browser_tests",
+      "//brave/browser/ui/sidebar:interactive_ui_tests",
+      "//brave/browser/ui/sidebar:test_support",
+    ]
+  }
 
   deps = [
     ":brave_tab_prefs",
@@ -448,7 +454,6 @@ source_set("ui") {
       "//brave/browser/ui/bookmark:brave_bookmark_prefs",
       "//brave/browser/ui/omnibox:clean_link",
       "//brave/browser/ui/omnibox:omnibox_client",
-      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/split_view",
       "//brave/browser/ui/tabs:tab_menu",
       "//brave/browser/ui/tabs:tab_model",
@@ -481,7 +486,7 @@ source_set("ui") {
       "//brave/components/email_aliases/buildflags",
       "//brave/components/extension_malware_blocklist/common",
       "//brave/components/misc_metrics",
-      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/sidebar/common",
       "//brave/components/speedreader/common/buildflags",
       "//brave/components/tabs",
@@ -534,6 +539,7 @@ source_set("ui") {
       "//chrome/browser/ui/webui/settings",
       "//chrome/browser/ui/webui/side_panel/reading_list:mojo_bindings",
       "//chrome/browser/ui/webui/util",
+      "//chrome/browser/ui/webui_browser",
       "//chrome/browser/ui/webui_browser:headers",
       "//chrome/common:channel_info",
       "//components/bookmarks/common",
@@ -558,6 +564,13 @@ source_set("ui") {
       "//ui/color:mixers",
       "//url",
     ]
+
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar:sidebar_impl",
+        "//brave/components/sidebar/browser",
+      ]
+    }
 
     if (enable_request_otr) {
       deps += [
@@ -681,9 +694,14 @@ source_set("ui") {
       "views/toolbar/brave_app_menu.h",
       "views/toolbar/brave_browser_app_menu_button.cc",
       "views/toolbar/brave_browser_app_menu_button.h",
-      "views/toolbar/side_panel_button.cc",
-      "views/toolbar/side_panel_button.h",
     ]
+
+    if (enable_sidebar) {
+      sources += [
+        "views/toolbar/side_panel_button.cc",
+        "views/toolbar/side_panel_button.h",
+      ]
+    }
 
     deps += [
       "//brave/browser/resources/tab_strip:tab_strip_resources",
@@ -1105,11 +1123,8 @@ source_set("ui") {
 
   if (toolkit_views) {
     deps += [
-      "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views/omnibox:impl",
       "//brave/browser/ui/views/side_panel",
-      "//brave/browser/ui/views/sidebar",
-      "//brave/components/sidebar/browser",
       "//chrome/app:generated_resources",
       "//chrome/browser/ui:browser_window_header",
       "//chrome/browser/ui:singleton_tabs",
@@ -1117,27 +1132,35 @@ source_set("ui") {
       "//components/favicon_base",
     ]
 
-    sources += [
-      "views/sidebar/sidebar_add_item_bubble_delegate_view.cc",
-      "views/sidebar/sidebar_add_item_bubble_delegate_view.h",
-      "views/sidebar/sidebar_button_view.cc",
-      "views/sidebar/sidebar_container_view.cc",
-      "views/sidebar/sidebar_control_view.cc",
-      "views/sidebar/sidebar_edit_item_bubble_delegate_view.cc",
-      "views/sidebar/sidebar_edit_item_bubble_delegate_view.h",
-      "views/sidebar/sidebar_item_add_button.cc",
-      "views/sidebar/sidebar_item_add_button.h",
-      "views/sidebar/sidebar_item_added_feedback_bubble.cc",
-      "views/sidebar/sidebar_item_added_feedback_bubble.h",
-      "views/sidebar/sidebar_item_drag_context.cc",
-      "views/sidebar/sidebar_item_drag_context.h",
-      "views/sidebar/sidebar_item_view.cc",
-      "views/sidebar/sidebar_item_view.h",
-      "views/sidebar/sidebar_items_contents_view.cc",
-      "views/sidebar/sidebar_items_contents_view.h",
-      "views/sidebar/sidebar_items_scroll_view.cc",
-      "views/sidebar/sidebar_items_scroll_view.h",
-    ]
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/views/sidebar",
+        "//brave/components/sidebar/browser",
+      ]
+
+      sources += [
+        "views/sidebar/sidebar_add_item_bubble_delegate_view.cc",
+        "views/sidebar/sidebar_add_item_bubble_delegate_view.h",
+        "views/sidebar/sidebar_button_view.cc",
+        "views/sidebar/sidebar_container_view.cc",
+        "views/sidebar/sidebar_control_view.cc",
+        "views/sidebar/sidebar_edit_item_bubble_delegate_view.cc",
+        "views/sidebar/sidebar_edit_item_bubble_delegate_view.h",
+        "views/sidebar/sidebar_item_add_button.cc",
+        "views/sidebar/sidebar_item_add_button.h",
+        "views/sidebar/sidebar_item_added_feedback_bubble.cc",
+        "views/sidebar/sidebar_item_added_feedback_bubble.h",
+        "views/sidebar/sidebar_item_drag_context.cc",
+        "views/sidebar/sidebar_item_drag_context.h",
+        "views/sidebar/sidebar_item_view.cc",
+        "views/sidebar/sidebar_item_view.h",
+        "views/sidebar/sidebar_items_contents_view.cc",
+        "views/sidebar/sidebar_items_contents_view.h",
+        "views/sidebar/sidebar_items_scroll_view.cc",
+        "views/sidebar/sidebar_items_scroll_view.h",
+      ]
+    }
   }
 
   if (!is_android) {
@@ -1419,13 +1442,17 @@ if (!is_android) {
       "//brave/components/brave_talk/buildflags",
       "//brave/components/brave_wallet/common/buildflags",
       "//brave/components/constants",
-      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/buildflags",
       "//chrome/browser/ui:chrome_pages",
       "//chrome/browser/ui:singleton_tabs",
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/navigator",
       "//chrome/browser/ui/tabs:tab_strip",
     ]
+
+    if (enable_sidebar) {
+      deps += [ "//brave/components/sidebar/browser" ]
+    }
 
     if (enable_brave_talk) {
       deps += [ "//brave/components/brave_talk" ]
@@ -1582,11 +1609,10 @@ source_set("browser_tests") {
       ":ui",
       "//brave/app:command_ids",
       "//brave/browser/ui:browser_commands",
-      "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views/overlay",
       "//brave/browser/ui/window_closing_confirm",
       "//brave/components/constants",
-      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/buildflags",
       "//chrome/browser",
       "//chrome/browser/devtools:test_support",
       "//chrome/browser/first_run:test_support",
@@ -1623,6 +1649,13 @@ source_set("browser_tests") {
       "//url",
     ]
 
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/components/sidebar/browser",
+      ]
+    }
+
     if (enable_sparkle) {
       sources += [ "relaunch_to_update_sparkle_browsertest.mm" ]
       deps += [ "//brave/browser/mac:test_support" ]
@@ -1632,7 +1665,6 @@ source_set("browser_tests") {
       sources += [ "views/side_panel/playlist/playlist_side_panel_coordinator_browsertest.cc" ]
 
       deps += [
-        "//brave/browser/ui/sidebar",
         "//brave/browser/ui/views/side_panel/playlist",
         "//brave/components/playlist/core/common",
         "//chrome/browser/ui/browser_window",
@@ -1647,7 +1679,6 @@ source_set("browser_tests") {
       sources += [ "views/side_panel/wallet/wallet_side_panel_browsertest.cc" ]
 
       deps += [
-        "//brave/browser/ui/sidebar",
         "//brave/components/brave_wallet/browser:utils",
         "//brave/components/brave_wallet/common",
         "//chrome/browser/ui/side_panel",

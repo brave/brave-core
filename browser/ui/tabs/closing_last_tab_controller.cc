@@ -10,13 +10,17 @@
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/types/to_address.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/prefs/pref_service.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -74,6 +78,7 @@ void ClosingLastTabController::OnTabStripModelChanged(
     ignore_enable_closing_last_tab_pref_ = true;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // TabStripEmpty() never fires for a strip holding only the panel's tab.
   if (sidebar::IsWebPanelOnlyTab(base::to_address(browser_))) {
     // Posted: TabStripModel forbids mutating it from within a notification.
@@ -83,6 +88,7 @@ void ClosingLastTabController::OnTabStripModelChanged(
                        weak_ptr_factory_.GetWeakPtr(),
                        WasTabMovedToOtherWindow(change)));
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool ClosingLastTabController::ShouldCloseWindowWhenTabStripEmpty() const {
@@ -100,6 +106,7 @@ void ClosingLastTabController::AddNewTabForEmptyTabStrip() {
                    /*pinned=*/false);
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 void ClosingLastTabController::MaybeHandleOnlyWebPanelLeft(
     bool tab_moved_to_other_window) {
   // Tabs may have come or gone since this task was posted.
@@ -124,3 +131,4 @@ void ClosingLastTabController::MaybeHandleOnlyWebPanelLeft(
 
   AddNewTabForEmptyTabStrip();
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)

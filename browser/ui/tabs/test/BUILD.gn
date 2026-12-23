@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 
 source_set("browser_tests") {
@@ -44,13 +45,10 @@ source_set("browser_tests") {
     ]
     deps += [
       "//brave/browser/ui",
-      "//brave/browser/ui/sidebar",
-      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/tabs:tab_strip",
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/browser/ui/views/frame/split_view",
       "//brave/components/resources:scaled_resources",
-      "//brave/components/sidebar/browser",
       "//brave/components/sidebar/common",
       "//chrome/browser/prefs:util",
       "//chrome/browser/profiles/keep_alive",
@@ -92,6 +90,14 @@ source_set("browser_tests") {
       "//ui/views",
       "//url",
     ]
+
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/sidebar:sidebar_impl",
+        "//brave/components/sidebar/browser",
+      ]
+    }
   }
 
   # The discard tests use a desktop-only fixture.

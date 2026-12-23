@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/sidebar/buildflags/buildflags.gni")
+
 source_set("impl") {
   visibility = [
     "//brave/browser:core",
@@ -81,10 +83,8 @@ source_set("browser_tests") {
     ":workspaces",
     "//base",
     "//base/test:test_support",
-    "//brave/browser/ui/sidebar",
     "//brave/browser/ui/tabs:tabs_public",
-    "//brave/components/sidebar/browser",
-    "//brave/components/sidebar/common",
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/ui:browser_init_state",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui/browser_window",
@@ -103,4 +103,12 @@ source_set("browser_tests") {
     "//ui/base",
     "//url",
   ]
+
+  if (enable_sidebar) {
+    deps += [
+      "//brave/browser/ui/sidebar",
+      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/common",
+    ]
+  }
 }

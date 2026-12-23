@@ -32,8 +32,6 @@
 #include "brave/browser/ui/bookmark/brave_bookmark_prefs.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
 #include "brave/browser/ui/omnibox/clean_link_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/public/closing_last_tab_controller.h"
@@ -46,7 +44,7 @@
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "brave/components/debounce/core/browser/debounce_service.h"
 #include "brave/components/query_filter/browser/utils.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
@@ -98,13 +96,18 @@
 #include "url/origin.h"
 
 #if defined(TOOLKIT_VIEWS)
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_enums.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
+#include "chrome/browser/ui/webui_browser/webui_browser_window.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/views/toolbar/wallet_button.h"
@@ -505,10 +508,10 @@ void ToggleSidebarPosition(BrowserWindowInterface* browser) {
                     !prefs->GetBoolean(prefs::kSidePanelHorizontalAlignment));
 }
 
-void ToggleSidebar(BrowserWindowInterface* browser) {
+void ToggleSidePanel(BrowserWindowInterface* browser) {
 #if defined(TOOLKIT_VIEWS)
-  // WebUI browser windows have no sidebar UI to toggle.
-  if (!CHECK_DEREF(sidebar::SidebarController::From(browser)).sidebar()) {
+  // WebUI browser windows have no panel UI to toggle.
+  if (WebUIBrowserWindow::FromBrowser(browser)) {
     return;
   }
 
@@ -1149,11 +1152,13 @@ bool CanOpenNewSplitTabsWithSideBySide(BrowserWindowInterface* browser) {
     return false;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // A new split pairs the active tab with the new one, and the web panel's tab
   // must never join a split.
   if (sidebar::IsWebPanelTabActive(browser)) {
     return false;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return !tab_strip_model->GetSplitForTab(active_index).has_value();
 }
@@ -1170,8 +1175,14 @@ bool CanSplitTabsWithSideBySide(BrowserWindowInterface* browser) {
   }
 
   return std::ranges::none_of(selected_indices, [&](auto index) {
-    return tab_strip_model->GetSplitForTab(index).has_value() ||
-           sidebar::IsWebPanelTab(tab_strip_model->GetTabAtIndex(index));
+    if (tab_strip_model->GetSplitForTab(index).has_value()) {
+      return true;
+    }
+#if BUILDFLAG(ENABLE_SIDEBAR)
+    return sidebar::IsWebPanelTab(tab_strip_model->GetTabAtIndex(index));
+#else
+    return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   });
 }
 

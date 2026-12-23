@@ -9,6 +9,7 @@ import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 import("//printing/buildflags/buildflags.gni")
 
@@ -29,6 +30,7 @@ source_set("internal") {
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/email_aliases/buildflags",
     "//brave/components/playlist/core/common/buildflags",
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/tab_group_sync:factories",
     "//chrome/browser/ui/browser_window",
@@ -55,7 +57,7 @@ source_set("internal") {
     deps += [ "//brave/browser/ui/views/side_panel/playlist" ]
   }
 
-  if (toolkit_views) {
+  if (enable_sidebar) {
     deps += [ "//brave/browser/ui/sidebar" ]
   }
 

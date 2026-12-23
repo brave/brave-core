@@ -351,13 +351,16 @@
     Disable mute function in tab speaker icons
   </message>
 
-  <if expr="toolkit_views">
+  <if expr="enable_sidebar">
     <message name="IDS_SETTINGS_APPEARNCE_SETTINGS_SIDEBAR_PART_TITLE" desc="Title of sidebar part in settings">
       Sidebar
     </message>
     <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_SHOW_SIDEBAR_BUTTON" desc="The label for whether the side panel button should be shown or not">
       Show Sidebar button
     </message>
+  </if>
+
+  <if expr="toolkit_views">
     <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_UI_FEATURE_ALIGN_LEFT" desc="Label for the button that allows UI features to appear on the left side of the browser. Translate this verbatim, do not localize for RTL languages.">
       Show on the left
     </message>

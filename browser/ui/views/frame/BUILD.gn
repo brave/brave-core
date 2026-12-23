@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/sidebar/buildflags/buildflags.gni")
+
 source_set("frame") {
   sources = [
     "brave_contents_view_util.h",
@@ -29,7 +31,7 @@ source_set("frame") {
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/infobars",
-    "//brave/browser/ui/views/sidebar",
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/ui/exclusive_access",
     "//chrome/browser/ui/views/bookmarks",
     "//chrome/browser/ui/views/frame:browser_frame_view",
@@ -41,8 +43,13 @@ source_set("frame") {
     "//chrome/browser/ui/views/frame:top_container_view",
     "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
     "//chrome/browser/ui/views/infobars",
+    "//chrome/browser/ui/views/side_panel",
     "//ui/compositor",
   ]
+
+  if (enable_sidebar) {
+    deps += [ "//brave/browser/ui/views/sidebar" ]
+  }
 }
 
 source_set("frame_impl") {
@@ -139,13 +146,11 @@ source_set("browser_tests") {
     "//brave/browser/ui/bookmark:bookmark_helper",
     "//brave/browser/ui/focus_mode",
     "//brave/browser/ui/screenshot",
-    "//brave/browser/ui/sidebar:sidebar_impl",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/frame/split_view",
     "//brave/browser/ui/views/frame/vertical_tabs",
     "//brave/browser/ui/views/infobars",
-    "//brave/browser/ui/views/sidebar",
     "//brave/browser/ui/views/toolbar:screenshot",
     "//brave/components/brave_origin/buildflags",
     "//brave/components/constants",
@@ -181,6 +186,13 @@ source_set("browser_tests") {
     "//testing/gmock",
     "//ui/views",
   ]
+
+  if (enable_sidebar) {
+    deps += [
+      "//brave/browser/ui/sidebar:sidebar_impl",
+      "//brave/browser/ui/views/sidebar",
+    ]
+  }
 
   if (is_linux) {
     sources += [ "//brave/browser/ui/views/frame/brave_browser_frame_view_linux_browsertest.cc" ]

@@ -14,12 +14,13 @@
 
 #include "base/gtest_prod_util.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
 #include "ui/menus/simple_menu_model.h"
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
 #include "brave/components/sidebar/browser/sidebar_service.h"
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 class BrowserWindowInterface;
 
@@ -38,10 +39,10 @@ class BraveAppMenuModel : public AppMenuModel {
   BraveAppMenuModel(const BraveAppMenuModel&) = delete;
   BraveAppMenuModel& operator=(const BraveAppMenuModel&) = delete;
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   static sidebar::SidebarService::ShowSidebarOption
   ConvertIDCToSidebarShowOptions(int id);
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
  private:
   FRIEND_TEST_ALL_PREFIXES(BraveAppMenuModelBrowserTest, BraveIpfsMenuTest);
@@ -82,9 +83,9 @@ class BraveAppMenuModel : public AppMenuModel {
   // to another location.
   void RemoveUpstreamMenus();
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   std::unique_ptr<ui::ButtonMenuItemModel> sidebar_show_option_model_;
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 };
 
 #endif  // BRAVE_BROWSER_UI_TOOLBAR_BRAVE_APP_MENU_MODEL_H_
