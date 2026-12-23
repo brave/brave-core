@@ -18,6 +18,7 @@ class QuickSearchOrderTests: XCTestCase {
     Preferences.Search.disabledEngines.reset()
     Preferences.Search.quickSearchOrder.reset()
     Preferences.Search.quickSearchDisabled.reset()
+    Preferences.Search.quickSearchLegacyMigrationCompleted.reset()
   }
 
   // MARK: - Helpers
