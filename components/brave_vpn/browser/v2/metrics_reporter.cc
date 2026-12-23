@@ -18,7 +18,6 @@
 #include "base/time/time.h"
 #include "base/types/to_address.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
-#include "brave/components/constants/pref_names.h"
 #include "brave/components/misc_metrics/uptime_monitor.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/p3a_utils/feature_usage.h"
@@ -57,7 +56,7 @@ MetricsReporter::MetricsReporter(
 {
   pref_change_registrar_.Init(profile_prefs);
   pref_change_registrar_.Add(
-      kNewTabPageShowBraveVPN,
+      prefs::kNewTabPageShowBraveVPN,
       base::BindRepeating(&MetricsReporter::HandleShowWidgetChange,
                           base::Unretained(this)));
   RecordAllMetrics(false);
@@ -188,7 +187,7 @@ void MetricsReporter::ReplayAgentMetrics(const base::FilePath& /*pma_file*/) {
 
 void MetricsReporter::HandleShowWidgetChange() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (!profile_prefs_->GetBoolean(kNewTabPageShowBraveVPN)) {
+  if (!profile_prefs_->GetBoolean(prefs::kNewTabPageShowBraveVPN)) {
     UMA_HISTOGRAM_BOOLEAN(kHideWidgetHistogramName, true);
   }
 }

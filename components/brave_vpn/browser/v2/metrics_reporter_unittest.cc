@@ -15,7 +15,6 @@
 #include "brave/components/brave_vpn/browser/v2/test/fake_uptime_monitor.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
-#include "brave/components/constants/pref_names.h"
 #include "brave/components/time_period_storage/scoped_timezone_for_testing.h"
 #include "brave/components/time_period_storage/weekly_storage.h"
 #include "build/build_config.h"
@@ -35,8 +34,8 @@ class MetricsReporterTest : public testing::Test {
     task_environment_.AdvanceClock(start_time - base::Time::Now());
 
     brave_vpn::RegisterLocalStatePrefs(local_state_.registry());
-    profile_prefs_.registry()->RegisterBooleanPref(kNewTabPageShowBraveVPN,
-                                                   true);
+    profile_prefs_.registry()->RegisterBooleanPref(
+        prefs::kNewTabPageShowBraveVPN, true);
     reporter_ = std::make_unique<MetricsReporter>(
         &local_state_, &profile_prefs_, uptime_monitor_->GetWeakPtr());
   }
@@ -160,11 +159,11 @@ TEST_F(MetricsReporterTest, WidgetUsage) {
 TEST_F(MetricsReporterTest, HideWidget) {
   histogram_tester_.ExpectTotalCount(kHideWidgetHistogramName, 0);
 
-  profile_prefs_.SetBoolean(kNewTabPageShowBraveVPN, false);
+  profile_prefs_.SetBoolean(prefs::kNewTabPageShowBraveVPN, false);
   histogram_tester_.ExpectUniqueSample(kHideWidgetHistogramName, true, 1);
 
   // Showing the widget again is not reported.
-  profile_prefs_.SetBoolean(kNewTabPageShowBraveVPN, true);
+  profile_prefs_.SetBoolean(prefs::kNewTabPageShowBraveVPN, true);
   histogram_tester_.ExpectTotalCount(kHideWidgetHistogramName, 1);
 }
 
