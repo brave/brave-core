@@ -352,6 +352,31 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         }
     }
 
+    // On wide/tablet screens, cap the single RecyclerView that hosts the stats, favorites
+    // and Brave News items (see BraveNtpAdapter) to match the Figma spec's 640dp max-width
+    // for NTP widgets, same as upstream NewTabPageLayout.onMeasure() does for the search
+    // box via NewTabPageCoordinator.unifyElementWidths(). Mutating the LayoutParams here,
+    // before super.onMeasure() runs the LinearLayout's own measure pass, lets the change
+    // take effect in the same pass. Centering is done with explicit equal side margins
+    // rather than relying on the root's gravity="center", which doesn't reliably apply
+    // per-child horizontal centering to a match_parent RecyclerView here.
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (mRecyclerView != null) {
+            int width = MeasureSpec.getSize(widthMeasureSpec);
+            int maxWidth =
+                    getResources().getDimensionPixelSize(R.dimen.ntp_recycler_view_max_width);
+            int targetWidth = Math.min(width, maxWidth);
+            ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) mRecyclerView.getLayoutParams();
+            params.width = targetWidth;
+            int sideMargin = (width - targetWidth) / 2;
+            params.leftMargin = sideMargin;
+            params.rightMargin = sideMargin;
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
