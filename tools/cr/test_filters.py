@@ -83,13 +83,27 @@ UNDIAGNOSED = (
 )
 
 # A reason's first line: its tag.
-_TAG_LINE = re.compile(r'# #([a-z][a-z0-9-]{0,31})')
+_TAG_MAX_LENGTH = 32
+_TAG_LINE = re.compile(rf'# #([a-z][a-z0-9-]{{0,{_TAG_MAX_LENGTH - 1}}})')
 
 # The reason of the group of entries without one.
 _UNDIAGNOSED_REASON = ['# #undiagnosed', UNDIAGNOSED]
 
 # Reasons are wrapped to keep their lines, `# ` included, within this width.
 _WIDTH = 80
+
+
+def _not_a_tag(tag: str) -> str:
+    """Why `tag`, which `_TAG_LINE` rejects, is not a tag."""
+    length = (
+        f' It is {len(tag)} characters long.'
+        if len(tag) > _TAG_MAX_LENGTH
+        else ''
+    )
+    return (
+        f'#{tag} is not a tag: lowercase letters, digits and hyphens, '
+        f'starting with a letter, up to {_TAG_MAX_LENGTH} characters.{length}'
+    )
 
 
 @functools.cache
@@ -394,10 +408,13 @@ class FilterFile:
                 )
                 continue
             if not group.tag and not self.generated:
-                problems.append(
-                    f'{first}: group {number} has no `# #<tag>` line opening '
-                    'its reason'
+                opening = group.reason[0]
+                why = (
+                    f': {_not_a_tag(opening.removeprefix("# #"))}'
+                    if opening.startswith('# #')
+                    else ' has no `# #<tag>` line opening its reason'
                 )
+                problems.append(f'{first}: group {number}{why}')
             same = seen.setdefault(group._key, number)
             if same != number:
                 problems.append(
@@ -512,10 +529,7 @@ class FilterFile:
         """
         tag = tag.removeprefix('#')
         if not _TAG_LINE.fullmatch(f'# #{tag}'):
-            raise FilterError(
-                f'#{tag} is not a tag: lowercase letters, digits and hyphens, '
-                'starting with a letter, up to 32 characters.'
-            )
+            raise FilterError(_not_a_tag(tag))
         if tag == 'undiagnosed':
             raise FilterError(
                 'No entry joins the undiagnosed group: find its reason first.'
