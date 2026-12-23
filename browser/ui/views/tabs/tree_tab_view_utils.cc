@@ -155,8 +155,8 @@ bool HasUndraggedChildSubtree(const TabStripModel& model,
 
 // Returns the index of the closest tab before |index| that isn't dragged, or
 // kNoTab if there's none.
-int GetUndraggedTabIndexBefore(const std::vector<int>& dragged_indices,
-                               int index) {
+int GetClosestUndraggedTabIndexBefore(const std::vector<int>& dragged_indices,
+                                      int index) {
   for (int i = index - 1; i >= 0; --i) {
     if (!std::ranges::contains(dragged_indices, i)) {
       return i;
@@ -249,7 +249,7 @@ std::optional<TreeTabDragTarget> GetTreeTabDragTarget(
   }
 
   const int above_index =
-      GetUndraggedTabIndexBefore(dragged_indices, below_index);
+      GetClosestUndraggedTabIndexBefore(dragged_indices, below_index);
   if (above_index == TabStripModel::kNoTab || model.IsTabPinned(above_index)) {
     // Siblings of the tab below, or top-level nodes at the end of the strip.
     return TreeTabDragTarget{

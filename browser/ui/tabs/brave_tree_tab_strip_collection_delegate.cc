@@ -877,11 +877,7 @@ BraveTreeTabStripCollectionDelegate::GetDragTargetInsertionPoint(
   // Now the target must be right above the destination.
   CHECK_EQ(*target_index + 1, destination_index);
 
-  auto* target_parent = collection_->GetParentCollection(target, GetPassKey());
-  CHECK(target_parent);
-  CHECK_EQ(target_parent->type(), tabs::TabCollection::Type::TREE_NODE);
-  auto* target_node =
-      static_cast<tabs::TreeTabNodeTabCollection*>(target_parent);
+  auto* target_node = GetParentTreeNodeCollectionOfTab(target);
 
   switch (drag_target.hint) {
     case TreeTabDragHint::kChild:
