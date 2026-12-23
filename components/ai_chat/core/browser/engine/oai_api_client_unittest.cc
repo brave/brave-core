@@ -30,6 +30,7 @@
 #include "mojo/public/cpp/bindings/struct_ptr.h"
 #include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
+#include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -402,6 +403,49 @@ TEST_F(OAIAPIUnitTest, PerformRequest_ResponseOverSizeLimitFails) {
   GenerationResult result = future.Take();
   ASSERT_FALSE(result.has_value());
   EXPECT_EQ(result.error().api_error, mojom::APIError::InternalError);
+}
+
+TEST_F(OAIAPIUnitTest, PerformRequest_ErrorResponseCodes) {
+  const struct {
+    int response_code;
+    mojom::APIError expected_error;
+  } kCases[] = {
+      {net::HTTP_BAD_REQUEST, mojom::APIError::ConnectionIssue},
+      {net::HTTP_UNAUTHORIZED, mojom::APIError::InvalidAPIKey},
+      {net::HTTP_PAYMENT_REQUIRED, mojom::APIError::PaymentRequired},
+      {net::HTTP_TOO_MANY_REQUESTS, mojom::APIError::RateLimitReached},
+      {net::HTTP_INTERNAL_SERVER_ERROR, mojom::APIError::ConnectionIssue},
+      {529, mojom::APIError::ServiceOverloaded},
+  };
+
+  auto model_options =
+      mojom::ModelOptions::NewCustomModelOptions(mojom::CustomModelOptions::New(
+          "test_api_key", 0, 0, 0, "test_system_prompt",
+          GURL("https://test.com"), "test_model"));
+
+  for (const auto& c : kCases) {
+    SCOPED_TRACE(c.response_code);
+    EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+                RequestSSE(_, _, _, _, _, _, _, _))
+        .WillOnce([&](auto, auto, auto, auto, DataReceivedCallback,
+                      ResultCallback result_callback, auto, auto) {
+          std::move(result_callback)
+              .Run(api_request_helper::APIRequestResult(
+                  c.response_code, base::Value(), {}, net::OK, GURL()));
+          return Ticket();
+        });
+
+    base::test::TestFuture<GenerationResult> future;
+    client_->PerformRequest(*model_options, std::vector<OAIMessage>(),
+                            std::nullopt, base::DoNothing(),
+                            future.GetCallback());
+
+    GenerationResult result = future.Take();
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error().api_error, c.expected_error);
+    ASSERT_TRUE(result.error().details);
+    EXPECT_EQ(result.error().details->status_code, c.response_code);
+  }
 }
 
 TEST_F(OAIAPIUnitTest, SerializeOAIMessages) {
