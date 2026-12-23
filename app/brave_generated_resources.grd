@@ -1184,7 +1184,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
           </message>
           <message name="IDS_CXMENU_OPEN_ALL_IN_CONTAINER_COUNT" desc="The label of the 'Open all in container' bookmark folder context menu item, showing the number of bookmarks to open. [ICU Syntax]">
             {COUNT, plural,
-              =1 {Open all (#) in container}
+              =1 {Open in container}
               other {Open all (#) in container}}
           </message>
           <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
@@ -1235,7 +1235,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
           </message>
           <message name="IDS_CXMENU_OPEN_ALL_IN_CONTAINER_COUNT" desc="The label of the 'Open all in container' bookmark folder context menu item, showing the number of bookmarks to open. [ICU Syntax]">
             {COUNT, plural,
-              =1 {Open All (#) in Container}
+              =1 {Open in Container}
               other {Open All (#) in Container}}
           </message>
           <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
