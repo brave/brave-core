@@ -9,7 +9,6 @@
 #include <utility>
 
 #include "base/functional/callback.h"
-#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/types/expected.h"
@@ -160,9 +159,27 @@ class RewriteInPlaceBrowserTest : public InProcessBrowserTest {
   // Returns the text in `frame`'s textarea once the frame's widget has handled
   // its input, which includes the edits that the rewrite sent.
   content::EvalJsResult GetTextareaValue(content::RenderFrameHost* frame) {
-    base::RunLoop().RunUntilIdle();
     content::RunUntilInputProcessed(frame->GetRenderWidgetHost());
     return content::EvalJs(frame, "textarea.value",
+                           content::EXECUTE_SCRIPT_NO_USER_GESTURE);
+  }
+
+  // Waits until the text in `frame`'s textarea is `expected`, and returns it.
+  content::EvalJsResult WaitForTextareaValue(content::RenderFrameHost* frame,
+                                             const std::string& expected) {
+    return content::EvalJs(frame,
+                           content::JsReplace(R"(
+      new Promise(resolve => {
+        const check = () => {
+          if (textarea.value === $1) {
+            resolve(textarea.value);
+          }
+        };
+        check();
+        textarea.addEventListener('input', check);
+      })
+    )",
+                                              expected),
                            content::EXECUTE_SCRIPT_NO_USER_GESTURE);
   }
 
@@ -191,10 +208,7 @@ IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest, RewritesSourceFrame) {
   StreamRewrite("cd");
   CompleteRewrite();
 
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return content::EvalJs(main_frame(), "textarea.value",
-                           content::EXECUTE_SCRIPT_NO_USER_GESTURE) == "abcd";
-  }));
+  ASSERT_EQ("abcd", WaitForTextareaValue(main_frame(), "abcd"));
 }
 
 IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest,
@@ -228,10 +242,7 @@ IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest,
 
   ASSERT_NO_FATAL_FAILURE(StartRewrite(*menu));
   StreamRewrite("ab");
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return content::EvalJs(main_frame(), "textarea.value",
-                           content::EXECUTE_SCRIPT_NO_USER_GESTURE) == "ab";
-  }));
+  ASSERT_EQ("ab", WaitForTextareaValue(main_frame(), "ab"));
 
   ASSERT_NO_FATAL_FAILURE(FocusTextarea(subframe()));
   StreamRewrite("cd");
