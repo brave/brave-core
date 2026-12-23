@@ -89,7 +89,9 @@ public class BravePermissionAccountConnectionAdapter
         View view = inflater.inflate(R.layout.brave_wallet_accounts_list_item, parent, false);
         mAccountsWithPermissions = mDelegate.getAccountsWithPermissions();
         mSelectedAccount = mDelegate.getSelectedAccount();
-        return new ViewHolder(view);
+        ViewHolder viewHolder = new ViewHolder(view);
+        viewHolder.accountAction.setOnClickListener(v -> onAccountActionClicked(viewHolder));
+        return viewHolder;
     }
 
     @Override
@@ -101,11 +103,8 @@ public class BravePermissionAccountConnectionAdapter
                 mExecutor, mHandler, holder.iconImg, accountInfo, true, false);
 
         int connectionButtonText;
-        final boolean hasPermission = hasPermission(accountInfo.address);
-        final boolean isConnected =
-                mSelectedAccount != null && accountInfo.address.equals(mSelectedAccount.address);
-        if (hasPermission) {
-            if (isConnected) {
+        if (hasPermission(accountInfo.address)) {
+            if (isConnected(accountInfo)) {
                 connectionButtonText = R.string.fragment_connect_account_disconnect;
             } else {
                 connectionButtonText = R.string.fragment_connect_account_switch;
@@ -115,20 +114,24 @@ public class BravePermissionAccountConnectionAdapter
         }
         holder.accountAction.setText(
                 holder.accountAction.getContext().getResources().getString(connectionButtonText));
-
         holder.accountAction.setVisibility(View.VISIBLE);
-        holder.accountAction.setOnClickListener(
-                v -> {
-                    if (hasPermission) {
-                        if (isConnected) {
-                            mDelegate.disconnectAccount(accountInfo);
-                        } else {
-                            mDelegate.switchAccount(accountInfo);
-                        }
-                    } else {
-                        mDelegate.connectAccount(accountInfo);
-                    }
-                });
+    }
+
+    private void onAccountActionClicked(ViewHolder holder) {
+        final int position = holder.getBindingAdapterPosition();
+        if (position == RecyclerView.NO_POSITION) {
+            return;
+        }
+        final AccountInfo accountInfo = mAccountInfoArray[position];
+        if (hasPermission(accountInfo.address)) {
+            if (isConnected(accountInfo)) {
+                mDelegate.disconnectAccount(accountInfo);
+            } else {
+                mDelegate.switchAccount(accountInfo);
+            }
+        } else {
+            mDelegate.connectAccount(accountInfo);
+        }
     }
 
     @Override
@@ -150,6 +153,10 @@ public class BravePermissionAccountConnectionAdapter
         }
 
         return false;
+    }
+
+    private boolean isConnected(AccountInfo accountInfo) {
+        return mSelectedAccount != null && accountInfo.address.equals(mSelectedAccount.address);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
