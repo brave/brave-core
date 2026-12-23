@@ -1160,12 +1160,32 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
 
     sql::Statement insert_or_update_statement;
     bool exists = existing_ids_set.contains(content->uuid);
+    // A page has the same uuid in every conversation it's attached to, but can
+    // only be saved with one.
+    if (!exists && GetConversationUuidForAssociatedContent(content->uuid)) {
+      continue;
+    }
     // Each new entry saves every content of the conversation again, mostly
     // unchanged, so only a change moves the modified time of the entry that
     // the content belongs to.
     const bool changed =
         !exists ||
         IsAssociatedContentChanged(conversation_uuid, *content, content_text);
+    // Workspaces are restored in the order of their rows, so replace the row to
+    // keep them in the order given.
+    if (exists && content->content_type == mojom::ContentType::Workspace) {
+      static constexpr char kDeleteWorkspaceQuery[] =
+          "DELETE FROM associated_content WHERE uuid=? AND conversation_uuid=?";
+      sql::Statement delete_statement(
+          GetDB().GetCachedStatement(SQL_FROM_HERE, kDeleteWorkspaceQuery));
+      CHECK(delete_statement.is_valid());
+      delete_statement.BindString(0, content->uuid);
+      delete_statement.BindString(1, conversation_uuid);
+      if (!delete_statement.Run()) {
+        return false;
+      }
+      exists = false;
+    }
     if (exists) {
       DVLOG(4) << "Updating associated content for conversation "
                << conversation_uuid << " with id " << content->uuid;

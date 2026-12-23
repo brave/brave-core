@@ -121,8 +121,12 @@ class AssociatedContentManager : public ToolProvider,
   void ClearContent();
 
   // Associates all content which hasn't been associated with a turn with
-  // |turn|. Note: |turn| must have a non-empty |uuid| field.
-  void AssociateUnsentContentWithTurn(const mojom::ConversationTurnPtr& turn);
+  // |turn|. Returns whether there was any. Note: |turn| must have a non-empty
+  // |uuid| field.
+  bool AssociateUnsentContentWithTurn(const mojom::ConversationTurnPtr& turn);
+  // Makes the content associated with any of |turn_uuids| unsent again.
+  void DissociateContentFromTurns(
+      const base::flat_set<std::string>& turn_uuids);
 
   // Associates the content with |content_uuid| with the turn with |turn_uuid|,
   // e.g. content a tool added during an assistant turn. Returns false (and does

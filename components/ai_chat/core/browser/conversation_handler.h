@@ -739,9 +739,10 @@ class ConversationHandler : public mojom::ConversationHandler,
   mojom::SuggestionGenerationStatus suggestion_generation_status_ =
       mojom::SuggestionGenerationStatus::None;
 
-  // When this is true, the most recent content retrieval was different to the
-  // previous one.
+  // Whether the content has changed since observers last saved it.
   bool is_content_different_ = true;
+  // The entries removed since one was last added, which may be one of them.
+  base::flat_set<std::string> removed_entry_uuids_;
   // Incremented as each generation loop starts, and when it's stopped, so that
   // a loop stopped while it waits for its tools or page content doesn't
   // generate.

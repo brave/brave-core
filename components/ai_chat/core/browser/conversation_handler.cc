@@ -2826,6 +2826,9 @@ void ConversationHandler::OnConversationEntryRemoved(
   if (!entry_uuid.has_value()) {
     return;
   }
+  // The content saved with the entry is removed too, but may still be in use.
+  is_content_different_ = true;
+  removed_entry_uuids_.insert(*entry_uuid);
   for (auto& observer : observers_) {
     observer.OnConversationEntryRemoved(this, entry_uuid.value());
   }
@@ -2833,8 +2836,12 @@ void ConversationHandler::OnConversationEntryRemoved(
 
 void ConversationHandler::OnConversationEntryAdded(
     mojom::ConversationTurnPtr& entry) {
-  if (entry->character_type == mojom::CharacterType::HUMAN) {
-    associated_content_manager_->AssociateUnsentContentWithTurn(entry);
+  removed_entry_uuids_.erase(*entry->uuid);
+  associated_content_manager_->DissociateContentFromTurns(
+      std::exchange(removed_entry_uuids_, {}));
+  if (entry->character_type == mojom::CharacterType::HUMAN &&
+      associated_content_manager_->AssociateUnsentContentWithTurn(entry)) {
+    is_content_different_ = true;
   }
 
   // Only notify about staged entries once we have the first staged entry

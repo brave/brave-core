@@ -489,17 +489,27 @@ void AssociatedContentManager::ClearContent() {
   }
 }
 
-void AssociatedContentManager::AssociateUnsentContentWithTurn(
+bool AssociatedContentManager::AssociateUnsentContentWithTurn(
     const mojom::ConversationTurnPtr& turn) {
   CHECK(turn->uuid.has_value());
 
+  bool associated = false;
   for (const auto& content : content_delegates_) {
     if (content_uuid_to_conversation_turns_.contains(content->uuid())) {
       continue;
     }
     content_uuid_to_conversation_turns_[content->uuid()] = {
         .turn_uuid = turn->uuid.value()};
+    associated = true;
   }
+  return associated;
+}
+
+void AssociatedContentManager::DissociateContentFromTurns(
+    const base::flat_set<std::string>& turn_uuids) {
+  base::EraseIf(content_uuid_to_conversation_turns_, [&](const auto& entry) {
+    return turn_uuids.contains(entry.second.turn_uuid);
+  });
 }
 
 bool AssociatedContentManager::AssociateContentWithTurn(

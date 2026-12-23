@@ -1761,6 +1761,28 @@ TEST_P(AIChatDatabaseTest, WorkspacesKeepTheOrderTheyWereAttachedIn) {
   EXPECT_THAT(uuids, testing::ElementsAre("c", "a", "b"));
 }
 
+// A page can be attached to several conversations under the same uuid.
+TEST_P(AIChatDatabaseTest, ContentSavedWithAnotherConversationIsSkipped) {
+  auto make_content = [](const std::string& uuid, const std::string& entry) {
+    return mojom::AssociatedContent::New(
+        uuid, mojom::ContentType::PageContent, "page title", 1,
+        GURL("https://example.com/page"), 100, entry, false);
+  };
+  for (const std::string conversation : {"first", "second"}) {
+    auto entry = std::move(CreateSampleChatHistory(1u)[0]);
+    std::vector<mojom::AssociatedContentPtr> contents;
+    contents.push_back(make_content("shared", *entry->uuid));
+    contents.push_back(make_content(conversation, *entry->uuid));
+    EXPECT_TRUE(db_->AddConversation(
+        mojom::Conversation::New(conversation, "title", base::Time::Now(), true,
+                                 std::nullopt, 0, 0, false,
+                                 std::move(contents)),
+        {"text", "text"}, std::move(entry)));
+  }
+  EXPECT_EQ(db_->GetConversationUuidForAssociatedContent("shared"), "first");
+  EXPECT_EQ(db_->GetConversationUuidForAssociatedContent("second"), "second");
+}
+
 TEST_P(AIChatDatabaseTest, DeleteAllDataAndGetWorkspaceUrls) {
   const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
   auto history = CreateSampleChatHistory(1u, -1);
