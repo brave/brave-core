@@ -254,7 +254,12 @@ function Conversation(props: ConversationProps) {
           )}
 
           {currentErrorElement && (
-            <div className={styles.promptContainer}>{currentErrorElement}</div>
+            <div
+              className={styles.promptContainer}
+              data-testid='conversation-error'
+            >
+              {currentErrorElement}
+            </div>
           )}
 
           {shouldShowStorageNotice && (

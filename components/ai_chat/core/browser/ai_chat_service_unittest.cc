@@ -106,7 +106,7 @@ class MockNotificationDelegate : public AIChatService::NotificationDelegate {
               ShowCompletionNotification,
               (const std::string& conversation_uuid,
                const std::u16string& conversation_title,
-               bool needs_approval),
+               mojom::ConversationGenerationState state),
               (override));
   MOCK_METHOD(void,
               CloseCompletionNotification,
@@ -967,7 +967,7 @@ TEST_P(AIChatServiceUnitTest,
               std::move(done_callback)
                   .Run(base::ok(EngineConsumer::GenerationResultData(
                       mojom::ConversationEntryEvent::NewCompletionEvent(
-                          mojom::CompletionEvent::New("")),
+                          mojom::CompletionEvent::New("Response")),
                       std::nullopt /* model_key */)));
             },
             std::move(done_callback));
@@ -3202,6 +3202,56 @@ TEST_P(AIChatServiceUnitTest, GenerationState_SuccessAfterFailureIsNotFailed) {
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 }
 
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_FailedStaysLoadedWithItsErrorUntilViewed) {
+  // Without history the conversation is removed on unload.
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+  task_environment_.FastForwardBy(base::Seconds(10));
+  ASSERT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 1u);
+  EXPECT_EQ(handler->current_error(), mojom::APIError::RateLimitReached);
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateVisibleConversationClient(handler);
+  }));
+  client.reset();
+  task_environment_.FastForwardBy(base::Seconds(10));
+  EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_DisablingStorageDropsFailedConversation) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
+    task_environment_.FastForwardBy(base::Seconds(10));
+  }));
+  EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
+}
+
 TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingPermission) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
@@ -3489,7 +3539,10 @@ TEST_P(AIChatServiceUnitTest, Notification_TriggersOnBackgroundCompletion) {
   auto resolve = StartGeneration(handler, *client_);
   testing::Mock::VerifyAndClearExpectations(notifications);
 
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
@@ -3500,8 +3553,10 @@ TEST_P(AIChatServiceUnitTest, Notification_NeedsApprovalOnToolRequest) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_, ToolUseNeedingPermission());
-  EXPECT_CALL(*notifications,
-              ShowCompletionNotification(uuid, _, /*needs_approval=*/true));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kAwaitingPermission));
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kAwaitingPermission,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
@@ -3512,6 +3567,59 @@ TEST_P(AIChatServiceUnitTest, Notification_NeedsApprovalOnToolRequest) {
       .WillOnce(base::test::RunOnceClosure(closed.GetCallback()));
   auto client = CreateVisibleConversationClient(handler);
   ASSERT_TRUE(closed.Wait());
+}
+
+TEST_P(AIChatServiceUnitTest, Notification_FailedWhenGenerationErrors) {
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  // Text streamed before the error doesn't make it a completed response.
+  auto resolve = StartGeneration(handler, *client_, Answer());
+  EXPECT_CALL(*notifications,
+              ShowCompletionNotification(
+                  uuid, _, mojom::ConversationGenerationState::kFailed));
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateVisibleConversationClient(handler);
+  }));
+}
+
+TEST_P(AIChatServiceUnitTest, Notification_NotFailedWhenAutoRetrySucceeds) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kAIChat, {{"max_connection_issue_retries", "1"}});
+  auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
+  EXPECT_CALL(*notifications, ShowCompletionNotification).Times(0);
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+
+  base::test::TestFuture<EngineConsumer::GenerationCompletedCallback> retry;
+  EXPECT_CALL(*static_cast<MockEngineConsumer*>(handler->GetEngineForTesting()),
+              GenerateAssistantResponse)
+      .WillOnce(testing::WithArg<7>(
+          [&](EngineConsumer::GenerationCompletedCallback callback) {
+            retry.SetValue(std::move(callback));
+          }));
+  std::move(resolve).Run(base::unexpected(mojom::APIError::ConnectionIssue));
+  auto resolve_retry = retry.Take();
+  testing::Mock::VerifyAndClearExpectations(notifications);
+
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
+      base::BindOnce(&CompleteGeneration, std::move(resolve_retry)));
 }
 
 TEST_P(AIChatServiceUnitTest, Notification_NotTriggeredWhenViewed) {
@@ -3534,7 +3642,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseWhenDisablingStorageDropsIt) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification).Times(0);
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
@@ -3554,7 +3665,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnVisibleBind) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
@@ -3577,7 +3691,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnDirectHandlerBind) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
@@ -3595,7 +3712,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnDelete) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
@@ -3610,7 +3730,10 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseWhenGenerationRestarts) {
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
   auto resolve = StartGeneration(handler, *client_);
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification).Times(0);
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
@@ -3630,7 +3753,10 @@ TEST_P(AIChatServiceUnitTest, GenerationState_HiddenClientDoesNotView) {
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   auto client = CreateVisibleConversationClient(handler);
   auto resolve = StartGeneration(handler, *client_);
 
@@ -3649,7 +3775,10 @@ TEST_P(AIChatServiceUnitTest, GenerationState_HiddenBindKeepsNotViewed) {
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification).Times(0);
   auto resolve = StartGeneration(handler, *client_);
   ExpectGenerationState(
@@ -3677,7 +3806,10 @@ TEST_P(AIChatServiceUnitTest,
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
   ConversationHandler* handler = CreateConversation();
   const std::string uuid = handler->get_conversation_uuid();
-  EXPECT_CALL(*notifications, ShowCompletionNotification(uuid, _, false));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          uuid, _, mojom::ConversationGenerationState::kCompletedNotViewed));
   EXPECT_CALL(*notifications, CloseCompletionNotification(uuid));
   auto client = CreateConversationClient(handler);
   client->SetVisible(false);
@@ -3694,8 +3826,10 @@ TEST_P(AIChatServiceUnitTest,
 TEST_P(AIChatServiceUnitTest,
        GenerationState_AwaitingPermission_WhenHiddenClientToolNeedsPermission) {
   auto* notifications = SetMockNotificationDelegate(*ai_chat_service_);
-  EXPECT_CALL(*notifications,
-              ShowCompletionNotification(_, _, /*needs_approval=*/true));
+  EXPECT_CALL(
+      *notifications,
+      ShowCompletionNotification(
+          _, _, mojom::ConversationGenerationState::kAwaitingPermission));
 
   // e.g. a tab's side panel while another tab is active.
   ConversationHandler* handler = CreateConversation();
