@@ -4,9 +4,9 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { injectStyle } from '//resources/brave/lit_overriding.js'
-import { css } from '//resources/lit/v3_0/lit.rollup.js'
+import { css } from 'third_party/lit/v3_0/lit.rollup.js'
 import { PowerBookmarksService } from './power_bookmarks_service.js';
-import type { BookmarksTreeNode } from './bookmarks.mojom-webui.js';
+import type { BookmarksTreeNode } from 'chrome/browser/ui/webui/side_panel/bookmarks/bookmarks.mojom-webui.js';
 
 import { PowerBookmarksListElement } from './power_bookmarks_list-chromium.js'
 
