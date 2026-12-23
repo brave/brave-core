@@ -894,6 +894,7 @@ if (!is_android) {
     deps = [
       ":browser_test_support",
       "//brave:packed_resources",
+      "//brave/browser/ui/peek:interactive_ui_tests",
       "//brave/browser/ui/sidebar:interactive_ui_tests",
       "//brave/browser/ui/views/frame/vertical_tabs:interactive_ui_tests",
       "//brave/browser/ui/views/tabs/dragging:interactive_ui_tests",
