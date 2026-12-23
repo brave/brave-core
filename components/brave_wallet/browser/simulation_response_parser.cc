@@ -768,7 +768,7 @@ bool IsNativeTransferLog(const Log& log) {
 
 // Whether `log` is the event `topic` with `topic_count` topics.
 bool IsEvent(const Log& log, std::string_view topic, size_t topic_count) {
-  return log.topics.size() == topic_count &&
+  return !log.topics.empty() && log.topics.size() == topic_count &&
          base::EqualsCaseInsensitiveASCII(log.topics[0], topic);
 }
 

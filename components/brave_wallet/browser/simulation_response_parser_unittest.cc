@@ -2660,7 +2660,8 @@ TEST(SimulationResponseParserUnitTest,
 
 TEST(SimulationResponseParserUnitTest, EthSimulateV1MalformedLogsSkipped) {
   auto assets = GetAssets(
-      {MakeLog(
+      {MakeLog(kToken, {}, Word("0x1")),
+       MakeLog(
            kToken,
            {Topic("Transfer(address,address,uint256)"), "0x1", Word(kAccount)},
            Word("0x1")),
