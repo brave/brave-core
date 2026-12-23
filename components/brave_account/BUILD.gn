@@ -36,6 +36,7 @@ source_set("brave_account") {
     "flows/log_out.h",
     "flows/login.cc",
     "flows/login.h",
+    "flows/make_error.h",
     "flows/make_request.h",
     "flows/register.cc",
     "flows/register.h",
@@ -55,7 +56,6 @@ source_set("brave_account") {
     "prefs.h",
     "state_base.cc",
     "state_base.h",
-    "state_internal.h",
   ]
 
   # brave_account_ui_base.h includes brave_account_constants.h.

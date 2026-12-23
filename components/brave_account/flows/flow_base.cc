@@ -32,6 +32,19 @@ std::string FlowBase::Decrypt(const std::string& base64) const {
   return encryption_.Decrypt(base64);
 }
 
+std::string FlowBase::GetDecryptedVerificationToken(
+    mojom::VerificationIntentPtr intent) const {
+  return Decrypt(account_state_prefs_->GetVerificationToken(std::move(intent)));
+}
+
+std::string FlowBase::GetDecryptedAuthenticationToken() const {
+  const auto encrypted_authentication_token =
+      account_state_prefs_->GetAuthenticationToken();
+  CHECK(!encrypted_authentication_token.empty());
+
+  return Decrypt(encrypted_authentication_token);
+}
+
 void FlowBase::RemoveRequestHandle(
     std::list<endpoint_client::RequestHandle>::iterator slot) {
   in_flight_.erase(slot);

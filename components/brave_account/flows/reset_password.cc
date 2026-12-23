@@ -12,19 +12,24 @@
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_account/brave_account_utils.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/reset_password.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
+
+using Error = mojom::ResetPasswordError;
+using enum internal::ClientErrorCodeOf<Error>;
+using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
 
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
 using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
+using internal::ToServerError;
 
 void ResetPassword::Step1(
     const std::string& email,
@@ -48,10 +53,9 @@ void ResetPassword::Step2(
     mojom::Authentication::ResetPasswordStep2Callback callback) {
   CHECK(!code.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ResetPasswordError>(
-          mojom::VerificationIntent::NewLoggedOutIntent(
-              mojom::LoggedOutVerificationIntent::kResetPassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedOutIntent(
+          mojom::LoggedOutVerificationIntent::kResetPassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
@@ -70,10 +74,9 @@ void ResetPassword::Step3(
     mojom::Authentication::ResetPasswordStep3Callback callback) {
   CHECK(!blinded_message.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ResetPasswordError>(
-          mojom::VerificationIntent::NewLoggedOutIntent(
-              mojom::LoggedOutVerificationIntent::kResetPassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedOutIntent(
+          mojom::LoggedOutVerificationIntent::kResetPassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
@@ -95,10 +98,9 @@ void ResetPassword::Step4(
   CHECK(!serialized_record.empty());
   CHECK(!email.empty());
 
-  auto verification_token =
-      GetDecryptedVerificationToken<mojom::ResetPasswordError>(
-          mojom::VerificationIntent::NewLoggedOutIntent(
-              mojom::LoggedOutVerificationIntent::kResetPassword));
+  auto verification_token = GetDecryptedVerificationToken<Error>(
+      mojom::VerificationIntent::NewLoggedOutIntent(
+          mojom::LoggedOutVerificationIntent::kResetPassword));
   if (!verification_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(verification_token).error()));
@@ -117,10 +119,8 @@ void ResetPassword::OnStep1(
     mojom::Authentication::ResetPasswordStep1Callback callback,
     endpoints::VerifyInit::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ResetPasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ResetPasswordServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -132,8 +132,7 @@ void ResetPassword::OnStep1(
           // expected<SuccessBody, [ErrorBody            ]> ==>
           // expected<SuccessBody, [ResetPasswordErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ResetPasswordError>(
-                status_code, std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
           // expected<[ResetPasswordStep1ResultPtr], ResetPasswordErrorPtr>
@@ -141,19 +140,13 @@ void ResetPassword::OnStep1(
                         -> base::expected<mojom::ResetPasswordStep1ResultPtr,
                                           mojom::ResetPasswordErrorPtr> {
             if (success_body.verification_token.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ResetPasswordError>(
-                      status_code,
-                      mojom::ResetPasswordServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             if (encrypted_verification_token =
                     Encrypt(success_body.verification_token);
                 encrypted_verification_token.empty()) {
-              return base::unexpected(
-                  MakeClientError<mojom::ResetPasswordError>(
-                      mojom::ResetPasswordClientErrorCode::
-                          kVerificationTokenEncryptionFailed));
+              return MakeClientError<Error>(kVerificationTokenEncryptionFailed);
             }
 
             return mojom::ResetPasswordStep1Result::New();
@@ -177,10 +170,8 @@ void ResetPassword::OnStep2(
     mojom::Authentication::ResetPasswordStep2Callback callback,
     endpoints::VerifyComplete::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ResetPasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ResetPasswordServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -192,8 +183,7 @@ void ResetPassword::OnStep2(
           // expected<SuccessBody, [ErrorBody         ]> ==>
           // expected<SuccessBody, [ResetPasswordError]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ResetPasswordError>(
-                status_code, std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
           // expected<[ResetPasswordStep2ResultPtr], ResetPasswordErrorPtr>
@@ -201,10 +191,7 @@ void ResetPassword::OnStep2(
                         -> base::expected<mojom::ResetPasswordStep2ResultPtr,
                                           mojom::ResetPasswordErrorPtr> {
             if (success_body.email.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ResetPasswordError>(
-                      status_code,
-                      mojom::ResetPasswordServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             email = std::move(success_body.email);
@@ -228,10 +215,8 @@ void ResetPassword::OnStep3(
     mojom::Authentication::ResetPasswordStep3Callback callback,
     endpoints::PasswordInit::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ResetPasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ResetPasswordServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -241,8 +226,7 @@ void ResetPassword::OnStep3(
           // expected<SuccessBody, [ErrorBody       ]> ==>
           // expected<SuccessBody, [ResetPasswordErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ResetPasswordError>(
-                status_code, std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
           // expected<[ResetPasswordStep3ResultPtr], ResetPasswordErrorPtr>
@@ -250,10 +234,7 @@ void ResetPassword::OnStep3(
                         -> base::expected<mojom::ResetPasswordStep3ResultPtr,
                                           mojom::ResetPasswordErrorPtr> {
             if (success_body.serialized_response.empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ResetPasswordError>(
-                      status_code,
-                      mojom::ResetPasswordServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             return mojom::ResetPasswordStep3Result::New(
@@ -268,10 +249,8 @@ void ResetPassword::OnStep4(
     const std::string& email,
     endpoints::PasswordFinalize::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::ResetPasswordError>(
-            response.status_code.value_or(response.net_error),
-            mojom::ResetPasswordServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -283,8 +262,7 @@ void ResetPassword::OnStep4(
           // expected<SuccessBody, [ErrorBody       ]> ==>
           // expected<SuccessBody, [ResetPasswordErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::ResetPasswordError>(
-                status_code, std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
           // expected<[ResetPasswordStep4ResultPtr], ResetPasswordErrorPtr>
@@ -293,19 +271,14 @@ void ResetPassword::OnStep4(
                                           mojom::ResetPasswordErrorPtr> {
             if (!success_body.auth_token.is_string() ||
                 success_body.auth_token.GetString().empty()) {
-              return base::unexpected(
-                  MakeServerError<mojom::ResetPasswordError>(
-                      status_code,
-                      mojom::ResetPasswordServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             if (encrypted_authentication_token =
                     Encrypt(success_body.auth_token.GetString());
                 encrypted_authentication_token.empty()) {
-              return base::unexpected(
-                  MakeClientError<mojom::ResetPasswordError>(
-                      mojom::ResetPasswordClientErrorCode::
-                          kAuthenticationTokenEncryptionFailed));
+              return MakeClientError<Error>(
+                  kAuthenticationTokenEncryptionFailed);
             }
 
             return mojom::ResetPasswordStep4Result::New();

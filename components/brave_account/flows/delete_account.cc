@@ -11,25 +11,28 @@
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_account/endpoints/accounts_delete.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/delete_account.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "net/http/http_status_code.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
 
+using Error = mojom::DeleteAccountError;
+using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
+
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
 using endpoints::AccountsDelete;
 using internal::MakeRequest;
 using internal::MakeServerError;
+using internal::ToServerError;
 
 void DeleteAccount::operator()(
     mojom::Authentication::DeleteAccountCallback callback) {
-  auto authentication_token =
-      GetDecryptedAuthenticationToken<mojom::DeleteAccountError>();
+  auto authentication_token = GetDecryptedAuthenticationToken<Error>();
   if (!authentication_token.has_value()) {
     return std::move(callback).Run(
         base::unexpected(std::move(authentication_token).error()));
@@ -50,21 +53,16 @@ void DeleteAccount::OnResponse(
     std::move(callback).Run(mojom::DeleteAccountResult::New());
 
     // LoggedIn ==> LoggedOut (state swap).
-    account_state_prefs_->SetLoggedOut();
-    return;
+    return account_state_prefs_->SetLoggedOut();
   }
 
   if (!response.body || response.body->has_value()) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::DeleteAccountError>(
-            response.status_code.value_or(response.net_error),
-            mojom::DeleteAccountServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
-  std::move(callback).Run(
-      base::unexpected(MakeServerError<mojom::DeleteAccountError>(
-          CHECK_DEREF(response.status_code),
-          std::move(response.body->error()))));
+  std::move(callback).Run(base::unexpected(ToServerError<Error>(
+      CHECK_DEREF(response.status_code), response.body->error())));
 }
 
 }  // namespace brave_account
