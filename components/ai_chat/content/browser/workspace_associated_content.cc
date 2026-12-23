@@ -125,7 +125,7 @@ void AllowFileSystemAccess(content::BrowserContext* browser_context,
 // single folder in site settings.
 constexpr ContentSettingsType kFolderAccessSetting =
     ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION;
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 
 // Returns the URL (workspace://<uuid>) of the workspace whose page or file
 // viewer is served from |origin|, or std::nullopt if neither is.
@@ -301,7 +301,7 @@ void WorkspaceAssociatedContent::AttachWebContents(
   if (HasFolderAccess()) {
     AllowFileSystemAccess(browser_context, GetOrigin());
   }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 
   // Load eagerly so the page can receive its handle and register tools before
   // the user sends a message.
@@ -394,7 +394,7 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
       rfh->GetLastCommittedOrigin(), folder,
       PermissionContext::HandleType::kDirectory,
       PermissionContext::AccessTrigger::kSave);
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 
   // Mint a directory handle for the picked folder, bound to the workspace
   // frame.
@@ -441,7 +441,7 @@ bool WorkspaceAssociatedContent::HasFolderAccess() const {
 #else
   // BLOCK only stops the access from outliving the session.
   return setting != CONTENT_SETTING_ASK;
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 }
 
 void WorkspaceAssociatedContent::OnContentToolsFetched(

@@ -12,11 +12,14 @@
 
 #include "base/memory/scoped_refptr.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom-forward.h"
-#include "content/public/browser/file_system_access_permission_grant.h"
 #include "content/public/browser/webui_config.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "ui/webui/untrusted_web_ui_controller.h"
 #include "url/origin.h"
+
+namespace content {
+class FileSystemAccessPermissionGrant;
+}  // namespace content
 
 namespace ai_chat {
 
