@@ -60,6 +60,10 @@
 #include "brave/components/brave_talk/pref_names.h"
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#include "brave/components/brave_vpn/common/pref_names.h"
+#endif
+
 using brave_shields::prefs::kAdsBlocked;
 using brave_shields::prefs::kFingerprintingBlocked;
 using brave_shields::prefs::kHttpsUpgradesStat;
@@ -132,7 +136,8 @@ base::DictValue GetPreferencesDictionary(PrefService* prefs) {
                 prefs->GetBoolean(brave_talk::prefs::kDisabledByPolicy));
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  pref_data.Set("showBraveVPN", prefs->GetBoolean(kNewTabPageShowBraveVPN));
+  pref_data.Set("showBraveVPN",
+                prefs->GetBoolean(brave_vpn::prefs::kNewTabPageShowBraveVPN));
 #endif
   pref_data.Set(
       "showSearchBox",
@@ -369,7 +374,7 @@ void BraveNewTabMessageHandler::OnJavascriptAllowed() {
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   pref_change_registrar_.Add(
-      kNewTabPageShowBraveVPN,
+      brave_vpn::prefs::kNewTabPageShowBraveVPN,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
 #endif
@@ -487,7 +492,7 @@ void BraveNewTabMessageHandler::HandleSaveNewTabPagePref(
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   } else if (settings_key_input == "showBraveVPN") {
-    settings_key = kNewTabPageShowBraveVPN;
+    settings_key = brave_vpn::prefs::kNewTabPageShowBraveVPN;
 #endif
   } else if (settings_key_input == "showSearchBox") {
     settings_key = brave_search_conversion::prefs::kShowNTPSearchBox;

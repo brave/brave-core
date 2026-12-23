@@ -70,6 +70,7 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
+#include "brave/components/brave_vpn/common/pref_names.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -147,7 +148,7 @@ void NewTabPageInitializer::MigrateProfilePrefs(PrefService* prefs) {
     prefs->SetBoolean(brave_talk::prefs::kNewTabPageShowBraveTalk, false);
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-    prefs->SetBoolean(kNewTabPageShowBraveVPN, false);
+    prefs->SetBoolean(brave_vpn::prefs::kNewTabPageShowBraveVPN, false);
 #endif
   }
   prefs->ClearPref(kNewTabPageHideAllWidgets);

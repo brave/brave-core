@@ -234,8 +234,10 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   (*s_brave_allowlist)[brave_talk::prefs::kNewTabPageShowBraveTalk] =
       settings_api::PrefType::kBoolean;
 #endif
-  (*s_brave_allowlist)[kNewTabPageShowBraveVPN] =
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+  (*s_brave_allowlist)[brave_vpn::prefs::kNewTabPageShowBraveVPN] =
       settings_api::PrefType::kBoolean;
+#endif
   (*s_brave_allowlist)[kNewTabPageShowsOptions] =
       settings_api::PrefType::kNumber;
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)
