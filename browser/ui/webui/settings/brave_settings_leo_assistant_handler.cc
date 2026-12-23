@@ -9,19 +9,23 @@
 #include <vector>
 
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/model_validator.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/prefs.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
 namespace {
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 const std::vector<sidebar::SidebarItem>::const_iterator FindAiChatSidebarItem(
     const std::vector<sidebar::SidebarItem>& items) {
   return std::ranges::find_if(items, [](const auto& item) {
@@ -54,6 +58,7 @@ bool HideLeoAssistantIconIfNot(sidebar::SidebarService* sidebar_service) {
 
   return false;
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace
 
@@ -86,15 +91,20 @@ void BraveLeoAssistantHandler::RegisterMessages() {
 }
 
 void BraveLeoAssistantHandler::OnJavascriptAllowed() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   sidebar_service_observer_.Reset();
   sidebar_service_observer_.Observe(
       sidebar::SidebarServiceFactory::GetForProfile(profile_));
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveLeoAssistantHandler::OnJavascriptDisallowed() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   sidebar_service_observer_.Reset();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 void BraveLeoAssistantHandler::OnItemAdded(const sidebar::SidebarItem& item,
                                            size_t index) {
   if (item.built_in_item_type ==
@@ -110,6 +120,7 @@ void BraveLeoAssistantHandler::OnItemRemoved(const sidebar::SidebarItem& item,
     NotifyChatUiChanged(false);
   }
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 void BraveLeoAssistantHandler::NotifyChatUiChanged(const bool& is_leo_visible) {
   if (!IsJavascriptAllowed()) {
@@ -120,12 +131,13 @@ void BraveLeoAssistantHandler::NotifyChatUiChanged(const bool& is_leo_visible) {
 
 void BraveLeoAssistantHandler::HandleToggleLeoIcon(
     const base::ListValue& args) {
-  auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile_);
-
   AllowJavascript();
+#if BUILDFLAG(ENABLE_SIDEBAR)
+  auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile_);
   if (!ShowLeoAssistantIconVisibleIfNot(service)) {
     HideLeoAssistantIconIfNot(service);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveLeoAssistantHandler::HandleValidateModelEndpoint(
@@ -159,20 +171,26 @@ void BraveLeoAssistantHandler::HandleValidateModelEndpoint(
 
 void BraveLeoAssistantHandler::HandleGetLeoIconVisibility(
     const base::ListValue& args) {
+  AllowJavascript();
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile_);
   const auto hidden_items = service->GetHiddenDefaultSidebarItems();
-  AllowJavascript();
   ResolveJavascriptCallback(
       args[0], !std::ranges::contains(
                    hidden_items, sidebar::SidebarItem::BuiltInItemType::kChatUI,
                    &sidebar::SidebarItem::built_in_item_type));
+#else
+  ResolveJavascriptCallback(args[0], base::Value(false));
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveLeoAssistantHandler::HandleResetLeoData(const base::ListValue& args) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* sidebar_service =
       sidebar::SidebarServiceFactory::GetForProfile(profile_);
 
   ShowLeoAssistantIconVisibleIfNot(sidebar_service);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   ai_chat::AIChatService* service =
       ai_chat::AIChatServiceFactory::GetForBrowserContext(profile_);

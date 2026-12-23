@@ -13,12 +13,11 @@
 #include "brave/browser/misc_metrics/profile_misc_metrics_service.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service_factory.h"
 #include "brave/browser/ui/brave_pages.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_metrics.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/constants/url_constants.h"
 #include "brave/components/constants/webui_url_constants.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
@@ -32,6 +31,11 @@
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/controls/button/button_controller.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 AIChatButton::AIChatButton(BrowserWindowInterface* browser)
     : ToolbarButton(base::BindRepeating(&AIChatButton::ButtonPressed,
@@ -51,10 +55,12 @@ AIChatButton::AIChatButton(BrowserWindowInterface* browser)
       views::ButtonController::NotifyAction::kOnPress);
   GetViewAccessibility().SetHasPopup(ax::mojom::HasPopup::kMenu);
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (auto* sidebar_controller =
           sidebar::SidebarController::From(base::to_address(browser_))) {
     sidebar_model_observation_.Observe(sidebar_controller->model());
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 AIChatButton::~AIChatButton() = default;
@@ -66,10 +72,12 @@ void AIChatButton::OnThemeChanged() {
   UpdateButtonHighlight();
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 void AIChatButton::OnActiveIndexChanged(std::optional<size_t> /*old_index*/,
                                         std::optional<size_t> /*new_index*/) {
   UpdateButtonHighlight();
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 void AIChatButton::ButtonPressed() {
   auto* prefs = browser_->GetProfile()->GetOriginalProfile()->GetPrefs();
@@ -148,6 +156,7 @@ bool AIChatButton::IsCommandIdChecked(int command_id) const {
 }
 
 bool AIChatButton::ShouldHighlight() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* sidebar_controller =
       sidebar::SidebarController::From(base::to_address(browser_));
   if (!sidebar_controller) {
@@ -157,6 +166,9 @@ bool AIChatButton::ShouldHighlight() const {
   const auto index = sidebar_controller->model()->GetIndexOf(
       sidebar::SidebarItem::BuiltInItemType::kChatUI);
   return index.has_value() && sidebar_controller->IsActiveIndex(index);
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void AIChatButton::UpdateButtonHighlight() {

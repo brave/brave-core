@@ -38,6 +38,7 @@
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
@@ -160,12 +161,15 @@
 #include "brave/browser/ui/focus_mode/focus_mode_features.h"
 #include "brave/browser/ui/page_info/features.h"
 #include "brave/browser/ui/screenshot/features.h"
-#include "brave/components/sidebar/common/features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PEEK)
 #include "brave/browser/ui/peek/peek_features.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
 
@@ -1189,7 +1193,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 #define BRAVE_SCREENSHOT_FEATURE_ENTRY
 #endif
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
 #define BRAVE_SIDEBAR_WEB_PANEL_FEATURE_ENTRY                  \
   EXPAND_FEATURE_ENTRIES({                                     \
       "sidebar-web-panel",                                     \
@@ -1200,7 +1204,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   })
 #else
 #define BRAVE_SIDEBAR_WEB_PANEL_FEATURE_ENTRY
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if defined(TOOLKIT_VIEWS)
 #define BRAVE_SPLIT_VIEW_LINK_FEATURE_ENTRY                                 \

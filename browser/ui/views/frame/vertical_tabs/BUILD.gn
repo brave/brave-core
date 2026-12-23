@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/tabs//buildflags/buildflags.gni")
 import("//build/config/ozone.gni")
 import("//build/config/ui.gni")
@@ -70,8 +71,7 @@ source_set("browser_tests") {
     "//brave/browser/ui/tabs:tab_strip",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame",
-    "//brave/browser/ui/views/sidebar",
-    "//brave/components/sidebar/browser",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/tabs",
     "//cc/paint",
     "//chrome/browser",
@@ -108,6 +108,13 @@ source_set("browser_tests") {
     "//ui/views",
     "//ui/views:test_support",
   ]
+
+  if (enable_sidebar) {
+    deps += [
+      "//brave/browser/ui/views/sidebar",
+      "//brave/components/sidebar/browser",
+    ]
+  }
 
   if (is_win) {
     deps += [ "//chrome/browser/ui/views/frame:browser_frame_view_win" ]

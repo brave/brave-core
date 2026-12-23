@@ -29,7 +29,6 @@
 #include "brave/browser/ui/views/frame/layout/brave_browser_view_tabbed_layout_impl.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
-#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/browser/ui/views/tabs/brave_new_tab_button.h"
 #include "brave/browser/ui/views/tabs/brave_tab_container.h"
@@ -38,7 +37,7 @@
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/constants/pref_names.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "cc/paint/display_item_list.h"
 #include "chrome/browser/profiles/profile.h"
@@ -98,6 +97,11 @@
 #include "ui/views/paint_info.h"
 #include "ui/views/test/views_test_utils.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/ui/view_ids.h"
@@ -2894,6 +2898,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
   EXPECT_TRUE(region->IsVerticalTabStripLeading());
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // The sidebar must be a prior sibling of the vertical tab strip so the strip
 // is drawn over it.
 IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
@@ -2929,6 +2934,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
   SetOnRight(false);
   EXPECT_GE(sidebar->bounds().x(), region_view()->bounds().right());
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // The upstream strip's reserved width is the region view's preferred width
 // when every guard passes, and 0 once Brave's own vertical tabs take over.

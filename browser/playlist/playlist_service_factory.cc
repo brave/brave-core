@@ -25,6 +25,7 @@
 #include "brave/components/playlist/content/browser/playlist_service.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
@@ -40,14 +41,17 @@
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
 #else
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
 #include "brave/browser/playlist/playlist_data_source.h"
@@ -132,7 +136,7 @@ class PlaylistServiceDelegateImpl : public PlaylistService::Delegate {
   }
 
   void UpdateSidebarState(bool enabled) override {
-#if !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(ENABLE_SIDEBAR)
     auto* service =
         sidebar::SidebarServiceFactory::GetForProfile(profile_.get());
     if (enabled) {
@@ -152,7 +156,7 @@ class PlaylistServiceDelegateImpl : public PlaylistService::Delegate {
         service->RemoveItemAt(iter - visible_items.begin());
       }
     }
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   }
 
  private:
@@ -250,9 +254,9 @@ PlaylistServiceFactory::PlaylistServiceFactory()
     : BrowserContextKeyedServiceFactory(
           "PlaylistService",
           BrowserContextDependencyManager::GetInstance()) {
-#if !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   DependsOn(sidebar::SidebarServiceFactory::GetInstance());
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 PlaylistServiceFactory::~PlaylistServiceFactory() = default;

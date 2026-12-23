@@ -12,10 +12,10 @@
 #include "base/feature_list.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_split_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
@@ -36,6 +36,10 @@
 #include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/common/features.h"
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 BraveTabMenuModel::BraveTabMenuModel(
     ui::SimpleMenuModel::Delegate* delegate,
@@ -185,6 +189,9 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
     return;
   }
 
+  auto* tab = tab_strip_model->GetTabAtIndex(selected_index);
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // The web panel's tab is a plain pinned tab, so upstream offers to split it
   // like any other. It must never join a split. Drop the entry both when the
   // panel is the clicked tab and when it's the active tab, because
@@ -192,13 +199,13 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
   // CommandArrangeSplit is exempt: it only rearranges an existing split and
   // never adds a tab, so it has to keep working on a real split tab while the
   // panel is open beside it.
-  auto* tab = tab_strip_model->GetTabAtIndex(selected_index);
   if (*split_cmd != TabStripModel::CommandArrangeSplit &&
       (sidebar::IsWebPanelTab(tab) ||
        sidebar::IsWebPanelTabActive(tab->GetBrowserWindowInterface()))) {
     RemoveItemAt(split_index);
     return;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // Capture item properties before removal so we can re-insert at the target.
   const auto label = GetLabelAt(split_index);

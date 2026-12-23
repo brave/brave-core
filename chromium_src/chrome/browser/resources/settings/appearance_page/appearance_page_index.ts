@@ -17,7 +17,9 @@ import {
 // settings-appearance-page-index's template by a lit_mangler override (see
 // appearance_page_index.html.ts.lit_mangler.ts).
 import '../brave_appearance_page/tabs.js'
+// <if expr="enable_sidebar">
 import '../brave_appearance_page/sidebar.js'
+// </if>
 
 // Brave's Tabs and Sidebar sections are additional top-level views appended
 // (via a lit_mangler override of appearance_page_index.html.ts) into the
@@ -55,8 +57,14 @@ class SettingsAppearancePageIndexElement extends
         case routes.BASIC:
           // Switch back to the default views in case they are part of
           // search results.
+          // <if expr="enable_sidebar">
           this.$.viewManager.switchViews(
               ['parent', 'tabs', 'sidebar'], 'no-animation', 'no-animation')
+          // </if>
+          // <if expr="not enable_sidebar">
+          this.$.viewManager.switchViews(
+              ['parent', 'tabs'], 'no-animation', 'no-animation')
+          // </if>
           break
         case routes.FONTS:
           this.$.viewManager.switchView(

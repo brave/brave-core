@@ -14,18 +14,13 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/values.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/switches.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_service.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_service_factory.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
@@ -73,6 +68,15 @@
 #include "ui/events/event.h"
 #include "ui/events/event_constants.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -137,6 +141,7 @@ void PinnedTabResetBrowserTest::ExpectPinnedTabReset(int index,
   EXPECT_EQ(1, pinned->GetController().GetEntryCount());
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // Also enables the web panel feature, to cover the interaction between the
 // web panel's excluded tab and the close-tab shortcut.
 class PinnedTabResetWebPanelBrowserTest : public PinnedTabResetBrowserTest {
@@ -187,6 +192,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetWebPanelBrowserTest,
   EXPECT_FALSE(controller()->ResetToRecordedUrl());
   EXPECT_EQ(3, model()->count());
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest, ShortcutResetsPinnedTab) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());

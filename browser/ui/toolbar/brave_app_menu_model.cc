@@ -32,10 +32,13 @@
 #include "ui/base/ui_base_features.h"
 
 #if defined(TOOLKIT_VIEWS)
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/ui/toolbar/brave_vpn_menu_model.h"
@@ -79,7 +82,7 @@ BraveAppMenuModel::BraveAppMenuModel(
 
 BraveAppMenuModel::~BraveAppMenuModel() = default;
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // static
 sidebar::SidebarService::ShowSidebarOption
 BraveAppMenuModel::ConvertIDCToSidebarShowOptions(int id) {
@@ -95,7 +98,7 @@ BraveAppMenuModel::ConvertIDCToSidebarShowOptions(int id) {
   }
   NOTREACHED();
 }
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 void BraveAppMenuModel::Build() {
   // Customize items after build chromium items.
@@ -214,7 +217,7 @@ void BraveAppMenuModel::BuildBraveProductsSection() {
   }
 #endif
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar::CanUseSidebar(browser())) {
     auto index = GetNextIndexOfBraveProductsSection();
     // Remove above separator as sidebar will add its top & bottom
@@ -251,7 +254,8 @@ void BraveAppMenuModel::BuildBraveProductsSection() {
     InsertSeparatorAt(index++, ui::UPPER_SEPARATOR);
     InsertSeparatorAt(index, ui::SPACING_SEPARATOR);
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
   if (need_separator) {
     InsertSeparatorAt(GetNextIndexOfBraveProductsSection(),
                       ui::NORMAL_SEPARATOR);
@@ -485,7 +489,7 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
 }
 
 void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (id == IDC_SIDEBAR_SHOW_OPTION_ALWAYS ||
       id == IDC_SIDEBAR_SHOW_OPTION_MOUSEOVER ||
       id == IDC_SIDEBAR_SHOW_OPTION_NEVER) {
@@ -494,19 +498,19 @@ void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
     service->SetSidebarShowOption(ConvertIDCToSidebarShowOptions(id));
     return;
   }
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return AppMenuModel::ExecuteCommand(id, event_flags);
 }
 
 bool BraveAppMenuModel::IsCommandIdEnabled(int id) const {
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (id == IDC_SIDEBAR_SHOW_OPTION_ALWAYS ||
       id == IDC_SIDEBAR_SHOW_OPTION_MOUSEOVER ||
       id == IDC_SIDEBAR_SHOW_OPTION_NEVER) {
     return sidebar::CanUseSidebar(browser());
   }
-#endif  // defined(TOOLKIT_VIEWS)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return AppMenuModel::IsCommandIdEnabled(id);
 }

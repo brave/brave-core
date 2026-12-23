@@ -8,6 +8,7 @@
 
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 
@@ -59,7 +60,9 @@ class ClosingLastTabController : public TabStripModelObserver {
   // through the close and re-enter it via TabStripEmpty(). The panel doesn't
   // get to veto a gesture aimed at the user's tabs, so its unload handlers are
   // skipped.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   void MaybeHandleOnlyWebPanelLeft(bool tab_moved_to_other_window);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   const raw_ref<BrowserWindowInterface> browser_;
 

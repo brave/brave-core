@@ -5,6 +5,7 @@
 
 import("//brave/browser/ui/peek/buildflags/buildflags.gni")
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 
 assert(enable_peek)
@@ -69,10 +70,10 @@ source_set("peek") {
 
     deps += [
       "//brave/app:brave_generated_resources_grit",
-      "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views:view_shadow",
       "//brave/components/containers/buildflags",
       "//brave/components/resources:strings",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/vector_icons",
       "//brave/ui/color:nala_color_id",
       "//chrome/app:command_ids",
@@ -112,6 +113,10 @@ source_set("peek") {
         "//brave/components/containers/content/browser",
         "//brave/components/containers/core/common:features",
       ]
+    }
+
+    if (enable_sidebar) {
+      deps += [ "//brave/browser/ui/sidebar" ]
     }
   }
 }

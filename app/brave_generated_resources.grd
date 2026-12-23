@@ -909,7 +909,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       </message>
 
       <!-- Sidebar -->
-      <if expr="toolkit_views">
+      <if expr="enable_sidebar">
         <if expr="not use_titlecase">
           <message name="IDS_HIDE_SIDE_PANEL_TOOLBAR_BUTTON" desc="The menu item to hide the side panel icon on the toolbar">
             Hide sidebar icon
@@ -1040,6 +1040,11 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         <message name="IDS_SIDEBAR_ADD_ITEM_BUTTON_TOOLTIP" desc="Text of sidebar add item button tooltip">
           Add to Sidebar
         </message>
+      </if>
+
+      <!-- Side panel chrome. Named IDS_SIDEBAR_* for historical reasons, but
+           used by the generic side panel, which builds without sidebar. -->
+      <if expr="toolkit_views">
         <message name="IDS_SIDEBAR_READING_LIST_PANEL_HEADER_TITLE" desc="Text of readling list panel header">
           Reading List
         </message>

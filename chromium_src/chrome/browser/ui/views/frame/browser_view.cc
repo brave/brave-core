@@ -13,6 +13,7 @@
 #include "brave/browser/ui/views/infobars/brave_infobar_container_view.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_coordinator.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/views/frame/layout/browser_view_layout.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view_delegate.h"
@@ -21,8 +22,15 @@
 
 namespace sidebar {
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 bool IsWebPanelTab(BrowserWindowInterface* browser,
                    const content::WebContents* contents);
+#else
+inline bool IsWebPanelTab(BrowserWindowInterface* browser,
+                          const content::WebContents* contents) {
+  return false;
+}
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace sidebar
 

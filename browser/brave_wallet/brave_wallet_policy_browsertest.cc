@@ -10,12 +10,10 @@
 #include "brave/browser/brave_wallet/brave_wallet_context_utils.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_window.h"
@@ -38,6 +36,12 @@
 #include "extensions/common/constants.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace policy {
 
@@ -161,6 +165,7 @@ IN_PROC_BROWSER_TEST_P(BraveWalletPolicyTest, WalletPageAccess) {
   EXPECT_EQ(IsBraveWalletDisabledTest(), rfh->IsErrorDocument());
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // Verify that the wallet item is not shown in the sidebar when Brave Wallet is
 // disabled by policy.
 IN_PROC_BROWSER_TEST_P(BraveWalletPolicyTest, WalletInSidebar) {
@@ -182,6 +187,7 @@ IN_PROC_BROWSER_TEST_P(BraveWalletPolicyTest, WalletInSidebar) {
     EXPECT_FALSE(iter == items.end());
   }
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // Verify that Web3 settings pages are not accessible when Brave Wallet is
 // disabled by policy.

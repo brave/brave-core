@@ -17,18 +17,11 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/test/shared_pinned_tab_service_browsertest.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "brave/browser/ui/views/tabs/shared_pinned_tab_dummy_view_views.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabrestore.h"
@@ -64,6 +57,17 @@
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -869,6 +873,7 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
 }
 #endif  // !BUILDFLAG(IS_MAC)
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // The sidebar web panel is backed by an ordinary pinned tab, but it's
 // window-local UI, not one of the user's pinned tabs - it must never be
 // tracked or mirrored by SharedPinnedTabService.
@@ -1140,6 +1145,7 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceWithWebPanelBrowserTest,
                                         .GetVisibleEntry()
                                         ->GetVirtualURL());
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 class SharedPinnedTabServiceWithSplitBrowserTest
     : public SharedPinnedTabServiceBrowserTest {
@@ -1391,6 +1397,7 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceWithSplitBrowserTest,
   }
 }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 // A window with the web panel's tab active keeps displaying whichever tab its
 // content pane already had - BrowserView::OnActiveTabChanged() leaves the
 // panes alone in that case - so that tab is displayed without being active.
@@ -1452,3 +1459,4 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceWithWebPanelBrowserTest,
   EXPECT_TRUE(service->IsDummyContents(model_1->GetWebContentsAt(0)));
   EXPECT_TRUE(sidebar::IsWebPanelTabActive(browser_2));
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
