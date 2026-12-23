@@ -101,6 +101,7 @@ constexpr char kInstrumentPicker[] = R"(
   }
 )";
 
+#if !BUILDFLAG(IS_ANDROID)
 constexpr char kWaitForHit[] = R"(
   new Promise((resolve) => {
     const check = () => {
@@ -113,6 +114,7 @@ constexpr char kWaitForHit[] = R"(
     check()
   })
 )";
+#endif  // BUILDFLAG(IS_ANDROID)
 
 constexpr char kWaitForReport[] = R"(
   new Promise((resolve) => {
@@ -128,6 +130,7 @@ constexpr char kWaitForReport[] = R"(
   })
 )";
 
+#if !BUILDFLAG(IS_ANDROID)
 // Mouse moves are dispatched at the start of a frame, so anything sent before
 // this has been handled by the second one.
 constexpr char kSettleAndCountHits[] = R"(
@@ -136,6 +139,7 @@ constexpr char kSettleAndCountHits[] = R"(
       requestAnimationFrame(() => resolve(window.hits.length)))
   })
 )";
+#endif  // BUILDFLAG(IS_ANDROID)
 
 constexpr char kLastReport[] = "window.reports.at(-1)";
 
@@ -364,6 +368,16 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
                               content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
                               kIsolatedWorldId));
 
+#if BUILDFLAG(IS_ANDROID)
+  // Clicking picks, and clicking elsewhere retargets.
+  content::SimulateMouseClickAt(
+      web_contents(), 0, blink::WebMouseEvent::Button::kLeft, kPointOnTargetA);
+  ASSERT_EQ(
+      true,
+      content::EvalJs(
+          main_frame(), content::JsReplace(kWaitForReport, "#picker-target-a"),
+          content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
+#else   // BUILDFLAG(IS_ANDROID)
   // Hovering retargets while nothing is picked yet.
   content::SimulateMouseEvent(
       web_contents(), blink::WebInputEvent::Type::kMouseMove, kPointOnTargetA);
@@ -398,8 +412,10 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
   EXPECT_EQ(picked, content::EvalJs(main_frame(), kLastReport,
                                     content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
                                     kIsolatedWorldId));
+#endif  // BUILDFLAG(IS_ANDROID)
 
-  // Clicking still retargets, which is also what proves the move above arrived.
+  // Clicking still retargets, which is also what proves the steps above
+  // arrived.
   content::SimulateMouseClickAt(
       web_contents(), 0, blink::WebMouseEvent::Button::kLeft, kPointOnTargetB);
   EXPECT_EQ(
