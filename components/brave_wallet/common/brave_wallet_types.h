@@ -97,7 +97,7 @@ struct EvmSimulationAsset {
   uint256_t token_id{0};
   // ERC-20 only. If set, the account's allowance for this spender is read
   // instead of its balance. Lowercase.
-  std::string spender;
+  std::optional<std::string> spender;
 
   bool operator==(const EvmSimulationAsset&) const = default;
 };

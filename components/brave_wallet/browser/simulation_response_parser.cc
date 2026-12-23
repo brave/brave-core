@@ -1226,14 +1226,14 @@ mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
     if (!before || !after) {
       continue;
     }
-    if (!asset.spender.empty()) {
+    if (asset.spender) {
       // Spending lowers an allowance too, so only a raise, or a drop to zero
       // without the account sending the token, is an approval.
       if (*after > *before ||
           (*after == 0 && *before != 0 &&
            !SendsErc20(tx_call.logs, asset.contract_address, account))) {
         SetApproval(approvals, ApprovalKind::kErc20, asset.contract_address,
-                    asset.spender, 0, Uint256ValueToHex(*after), true);
+                    *asset.spender, 0, Uint256ValueToHex(*after), true);
       }
       continue;
     }

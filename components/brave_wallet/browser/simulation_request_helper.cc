@@ -195,9 +195,9 @@ std::optional<base::DictValue> EncodeSimulateV1ProbedBlock(
     std::string data;
     bool encoded = false;
     if (asset.kind == mojom::EvmSimulationAssetKind::kErc20) {
-      encoded = asset.spender.empty()
-                    ? erc20::BalanceOf(account_address, &data)
-                    : erc20::Allowance(account_address, asset.spender, &data);
+      encoded = asset.spender
+                    ? erc20::Allowance(account_address, *asset.spender, &data)
+                    : erc20::BalanceOf(account_address, &data);
     } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc721) {
       encoded = erc721::OwnerOf(asset.token_id, &data);
     } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc1155) {
