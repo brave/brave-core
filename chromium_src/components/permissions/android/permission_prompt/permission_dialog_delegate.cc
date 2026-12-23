@@ -119,6 +119,7 @@ std::unique_ptr<PermissionDialogDelegate> PermissionDialogDelegate::Create(
 }  // namespace permissions
 
 #define BRAVE_PERMISSION_DIALOG_DELEGATE_ACCEPT                               \
+  JNIEnv* env = jni_zero::AttachCurrentThread();                              \
   java_delegate_->ApplyLifetimeToPermissionRequests(env, permission_prompt_); \
   java_delegate_->ApplyDontAskAgainOption(env, permission_prompt_);           \
   if (std::holds_alternative<std::monostate>(prompt_options_) &&              \
@@ -132,6 +133,7 @@ std::unique_ptr<PermissionDialogDelegate> PermissionDialogDelegate::Create(
             java_delegate_->GetGeolocationAccuracy(env))};                    \
   }
 #define BRAVE_PERMISSION_DIALOG_DELEGATE_CANCEL                               \
+  JNIEnv* env = jni_zero::AttachCurrentThread();                              \
   java_delegate_->ApplyLifetimeToPermissionRequests(env, permission_prompt_); \
   java_delegate_->ApplyDontAskAgainOption(env, permission_prompt_);
 #define BRAVE_PERMISSION_DIALOG_PRE_CREATE_DIALOG BravePreCreateDialog(env);
