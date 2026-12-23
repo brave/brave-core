@@ -2656,9 +2656,36 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1MalformedLogsSkipped) {
            {Topic("Transfer(address,address,uint256)"), "0x1", Word(kAccount)},
            Word("0x1")),
        MakeLog(kToken, {Topic("Deposit(address,uint256)")}, Word("0x1")),
+       MakeLog(kNft, {Topic("Transfer(address,address,uint256)"), Word(kOther),
+                      Word(kAccount), "0xzz"}),
+       MakeLog(kNft,
+               {Topic("TransferSingle(address,address,address,uint256,"
+                      "uint256)"),
+                Word(kOther), Word(kOther), Word(kAccount)},
+               "0x1"),
+       MakeLog(
+           kToken,
+           {Topic("Approval(address,address,uint256)"), Word(kAccount), "0x1"},
+           Word("0x1")),
        TransferLog(kToken2, kOther, kAccount, "0x2")});
   EXPECT_EQ(assets,
             (std::vector<EvmSimulationAsset>{{AssetKind::kErc20, kToken2}}));
+}
+
+// Token balances are read, so a token Transfer whose value can't be decoded
+// still names the token. A native one is left out, since its value is the
+// change.
+TEST(SimulationResponseParserUnitTest,
+     EthSimulateV1TransferValueOnlyForNative) {
+  const std::string topic = Topic("Transfer(address,address,uint256)");
+  EXPECT_EQ(GetAssets({MakeLog(kToken, {topic, Word(kOther), Word(kAccount)},
+                               "0xzz")}),
+            (std::vector<EvmSimulationAsset>{{AssetKind::kErc20, kToken}}));
+
+  auto result = GetResult({MakeLog(
+      kTraceTransfersLog, {topic, Word(kOther), Word(kAccount)}, "0xzz")});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
 }
 
 }  // namespace brave_wallet
