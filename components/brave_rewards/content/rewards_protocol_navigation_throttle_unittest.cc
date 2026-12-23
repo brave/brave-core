@@ -123,9 +123,39 @@ INSTANTIATE_TEST_SUITE_P(
       false
     },
     RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_to_provider_root",
+      "https://uphold.com",
+      "rewards://uphold",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_to_non_authorization_path",
+      "https://uphold.com",
+      "rewards://uphold/settings",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_to_nested_authorization_path",
+      "https://uphold.com",
+      "rewards://uphold/authorization/extra",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_from_http",
+      "http://uphold.com",
+      "rewards://uphold/authorization",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
       "success",
       "https://uphold.com",
       "rewards://uphold/authorization",
+      true
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "success_with_trailing_slash",
+      "https://uphold.com",
+      "rewards://uphold/authorization/",
       true
     }),
   [](const auto& info) {
@@ -177,6 +207,12 @@ class RewardsProtocolNavigationThrottleNavigationTest
 
   static GURL ProviderUrl(std::string_view path) {
     return GURL(BUILDFLAG(UPHOLD_PRODUCTION_OAUTH_URL)).Resolve(path);
+  }
+
+  static GURL HttpProviderUrl(std::string_view path) {
+    GURL::Replacements replacements;
+    replacements.SetSchemeStr(url::kHttpScheme);
+    return ProviderUrl(path).ReplaceComponents(replacements);
   }
 
   // Marks `handle` as initiated by the current document in the primary main
@@ -343,7 +379,7 @@ TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
   EXPECT_FALSE(GetPendingEntry());
 }
 
-enum class CallbackHop { kNone, kProvider, kOtherProvider };
+enum class CallbackHop { kNone, kProvider, kHttpProvider, kOtherProvider };
 
 struct BadCallbackParam {
   const char* name;
@@ -366,6 +402,9 @@ TEST_P(RewardsProtocolNavigationThrottleBadCallbackTest,
     case CallbackHop::kProvider:
       handle.set_redirect_chain({ProviderUrl("/callback"), rewards_url});
       break;
+    case CallbackHop::kHttpProvider:
+      handle.set_redirect_chain({HttpProviderUrl("/callback"), rewards_url});
+      break;
     case CallbackHop::kOtherProvider:
       handle.set_redirect_chain(
           {GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)).Resolve("/bounce"),
@@ -381,19 +420,99 @@ TEST_P(RewardsProtocolNavigationThrottleBadCallbackTest,
 INSTANTIATE_TEST_SUITE_P(
     All,
     RewardsProtocolNavigationThrottleBadCallbackTest,
-    testing::Values(BadCallbackParam{"RedirectThroughOtherProvider",
-                                     "rewards://uphold/authorization?code=123",
-                                     CallbackHop::kOtherProvider},
-                    BadCallbackParam{"RedirectToUnknownProvider",
-                                     "rewards://unknown/authorization?code=123",
-                                     CallbackHop::kProvider},
-                    BadCallbackParam{"RedirectToMissingProvider",
-                                     "rewards:///authorization?code=123",
-                                     CallbackHop::kProvider},
-                    BadCallbackParam{
-                        "OtherProviderCallback",
-                        "rewards://bitflyer/authorization?code=123",
-                        CallbackHop::kNone}),
+    testing::Values(
+        BadCallbackParam{"RedirectThroughOtherProvider",
+                         "rewards://uphold/authorization?code=123",
+                         CallbackHop::kOtherProvider},
+        BadCallbackParam{"RedirectToUnknownProvider",
+                         "rewards://unknown/authorization?code=123",
+                         CallbackHop::kProvider},
+        BadCallbackParam{"RedirectToMissingProvider",
+                         "rewards:///authorization?code=123",
+                         CallbackHop::kProvider},
+        BadCallbackParam{"OtherProviderCallback",
+                         "rewards://bitflyer/authorization?code=123",
+                         CallbackHop::kNone},
+        BadCallbackParam{"RedirectThroughHttpProvider",
+                         "rewards://uphold/authorization?code=123",
+                         CallbackHop::kHttpProvider},
+        BadCallbackParam{"ProviderRoot", "rewards://uphold?code=123",
+                         CallbackHop::kNone},
+        BadCallbackParam{"NonAuthorizationPath",
+                         "rewards://uphold/settings?creator=example.com",
+                         CallbackHop::kNone},
+        BadCallbackParam{"NestedAuthorizationPath",
+                         "rewards://uphold/authorization/extra?code=123",
+                         CallbackHop::kNone}),
     [](const auto& info) { return info.param.name; });
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       LoadsRewardsPageWithTrailingSlash) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization/?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  ASSERT_TRUE(GetPendingEntry());
+  EXPECT_EQ(GURL("chrome://rewards/uphold/authorization/?code=123"),
+            GetPendingEntry()->GetURL());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotLoadWhenInitiatedByHttpProviderPage) {
+  NavigateAndCommit(HttpProviderUrl("/authorize"));
+
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotLoadWithoutInitiatorFrameToken) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+  handle.set_initiator_frame_token(nullptr);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotLoadWithoutInitiatorOrigin) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  const auto frame_token = main_rfh()->GetGlobalFrameToken();
+  handle.set_is_renderer_initiated(true);
+  handle.set_initiator_frame_token(&frame_token.frame_token);
+  handle.set_initiator_process_id(
+      content::ChildProcessId::FromUnsafeValue(frame_token.child_id));
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       IgnoresNavigationOutsidePrimaryMainFrame) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+  handle.set_is_in_primary_main_frame(false);
+
+  EXPECT_EQ(content::NavigationThrottle::PROCEED, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       IgnoresNonRewardsNavigation) {
+  content::MockNavigationHandle handle(ProviderUrl("/next"), main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::PROCEED, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
 
 }  // namespace brave_rewards

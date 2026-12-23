@@ -127,6 +127,12 @@ bool IsValidWalletProviderRedirect(
     wallet_provider = redirect_path_segments[0];
   }
 
+  // Only allow the OAuth callback route, `/<provider>/authorization`.
+  if (redirect_path_segments.size() != 2 ||
+      redirect_path_segments[1] != "authorization") {
+    return false;
+  }
+
   if (std::ranges::none_of(
           allowed_referrer_urls.contains(wallet_provider)
               ? allowed_referrer_urls.at(wallet_provider)
