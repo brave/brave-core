@@ -16,8 +16,6 @@
 #include "base/logging.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
-#include "base/strings/string_split.h"
-#include "base/strings/string_util.h"
 #include "brave/components/brave_domains/urls.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
@@ -34,9 +32,12 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/referrer.h"
+#include "net/base/url_util.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+#include "url/third_party/mozilla/url_parse.h"
+#include "url/url_canon.h"
 
 using content::NavigationHandle;
 using content::NavigationThrottle;
@@ -119,24 +120,20 @@ bool IsValidWalletProviderRedirect(
     return false;
   }
 
-  std::string wallet_provider;
-  const auto redirect_path_segments =
-      base::SplitStringPiece(redirect_url.path(), "/", base::TRIM_WHITESPACE,
-                             base::SPLIT_WANT_NONEMPTY);
-  if (!redirect_path_segments.empty()) {
-    wallet_provider = redirect_path_segments[0];
-  }
+  // Only allow the OAuth callback route of an allowlisted provider,
+  // `/<provider>/authorization`, optionally with a trailing slash.
+  // `redirect_url` comes from TransformUrl(), so its path is canonical.
+  const auto provider =
+      std::ranges::find_if(allowed_referrer_urls, [&](const auto& entry) {
+        const std::string callback_path =
+            base::StrCat({"/", entry.first, "/authorization"});
+        return redirect_url.path() == callback_path ||
+               redirect_url.path() == base::StrCat({callback_path, "/"});
+      });
 
-  // Only allow the OAuth callback route, `/<provider>/authorization`.
-  if (redirect_path_segments.size() != 2 ||
-      redirect_path_segments[1] != "authorization") {
-    return false;
-  }
-
-  if (std::ranges::none_of(
-          allowed_referrer_urls.contains(wallet_provider)
-              ? allowed_referrer_urls.at(wallet_provider)
-              : std::vector<GURL>{},
+  if (provider == allowed_referrer_urls.end() ||
+      std::ranges::none_of(
+          provider->second,
           [&](std::string_view host_piece) {
             return referrer_url.DomainIs(host_piece);
           },
@@ -153,9 +150,25 @@ bool IsValidWalletProviderRedirect(
 GURL TransformUrl(const GURL& url) {
   DCHECK(url.is_valid());
 
+  // `rewards:` is not a standard scheme, so GURL does not canonicalize its host
+  // and path the way it does for standard URLs. Canonicalize them explicitly
+  // before building the Rewards page URL, so the host is normalized (e.g.
+  // lowercased) and dot segments are resolved within the callback path rather
+  // than after the provider has been prepended.
+  url::CanonHostInfo host_info;
+  const std::string host = net::CanonicalizeHost(url.host(), &host_info);
+  url::RawCanonOutputT<char> path_output;
+  url::Component path;
+  if (host.empty() ||
+      !url::CanonicalizePath(url.path(), url::CanonMode::kSpecialURL,
+                             &path_output, &path)) {
+    return GURL();
+  }
+
+  // The canonical path always starts with `/`, so it is appended as is.
   return GURL(base::StrCat(
-      {"chrome", url::kStandardSchemeSeparator, "rewards/", url.host(), "/",
-       base::TrimString(url.path(), "/", base::TrimPositions::TRIM_LEADING),
+      {"chrome", url::kStandardSchemeSeparator, "rewards/", host,
+       path_output.view().substr(path.begin, path.len),
        url.has_query() ? "?" + base::EscapeExternalHandlerValue(url.query())
                        : ""}));
 }

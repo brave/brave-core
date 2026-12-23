@@ -83,6 +83,16 @@ TEST(TransformUrl, RewardsProtocolNavigationThrottleTest) {
       GURL("chrome://rewards/bitflyer/authorization?error=access_denied&state="
            "2B57A19DD21010147403EC0FFDD4C4F0634DAA6094A98AB5A0F2D9A67C3E16F6&"
            "error_description=User+does+not+meet+minimum+requirements"));
+
+  // The callback's host and path are canonicalized before the Rewards URL is
+  // built, so the callback path cannot remove or replace the provider.
+  EXPECT_EQ(TransformUrl(GURL("rewards://Uphold/authorization")),
+            GURL("chrome://rewards/uphold/authorization"));
+  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/../settings")),
+            GURL("chrome://rewards/uphold/settings"));
+  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization/?code=123")),
+            GURL("chrome://rewards/uphold/authorization/?code=123"));
+  EXPECT_FALSE(TransformUrl(GURL("rewards:///authorization")).is_valid());
 }
 
 TEST_P(RewardsProtocolNavigationThrottleTest, Paths) {
@@ -138,6 +148,18 @@ INSTANTIATE_TEST_SUITE_P(
       "no_redirect_to_nested_authorization_path",
       "https://uphold.com",
       "rewards://uphold/authorization/extra",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_with_empty_path_segments",
+      "https://uphold.com",
+      "rewards://uphold//authorization",
+      false
+    },
+    RewardsProtocolNavigationThrottleTestParamType{
+      "no_redirect_via_path_traversal",
+      "https://uphold.com",
+      "rewards://uphold/../settings",
       false
     },
     RewardsProtocolNavigationThrottleTestParamType{
