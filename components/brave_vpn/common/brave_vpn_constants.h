@@ -51,8 +51,6 @@ inline constexpr char kCreateSubscriberCredentialV12[] =
 inline constexpr char kServerStatus[] = "api/v1.3/server-status";
 }  // namespace v1::endpoints
 
-inline constexpr int kP3AIntervalHours = 24;
-
 inline constexpr char kSubscriberCredentialKey[] = "credential";
 inline constexpr char kSkusCredentialKey[] = "skus_credential";
 inline constexpr char kRetriedSkusCredentialKey[] = "retried_skus_credential";

@@ -6,7 +6,6 @@
 #include "brave/components/brave_vpn/browser/brave_vpn_metrics.h"
 
 #include "base/metrics/histogram_macros.h"
-#include "brave/components/brave_vpn/common/brave_vpn_constants.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/p3a_utils/feature_usage.h"
@@ -21,6 +20,7 @@ constexpr int kWidgetUsageBuckets[] = {1, 10, 20};
 // Buckets are tenths of a percent: 0%, 0.5%, 5%, 33%
 constexpr int kVPNConnectedPercentageBuckets[] = {0, 5, 50, 330};
 constexpr base::TimeDelta kConnectionReportInterval = base::Minutes(1);
+constexpr int kP3AIntervalHours = 24;
 
 }  // namespace
 
