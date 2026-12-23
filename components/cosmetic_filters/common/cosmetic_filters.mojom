@@ -6,15 +6,7 @@
 module cosmetic_filters.mojom;
 
 import "mojo/public/mojom/base/values.mojom";
-
-struct ElementPickerLocalization {
-  string create_enabled_text;
-  string create_disabled_text;
-  string manage_text;
-  string show_rules_text;
-  string hide_rules_text;
-  string quit_text;
-};
+import "third_party/blink/public/mojom/tokens/tokens.mojom";
 
 interface CosmeticFiltersResources {
   // Receives an input string which is JSON object.
@@ -26,20 +18,28 @@ interface CosmeticFiltersResources {
       mojo_base.mojom.Value result);
 };
 
+// An interface from the element picker's page agent, which runs in the
+// cosmetic filters isolated world of the page being picked on.
 interface CosmeticFiltersHandler {
-  // Adds a user cosmetic rule for the current site.
-  // (currently from the content picker feature).
-  AddSiteCosmeticFilter(string filter);
+  // Loads the picker card into `frame_token`, an empty iframe the page agent
+  // just created. The browser navigates the frame itself: a renderer is never
+  // allowed to navigate anything to the card's chrome-untrusted:// document.
+  AttachElementPickerCard(blink.mojom.LocalFrameToken frame_token);
 
-  // Opens the custom filter section in Shields settings .
-  ManageCustomFilters();
+  // Reports the selector for the element the user is targeting, so the card
+  // can show it. `is_valid` is false when nothing is targeted.
+  OnTargetSelected(bool is_valid, string selector);
 
-  GetElementPickerThemeInfo() => (
-      bool is_dark_mode_enabled, int32 background_color);
+  // Minimizes or restores the card body.
+  SetCardMinimized(bool minimized);
 
-  GetElementPickerLocalizedTexts() => (
-    ElementPickerLocalization localization_data
-  );
+  // Reports the page's viewport orientation. The card is sized to its own
+  // content, so it cannot answer `@media (orientation: ...)` for the page.
+  SetCardPortraitOrientation(bool portrait);
+
+  // The picker was torn down in the page (the user pressed Escape, or a filter
+  // was created). The card's frame is gone with it.
+  CloseElementPicker();
 };
 
 // An interface to render frame agent `CosmeticFiltersJSHandler` to control
@@ -48,4 +48,24 @@ interface CosmeticFiltersAgent {
   // Inject the content picker script to allow a user to select unwanted
   // DOM elements.
   LaunchContentPicker();
+
+  // The rest are card requests relayed by the browser, since the card and the
+  // page agent live in different processes and must not talk directly.
+
+  // Recomputes the selector for the current target at `specificity` and
+  // reports it back via `CosmeticFiltersHandler::OnTargetSelected()`.
+  SetSelectorSpecificity(uint32 specificity);
+
+  // Highlights what `selector` matches, leaving the target unchanged.
+  PreviewSelector(string selector);
+
+  // Hides what `selector` matches, then tears the picker down.
+  HideSelectorAndQuit(string selector);
+
+  // Tears the picker down.
+  QuitContentPicker();
+
+  // Resizes the card's frame, in CSS pixels. A `width` of 0 means the card
+  // wants the frame's default width for the current layout.
+  SetCardFrameSize(bool minimized, uint32 width, uint32 height);
 };

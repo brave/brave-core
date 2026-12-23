@@ -1,0 +1,5 @@
+include_rules = [
+  "+brave/browser/cosmetic_filters",
+  "+brave/components/brave_shields/core/common",
+  "+brave/components/cosmetic_filters",
+]

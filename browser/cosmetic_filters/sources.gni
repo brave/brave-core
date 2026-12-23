@@ -6,13 +6,21 @@
 brave_browser_cosmetic_filters_sources = [
   "//brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.cc",
   "//brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h",
+  "//brave/browser/ui/webui/cosmetic_filters/element_picker_ui.cc",
+  "//brave/browser/ui/webui/cosmetic_filters/element_picker_ui.h",
 ]
 
 brave_browser_cosmetic_filters_deps = [
   "//base",
+  "//brave/components/constants",
+  "//brave/components/cosmetic_filters/common:element_picker_card_mojom",
   "//brave/components/cosmetic_filters/common:mojom",
+  "//brave/components/cosmetic_filters/resources/data:generated_resources",
+  "//brave/components/resources:static_resources_grit",
   "//chrome/browser/ui/color:color_headers",
+  "//services/network/public/mojom",
   "//third_party/blink/public/common",
+  "//ui/webui",
 ]
 
 if (is_android) {
