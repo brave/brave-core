@@ -94,7 +94,10 @@ source_set("common_constants") {
     "web3_provider_constants.h",
     "web_ui_constants.h",
   ]
-  deps = [ ":mojom" ]
+  deps = [
+    ":mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+  ]
 }
 
 generated_types("generated_json_rpc_requests") {
@@ -131,6 +134,9 @@ mojom("mojom") {
     "mojom/brave_wallet_common.mojom",
     "polkadot_bridge.mojom",
   ]
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash_core.mojom" ]
+  }
   public_deps = [
     "//mojo/public/mojom/base",
     "//url/mojom:url_mojom_gurl",
