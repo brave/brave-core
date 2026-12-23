@@ -75,6 +75,8 @@ constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
 constexpr std::string_view kAwaitingPermissionIndicator =
     "row-state-indicator warning-triangle-filled";
+constexpr std::string_view kFailedIndicator =
+    "row-state-indicator warning-octagon-filled";
 
 constexpr char kPermissionToolName[] = "permission_tool";
 
@@ -470,7 +472,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
 
   // Model an OS toast that survived a restart without the service's state.
   AIChatNotificationHelper(profile).ShowCompletionNotification(
-      uuid, u"", /*needs_approval=*/false);
+      uuid, u"", mojom::ConversationGenerationState::kCompletedNotViewed);
   ASSERT_EQ(GetNotifications().size(), 1u);
 
   ui_test_utils::BrowserCreatedObserver created_observer;
@@ -509,6 +511,36 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
       [&] { return GetConversationEntriesFrame() != nullptr; }));
   EXPECT_TRUE(
       VerifyConversationFrameElementState("permission-allow-once-button"));
+
+  EXPECT_TRUE(WaitForRowIndicator(page, uuid, kNoIndicator));
+  EXPECT_TRUE(base::test::RunUntil([&] { return GetNotifications().empty(); }));
+}
+
+// A failed response's notification says so, and clicking it opens the
+// conversation on its error.
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingFailedNotificationOpensConversation) {
+  content::RenderFrameHost* page = OpenFullPageOnNewChat();
+
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const std::string uuid = conversation_handler_->get_conversation_uuid();
+  std::move(response.completed_callback)
+      .Run(base::unexpected(mojom::APIError::RateLimitReached));
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kFailedIndicator));
+  const auto notifications = GetNotifications();
+  ASSERT_EQ(notifications.size(), 1u);
+  EXPECT_EQ(notifications[0].message(),
+            l10n_util::GetStringUTF16(IDS_AI_CHAT_NOTIFICATION_BODY_FAILED));
+
+  ClickNotification(uuid);
+  ASSERT_TRUE(WaitForClientConnected(uuid));
+  content::WebContents* opened =
+      browser()->GetTabStripModel()->GetActiveWebContents();
+  EXPECT_EQ(opened->GetLastCommittedURL(), ConversationUrl(uuid));
+  conversation_rfh_ = opened->GetPrimaryMainFrame();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return GetConversationEntriesFrame() != nullptr; }));
+  EXPECT_TRUE(VerifyConversationFrameElementState("conversation-error"));
 
   EXPECT_TRUE(WaitForRowIndicator(page, uuid, kNoIndicator));
   EXPECT_TRUE(base::test::RunUntil([&] { return GetNotifications().empty(); }));

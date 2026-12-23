@@ -1858,22 +1858,22 @@ void AIChatService::MaybeMarkGenerationComplete(ConversationHandler* handler) {
     NotifyConversationGenerationStateChanged();
     return;
   }
-  const bool needs_approval = handler->IsAwaitingUserInput();
-  if (needs_approval) {
-    it->second = mojom::ConversationGenerationState::kAwaitingPermission;
+  auto state = mojom::ConversationGenerationState::kCompletedNotViewed;
+  if (handler->IsAwaitingUserInput()) {
+    state = mojom::ConversationGenerationState::kAwaitingPermission;
   } else if (handler->current_error() != mojom::APIError::None) {
-    it->second = mojom::ConversationGenerationState::kFailed;
+    state = mojom::ConversationGenerationState::kFailed;
   } else if (handler->IsAwaitingUserReply()) {
-    it->second = mojom::ConversationGenerationState::kAwaitingUserReply;
-  } else {
-    it->second = mojom::ConversationGenerationState::kCompletedNotViewed;
+    state = mojom::ConversationGenerationState::kAwaitingUserReply;
   }
+  it->second = state;
   NotifyConversationGenerationStateChanged();
-  ShowCompletionNotification(conversation_uuid, needs_approval);
+  ShowCompletionNotification(conversation_uuid, state);
 }
 
-void AIChatService::ShowCompletionNotification(const std::string& uuid,
-                                               bool needs_approval) {
+void AIChatService::ShowCompletionNotification(
+    const std::string& uuid,
+    mojom::ConversationGenerationState state) {
   if (!notification_delegate_) {
     return;
   }
@@ -1882,8 +1882,7 @@ void AIChatService::ShowCompletionNotification(const std::string& uuid,
     title_u16 = base::UTF8ToUTF16(conversation->title);
   }
   notified_conversations_.insert(uuid);
-  notification_delegate_->ShowCompletionNotification(uuid, title_u16,
-                                                     needs_approval);
+  notification_delegate_->ShowCompletionNotification(uuid, title_u16, state);
 }
 
 void AIChatService::OpenConversationWithStagedEntries(

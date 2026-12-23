@@ -939,6 +939,9 @@
   <message name="IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL" desc="Body of the system notification shown when AI Chat stops in a conversation that is not being viewed, because it needs the user to answer a request (e.g. permission to use a tool) before it can continue">
     Waiting for your approval
   </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_BODY_FAILED" desc="Body of the system notification shown when an AI Chat response fails in a conversation that is not being viewed">
+    Something went wrong
+  </message>
   <message name="IDS_AI_CHAT_TEMPORARY_CHAT_LABEL" desc="Label for the temporary chat toggle in the feature menu" formatter_data="webui=AiChat">
     Temporary chat
   </message>

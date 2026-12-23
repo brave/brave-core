@@ -97,12 +97,12 @@ class AIChatService : public KeyedService,
    public:
     virtual ~NotificationDelegate() = default;
 
-    // |needs_approval| if it stopped on a tool use permission request rather
-    // than finishing. |conversation_title| is empty if it has none.
+    // |state| is why the conversation stopped, so never kGenerating.
+    // |conversation_title| is empty if it has none.
     virtual void ShowCompletionNotification(
         const std::string& conversation_uuid,
         const std::u16string& conversation_title,
-        bool needs_approval) = 0;
+        mojom::ConversationGenerationState state) = 0;
 
     // The conversation was viewed or removed.
     virtual void CloseCompletionNotification(
@@ -534,7 +534,8 @@ class AIChatService : public KeyedService,
   void OnAllConversationsDeleted(
       base::flat_set<GURL> disassociated_workspace_urls,
       std::optional<base::flat_set<GURL>> deleted_workspace_urls);
-  void ShowCompletionNotification(const std::string& uuid, bool needs_approval);
+  void ShowCompletionNotification(const std::string& uuid,
+                                  mojom::ConversationGenerationState state);
 
   raw_ptr<ModelService> model_service_;
   raw_ptr<TabTrackerService> tab_tracker_service_;

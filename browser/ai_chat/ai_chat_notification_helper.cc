@@ -9,7 +9,9 @@
 #include <memory>
 #include <string>
 
+#include "base/notreached.h"
 #include "base/strings/strcat.h"
+#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "cc/paint/paint_flags.h"
 #include "cc/paint/paint_shader.h"
@@ -81,6 +83,20 @@ std::string GetAIChatNotificationId(const std::string& conversation_uuid) {
   return base::StrCat({kAIChatNotificationIdPrefix, conversation_uuid});
 }
 
+int GetMessageId(mojom::ConversationGenerationState state) {
+  switch (state) {
+    case mojom::ConversationGenerationState::kAwaitingPermission:
+      return IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL;
+    case mojom::ConversationGenerationState::kFailed:
+      return IDS_AI_CHAT_NOTIFICATION_BODY_FAILED;
+    case mojom::ConversationGenerationState::kCompletedNotViewed:
+    case mojom::ConversationGenerationState::kAwaitingUserReply:
+      return IDS_AI_CHAT_NOTIFICATION_BODY;
+    case mojom::ConversationGenerationState::kGenerating:
+      NOTREACHED();
+  }
+}
+
 }  // namespace
 
 AIChatNotificationHelper::AIChatNotificationHelper(Profile* profile)
@@ -91,7 +107,7 @@ AIChatNotificationHelper::~AIChatNotificationHelper() = default;
 void AIChatNotificationHelper::ShowCompletionNotification(
     const std::string& conversation_uuid,
     const std::u16string& conversation_title,
-    bool needs_approval) {
+    mojom::ConversationGenerationState state) {
   auto* display_service =
       NotificationDisplayServiceFactory::GetForProfile(profile_);
   if (!display_service) {
@@ -106,9 +122,7 @@ void AIChatNotificationHelper::ShowCompletionNotification(
           ? l10n_util::GetStringUTF16(IDS_CHAT_UI_TITLE)
           : l10n_util::GetStringFUTF16(IDS_AI_CHAT_NOTIFICATION_TITLE,
                                        conversation_title);
-  const std::u16string message = l10n_util::GetStringUTF16(
-      needs_approval ? IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL
-                     : IDS_AI_CHAT_NOTIFICATION_BODY);
+  const std::u16string message = l10n_util::GetStringUTF16(GetMessageId(state));
 
   message_center::RichNotificationData data;
 
