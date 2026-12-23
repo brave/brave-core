@@ -12,7 +12,7 @@ substitutions:
     count: 2
     regex:
       re_pattern: |-
-        (case\ tabs::TabCollection::Type::(?:(?:SPLIT)|(?:TABSTRIP)):)(\s*?NOTIMPLEMENTED\(\))
+        (case\ tabs::TabCollection::Type::(?:(?:SPLIT)|(?:TABSTRIP)):)(\s*return\ base::unexpected)
       replace: |-
         \1
             case tabs::TabCollection::Type::TREE_NODE:\2
