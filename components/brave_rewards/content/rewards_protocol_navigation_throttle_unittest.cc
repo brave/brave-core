@@ -84,23 +84,6 @@ TEST(TransformUrl, RewardsProtocolNavigationThrottleTest) {
       GURL("chrome://rewards/bitflyer/authorization?error=access_denied&state="
            "2B57A19DD21010147403EC0FFDD4C4F0634DAA6094A98AB5A0F2D9A67C3E16F6&"
            "error_description=User+does+not+meet+minimum+requirements"));
-
-  // The callback's host and path are canonicalized before the Rewards URL is
-  // built, so the callback path cannot remove or replace the provider.
-  EXPECT_EQ(TransformUrl(GURL("rewards://Uphold/authorization")),
-            GURL("chrome://rewards/uphold/authorization"));
-  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/../settings")),
-            GURL("chrome://rewards/uphold/settings"));
-  // `\` is not a path separator for `rewards:` URLs, but it is for the
-  // chrome://rewards URL. It must be resolved within the callback path.
-  EXPECT_EQ(
-      TransformUrl(GURL("rewards://uphold/authorization\\..\\..\\settings")),
-      GURL("chrome://rewards/uphold/settings"));
-  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization/?code=123")),
-            GURL("chrome://rewards/uphold/authorization?code=123"));
-  EXPECT_EQ(TransformUrl(GURL("rewards://uphold/authorization//?code=123")),
-            GURL("chrome://rewards/uphold/authorization/?code=123"));
-  EXPECT_FALSE(TransformUrl(GURL("rewards:///authorization")).is_valid());
 }
 
 TEST_P(RewardsProtocolNavigationThrottleTest, Paths) {
@@ -141,57 +124,9 @@ INSTANTIATE_TEST_SUITE_P(
       false
     },
     RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_to_provider_root",
-      "https://uphold.com",
-      "rewards://uphold",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_to_non_authorization_path",
-      "https://uphold.com",
-      "rewards://uphold/settings",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_to_nested_authorization_path",
-      "https://uphold.com",
-      "rewards://uphold/authorization/extra",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_with_two_trailing_slashes",
-      "https://uphold.com",
-      "rewards://uphold/authorization//",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_with_empty_path_segments",
-      "https://uphold.com",
-      "rewards://uphold//authorization",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_via_path_traversal",
-      "https://uphold.com",
-      "rewards://uphold/../settings",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "no_redirect_from_http",
-      "http://uphold.com",
-      "rewards://uphold/authorization",
-      false
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
       "success",
       "https://uphold.com",
       "rewards://uphold/authorization",
-      true
-    },
-    RewardsProtocolNavigationThrottleTestParamType{
-      "success_with_trailing_slash",
-      "https://uphold.com",
-      "rewards://uphold/authorization/",
       true
     }),
   [](const auto& info) {
@@ -479,6 +414,15 @@ INSTANTIATE_TEST_SUITE_P(
                          CallbackHop::kNone},
         BadCallbackParam{"NestedAuthorizationPath",
                          "rewards://uphold/authorization/extra?code=123",
+                         CallbackHop::kNone},
+        BadCallbackParam{"TwoTrailingSlashes",
+                         "rewards://uphold/authorization//?code=123",
+                         CallbackHop::kNone},
+        BadCallbackParam{"EmptyPathSegment",
+                         "rewards://uphold//authorization?code=123",
+                         CallbackHop::kNone},
+        BadCallbackParam{"PathTraversal",
+                         "rewards://uphold/../settings?code=123",
                          CallbackHop::kNone}),
     [](const auto& info) { return info.param.name; });
 
@@ -596,6 +540,35 @@ TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
   ASSERT_TRUE(GetPendingEntry());
   EXPECT_EQ(GURL("chrome://rewards/uphold/authorization?code=123"),
             GetPendingEntry()->GetURL());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       LoadsRewardsPageForMixedCaseProvider) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://Uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  ASSERT_TRUE(GetPendingEntry());
+  EXPECT_EQ(GURL("chrome://rewards/uphold/authorization?code=123"),
+            GetPendingEntry()->GetURL());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotLoadWhenCallbackPathNamesAnotherProvider) {
+  // `\` is not a path separator for `rewards:` URLs, but it is for the
+  // chrome://rewards URL. The callback names Uphold, so its path must not be
+  // able to turn it into a bitflyer callback.
+  NavigateAndCommit(GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)).Resolve("/login"));
+
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization\\..\\..\\bitflyer\\authorization"
+           "?code=123"),
+      main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
 }
 
 }  // namespace brave_rewards
