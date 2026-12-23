@@ -343,4 +343,57 @@ TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
   EXPECT_FALSE(GetPendingEntry());
 }
 
+enum class CallbackHop { kNone, kProvider, kOtherProvider };
+
+struct BadCallbackParam {
+  const char* name;
+  const char* rewards_url;
+  CallbackHop hop;
+};
+
+class RewardsProtocolNavigationThrottleBadCallbackTest
+    : public RewardsProtocolNavigationThrottleNavigationTest,
+      public testing::WithParamInterface<BadCallbackParam> {};
+
+TEST_P(RewardsProtocolNavigationThrottleBadCallbackTest,
+       DoesNotLoadRewardsPage) {
+  const GURL rewards_url(GetParam().rewards_url);
+  content::MockNavigationHandle handle(rewards_url, main_rfh());
+  SetMainFrameInitiator(handle);
+  switch (GetParam().hop) {
+    case CallbackHop::kNone:
+      break;
+    case CallbackHop::kProvider:
+      handle.set_redirect_chain({ProviderUrl("/callback"), rewards_url});
+      break;
+    case CallbackHop::kOtherProvider:
+      handle.set_redirect_chain(
+          {GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)).Resolve("/bounce"),
+           rewards_url});
+      break;
+  }
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL,
+            RunThrottle(handle, GetParam().hop != CallbackHop::kNone));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    All,
+    RewardsProtocolNavigationThrottleBadCallbackTest,
+    testing::Values(BadCallbackParam{"RedirectThroughOtherProvider",
+                                     "rewards://uphold/authorization?code=123",
+                                     CallbackHop::kOtherProvider},
+                    BadCallbackParam{"RedirectToUnknownProvider",
+                                     "rewards://unknown/authorization?code=123",
+                                     CallbackHop::kProvider},
+                    BadCallbackParam{"RedirectToMissingProvider",
+                                     "rewards:///authorization?code=123",
+                                     CallbackHop::kProvider},
+                    BadCallbackParam{
+                        "OtherProviderCallback",
+                        "rewards://bitflyer/authorization?code=123",
+                        CallbackHop::kNone}),
+    [](const auto& info) { return info.param.name; });
+
 }  // namespace brave_rewards
