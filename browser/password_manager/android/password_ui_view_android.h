@@ -17,7 +17,7 @@
 #include <vector>
 
 #include "base/android/callback_android.h"
-#include "base/android/int_string_callback.h"
+#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "brave/browser/password_entry_edit/android/credential_edit_bridge.h"
@@ -78,7 +78,7 @@ class PasswordUiViewAndroid
   void HandleSerializePasswords(
       JNIEnv* env,
       const std::string& java_target_directory,
-      const jni_zero::JavaRef<JIntStringCallback>& success_callback,
+      base::OnceCallback<void(int, std::string)> success_callback,
       const jni_zero::JavaRef<JCallback<jstring>>& error_callback);
   void HandleShowPasswordEntryEditingView(
       JNIEnv* env,
@@ -137,7 +137,7 @@ class PasswordUiViewAndroid
   // Sends |serialization_result| to Java via |success_callback| or
   // |error_callback|, depending on whether the result is a success or an error.
   void PostSerializedPasswords(
-      const jni_zero::JavaRef<JIntStringCallback>& success_callback,
+      base::OnceCallback<void(int, std::string)> success_callback,
       const jni_zero::JavaRef<JCallback<jstring>>& error_callback,
       SerializationResult serialization_result);
 
