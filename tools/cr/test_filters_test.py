@@ -200,6 +200,24 @@ class FilterFileTest(_FilterDirTest):
             file.text,
         )
 
+    def test_a_tag_line_that_is_not_a_tag_says_why(self):
+        for tag, length in (
+            ('a' * 33, ' It is 33 characters long.'),
+            ('Not_A_Tag', ''),
+        ):
+            with self.subTest(tag=tag):
+                file = test_filters.FilterFile.parse(
+                    'x.filter', f'# #{tag}\n# Why.\n-A.Test\n'
+                )
+                self.assertEqual(
+                    [
+                        f'3: group 1: #{tag} is not a tag: lowercase letters, '
+                        'digits and hyphens, starting with a letter, up to 32 '
+                        f'characters.{length}'
+                    ],
+                    file.problems,
+                )
+
     def test_groups_need_a_tag_but_in_generated_files(self):
         text = '# Why.\n-A.Test\n'
         self.assertEqual(
