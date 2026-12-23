@@ -29,8 +29,7 @@ namespace {
 // the request's gas.
 constexpr char kBalanceProbeGas[] = "0x186a0";  // 100000
 
-// Where eth_simulateV1 places the probe contract below, through a state
-// override.
+// Where eth_simulateV1 places kProbeContractCode, through a state override.
 constexpr char kProbeContractAddress[] =
     "0x00000000000000000000000000000000005714c0";
 // Called with a 20 byte target address followed by calldata, it STATICCALLs
