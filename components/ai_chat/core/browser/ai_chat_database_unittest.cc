@@ -1754,6 +1754,7 @@ TEST_P(AIChatDatabaseTest, WorkspacesKeepTheOrderTheyWereAttachedIn) {
                                                 {"", "", ""}));
 
   auto archive = db_->GetConversationData("conv");
+  ASSERT_TRUE(archive);
   std::vector<std::string> uuids;
   for (const auto& content : archive->associated_content) {
     uuids.push_back(content->content_uuid);
