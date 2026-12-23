@@ -9,12 +9,22 @@ import { scoped } from '$web-common/scoped_css'
 export const narrowBreakpoint = '900px'
 export const threeColumnBreakpoint = '1275px'
 export const horizontalContentPadding = 24
-export const captionInlineMargin = 16
 
 const captionMinHeight = 30
 
 const topControlsNarrowBreakpoint = '1075px'
 const topControlsWideBreakpoint = threeColumnBreakpoint
+
+// Both fallback rules must remain identical so switching between them
+// invalidates the cached anchor position without changing layout behavior.
+const captionFallback = `
+  inset-block-end: anchor(start);
+  inset-inline-start: anchor(start);
+  inset-inline-end: unset;
+  margin-block-end: var(--caption-margin-block-end, 16px);
+  margin-inline-start: 0;
+  margin-inline-end: 0;
+`
 
 export const style = scoped.css`
   & {
@@ -191,23 +201,23 @@ export const style = scoped.css`
       inset-block-end: anchor(end);
       inset-inline-end: anchor(start);
       inset-inline-start: 0;
-      margin-inline-start: ${captionInlineMargin}px;
-      margin-inline-end: ${captionInlineMargin}px;
+      margin-inline-start: 16px;
+      margin-inline-end: 16px;
 
       min-width: fit-content;
       min-height: ${captionMinHeight}px;
 
-      position-try-fallbacks: --try-captions-above;
+      position-try-fallbacks:
+        var(--caption-position-fallback, --try-captions-above);
     }
   }
 
   @position-try --try-captions-above {
-    inset-block-end: anchor(start);
-    inset-inline-start: anchor(start);
-    inset-inline-end: unset;
-    margin-block-end: var(--caption-margin-block-end, 16px);
-    margin-inline-start: 0;
-    margin-inline-end: 0;
+    ${captionFallback}
+  }
+
+  @position-try --try-captions-above-alternate {
+    ${captionFallback}
   }
 
   .caption-container:has(.new-tab-takeover-disclosure) {

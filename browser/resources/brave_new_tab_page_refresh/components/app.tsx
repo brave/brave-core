@@ -18,8 +18,7 @@ import { WidgetStack } from './widgets/widget_stack'
 import { useSearchLayoutReady, useWidgetLayoutReady } from './app_layout_ready'
 import useMediaQuery from '$web-common/useMediaQuery'
 
-import { style, threeColumnBreakpoint, captionInlineMargin } from './app.style'
-import { useCurrentBackground } from '../context/background_context'
+import { style, threeColumnBreakpoint } from './app.style'
 
 // <if expr="enable_ai_chat">
 import { useNewTabState } from '../context/new_tab_context'
@@ -31,8 +30,6 @@ const threeColumnQuery = `(width > ${threeColumnBreakpoint})`
 export function App() {
   const searchLayoutReady = useSearchLayoutReady()
   const widgetLayoutReady = useWidgetLayoutReady()
-  const currentBackground = useCurrentBackground()
-
   const mainRef = React.useRef<HTMLElement>(null)
   const captionRef = React.useRef<HTMLDivElement>(null)
   const widgetsRef = React.useRef<HTMLDivElement>(null)
@@ -46,64 +43,30 @@ export function App() {
     const caption = captionRef.current
     const widgets = widgetsRef.current
 
-    if (
-      !main
-      || !caption
-      || !widgets
-      || currentBackground?.type !== 'sponsored-image'
-    ) {
+    if (!main || !caption || !widgets) {
       return
     }
 
-    const logo = caption.querySelector<HTMLElement>('.sponsored-logo')
-    const disclosure = caption.querySelector<HTMLElement>(
-      '.new-tab-takeover-disclosure',
-    )
+    let alternate = false
 
-    if (!logo) {
-      return
-    }
-
-    const updatePosition = () => {
-      const isRTL = getComputedStyle(main).direction === 'rtl'
-
-      const availableSpace = isRTL
-        ? main.clientWidth - widgets.offsetLeft - widgets.offsetWidth
-        : widgets.offsetLeft
-
-      const requiredSpace =
-        Math.max(logo.offsetWidth, disclosure?.offsetWidth ?? 0)
-        + 2 * captionInlineMargin
-      // CSS anchor positioning can retain the last successful fallback after
-      // resizing. Disable the fallback when the preferred position fits.
-      if (
-        getComputedStyle(caption).position === 'absolute'
-        && availableSpace >= requiredSpace
-      ) {
-        caption.style.setProperty('position-try-fallbacks', 'none')
-      } else {
-        caption.style.removeProperty('position-try-fallbacks')
-      }
-    }
-
-    const observer = new ResizeObserver(updatePosition)
+    const observer = new ResizeObserver(() => {
+      // Changing the fallback name invalidates the cached anchor
+      // position while preserving CSS fallback behavior.
+      alternate = !alternate
+      caption.style.setProperty(
+        '--caption-position-fallback',
+        alternate ? '--try-captions-above-alternate' : '--try-captions-above',
+      )
+    })
 
     observer.observe(main)
     observer.observe(widgets)
-    observer.observe(logo)
-
-    const disclosureContainer = disclosure?.closest('div')
-    if (disclosureContainer) {
-      observer.observe(disclosureContainer)
-    }
-
-    updatePosition()
 
     return () => {
       observer.disconnect()
-      caption.style.removeProperty('position-try-fallbacks')
+      caption.style.removeProperty('--caption-position-fallback')
     }
-  }, [currentBackground, threeColumnWidth, widgetLayoutReady])
+  }, [])
 
   React.useEffect(() => {
     const params = new URLSearchParams(location.search)
