@@ -25,7 +25,7 @@ mojom::EVMSimulationResponsePtr ParseSimulationResponse(
 
 // The tokens and NFTs that `account_address` sends or receives in an
 // eth_simulateV1 call, and the ERC-20 allowances it approves, by the call's
-// event logs, sorted.
+// event logs, each once.
 std::vector<EvmSimulationAsset> GetEthSimulateV1Assets(
     const EthSimulateV1CallResult& call,
     std::string_view account_address);

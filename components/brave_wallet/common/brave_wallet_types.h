@@ -99,7 +99,7 @@ struct EvmSimulationAsset {
   // instead of its balance. Lowercase.
   std::string spender;
 
-  auto operator<=>(const EvmSimulationAsset&) const = default;
+  bool operator==(const EvmSimulationAsset&) const = default;
 };
 
 struct TransactionReceipt {

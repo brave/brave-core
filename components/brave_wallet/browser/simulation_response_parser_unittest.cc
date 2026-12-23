@@ -2360,9 +2360,8 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1UnchangedBalanceHidden) {
               Word("0x5")),
       TransferLog(kToken2, kAccount, kOther, "0x5"),
       TransferLog(kToken2, kOther, kAccount, "0x5")};
-  // Sorted by contract address.
-  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kToken2},
-                                                  {AssetKind::kErc20, kToken}};
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kToken},
+                                                  {AssetKind::kErc20, kToken2}};
   EXPECT_EQ(GetAssets(logs), assets);
 
   auto result = GetProbedResult(logs, assets, {"0x1", "0x7"}, {"0x1", "0x7"});
@@ -2417,21 +2416,21 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc721) {
       MakeLog(kNft, {topic, Word(kOther), Word(kZero), Word("0x9")}),
   };
   const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc721, kNft, 0x2a},
       {AssetKind::kErc721, kNft, 0x3},
-      {AssetKind::kErc721, kNft, 0x7},
-      {AssetKind::kErc721, kNft, 0x2a}};
+      {AssetKind::kErc721, kNft, 0x7}};
   EXPECT_EQ(GetAssets(logs), assets);
 
   auto result =
-      GetProbedResult(logs, assets, {kAccount, kAccount, std::nullopt},
-                      {std::nullopt, kOther, kAccount});
+      GetProbedResult(logs, assets, {std::nullopt, kAccount, kAccount},
+                      {kAccount, std::nullopt, kOther});
   ASSERT_TRUE(result);
   EXPECT_EQ(
       result->balance_changes,
       Changes(
+          BalanceChange::New(AssetKind::kErc721, kNft, "0x2a", "0x1", true),
           BalanceChange::New(AssetKind::kErc721, kNft, "0x3", "0x1", false),
-          BalanceChange::New(AssetKind::kErc721, kNft, "0x7", "0x1", false),
-          BalanceChange::New(AssetKind::kErc721, kNft, "0x2a", "0x1", true)));
+          BalanceChange::New(AssetKind::kErc721, kNft, "0x7", "0x1", false)));
 }
 
 TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc1155) {
@@ -2499,7 +2498,7 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1AllowanceSpendIsNotGrant) {
   const std::vector<Log> logs = {ApprovalLog(kToken, kAccount, kOther, "0x384"),
                                  TransferLog(kToken, kAccount, kZero, "0x64")};
   const std::vector<EvmSimulationAsset> assets = {
-      {AssetKind::kErc20, kToken}, {AssetKind::kErc20, kToken, 0, kOther}};
+      {AssetKind::kErc20, kToken, 0, kOther}, {AssetKind::kErc20, kToken}};
   EXPECT_EQ(GetAssets(logs), assets);
 
   auto result =
@@ -2522,11 +2521,11 @@ TEST(SimulationResponseParserUnitTest, EthSimulateV1PermitThenTransferFrom) {
   const std::vector<Log> logs = {ApprovalLog(kToken, kAccount, kOther, "0x3e8"),
                                  TransferLog(kToken, kAccount, kOther, "0x64")};
   const std::vector<EvmSimulationAsset> assets = {
-      {AssetKind::kErc20, kToken}, {AssetKind::kErc20, kToken, 0, kOther}};
+      {AssetKind::kErc20, kToken, 0, kOther}, {AssetKind::kErc20, kToken}};
   EXPECT_EQ(GetAssets(logs), assets);
 
   auto result =
-      GetProbedResult(logs, assets, {"0x3e8", "0x0"}, {"0x384", "0x384"});
+      GetProbedResult(logs, assets, {"0x0", "0x3e8"}, {"0x384", "0x384"});
   ASSERT_TRUE(result);
   ASSERT_EQ(result->approvals.size(), 1u);
   EXPECT_EQ(result->approvals[0],

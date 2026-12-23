@@ -8,7 +8,6 @@
 #include <algorithm>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -1131,37 +1130,43 @@ std::vector<EvmSimulationAsset> GetEthSimulateV1Assets(
     return transfer.from == account || transfer.to == account;
   };
 
-  std::set<EvmSimulationAsset> assets;
+  // Each asset once, in the order the logs first name it. The order doesn't
+  // matter as long as the probes follow it.
+  std::vector<EvmSimulationAsset> assets;
+  auto add = [&assets](EvmSimulationAsset asset) {
+    if (!std::ranges::contains(assets, asset)) {
+      assets.push_back(std::move(asset));
+    }
+  };
   for (const auto& log : call.logs) {
     const auto contract = base::ToLowerASCII(log.address);
     if (auto transfer = Erc20TransferEvent::FromLog(log)) {
       if (involves_account(*transfer)) {
-        assets.insert({AssetKind::kErc20, contract});
+        add({AssetKind::kErc20, contract});
       }
     } else if (auto nft_transfer = Erc721TransferEvent::FromLog(log)) {
       if (involves_account(*nft_transfer)) {
-        assets.insert({AssetKind::kErc721, contract, nft_transfer->token_id});
+        add({AssetKind::kErc721, contract, nft_transfer->token_id});
       }
     } else if (auto multi_transfer = Erc1155TransferEvent::FromLog(log)) {
       if (involves_account(*multi_transfer)) {
         for (const auto& id : multi_transfer->ids) {
-          assets.insert({AssetKind::kErc1155, contract, id});
+          add({AssetKind::kErc1155, contract, id});
         }
       }
     } else if (auto weth = WethDepositOrWithdrawalEvent::FromLog(log)) {
       if (weth->account == account) {
-        assets.insert({AssetKind::kErc20, contract});
+        add({AssetKind::kErc20, contract});
       }
     } else if (auto approval = Erc20ApprovalEvent::FromLog(log)) {
       // Tokens also emit Approval when an allowance is spent, so the allowance
       // is read to tell a grant from a spend.
       if (approval->owner == account) {
-        assets.insert(
-            {AssetKind::kErc20, contract, 0, std::move(approval->spender)});
+        add({AssetKind::kErc20, contract, 0, std::move(approval->spender)});
       }
     }
   }
-  return {assets.begin(), assets.end()};
+  return assets;
 }
 
 mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
