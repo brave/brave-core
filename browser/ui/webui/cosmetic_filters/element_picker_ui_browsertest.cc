@@ -4,6 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <string>
+#include <string_view>
 
 #include "base/path_service.h"
 #include "base/test/scoped_feature_list.h"
@@ -35,6 +36,7 @@
 #include "ui/events/keycodes/dom/dom_key.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/point_conversions.h"
 #include "url/gurl.h"
 
 namespace cosmetic_filters {
@@ -69,19 +71,24 @@ constexpr char kWaitForViewport[] = R"(
 
 // Two boxes with known viewport coordinates to point the picker at.
 constexpr char kAddTargets[] = R"(
+  const meta = document.createElement('meta')
+  meta.name = 'viewport'
+  meta.content = 'width=device-width,minimum-scale=1'
+  document.head.appendChild(meta)
+
   const add = (id, top) => {
     const elem = document.createElement('div')
     elem.id = id
     elem.style.cssText =
-      `position:absolute;left:100px;top:${top}px;width:400px;height:150px`
+      `position:fixed;left:10%;top:${top};width:80%;height:15%`
     document.body.appendChild(elem)
   }
-  add('picker-target-a', 50)
-  add('picker-target-b', 250)
+  add('picker-target-a', '5%')
+  add('picker-target-b', '25%')
 )";
 
-constexpr gfx::Point kPointOnTargetA{300, 125};
-constexpr gfx::Point kPointOnTargetB{300, 325};
+constexpr char kTargetA[] = "picker-target-a";
+constexpr char kTargetB[] = "picker-target-b";
 
 // Records what the page agent hit tests and what it reports to the card. Both
 // run in this world, so hooking them here sees every call the agent makes.
@@ -120,7 +127,7 @@ constexpr char kWaitForReport[] = R"(
   new Promise((resolve) => {
     const check = () => {
       const last = window.reports.at(-1)
-      if (last !== undefined && last.includes($1)) {
+      if (last !== undefined && last.includes('#' + $1)) {
         resolve(true)
       } else {
         setTimeout(check, 10)
@@ -231,6 +238,12 @@ class ElementPickerUIBrowserTest : public PlatformBrowserTest {
 
   content::RenderFrameHost* main_frame() {
     return web_contents()->GetPrimaryMainFrame();
+  }
+
+  // Where a target ended up, in the coordinates the simulated input uses.
+  gfx::Point PointOnTarget(std::string_view id) {
+    return gfx::ToFlooredPoint(
+        content::GetCenterCoordinatesOfElementWithId(main_frame(), id));
   }
 
   // Loads a page and appends an empty iframe to it, returning that iframe.
@@ -370,30 +383,30 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
 
 #if BUILDFLAG(IS_ANDROID)
   // Clicking picks, and clicking elsewhere retargets.
-  content::SimulateMouseClickAt(
-      web_contents(), 0, blink::WebMouseEvent::Button::kLeft, kPointOnTargetA);
-  ASSERT_EQ(
-      true,
-      content::EvalJs(
-          main_frame(), content::JsReplace(kWaitForReport, "#picker-target-a"),
-          content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
+  content::SimulateMouseClickAt(web_contents(), 0,
+                                blink::WebMouseEvent::Button::kLeft,
+                                PointOnTarget(kTargetA));
+  ASSERT_EQ(true, content::EvalJs(main_frame(),
+                                  content::JsReplace(kWaitForReport, kTargetA),
+                                  content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                                  kIsolatedWorldId));
 #else   // BUILDFLAG(IS_ANDROID)
   // Hovering retargets while nothing is picked yet.
-  content::SimulateMouseEvent(
-      web_contents(), blink::WebInputEvent::Type::kMouseMove, kPointOnTargetA);
-  ASSERT_EQ(true,
-            content::EvalJs(main_frame(),
-                            content::JsReplace(kWaitForHit, "picker-target-a"),
-                            content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
-                            kIsolatedWorldId));
+  content::SimulateMouseEvent(web_contents(),
+                              blink::WebInputEvent::Type::kMouseMove,
+                              PointOnTarget(kTargetA));
+  ASSERT_EQ(true, content::EvalJs(main_frame(),
+                                  content::JsReplace(kWaitForHit, kTargetA),
+                                  content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                                  kIsolatedWorldId));
 
-  content::SimulateMouseClickAt(
-      web_contents(), 0, blink::WebMouseEvent::Button::kLeft, kPointOnTargetA);
-  ASSERT_EQ(
-      true,
-      content::EvalJs(
-          main_frame(), content::JsReplace(kWaitForReport, "#picker-target-a"),
-          content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
+  content::SimulateMouseClickAt(web_contents(), 0,
+                                blink::WebMouseEvent::Button::kLeft,
+                                PointOnTarget(kTargetA));
+  ASSERT_EQ(true, content::EvalJs(main_frame(),
+                                  content::JsReplace(kWaitForReport, kTargetA),
+                                  content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                                  kIsolatedWorldId));
   const std::string picked =
       content::EvalJs(main_frame(), kLastReport,
                       content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId)
@@ -404,8 +417,9 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
           .ExtractInt();
 
   // Hovering elsewhere now changes nothing: no hit test, same selector.
-  content::SimulateMouseEvent(
-      web_contents(), blink::WebInputEvent::Type::kMouseMove, kPointOnTargetB);
+  content::SimulateMouseEvent(web_contents(),
+                              blink::WebInputEvent::Type::kMouseMove,
+                              PointOnTarget(kTargetB));
   EXPECT_EQ(hits, content::EvalJs(main_frame(), kSettleAndCountHits,
                                   content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
                                   kIsolatedWorldId));
@@ -416,13 +430,13 @@ IN_PROC_BROWSER_TEST_F(ElementPickerUIBrowserTest,
 
   // Clicking still retargets, which is also what proves the steps above
   // arrived.
-  content::SimulateMouseClickAt(
-      web_contents(), 0, blink::WebMouseEvent::Button::kLeft, kPointOnTargetB);
-  EXPECT_EQ(
-      true,
-      content::EvalJs(
-          main_frame(), content::JsReplace(kWaitForReport, "#picker-target-b"),
-          content::EXECUTE_SCRIPT_DEFAULT_OPTIONS, kIsolatedWorldId));
+  content::SimulateMouseClickAt(web_contents(), 0,
+                                blink::WebMouseEvent::Button::kLeft,
+                                PointOnTarget(kTargetB));
+  EXPECT_EQ(true, content::EvalJs(main_frame(),
+                                  content::JsReplace(kWaitForReport, kTargetB),
+                                  content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                                  kIsolatedWorldId));
 }
 
 // A minimized card is a square that has to sit flush in its frame: anything
