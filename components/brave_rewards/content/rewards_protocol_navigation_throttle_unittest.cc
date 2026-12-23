@@ -16,6 +16,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/test_future.h"
 #include "brave/components/brave_ads/browser/test/fake_rewards_service.h"
+#include "brave/components/brave_domains/urls.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "components/prefs/pref_registry_simple.h"
@@ -548,6 +549,53 @@ TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
 
   EXPECT_EQ(content::NavigationThrottle::PROCEED, RunThrottle(handle));
   EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       DoesNotLoadForOpaqueInitiatorOrigin) {
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+  handle.set_initiator_origin(url::Origin());
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  EXPECT_FALSE(GetPendingEntry());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       LoadsRewardsPageForBitflyerCallbackWithQuery) {
+  NavigateAndCommit(GURL(BUILDFLAG(BITFLYER_PRODUCTION_URL)).Resolve("/login"));
+
+  content::MockNavigationHandle handle(
+      GURL("rewards://bitflyer/"
+           "authorization?error=access_denied&state="
+           "2B57A19DD21010147403EC0FFDD4C4F0634DAA6094A98AB5A0F2D9A67C3E16F6&"
+           "error_description=User+does+not+meet+minimum+requirements"),
+      main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  ASSERT_TRUE(GetPendingEntry());
+  EXPECT_EQ(
+      GURL("chrome://rewards/bitflyer/authorization?error=access_denied&state="
+           "2B57A19DD21010147403EC0FFDD4C4F0634DAA6094A98AB5A0F2D9A67C3E16F6&"
+           "error_description=User+does+not+meet+minimum+requirements"),
+      GetPendingEntry()->GetURL());
+}
+
+TEST_F(RewardsProtocolNavigationThrottleNavigationTest,
+       LoadsRewardsPageWhenInitiatedByGate3) {
+  NavigateAndCommit(
+      brave_domains::GetGate3URL().Resolve("/api/oauth/uphold/production/"));
+
+  content::MockNavigationHandle handle(
+      GURL("rewards://uphold/authorization?code=123"), main_rfh());
+  SetMainFrameInitiator(handle);
+
+  EXPECT_EQ(content::NavigationThrottle::CANCEL, RunThrottle(handle));
+  ASSERT_TRUE(GetPendingEntry());
+  EXPECT_EQ(GURL("chrome://rewards/uphold/authorization?code=123"),
+            GetPendingEntry()->GetURL());
 }
 
 }  // namespace brave_rewards

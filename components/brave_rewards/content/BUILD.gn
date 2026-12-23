@@ -143,6 +143,7 @@ source_set("navigation_throttle_unit_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_ads/browser/test:fake_rewards_service",
+    "//brave/components/brave_domains:urls",
     "//brave/components/brave_rewards/core",
     "//brave/components/brave_rewards/core/buildflags:endpoint_buildflags",
     "//components/prefs",
