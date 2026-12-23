@@ -15,15 +15,12 @@
 #include "brave/browser/background_web_contents/background_web_contents_factory.h"
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_page_binding.h"
 #include "brave/components/background_web_contents/content/background_web_contents_impl.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
 #include "services/network/public/cpp/features.h"
 #include "url/gurl.h"
-
-static_assert(BUILDFLAG(ENABLE_ZCASH_WASM_CORE));
 
 namespace brave_wallet {
 
