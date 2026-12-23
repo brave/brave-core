@@ -28,7 +28,7 @@ class SelfDeletingProbe {
 // Identifies a probe run.
 class ProbeId {
  public:
-  ProbeId(int value) : value_(value) {}
+  explicit ProbeId(int value) : value_(value) {}
 
   int value() const { return value_; }
 
