@@ -247,6 +247,12 @@ extension Preferences {
     static let quickSearchOrder = Option<[String]?>(key: "quick-search.order", default: nil)
     /// Quick search item IDs the user has turned off.
     static let quickSearchDisabled = Option<[String]?>(key: "quick-search.disabled", default: nil)
+    /// Whether `orderedEngines` and `disabledEngines` have been imported into `quickSearchOrder`
+    /// and `quickSearchDisabled`.
+    static let quickSearchLegacyMigrationCompleted = Option<Bool>(
+      key: "quick-search.legacy-migration-completed",
+      default: false
+    )
   }
 
   final public class BraveSearch {

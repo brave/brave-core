@@ -561,10 +561,16 @@ public class SearchEngines {
     UmaHistogramEnumeration("Brave.Search.SwitchEngine", sample: answer)
   }
 
+  /// Imports the legacy `orderedEngines`/`disabledEngines` prefs into the quick search prefs.
+  ///
+  /// Gated on `quickSearchLegacyMigrationCompleted` rather than `quickSearchOrder` being unset:
+  /// earlier builds seeded `quickSearchOrder` while still reading and writing the legacy prefs,
+  /// so the legacy prefs hold the user's latest choices until this import has run once.
   func migrateQuickSearchIfNeeded(engines: [OpenSearchEngine]) {
-    guard Preferences.Search.quickSearchOrder.value == nil,
+    guard !Preferences.Search.quickSearchLegacyMigrationCompleted.value,
       !engines.isEmpty
     else { return }
+    defer { Preferences.Search.quickSearchLegacyMigrationCompleted.value = true }
 
     var idsByShortName: [String: QuickSearchItemID] = [:]
     for engine in engines {

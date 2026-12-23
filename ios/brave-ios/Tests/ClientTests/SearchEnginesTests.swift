@@ -26,6 +26,7 @@ class SearchEnginesTests: XCTestCase {
     Preferences.Search.showSuggestions.reset()
     Preferences.Search.quickSearchOrder.reset()
     Preferences.Search.quickSearchDisabled.reset()
+    Preferences.Search.quickSearchLegacyMigrationCompleted.reset()
 
     Preferences.Search.defaultEngineName.reset()
     Preferences.Search.defaultPrivateEngineName.reset()
