@@ -1642,6 +1642,29 @@ void ConversationHandler::ProcessPermissionChallenge(
     return;
   }
 
+  base::WeakPtr<Tool> tool_ptr;
+  for (auto& tool : GetTools()) {
+    if (tool && tool->Name() == tool_use->tool_name) {
+      tool_ptr = tool;
+      break;
+    }
+  }
+
+  // Ask again if the user was shown something else, e.g. as a newer workspace
+  // has been attached since.
+  std::optional<std::string> description =
+      tool_ptr ? tool_ptr->GetPermissionChallengeDescription(*tool_use)
+               : std::nullopt;
+  if (description &&
+      description != tool_use->permission_challenge->description) {
+    tool_use->permission_challenge->description = std::move(description);
+    tool_use->permission_challenge->implications =
+        tool_ptr->GetPermissionChallengeImplications(*tool_use);
+    OnToolUseEventOutput(
+        GetMutableConversationHistory(thread_uuid).back().get(), tool_use);
+    return;
+  }
+
   // A challenge from the server's alignment check is shown however the user
   // answered before, so a client can't record a standing choice against one.
   if (decision == mojom::PermissionChallengeDecision::kAllowSession &&
@@ -1657,15 +1680,6 @@ void ConversationHandler::ProcessPermissionChallenge(
   // Notify UI of the state change
   OnToolUseEventOutput(GetMutableConversationHistory(thread_uuid).back().get(),
                        tool_use);
-
-  // Find the tool and notify it
-  base::WeakPtr<Tool> tool_ptr;
-  for (auto& tool : GetTools()) {
-    if (tool && tool->Name() == tool_use->tool_name) {
-      tool_ptr = tool;
-      break;
-    }
-  }
 
   // Notify tool that permission was granted, and for which challenge.
   if (tool_ptr) {

@@ -8733,6 +8733,130 @@ TEST_F(ConversationHandlerUnitTest,
       CreateContentBlocksForText("The missing_tool tool is not available."));
 }
 
+class ConversationHandlerNewerWorkspaceUnitTest
+    : public ConversationHandlerUnitTest,
+      public testing::WithParamInterface<bool> {};
+
+INSTANTIATE_TEST_SUITE_P(,
+                         ConversationHandlerNewerWorkspaceUnitTest,
+                         testing::Bool(),
+                         [](const testing::TestParamInfo<bool>& info) {
+                           return info.param ? "ServerChallenge"
+                                             : "ToolChallenge";
+                         });
+
+// The user was only asked about the workspace Leo was using at the time.
+TEST_P(ConversationHandlerNewerWorkspaceUnitTest,
+       PermissionChallenge_AsksAgainForANewerWorkspace) {
+  const bool is_server_challenge = GetParam();
+  std::vector<std::string> granted;
+  std::vector<std::string> used;
+  NiceMock<MockAssociatedContent> older;
+  older.SetOrigin(url::Origin::Create(GURL("https://older.example")));
+  NiceMock<MockAssociatedContent> newer;
+  newer.SetOrigin(url::Origin::Create(GURL("https://newer.example")));
+  for (auto* workspace : {&older, &newer}) {
+    workspace->SetContentType(mojom::ContentType::Workspace);
+    const std::string origin = workspace->GetOrigin().Serialize();
+    ON_CALL(*workspace, GetContentTools)
+        .WillByDefault(
+            [&granted, &used,
+             origin](AssociatedContentDelegate::GetContentToolsCallback cb) {
+              auto tool = std::make_unique<NiceMock<MockTool>>("edit");
+              ON_CALL(*tool, GetPermissionChallengeDescription)
+                  .WillByDefault(testing::Return(origin));
+              ON_CALL(*tool, RequiresUserInteractionBeforeHandling)
+                  .WillByDefault(
+                      [&granted, origin](const mojom::ToolUseEvent&)
+                          -> std::variant<bool, mojom::PermissionChallengePtr> {
+                        if (std::ranges::contains(granted, origin)) {
+                          return false;
+                        }
+                        auto challenge = mojom::PermissionChallenge::New();
+                        challenge->description = origin;
+                        challenge->supports_allow_session = true;
+                        return challenge;
+                      });
+              ON_CALL(*tool, UserPermissionGranted)
+                  .WillByDefault(
+                      [&granted, origin] { granted.push_back(origin); });
+              ON_CALL(*tool, UseTool).WillByDefault([&used, origin] {
+                used.push_back(origin);
+              });
+              std::vector<std::unique_ptr<Tool>> tools;
+              tools.push_back(std::move(tool));
+              std::move(cb).Run(std::move(tools));
+            });
+  }
+
+  auto* manager = conversation_handler_->associated_content_manager();
+  manager->ClearContent();
+  manager->AddContent(&older);
+  EXPECT_CALL(*static_cast<MockEngineConsumer*>(
+                  conversation_handler_->GetEngineForTesting()),
+              GenerateAssistantResponse)
+      .WillOnce(testing::DoAll(
+          testing::WithArg<6>(
+              [&](EngineConsumer::GenerationDataCallback callback) {
+                auto tool_use = mojom::ToolUseEvent::New(
+                    "edit", "tool_id_1", "{}", std::nullopt, std::nullopt,
+                    nullptr, false);
+                if (is_server_challenge) {
+                  tool_use->permission_challenge =
+                      mojom::PermissionChallenge::New();
+                  tool_use->permission_challenge->assessment = "Off-topic";
+                }
+                callback.Run(EngineConsumer::GenerationResultData(
+                    mojom::ConversationEntryEvent::NewToolUseEvent(
+                        std::move(tool_use)),
+                    std::nullopt));
+              }),
+          testing::WithArg<7>(
+              [](EngineConsumer::GenerationCompletedCallback callback) {
+                std::move(callback).Run(
+                    base::ok(EngineConsumer::GenerationResultData(
+                        mojom::ConversationEntryEvent::NewCompletionEvent(
+                            mojom::CompletionEvent::New("")),
+                        std::nullopt)));
+              })));
+  conversation_handler_->SubmitHumanConversationEntry("Edit it", std::nullopt);
+
+  auto challenge = [&]() -> const mojom::PermissionChallenge* {
+    const auto& history = conversation_handler_->GetConversationHistory();
+    if (history.size() < 2u) {
+      return nullptr;
+    }
+    return history[1]
+        ->events->front()
+        ->get_tool_use_event()
+        ->permission_challenge.get();
+  };
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return challenge() && challenge()->description == "https://older.example";
+  }));
+
+  // The prompt can still be answered while the task is paused.
+  conversation_handler_->PauseTask();
+  manager->AddContent(&newer);
+  conversation_handler_->ProcessPermissionChallenge(
+      "tool_id_1", mojom::PermissionChallengeDecision::kAllowSession);
+  EXPECT_THAT(granted, testing::IsEmpty());
+  EXPECT_THAT(used, testing::IsEmpty());
+  ASSERT_TRUE(challenge());
+  EXPECT_EQ(challenge()->description, "https://newer.example");
+  EXPECT_EQ(challenge()->assessment.has_value(), is_server_challenge);
+  base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
+  manager->GetToolInfos(newer.uuid(), infos.GetCallback());
+  ASSERT_EQ(1u, infos.Get().size());
+  EXPECT_NE(mojom::ToolPermission::kAllowSession, infos.Get()[0]->permission);
+
+  conversation_handler_->ProcessPermissionChallenge(
+      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  EXPECT_THAT(granted, testing::ElementsAre("https://newer.example"));
+  conversation_handler_->ResumeTask();
+  EXPECT_THAT(used, testing::ElementsAre("https://newer.example"));
+}
+
 TEST_F(ConversationHandlerUnitTest, PermissionChallenge_UserAllowsForSession) {
   NiceMock<MockAssociatedContent> content;
   content.SetUrl(GURL("https://example.com/cart"));
