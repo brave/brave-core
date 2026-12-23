@@ -637,7 +637,9 @@ TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1ProbedBlock) {
   ASSERT_EQ(overrides->size(), 1u);
   const auto* code = overrides->FindDict(kProbeContract);
   ASSERT_TRUE(code);
-  EXPECT_TRUE(code->FindStr("code")->starts_with("0x60003560601c"));
+  const auto bytecode = code->FindStr("code");
+  ASSERT_TRUE(bytecode);
+  EXPECT_TRUE(bytecode->starts_with("0x60003560601c"));
 
   // Each probe calls it with the target followed by the call: balanceOf,
   // allowance, ownerOf and ERC-1155 balanceOf. They run before and after the

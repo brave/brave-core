@@ -976,16 +976,19 @@ TEST_F(SimulationServiceUnitTest, SimulateEvmTransactionProbesBalances) {
   ASSERT_EQ(requests.size(), 2u);
   auto first_block = get_block(0);
   auto second_block = get_block(1);
-  const auto& first_calls = *first_block.FindList("calls");
-  const auto& second_calls = *second_block.FindList("calls");
-  ASSERT_EQ(first_calls.size(), 1u);
-  ASSERT_EQ(second_calls.size(), 3u);
-  EXPECT_EQ(second_calls[1], first_calls[0]);
-  EXPECT_EQ(second_calls[0], second_calls[2]);
+  const auto* first_calls = first_block.FindList("calls");
+  const auto* second_calls = second_block.FindList("calls");
+  ASSERT_TRUE(first_calls);
+  ASSERT_TRUE(second_calls);
+  ASSERT_EQ(first_calls->size(), 1u);
+  ASSERT_EQ(second_calls->size(), 3u);
+  EXPECT_EQ((*second_calls)[1], (*first_calls)[0]);
+  EXPECT_EQ((*second_calls)[0], (*second_calls)[2]);
   // The probes read the token's balanceOf through the probe contract, which
   // only the second request places.
-  EXPECT_TRUE(second_calls[0].GetDict().FindStr("data")->starts_with(
-      base::StrCat({kToken, "70a08231"})));
+  const auto probe_data = (*second_calls)[0].GetDict().FindStr("data");
+  ASSERT_TRUE(probe_data);
+  EXPECT_TRUE(probe_data->starts_with(base::StrCat({kToken, "70a08231"})));
   EXPECT_TRUE(second_block.FindDict("stateOverrides"));
   EXPECT_FALSE(first_block.FindDict("stateOverrides"));
 
