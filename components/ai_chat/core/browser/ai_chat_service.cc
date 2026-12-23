@@ -1251,6 +1251,15 @@ bool AIChatService::CanUnloadConversation(ConversationHandler* conversation) {
     return false;
   }
 
+  // Errors aren't persisted either, so a conversation reloaded from storage
+  // would lose one the user hasn't seen yet.
+  const auto* state = base::FindOrNull(conversation_generation_state_,
+                                       conversation->get_conversation_uuid());
+  if (state && *state == mojom::ConversationGenerationState::kFailed &&
+      IsAIChatHistoryEnabled() && !conversation->GetIsTemporary()) {
+    return false;
+  }
+
   return true;
 }
 

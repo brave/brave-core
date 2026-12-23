@@ -967,7 +967,7 @@ TEST_P(AIChatServiceUnitTest,
               std::move(done_callback)
                   .Run(base::ok(EngineConsumer::GenerationResultData(
                       mojom::ConversationEntryEvent::NewCompletionEvent(
-                          mojom::CompletionEvent::New("")),
+                          mojom::CompletionEvent::New("Response")),
                       std::nullopt /* model_key */)));
             },
             std::move(done_callback));
@@ -3200,6 +3200,56 @@ TEST_P(AIChatServiceUnitTest, GenerationState_SuccessAfterFailureIsNotFailed) {
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_FailedStaysLoadedWithItsErrorUntilViewed) {
+  // Without history the conversation is removed on unload.
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+  task_environment_.FastForwardBy(base::Seconds(10));
+  ASSERT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 1u);
+  EXPECT_EQ(handler->current_error(), mojom::APIError::RateLimitReached);
+
+  std::unique_ptr<MockConversationHandlerClient> client;
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    client = CreateVisibleConversationClient(handler);
+  }));
+  client.reset();
+  task_environment_.FastForwardBy(base::Seconds(10));
+  EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
+}
+
+TEST_P(AIChatServiceUnitTest,
+       GenerationState_DisablingStorageDropsFailedConversation) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* handler = CreateConversation();
+  const std::string uuid = handler->get_conversation_uuid();
+  auto resolve = StartGeneration(handler, *client_);
+  ExpectGenerationState(
+      *client_, uuid, mojom::ConversationGenerationState::kFailed,
+      base::BindLambdaForTesting([&] {
+        std::move(resolve).Run(
+            base::unexpected(mojom::APIError::RateLimitReached));
+      }));
+
+  ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
+    prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
+    task_environment_.FastForwardBy(base::Seconds(10));
+  }));
+  EXPECT_EQ(ai_chat_service_->GetInMemoryConversationCountForTesting(), 0u);
 }
 
 TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingPermission) {
