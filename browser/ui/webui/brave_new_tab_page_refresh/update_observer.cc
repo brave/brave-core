@@ -35,6 +35,10 @@
 #include "brave/components/brave_talk/pref_names.h"
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#include "brave/components/brave_vpn/common/pref_names.h"
+#endif
+
 namespace brave_new_tab_page_refresh {
 
 UpdateObserver::UpdateObserver(PrefService& pref_service,
@@ -83,7 +87,7 @@ UpdateObserver::UpdateObserver(PrefService& pref_service,
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  AddPrefListener(kNewTabPageShowBraveVPN, Source::kVPN);
+  AddPrefListener(brave_vpn::prefs::kNewTabPageShowBraveVPN, Source::kVPN);
 #endif
 
   if (top_sites_facade) {

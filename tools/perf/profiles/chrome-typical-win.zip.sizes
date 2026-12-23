@@ -1,30 +1,30 @@
-Total size 96413K
+Total size 94871K
 
-GROUP chromium [72135K total]
+GROUP chromium [71037K total]
   2575K listdata.json 9.8200.9609 [ActorSafetyLists]
      2K Amount Extraction Heuristic Regexes 4 [AmountExtractionHeuristicRegexes]
      2K captcha_providers.json 8.5419.4434 [CaptchaProviders]
-  9440K crl-set-14437169644117769960.data 10993 [CertificateRevocation]
+  8556K crl-set-6666099335601994406.data 11009 [CertificateRevocation]
     31K chromeCommerceHeuristics 2023.3.30.1305 [CommerceHeuristics]
    237K Crowd Deny 2026.11.16.121 [Crowd Deny]
      9K fileTypePolicies 159.0.8152.0 [FileTypePolicies]
      9K MEI Preload 1.1.0.3 [MEIPreload]
   7744K OnDeviceHeadSuggestENUS500000 20251024.824731831.14 [OnDeviceHeadSuggestModel]
-    65K Geolocation Permission Predictions Model 2026.12.14.1611 [OptGuidePredictionModels]
-   128K Model Manifest 1.20261206.2 [OptimizationGuideModelsManifest]
-   551K Optimization Hints 795 [OptimizationHints]
+    65K Geolocation Permission Predictions Model 2026.12.16.1601 [OptGuidePredictionModels]
+   131K Model Manifest 1.20261214.2 [OptimizationGuideModelsManifest]
+   550K Optimization Hints 800 [OptimizationHints]
      1K Origin Trials Updates 1.0.0.20 [OriginTrials]
-   438K pkiMetadata 1863 [PKIMetadata]
+   438K pkiMetadata 1868 [PKIMetadata]
      4K sslErrorAssistant 7 [SSLErrorAssistant]
    176K safetyTips 3092 [SafetyTips]
    426K Subresource Filtering Rules 9.74.0 [Subresource Filter]
      6K trustToken 2026.10.12.1 [TrustTokenKeyCommitments]
- 24476K WASM TTS Engine 20261214.1 [WasmTtsEngine]
+ 24259K WASM TTS Engine 20261221.1 [WasmTtsEngine]
  22435K WidevineCdm 4.10.3112.0 [WidevineCdm]
   1642K zxcvbnData 3 [ZxcvbnData]
   1728K hyphens-data 120.0.6050.0 [hyphen-data]
 
-GROUP large_files [18150K total]
-  1823K Safe Browsing\ChromeExtMalware.store.32_13441825532540191
-  1031K Safe Browsing\UrlMalware.store.4_13441825532689987
- 15294K Safe Browsing\UrlSoceng.store.4_13441825533450496
+GROUP large_files [18161K total]
+  1820K Safe Browsing\ChromeExtMalware.store.32_13442430194454298
+  1086K Safe Browsing\UrlMalware.store.4_13442430194621075
+ 15254K Safe Browsing\UrlSoceng.store.4_13442430195465338

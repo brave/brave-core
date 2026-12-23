@@ -1111,8 +1111,6 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
 
   InstallMockRpc()->FinalizeSetup();
 
-  const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
-
   // We skip ReloadWalletTab() here because it explicitly calls
   // WaitForLoadStop(), which means that our Polkadot JS bundle is loaded and
   // evaluated by the time the function returns.
@@ -1133,6 +1131,11 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
   // the request.
   mojo::Remote<mojom::PanelHandler> panel_handler;
   BindPanelHandler(panel_handler);
+
+  // Queued only now: the front-end reads the queue when it mounts, so a request
+  // added after the reload is one it never asks for details of.
+  const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
+
   base::test::TestFuture<mojom::PolkadotSignRequestDetailsPtr> future;
   panel_handler->GetPolkadotSignRequestDetails(request_id,
                                                future.GetCallback());
@@ -1158,8 +1161,6 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
 
   InstallMockRpc()->FinalizeSetup();
 
-  const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
-
   // We skip ReloadWalletTab() here because it explicitly calls
   // WaitForLoadStop(), which means that our Polkadot JS bundle is loaded and
   // evaluated by the time the function returns.
@@ -1176,12 +1177,19 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
   // explicitly.
   ASSERT_TRUE(base::test::RunUntil([&] { return !polkadot_bridge(); }));
 
-  auto bind_timer_task_runner = UseMockTimeForBridgeBindTimer();
-
   // We manually create the mojo::Remote to the wallet's panel handler and issue
-  // the request.
+  // the request. Binding displaces the panel front-end's handler and drops
+  // whatever that one had parked, so the waiter list and the bind timer are
+  // only affected by what's in this test.
   mojo::Remote<mojom::PanelHandler> panel_handler;
   BindPanelHandler(panel_handler);
+
+  auto bind_timer_task_runner = UseMockTimeForBridgeBindTimer();
+
+  // Queued only now: the front-end reads the queue when it mounts, so a request
+  // added after the reload is one it never asks for details of.
+  const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
+
   base::test::TestFuture<mojom::PolkadotSignRequestDetailsPtr> future;
   panel_handler->GetPolkadotSignRequestDetails(request_id,
                                                future.GetCallback());

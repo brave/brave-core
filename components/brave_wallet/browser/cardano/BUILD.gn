@@ -6,7 +6,7 @@
 import("//tools/json_schema_compiler/json_schema_api.gni")
 
 generated_types("generated_cardano_rpc_blockfrost_api") {
-  sources = [ "cardano_rpc_blockfrost_api.idl" ]
+  sources = [ "cardano_rpc_blockfrost_api.webidl" ]
   root_namespace = "brave_wallet::cardano_rpc::blockfrost_api"
   deps = [ "//base" ]
   visibility = [

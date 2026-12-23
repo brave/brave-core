@@ -25,12 +25,18 @@
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "net/base/net_errors.h"
 #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 
 namespace brave_wallet {
 namespace {
 
 constexpr char kErrorDataPath[] = "error.data";
+constexpr int kMaxOffchainUrlAttempts = 4;
+
+bool Is4XXResponseCode(int response_code) {
+  return response_code >= 400 && response_code < 500;
+}
 
 std::optional<std::vector<uint8_t>> ExtractGatewayResult(
     const base::Value& json_value) {
@@ -319,19 +325,21 @@ void EnsResolverTask::FetchOffchainData() {
     valid_sender = false;
   }
 
-  // Pick first valid url.
-  // TODO(apaymyshev): Implement picking different url per
-  // https://eips.ethereum.org/EIPS/eip-3668#client-lookup-protocol #9.
-  for (auto url_string : offchain_lookup_data_->urls) {
+  // Pick next valid HTTPS url per
+  // https://eips.ethereum.org/EIPS/eip-3668#client-lookup-protocol #6-9.
+  while (offchain_url_attempts_left_ > 0 &&
+         offchain_url_index_ < offchain_lookup_data_->urls.size()) {
+    std::string url_string = offchain_lookup_data_->urls[offchain_url_index_++];
     base::ReplaceSubstringsAfterOffset(&url_string, 0, "{sender}",
                                        offchain_lookup_data_->sender->ToHex());
-    data_substituted = url_string.contains("{data}");
+    const bool has_data_placeholder = url_string.contains("{data}");
     base::ReplaceSubstringsAfterOffset(&url_string, 0, "{data}",
                                        ToHex(offchain_lookup_data_->call_data));
     GURL url(url_string);
     if (url.is_valid() && url.SchemeIsHTTPOrHTTPS() &&
         url.SchemeIsCryptographic()) {
       offchain_url = std::move(url);
+      data_substituted = has_data_placeholder;
       break;
     }
   }
@@ -341,6 +349,9 @@ void EnsResolverTask::FetchOffchainData() {
     ScheduleWorkOnTask();
     return;
   }
+
+  offchain_url_attempts_left_--;
+  DCHECK_GE(offchain_url_attempts_left_, 0);
 
   std::string payload;
   if (!data_substituted) {
@@ -360,7 +371,20 @@ void EnsResolverTask::FetchOffchainData() {
 void EnsResolverTask::OnFetchOffchainDone(APIRequestResult api_request_result) {
   absl::Cleanup cleanup([this] { this->WorkOnTask(); });
 
-  if (!api_request_result.Is2XXResponseCode()) {
+  // A download that fails after the headers arrive keeps its 2xx status, so
+  // check the network error too.
+  if (api_request_result.error_code() != net::OK ||
+      !api_request_result.Is2XXResponseCode()) {
+    // Per EIP-3668 #8, 4xx responses must stop immediately without trying
+    // fallback URLs. For 5xx or transport errors (step #9), fall back to the
+    // next URL if any attempts remain.
+    const bool has_fallback =
+        !Is4XXResponseCode(api_request_result.response_code()) &&
+        offchain_lookup_data_ && offchain_url_attempts_left_ > 0 &&
+        offchain_url_index_ < offchain_lookup_data_->urls.size();
+    if (has_fallback) {
+      return;
+    }
     task_error_.emplace(MakeInternalError());
     return;
   }
@@ -381,6 +405,8 @@ void EnsResolverTask::OnFetchOffchainDone(APIRequestResult api_request_result) {
           .EncodeWithSelector(offchain_lookup_data_->callback_function);
 
   offchain_lookup_data_.reset();
+  offchain_url_index_ = 0;
+  offchain_url_attempts_left_ = 0;
 }
 
 void EnsResolverTask::FetchOffchainCallback() {
@@ -412,6 +438,8 @@ void EnsResolverTask::OnCallUniversalResolverDone(
   if (auto offchain_lookup = OffchainLookupData::ExtractFromJson(
           api_request_result.value_body())) {
     offchain_lookup_data_ = std::move(offchain_lookup);
+    offchain_url_index_ = 0;
+    offchain_url_attempts_left_ = kMaxOffchainUrlAttempts;
     return;
   }
 

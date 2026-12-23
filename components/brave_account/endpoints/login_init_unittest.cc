@@ -21,7 +21,7 @@ namespace {
 using LoginInitTestCase = EndpointTestCase<LoginInit>;
 
 const LoginInitTestCase* Success() {
-  static const base::NoDestructor<LoginInitTestCase> kSuccess(
+  static const base::NoDestructor<LoginInitTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "loginToken": "eyJhbGciOiJFUz",
@@ -33,7 +33,7 @@ const LoginInitTestCase* Success() {
              body.serialized_ke2 = "34c375d933e3c";
              return body;
            }()}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -49,55 +49,53 @@ const LoginInitTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const LoginInitTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<LoginInitTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_BAD_REQUEST,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Bad Request",
-                    "status": 400 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_BAD_REQUEST,
-                                 .body = base::unexpected([] {
-                                   LoginInit::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<LoginInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_BAD_REQUEST,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Bad Request",
+                "status": 400 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_BAD_REQUEST,
+                             .body = base::unexpected([] {
+                               LoginInit::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const LoginInitTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<LoginInitTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_UNAUTHORIZED,
-           .raw_response_body =
-               R"({ "code": 14004,
-                    "error": "incorrect credentials",
-                    "status": 401 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_UNAUTHORIZED,
-                                 .body = base::unexpected([] {
-                                   LoginInit::Response::ErrorBody body;
-                                   body.code = base::Value(14004);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<LoginInitTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_UNAUTHORIZED,
+       .raw_response_body =
+           R"({ "code": 14004,
+                "error": "incorrect credentials",
+                "status": 401 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_UNAUTHORIZED,
+                             .body = base::unexpected([] {
+                               LoginInit::Response::ErrorBody body;
+                               body.code = base::Value(14004);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const LoginInitTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<LoginInitTestCase> kNonApplicationJsonError(
+  static const base::NoDestructor<LoginInitTestCase> kTestCase(
       {.test_name = "non_application_json_error",
        .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
        .raw_response_body = "non-application/json error",
        .expected_response = {.net_error = net::OK,
                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
                              .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  return kTestCase.get();
 }
 
 using LoginInitTest = EndpointTest<LoginInit>;

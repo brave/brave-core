@@ -76,6 +76,7 @@
 #include "services/network/public/cpp/data_element.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
+#include "services/network/test/test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/boringssl/src/include/openssl/curve25519.h"
@@ -5373,11 +5374,15 @@ class EnsUniversalResolverHandler : public EthCallHandler {
 
     for (const auto& host : offchain_hosts_) {
       if (dns_encoded_name == ens::DnsEncode(host)) {
+        std::vector<std::string> urls =
+            gateway_urls_.empty()
+                ? std::vector<std::string>{gateway_url_.spec()}
+                : gateway_urls_;
         auto offchain_lookup =
             eth_abi::TupleEncoder()
                 .AddAddress(invalid_offchain_lookup_sender_ ? resolver_address_
                                                             : to())
-                .AddStringArray({gateway_url_.spec()})
+                .AddStringArray(urls)
                 .AddBytes(call_data)
                 .AddFixedBytes(CallbackSelector())
                 .AddBytes(
@@ -5424,12 +5429,17 @@ class EnsUniversalResolverHandler : public EthCallHandler {
     it->second.addr_records[coin_type] = std::move(record);
   }
 
+  void SetGatewayUrls(std::vector<std::string> gateway_urls) {
+    gateway_urls_ = std::move(gateway_urls);
+  }
+
  private:
   static eth_abi::Bytes4 CallbackSelector() {
     return GetFunctionHashBytes4("ccipReadCallback(bytes,bytes)");
   }
 
   GURL gateway_url_;
+  std::vector<std::string> gateway_urls_;
   EthAddress resolver_address_;
   std::map<std::string, EnsTestRecord> onchain_records_;
   std::vector<std::string> offchain_hosts_;
@@ -5449,7 +5459,9 @@ class OffchainGatewayHandler {
       return std::nullopt;
     }
 
-    if (respond_with_500_) {
+    request_count_++;
+
+    if (respond_with_500_ || response_code_ != net::HTTP_OK) {
       return "";
     }
 
@@ -5496,7 +5508,17 @@ class OffchainGatewayHandler {
     return response;
   }
 
-  void SetRespondWith500() { respond_with_500_ = true; }
+  void SetRespondWith500() {
+    respond_with_500_ = true;
+    response_code_ = net::HTTP_INTERNAL_SERVER_ERROR;
+  }
+  void SetResponseCode(net::HttpStatusCode code) { response_code_ = code; }
+  void SetSimulateNetworkError() {
+    simulate_network_error_ = true;
+    response_code_ = net::HTTP_INTERNAL_SERVER_ERROR;
+  }
+  // Sends 200 OK headers, then fails before the body is downloaded.
+  void SetSimulateBodyDownloadError() { simulate_body_download_error_ = true; }
   void SetRespondWithNoRecord() { respond_with_no_record_ = true; }
 
   // Record returned by addr(bytes32,uint256) for `host`.
@@ -5508,11 +5530,22 @@ class OffchainGatewayHandler {
     it->second.addr_records[coin_type] = std::move(record);
   }
 
+  net::HttpStatusCode response_code() const { return response_code_; }
+  bool simulate_network_error() const { return simulate_network_error_; }
+  bool simulate_body_download_error() const {
+    return simulate_body_download_error_;
+  }
+  int request_count() const { return request_count_; }
+
  private:
   GURL gateway_url_;
   std::map<std::string, EnsTestRecord> records_;
   bool respond_with_500_ = false;
+  net::HttpStatusCode response_code_ = net::HTTP_OK;
+  bool simulate_network_error_ = false;
+  bool simulate_body_download_error_ = false;
   bool respond_with_no_record_ = false;
+  int request_count_ = 0;
 };
 
 class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
@@ -5532,13 +5565,14 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
     json_rpc_endpoint_handler_->AddEthCallHandler(
         universal_resolver_handler_.get());
 
+    auto offchain_records = std::map<std::string, EnsTestRecord>{
+        {ens_host(), {offchain_eth_addr(), offchain_contenthash()}},
+        {ens_subdomain_host(),
+         {offchain_subdomain_eth_addr(), offchain_subdomain_contenthash()}}};
     offchain_gateway_handler_ = std::make_unique<OffchainGatewayHandler>(
-        gateway_url(),
-        std::map<std::string, EnsTestRecord>{
-            {ens_host(), {offchain_eth_addr(), offchain_contenthash()}},
-            {ens_subdomain_host(),
-             {offchain_subdomain_eth_addr(),
-              offchain_subdomain_contenthash()}}});
+        gateway_url(), offchain_records);
+    fallback_gateway_handler_ = std::make_unique<OffchainGatewayHandler>(
+        fallback_gateway_url(), offchain_records);
 
     url_loader_factory_.SetInterceptor(base::BindRepeating(
         &ENSL2JsonRpcServiceUnitTest::HandleRequest, base::Unretained(this)));
@@ -5548,6 +5582,9 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
   std::string ens_subdomain_host() { return "test.offchainexample.eth"; }
   std::string onchain_host() { return "onchainexample.eth"; }
   GURL gateway_url() { return GURL("https://gateway.brave.com/"); }
+  GURL fallback_gateway_url() {
+    return GURL("https://gateway-fallback.brave.com/");
+  }
   EthAddress resolver_address() {
     return EthAddress::From0xHex("0xc1735677a60884abbcf72295e88d47764beda282")
         .value();
@@ -5643,20 +5680,40 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
       url_loader_factory_.AddResponse(request.url.spec(), *json_response);
     } else if (auto offchain_response =
                    offchain_gateway_handler_->HandleRequest(request)) {
-      if (offchain_response->empty()) {
-        url_loader_factory_.AddResponse(request.url.spec(), "",
-                                        net::HTTP_INTERNAL_SERVER_ERROR);
-      } else {
-        url_loader_factory_.AddResponse(request.url.spec(), *offchain_response);
-      }
+      RespondGateway(request, *offchain_gateway_handler_, *offchain_response);
+    } else if (auto fallback_response =
+                   fallback_gateway_handler_->HandleRequest(request)) {
+      RespondGateway(request, *fallback_gateway_handler_, *fallback_response);
     } else {
       RejectUnexpectedRpcRequest(url_loader_factory_, request);
+    }
+  }
+
+  void RespondGateway(const network::ResourceRequest& request,
+                      const OffchainGatewayHandler& handler,
+                      const std::string& response) {
+    if (handler.simulate_network_error()) {
+      url_loader_factory_.AddResponse(
+          request.url, network::mojom::URLResponseHead::New(), "",
+          network::URLLoaderCompletionStatus(net::ERR_CONNECTION_REFUSED));
+    } else if (handler.simulate_body_download_error()) {
+      url_loader_factory_.AddResponse(
+          request.url, network::CreateURLResponseHead(net::HTTP_OK), "",
+          network::URLLoaderCompletionStatus(net::ERR_CONNECTION_RESET),
+          network::TestURLLoaderFactory::Redirects(),
+          network::TestURLLoaderFactory::kSendHeadersOnNetworkError);
+    } else if (response.empty()) {
+      url_loader_factory_.AddResponse(request.url.spec(), "",
+                                      handler.response_code());
+    } else {
+      url_loader_factory_.AddResponse(request.url.spec(), response);
     }
   }
 
   std::unique_ptr<EnsUniversalResolverHandler> universal_resolver_handler_;
   std::unique_ptr<JsonRpcEndpointHandler> json_rpc_endpoint_handler_;
   std::unique_ptr<OffchainGatewayHandler> offchain_gateway_handler_;
+  std::unique_ptr<OffchainGatewayHandler> fallback_gateway_handler_;
 };
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr) {
@@ -5739,6 +5796,127 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway500Error) {
       .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
   WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway500Fallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNetworkErrorFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetSimulateNetworkError();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest,
+       GetWalletAddr_GatewayBodyDownloadErrorFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetSimulateBodyDownloadError();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway4xxNoFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetResponseCode(net::HTTP_BAD_REQUEST);
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  // EIP-3668 #8: 4xx errors must stop immediately without calling fallback.
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 0);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayAllFail500) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+  fallback_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest,
+       GetWalletAddr_GatewaySkipsInvalidAndNonHttpsUrls) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {"http://insecure.example/{sender}/{data}.json", "not-a-valid-url",
+       gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNoRecord) {

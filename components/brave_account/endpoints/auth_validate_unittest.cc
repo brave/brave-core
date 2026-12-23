@@ -21,7 +21,7 @@ namespace {
 using AuthValidateTestCase = EndpointTestCase<AuthValidate>;
 
 const AuthValidateTestCase* Success() {
-  static const base::NoDestructor<AuthValidateTestCase> kSuccess(
+  static const base::NoDestructor<AuthValidateTestCase> kTestCase(
       {.test_name = "success",
        .http_status_code = net::HTTP_OK,
        .raw_response_body = R"({ "email": "email" })",
@@ -31,7 +31,7 @@ const AuthValidateTestCase* Success() {
              body.email = "email";
              return body;
            }()}});
-  return kSuccess.get();
+  return kTestCase.get();
 }
 
 // clang-format off
@@ -44,56 +44,53 @@ const AuthValidateTestCase* Success() {
 //   - { "code": null, "error": "Internal Server Error", "status": <5xx> }
 // clang-format on
 const AuthValidateTestCase* ApplicationJsonErrorCodeIsNull() {
-  static const base::NoDestructor<AuthValidateTestCase>
-      kApplicationJsonErrorCodeIsNull(
-          {.test_name = "application_json_error_code_is_null",
-           .http_status_code = net::HTTP_UNAUTHORIZED,
-           .raw_response_body =
-               R"({ "code": null,
-                    "error": "Unauthorized",
-                    "status": 401 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_UNAUTHORIZED,
-                                 .body = base::unexpected([] {
-                                   AuthValidate::Response::ErrorBody body;
-                                   body.code = base::Value();
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNull.get();
+  static const base::NoDestructor<AuthValidateTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_null",
+       .http_status_code = net::HTTP_UNAUTHORIZED,
+       .raw_response_body =
+           R"({ "code": null,
+                "error": "Unauthorized",
+                "status": 401 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_UNAUTHORIZED,
+                             .body = base::unexpected([] {
+                               AuthValidate::Response::ErrorBody body;
+                               body.code = base::Value();
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 const AuthValidateTestCase* ApplicationJsonErrorCodeIsNotNull() {
-  static const base::NoDestructor<AuthValidateTestCase>
-      kApplicationJsonErrorCodeIsNotNull(
-          {.test_name = "application_json_error_code_is_not_null",
-           .http_status_code = net::HTTP_FORBIDDEN,
-           .raw_response_body =
-               R"({ "code": 14007,
-                    "error": "invalid token audience",
-                    "status": 403 })",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_FORBIDDEN,
-                                 .body = base::unexpected([] {
-                                   AuthValidate::Response::ErrorBody body;
-                                   body.code = base::Value(14007);
-                                   return body;
-                                 }())}});
-  return kApplicationJsonErrorCodeIsNotNull.get();
+  static const base::NoDestructor<AuthValidateTestCase> kTestCase(
+      {.test_name = "application_json_error_code_is_not_null",
+       .http_status_code = net::HTTP_FORBIDDEN,
+       .raw_response_body =
+           R"({ "code": 14007,
+                "error": "invalid token audience",
+                "status": 403 })",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_FORBIDDEN,
+                             .body = base::unexpected([] {
+                               AuthValidate::Response::ErrorBody body;
+                               body.code = base::Value(14007);
+                               return body;
+                             }())}});
+  return kTestCase.get();
 }
 
 // non-application/json errors:
 // - HTTP 5XX:
 //   - plain text errors returned by AWS/load balancer
 const AuthValidateTestCase* NonApplicationJsonError() {
-  static const base::NoDestructor<AuthValidateTestCase>
-      kNonApplicationJsonError(
-          {.test_name = "non_application_json_error",
-           .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-           .raw_response_body = "non-application/json error",
-           .expected_response = {.net_error = net::OK,
-                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
-                                 .body = std::nullopt}});
-  return kNonApplicationJsonError.get();
+  static const base::NoDestructor<AuthValidateTestCase> kTestCase(
+      {.test_name = "non_application_json_error",
+       .http_status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+       .raw_response_body = "non-application/json error",
+       .expected_response = {.net_error = net::OK,
+                             .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                             .body = std::nullopt}});
+  return kTestCase.get();
 }
 
 using AuthValidateTest = EndpointTest<AuthValidate>;

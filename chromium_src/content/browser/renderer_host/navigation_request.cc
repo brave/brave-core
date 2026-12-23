@@ -57,4 +57,12 @@ bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
   return bypass;
 }
 
+bool NavigationHandle::BrowsingInstanceSwappedForPageTransition() const {
+  return false;
+}
+
+bool NavigationRequest::BrowsingInstanceSwappedForPageTransition() const {
+  return browsing_context_group_swap_.swapped_for_page_transition();
+}
+
 }  // namespace content

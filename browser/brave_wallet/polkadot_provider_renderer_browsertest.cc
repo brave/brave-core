@@ -6,6 +6,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -15,7 +16,9 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/values_test_util.h"
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
@@ -47,6 +50,7 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/blink/public/web/web_frame.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
@@ -58,6 +62,39 @@ namespace {
 
 constexpr char kCheckPolkadotProviderScript[] =
     "!!window.injectedWeb3 && !!window.injectedWeb3['brave-wallet']";
+
+// 0x01 for sr25519, followed by signature hex.
+constexpr std::string_view kTestSignature =
+    "0x01da65753cee945f62405c62d4ef220e4067019d4c5bfd90e0d35deec68f27b91ea53b"
+    "d8b64af4b187f5ef899ae2fc8dd2dfecd4721908b2feb512c7766a93e58e";
+
+constexpr std::string_view kOtherTestSignature =
+    "0x010123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+// Helper that automatically gives an `injected` object we can use for signing.
+std::string EnableThenScript(std::string_view body) {
+  return absl::StrFormat(
+      R"((async () => {
+           const injected =
+               await window.injectedWeb3['brave-wallet'].enable('test dapp');
+           %s
+         })())",
+      body);
+}
+
+// Pass the following payload to the injected's signPayload() method, expecting
+// an error message. Returns 'resolved' when the payload accidentally succeeds.
+std::string SignPayloadErrorScript(std::string_view payload_expression) {
+  return EnableThenScript(absl::StrFormat(
+      R"(try {
+           await injected.signer.signPayload(%s);
+           return 'resolved';
+         } catch (err) {
+           return err.message;
+         })",
+      payload_expression));
+}
 
 // Defines a getter for `property` on the window of a sandboxed iframe without
 // allow-scripts. A same-origin navigation with allow-scripts then reuses that
@@ -98,6 +135,8 @@ class TestPolkadotApi : public mojom::PolkadotApi {
   void BindReceiver(mojo::PendingReceiver<mojom::PolkadotApi> receiver) {
     receivers_.Add(this, std::move(receiver));
   }
+
+  void CloseReceivers() { receivers_.Clear(); }
 
  private:
   mojo::ReceiverSet<mojom::PolkadotApi> receivers_;
@@ -253,6 +292,32 @@ class PolkadotProviderRendererTest : public InProcessBrowserTest {
           mojo::PendingRemote<mojom::PolkadotApi> remote;
           api()->BindReceiver(remote.InitWithNewPipeAndPassReceiver());
           std::move(callback).Run(std::move(remote), nullptr);
+        });
+  }
+
+  void ExpectSignPayloadGranted(int32_t id,
+                                std::string_view signature,
+                                std::string* out_payload_json = nullptr) {
+    EXPECT_CALL(*api(), SignPayload(testing::_, testing::_))
+        .WillOnce([id, signature = std::string(signature), out_payload_json](
+                      const std::string& payload_json,
+                      mojom::PolkadotApi::SignPayloadCallback callback) {
+          if (out_payload_json) {
+            *out_payload_json = payload_json;
+          }
+          std::move(callback).Run(
+              mojom::PolkadotSignerResult::New(id, signature), nullptr);
+        });
+  }
+
+  void ExpectSignPayloadRejected(std::string_view message) {
+    EXPECT_CALL(*api(), SignPayload(testing::_, testing::_))
+        .WillOnce([message = std::string(message)](
+                      const std::string&,
+                      mojom::PolkadotApi::SignPayloadCallback callback) {
+          std::move(callback).Run(
+              nullptr, mojom::PolkadotProviderErrorBundle::New(
+                           mojom::PolkadotProviderError::kUnknown, message));
         });
   }
 
@@ -766,25 +831,328 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, EnableRejected) {
   EXPECT_EQ(base::Value("The user rejected the request."), result);
 }
 
-IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignerRejects) {
-  // Signing isn't implemented yet, but the methods must exist and reject rather
-  // than be absent, so dapps fail on the call instead of on property access.
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignRawRejects) {
+  // We don't implement signRaw() but it exists so accesses to it aren't
+  // undefined.
 
   ExpectEnableGranted();
 
-  auto result = content::EvalJs(web_contents(browser()),
-                                R"((async () => {
-         const injected = await window.injectedWeb3['brave-wallet'].enable(
-             'test dapp');
+  EXPECT_EQ(base::Value("Signing is not implemented by this extension yet"),
+            content::EvalJs(web_contents(browser()), EnableThenScript(R"(
          try {
            await injected.signer.signRaw({});
            return 'resolved';
          } catch (err) {
            return err.message;
-         }
-       })())");
-  EXPECT_EQ(base::Value("Signing is not implemented by this extension yet"),
+         })")));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayload) {
+  // Prove that signPayload() forwards the JSON object as-is and returns the
+  // correct signature object.
+
+  ExpectEnableGranted();
+
+  std::string forwarded_payload;
+  ExpectSignPayloadGranted(/*id=*/0, kTestSignature, &forwarded_payload);
+
+  auto result = content::EvalJs(web_contents(browser()), EnableThenScript(R"(
+      return await injected.signer.signPayload({
+        address: '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY',
+        genesisHash:
+          '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3',
+        specVersion: '0x000f1b30',
+        nonce: '0x00000000',
+      });)"));
+
+  EXPECT_EQ(base::Value(base::test::ParseJson(absl::StrFormat(
+                R"({"id":0,"signature":"%s"})", kTestSignature))),
             result);
+
+  // Ensure that the browser saw exactly what the renderer did.
+  EXPECT_EQ(base::test::ParseJson(R"({
+    "address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+    "genesisHash":
+      "0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3",
+    "specVersion": "0x000f1b30",
+    "nonce": "0x00000000"
+  })"),
+            base::test::ParseJson(forwarded_payload));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayloadNotAnObject) {
+  // Prove that we reject all non-object payloads without attempting to decode
+  // on the browser side.
+
+  ExpectEnableGrantedRepeated();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  static constexpr std::string_view kNotObjects[] = {
+      "", "undefined", "null", "'0xdeadbeef'", "42", "true",
+  };
+
+  for (const auto& payload : kNotObjects) {
+    SCOPED_TRACE(testing::Message() << "payload: " << payload);
+    EXPECT_EQ(base::Value("Invalid payload."),
+              content::EvalJs(web_contents(browser()),
+                              SignPayloadErrorScript(payload)));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadNotSerializable) {
+  // Prove that we can handle payloads JSON.stringify() fails on.
+
+  ExpectEnableGrantedRepeated();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  static constexpr std::string_view kUnserializablePayloads[] = {
+      // Self-referencing cycle.
+      "(() => { const p = {}; p.self = p; return p; })()",
+      // BigInt fails automatically.
+      "{ nonce: 1n }",
+      // Throwing getter/toJSON.
+      "{ get era() { throw new Error('rawr'); } }",
+      "{ toJSON() { throw new Error('rawr'); } }",
+  };
+
+  for (const auto& payload : kUnserializablePayloads) {
+    SCOPED_TRACE(testing::Message() << "payload: " << payload);
+    EXPECT_EQ(base::Value("Invalid payload."),
+              content::EvalJs(web_contents(browser()),
+                              SignPayloadErrorScript(payload)));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadSerializesToUndefined) {
+  // JSON.stringify() returns undefined for callables and for a toJSON() that
+  // yields one, which v8::JSON::Stringify() reports as the literal text
+  // "undefined". Prove that we reject those instead of forwarding that text to
+  // the browser.
+
+  ExpectEnableGrantedRepeated();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  static constexpr std::string_view kNoJsonPayloads[] = {
+      "function() {}",
+      "() => {}",
+      "class {}",
+      "new Proxy(function() {}, {})",
+      "{ toJSON() { return undefined; } }",
+      "{ toJSON() { return function() {}; } }",
+  };
+
+  for (const auto& payload : kNoJsonPayloads) {
+    SCOPED_TRACE(testing::Message() << "payload: " << payload);
+    EXPECT_EQ(base::Value("Invalid payload."),
+              content::EvalJs(web_contents(browser()),
+                              SignPayloadErrorScript(payload)));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadUndefinedStringForwarded) {
+  // SignPayloadSerializesToUndefined proves we can catch when a toJSON impl
+  // returns undefined, a function, etc. but if the toJSON() returns something
+  // stringy that isn't a valid JS object, we don't bother parsing that in the
+  // renderer and instead rely on the parsing code living in the browser
+  // process.
+
+  ExpectEnableGranted();
+
+  std::string forwarded_payload;
+  ExpectSignPayloadGranted(/*id=*/0, kTestSignature, &forwarded_payload);
+
+  EXPECT_EQ(base::Value(base::test::ParseJson(absl::StrFormat(
+                R"({"id":0,"signature":"%s"})", kTestSignature))),
+            content::EvalJs(web_contents(browser()), EnableThenScript(R"(
+      return await injected.signer.signPayload(
+          { toJSON() { return 'undefined'; } });)")));
+
+  EXPECT_EQ(R"("undefined")", forwarded_payload);
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayloadRejected) {
+  // Prove that we handle the case where the browser rejects the signPayload
+  // request.
+
+  ExpectEnableGranted();
+  ExpectSignPayloadRejected("The user rejected the request.");
+
+  EXPECT_EQ(
+      base::Value("The user rejected the request."),
+      content::EvalJs(web_contents(browser()), SignPayloadErrorScript("{}")));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayloadEmptyReply) {
+  // Prove that when the browser passes nullptr for both the result and the
+  // error that we handle it as a failed request.
+
+  ExpectEnableGranted();
+
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_))
+      .WillOnce([](const std::string&,
+                   mojom::PolkadotApi::SignPayloadCallback callback) {
+        std::move(callback).Run(nullptr, nullptr);
+      });
+
+  EXPECT_EQ(
+      base::Value("Request failed."),
+      content::EvalJs(web_contents(browser()), SignPayloadErrorScript("{}")));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignPayloadConcurrent) {
+  // Prove that we can handle multiple in-flight requests.
+
+  ExpectEnableGranted();
+
+  std::vector<mojom::PolkadotApi::SignPayloadCallback> pending;
+
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_))
+      .Times(2)
+      .WillRepeatedly([&](const std::string&,
+                          mojom::PolkadotApi::SignPayloadCallback callback) {
+        pending.push_back(std::move(callback));
+      });
+
+  ASSERT_TRUE(content::ExecJs(web_contents(browser()), EnableThenScript(R"(
+      window.first = injected.signer.signPayload({ nonce: '0x1' });
+      window.second = injected.signer.signPayload({ nonce: '0x2' });)")));
+  ASSERT_TRUE(base::test::RunUntil([&] { return pending.size() == 2; }));
+
+  // Respond in reverse order to simulate concurrency randomness.
+  std::move(pending[1])
+      .Run(
+          mojom::PolkadotSignerResult::New(2, std::string(kOtherTestSignature)),
+          nullptr);
+  std::move(pending[0])
+      .Run(mojom::PolkadotSignerResult::New(1, std::string(kTestSignature)),
+           nullptr);
+
+  base::ListValue expected;
+  expected.Append(base::test::ParseJson(
+      absl::StrFormat(R"({"id":1,"signature":"%s"})", kTestSignature)));
+  expected.Append(base::test::ParseJson(
+      absl::StrFormat(R"({"id":2,"signature":"%s"})", kOtherTestSignature)));
+
+  EXPECT_EQ(base::Value(std::move(expected)),
+            content::EvalJs(
+                web_contents(browser()),
+                "(async () => [await window.first, await window.second])()"));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadApiDisconnects) {
+  // Prove that we gracefully handle the mojom pipe being severed.
+
+  ExpectEnableGranted();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  ASSERT_TRUE(content::ExecJs(web_contents(browser()),
+                              EnableThenScript("window.injected = injected;")));
+
+  api()->CloseReceivers();
+
+  EXPECT_EQ(base::Value("Request failed."),
+            content::EvalJs(web_contents(browser()), R"((async () => {
+         try {
+           await window.injected.signer.signPayload({});
+           return 'resolved';
+         } catch (err) {
+           return err.message;
+         }
+       })())"));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadFrameRemovedByStringify) {
+  // Prove that we handle the case where a malicious payload is designed to
+  // remove the frame hosting the injected web3 object. We're attempting to
+  // prove that we don't internally hit a CHECK(), which would crash the
+  // renderer process.
+
+  ExpectEnableGranted();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("a.com", "/iframe.html")));
+  ASSERT_TRUE(
+      NavigateIframeToURL(web_contents(browser()), "test",
+                          https_server_.GetURL("a.com", "/simple.html")));
+
+  // Removing the frame runs Cleanup() synchronously, which invalidates our weak
+  // pointers, so SignPayload() must bail on the `!weak_this` branch and hand
+  // back an empty handle instead of a promise.
+  EXPECT_EQ(base::Value("undefined"),
+            content::EvalJs(web_contents(browser()), R"((async () => {
+         const frame = document.querySelector('iframe');
+         // Store the JS object outside of the frame. The PolkadotApi instance
+         // and its RenderFrameObserver, however, live inside the iframe.
+         const injected =
+             await frame.contentWindow.injectedWeb3['brave-wallet'].enable(
+                 'test dapp');
+
+         return typeof injected.signer.signPayload({
+           toJSON() {
+             frame.remove();
+             return {};
+           }
+         });
+       })())"));
+
+  // The renderer must have survived the frame going away under the call.
+  EXPECT_EQ(2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       SignPayloadFrameRemovedByStringifyFromInsideFrame) {
+  // Same as SignPayloadFrameRemovedByStringify, but the call is made from
+  // inside the iframe, so the context the promise would have been created in is
+  // itself being torn down. The injected object still outlives the frame --
+  // it's cppgc-owned and reachable from the live HandleScope for the duration
+  // of the call -- so what this pins down is that Cleanup() ran and we bailed
+  // out before touching the remote.
+
+  ExpectEnableGranted();
+  EXPECT_CALL(*api(), SignPayload(testing::_, testing::_)).Times(0);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("a.com", "/iframe.html")));
+  ASSERT_TRUE(
+      NavigateIframeToURL(web_contents(browser()), "test",
+                          https_server_.GetURL("a.com", "/simple.html")));
+
+  EXPECT_EQ(base::Value("undefined"),
+            content::EvalJs(web_contents(browser()), R"((async () => {
+         const iframeContentWindow =
+          document.querySelector('iframe').contentWindow;
+
+         // The frame reports back through this once it has detached itself.
+         // The resolver is ours, so it outlives the frame.
+         let report;
+         const reported = new Promise((resolve) => { report = resolve; });
+         iframeContentWindow.report = report;
+
+         // Indirect eval runs in the iframe's realm, so the injected object is
+         // only ever referenced by the frame that toJSON removes.
+         iframeContentWindow.eval(`(async () => {
+           const report = window.report;
+           const injected =
+               await injectedWeb3['brave-wallet'].enable('test dapp');
+           report(typeof injected.signer.signPayload({
+             toJSON() {
+               frameElement.remove();
+               return {};
+             }
+           }));
+         })()`).catch((err) => report('threw: ' + err.message));
+
+         return await reported;
+       })())"));
+
+  // The renderer must have survived the frame going away under the call.
+  EXPECT_EQ(2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SealedSubObjects) {

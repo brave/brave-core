@@ -35,7 +35,7 @@ class QueryFilterData {
   const std::string GetVersion() const;
 
   // Parses |json_data| and stores the rules in |rules_|.
-  // |json_data| must follow the schema in query_filter_schema.idl.
+  // |json_data| must follow the schema in schema.webidl.
   // Parsing is relaxed: any rule entry that does not match schema::Rule is
   // ignored.
   // Returns true if the root array was parsed successfully and at least one

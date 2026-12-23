@@ -25,3 +25,21 @@ substitutions:
         static bool HasBypassRedirectChecksForNextRedirect(
             FrameTreeNodeId frame_tree_node_id,
             int64_t navigation_id);
+
+  - description: |
+      Declare `NavigationHandle::BrowsingInstanceSwappedForPageTransition()`.
+
+      Brave drops a tab's inherited Shields settings origin when Chromium moves
+      the tab to a new browsing context group because of a typed, bookmark or
+      search navigation. Chromium makes that decision after the navigation
+      starts and can change it on redirects, so Brave reads it at
+      ReadyToCommit.
+    add_to_public:
+      class_name: NavigationHandle
+      code: |-
+
+        // Whether the navigation moves to a new browsing context group because of
+        // its page transition (typed, bookmark or search), as opposed to COOP, a
+        // back-forward cache swap or another security swap. Final from
+        // ReadyToCommitNavigation onward.
+        virtual bool BrowsingInstanceSwappedForPageTransition() const;
