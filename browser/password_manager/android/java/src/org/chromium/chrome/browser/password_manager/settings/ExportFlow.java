@@ -267,7 +267,7 @@ public class ExportFlow implements ExportFlowInterface {
         assumeNonNull(handler);
         handler.serializePasswords(
                 getTargetDirectory(),
-                (int entriesCount, String pathToPasswordsFile) -> {
+                (Integer entriesCount, String pathToPasswordsFile) -> {
                     mEntriesCount = entriesCount;
                     shareSerializedPasswords(pathToPasswordsFile);
                 },

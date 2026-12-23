@@ -15,7 +15,6 @@
 #include <vector>
 
 #include "base/android/callback_android.h"
-#include "base/android/int_string_callback.h"
 #include "base/android/jni_string.h"
 #include "base/files/file.h"
 #include "base/files/file_path.h"
@@ -218,7 +217,7 @@ void PasswordUiViewAndroid::HandleRemoveSavedPasswordException(JNIEnv* env,
 void PasswordUiViewAndroid::HandleSerializePasswords(
     JNIEnv* env,
     const std::string& java_target_directory,
-    const JavaRef<JIntStringCallback>& success_callback,
+    base::OnceCallback<void(int, std::string)> success_callback,
     const JavaRef<JCallback<jstring>>& error_callback) {
   switch (state_) {
     case State::ALIVE:
@@ -250,9 +249,7 @@ void PasswordUiViewAndroid::HandleSerializePasswords(
       base::BindOnce(&SerializePasswords, base::FilePath(java_target_directory),
                      std::move(credentials)),
       base::BindOnce(&PasswordUiViewAndroid::PostSerializedPasswords,
-                     base::Unretained(this),
-                     jni_zero::ScopedJavaGlobalRef<JIntStringCallback>(
-                         env, success_callback),
+                     base::Unretained(this), std::move(success_callback),
                      jni_zero::ScopedJavaGlobalRef<JCallback<jstring>>(
                          env, error_callback)));
 }
@@ -389,7 +386,7 @@ void PasswordUiViewAndroid::UpdatePasswordLists() {
 }
 
 void PasswordUiViewAndroid::PostSerializedPasswords(
-    const jni_zero::JavaRef<JIntStringCallback>& success_callback,
+    base::OnceCallback<void(int, std::string)> success_callback,
     const jni_zero::JavaRef<JCallback<jstring>>& error_callback,
     SerializationResult serialization_result) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
@@ -402,9 +399,9 @@ void PasswordUiViewAndroid::PostSerializedPasswords(
         *export_target_for_testing_ = serialization_result;
       } else {
         if (serialization_result.entries_count) {
-          base::android::RunIntStringCallbackAndroid(
-              success_callback, serialization_result.entries_count,
-              serialization_result.exported_file_path);
+          std::move(success_callback)
+              .Run(serialization_result.entries_count,
+                   serialization_result.exported_file_path);
         } else {
           base::android::RunStringCallbackAndroid(error_callback,
                                                   serialization_result.error);
