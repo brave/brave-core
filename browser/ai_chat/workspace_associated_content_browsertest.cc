@@ -13,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "base/base_paths.h"
 #include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
@@ -22,6 +23,7 @@
 #include "base/strings/string_util.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/scoped_path_override.h"
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
 #include "base/time/time.h"
@@ -1029,6 +1031,17 @@ class WorkspaceAssociatedContentWebMcpBrowserTest
   WorkspaceAssociatedContentWebMcpBrowserTest()
       : WorkspaceAssociatedContentBrowserTest(/*enable_web_mcp=*/true) {}
 
+#if BUILDFLAG(IS_WIN)
+  // %TEMP% is under %LOCALAPPDATA%, which the File System Access blocklist
+  // blocks child access to, so move the latter for the tests' folders to work.
+  void SetUpOnMainThread() override {
+    WorkspaceAssociatedContentBrowserTest::SetUpOnMainThread();
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    local_app_data_override_.emplace(base::DIR_LOCAL_APP_DATA);
+    permission_context()->ResetBlockPathsForTesting();
+  }
+#endif
+
  protected:
   static void ExpectToolsRequirePermission(WorkspaceAssociatedContent* content,
                                            bool expected) {
@@ -1043,6 +1056,11 @@ class WorkspaceAssociatedContentWebMcpBrowserTest
           << tool->Name();
     }
   }
+
+#if BUILDFLAG(IS_WIN)
+ private:
+  std::optional<base::ScopedPathOverride> local_app_data_override_;
+#endif
 };
 
 // The workspace page registers its file tools via WebMCP from the
