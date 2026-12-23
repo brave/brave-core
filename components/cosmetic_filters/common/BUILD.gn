@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//build/config/features.gni")
 import("//mojo/public/tools/bindings/mojom.gni")
 
 source_set("common") {
@@ -14,18 +15,20 @@ source_set("common") {
   deps = [ "//third_party/abseil-cpp:absl" ]
 }
 
-mojom("mojom") {
-  sources = [ "cosmetic_filters.mojom" ]
+if (use_blink) {
+  mojom("mojom") {
+    sources = [ "cosmetic_filters.mojom" ]
 
-  public_deps = [
-    "//mojo/public/mojom/base",
-    "//third_party/blink/public/mojom/tokens",
-  ]
-}
+    public_deps = [
+      "//mojo/public/mojom/base",
+      "//third_party/blink/public/mojom/tokens",
+    ]
+  }
 
-mojom("element_picker_card_mojom") {
-  sources = [ "element_picker_card.mojom" ]
+  mojom("element_picker_card_mojom") {
+    sources = [ "element_picker_card.mojom" ]
 
-  # The picker card is a WebUI and imports these bindings as a module.
-  webui_module_path = "/brave/components/cosmetic_filters/common"
+    # The picker card is a WebUI and imports these bindings as a module.
+    webui_module_path = "/brave/components/cosmetic_filters/common"
+  }
 }
