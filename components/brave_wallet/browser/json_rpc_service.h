@@ -821,9 +821,9 @@ class JsonRpcService : public mojom::JsonRpcService {
   bool skip_eth_chain_id_validation_for_testing_ = false;
   std::optional<std::string> gas_price_for_testing_;
 
-  // When to ask again the RPC URLs that reported eth_simulateV1 as
-  // unsupported. Kept per URL so switching a network's RPC probes again.
-  base::flat_map<GURL, base::TimeTicks> eth_simulate_v1_retry_times_;
+  // When each RPC URL last reported eth_simulateV1 as unsupported. Kept per
+  // URL so switching a network's RPC probes again.
+  base::flat_map<GURL, base::TimeTicks> eth_simulate_v1_unsupported_times_;
 
   mojo::ReceiverSet<mojom::JsonRpcService> receivers_;
   raw_ptr<NetworkManager> network_manager_ = nullptr;

@@ -2267,13 +2267,16 @@ void JsonRpcService::EthSimulateV1(const std::string& chain_id,
     return;
   }
 
-  auto* retry_time =
-      base::FindOrNull(eth_simulate_v1_retry_times_, network_url);
-  if (retry_time && base::TimeTicks::Now() < *retry_time) {
-    std::move(callback).Run(
-        {}, mojom::ProviderError::kMethodNotFound,
-        l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR));
-    return;
+  if (auto it = eth_simulate_v1_unsupported_times_.find(network_url);
+      it != eth_simulate_v1_unsupported_times_.end()) {
+    if (base::TimeTicks::Now() - it->second <
+        kEthSimulateV1UnsupportedRetryDelay) {
+      std::move(callback).Run(
+          {}, mojom::ProviderError::kMethodNotFound,
+          l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR));
+      return;
+    }
+    eth_simulate_v1_unsupported_times_.erase(it);
   }
 
   auto internal_callback = base::BindOnce(&JsonRpcService::OnEthSimulateV1,
@@ -2300,9 +2303,8 @@ void JsonRpcService::OnEthSimulateV1(const GURL& network_url,
                                          &error, &error_message);
   if (error == mojom::ProviderError::kMethodNotFound ||
       error == mojom::ProviderError::kMethodNotSupported) {
-    eth_simulate_v1_retry_times_.insert_or_assign(
-        network_url,
-        base::TimeTicks::Now() + kEthSimulateV1UnsupportedRetryDelay);
+    eth_simulate_v1_unsupported_times_.insert_or_assign(network_url,
+                                                        base::TimeTicks::Now());
     error = mojom::ProviderError::kMethodNotFound;
   } else if (!api_request_result.Is2XXResponseCode() &&
              error == mojom::ProviderError::kParsingError) {
@@ -2742,7 +2744,7 @@ void JsonRpcService::Reset() {
   ClearJsonRpcServiceProfilePrefs(prefs_);
 
   add_chain_pending_requests_.clear();
-  eth_simulate_v1_retry_times_.clear();
+  eth_simulate_v1_unsupported_times_.clear();
 
   base::Value formed_response = GetProviderErrorDictionary(
       mojom::ProviderError::kUserRejectedRequest,
