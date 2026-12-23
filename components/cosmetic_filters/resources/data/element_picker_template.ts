@@ -7,11 +7,11 @@ import {
   elementPickerCardMarkup,
   elementPickerCardShadowLayoutStyle,
   elementPickerCardStyle,
-} from './element_picker_card_template'
+} from '//brave/components/cosmetic_filters/resources/data/element_picker_card_template.js'
 import {
   elementPickerOverlayMarkup,
   elementPickerOverlayStyle,
-} from './element_picker_overlay_template'
+} from '//brave/components/cosmetic_filters/resources/data/element_picker_overlay_template.js'
 
 // Overlay and card in a single shadow root, for platforms that render both in
 // the page. Chromium renders the card in its own subframe and uses the two

@@ -4,8 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import type { ElementPickerAPI } from './element_picker_api'
-import { ElementPickerOverlay } from './element_picker_overlay'
-import { selectorFromTarget } from './element_picker_selector'
+import { ElementPickerOverlay } from '//brave/components/cosmetic_filters/resources/data/element_picker_overlay.js'
+import { selectorFromTarget } from '//brave/components/cosmetic_filters/resources/data/element_picker_selector.js'
 
 let pickerDiv: HTMLDivElement | null = null
 let styleDiv: HTMLStyleElement | null = null
