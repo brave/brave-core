@@ -34,6 +34,10 @@ export function useProvideUntrustedConversationContext(
     setShowPremiumSuggestionForRegenerate,
   ] = React.useState(false)
 
+  // Shared, as answering one permission challenge can put any other in its
+  // place. 0 until there's something to protect.
+  const ignoreChallengeClicksUntil = React.useRef(0)
+
   // Use API hooks for state
   const state = api.useState().data
   const serviceState = api.useServiceState().data
@@ -53,6 +57,8 @@ export function useProvideUntrustedConversationContext(
 
     showPremiumSuggestionForRegenerate,
     setShowPremiumSuggestionForRegenerate,
+
+    ignoreChallengeClicksUntil,
 
     // Expose state properties directly for backwards compatibility
     // These are marked as deprecated - components should use api.useState() instead

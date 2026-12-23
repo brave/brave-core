@@ -1597,6 +1597,7 @@ void ConversationHandler::RespondToToolUseRequest(
 
 void ConversationHandler::ProcessPermissionChallenge(
     const std::string& tool_use_id,
+    mojom::PermissionChallengePtr challenge,
     mojom::PermissionChallengeDecision decision) {
   auto [tool_use, thread_uuid] = FindLatestToolUseEvent(tool_use_id);
   if (!tool_use) {
@@ -1606,6 +1607,11 @@ void ConversationHandler::ProcessPermissionChallenge(
 
   if (!tool_use->permission_challenge) {
     DLOG(ERROR) << "No permission challenge for tool use: " << tool_use_id;
+    return;
+  }
+
+  if (tool_use->permission_challenge != challenge) {
+    DVLOG(1) << "Permission challenge was replaced: " << tool_use_id;
     return;
   }
 

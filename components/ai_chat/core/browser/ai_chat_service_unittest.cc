@@ -3293,12 +3293,16 @@ TEST_P(AIChatServiceUnitTest,
   }));
 
   // The approved tool runs without a generation request in progress.
-  ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kGenerating,
-      base::BindLambdaForTesting([&] {
-        handler->ProcessPermissionChallenge(
-            "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
-      }));
+  ExpectGenerationState(*client_, uuid,
+                        mojom::ConversationGenerationState::kGenerating,
+                        base::BindLambdaForTesting([&] {
+                          handler->ProcessPermissionChallenge(
+                              "tool_id_1",
+                              ToolUseNeedingPermission()
+                                  ->get_tool_use_event()
+                                  ->permission_challenge.Clone(),
+                              mojom::PermissionChallengeDecision::kAllowOnce);
+                        }));
   EXPECT_TRUE(handler->IsToolUseInProgress());
 }
 

@@ -14,6 +14,9 @@ import CodeBlock from '../code_block'
 import MarkdownRenderer from '../markdown_renderer'
 import styles from './tool_permission_challenge.module.scss'
 
+// Chromium's double click interval, which it also protects its prompts for.
+const CLICK_PROTECTION_MS = 500
+
 interface Props {
   /**
    * Can we approve or deny the permission challenge?
@@ -108,6 +111,20 @@ export default function ToolPermissionChallenge(props: Props) {
   )
 
   const permissionChallenge = props.toolUseEvent.permissionChallenge
+
+  // Another challenge can take this one's place, so ignore clicks until they
+  // can't have been meant for the last one. The first one needs no wait.
+  const { ignoreChallengeClicksUntil } = conversationContext
+  const shownChallengeJson = React.useRef<string>(undefined)
+  const challengeJson = JSON.stringify(permissionChallenge)
+  React.useLayoutEffect(() => {
+    if (shownChallengeJson.current || ignoreChallengeClicksUntil.current) {
+      ignoreChallengeClicksUntil.current =
+        performance.now() + CLICK_PROTECTION_MS
+    }
+    shownChallengeJson.current = challengeJson
+  }, [ignoreChallengeClicksUntil, props.toolUseEvent.id, challengeJson])
+
   if (!permissionChallenge) {
     return null
   }
@@ -116,8 +133,16 @@ export default function ToolPermissionChallenge(props: Props) {
     if (!props.isInteractive) {
       return
     }
+    const now = performance.now()
+    const shouldIgnore = now < ignoreChallengeClicksUntil.current
+    // An ignored click counts too, so rapid clicks have to stop first.
+    ignoreChallengeClicksUntil.current = now + CLICK_PROTECTION_MS
+    if (shouldIgnore) {
+      return
+    }
     conversationContext.userActions?.processPermissionChallenge?.(
       props.toolUseEvent.id,
+      permissionChallenge,
       decision,
     )
   }

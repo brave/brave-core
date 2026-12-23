@@ -330,6 +330,7 @@ class ConversationHandler : public mojom::ConversationHandler,
       std::vector<mojom::ToolArtifactPtr> artifacts) override;
   void ProcessPermissionChallenge(
       const std::string& tool_use_id,
+      mojom::PermissionChallengePtr challenge,
       mojom::PermissionChallengeDecision decision) override;
   void SubmitSuggestion(const std::string& suggestion_title) override;
 

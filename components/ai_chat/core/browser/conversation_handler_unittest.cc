@@ -323,6 +323,22 @@ std::vector<mojom::ConversationTurnPtr> CreateThreadEntries(
   return entries;
 }
 
+// Answers the challenge the user is being shown.
+void AnswerPermissionChallenge(ConversationHandler* conversation_handler,
+                               mojom::PermissionChallengeDecision decision) {
+  for (const auto& event :
+       *conversation_handler->GetConversationHistory().back()->events) {
+    if (event->is_tool_use_event() &&
+        event->get_tool_use_event()->permission_challenge) {
+      const auto& tool_use = event->get_tool_use_event();
+      conversation_handler->ProcessPermissionChallenge(
+          tool_use->id, tool_use->permission_challenge.Clone(), decision);
+      return;
+    }
+  }
+  FAIL() << "No permission challenge to answer";
+}
+
 }  // namespace
 
 class ConversationHandlerUnitTest : public testing::Test {
@@ -8591,8 +8607,8 @@ TEST_F(ConversationHandlerUnitTest, PermissionChallenge) {
                                               "is off-topic")))));
 
   // User approves permission
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
   second_loop.Run();
 
   // Verify both tools were executed and have outputs
@@ -8720,8 +8736,8 @@ TEST_F(ConversationHandlerUnitTest,
                          std::nullopt, std::nullopt,
                          /*supports_allow_session=*/true));
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
 
   const auto& tool_use = conversation_handler_->GetConversationHistory()
                              .front()
@@ -8838,8 +8854,14 @@ TEST_P(ConversationHandlerNewerWorkspaceUnitTest,
   // The prompt can still be answered while the task is paused.
   conversation_handler_->PauseTask();
   manager->AddContent(&newer);
+  auto replaced_challenge = challenge()->Clone();
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowSession);
+  EXPECT_NE(*replaced_challenge, *challenge());
+  // E.g. the second click of a double click.
   conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowSession);
+      "tool_id_1", std::move(replaced_challenge),
+      mojom::PermissionChallengeDecision::kAllowSession);
   EXPECT_THAT(granted, testing::IsEmpty());
   EXPECT_THAT(used, testing::IsEmpty());
   ASSERT_TRUE(challenge());
@@ -8850,8 +8872,8 @@ TEST_P(ConversationHandlerNewerWorkspaceUnitTest,
   ASSERT_EQ(1u, infos.Get().size());
   EXPECT_NE(mojom::ToolPermission::kAllowSession, infos.Get()[0]->permission);
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
   EXPECT_THAT(granted, testing::ElementsAre("https://newer.example"));
   conversation_handler_->ResumeTask();
   EXPECT_THAT(used, testing::ElementsAre("https://newer.example"));
@@ -8878,8 +8900,8 @@ TEST_F(ConversationHandlerUnitTest, PermissionChallenge_UserAllowsForSession) {
                          std::nullopt, std::nullopt,
                          /*supports_allow_session=*/true));
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowSession);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowSession);
 
   base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
   manager->GetToolInfos(content.uuid(), infos.GetCallback());
@@ -8915,8 +8937,8 @@ TEST_F(ConversationHandlerUnitTest,
                          std::nullopt, std::nullopt,
                          /*supports_allow_session=*/true));
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kDeny);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kDeny);
 
   // The denial is recorded as output, and the challenge is kept for the UI.
   const auto& denied_history = conversation_handler_->GetConversationHistory();
@@ -8928,8 +8950,8 @@ TEST_F(ConversationHandlerUnitTest,
   ASSERT_TRUE(denied_tool_event->output.has_value());
   EXPECT_TRUE(denied_tool_event->permission_challenge);
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowSession);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowSession);
 
   base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
   manager->GetToolInfos(content.uuid(), infos.GetCallback());
@@ -8961,8 +8983,8 @@ TEST_F(ConversationHandlerUnitTest,
                          std::nullopt, std::nullopt,
                          /*supports_allow_session=*/false));
 
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowSession);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowSession);
 
   base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
   manager->GetToolInfos(content.uuid(), infos.GetCallback());
@@ -9197,8 +9219,8 @@ TEST_F(ConversationHandlerUnitTest, PermissionChallenge_UserDeniesPermission) {
   EXPECT_CALL(*tool2, UseTool).Times(0);
 
   // User denies permission
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kDeny);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kDeny);
   second_loop.Run();
 
   // Verify first tool has denial output, second tool was not processed
@@ -9301,8 +9323,8 @@ TEST_F(ConversationHandlerUnitTest,
   // This should triggerRequiresUserInteractionBeforeHandling and get a new
   // client-side challenge.
   base::RunLoop second_loop;
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
 
   // Verify Gate 2: Client permission challenge is now present
   const auto& history_after_gate2 =
@@ -9334,8 +9356,8 @@ TEST_F(ConversationHandlerUnitTest,
       .WillOnce([&second_loop]() { second_loop.Quit(); });
 
   // User approves client-side challenge - tool should now execute
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
   second_loop.Run();
 
   // Verify tool executed and both permission challenges are cleared
@@ -9510,8 +9532,8 @@ TEST_F(ConversationHandlerUnitTest,
                           testing::Field(
                               &mojom::PermissionChallenge::implications,
                               testing::Optional(std::string(kImplications)))));
-  conversation_handler_->ProcessPermissionChallenge(
-      "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
+  AnswerPermissionChallenge(conversation_handler_.get(),
+                            mojom::PermissionChallengeDecision::kAllowOnce);
   testing::Mock::VerifyAndClearExpectations(tool1.get());
 }
 
