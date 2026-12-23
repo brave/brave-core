@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_BRAVE_REWARDS_CONTENT_REWARDS_PROTOCOL_NAVIGATION_THROTTLE_H_
 
 #include "content/public/browser/navigation_throttle.h"
+#include "url/gurl.h"
 
 namespace brave_rewards {
 
@@ -33,6 +34,12 @@ class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
 
  private:
   ThrottleCheckResult MaybeRedirect();
+
+  // The last committed URL of the primary main frame if that frame's current
+  // document initiated this navigation, otherwise empty. Captured when the
+  // throttle is created, since the initiator is fixed for the lifetime of the
+  // navigation.
+  const GURL initiator_url_;
 };
 
 }  // namespace brave_rewards
