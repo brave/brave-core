@@ -24,6 +24,10 @@ using translate::RankerModel;
 using translate::RankerModelLoaderImpl;
 using translate::RankerModelStatus;
 
+// Any well-formed digest: the loader never downloads the model to check it.
+constexpr char kModelSha256[] =
+    "0000000000000000000000000000000000000000000000000000000000000000";
+
 class RankerModelLoaderImplTest : public ::testing::Test {
  public:
   RankerModelLoaderImplTest(const RankerModelLoaderImplTest&) = delete;
@@ -88,7 +92,7 @@ void RankerModelLoaderImplTest::DoLoaderTest(const base::FilePath& model_path,
                           base::Unretained(this)),
       base::BindRepeating(&RankerModelLoaderImplTest::OnModelAvailable,
                           base::Unretained(this)),
-      test_shared_loader_factory_, model_path, model_url,
+      test_shared_loader_factory_, model_path, model_url, kModelSha256,
       "RankerModelLoaderImplTest");
   // Any download would reach the interceptor synchronously from here.
   loader->NotifyOfRankerActivity();
