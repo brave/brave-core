@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Accept the isolation info of the frame making the request.'
+    regex:
+      re_pattern: '(RemoteValidation::Create\(.*?ValidationStatus\)> callback)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            const net::IsolationInfo& isolation_info
+
+  - description: "Use the caller's isolation info for the fetch."
+    add_after_line:
+      line:
+        'network_request->credentials_mode =
+        network::mojom::CredentialsMode::kOmit;'
+      code: |2-
+          // Use the requesting frame's isolation info, as for its other subresources.
+          // Otherwise it would be derived from the RP ID's origin.
+          if (!isolation_info.IsEmpty()) {
+            network_request->trusted_params.emplace();
+            network_request->trusted_params->isolation_info = isolation_info;
+          }

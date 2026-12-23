@@ -7,7 +7,10 @@ import("//brave/components/tor/buildflags/buildflags.gni")
 
 source_set("browser_tests") {
   testonly = true
-  sources = [ "off_the_record_cable_browsertest.cc" ]
+  sources = [
+    "off_the_record_cable_browsertest.cc",
+    "related_origin_request_browsertest.cc",
+  ]
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
   deps = [
     "//base",
@@ -21,6 +24,7 @@ source_set("browser_tests") {
     "//chrome/browser/webauthn:impl",
     "//chrome/test:test_support",
     "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
     "//components/prefs",
     "//components/proxy_config",
     "//content/public/browser",
@@ -29,6 +33,9 @@ source_set("browser_tests") {
     "//device/fido",
     "//net",
     "//net:test_support",
+    "//services/network/public/cpp",
+    "//testing/gmock",
+    "//testing/gtest",
     "//url",
   ]
   if (enable_tor) {
