@@ -1656,8 +1656,7 @@ void ConversationHandler::ProcessPermissionChallenge(
     }
   }
 
-  // Ask again if the user was shown something else, e.g. as a newer workspace
-  // has been attached since.
+  // Ask again if e.g. a newer workspace has changed what's being asked.
   std::optional<std::string> description =
       tool_ptr ? tool_ptr->GetPermissionChallengeDescription(*tool_use)
                : std::nullopt;

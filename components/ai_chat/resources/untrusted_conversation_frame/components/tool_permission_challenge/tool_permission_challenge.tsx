@@ -112,8 +112,7 @@ export default function ToolPermissionChallenge(props: Props) {
 
   const permissionChallenge = props.toolUseEvent.permissionChallenge
 
-  // Another challenge can take this one's place, so ignore clicks until they
-  // can't have been meant for the last one. The first one needs no wait.
+  // Ignore clicks that may have been meant for a challenge this one replaced.
   const { ignoreChallengeClicksUntil } = conversationContext
   const shownChallengeJson = React.useRef<string>(undefined)
   const challengeJson = JSON.stringify(permissionChallenge)

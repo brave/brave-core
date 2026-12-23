@@ -1160,8 +1160,7 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
 
     sql::Statement insert_or_update_statement;
     bool exists = existing_ids_set.contains(content->uuid);
-    // A page has the same uuid in every conversation it's attached to, but can
-    // only be saved with one.
+    // A page attached to several conversations is only saved with one of them.
     if (!exists && GetConversationUuidForAssociatedContent(content->uuid)) {
       continue;
     }

@@ -34,8 +34,7 @@ export function useProvideUntrustedConversationContext(
     setShowPremiumSuggestionForRegenerate,
   ] = React.useState(false)
 
-  // Shared, as answering one permission challenge can put any other in its
-  // place. 0 until there's something to protect.
+  // Shared, as any permission challenge can take the place of any other.
   const ignoreChallengeClicksUntil = React.useRef(0)
 
   // Use API hooks for state
