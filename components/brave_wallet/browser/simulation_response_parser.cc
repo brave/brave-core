@@ -1050,11 +1050,17 @@ mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
     base::span<const EthSimulateV1CallResult> calls,
     base::span<const EvmSimulationAsset> assets,
     std::string_view account_address) {
+  // `calls` has 2n + 1 entries, n = assets.size():
+  //   0 .. n-1     before_probes  probes of assets[0 .. n-1], before the tx
+  //   n            tx_call        the transaction
+  //   n+1 .. 2n    after_probes   probes of assets[0 .. n-1], after the tx
   const size_t asset_count = assets.size();
   if (calls.size() != 2 * asset_count + 1) {
     return nullptr;
   }
+  const auto before_probes = calls.first(asset_count);
   const auto& tx_call = calls[asset_count];
+  const auto after_probes = calls.last(asset_count);
   auto result = mojom::EvmSimulationResult::New();
   if (!tx_call.success) {
     result->revert_reason = tx_call.revert_reason;
@@ -1077,8 +1083,8 @@ mojom::EvmSimulationResultPtr ParseEthSimulateV1Result(
   Approvals approvals = GetLoggedApprovals(tx_call.logs, account);
   for (size_t i = 0; i < asset_count; ++i) {
     const auto& asset = assets[i];
-    auto before = GetProbedBalance(asset, calls[i], account);
-    auto after = GetProbedBalance(asset, calls[asset_count + 1 + i], account);
+    auto before = GetProbedBalance(asset, before_probes[i], account);
+    auto after = GetProbedBalance(asset, after_probes[i], account);
     // Real tokens always answer, so one that doesn't is left out.
     if (!before || !after) {
       continue;
