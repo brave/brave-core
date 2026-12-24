@@ -50,8 +50,6 @@ export function App() {
     let alternate = false
 
     const observer = new ResizeObserver(() => {
-      // Changing the fallback name invalidates the cached anchor
-      // position while preserving CSS fallback behavior.
       alternate = !alternate
       caption.style.setProperty(
         '--caption-position-fallback',

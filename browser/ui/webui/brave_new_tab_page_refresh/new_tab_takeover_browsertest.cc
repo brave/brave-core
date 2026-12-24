@@ -299,13 +299,12 @@ class NewTabTakeoverResizeBrowserTest : public NewTabTakeoverBrowserTest {
   }
 
  private:
+  brave_l10n::test::ScopedDefaultLocale locale_{"en_US"};
   base::test::ScopedFeatureList resize_feature_list_;
 };
 
 IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
                        RepositionsCTAAfterViewportResize) {
-  brave_l10n::test::ScopedDefaultLocale locale("en_US");
-
   auto* prefs = browser()->GetProfile()->GetPrefs();
   prefs->SetBoolean(brave_news::prefs::kNewTabPageShowToday, true);
   prefs->SetBoolean(brave_news::prefs::kBraveNewsOptedIn, true);
@@ -456,12 +455,12 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
     ASSERT_EQ(beside_widgets ? "beside" : "above", *position) << result;
   };
 
-  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1300, false));
   ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
-  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1300, false));
   ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
 }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS) && BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
 IN_PROC_BROWSER_TEST_F(
     NewTabTakeoverBrowserTest,

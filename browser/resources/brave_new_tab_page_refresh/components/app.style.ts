@@ -15,8 +15,9 @@ const captionMinHeight = 30
 const topControlsNarrowBreakpoint = '1075px'
 const topControlsWideBreakpoint = threeColumnBreakpoint
 
-// Both fallback rules must remain identical so switching between them
-// invalidates the cached anchor position without changing layout behavior.
+// CSS anchor positioning retains the last successful position option.
+// Switching between these identical fallback rules resets that option
+// without changing layout behavior.
 const captionFallback = `
   inset-block-end: anchor(start);
   inset-inline-start: anchor(start);
