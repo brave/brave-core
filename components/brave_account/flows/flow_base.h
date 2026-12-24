@@ -9,10 +9,8 @@
 #include <concepts>
 #include <list>
 #include <string>
-#include <type_traits>
 #include <utility>
 
-#include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
@@ -21,10 +19,11 @@
 #include "base/types/expected.h"
 #include "brave/components/brave_account/brave_account_encryption.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/client.h"
 #include "brave/components/endpoint_client/request_handle.h"
+#include "mojo/public/cpp/bindings/struct_ptr.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace os_crypt_async {
@@ -82,52 +81,44 @@ class FlowBase {
   std::string Encrypt(const std::string& plain_text) const;
   std::string Decrypt(const std::string& base64) const;
 
-  template <typename Error = void>
-  auto GetDecryptedVerificationToken(
+  template <typename Error>
+  using StringOr = base::expected<std::string, mojo::StructPtr<Error>>;
+
+  std::string GetDecryptedVerificationToken(
+      mojom::VerificationIntentPtr intent) const;
+
+  template <typename Error>
+  StringOr<Error> GetDecryptedVerificationToken(
       mojom::VerificationIntentPtr intent) const {
-    if constexpr (std::is_void_v<Error>) {
-      return Decrypt(
-          account_state_prefs_->GetVerificationToken(std::move(intent)));
-    } else {
-      using Expected =
-          base::expected<std::string, decltype(Error::NewClientError(nullptr))>;
+    using Code = internal::ClientErrorCodeOf<Error>;
 
-      const auto encrypted_verification_token =
-          account_state_prefs_->GetVerificationToken(std::move(intent));
-      if (encrypted_verification_token.empty()) {
-        return Expected(internal::MakeCalledInWrongStateError<Error>());
-      }
-
-      auto verification_token = Decrypt(encrypted_verification_token);
-      if (verification_token.empty()) {
-        return Expected(
-            internal::MakeVerificationTokenDecryptionFailedError<Error>());
-      }
-
-      return Expected(std::move(verification_token));
+    const auto encrypted_verification_token =
+        account_state_prefs_->GetVerificationToken(std::move(intent));
+    if (encrypted_verification_token.empty()) {
+      return internal::MakeClientError<Error>(Code::kCalledInWrongState);
     }
+
+    auto verification_token = Decrypt(encrypted_verification_token);
+    if (verification_token.empty()) {
+      return internal::MakeClientError<Error>(
+          Code::kVerificationTokenDecryptionFailed);
+    }
+
+    return verification_token;
   }
 
-  template <typename Error = void>
-  auto GetDecryptedAuthenticationToken() const {
-    const auto encrypted_authentication_token =
-        account_state_prefs_->GetAuthenticationToken();
-    CHECK(!encrypted_authentication_token.empty());
+  std::string GetDecryptedAuthenticationToken() const;
 
-    auto authentication_token = Decrypt(encrypted_authentication_token);
-    if constexpr (std::is_void_v<Error>) {
-      return authentication_token;
-    } else {
-      using Expected =
-          base::expected<std::string, decltype(Error::NewClientError(nullptr))>;
-
-      if (authentication_token.empty()) {
-        return Expected(
-            internal::MakeAuthenticationTokenDecryptionFailedError<Error>());
-      }
-
-      return Expected(std::move(authentication_token));
+  template <typename Error>
+  StringOr<Error> GetDecryptedAuthenticationToken() const {
+    auto authentication_token = GetDecryptedAuthenticationToken();
+    if (authentication_token.empty()) {
+      using Code = internal::ClientErrorCodeOf<Error>;
+      return internal::MakeClientError<Error>(
+          Code::kAuthenticationTokenDecryptionFailed);
     }
+
+    return authentication_token;
   }
 
   // Caller-owned: the returned handle cancels the request when destroyed.

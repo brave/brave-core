@@ -8,16 +8,24 @@
 #include <utility>
 
 #include "base/check.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/mojom/change_password.mojom.h"
 #include "brave/components/brave_account/mojom/delete_account.mojom.h"
 #include "brave/components/brave_account/mojom/login.mojom.h"
 #include "brave/components/brave_account/mojom/register.mojom.h"
 #include "brave/components/brave_account/mojom/reset_password.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 
 namespace brave_account {
 
-using internal::MakeCalledInWrongStateError;
+namespace {
+
+template <typename Error>
+auto MakeCalledInWrongStateError() {
+  return internal::MakeClientError<Error>(
+      internal::ClientErrorCodeOf<Error>::kCalledInWrongState);
+}
+
+}  // namespace
 
 void StateBase::AddReceiver(
     mojo::PendingReceiver<mojom::Authentication> receiver) {

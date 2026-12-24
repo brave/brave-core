@@ -11,19 +11,24 @@
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
+#include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/register.mojom.h"
-#include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
+
+using Error = mojom::RegisterError;
+using enum internal::ClientErrorCodeOf<Error>;
+using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
 
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
 using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
+using internal::ToServerError;
 
 void Register::Step1(const std::string& email,
                      const std::string& blinded_message,
@@ -48,9 +53,8 @@ void Register::Step2(const std::string& encrypted_verification_token,
 
   const std::string verification_token = Decrypt(encrypted_verification_token);
   if (verification_token.empty()) {
-    return std::move(callback).Run(base::unexpected(MakeClientError<
-                                                    mojom::RegisterError>(
-        mojom::RegisterClientErrorCode::kVerificationTokenDecryptionFailed)));
+    return std::move(callback).Run(
+        MakeClientError<Error>(kVerificationTokenDecryptionFailed));
   }
 
   auto request =
@@ -67,7 +71,7 @@ void Register::Step3(const std::string& code,
                      mojom::Authentication::RegisterStep3Callback callback) {
   CHECK(!code.empty());
 
-  auto verification_token = GetDecryptedVerificationToken<mojom::RegisterError>(
+  auto verification_token = GetDecryptedVerificationToken<Error>(
       mojom::VerificationIntent::NewLoggedOutIntent(
           mojom::LoggedOutVerificationIntent::kRegistration));
   if (!verification_token.has_value()) {
@@ -86,10 +90,8 @@ void Register::Step3(const std::string& code,
 void Register::OnStep1(mojom::Authentication::RegisterStep1Callback callback,
                        endpoints::PasswordInit::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::RegisterError>(
-            response.status_code.value_or(response.net_error),
-            mojom::RegisterServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -99,8 +101,7 @@ void Register::OnStep1(mojom::Authentication::RegisterStep1Callback callback,
           // expected<SuccessBody, [ErrorBody       ]> ==>
           // expected<SuccessBody, [RegisterErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::RegisterError>(status_code,
-                                                         std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody           ], RegisterErrorPtr> ==>
           // expected<[RegisterStep1ResultPtr], RegisterErrorPtr>
@@ -110,17 +111,13 @@ void Register::OnStep1(mojom::Authentication::RegisterStep1Callback callback,
             if (!success_body.verification_token ||
                 success_body.verification_token->empty() ||
                 success_body.serialized_response.empty()) {
-              return base::unexpected(MakeServerError<mojom::RegisterError>(
-                  status_code,
-                  mojom::RegisterServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             std::string encrypted_verification_token =
                 Encrypt(*success_body.verification_token);
             if (encrypted_verification_token.empty()) {
-              return base::unexpected(MakeClientError<mojom::RegisterError>(
-                  mojom::RegisterClientErrorCode::
-                      kVerificationTokenEncryptionFailed));
+              return MakeClientError<Error>(kVerificationTokenEncryptionFailed);
             }
 
             return mojom::RegisterStep1Result::New(
@@ -135,10 +132,8 @@ void Register::OnStep2(mojom::Authentication::RegisterStep2Callback callback,
                        const std::string& encrypted_verification_token,
                        endpoints::PasswordFinalize::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::RegisterError>(
-            response.status_code.value_or(response.net_error),
-            mojom::RegisterServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -148,8 +143,7 @@ void Register::OnStep2(mojom::Authentication::RegisterStep2Callback callback,
           // expected<SuccessBody, [ErrorBody       ]> ==>
           // expected<SuccessBody, [RegisterErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::RegisterError>(status_code,
-                                                         std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody           ], RegisterErrorPtr> ==>
           // expected<[RegisterStep2ResultPtr], RegisterErrorPtr>
@@ -175,10 +169,8 @@ void Register::OnStep2(mojom::Authentication::RegisterStep2Callback callback,
 void Register::OnStep3(mojom::Authentication::RegisterStep3Callback callback,
                        endpoints::VerifyComplete::Response response) {
   if (!response.body) {
-    return std::move(callback).Run(
-        base::unexpected(MakeServerError<mojom::RegisterError>(
-            response.status_code.value_or(response.net_error),
-            mojom::RegisterServerErrorCode::kInvalidResponse)));
+    return std::move(callback).Run(MakeServerError<Error>(
+        response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
   const auto status_code = CHECK_DEREF(response.status_code);
@@ -191,8 +183,7 @@ void Register::OnStep3(mojom::Authentication::RegisterStep3Callback callback,
           // expected<SuccessBody, [ErrorBody       ]> ==>
           // expected<SuccessBody, [RegisterErrorPtr]>
           .transform_error([&](auto error_body) {
-            return MakeServerError<mojom::RegisterError>(status_code,
-                                                         std::move(error_body));
+            return ToServerError<Error>(status_code, error_body);
           })
           // expected<[SuccessBody           ], RegisterErrorPtr> ==>
           // expected<[RegisterStep3ResultPtr], RegisterErrorPtr>
@@ -202,17 +193,14 @@ void Register::OnStep3(mojom::Authentication::RegisterStep3Callback callback,
             if (!success_body.auth_token.is_string() ||
                 success_body.auth_token.GetString().empty() ||
                 success_body.email.empty()) {
-              return base::unexpected(MakeServerError<mojom::RegisterError>(
-                  status_code,
-                  mojom::RegisterServerErrorCode::kInvalidResponse));
+              return MakeServerError<Error>(status_code, kInvalidResponse);
             }
 
             if (encrypted_authentication_token =
                     Encrypt(success_body.auth_token.GetString());
                 encrypted_authentication_token.empty()) {
-              return base::unexpected(MakeClientError<mojom::RegisterError>(
-                  mojom::RegisterClientErrorCode::
-                      kAuthenticationTokenEncryptionFailed));
+              return MakeClientError<Error>(
+                  kAuthenticationTokenEncryptionFailed);
             }
 
             email = std::move(success_body.email);
