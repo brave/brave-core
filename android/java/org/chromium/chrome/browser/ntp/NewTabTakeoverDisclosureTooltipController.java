@@ -187,6 +187,8 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private boolean canAutoDisplay() {
+        // TODO(aseren): DO NOT COMMIT. Local testing hack.
+        if (true) return true;
         return !mIsRewardsEnabled.getAsBoolean() && getRemainingDisplayCount() > 0;
     }
 
