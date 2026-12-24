@@ -4,8 +4,7 @@ Peek previews a link in a card over the current tab (Shift+click, or "Open link
 in Peek" in the link context menu). It is a new way of browsing, so this
 document records how it handles each case the security team asks new browsing
 modes to cover. Code lives in `//brave/browser/ui/peek` (platform-neutral logic,
-navigation throttle) and `//brave/browser/ui/views/peek` (UI and the Peek
-`WebContents` delegate). Tests are in
+navigation throttle, UI and the Peek `WebContents` delegate). Tests are in
 `//brave/browser/ui/peek/peek_browsertest.cc` and
 `//brave/browser/ui/peek/peek_utils_unittest.cc`.
 
