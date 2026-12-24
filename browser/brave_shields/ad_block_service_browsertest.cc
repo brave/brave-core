@@ -17,6 +17,7 @@
 #include "base/containers/flat_set.h"
 #include "base/containers/span.h"
 #include "base/files/file_util.h"
+#include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -63,6 +64,7 @@
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "content/common/features.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -81,8 +83,12 @@
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 #if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
+#include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/cosmetic_filters/common/element_picker_card.mojom.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "mojo/public/cpp/bindings/remote.h"
 #endif
 
 #if BUILDFLAG(ENABLE_SPEEDREADER) && !BUILDFLAG(IS_ANDROID)
@@ -99,7 +105,6 @@
 #endif  // BUILDFLAG(ENABLE_PLAYLIST)
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
-#include "base/functional/bind.h"
 #include "base/run_loop.h"
 #include "brave/browser/brave_tab_helpers.h"
 #include "brave/components/ai_chat/content/browser/associated_url_content.h"
@@ -3458,6 +3463,22 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ListEnabled) {
 
 // Content Picker and the context menu are disabled for Android.
 #if !BUILDFLAG(IS_ANDROID)
+namespace {
+
+mojo::Remote<cosmetic_filters::mojom::ElementPickerCardHandler>
+BindPickerCardHandler(content::WebContents* web_contents) {
+  mojo::Remote<cosmetic_filters::mojom::ElementPickerCardHandler> handler;
+  cosmetic_filters::CosmeticFiltersTabHelper::BindElementPickerCardHandler(
+      content::FrameMatchingPredicate(
+          web_contents->GetPrimaryPage(),
+          base::BindRepeating(&content::FrameHasSourceUrl,
+                              GURL(kElementPickerURL))),
+      handler.BindNewPipeAndPassReceiver());
+  return handler;
+}
+
+}  // namespace
+
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
   const GURL tab_url =
       embedded_test_server()->GetURL("a.com", "/cosmetic_filtering.html");
@@ -3470,6 +3491,11 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
       content::EvalJs(web_contents(), kPickerIsInjected).ExtractBool());
 
   const auto click_menu = [&]() {
+    // Only the browser may navigate the card's frame, so the card is bindable
+    // once that navigation has committed.
+    content::TestNavigationObserver card_observer{GURL(kElementPickerURL)};
+    card_observer.WatchExistingWebContents();
+
     content::ContextMenuParams params;
     params.page_url = tab_url;
     TestRenderViewContextMenu menu(*web_contents()->GetPrimaryMainFrame(),
@@ -3477,6 +3503,9 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
     menu.Init();
     EXPECT_TRUE(menu.IsItemEnabled(IDC_ADBLOCK_CONTEXT_BLOCK_ELEMENTS));
     menu.ExecuteCommand(IDC_ADBLOCK_CONTEXT_BLOCK_ELEMENTS, 0);
+
+    card_observer.Wait();
+    EXPECT_TRUE(card_observer.last_navigation_succeeded());
   };
 
   click_menu();
@@ -3488,10 +3517,13 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
                   .ExtractBool());
 
   // Emulate selecting some element and clicking `Create` button.
-  ASSERT_TRUE(content::ExecJs(web_contents(),
-                              "cf_worker.addSiteCosmeticFilter('#ad-banner')",
-                              content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
-                              ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  auto create_card = BindPickerCardHandler(web_contents());
+  create_card->CreateFilter("#ad-banner");
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return local_state()
+        ->GetString(brave_shields::prefs::kAdBlockCustomFilters)
+        .contains("a.com###ad-banner");
+  }));
 
   // Reload the page and check the selector is blocked by the new rule.
   NavigateToURL(tab_url);
@@ -3501,9 +3533,10 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPicker) {
 
   click_menu();
   // Emulate clicking `Manage filters`.
-  ASSERT_TRUE(content::ExecJs(web_contents(), "cf_worker.manageCustomFilters()",
-                              content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
-                              ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  ui_test_utils::TabAddedWaiter tab_added(browser());
+  auto manage_card = BindPickerCardHandler(web_contents());
+  manage_card->ManageCustomFilters();
+  tab_added.Wait();
 
   ASSERT_EQ(2, browser()->tab_strip_model()->count());
   ASSERT_TRUE(content::WaitForLoadStop(web_contents()));
@@ -3528,6 +3561,9 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPickerRejectsScriptlets) {
       embedded_test_server()->GetURL("a.com", "/cosmetic_filtering.html");
   NavigateToURL(tab_url);
 
+  content::TestNavigationObserver card_observer{GURL(kElementPickerURL)};
+  card_observer.WatchExistingWebContents();
+
   content::ContextMenuParams params;
   params.page_url = tab_url;
   TestRenderViewContextMenu menu(*web_contents()->GetPrimaryMainFrame(),
@@ -3535,15 +3571,15 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, ContentPickerRejectsScriptlets) {
   menu.Init();
   menu.ExecuteCommand(IDC_ADBLOCK_CONTEXT_BLOCK_ELEMENTS, 0);
 
+  card_observer.Wait();
+  ASSERT_TRUE(card_observer.last_navigation_succeeded());
+
   // Messages on the same pipe are ordered, so once the valid rule is saved
   // the scriptlet rules have been processed too.
-  ASSERT_TRUE(content::ExecJs(
-      web_contents(),
-      "cf_worker.addSiteCosmeticFilter('+js(set-constant, a, 1)');"
-      "cf_worker.addSiteCosmeticFilter('  +js(set-constant, b, 1)');"
-      "cf_worker.addSiteCosmeticFilter('#ad-banner');",
-      content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
-      ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  auto card = BindPickerCardHandler(web_contents());
+  card->CreateFilter("+js(set-constant, a, 1)");
+  card->CreateFilter("  +js(set-constant, b, 1)");
+  card->CreateFilter("#ad-banner");
 
   ASSERT_TRUE(base::test::RunUntil([&]() {
     return local_state()

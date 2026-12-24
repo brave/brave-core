@@ -14,15 +14,16 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/values.h"
 #include "brave/components/cosmetic_filters/common/cosmetic_filters.mojom.h"
 #include "content/public/renderer/render_frame.h"
 #include "content/public/renderer/render_frame_observer.h"
-#include "content/public/renderer/v8_value_converter.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "url/gurl.h"
-#include "v8/include/v8-promise.h"
+#include "v8/include/v8-forward.h"
+#include "v8/include/v8-local-handle.h"
 
 namespace cosmetic_filters {
 
@@ -69,6 +70,17 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
 
   // CosmeticFiltersAgent overrides:
   void LaunchContentPicker() override;
+  void SetSelectorSpecificity(uint32_t specificity) override;
+  void PreviewSelector(const std::string& selector) override;
+  void HideSelectorAndQuit(const std::string& selector) override;
+  void QuitContentPicker() override;
+  void SetCardFrameSize(bool minimized,
+                        uint32_t width,
+                        uint32_t height) override;
+
+  // Hands `command` to the element picker page agent running in the isolated
+  // world. No-op when the picker isn't running.
+  void SendCommandToElementPicker(base::DictValue command);
 
   // Injects content_cosmetic bundle (if needed) and calls the entry point.
   //
@@ -85,23 +97,16 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
   void CSSRulesRoutine(const base::DictValue& resources_dict);
   void OnHiddenClassIdSelectors(base::DictValue result);
   bool OnIsFirstParty(const std::string& url_string);
-  void OnAddSiteCosmeticFilter(const std::string& selector);
-  void OnManageCustomFilters();
   v8::Local<v8::Value> GetPlatform(v8::Isolate* isolate);
-  v8::Local<v8::Promise> GetCosmeticFilterThemeInfo(v8::Isolate* isolate);
-  void OnGetCosmeticFilterThemeInfo(
-      std::unique_ptr<v8::Global<v8::Promise::Resolver>> promise_resolver,
-      v8::Isolate* isolate,
-      std::unique_ptr<v8::Global<v8::Context>> context_old,
-      bool is_dark_mode_enabled,
-      int32_t background_color);
 
-  v8::Local<v8::Promise> GetLocalizedTexts(v8::Isolate* isolate);
-  void OnGetLocalizedTexts(
-      std::unique_ptr<v8::Global<v8::Promise::Resolver>> promise_resolver,
-      v8::Isolate* isolate,
-      std::unique_ptr<v8::Global<v8::Context>> context_old,
-      mojom::ElementPickerLocalizationPtr localization_data);
+  // Functions the element picker page agent calls. The card itself is a WebUI
+  // in another process and talks to the browser over its own mojo interface.
+  void OnAttachElementPickerCard(v8::Isolate* isolate,
+                                 v8::Local<v8::Value> frame_element);
+  void OnTargetSelected(bool is_valid, const std::string& selector);
+  void OnSetCardMinimized(bool minimized);
+  void OnSetCardPortraitOrientation(bool portrait);
+  void OnCloseElementPicker();
 
   int OnEventBegin(const std::string& event_name);
   void OnEventEnd(const std::string& event_name, int);
@@ -122,7 +127,6 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
   std::vector<std::string> exceptions_;
   GURL url_;
   std::optional<base::DictValue> resources_dict_;
-  std::unique_ptr<content::V8ValueConverter> v8_value_converter_;
 
   // True if the content_cosmetic.bundle.js has injected in the current frame.
   bool bundle_injected_ = false;

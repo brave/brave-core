@@ -43,6 +43,7 @@
 #include "brave/browser/profiles/brave_renderer_updater_factory.h"
 #include "brave/browser/skus/skus_service_factory.h"
 #include "brave/browser/ui/brave_ui_features.h"
+#include "brave/browser/ui/webui/cosmetic_filters/element_picker_ui.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
 #include "brave/browser/updater/buildflags.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
@@ -960,6 +961,9 @@ void BraveContentBrowserClient::RegisterUntrustedWebUIInterfaceBrokers(
   // happens when leo.bundle.js and a bundled WebUI each create a BrowserProxy.
   registry.AddGlobal<color_change_listener::mojom::PageHandler>(
       base::BindRepeating(&MaybeBindColorChangeHandler));
+
+  registry.ForWebUI<cosmetic_filters::UntrustedElementPickerUI>()
+      .Add<cosmetic_filters::mojom::ElementPickerCardHandler>();
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN) && !BUILDFLAG(IS_ANDROID)
   if (brave_vpn::IsBraveVPNFeatureEnabled()) {

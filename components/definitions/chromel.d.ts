@@ -100,17 +100,23 @@ declare namespace cf_worker {
   const injectStylesheet: (stylesheet: string) => void
   const getPlatform: () => string
 
-  const addSiteCosmeticFilter: (selector: string) => void
-  const manageCustomFilters: () => void
-  const getElementPickerThemeInfo: () =>
-    Promise<{isDarkModeEnabled: boolean; bgcolor: number}>
-  const getLocalizedTexts: () =>
-    Promise<{btnCreateDisabledText: string;
-        btnCreateEnabledText: string;
-        btnManageText: string;
-        btnShowRulesBoxText: string;
-        btnHideRulesBoxText: string;
-        btnQuitText: string}>
+  // Element picker page agent, see element_picker_page_agent.ts.
+
+  /** Asks the browser to load the picker card into `frame`. */
+  const attachElementPickerCard: (frame: HTMLIFrameElement) => void
+  /** Reports the selector for the element the user is targeting. */
+  const onTargetSelected: (isValid: boolean, selector: string) => void
+  const setCardMinimized: (minimized: boolean) => void
+  const setCardPortraitOrientation: (portrait: boolean) => void
+  /** The picker was torn down in the page. */
+  const closeElementPicker: () => void
+  /**
+   * Installed by the page agent. The browser relays the card's commands
+   * through it, and its presence marks the picker as running.
+   */
+  let onElementPickerCommand:
+    | ((command: Record<string, any>) => void)
+    | undefined
 
   // Only bound when the extra perf metrics feature is enabled.
   const onHandleMutationsBegin: (() => number) | undefined

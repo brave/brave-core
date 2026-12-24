@@ -8,7 +8,7 @@ import {
   sendTokenizedWebKitMessageWithReply,
   messageHandlerName,
 } from '//brave/ios/web/js_messaging/resources/utils.js'
-import type { ElementPickerAPI } from '//brave/components/cosmetic_filters/resources/data/element_picker_api.js'
+import type { ElementPickerAPI } from '//brave/ios/browser/brave_shields/element_picker/resources/element_picker_api.js'
 
 export class WebKitElementPickerAPI implements ElementPickerAPI {
   cosmeticFilterCreate(selector: string) {
