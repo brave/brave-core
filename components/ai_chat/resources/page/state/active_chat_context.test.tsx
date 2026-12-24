@@ -301,23 +301,20 @@ describe('ActiveChatProvider routing — global panel mode', () => {
 
 describe('ActiveChatProvider routing — sidebar (non-global panel) mode', () => {
   it('starts a new conversation when history storage is disabled', async () => {
-    const {
-      detailsRef,
-      setStoragePrefEnabled,
-      updateSelectedConversationId,
-    } = await renderProvider({
+    const { detailsRef, setStoragePrefEnabled } = await renderProvider({
       isGlobalPanel: false,
       selectedConversationId: 'standalone-uuid',
       storageEnabled: true,
     })
 
     mockedBind.newConversation.mockClear()
+    window.history.replaceState(null, '', '/standalone-uuid')
     setStoragePrefEnabled(false)
 
     await waitFor(() =>
       expect(mockedBind.newConversation).toHaveBeenCalledTimes(1),
     )
-    expect(updateSelectedConversationId).toHaveBeenCalledWith('')
+    expect(window.location.pathname).toBe('/')
     expect(detailsRef.current!.api).toBe(
       mockedBind.newConversation.mock.results[0].value.api,
     )
