@@ -4156,6 +4156,9 @@ are declared in tools/grit/grit_args.gni.
       <message name="IDS_DEV_TOOLS_CONNECTION_DIALOG_MESSAGE_PART_1" desc="Message displayed in the dialog asking user to confirm allowing a debugging connection to this browser instance.">
         An external app wants full control over this Brave session to debug it. This includes access to your saved data, cookies and site data, and the ability to navigate to any URL.
       </message>
+      <message name="IDS_DEV_TOOLS_CONNECTION_DIALOG_MESSAGE_PART_1_WITH_RECONNECTIONS" desc="Message displayed in the dialog asking user to confirm allowing a debugging connection to this browser instance. This variant also tells the user that the same app can connect again later without a new confirmation dialog.">
+        An external app wants full control over this Brave session to debug it. This includes access to your saved data, cookies and site data, and the ability to navigate to any URL. Allowing this also permits subsequent reconnections during this debugging session without asking again, until 30 minutes of inactivity or Brave restarts.
+      </message>
       <message name="IDS_DEV_TOOLS_CONNECTION_DIALOG_MESSAGE_PART_2" desc="Message displayed in the dialog asking user to confirm allowing a debugging connection to this browser instance.">
         Only web developers should turn on this feature, and only use it with trusted apps.
       </message>
@@ -4412,6 +4415,12 @@ are declared in tools/grit/grit_args.gni.
       </message>
       <message name="IDS_TASK_MANAGER_NA_CELL_TEXT" desc="The value displayed for resource usage when the information is not available, or not applicable to the process." formatter_data="android_java">
         –
+      </message>
+      <message name="IDS_TASK_MANAGER_SORTED_ASCENDING" is_accessibility_with_no_ui="true" desc="Accessibility state description announced by screen readers when a Task Manager column header is sorted in ascending order." formatter_data="android_java">
+        Sorted in ascending order
+      </message>
+      <message name="IDS_TASK_MANAGER_SORTED_DESCENDING" is_accessibility_with_no_ui="true" desc="Accessibility state description announced by screen readers when a Task Manager column header is sorted in descending order." formatter_data="android_java">
+        Sorted in descending order
       </message>
       <message name="IDS_TASK_MANAGER_BACKGROUNDED_TEXT" desc="The value displayed for a process with backgrounded priority">
         Low
@@ -6666,6 +6675,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_OMNIBOX_EVERYWHERE_CONTEXT_MENU_SHOW_LENS_AND_AI_MODE" desc="In Title Case: Label for the toggle option in the Loomnibox (Omnibox Everywhere) 3-dot settings menu to show Google Lens and AI Mode.">
         Show Google Lens and AI Mode
       </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_CONTEXT_MENU_SHOW_SMART_CHIPS" desc="In Title Case: Label for the toggle option in the Loomnibox (Omnibox Everywhere) 3-dot settings menu to show open window suggestions." translateable="false">
+        Show window suggestions
+      </message>
       <message name="IDS_OMNIBOX_EVERYWHERE_PROFILE_MANAGED" desc="Banner text at the top of the Omnibox Everywhere profile menu when the active profile is managed by an organization.">
         This profile is managed
       </message>
@@ -6920,6 +6932,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_CUSTOMIZE_MENU_MODULES_LABEL" desc="The label for the modules option in the customization menu on the New Tab Page.">
         Cards
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_MENU_PRESETS_LABEL" desc="The label for the presets section in the Customize Brave side panel for the New Tab Page, where users choose a predefined layout of cards.">
+        Presets
       </message>
       <message name="IDS_NTP_CUSTOMIZE_NO_BACKGROUND_LABEL" desc="The label for the 'Default Brave' tile in the customization menu on the New Tab Page">
         Default Brave
@@ -7669,6 +7684,102 @@ Keep your key file in a safe place. You will need it to create new versions of y
           Reset to default
         </message>
       </if>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HEADER" desc="Heading for the Agents customization section in the Customize Brave side panel." translateable="false">
+        Agents
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_BUTTON_A11Y_LABEL" is_accessibility_with_no_ui="true" desc="Accessibility label describing the button that opens the Agents customization section of Customize Brave." translateable="false">
+        Customize agents
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_RESET_TO_DEFAULT_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Accessibility announcement communicating that the Agents settings have been reset to their default state." translateable="false">
+        Agent settings were reset
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_POSITION_LABEL" desc="Label for choosing where agent entry-point buttons appear in the browser." translateable="false">
+        Entry point position
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_POSITION_LEFT_OF_OMNIBOX" desc="Radio option to place agent buttons to the left of the address bar." translateable="false">
+        Left of omnibox
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_POSITION_RIGHT_OF_OMNIBOX" desc="Radio option to place agent buttons to the right of the address bar." translateable="false">
+        Right of omnibox
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_POSITION_TAB_STRIP" desc="Radio option to place agent buttons in the tab strip." translateable="false">
+        Tab strip
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_LEFT_CLICK_LABEL" desc="Label for choosing what left-clicking an agent button does." translateable="false">
+        Left-click action
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_LEFT_CLICK_OPEN_FLYOUT" desc="Radio option for left-clicking an agent button to open the flyout." translateable="false">
+        Open flyout
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_LEFT_CLICK_NEW_CHAT" desc="Radio option for left-clicking an agent button to start a new full-screen chat." translateable="false">
+        Start new full screen chat
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_LEFT_CLICK_CHAT_ABOUT_TAB" desc="Radio option for left-clicking an agent button to start a chat about the current tab in the side panel." translateable="false">
+        Chat about current tab
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_SIDE_PANEL_POSITION_LABEL" desc="Label for choosing which side of the browser window agent side panels open on." translateable="false">
+        Side panel position
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_SIDE_PANEL_LEFT" desc="Radio option to open agent side panels on the left side of the browser window." translateable="false">
+        Left
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_SIDE_PANEL_RIGHT" desc="Radio option to open agent side panels on the right side of the browser window." translateable="false">
+        Right
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HOVER_LABEL" desc="Label for choosing what hovering over an agent button does." translateable="false">
+        Hover behavior
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HOVER_OFF" desc="Radio option to disable showing anything when hovering over an agent button." translateable="false">
+        Off
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HOVER_NOT_PERSISTENT" desc="Radio option to open a temporary flyout on hover that closes when the pointer leaves." translateable="false">
+        Open flyout (not persistent)
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HOVER_PERMANENT" desc="Radio option to open a persistent flyout on hover that stays open until dismissed." translateable="false">
+        Open flyout (permanent)
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_HOVER_DELAY_LABEL" desc="Label for the slider controlling hover delay before opening the agent flyout." translateable="false">
+        Hover delay
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_TAB_INDICATOR_LABEL" desc="Group label for selecting how the per-tab agent indicator badge is positioned on a tab." translateable="false">
+        Tab indicator
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_TAB_INDICATOR_RIGHT" desc="Radio option to show the agent indicator badge on the right side of the tab." translateable="false">
+        Right of tab
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_TAB_INDICATOR_LEFT_OF_FAVICON" desc="Radio option to show the agent indicator badge to the left of the tab favicon." translateable="false">
+        Left of favicon
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_TAB_INDICATOR_AROUND_FAVICON" desc="Radio option to show the agent indicator badge styling around the tab favicon." translateable="false">
+        Around favicon
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_TAB_INDICATOR_AROUND_TAB" desc="Radio option to show the glowing agent activity outline around the tab instead of a badge indicator." translateable="false">
+        Around tab
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_FLYOUT_CONTENT_LABEL" desc="Label for choosing what an agent's flyout shows." translateable="false">
+        Flyout content
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_FLYOUT_CONTENT_AGENT" desc="Radio option to show the agent's own popup in its flyout." translateable="false">
+        Agent
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_NOTIFICATION_CENTER_BUTTON_LABEL" desc="Label for choosing whether the agent notification center button is shown in the browser." translateable="false">
+        Notification center button
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_NOTIFICATION_CENTER_BUTTON_ON" desc="Radio option to show the agent notification center button." translateable="false">
+        On
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_NOTIFICATION_CENTER_BUTTON_OFF" desc="Radio option to hide the agent notification center button and show a status indicator on each agent button instead." translateable="false">
+        Off
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_ACTUATION_OVERLAY_LABEL" desc="Label for choosing whether the take over button and scrim are shown while an agent is working on a tab." translateable="false">
+        Take over button and scrim
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_ACTUATION_OVERLAY_ON" desc="Radio option to show the take over button, pulsing border, and scrim and block page input while an agent is working on a tab." translateable="false">
+        On
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_AGENTS_ACTUATION_OVERLAY_OFF" desc="Radio option to hide the take over button, pulsing border, and scrim and allow page interaction while an agent is working on a tab." translateable="false">
+        Off
+      </message>
 
       <!-- Composebox -->
       <message name="IDS_NTP_COMPOSE_ENTRYPOINT" desc="The text for the compose entrypoint in the searchbox on the New Tab Page.">
@@ -7905,6 +8016,24 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULE_HEADER_MORE_ACTIONS_MENU" desc="Text read to screen reader users when navigating to a module's more actions menu.">
         More actions
       </message>
+      <message name="IDS_NTP_MODULE_HEADER_CARD_SIZE_LABEL" desc="Section heading above the grid size buttons in a New Tab Page module's more actions menu, allowing the user to resize the card.">
+        Card size
+      </message>
+      <message name="IDS_NTP_MODULE_HEADER_CARD_SIZE_OPTION" desc="Compact label on a button in a New Tab Page module's more actions menu representing a widget grid size. COLUMNS is the width in grid columns (e.g. 2) and ROWS is the height in grid rows (e.g. 1).">
+        <ph name="COLUMNS">$1<ex>2</ex></ph>×<ph name="ROWS">$2<ex>1</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULE_HEADER_CARD_SIZE_OPTION_ARIA_LABEL" desc="Accessible label read by screen readers for a grid size button inside the Card size group of a New Tab Page module's more actions menu. Do not abbreviate. COLUMNS is the width in grid columns (e.g. 2) and ROWS is the height in grid rows (e.g. 1). Not visually rendered.">
+        <ph name="COLUMNS">$1<ex>2</ex></ph> by <ph name="ROWS">$2<ex>1</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULE_RESIZED_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Screen reader announcement spoken after a New Tab Page widget is resized. Do not abbreviate. COLUMNS is the new width in grid columns (e.g. 2) and ROWS is the new height in grid rows (e.g. 1).">
+        Widget resized to <ph name="COLUMNS">$1<ex>2</ex></ph> by <ph name="ROWS">$2<ex>1</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULE_HEADER_CUSTOMIZE_WIDGETS_BUTTON_TEXT" desc="Label on the menu item in a New Tab Page widget's more actions menu that opens the Customize Brave side panel to manage which widgets appear on the page.">
+        Customize widgets
+      </message>
+      <message name="IDS_NTP_MODULE_HEADER_REMOVE_FROM_PAGE_BUTTON_TEXT" desc="Label on the menu item in a New Tab Page widget's more actions menu that removes the widget from the current New Tab Page layout.">
+        Remove from page
+      </message>
       <message name="IDS_NTP_MODULES_CUSTOMIZE_BUTTON_TEXT" desc="Text shown on the customize button of an NTP module.">
         Customize cards
       </message>
@@ -7941,11 +8070,47 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_DRIVE_OPEN_DRIVE" desc="Label for a link at the bottom of a Google Drive widget on the New Tab Page that opens Google Drive.">
         Open Drive
       </message>
+      <message name="IDS_NTP_MODULES_DRIVE_YESTERDAY" desc="Section header in a Google Drive widget on the New Tab Page grouping files with activity from yesterday.">
+        Yesterday
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_EARLIER_THIS_WEEK" desc="Section header in a Google Drive widget on the New Tab Page grouping files with activity from earlier in the current week.">
+        Earlier this week
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_LAST_WEEK" desc="Section header in a Google Drive widget on the New Tab Page grouping files with activity from the previous week.">
+        Last week
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_EARLIER_THIS_MONTH" desc="Section header in a Google Drive widget on the New Tab Page grouping files with activity from earlier in the current month.">
+        Earlier this month
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_EARLIER" desc="Section header in a Google Drive widget on the New Tab Page grouping files with activity from before the current month.">
+        Earlier
+      </message>
       <message name="IDS_NTP_MODULES_FILES_ZERO_STATE_TITLE" desc="Primary text shown in the zero state of the Drive and Microsoft files module on the New Tab Page when there are no files to display.">
         No files yet
       </message>
       <message name="IDS_NTP_MODULES_FILES_ZERO_STATE_TEXT" desc="Secondary text shown in the zero state of the Drive and Microsoft files module on the New Tab Page when there are no files to display.">
-        Files you open or that are shared with you show up here
+        Files you open or that are shared with you show up here.
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_OPENED_TODAY" desc="Subtitle on a file row in the consumer Google Drive widget indicating the file was opened today.">
+        Opened today
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_OPENED_YESTERDAY" desc="Subtitle on a file row in the consumer Google Drive widget indicating the file was opened yesterday.">
+        Opened yesterday
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_OPENED_DATE" desc="Subtitle on a file row in the consumer Google Drive widget indicating the date the file was last opened.">
+        Opened <ph name="DATE">$1<ex>Aug 17</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_EDITED_TODAY" desc="Subtitle on a file row in the consumer Google Drive widget indicating the file was edited today.">
+        Edited today
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_EDITED_YESTERDAY" desc="Subtitle on a file row in the consumer Google Drive widget indicating the file was edited yesterday.">
+        Edited yesterday
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_EDITED_DATE" desc="Subtitle on a file row in the consumer Google Drive widget indicating the date the file was last edited.">
+        Edited <ph name="DATE">$1<ex>Aug 17</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_CONSUMER_DRIVE_RECENTLY_USED" desc="Fallback subtitle on a file row in the consumer Google Drive widget when no activity timestamp is available.">
+        Recently used
       </message>
       <message name="IDS_NTP_MODULES_MICROSOFT_FILES_NAME" desc="Name of the Microsoft files module in sentence case shown in various UIs.">
         SharePoint and OneDrive files
@@ -8076,6 +8241,12 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_CALENDAR_ZERO_STATE_NEXT_DAY_TEXT" desc="Secondary text shown in the Calendar module on the New Tab Page when there are no meetings today and the next meeting is on a day after tomorrow.">
         Your next meeting is <ph name="DAY">$1<ex>Wednesday</ex></ph> at <ph name="START_TIME">$2<ex>9:00</ex></ph>
       </message>
+      <message name="IDS_NTP_MODULES_CALENDAR_ALSO_AT" desc="Metadata label shown on a calendar meeting row that starts at the same time as the next highlighted meeting.">
+        Also at <ph name="START_TIME">$1<ex>10:30</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_CALENDAR_MORE_AT_TIME" desc="Summary label shown on a collapsed calendar meeting row indicating how many additional meetings start at the same time.">
+        +<ph name="COUNT">$1<ex>2</ex></ph> more at <ph name="START_TIME">$2<ex>1:30</ex></ph>
+      </message>
       <message name="IDS_NTP_MODULES_KALEIDOSCOPE_TITLE" desc="Title shown in the header of the Kaleidoscope module.">
         Top picks for you
       </message>
@@ -8178,12 +8349,20 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_MOST_RELEVANT_TAB_RESUMPTION_SEE_MORE_ACCNAME" is_accessibility_with_no_ui="true" desc="Screen reader announcement when the see more link is focused.">
         See more tabs
       </message>
-      <!-- TODO(crbug.com/591904849): Mark widget strings translateable before launch. -->
-      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_ZERO_STATE_TITLE" translateable="false" desc="Primary text shown in the zero state of the tab resumption module on the New Tab Page when there are no recent tabs to display.">
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_ZERO_STATE_TITLE" desc="Primary text shown in the zero state of the tab resumption module on the New Tab Page when there are no recent tabs to display.">
         No recent tabs yet
       </message>
-      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_ZERO_STATE_TEXT" translateable="false" desc="Secondary text shown in the zero state of the tab resumption module on the New Tab Page when there are no recent tabs to display.">
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_ZERO_STATE_TEXT" desc="Secondary text shown in the zero state of the tab resumption module on the New Tab Page when there are no recent tabs to display.">
         Tabs you recently visited across your devices show up here
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_SEE_ALL_TABS" desc="Text of the footer link in the tab resumption widget on the New Tab Page that opens the list of tabs from other devices.">
+        See all tabs
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_EARLIER_TODAY" desc="Label shown above the secondary list of recent tabs in a tall tab resumption widget on the New Tab Page.">
+        Earlier today
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_WIDGET_MORE_COUNT" desc="Text shown in the footer of the tab resumption widget on the New Tab Page indicating how many recent tabs did not fit in the widget.">
+        <ph name="COUNT">$1<ex>4</ex></ph> more
       </message>
       <message name="IDS_NTP_MODULES_MICROSOFT_AUTHENTICATION_NAME" desc="Name of the Microsoft Authentication module as shown in various UIs.">
         Microsoft Authentication
@@ -8220,6 +8399,73 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_TAB_GROUPS_ZERO_STATE_TEXT" desc="Text shown in the zero state tab groups module.">
         You can group tabs to keep related pages together and saved across your devices
       </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_ZERO_STATE_TITLE" desc="Title shown in the zero state of the Tab Groups widget on the New Tab Page.">
+        No tab groups yet
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_ZERO_STATE_TEXT" desc="Helper text shown in the zero state of the Tab Groups widget on the New Tab Page.">
+        Right-click a tab and pick Add tab to new group. Your groups stay here, even after you close them.
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_OPEN_HERE" desc="Status label indicating a tab group is currently open in the active browser window.">
+        Open here
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_OPEN_ELSEWHERE" desc="Status label indicating a tab group is currently open in another browser window.">
+        Open in another window
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_CLOSED_JUST_NOW" desc="Status label shown immediately after closing a tab group from the Tab Groups widget.">
+        Closed just now
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_THIS_COMPUTER" desc="Device label shown in the Tab Groups widget when a group belongs to the current device.">
+        This computer
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_GO_TO" desc="Action button label on an open tab group row that switches to that group.">
+        Go to
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_REOPEN" desc="Action button label on a closed saved tab group row that reopens it.">
+        Reopen
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_RENAME" desc="Menu item label that opens a dialog to rename a tab group.">
+        Rename…
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_RENAME_DIALOG_TITLE" desc="Title of the dialog used to rename a tab group from the Tab Groups widget.">
+        Rename tab group
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_RENAME_INPUT_LABEL" desc="Label for the text field in the rename tab group dialog.">
+        Group name
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_GROUP_COUNT" desc="Footer count label for the number of saved tab groups in the Tab Groups widget. [ICU_Syntax]">
+        {COUNT, plural,
+          =1 {1 group}
+          other {# groups}}
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_ROW_META" desc="Secondary text on a Tab Groups widget row combining the tab count and the group's open status.">
+        <ph name="TAB_COUNT">$1<ex>3 tabs</ex></ph> · <ph name="STATUS">$2<ex>Open here</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_ROW_ARIA_LABEL" is_accessibility_with_no_ui="true" desc="Accessible label for a Tab Groups widget row, combining the group title, its secondary text, and the row action.">
+        <ph name="TITLE">$1<ex>Work</ex></ph>, <ph name="META">$2<ex>3 tabs · Open here</ex></ph>. <ph name="ACTION">$3<ex>Go to group</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_TABS_MORE" desc="Summary of tab titles in a group when additional tabs are not listed. [ICU_Syntax]">
+        {COUNT, plural,
+          =1 {<ph name="TAB_TITLES">$1<ex>Spec, Bugs, Figma</ex></ph> and 1 more}
+          other {<ph name="TAB_TITLES">$1<ex>Spec, Bugs, Figma</ex></ph> and # more}}
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_CLOSED_SUMMARY" desc="Banner text shown after closing a tab group, with an option to undo.">
+        <ph name="GROUP_TITLE">$1<ex>Work</ex></ph> closed, <ph name="TAB_COUNT_TEXT">$2<ex>3 tabs</ex></ph>
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_CLOSED_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Screen reader announcement after closing a tab group while keeping it saved.">
+        <ph name="GROUP_TITLE">$1<ex>Work</ex></ph> closed. It stays saved.
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_REOPENED_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Screen reader announcement after reopening a closed tab group.">
+        <ph name="GROUP_TITLE">$1<ex>Work</ex></ph> reopened.
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_RENAMED_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Screen reader announcement after renaming a tab group.">
+        Renamed tab group to <ph name="GROUP_TITLE">$1<ex>Work</ex></ph>.
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_GO_TO_ACTION" is_accessibility_with_no_ui="true" desc="Accessible action description appended to an open tab group row label.">
+        Go to group
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_GROUPS_WIDGET_REOPEN_ACTION" is_accessibility_with_no_ui="true" desc="Accessible action description appended to a closed tab group row label.">
+        Reopen in this window
+      </message>
       <message name="IDS_NTP_MICROSOFT_AUTHENTICATION_DISABLE_BUTTON_TEXT" desc="Text shown on the disable button of the Microsoft Authentication module.">
        Don't show this card
       </message>
@@ -8244,6 +8490,8 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_LAUNCHPAD_ZERO_STATE_GREETING" translateable="false" desc="Greeting shown in the zero state Launchpad module on the New Tab Page when there are no tasks to display.">
         You're all caught up
       </message>
+
+      <!-- NTP Recently closed widget -->
       <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_TITLE" desc="Title for the Recently Closed widget on the New Tab Page.">
         Recently closed
       </message>
@@ -8256,8 +8504,93 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_OPEN_HISTORY" desc="Link label in the Recently Closed widget on the New Tab Page that opens chrome://history.">
         Open History
       </message>
-      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_TITLE" desc="Title for the Brave shortcuts module on the New Tab Page.">
-        Brave shortcuts
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_WINDOW_TITLE" desc="Row title in the Recently Closed widget on the New Tab Page for a recently closed window, showing the number of tabs in that window.">
+        {TAB_COUNT, plural,
+          =1 {Window · 1 tab}
+          other {Window · # tabs}}
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_JUST_NOW" desc="Short relative timestamp in the Recently Closed widget on the New Tab Page for a tab or window closed less than a minute ago.">
+        Just now
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_MINUTES_AGO" desc="Short relative timestamp in the Recently Closed widget on the New Tab Page for a tab or window closed within the last hour (for example, 1 min or 14 min).">
+        {MINUTES, plural,
+          =1 {1 min}
+          other {# min}}
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_REOPEN" desc="Action label shown on hover for a row in the Recently Closed widget on the New Tab Page to reopen that tab or window.">
+        Reopen
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_REOPENED" desc="Confirmation label shown briefly on a row in the Recently Closed widget on the New Tab Page right after the user clicks to reopen it.">
+        Reopened
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_TITLE" desc="Title for the Brave tools module on the New Tab Page, which provides quick access to Brave pages such as Bookmarks, Reading list, Recent tabs, and History.">
+        Brave tools
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_BOOKMARKS" desc="Label for the Bookmarks tile in the Brave shortcuts module on the New Tab Page.">
+        Bookmarks
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_READING_LIST" desc="Label for the Reading list tile in the Brave shortcuts module on the New Tab Page.">
+        Reading list
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_RECENT_TABS" desc="Label for the Recent tabs tile in the Brave shortcuts module on the New Tab Page.">
+        Recent tabs
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_HISTORY" desc="Label for the History tile in the Brave shortcuts module on the New Tab Page.">
+        History
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_DOWNLOADS" desc="Label for the Downloads tile in the Brave shortcuts module on the New Tab Page.">
+        Downloads
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_PASSWORDS" desc="Label for the Passwords tile in the Brave shortcuts module on the New Tab Page.">
+        Passwords
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_EDIT" desc="Label for the button and dialog title that let the user choose which tools appear in the Brave tools module on the New Tab Page.">
+        Edit tools
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_RESET" desc="Label for the button in the Brave shortcuts edit dialog that restores the default shortcuts.">
+        Reset
+      </message>
+
+      <!-- NTP Widget Platform Sign-in Prompts -->
+      <message name="IDS_NTP_WIDGET_SIGN_IN_BUTTON" desc="Label for the action button on signed-out New Tab Page widget cards that opens Brave sign-in.">
+        Sign in
+      </message>
+      <message name="IDS_NTP_MODULES_CALENDAR_SIGN_IN_HEADING" desc="Heading shown on the New Tab Page Calendar widget when the user is signed out of Brave.">
+        Sign in to see your meetings
+      </message>
+      <message name="IDS_NTP_MODULES_CALENDAR_SIGN_IN_DESCRIPTION" desc="Description shown on the New Tab Page Calendar widget when the user is signed out of Brave.">
+        Today's meetings and what's next show up here.
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_SIGN_IN_HEADING" desc="Heading shown on the New Tab Page Drive widget when the user is signed out of Brave.">
+        Sign in to see your files
+      </message>
+      <message name="IDS_NTP_MODULES_DRIVE_SIGN_IN_DESCRIPTION" desc="Description shown on the New Tab Page Drive widget when the user is signed out of Brave.">
+        Files you open or that are shared with you show up here.
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_SIGN_IN_HEADING" desc="Heading shown on the New Tab Page Tab Resumption widget when the user is signed out of Brave.">
+        Sign in to see tabs
+      </message>
+      <message name="IDS_NTP_MODULES_TAB_RESUMPTION_SIGN_IN_DESCRIPTION" desc="Description shown on the New Tab Page Tab Resumption widget when the user is signed out of Brave.">
+        Tabs on your other devices show up here.
+      </message>
+
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_TITLE" desc="Title for the Open Windows widget on the New Tab Page.">
+        Open windows
+      </message>
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_OPEN_NEW_WINDOW" desc="Button text in the footer of the Open Windows widget on the New Tab Page to open a new browser window.">
+        Open new window
+      </message>
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_CURRENT_WINDOW_TITLE" desc="Title for the current browser window in the Open Windows widget on the New Tab Page.">
+        This window
+      </message>
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_TAB_COUNT" desc="Subtitle showing the number of open tabs in a browser window in the Open Windows widget on the New Tab Page.">
+        {COUNT, plural, =1 {1 tab} other {# tabs}}
+      </message>
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_GROUP_COUNT" desc="Portion of the subtitle showing the number of tab groups in a browser window in the Open Windows widget on the New Tab Page.">
+        {COUNT, plural, =1 {1 group} other {# groups}}
+      </message>
+      <message name="IDS_NTP_WIDGET_OPEN_WINDOWS_TABS_AND_GROUPS" desc="Subtitle combining the open tab count and tab group count for a browser window in the Open Windows widget on the New Tab Page.">
+        <ph name="TAB_COUNT">$1<ex>65 tabs</ex></ph> · <ph name="GROUP_COUNT">$2<ex>6 groups</ex></ph>
       </message>
 
       <!-- NTP Widget Platform Preset Chip -->
@@ -8272,13 +8605,13 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
 
       <!-- NTP Widget Platform Presets -->
-      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_CLASSIC_LABEL" desc="Name of the Classic layout preset on the New Tab Page, shown in the preset chip, the presets menu, and the onboarding banner.">
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_CLASSIC_LABEL" desc="Name of the Classic layout preset on the New Tab Page, shown in the preset chip, the presets menu, the onboarding banner, and in the Customize Brave side panel.">
         Classic
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_CLASSIC_DESCRIPTION" desc="Short description of the Classic layout preset, shown on the preset's card in the New Tab Page onboarding banner.">
         Search and shortcuts
       </message>
-      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_PRODUCTIVITY_LABEL" desc="Name of the Productivity layout preset on the New Tab Page, shown in the preset chip, the presets menu, and the onboarding banner.">
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_PRODUCTIVITY_LABEL" desc="Name of the Productivity layout preset on the New Tab Page, shown in the preset chip, the presets menu, the onboarding banner, and in the Customize Brave side panel.">
         Productivity
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_PRODUCTIVITY_DESCRIPTION" desc="Short description of the Productivity layout preset, shown on the preset's card in the New Tab Page onboarding banner.">
@@ -8292,6 +8625,15 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_EDITED_SIDE_PANEL_DESCRIPTION" desc="Subtitle for a customized New Tab Page layout preset in the Customize Brave side panel. 'Edited' is a status label indicating that the preset has been modified by the user, separated visually by a middle dot (·) from WIDGET_SUMMARY, which is either a localized list of enabled widget names or 'No widgets'.">
         Edited · <ph name="WIDGET_SUMMARY">$1<ex>Brave Calendar and Google Drive</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_MORE_OPTIONS_A11Y_LABEL" is_accessibility_with_no_ui="true" desc="Accessibility label for the three-dot menu button on an edited New Tab Page layout preset row in the Customize Brave side panel.">
+        More options for <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_RESET_TO_DEFAULT_LABEL" desc="Label of the menu item in the Customize Brave side panel that resets an edited New Tab Page layout preset to its default widgets and layout.">
+        Reset to default
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_RESET_TO_DEFAULT_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Accessibility announcement read aloud by a screen reader after the user resets an edited New Tab Page layout preset to its default layout in the Customize Brave side panel.">
+        <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph> reset to default
       </message>
 
       <!-- NTP Widget Platform Focus Mode Toggle -->
@@ -8312,8 +8654,8 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_TITLE" desc="Title of the onboarding banner on the New Tab Page that invites the user to try a preset, which is a predefined layout of cards for the page.">
         Make this page yours
       </message>
-      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DESCRIPTION" desc="Body text of the onboarding banner on the New Tab Page that invites the user to try a preset, which is a predefined layout of cards for the page. 'Widgets' refers to the cards that are shown right below the banner.">
-        New looks and cards for this page, in your theme. Your widgets stay right below, just as they are.
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DESCRIPTION" desc="Body text of the onboarding banner on the New Tab Page that invites the user to try a preset, which is a predefined layout of cards for the page.">
+        New looks and cards for this page, in your theme.
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_TRY_PRESET_BUTTON" desc="Label of the button in the New Tab Page onboarding banner that switches the page to a preset so that the user can try it.">
         Try <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph> preset
@@ -8338,6 +8680,12 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DISMISSED_TOAST" desc="Toast message shown on the New Tab Page after dismissing the onboarding banner.">
         Promo dismissed
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESETS_IPH_BODY" desc="Body text of the in-product help bubble pointing to the Presets button on the New Tab Page for users who already have widgets.">
+        Switch your layout with presets
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESETS_IPH_SCREENREADER" is_accessibility_with_no_ui="true" desc="Screen reader text for the in-product help bubble pointing to the Presets button on the New Tab Page for users who already have widgets. 'Productivity' and 'Classic' are names of built-in widget presets.">
+        Switch your layout with presets. To pick a preset, like Productivity or Classic, use the Presets button at the top of the New Tab page.
       </message>
 
       <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_TITLE" desc="Title shown on the empty-state Browse Widgets card on the New Tab Page when no widgets are enabled.">
@@ -8425,9 +8773,6 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_READ_LATER_MENU_EMPTY_STATE_HEADER" desc="Header for the read later menu when there are no unread or read entries.">
         You'll find your reading list here
       </message>
-      <message name="IDS_READ_LATER_MENU_EMPTY_STATE_SUBHEADER" desc="Subheader for the read later menu when there are no unread or read entries.">
-        To save a page for later, click the Bookmark icon
-      </message>
       <message name="IDS_READ_LATER_ADD_CURRENT_TAB" desc="Label for button to add the current tab to Read later">
         Add current tab
       </message>
@@ -8509,15 +8854,18 @@ Keep your key file in a safe place. You will need it to create new versions of y
         Show tabs from other devices in side panel
       </message>
       <if expr="use_titlecase">
-        <message name="IDS_SIDE_PANEL_TABS_FROM_OTHER_DEVICES_TITLE" desc="Title of the 'Tabs from other devices' side panel entry.">
-          Tabs From Other Devices
+        <message name="IDS_SIDE_PANEL_TABS_FROM_OTHER_DEVICES_TITLE" desc="Title of the 'Other device tabs' side panel entry.">
+          Other Device Tabs
         </message>
       </if>
       <if expr="not use_titlecase">
-        <message name="IDS_SIDE_PANEL_TABS_FROM_OTHER_DEVICES_TITLE" desc="Title of the 'Tabs from other devices' side panel entry.">
-          Tabs from other devices
+        <message name="IDS_SIDE_PANEL_TABS_FROM_OTHER_DEVICES_TITLE" desc="Title of the 'Other device tabs' side panel entry.">
+          Other device tabs
         </message>
       </if>
+      <message name="IDS_SIDE_PANEL_TABS_FROM_OTHER_DEVICES_SEARCH_PROMPT" desc="Placeholder text/label for the search field in the 'Other device tabs' side panel.">
+        Search
+      </message>
       <message name="IDS_SIDE_PANEL_ACTOR_TASK_TITLE" desc="Placeholder title of the actor task side panel entry. It will be replaced by the name of the feature that started the task." translateable="false">
         Actor task
       </message>
@@ -8557,23 +8905,20 @@ Keep your key file in a safe place. You will need it to create new versions of y
         <message name="IDS_AGENTS_FLYOUT_TITLE" desc="Placeholder title of the agents flyout shown from an agent's toolbar button." translateable="false">
           Agents
         </message>
-        <message name="IDS_AGENTS_FLYOUT_NEW_CONVERSATION" desc="Placeholder label of the agents flyout button that starts a new conversation with the agent." translateable="false">
-          New
+        <message name="IDS_AGENTS_FLYOUT_STATUS_ONGOING" desc="Placeholder status label shown under a conversation in the agents flyout that the agent is still working on." translateable="false">
+          Working on your task
         </message>
-        <message name="IDS_AGENTS_FLYOUT_CHAT_ABOUT_TAB" desc="Placeholder label of the agents flyout button that starts a conversation with the agent about the current tab." translateable="false">
-          Chat about tab
+        <message name="IDS_AGENTS_FLYOUT_STATUS_NEEDS_HUMAN_INPUT" desc="Placeholder status label shown under a conversation in the agents flyout that is waiting for the user to respond, or that failed and the user has not seen it." translateable="false">
+          Needs you
         </message>
-        <message name="IDS_AGENTS_FLYOUT_STATUS_ONGOING" desc="Placeholder accessible label for a conversation in the agents flyout that the agent is still working on." translateable="false">
-          Agent is working
+        <message name="IDS_AGENTS_FLYOUT_STATUS_FINISHED" desc="Placeholder status label shown under a conversation in the agents flyout that the agent has completed." translateable="false">
+          Ready to review
         </message>
-        <message name="IDS_AGENTS_FLYOUT_STATUS_NEEDS_HUMAN_INPUT" desc="Placeholder accessible label for a conversation in the agents flyout that is waiting for the user to respond." translateable="false">
-          Agent needs your input
+        <message name="IDS_AGENTS_FLYOUT_EMPTY_TITLE" desc="Placeholder heading shown in the agents flyout when there are no conversations to display." translateable="false">
+          No active tasks
         </message>
-        <message name="IDS_AGENTS_FLYOUT_STATUS_FINISHED" desc="Placeholder accessible label for a conversation in the agents flyout that the agent has completed." translateable="false">
-          Completed
-        </message>
-        <message name="IDS_AGENTS_FLYOUT_STATUS_FAILED" desc="Placeholder accessible label for a conversation in the agents flyout that stopped because of an error." translateable="false">
-          Failed
+        <message name="IDS_AGENTS_FLYOUT_EMPTY_SUBTITLE" desc="Placeholder body text shown in the agents flyout when there are no conversations to display." translateable="false">
+          Tasks that are running, need your input, or finished recently will appear here.
         </message>
         <!-- TODO(crbug.com/593046030): Make these strings translatable once final copy is ready. -->
         <message name="IDS_AGENTS_INSTALL_DIALOG_SUBTITLE" desc="Placeholder subtitle of the custom install dialog shown when installing an agent extension." translateable="false">
@@ -8628,7 +8973,7 @@ Keep your key file in a safe place. You will need it to create new versions of y
           Sites the agent can open
         </message>
         <message name="IDS_AGENTS_TASK_PERMISSION_FOOTNOTE" desc="Placeholder note at the bottom of the agent task permission dialog explaining the scope of the access." translateable="false">
-          New tabs that the agent opens are also allowed. Access ends when the task stops.
+          New tabs that the agent opens are also allowed. Access ends after 16 hours of inactivity.
         </message>
         <message name="IDS_AGENTS_TASK_PERMISSION_ALLOW" desc="Placeholder label of the button that lets the agent start the task in the agent task permission dialog." translateable="false">
           Allow
@@ -8644,6 +8989,117 @@ Keep your key file in a safe place. You will need it to create new versions of y
         </message>
         <message name="IDS_AGENTS_TOOLBAR_BUTTON_NEEDS_INPUT" desc="Placeholder tooltip and accessible name for an agent toolbar button when the agent needs the user's input." translateable="false">
           <ph name="AGENT_NAME">$1<ex>Claude</ex></ph> - Needs your input
+        </message>
+        <message name="IDS_AGENTS_TOOLBAR_BUTTON_FAILED" desc="Placeholder tooltip and accessible name for an agent toolbar button when an agent task has failed." translateable="false">
+          <ph name="AGENT_NAME">$1<ex>Claude</ex></ph> - Failed
+        </message>
+        <message name="IDS_AGENTS_SIDE_PANEL_TITLE" desc="Placeholder default title for the agent co-browse side panel." translateable="false">
+          Agent
+        </message>
+        <message name="IDS_AGENTS_SIDE_PANEL_OPEN_IN_PIP" desc="Placeholder tooltip and accessible name for the button that pops an agent co-browse pane out into a floating window." translateable="false">
+          Pop out
+        </message>
+        <message name="IDS_AGENTS_SIDE_PANEL_OPEN_IN_TAB" desc="Placeholder tooltip and accessible name for the button that opens an agent co-browse pane as a full browser tab." translateable="false">
+          Open in tab
+        </message>
+        <message name="IDS_AGENTS_SIDE_PANEL_CLOSE" desc="Placeholder tooltip and accessible name for the button that closes an agent co-browse side panel." translateable="false">
+          Close
+        </message>
+        <message name="IDS_AGENTS_NOTIFICATION_CENTER_BUTTON_NEEDS_INPUT" desc="Placeholder label for the agent notification center button when an agent needs the user's input, or when an agent conversation failed and the user has not seen it." translateable="false">
+          Needs you
+        </message>
+        <message name="IDS_AGENTS_NOTIFICATION_CENTER_BUTTON_FINISHED" desc="Placeholder label for the agent notification center button when agent conversations finished and the user has not seen them, with the number of unseen finished conversations." translateable="false">
+          <ph name="COUNT">$1<ex>1</ex></ph> done
+        </message>
+        <message name="IDS_AGENTS_NOTIFICATION_CENTER_BUTTON_WORKING" desc="Placeholder label for the agent notification center button while agents are working, with the number of conversations in progress." translateable="false">
+          <ph name="COUNT">$1<ex>3</ex></ph> working
+        </message>
+        <message name="IDS_AGENTS_TAKE_OVER_TASK" desc="Placeholder label for the button on the agent actuation overlay that pauses the agent and gives control of the tab to the user." translateable="false">
+          Take over task
+        </message>
+        <message name="IDS_AGENTS_GIVE_TASK_BACK" desc="Placeholder label for the button on the agent actuation overlay that resumes agent control of the tab after the user took over." translateable="false">
+          Give task back
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_TITLE" desc="Document title for the agent permission prompt WebUI." translateable="false">
+          Agent Permission Prompt
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_HEADING" desc="Heading of the agent permission prompt indicating which extension is requesting permissions." translateable="false">
+          <ph name="REQUESTER">$1<ex>My Extension</ex></ph> wants to
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_DEFAULT_REQUESTER" desc="Fallback requester name shown when an extension name cannot be resolved." translateable="false">
+          This page
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_SHARE_TABS_HEADER" desc="Section heading listing browser tabs the extension requests to share." translateable="false">
+          Share these tabs
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_READ_ONLY" desc="Dropdown option indicating read-only access to a shared tab." translateable="false">
+          Read-only
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_ACTUATE" desc="Dropdown option indicating interactive (read-write / actuate) access to a shared tab." translateable="false">
+          Actuate
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_TAB_ACCESS_MODE_LABEL" desc="Accessible label for the per-tab access level dropdown." translateable="false">
+          Tab access level
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_ORIGINS_HEADER" desc="Section heading listing site origins the extension requests permission to navigate to." translateable="false">
+          Navigate to these sites
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_UNKNOWN_TAB" desc="Fallback label for a requested tab whose title and URL could not be resolved." translateable="false">
+          Unknown tab
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_ALLOW" desc="Label of the primary button granting the requested agent permissions." translateable="false">
+          Allow
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_DENY" desc="Label of the secondary button denying the requested agent permissions." translateable="false">
+          Don't allow
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_ALLOWED" desc="Status badge shown after the user clicks Allow." translateable="false">
+          Allowed
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_DENIED" desc="Status badge shown after the user clicks Don't allow." translateable="false">
+          Denied
+        </message>
+        <message name="IDS_AGENT_PERMISSION_PROMPT_IDLE" desc="Placeholder status shown when no permissions have been requested." translateable="false">
+          No permissions requested
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_CHIP_LABEL" desc="Placeholder label for the side panel header chip showing how many tabs are shared with an agent. [ICU Syntax]" translateable="false">
+          {COUNT, plural, =1 {1 tab} other {# tabs}}
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_CHIP_TOOLTIP" desc="Placeholder tooltip and accessible name for the side panel header chip indicating how many tabs are shared with an agent. [ICU Syntax]" translateable="false">
+          {COUNT, plural, =1 {1 tab shared with <ph name="AGENT_NAME">{AGENT_NAME}<ex>Example Agent</ex></ph>} other {# tabs shared with <ph name="AGENT_NAME">{AGENT_NAME}<ex>Example Agent</ex></ph>}}
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_CHIP_TOOLTIP_DEFAULT_AGENT" desc="Placeholder fallback tooltip and accessible name for the side panel header chip when the agent name is unavailable. [ICU Syntax]" translateable="false">
+          {COUNT, plural, =1 {1 tab shared with this agent} other {# tabs shared with this agent}}
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_BUBBLE_TITLE" desc="Placeholder title of the bubble showing tabs currently shared with an agent." translateable="false">
+          Tabs shared with <ph name="AGENT_NAME">$1<ex>Example Agent</ex></ph>
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_BUBBLE_TITLE_DEFAULT_AGENT" desc="Placeholder fallback title of the shared tabs bubble when the agent name is unavailable." translateable="false">
+          Tabs shared with this agent
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_EMPTY" desc="Placeholder empty-state message in the shared tabs bubble when no tabs are shared with the agent." translateable="false">
+          No tabs shared right now
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_ACCESS_CONTROLLING" desc="Placeholder status label indicating an agent can control a shared tab." translateable="false">
+          Controlling
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_ACCESS_READING" desc="Placeholder status label indicating an agent can only read a shared tab." translateable="false">
+          Reading
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_SECONDARY_SEPARATOR" desc="Placeholder separator between a tab origin and the agent's access level in a shared tab row." translateable="false">
+          ·
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_SECONDARY_TEXT" desc="Placeholder accessible details combining the tab origin and the agent's access level." is_accessibility_with_no_ui="true" translateable="false">
+          <ph name="ORIGIN">$1<ex>example.com</ex></ph> · <ph name="ACCESS_LEVEL">$2<ex>Controlling</ex></ph>
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_ROW_ACCESSIBLE_NAME" desc="Placeholder accessible name for a shared tab row button combining the tab title with its origin and access level." is_accessibility_with_no_ui="true" translateable="false">
+          <ph name="TAB_TITLE">$1<ex>Docs</ex></ph>, <ph name="DETAILS">$2<ex>docs.example · Controlling</ex></ph>
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_STOP_BUTTON" desc="Placeholder label for the button that revokes an agent's access to a shared tab." translateable="false">
+          Stop
+        </message>
+        <message name="IDS_AGENTS_SHARED_TABS_STOP_BUTTON_ACCESSIBLE_NAME" desc="Placeholder accessible name for the button that stops sharing a specific tab with an agent." is_accessibility_with_no_ui="true" translateable="false">
+          Stop sharing <ph name="TAB_TITLE">$1<ex>Docs</ex></ph>
         </message>
       </if>
 
@@ -8849,10 +9305,16 @@ Keep your key file in a safe place. You will need it to create new versions of y
         <message name="IDS_READING_MODE_TITLE" desc="Title of the reading mode feature, which gives users an accessible reading experience.">
           Reading Mode
         </message>
+        <message name="IDS_READING_MODE_PAGE_TITLE" desc="In Title Case: Document title for the reading mode view showing the current webpage's title, used in print headers, PDF titles and filenames, and screen readers.">
+          Reading Mode: <ph name="PAGE_TITLE">$1<ex>How to bake sourdough bread</ex></ph>
+        </message>
       </if>
       <if expr="not use_titlecase">
         <message name="IDS_READING_MODE_TITLE" desc="Title of the reading mode feature, which gives users an accessible reading experience.">
           Reading mode
+        </message>
+        <message name="IDS_READING_MODE_PAGE_TITLE" desc="Document title for the reading mode view showing the current webpage's title, used in print headers, PDF titles and filenames, and screen readers.">
+          Reading mode: <ph name="PAGE_TITLE">$1<ex>How to bake sourdough bread</ex></ph>
         </message>
       </if>
       <message name="IDS_IMMERSIVE_READING_MODE_OPENED_ANNOUNCEMENT" desc="Accessibility announcement read by screen readers when reading mode is opened." is_accessibility_with_no_ui="true">
@@ -9555,20 +10017,8 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_TOOLTIP_FIND" desc="The tooltip for the find button">
         Find
       </message>
-      <message name="IDS_TOOLTIP_TAB_SEARCH" desc="The tooltip for the Tab Search bubble.">
-        Search tabs
-      </message>
 
       <!-- Strings for split view -->
-      <message name="IDS_SPLIT_VIEW_NTP_EMPTY_TITLE" desc="The title of the split view new tab page in its empty state.">
-        Complete your split view
-      </message>
-      <message name="IDS_SPLIT_VIEW_NTP_EMPTY_BODY" desc="The body text of the split view new tab page in its empty state.">
-        Visit a site or start a search in the address bar
-      </message>
-      <message name="IDS_SPLIT_VIEW_NTP_TITLE" desc="The title of the split view new tab page.">
-        Choose a tab to add to split view
-      </message>
       <message name="IDS_SPLIT_VIEW_NTP_TAB_TITLE" desc="The title of the split view new tab page as displayed in the tab strip.">
         Choose a tab
       </message>
@@ -11743,9 +12193,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       <message name="IDS_TAB_SEARCH_COLLAPSE_RECENTLY_CLOSED" desc="The tooltip for the RECENTLY CLOSED button when it's expanded">
         Collapse recently closed
       </message>
-      <message name="IDS_TAB_SEARCH_TAB_NAME" desc="The tab title for tab search in the tab search bubble">
-        Search
-      </message>
       <message name="IDS_TAB_SEARCH_MENU" desc="The text label for the tab search menu item">
         Tab search
       </message>
@@ -11953,12 +12400,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       <message name="IDS_TAB_GROUP_HEADER_CXMENU_TAB_GROUP_TITLE_ACCESSIBLE_NAME" desc="The accessible name of the tab-group-title textfield.">
           Tab-group title
       </message>
-      <message name="IDS_TAB_GROUP_HEADER_CXMENU_TAB_GROUP_FACE_PILE_ACCESSIBLE_NAME" desc="The accessible name of face pile bubbles [ICU Syntax]">
-          {MEMBER_COUNT, plural,
-            =1 {# member in the group}
-            other {# members in the group}
-          }
-      </message>
       <message name="IDS_TAB_GROUP_HEADER_CXMENU_NEW_TAB_IN_GROUP" desc="The label of the tab group header context menu item for adding a new tab into the current group.">
         New tab in group
       </message>
@@ -11995,15 +12436,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       <message name="IDS_TAB_GROUP_HEADER_EPHEMERAL_TAB_COUNT" desc="The title shown on the tab group header for an ephemeral tab group indicating the number of tabs in the group. [ICU Syntax]">
         {NUM_TABS, plural, =1 {1 Tab} other {# Tabs}}
       </message>
-      <message name="IDS_TAB_GROUP_HEADER_CXMENU_SHARE_GROUP" desc="The label of the tab group header context menu item for sharing the current group.">
-        Share group
-      </message>
-      <message name="IDS_TAB_GROUP_HEADER_CXMENU_RECENT_ACTIVITY" desc="The label of the tab group header context menu item for open recent activity for the current group.">
-        Recent activity
-      </message>
-      <message name="IDS_TAB_GROUP_HEADER_CXMENU_MANAGE_GROUP" desc="The label of the tab group header context menu item for managing the shared group.">
-        Manage sharing
-      </message>
       <message name="IDS_TAB_GROUP_HEADER_CXMENU_CLOSE_GROUP" desc="The label of the tab group header context menu item for closing all tabs in the current group.">
         Close group
       </message>
@@ -12026,463 +12458,7 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
         Name this group
       </message>
 
-    <!-- Data Sharing -->
-      <!-- Title Case Specific IDs -->
-        <if expr="use_titlecase">
-          <!-- Data Sharing Create Flow -->
-            <message name="IDS_DATA_SHARING_SHARE_GROUP_TITLE" desc="The Title for the creation flow for a shared group.">
-              Share “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” Tab Group
-            </message>
-            <message name="IDS_DATA_SHARING_COPY_LINK" desc="Label of the copy link button for the data sharing dialog.">
-              Copy Link
-            </message>
-            <message name="IDS_DATA_SHARING_COPY_LINK_SUCCESS" desc="Label of the copy link button for the data sharing dialog after copy link succeeds.">
-              Link Copied
-            </message>
-          <!-- /Data Sharing Create Flow -->
-
-          <!-- Data Sharing Owner Manage Flow -->
-            <message name="IDS_DATA_SHARING_MANAGE_GROUP_TITLE" desc="The Title for the manage flow dialog for a shared group.">
-              Manage “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” Tab Group
-            </message>
-            <message name="IDS_DATA_SHARING_MANAGE_STOP_SHARING_OPTION" desc="The Label for the manage flow stop sharing option and confirmation button.">
-              Stop Sharing
-            </message>
-            <message name="IDS_DATA_SHARING_MANAGE_ACTIVITY_LOG_OPTION" desc="The Label for the manage flow stop sharing option and confirmation button.">
-              Shared Tab Group Activity
-            </message>
-          <!-- !Data Sharing Owner Manage Flow -->
-
-          <!-- Data Sharing Owner Stop Sharing Dialog -->
-            <message name="IDS_DATA_SHARING_OWNER_STOP_SHARING_DIALOG_TITLE" desc="The title for the stop sharing dialog.">
-              Stop Sharing?
-            </message>
-          <!-- Stop Sharing Owner Stop Sharing Dialog -->
-
-          <!-- Data Sharing Owner Remove Member Dialog -->
-            <message name="IDS_DATA_SHARING_OWNER_REMOVE_MEMBER_DIALOG_TITLE" desc="The title of the remove member dialog.">
-              Remove <ph name="MEMBER_FULL_NAME">$1<ex>John Doe</ex></ph>?
-            </message>
-          <!-- DataSharing Owner Remove Member Dialog -->
-
-          <!-- Data Sharing Owner Delete Group -->
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_TITLE" desc="The title of the group owner's delete group dialog.">
-              Delete Tab Group?
-            </message>
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_CONFIRM" desc="The confirmation button for the delete group dialog.">
-              Delete
-            </message>
-          <!-- /Data Sharing Owner Delete Group -->
-
-          <!-- Data Sharing Preview Dialog -->
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_ZERO" desc="The title for the dialog that shows a preview of a tab group with 0 other member.">
-              Join Tab Group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph>
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_SINGULAR" desc="The title for the dialog that shows a preview of a tab group with 1 other member.">
-              Join Tab Group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph> and <ph name="NUM_OTHER_MEMBERS">$2<ex>1</ex></ph> Other
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_PLURAL" desc="The title for the dialog that shows a preview of a tab group with &gt;1 other members.">
-              Join Tab Group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph> and <ph name="NUM_OTHER_MEMBERS">$2<ex>2</ex></ph> Others
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_CONFIRM" desc="A button that allows a user to join a shared group.">
-              Join and Open
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_DETAILS_TITLE" desc="The title for the details page of the dialog that shows a preview of a tab group.">
-              Tab Group Details
-            </message>
-          <!-- /Data Sharing Preview Dialog -->
-
-          <!-- Data Sharing Leave Dialog -->
-            <message name="IDS_DATA_SHARING_LEAVE_DIALOG_TITLE" desc="The title for the leave group dialog.">
-              Leave Tab Group?
-            </message>
-          <!-- /Data Sharing Leave Dialog -->
-
-          <!-- Data Sharing Block and Leave Dialog -->
-            <message name="IDS_DATA_SHARING_BLOCK_LEAVE_DIALOG_TITLE" desc="The title for the block and leave group dialog.">
-              Block and Leave Group?
-            </message>
-            <message name="IDS_DATA_SHARING_BLOCK_LEAVE_DIALOG_CONFIRM" desc="The text for a button to block and leave a shared group.">
-              Block and Leave
-            </message>
-          <!-- /Data Sharing Block and Leave Dialog -->
-
-          <!-- Sign in Sync Flow -->
-            <message name="IDS_DATA_SHARING_NEED_SIGN_IN" desc="The title of dialog that prompts users to sign in and sync.">
-              Sign in and Sync Needed
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_SYNC" desc="The title of dialog that prompts users to sync.">
-              Sync Is Needed
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_SYNC_TAB_GROUPS" desc="The title of dialog that prompts users to sync tab groups.">
-              Sync Your Tab Groups
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT" desc="The title of dialog that prompts users to verify the account.">
-              Verify Your Account
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT_BUTTON" desc="The confirm button of dialog that prompts users to verify the account.">
-              Verify It's You
-            </message>
-
-          <!-- errors and warnings -->
-            <message name="IDS_DATA_SHARING_GOT_IT" desc="The general confirm button of informative dialogs.">
-              Got It
-            </message>
-            <message name="IDS_DATA_SHARING_SOMETHING_WRONG" desc="The title of the generic failure dialog.">
-              Something Went Wrong
-            </message>
-            <message name="IDS_DATA_SHARING_SIGNED_OUT" desc="The title of the dialog that prompts users to allow Brave sign in.">
-              You’re Signed out
-            </message>
-            <message name="IDS_DATA_SHARING_GROUP_FULL" desc="The title of the group being full dialog.">
-              This Tab Group Is Full
-            </message>
-
-          <!-- Delete Last Tab Dialog -->
-            <message name="IDS_DATA_SHARING_DELETE_LAST_TAB_TITLE" desc="Title for the delete last tab dialog. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Keep Tab Group?} other {Keep Tab Groups?}}
-            </message>
-            <message name="IDS_DATA_SHARING_DELETE_LAST_TAB_CONFIRM" desc="Confirm button text for the delete last tab dialog. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Keep Group} other {Keep Groups}}
-            </message>
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_LAST_TAB_CANCEL" desc="Cancel button text for the delete last tab dialog if the user is the owner of the groups. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Delete Group} other {Delete Groups}}
-            </message>
-            <message name="IDS_DATA_SHARING_MEMBER_DELETE_LAST_TAB_CANCEL" desc="Cancel button text for the delete last tab dialog if the user is a member of the groups. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Leave Group} other {Leave Groups}}
-            </message>
-          <!-- /Delete Last Tab Dialog -->
-
-
-          <!-- Recent Activity -->
-            <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_TITLE" desc="Title for the recent activity dialog.">
-              Recent Activity
-            </message>
-          <!-- /Recent Activity -->
-        </if>
-        <if expr="not use_titlecase">
-                <!-- Data Sharing Create Flow -->
-            <message name="IDS_DATA_SHARING_SHARE_GROUP_TITLE" desc="The Title for the creation flow for a shared group.">
-              Share “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group
-            </message>
-          <message name="IDS_DATA_SHARING_COPY_LINK" desc="Label of the copy link button for the data sharing dialog.">
-            Copy link
-          </message>
-          <message name="IDS_DATA_SHARING_COPY_LINK_SUCCESS" desc="Label of the copy link button for the data sharing dialog after copy link succeeds.">
-            Link copied
-          </message>
-          <!-- /Data Sharing Create Flow -->
-
-          <!-- Data Sharing Owner Manage Flow -->
-            <message name="IDS_DATA_SHARING_MANAGE_GROUP_TITLE" desc="The Title for the manage flow dialog for a shared group.">
-              Manage “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group
-            </message>
-            <message name="IDS_DATA_SHARING_MANAGE_STOP_SHARING_OPTION" desc="The Label for the manage flow stop sharing option and confirmation button.">
-              Stop sharing
-            </message>
-            <message name="IDS_DATA_SHARING_MANAGE_ACTIVITY_LOG_OPTION" desc="The Label for the manage flow stop sharing option and confirmation button.">
-              Shared tab group activity
-            </message>
-          <!-- !Data Sharing Owner Manage Flow -->
-
-          <!-- Data Sharing Owner Stop Sharing Dialog -->
-            <message name="IDS_DATA_SHARING_OWNER_STOP_SHARING_DIALOG_TITLE" desc="The title for the stop sharing dialog.">
-              Stop sharing?
-            </message>
-          <!-- Stop Sharing Owner Stop Sharing Dialog -->
-
-          <!-- Data Sharing Owner Remove Member Dialog -->
-            <message name="IDS_DATA_SHARING_OWNER_REMOVE_MEMBER_DIALOG_TITLE" desc="The title of the remove member dialog.">
-              Remove <ph name="MEMBER_FULL_NAME">$1<ex>John Doe</ex></ph>?
-            </message>
-          <!-- DataSharing Owner Remove Member Dialog -->
-
-          <!-- Data Sharing Owner Delete Group -->
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_TITLE" desc="The title of the group owner's delete group dialog.">
-              Delete tab group?
-            </message>
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_CONFIRM" desc="The confirmation button for the delete group dialog.">
-              Delete
-            </message>
-          <!-- /Data Sharing Owner Delete Group -->
-
-          <!-- Data Sharing Preview Dialog -->
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_ZERO" desc="The title for the dialog that shows a preview of a tab group with 0 other member.">
-              Join tab group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph>
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_SINGULAR" desc="The title for the dialog that shows a preview of a tab group with 1 other member.">
-              Join tab group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph> and <ph name="NUM_OTHER_MEMBERS">$2<ex>1</ex></ph> other
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_TITLE_PLURAL" desc="The title for the dialog that shows a preview of a tab group with &gt;1 other members.">
-              Join tab group with <ph name="OWNER_FIRST_NAME">$1<ex>Ali</ex></ph> and <ph name="NUM_OTHER_MEMBERS">$2<ex>2</ex></ph> others
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_CONFIRM" desc="A button that allows a user to join a shared group.">
-              Join and open
-            </message>
-            <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_DETAILS_TITLE" desc="The title for the details page of the dialog that shows a preview of a tab group.">
-              Tab group details
-            </message>
-          <!-- /Data Sharing Preview Dialog -->
-
-          <!-- Data Sharing Leave Dialog -->
-            <message name="IDS_DATA_SHARING_LEAVE_DIALOG_TITLE" desc="The title for the leave group dialog.">
-              Leave tab group?
-            </message>
-          <!-- /Data Sharing Leave Dialog -->
-
-          <!-- Data Sharing Block and Leave Dialog -->
-            <message name="IDS_DATA_SHARING_BLOCK_LEAVE_DIALOG_TITLE" desc="The title for the block and leave group dialog.">
-              Block and leave group?
-            </message>
-            <message name="IDS_DATA_SHARING_BLOCK_LEAVE_DIALOG_CONFIRM" desc="The text for a button to block and leave a shared group.">
-              Block and leave
-            </message>
-          <!-- /Data Sharing Block and Leave Dialog -->
-
-          <!-- Sign in Sync Flow -->
-            <message name="IDS_DATA_SHARING_NEED_SIGN_IN" desc="The title of dialog that prompts users to sign in and sync.">
-              Sign in and sync needed
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_SYNC" desc="The title of dialog that prompts users to sync.">
-              Sync is needed
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_SYNC_TAB_GROUPS" desc="The title of dialog that prompts users to sync tab groups.">
-              Sync your tab groups
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT" desc="The title of dialog that prompts users to verify the account.">
-              Verify your account
-            </message>
-            <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT_BUTTON" desc="The confirm button of dialog that prompts users to verify the account.">
-              Verify it's you
-            </message>
-
-          <!-- errors and warnings -->
-            <message name="IDS_DATA_SHARING_GOT_IT" desc="The general confirm button of informative dialogs.">
-              Got it
-            </message>
-            <message name="IDS_DATA_SHARING_SOMETHING_WRONG" desc="The title of the generic failure dialog.">
-              Something went wrong
-            </message>
-            <message name="IDS_DATA_SHARING_SIGNED_OUT" desc="The title of the dialog that prompts users to allow Brave sign in.">
-              You’re signed out
-            </message>
-            <message name="IDS_DATA_SHARING_GROUP_FULL" desc="The title of the group being full dialog when joining.">
-              This tab group is full
-            </message>
-
-          <!-- Delete Last Tab Dialog -->
-            <message name="IDS_DATA_SHARING_DELETE_LAST_TAB_TITLE" desc="Title for the delete last tab dialog. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Keep tab group?} other {Keep tab groups?}}
-            </message>
-            <message name="IDS_DATA_SHARING_DELETE_LAST_TAB_CONFIRM" desc="Confirm button text for the delete last tab dialog. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Keep group} other {Keep groups}}
-            </message>
-            <message name="IDS_DATA_SHARING_OWNER_DELETE_LAST_TAB_CANCEL" desc="Cancel button text for the delete last tab dialog if the user is the owner of the groups. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Delete group} other {Delete groups}}
-            </message>
-            <message name="IDS_DATA_SHARING_MEMBER_DELETE_LAST_TAB_CANCEL" desc="Cancel button text for the delete last tab dialog if the user is a member of the groups. [ICU Syntax]">
-              {NUM_GROUPS, plural, =1 {Leave group} other {Leave groups}}
-            </message>
-          <!-- /Delete Last Tab Dialog -->
-
-          <!-- Recent Activity -->
-            <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_TITLE" desc="Title for the recent activity dialog.">
-              Recent activity
-            </message>
-          <!-- /Recent Activity -->
-        </if>
-      <!-- /Title Case Specific IDs -->
-
-      <!-- Recent Activity -->
-        <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_LATEST_UPDATE_TAB" desc="Title for the subsection for the last tab update.">
-          Last update to this tab
-        </message>
-        <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_LATEST_UPDATE_GROUP" desc="Title for the subsection for the last group updates.">
-          Latest updates to this group
-        </message>
-      <!-- /Recent Activity -->
-
-      <!-- Data Sharing Create Flow -->
-        <message name="IDS_DATA_SHARING_SHARE_GROUP_BODY" desc="The description of how shared group links work.">
-          Anyone with the link can edit all tabs, so share wisely. Link expires in 48 hours.
-        </message>
-        <message name="IDS_DATA_SHARING_SHARE_GROUP_SHARE_AS" desc="A sublabel showing which profile the shared group is being shared as.">
-          Share as <ph name="OWNER_FULL_NAME">$1<ex>John Doe</ex></ph>
-        </message>
-      <!-- /Data Sharing Create Flow -->
-
-      <!-- Data Sharing Owner Manage Flow -->
-        <message name="IDS_DATA_SHARING_MANAGE_SHARE_WISELY" desc="The description of how link sharing works.">
-          Always share wisely. Links expire in 48 hours.
-        </message>
-      <!-- !Data Sharing Owner Manage Flow -->
-
-      <!-- Data Sharing Owner Stop Sharing Dialog -->
-        <message name="IDS_DATA_SHARING_OWNER_STOP_SHARING_DIALOG_BODY" desc="The body for the owner's stop sharing dialog.">
-          Everyone will immediately lose access to the “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group, and all invitation links will be turned off
-        </message>
-      <!-- Stop Sharing Owner Stop Sharing Dialog -->
-
-      <!-- Data Sharing Owner Remove Member Dialog -->
-        <message name="IDS_DATA_SHARING_OWNER_REMOVE_MEMBER_DIALOG_BODY" desc="The body for the owner's remove member dialog.">
-          <ph name="MEMBER_FULL_NAME">$1<ex>John Doe</ex></ph> (<ph name="EMAIL">$2<ex>johndoe@gmail.com</ex></ph>) will immediately lose access to the “<ph name="GROUP_NAME">$3<ex>Vacation</ex></ph>” tab group
-        </message>
-      <!-- DataSharing Owner Remove Member Dialog -->
-
-      <!-- Data Sharing Owner Delete Group -->
-        <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_BODY" desc="The body for the owner's delete group dialog.">
-          Everyone will immediately lose access to the “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group, and it will be deleted from all devices
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER_DELETE_DIALOG_BODY_NO_GROUP_TITLE" desc="The body for the owner's delete group dialog when the group does not have a title.">
-          Everyone will immediately lose access to this tab group, and it will be deleted from all devices
-        </message>
-      <!-- /Data Sharing Owner Delete Group -->
-
-      <!-- Data Sharing Preview Dialog -->
-        <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_BODY" desc="The body for the dialog that shows a preview of a tab group.">
-          <ph name="OWNER_FULL_NAME">$1<ex>Ali Connors</ex></ph> (<ph name="OWNER_EMAIL">$2<ex>ali.connors@gmail.com</ex></ph>) wants you to join a tab group. Anyone with the link can edit all tabs, so join with care. Link expires in 48 hr.
-        </message>
-        <message name="IDS_DATA_SHARING_PREVIEW_DIALOG_DETAILS_TABS_IN_GROUP" desc="The title for the tabs in group section in the preview details for a group.">
-          Tabs in group
-        </message>
-        <message name="IDS_DATA_SHARING_JOIN_GROUP_JOIN_AS" desc="A sublabel showing which profile the shared group is being joined as.">
-          Join as <ph name="OWNER_FULL_NAME">$1<ex>John Doe</ex></ph>
-        </message>
-        <message name="IDS_DATA_SHARING_GET_GROUP_PREVIEW_ARIA_LABEL" desc="Aria label for the group preview card.">
-          View more details about <ph name="GROUP_NAME">$1<ex>vacation group</ex></ph>
-        </message>
-        <message name="IDS_DATA_SHARING_PREVIEW_A11Y_NAME" desc="The accessibility name the data sharing preview dialog">
-          Join tab group
-        </message>
-      <!-- /Data Sharing Preview Dialog -->
-
-      <!-- Data Sharing Leave Dialog -->
-        <message name="IDS_DATA_SHARING_LEAVE_DIALOG_BODY" desc="The body for the leave group dialog.">
-          You’ll immediately lose access to the “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group, and it will be deleted from all your devices
-        </message>
-        <message name="IDS_DATA_SHARING_LEAVE_DIALOG_BODY_NO_GROUP_TITLE" desc="The body for the leave group dialog when the group does not have a title.">
-          You’ll immediately lose access to this tab group, and it will be deleted from all your devices
-        </message>
-        <message name="IDS_DATA_SHARING_LEAVE_DIALOG_CONFIRM" desc="The text for the confirmation button for the leave group dialog.">
-          Leave
-        </message>
-      <!-- /Data Sharing Leave Dialog -->
-
-      <!-- Data Sharing Block Dialog -->
-        <message name="IDS_DATA_SHARING_BLOCK_DIALOG_TITLE" desc="The title of the block dialog.">
-          Block <ph name="MEMBER_FULL_NAME">$1<ex>John Doe</ex></ph>?
-        </message>
-        <message name="IDS_DATA_SHARING_BLOCK_DIALOG_BODY" desc="The body for the block and leave group dialog.">
-          <ph name="MEMBER_FULL_NAME">$1<ex>John Doe</ex></ph> (<ph name="EMAIL">$2<ex>johndoe@gmail.com</ex></ph>) will immediately lose access to the “<ph name="GROUP_NAME">$3<ex>Vacation</ex></ph>” tab group, and will no longer be able to interact with you across Brave services.
-        </message>
-      <!-- /Data Sharing Block Dialog -->
-
-      <!-- Data Sharing Block and Leave Dialog -->
-        <message name="IDS_DATA_SHARING_BLOCK_LEAVE_DIALOG_BODY" desc="The body for the block and leave group dialog.">
-          You’ll immediately lose access to the “<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>” tab group, and <ph name="BLOCKED_MEMBER_FULL_NAME">$2<ex>Ali Connors</ex></ph> (<ph name="BLOCKED_MEMBER_EMAIL">$3<ex>ali.connors@gmail.com</ex></ph>) will no longer be able to interact with you across Brave services.
-        </message>
-        <message name="IDS_DATA_SHARING_BLOCK_LEAVE_LEARN_MORE" desc="The text for the learn more link for the block and leave group dialog.">
-          Learn about blocked accounts
-        </message>
-      <!-- /Data Sharing Block and Leave Dialog -->
-
-      <!-- Sign in Sync Flow -->
-        <message name="IDS_DATA_SHARING_NEED_SIGN_IN_BODY" desc="The body of dialog that prompts users to sign in and sync.">
-          To share or join tab groups, you need to sign in and turn on sync
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_SIGN_IN_CONTINUE_BUTTON" desc="The continue button of dialog that prompts users to sign in and sync.">
-          Continue
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_SYNC_BODY" desc="The body of dialog that prompts users to sync.">
-          To share or join tab groups, you need to turn on sync
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_SYNC_TAB_GROUPS_BODY" desc="The body of dialog that prompts users to sync tab groups.">
-          To share, join, and collaborate in tab groups, sync your tab groups in Settings
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT_BODY" desc="The body of dialog that prompts users to verify account.">
-          To share, join, and collaborate in tab groups, verify it’s you
-        </message>
-      <!-- /Sign in Sync Flow -->
-
-      <!-- History Sync Opt In Flows -->
-        <message name="IDS_SYNC_HISTORY_TITLE" desc="The title of the dialog that prompts users to sign in and opt in to history sync.">
-          Collaborate with others
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_SIGN_IN_AND_SYNC_HISTORY_BODY" desc="The body of dialog that prompts users to sign in and opt in to history sync.">
-          To share tabs and collaborate with others, sign in to Brave and sync your history and tabs. You’ll also get your passwords and more on all your devices.
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_SYNC_HISTORY_BODY" desc="The body of dialog that prompts users to sign in and opt in to history sync.">
-          To share tabs and collaborate with others, sync your history and tabs to <ph name="EMAIL">$1<ex>foo@gmail.com</ex></ph>
-        </message>
-        <message name="IDS_DATA_SHARING_NEED_VERIFY_ACCOUNT_SYNC_HISTORY_BODY" desc="The body of dialog that prompts users to verify account.">
-          To share tabs and collaborate with others, verify it’s you and sync your history and tabs
-        </message>
-        <message name="IDS_SYNC_HISTORY_BUTTON" desc="The continue button of dialog that prompts users to sign in and opt in to history sync.">
-          Sync history
-        </message>
-        <message name="IDS_SYNC_HISTORY_FOOTER" desc="The footer of dialog that prompts users to sign in and opt in to history sync.">
-          You can stop syncing anytime in settings. Brave may personalize Search and other services based on your history.
-        </message>
-      <!-- /History Sync Opt In Flows -->
-
-      <!-- errors and warnings -->
-        <message name="IDS_DATA_SHARING_SOMETHING_WRONG_BODY" desc="The body text of the generic failure dialog.">
-          There was an error. Try again.
-        </message>
-        <message name="IDS_DATA_SHARING_SHARE_ERROR_BODY" desc="The body text of the share error bubble.">
-          Something went wrong. Try again.
-        </message>
-        <message name="IDS_DATA_SHARING_JOIN_WARNING" desc="The warning at the top of join dialog.">
-          Make sure you trust the person that sent this invitation
-        </message>
-        <message name="IDS_DATA_SHARING_SIGNED_OUT_BODY" desc="The body text of the dialog that prompts users to allow Brave sign in.">
-          To share, join, and collaborate in tab groups, open settings and turn on Allow Brave sign-in
-        </message>
-        <message name="IDS_DATA_SHARING_SETTINGS" desc="The generic text on buttons that take users to Brave settings page.">
-          Settings
-        </message>
-        <message name="IDS_DATA_SHARING_GROUP_FULL_BODY" desc="The body text of the group being full dialog when joining.">
-          Contact the person who sent this link
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER_CANNOT_SHARE" desc="The warning on the manage dialog that warns the owner cannot share the link because group is full.">
-          Your tab group is full, new members can’t join with the link
-        </message>
-      <!-- /errors and warnings -->
-
-      <!-- Delete Last Tab Dialog -->
-        <message name="IDS_DATA_SHARING_DELETE_LAST_DIALOG_HEADER" desc="Header of the dialog for confirming the owner deleting the last tab of the shared group.">
-          Keep tab group?
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER_DELETE_LAST_TAB_BODY" desc="Description for the confirming the owner deleting the last tab of the shared group. [ICU_Syntax]">
-          {NUM_GROUPS, plural, =1 {Keep this group to add tabs later, or delete it if you no longer need it.} other {Keep these groups to add tabs later, or delete them if you no longer need them.}}
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER_DELETE_LAST_TAB_BODY_SINGULAR" desc="Description for the confirming the owner deleting the last tab of the shared group in singular form.">
-          Keep this group to add tabs later, or delete it if you no longer need it.
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER_DELETE_LAST_TAB_BODY_2" desc="More description for the confirming the owner deleting the last tab of the shared group.">
-          If you delete it, everyone will immediately lose access to the "<ph name="GROUP_NAME">$1<ex>Vacation</ex></ph>" tab group, and it will be deleted from all devices.
-        </message>
-        <message name="IDS_DATA_SHARING_MEMBER_DELETE_LAST_TAB_BODY" desc="Description for the confirming the member deleting the last tab of one or more shared groups. [ICU_Syntax]">
-          {NUM_GROUPS, plural, =1 {Keep this group to add tabs later, or leave it if you no longer want access to it} other {Keep these groups to add tabs later, or leave them if you no longer want access to them}}
-        </message>
-        <message name="IDS_DATA_SHARING_MEMBER_DELETE_LAST_TAB_BODY_SINGULAR" desc="Description for the confirming the member deleting the last tab of one or more shared groups in singular form.">
-          Keep this group to add tabs later, or leave it if you no longer want access to it.
-        </message>
-      <!-- /Delete Last Tab Dialog -->
-
-      <!-- Recent Activity -->
-        <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_NO_UPDATES" desc="A description of the user changing the current tab for the recent activity dialog.">
-          No updates to this group
-        </message>
-      <!-- /Recent Activity -->
-
       <!-- Page Action -->
-        <message name="IDS_DATA_SHARING_PAGE_ACTION_ADDED_NEW_TAB" desc="A description of a member adding a new tab for the data sharing page action.">
-          Added this tab
-        </message>
-        <message name="IDS_DATA_SHARING_PAGE_ACTION_CHANGED_TAB" desc="A description of a member changing a tab for the data sharing page action.">
-          Changed this tab
-        </message>
         <message name="IDS_ANCHORED_MESSAGE_EXPAND_BUTTON_TOOLTIP" desc="Tooltip for the anchored message expand button.">
           Show details
         </message>
@@ -12493,92 +12469,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
           <ph name="ACTION_TOOLTIP">$1<ex>Bookmark this tab</ex></ph> - expanded contents shown
         </message>
       <!-- /Page Action -->
-
-      <!-- User Education -->
-        <message name="IDS_DATA_SHARING_USER_ED_FIRST_TAB_CHANGE" desc="A description of how shared tabs work in a shared group for user education.">
-          Changes made are seen by everyone in the group
-        </message>
-        <message name="IDS_DATA_SHARING_SHARED_GROUPS_FEEDBACK" desc="The title for the shared tab group feed back button visible in the toolbar.">
-          Shared tab groups feedback
-        </message>
-        <message name="IDS_DATA_SHARING_SHARED_GROUPS_FEEDBACK_IPH" desc="The body text describing how to send feedback for the shared tab groups feature.">
-          Send your feedback about shared tab groups here
-        </message>
-        <message name="IDS_DATA_SHARING_SHARED_GROUPS_FEEDBACK_IPH_SCREENREADER" desc="The screen reader text describing how to send feedback for the shared tab groups feature." is_accessibility_with_no_ui="true">
-          Select the feedback button to send feedback regarding the shared tab groups feature
-        </message>
-      <!-- /User Education -->
-
-      <!-- Misc -->
-        <message name="IDS_DATA_SHARING_LEARN_ABOUT_SHARED_GROUPS" desc="The title for a link that can be clicked to go to the help page for shared groups.">
-          Learn about shared tab groups
-        </message>
-        <message name="IDS_DATA_SHARING_PEOPLE_WITH_ACCESS" desc="Text describing a list of members of a group.">
-          People with access
-        </message>
-        <message name="IDS_DATA_SHARING_LINK_EDIT_ACCESS" desc="Text describing how link sharing works.">
-          Anyone with the link can edit all tabs.
-        </message>
-        <message name="IDS_DATA_SHARING_LINK_JOIN_TOGGLE" desc="A description of how the the toggle for link sharing works.">
-          Let anyone with the link join
-        </message>
-        <message name="IDS_DATA_SHARING_CANCEL" desc="The label for buttons that cancel any dialogs in data sharing.">
-          Cancel
-        </message>
-        <message name="IDS_DATA_SHARING_CLOSE" desc="Alt text of the close button for the data sharing dialog.">
-          Close
-        </message>
-        <message name="IDS_DATA_SHARING_BACK" desc="Alt text of the back button for the data sharing dialog.">
-          Back
-        </message>
-        <message name="IDS_DATA_SHARING_BLOCK" desc="Label of the block button for the data sharing dialog.">
-          Block
-        </message>
-        <message name="IDS_DATA_SHARING_REMOVE" desc="Label of the remove button for the data sharing dialog.">
-          Remove
-        </message>
-        <message name="IDS_DATA_SHARING_LEAVE_GROUP" desc="Text of menu item to leave the group">
-          Leave group
-        </message>
-        <message name="IDS_DATA_SHARING_KEEP_GROUP" desc="Text of button to keep the group">
-          Keep group
-        </message>
-        <message name="IDS_DATA_SHARING_DELETE_GROUP" desc="Text of button item to delete the group">
-          Delete group
-        </message>
-        <message name="IDS_DATA_SHARING_LOADING" desc="Alt text of the loading indicator for the data sharing dialog.">
-          Loading
-        </message>
-        <message name="IDS_DATA_SHARING_COPY_LINK_FAILED" desc="Label of the copy link button for the data sharing dialog after copy link fails.">
-          Failed to copy link
-        </message>
-        <message name="IDS_DATA_SHARING_YOU" desc="Text to indicate the current user">
-          You
-        </message>
-        <message name="IDS_DATA_SHARING_OWNER" desc="Text to indicate the owner of the group">
-          Owner
-        </message>
-        <message name="IDS_DATA_SHARING_MEMBER_COUNT_SINGULAR" desc="Singular form of number of members in a shared tab group.">
-          <ph name="NUM">$1<ex>1</ex></ph> member
-        </message>
-        <message name="IDS_DATA_SHARING_MEMBER_COUNT_PLURAL" desc="Plural form of number of members in a shared tab group.">
-          <ph name="NUM">$1<ex>2</ex></ph> members
-        </message>
-        <message name="IDS_DATA_SHARING_TAB_COUNT_SINGULAR" desc="Singular form of number of tabs in a shared tab group.">
-          <ph name="NUM">$1<ex>1</ex></ph> tab
-        </message>
-        <message name="IDS_DATA_SHARING_TAB_COUNT_PLURAL" desc="Plural form of number of tabs in a shared tab group.">
-          <ph name="NUM">$1<ex>2</ex></ph> tabs
-        </message>
-        <message name="IDS_DATA_SHARING_MORE_OPTIONS" desc="Aria label for the more options button">
-          More options
-        </message>
-        <message name="IDS_DATA_SHARING_MORE_OPTIONS_DESCRIPTION" desc="Aria description for the more options button">
-          Press enter or space for more options.
-        </message>
-      <!-- /Misc -->
-
-    <!-- /Data Sharing -->
 
       <!-- Application window menu -->
       <if expr="not use_titlecase">
@@ -13405,29 +13295,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
         <ph name="APP_NAME">$1<ex>GMail</ex></ph> (unsupported app)
       </message>
 
-      <!-- Device Trust Consent dialog -->
-      <if expr="is_win or is_macosx or is_linux or is_chromeos">
-        <message name="IDS_DEVICE_SIGNALS_CONSENT_DIALOG_TITLE" desc="Title of the dialog shown when user consent is required to share device signals.">
-          Share information about your device?
-        </message>
-        <message name="IDS_DEVICE_SIGNALS_CONSENT_DIALOG_PROCEED_BUTTON" desc="Button text on a dialog shown when user consent is required to share device signals. When clicked, the button will record user's consent, share device signals and continue navigation.">
-          Share
-        </message>
-        <message name="IDS_DEVICE_SIGNALS_CONSENT_DIALOG_CANCEL_BUTTON" desc="Button text on a dialog shown when user consent is required to share device signals. When clicked, the button will close all windows associated with current profile and return to profile picker.">
-          Decline and close profile
-        </message>
-        <message name="IDS_DEVICE_SIGNALS_CONSENT_DIALOG_BODY_TEXT" desc="Message shown when user consent is required to share device signals.">
-        To use your device with your <ph name="DOMAIN">$1<ex>example.com</ex></ph> profile, your organization needs information about the device.
-
-This can include information about installed software, files, your browser, the device’s operating system, and IP addresses.
-        </message>
-        <message name="IDS_DEVICE_SIGNALS_CONSENT_DIALOG_DEFAULT_BODY_TEXT" desc="Default message for device signals consent dialog when we are unable to retrieve the name of the managing organization.">
-        To use your device with your organization profile, your organization needs information about the device.
-
-This can include information about installed software, files, your browser, the device’s operating system, and IP addresses.
-        </message>
-      </if>
-
       <!--  Loading subscreen for History Sync Opt-in -->
       <message name="IDS_SYNC_LOADING_CONFIRMATION_TITLE" desc="Title of the sync confirmation dialog in the tab modal signin flow when Dice is enabled">
         Loading account information...
@@ -13972,17 +13839,23 @@ Please help our engineers fix this problem. Tell us what happened right before y
       <message name="IDS_HISTORY_MENU" desc="The text label of the History (and recent tabs) sub-menu in the wrench menu.">
         &amp;History
       </message>
-      <message name="IDS_OTHER_DEVICE_TABS_MENU" desc="The text label of the 'Other device tabs' sub-menu in the wrench menu that lists the tabs currently open on the user's other devices.">
-        Other device tabs
+      <message name="IDS_OTHER_DEVICE_TABS_MENU" desc="The text label of the 'Tabs by device' sub-menu in the wrench menu that lists the tabs currently open on the user's other devices.">
+        Tabs by device
       </message>
-      <message name="IDS_OTHER_DEVICE_TABS_SEE_MORE_TABS" desc="Label of the last row under a device in the 'Other device tabs' sub-menu of the wrench menu. It opens a sub-menu listing the remaining tabs open on that device. [ICU_Syntax]">
+      <message name="IDS_OTHER_DEVICE_TABS_SEE_MORE_TABS" desc="Label of the last row under a device in the 'Tabs by device' sub-menu of the wrench menu. It opens a sub-menu listing the remaining tabs open on that device. [ICU_Syntax]">
         {COUNT, plural, =1 {See 1 more tab} other {See # more tabs}}
       </message>
-      <message name="IDS_OTHER_DEVICE_TABS_NO_OPEN_TABS" desc="Non-interactive header shown in place of open tabs under a device section in the 'Other device tabs' sub-menu of the wrench menu when that device has no open tabs.">
+      <message name="IDS_OTHER_DEVICE_TABS_NO_OPEN_TABS" desc="Non-interactive header shown in place of open tabs under a device section in the 'Tabs by device' sub-menu of the wrench menu when that device has no open tabs.">
         No open tabs on <ph name="DEVICE_NAME">$1<ex>iPad Air</ex></ph>
       </message>
-      <message name="IDS_OTHER_DEVICE_TABS_SYNC_HISTORY" desc="Actionable menu item in the 'Other device tabs' sub-menu of the wrench menu prompting a signed-in user with history sync disabled to enable history sync.">
-        Sync history to see other device tabs
+      <message name="IDS_OTHER_DEVICE_TABS_SYNC_HISTORY" desc="Actionable menu item in the 'Tabs by device' sub-menu of the wrench menu prompting a signed-in user with history sync disabled to enable history sync.">
+        Sync history to see tabs by device
+      </message>
+      <message name="IDS_OTHER_DEVICE_TABS_HISTORY_SYNC_OFF" desc="Non-interactive header shown in the 'Tabs by device' sub-menu of the wrench menu when a synced remote device has history and tab sync disabled.">
+        History sync is off on <ph name="DEVICE_NAME">$1<ex>iPad Air</ex></ph>
+      </message>
+      <message name="IDS_OTHER_DEVICE_TABS_MANAGE_VISIBILITY" desc="Actionable footer menu item at the bottom of the 'Tabs by device' sub-menu of the wrench menu that opens the 'Device tab visibility' settings subpage.">
+        Manage device tabs visibility
       </message>
       <message name="IDS_DEFAULT_DOWNLOAD_FILENAME" desc="Default name for downloaded files when we have no idea what they could be.">
         download
@@ -14508,6 +14381,18 @@ Please help our engineers fix this problem. Tell us what happened right before y
         </message>
         <message name="IDS_DEV_TOOLS_NOT_ALLOWED_APPLESCRIPT_MAC" desc="Error dialog title to be displayed when DevTools are not allowed. Mac-only.">
                 DevTools are not allowed for this URL.
+        </message>
+        <message name="IDS_MOVE_TAB_INCOMPATIBLE_PROFILE_ERROR_APPLESCRIPT_MAC" desc="Error message returned to AppleScript when a script attempts to move a tab between windows with different profiles or normal/private modes. Mac-only.">
+          Cannot move a tab between windows with different profiles or modes.
+        </message>
+        <message name="IDS_MOVE_TAB_NOT_ALLOWED_ERROR_APPLESCRIPT_MAC" desc="Error message returned to AppleScript when a tab cannot be moved (for example, to or from a non-normal window, or while a tab drag is in progress). Mac-only.">
+          Tab cannot be moved.
+        </message>
+        <message name="IDS_DUPLICATE_TAB_INCOMPATIBLE_PROFILE_ERROR_APPLESCRIPT_MAC" desc="Error message returned to AppleScript when a script attempts to duplicate a tab into a window with a different profile or normal/private mode. Mac-only.">
+          Cannot duplicate a tab between windows with different profiles or modes.
+        </message>
+        <message name="IDS_DUPLICATE_TAB_NOT_ALLOWED_ERROR_APPLESCRIPT_MAC" desc="Error message returned to AppleScript when a tab cannot be duplicated (for example, to or from a non-normal window, or while a tab drag is in progress). Mac-only.">
+          Tab cannot be duplicated.
         </message>
       </if> <!-- is_macosx -->
 
@@ -15558,6 +15443,15 @@ Please help our engineers fix this problem. Tell us what happened right before y
       <message name="IDS_TOOLTIP_TAB_ALERT_STATE_AI_MODE_SHARING" desc="Extra tool tip text, when the tab's context is being shared with AI Mode." formatter_data="android_java" translateable="false">
         You're sharing this tab with AI Mode
       </message>
+      <message name="IDS_TOOLTIP_TAB_ALERT_STATE_AGENT_WORKING" desc="Placeholder tooltip text when an agent is working on this tab." formatter_data="android_java" translateable="false">
+        Agent is working on this tab
+      </message>
+      <message name="IDS_TOOLTIP_TAB_ALERT_STATE_AGENT_NEEDS_ATTENTION" desc="Placeholder tooltip text when an agent needs your input on this tab." formatter_data="android_java" translateable="false">
+        Agent needs your input on this tab
+      </message>
+      <message name="IDS_TOOLTIP_TAB_ALERT_STATE_AGENT_DONE" desc="Placeholder tooltip text when an agent finished working on this tab." formatter_data="android_java" translateable="false">
+        Agent finished working on this tab
+      </message>
 
       <!-- Tab accessibility labels -->
       <message name="IDS_TAB_AX_LABEL_MEDIA_RECORDING_FORMAT" is_accessibility_with_no_ui="true" desc="Accessibility label text, when the tab is recording media. Example: 'Brave Hangouts - Camera and microphone recording'">
@@ -15577,6 +15471,15 @@ Please help our engineers fix this problem. Tell us what happened right before y
       </message>
       <message name="IDS_TAB_AX_LABEL_AUDIO_PLAYING_FORMAT" desc="Accessibility label text, when the tab is playing audio. Example: 'Google Play Music - Audio playing'">
         <ph name="WINDOW_TITLE">$1<ex>Google Play Music</ex></ph> - Audio playing
+      </message>
+      <message name="IDS_TAB_AX_LABEL_AGENT_WORKING" is_accessibility_with_no_ui="true" desc="Placeholder accessibility label when an agent is working on a tab." translateable="false">
+        <ph name="WINDOW_TITLE">$1<ex>Brave</ex></ph> - Agent is working on this tab
+      </message>
+      <message name="IDS_TAB_AX_LABEL_AGENT_NEEDS_ATTENTION" is_accessibility_with_no_ui="true" desc="Placeholder accessibility label when an agent needs input on a tab." translateable="false">
+        <ph name="WINDOW_TITLE">$1<ex>Brave</ex></ph> - Agent needs your input
+      </message>
+      <message name="IDS_TAB_AX_LABEL_AGENT_DONE" is_accessibility_with_no_ui="true" desc="Placeholder accessibility label when an agent finished working on a tab." translateable="false">
+        <ph name="WINDOW_TITLE">$1<ex>Brave</ex></ph> - Agent finished working on this tab
       </message>
       <message name="IDS_TAB_AX_LABEL_AUDIO_MUTING_FORMAT" desc="Accessibility label text, when all tab audio output is muted. Example: 'Google Play Music - Audio muted'">
         <ph name="WINDOW_TITLE">$1<ex>Google Play Music</ex></ph> - Audio muted
@@ -15684,9 +15587,6 @@ Please help our engineers fix this problem. Tell us what happened right before y
       </message>
       <message name="IDS_SAVED_GROUP_AX_LABEL_CLOSED" desc="Used as part of the accessibility label text of a saved group button to describe if a saved group is closed in the tabstrip.">
         Closed
-      </message>
-      <message name="IDS_SAVED_GROUP_AX_LABEL_SHARED" desc="Used as part of the accessibility label text of a saved group button to describe if a saved group is shared">
-        Shared
       </message>
       <message name="IDS_TAB_AX_ANNOUNCE_MOVED_RIGHT" is_accessibility_with_no_ui="true" desc="Screen reader announcement when the user inputs a hotkey for moving the currently-selected tab to the right">
         Tab moved right
@@ -16977,6 +16877,9 @@ Please help our engineers fix this problem. Tell us what happened right before y
     <message name="IDS_INCOGNITO_PROFILE_MENU_TITLE" desc="The title of the Private version of profile menu.">
       Private
     </message>
+    <message name="IDS_ISOLATED_MODE_PROFILE_MENU_TITLE" desc="The title of the profile row in the app menu when the user is browsing in an Isolated window.">
+      Isolated
+    </message>
 
     <!-- Private Delete Browsing Data dialog bubble. -->
     <message name="IDS_INCOGNITO_CLEAR_BROWSING_DATA_DIALOG_PRIMARY_TEXT" desc="The primary text of the delete browsing data dialog which is shown in Private when users invokes a delete browsing data action in Private. The text describes how Private users can delete the browsing data by closing all Private windows.">
@@ -17144,11 +17047,6 @@ Please help our engineers fix this problem. Tell us what happened right before y
     </message>
     <message name="IDS_ENTERPRISE_COPY_BLOCKED_TOAST_BODY" desc="Text on a toast notification shown when copying content is blocked by DLP.">
       Your organization blocked copying this content
-    </message>
-
-    <!-- Data sharing UI strings -->
-    <message name="IDS_DATA_SHARING_BUBBLE_DIALOG_TITLE" desc="Title of the data sharing bubble">
-      Data Sharing
     </message>
 
     <!-- In product help bubble dialog for users referred from ESB promotions -->
