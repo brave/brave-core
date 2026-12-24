@@ -13,11 +13,16 @@ substitutions:
         import org.chromium.chrome.browser.download.home.filter.BraveHiddenOfflineItemFilter;
 
   - description: |-
-      Hold the Brave hidden filter.
+      Hold the Brave filter and list actions.
     add_after_line:
       line: 'class DateOrderedListMediator implements BackPressHandler {'
       code: |2
             private final BraveHiddenOfflineItemFilter mHiddenFilter;
+            private final BraveDownloadListActions mBraveListActions;
+
+            public BraveDownloadListActions getBraveListActions() {
+                return mBraveListActions;
+            }
 
   - description: |-
       Hide cleared downloads from the list.
@@ -33,11 +38,27 @@ substitutions:
         \1\2mHiddenFilter\3
 
   - description: |-
-      Stop following the hidden record when the mediator is torn down.
+      Create the Brave list actions once the filters exist.
+    add_after_line:
+      line: 'mTypeFilter = new TypeOfflineItemFilter(mSearchFilter);'
+      code: |2-
+                mBraveListActions = new BraveDownloadListActions(mHiddenFilter, mSource, mInvalidStateFilter, mTypeFilter, mSelectionDelegate, mDeleteController, this::deleteItemsInternal);
+
+  - description: |-
+      Let list items be cleared from the list.
+    add_after_line:
+      line:
+        'mModel.getProperties().set(ListProperties.CALLBACK_REMOVE,
+        this::onDeleteItem);'
+      code: |2-
+                mModel.getProperties().set(ListProperties.CALLBACK_CLEAR_FROM_LIST, mBraveListActions::clearItemFromList);
+
+  - description: |-
+      Tear down the Brave list actions with the mediator.
     add_after_line:
       line: 'public void destroy() {'
       code: |2-
-                mHiddenFilter.destroy();
+                mBraveListActions.destroy();
 
   - description: |-
       Keep a download that waits behind an Undo snackbar hidden.

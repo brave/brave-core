@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/download/internal/android/java/res/menu/download_manager_menu.xml b/chrome/browser/download/internal/android/java/res/menu/download_manager_menu.xml
+index 53cf485c16430f1c8121e8441fb2ef652e0f4336..09ca0e364d00529875e81d10c2efd4e5959bc33b 100644
+--- a/chrome/browser/download/internal/android/java/res/menu/download_manager_menu.xml
++++ b/chrome/browser/download/internal/android/java/res/menu/download_manager_menu.xml
+@@ -24,6 +24,12 @@ found in the LICENSE file.
+             android:visible="false"
+             app:showAsAction="ifRoom"
+             app:iconTint="@color/default_icon_color_secondary_tint_list" />
++        <item
++            android:id="@+id/more_menu_id"
++            android:icon="@drawable/ic_more_vertical"
++            android:title="@string/quick_delete_dialog_more_options_button_text"
++            app:showAsAction="always"
++            app:iconTint="@color/default_icon_color_secondary_tint_list" />
+         <item
+             android:id="@+id/close_menu_id"
+             android:icon="@drawable/btn_close"
+@@ -40,6 +46,12 @@ found in the LICENSE file.
+             android:title="@string/share"
+             app:showAsAction="ifRoom"
+             app:iconTint="@color/default_icon_color_secondary_tint_list" />
++        <item
++            android:id="@+id/selection_mode_clear_from_list_menu_id"
++            android:icon="@drawable/ic_eye_off"
++            android:title="@string/download_clear_from_list"
++            app:showAsAction="ifRoom"
++            app:iconTint="@color/default_icon_color_secondary_tint_list" />
+         <item
+             android:id="@+id/selection_mode_delete_menu_id"
+             android:icon="@drawable/ic_delete_white_24dp"

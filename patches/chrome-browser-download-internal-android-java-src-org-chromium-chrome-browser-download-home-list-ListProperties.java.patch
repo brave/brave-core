@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
+index 2fbeb8619cd4019c0589913cbf94aff76a24ea91..08b9ba500427ac00fb7ca87b22a0738cd8d374c5 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
+@@ -25,6 +25,8 @@ import java.util.Date;
+  */
+ @NullMarked
+ public interface ListProperties {
++    WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_CLEAR_FROM_LIST = new WritableObjectPropertyKey<>();
++
+     /** A helper interface to support retrieving {@link OfflineItemVisuals} asynchronously. */
+     @FunctionalInterface
+     interface VisualsProvider {
+@@ -115,6 +117,7 @@ public interface ListProperties {
+ 
+     PropertyKey[] ALL_KEYS =
+             new PropertyKey[] {
++                CALLBACK_CLEAR_FROM_LIST,
+                 ENABLE_ITEM_ANIMATIONS,
+                 CALLBACK_OPEN,
+                 CALLBACK_PAUSE,

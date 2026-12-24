@@ -131,6 +131,8 @@ if (is_android) {
       "src/org/chromium/chrome/browser/download/BraveDownloadDeleteSelectionTest.java",
       "src/org/chromium/chrome/browser/download/BraveDownloadHiddenStoreTest.java",
       "src/org/chromium/chrome/browser/download/home/filter/BraveHiddenOfflineItemFilterTest.java",
+      "src/org/chromium/chrome/browser/download/home/list/BraveDownloadListActionsTest.java",
+      "src/org/chromium/chrome/browser/download/home/toolbar/BraveDownloadHomeMenuTest.java",
     ]
 
     deps = [

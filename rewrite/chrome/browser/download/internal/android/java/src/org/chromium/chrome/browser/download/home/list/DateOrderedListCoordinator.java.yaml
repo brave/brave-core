@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let the toolbar reach the Brave list actions.
+
+      The toolbar delegate hands the Brave actions object to the toolbar, which
+      routes the Brave menu items to it.
+    add_after_line:
+      line:
+        'public class DateOrderedListCoordinator implements
+        ToolbarCoordinator.ToolbarListActionDelegate {'
+      code: |2
+            @Override
+            public BraveDownloadListActions getBraveListActions() {
+                return mMediator.getBraveListActions();
+            }
