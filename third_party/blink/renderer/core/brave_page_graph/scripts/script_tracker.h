@@ -32,7 +32,7 @@ class ScriptTracker {
                                          ScriptId script_id) const;
 
  private:
-  raw_ptr<PageGraphContext, UnprotectedInRelease> page_graph_context_;
+  raw_ptr<PageGraphContext> page_graph_context_;
 };
 
 }  // namespace brave_page_graph

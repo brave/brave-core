@@ -91,8 +91,7 @@ class RequestTracker {
   scoped_refptr<const TrackedRequestRecord> ReturnTrackingRecord(
       const InspectorId request_id);
 
-  const raw_ptr<PageGraphContext, UnprotectedInRelease> page_graph_context_ =
-      nullptr;
+  const raw_ptr<PageGraphContext> page_graph_context_ = nullptr;
 
   // This structure is just included for debugging, to make sure the
   // assumptions built into this request tracking system (e.g. that
