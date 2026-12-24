@@ -90,7 +90,7 @@ bool CanImportURL(const GURL& url) {
 
 namespace {
 
-void OnExportFinished(ScopedJavaGlobalRef<jobject> obj,
+void OnExportFinished(jni_zero::ScopedJavaGlobalRef<jobject> obj,
                       bookmark_html_writer::Result result) {
   JNIEnv* env = AttachCurrentThread();
   Java_BraveBookmarkBridge_bookmarksExported(
@@ -204,7 +204,8 @@ void BookmarkBridge::ExportBookmarks(JNIEnv* env,
 
   bookmark_html_writer::WriteBookmarks(
       profile_, file_export_path,
-      base::BindOnce(&OnExportFinished, ScopedJavaGlobalRef<jobject>(obj)));
+      base::BindOnce(&OnExportFinished,
+                     jni_zero::ScopedJavaGlobalRef<jobject>(obj)));
 }
 
 DEFINE_JNI(BraveBookmarkBridge)
