@@ -10,9 +10,12 @@ import contextlib
 import io
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from unittest.mock import MagicMock, patch
 import zipfile
 
 import android_emulator
@@ -173,6 +176,70 @@ class ParseArgsTest(unittest.TestCase):
                 android_emulator.parse_args(["start", "--console-port", port])
         args = android_emulator.parse_args(["start", "--console-port", "6006"])
         self.assertEqual(args.console_port, 6006)
+
+    def test_rejects_config_names_that_are_paths(self):
+        for config in ("../outside", "/tmp/avd", "name;true", ""):
+            with (
+                self.assertRaises(SystemExit),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                android_emulator.parse_args(["--config", config, "status"])
+        args = android_emulator.parse_args(
+            ["--config", "android_34_google_apis_x64", "status"]
+        )
+        self.assertEqual(args.config, "android_34_google_apis_x64")
+
+
+class AdbTimeoutTest(unittest.TestCase):
+    def test_timeouts_fail_checked_commands_only(self):
+        timeout = subprocess.TimeoutExpired(["adb"], 1)
+        with patch.object(
+            android_emulator.subprocess, "run", side_effect=timeout
+        ):
+            self.assertEqual(
+                android_emulator.adb(5040, "devices", check=False, timeout=1),
+                "",
+            )
+            with self.assertRaisesRegex(RuntimeError, "timed out"):
+                android_emulator.adb(5040, "wait-for-device", timeout=1)
+
+    def test_expired_deadlines_stop_startup(self):
+        with self.assertRaisesRegex(RuntimeError, "--boot-timeout"):
+            android_emulator.remaining(time.monotonic() - 1)
+        self.assertGreater(android_emulator.remaining(time.monotonic() + 60), 0)
+
+
+class StartTest(unittest.TestCase):
+    def test_stops_when_the_adb_server_cant_take_its_port(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sdk_root = Path(temp) / android_emulator.DEFAULT_CONFIG
+            sdk_root.mkdir()
+            (sdk_root / "install.json").write_text(
+                '{"gpu_mode": "swiftshader_indirect"}', encoding="utf-8"
+            )
+            server = MagicMock(pid=1234)
+            server.poll.return_value = 1
+            accel_check = subprocess.CompletedProcess([], 0, "", "")
+            with (
+                patch.dict(
+                    android_emulator.os.environ,
+                    {"BRAVE_ANDROID_EMULATOR_DIR": temp},
+                ),
+                patch.object(
+                    android_emulator.subprocess, "run", return_value=accel_check
+                ),
+                patch.object(
+                    android_emulator.subprocess, "Popen", return_value=server
+                ) as popen,
+                patch.object(android_emulator, "avd_name", return_value="avd"),
+                patch.object(android_emulator.time, "sleep"),
+            ):
+                args = android_emulator.parse_args(["start"])
+                with self.assertRaisesRegex(RuntimeError, "another process"):
+                    android_emulator.start(args)
+                # The emulator never starts, and nothing is left registered.
+                self.assertEqual(popen.call_count, 1)
+                self.assertEqual(android_emulator.load_instances(), {})
 
 
 if __name__ == "__main__":
