@@ -35,8 +35,8 @@ auto MakeServerError(int net_error_or_http_status,
 }
 
 template <typename Error>
-auto ToServerError(int net_error_or_http_status,
-                   const endpoints::ErrorBody& error_body) {
+auto MakeServerError(int net_error_or_http_status,
+                     const endpoints::ErrorBody& error_body) {
   using Code = ServerErrorCodeOf<Error>;
 
   auto code = Code::kUnknown;
@@ -46,7 +46,7 @@ auto ToServerError(int net_error_or_http_status,
     code = Code::kNull;
   }
 
-  return Error::NewServerError({std::in_place, net_error_or_http_status, code});
+  return MakeServerError<Error>(net_error_or_http_status, code);
 }
 
 }  // namespace brave_account::internal
