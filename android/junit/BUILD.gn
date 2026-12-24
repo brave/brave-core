@@ -128,6 +128,7 @@ if (is_android) {
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.download") {
     sources = [
+      "src/org/chromium/chrome/browser/download/BraveDownloadDeleteSelectionTest.java",
       "src/org/chromium/chrome/browser/download/BraveDownloadHiddenStoreTest.java",
       "src/org/chromium/chrome/browser/download/home/filter/BraveHiddenOfflineItemFilterTest.java",
     ]

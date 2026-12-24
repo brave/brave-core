@@ -8,6 +8,7 @@ import("//third_party/jni_zero/jni_zero.gni")
 
 android_library("java") {
   sources = [
+    "java/src/org/chromium/chrome/browser/download/BraveDownloadDeleteSelection.java",
     "java/src/org/chromium/chrome/browser/download/BraveDownloadHiddenStore.java",
     "java/src/org/chromium/chrome/browser/download/BraveMimeUtils.java",
     "java/src/org/chromium/chrome/browser/download/dialogs/BraveDownloadLocationDialogCoordinator.java",
