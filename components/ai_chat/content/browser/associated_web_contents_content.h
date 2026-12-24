@@ -177,12 +177,6 @@ class AssociatedWebContentsContent : public content::WebContentsObserver,
       mojo::Remote<blink::mojom::AIPageContentAgent> agent,
       blink::mojom::AIPageContentPtr result);
 
-  void OnContentToolsFetched(
-      GetContentToolsCallback callback,
-      content::WeakDocumentPtr rfh,
-      mojo::Remote<blink::mojom::AIPageContentAgent> agent,
-      blink::mojom::AIPageContentPtr result);
-
   raw_ptr<AIChatMetrics> ai_chat_metrics_;
 
   bool is_same_document_navigation_ = false;
