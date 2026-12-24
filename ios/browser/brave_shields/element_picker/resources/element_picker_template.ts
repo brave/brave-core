@@ -13,10 +13,8 @@ import {
   elementPickerOverlayStyle,
 } from '//brave/components/cosmetic_filters/resources/data/element_picker_overlay_template.js'
 
-// Overlay and card in a single shadow root, for platforms that render both in
-// the page. Chromium renders the card in its own subframe and uses the two
-// halves separately. Kept as a module so both the webpack and rollup builds
-// can consume it without a raw-text loader.
+// Overlay and card in a single shadow root, since iOS renders both in the
+// page.
 export const elementPickerTemplate: string = /* HTML */ `
   <style>
     ${elementPickerCardStyle}

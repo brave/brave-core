@@ -3,9 +3,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import type { ElementPickerAPI } from './element_picker_api'
+import type { ElementPickerAPI } from '//brave/ios/browser/brave_shields/element_picker/resources/element_picker_api.js'
 import { ElementPickerOverlay } from '//brave/components/cosmetic_filters/resources/data/element_picker_overlay.js'
 import { selectorFromTarget } from '//brave/components/cosmetic_filters/resources/data/element_picker_selector.js'
+import { elementPickerTemplate } from '//brave/ios/browser/brave_shields/element_picker/resources/element_picker_template.js'
 
 let pickerDiv: HTMLDivElement | null = null
 let styleDiv: HTMLStyleElement | null = null
@@ -17,9 +18,8 @@ let btnCreateDisabledText: string
 let btnShowRulesBoxText: string
 let btnHideRulesBoxText: string
 
-// Both set by `showElementPicker()` before any of the picker UI is created.
+// Set by `showElementPicker()` before any of the picker UI is created.
 let api: ElementPickerAPI
-let template: string
 
 // When the picker is activated, it eats all pointer events and takes up the
 // entire screen. All calls to document.elementFromPoint(..) will return the
@@ -72,7 +72,7 @@ const attachElementPicker = () => {
 
   // It's a trusted content so it's safe to use innerHTML.
   // eslint-disable-next-line no-unsanitized/property
-  shadowRoot.innerHTML = template
+  shadowRoot.innerHTML = elementPickerTemplate
   overlay = new ElementPickerOverlay(shadowRoot)
 
   const pickerCSSStyle: string = [
@@ -503,20 +503,9 @@ const localizeTextData = (
   }
 }
 
-// Opens the element picker, or un-minimizes it if it is already open. The
-// platform supplies its own `ElementPickerAPI` since the browser-side
-// transport differs between Chromium and WebKit.
-//
-// `pickerTemplate` is passed in rather than imported because this file is
-// bundled by webpack for Chromium and by rollup for iOS, and the two disagree
-// on how a cross-directory module path may be spelled. Only the per-platform
-// entry points can name the template in a way their own bundler accepts.
-export const showElementPicker = (
-  platformApi: ElementPickerAPI,
-  pickerTemplate: string,
-) => {
+// Opens the element picker, or un-minimizes it if it is already open.
+export const showElementPicker = (platformApi: ElementPickerAPI) => {
   api = platformApi
-  template = pickerTemplate
 
   if (pickerDiv !== null && document.contains(pickerDiv)) {
     // Re-opening existing picker

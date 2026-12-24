@@ -69,7 +69,11 @@ constexpr char kWaitForViewport[] = R"(
   })
 )";
 
-// Two boxes with known viewport coordinates to point the picker at.
+// Two boxes to point the picker at. The page is laid out at device width,
+// because a mobile viewport otherwise lays out wider than the device and
+// scales down to fit, which would put CSS pixels and the coordinates the
+// simulated input uses in different scales. The boxes sit in the top half of
+// the viewport, clear of the card.
 constexpr char kAddTargets[] = R"(
   const meta = document.createElement('meta')
   meta.name = 'viewport'
