@@ -51,6 +51,9 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
     private static final long MAX_DELAY_TO_DISMISS_MS = 100;
 
+    // TODO(NTT62942): Temporary diagnostics for QA, remove before landing.
+    private static final long[] DIAG_POST_DISMISS_CHECKS_MS = {1000, 5000};
+
     private final Context mContext;
     private OnDismissListener mOnDismissListener;
     private OnShowListener mOnShowListener;
@@ -136,6 +139,17 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                     public boolean onTouch(View v, MotionEvent event) {
                         final int x = (int) event.getX();
                         final int y = (int) event.getY();
+                        if (event.getActionMasked() != MotionEvent.ACTION_MOVE) {
+                            diagNtt62942(
+                                    "popupTouch "
+                                            + MotionEvent.actionToString(event.getActionMasked())
+                                            + " x="
+                                            + x
+                                            + " y="
+                                            + y
+                                            + " dismissed="
+                                            + mDismissed);
+                        }
 
                         if (!mDismissOnOutsideTouch
                                 && (event.getAction() == MotionEvent.ACTION_DOWN)
@@ -159,6 +173,24 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                     }
                 });
         mPopupWindow.setClippingEnabled(false);
+        diagNtt62942(
+                "configPopupWindow invisibleBeforeDismiss="
+                        + mInvisibleBeforeDismiss
+                        + " enterTransition="
+                        + mPopupWindow.getEnterTransition()
+                        + " exitTransition="
+                        + mPopupWindow.getExitTransition()
+                        + " animationStyle="
+                        + mPopupWindow.getAnimationStyle()
+                        + " animatorDurationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE)
+                        + " transitionAnimationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE)
+                        + " windowAnimationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.WINDOW_ANIMATION_SCALE));
     }
 
     // `PopupWindow` dismisses itself on outside touches, bypassing this class's `dismiss`,
@@ -183,6 +215,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     }
 
     public void show() {
+        diagNtt62942("show invisibleBeforeDismiss=" + mInvisibleBeforeDismiss);
         verifyDismissed();
 
         mContentLayout.getViewTreeObserver().addOnGlobalLayoutListener(mLocationLayoutListener);
@@ -192,10 +225,20 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 new Runnable() {
                     @Override
                     public void run() {
+                        diagNtt62942(
+                                "postedShow dismissed="
+                                        + mDismissed
+                                        + " rootShown="
+                                        + (mRootView != null && mRootView.isShown())
+                                        + " anchorAttached="
+                                        + mAnchorView.isAttachedToWindow()
+                                        + " anchorShown="
+                                        + mAnchorView.isShown());
                         if (mDismissed) {
                             return;
                         }
                         if (mRootView.isShown()) {
+                            diagNtt62942("showAtLocation");
                             mPopupWindow.showAtLocation(
                                     mRootView,
                                     Gravity.NO_GRAVITY,
@@ -321,24 +364,56 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         mContentView.setLayoutParams(contentViewParams);
 
         mContentLayout = linearLayout;
+        mContentLayout.addOnAttachStateChangeListener(
+                new View.OnAttachStateChangeListener() {
+                    @Override
+                    public void onViewAttachedToWindow(View v) {
+                        diagNtt62942("popupContentAttached");
+                    }
+
+                    @Override
+                    public void onViewDetachedFromWindow(View v) {
+                        diagNtt62942("popupContentDetached");
+                    }
+                });
         mContentLayout.setVisibility(View.INVISIBLE);
         mPopupWindow.setContentView(mContentLayout);
     }
 
     public void dismiss() {
+        diagNtt62942(
+                "dismiss dismissed="
+                        + mDismissed
+                        + " popupShowing="
+                        + (mPopupWindow != null && mPopupWindow.isShowing())
+                        + " contentAttached="
+                        + mContentLayout.isAttachedToWindow()
+                        + " contentShown="
+                        + mContentLayout.isShown());
         if (mDismissed) return;
 
         mDismissed = true;
         mContentLayout.animate().cancel();
         PopupWindow popup = mPopupWindow;
         if (popup == null) {
+            diagNtt62942("dismiss path=none popupWindow=null");
             return;
         }
         if (mInvisibleBeforeDismiss && popup.isShowing() && mContentLayout.isAttachedToWindow()) {
+            diagNtt62942("dismiss path=invisibleThenDismiss");
             makeInvisibleThenDismiss(popup);
             return;
         }
+        diagNtt62942(
+                "dismiss path=immediate invisibleBeforeDismiss="
+                        + mInvisibleBeforeDismiss
+                        + " popupShowing="
+                        + popup.isShowing()
+                        + " contentAttached="
+                        + mContentLayout.isAttachedToWindow());
         popup.dismiss();
+        diagNtt62942(
+                "afterImmediateDismiss contentAttached=" + mContentLayout.isAttachedToWindow());
     }
 
     // Makes the tooltip invisible and waits for that frame to be committed before removing its
@@ -347,10 +422,29 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     // dismiss covers windows that never commit another frame. See
     // https://github.com/brave/brave-browser/issues/62942.
     private void makeInvisibleThenDismiss(PopupWindow popup) {
-        Runnable dismissPopup = popup::dismiss;
         mContentLayout.setVisibility(View.INVISIBLE);
-        mContentLayout.getViewTreeObserver().registerFrameCommitCallback(dismissPopup);
-        mContentLayout.postDelayed(dismissPopup, MAX_DELAY_TO_DISMISS_MS);
+        diagNtt62942("madeInvisible " + diagNtt62942PopupState());
+        mContentLayout
+                .getViewTreeObserver()
+                .registerFrameCommitCallback(
+                        () -> {
+                            diagNtt62942(
+                                    "frameCommitted -> dismiss popupShowing="
+                                            + popup.isShowing()
+                                            + " "
+                                            + diagNtt62942PopupState());
+                            popup.dismiss();
+                        });
+        mContentLayout.postDelayed(
+                () -> {
+                    diagNtt62942(
+                            "maxDelayElapsed -> dismiss popupShowing="
+                                    + popup.isShowing()
+                                    + " "
+                                    + diagNtt62942PopupState());
+                    popup.dismiss();
+                },
+                MAX_DELAY_TO_DISMISS_MS);
     }
 
     /** Fades out the whole tooltip (content and arrow together) before dismissing it. */
@@ -390,6 +484,13 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
     @Override
     public void onDismiss() {
+        diagNtt62942("onDismiss " + diagNtt62942PopupState(), new Throwable("onDismiss caller"));
+        for (long delayMs : DIAG_POST_DISMISS_CHECKS_MS) {
+            org.chromium.base.task.PostTask.postDelayedTask(
+                    org.chromium.base.task.TaskTraits.UI_DEFAULT,
+                    () -> diagNtt62942(delayMs + "msAfterOnDismiss " + diagNtt62942PopupState()),
+                    delayMs);
+        }
         mDismissed = true;
         mRootView = null;
         if (mOnDismissListener != null) mOnDismissListener.onDismiss(this);
@@ -734,5 +835,46 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
             mOnShowListener = onShowListener;
             return this;
         }
+    }
+
+    // TODO(NTT62942): Temporary diagnostics for QA, remove before landing.
+    private void diagNtt62942(String message) {
+        Log.i(
+                "NTT62942",
+                "%d PopupWindowTooltip@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                System.identityHashCode(this),
+                message);
+    }
+
+    private void diagNtt62942(String message, Throwable stack) {
+        Log.i(
+                "NTT62942",
+                "%d PopupWindowTooltip@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                System.identityHashCode(this),
+                message,
+                stack);
+    }
+
+    private String diagNtt62942PopupState() {
+        View root = mContentLayout.getRootView();
+        return "contentAttached="
+                + mContentLayout.isAttachedToWindow()
+                + " contentVisibility="
+                + mContentLayout.getVisibility()
+                + " contentShown="
+                + mContentLayout.isShown()
+                + " root="
+                + root.getClass().getSimpleName()
+                + " rootAttached="
+                + root.isAttachedToWindow()
+                + " rootWindowVisibility="
+                + root.getWindowVisibility();
+    }
+
+    private float diagNtt62942GlobalScale(String name) {
+        return android.provider.Settings.Global.getFloat(
+                mContext.getContentResolver(), name, /* def= */ 1f);
     }
 }

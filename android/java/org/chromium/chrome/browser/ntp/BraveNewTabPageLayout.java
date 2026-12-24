@@ -932,6 +932,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
     @Override
     protected void onDetachedFromWindow() {
+        diagNtt62942(
+                "onDetachedFromWindow controller="
+                        + System.identityHashCode(mDisclosureTooltipController));
         assertNonNull(mRecyclerView);
 
         if (mTopSitesTooltip != null) {
@@ -1355,6 +1358,11 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 wasWallpaperShown
                         && mNtpImageGlobal instanceof Wallpaper
                         && ((Wallpaper) mNtpImageGlobal).shouldDisplayNewTabTakeoverDisclosure();
+        diagNtt62942(
+                "updateNewTabTakeoverDisclosure display="
+                        + shouldDisplayDisclosure
+                        + " controller="
+                        + System.identityHashCode(mDisclosureTooltipController));
         if (mNtpAdapter != null) {
             mNtpAdapter.setNewTabTakeoverDisclosureVisible(shouldDisplayDisclosure);
         }
@@ -1573,6 +1581,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 new TabObserver() {
                     @Override
                     public void onPageLoadStarted(Tab tab, GURL url) {
+                        diagNtt62942(
+                                "onPageLoadStarted controller="
+                                        + System.identityHashCode(mDisclosureTooltipController));
                         if (mDisclosureTooltipController != null) {
                             mDisclosureTooltipController.dismiss();
                         }
@@ -1684,5 +1695,15 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             new BraveRecentTabsSnackbarHelper();
                     snackbarHelper.showSnackbar(braveActivity);
                 });
+    }
+
+    // TODO(NTT62942): Temporary diagnostics for QA, remove before landing.
+    private void diagNtt62942(String message) {
+        org.chromium.base.Log.i(
+                "NTT62942",
+                "%d BraveNewTabPageLayout@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                System.identityHashCode(this),
+                message);
     }
 }
