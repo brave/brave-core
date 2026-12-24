@@ -275,7 +275,8 @@ bool SIWEMessageParser::ParseSchemeAndDomain(std::string_view& msg_view,
   GURL url(old_origin_str);
   // If scheme is not specified, https is used by default.
   if (!url.is_valid()) {
-    url = GURL(base::StrCat({"https://", old_origin_str}));
+    url = GURL(base::StrCat(
+        {url::kHttpsScheme, url::kStandardSchemeSeparator, old_origin_str}));
   }
   if (!IsValidSIWEOriginUrl(url)) {
     return false;

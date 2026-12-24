@@ -428,7 +428,8 @@ void EthereumProviderImpl::SignMessage(const std::string& address,
         std::move(callback));
   }
 
-  // Non SIWE compliant message will fallback to eip-191(Signed Data Standard)
+  // Messages that are not SIWE at all (kNonSIWE) fall back to eip-191 (Signed
+  // Data Standard).
   if (parse_result.has_value()) {
     auto siwe_message = std::move(parse_result).value();
     const std::string chain_id_hex = GetCurrentChainId();
