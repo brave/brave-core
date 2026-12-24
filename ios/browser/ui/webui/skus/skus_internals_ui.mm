@@ -25,7 +25,6 @@
 #include "components/prefs/pref_service.h"
 #include "ios/chrome/browser/shared/model/application_context/application_context.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
-#include "ios/chrome/browser/shared/ui/util/pasteboard_util.h"
 #include "ios/web/public/web_state.h"
 #include "ios/web/public/webui/url_data_source_ios.h"
 #include "ios/web/public/webui/web_ui_ios.h"
@@ -174,7 +173,8 @@ void SkusInternalsUI::ResetSkusState() {
 }
 
 void SkusInternalsUI::CopySkusStateToClipboard() {
-  StoreTextInPasteboard(base::SysUTF8ToNSString(GetSkusStateAsString()));
+  UIPasteboard.generalPasteboard.string =
+      base::SysUTF8ToNSString(GetSkusStateAsString());
 }
 
 void SkusInternalsUI::DownloadSkusState() {
