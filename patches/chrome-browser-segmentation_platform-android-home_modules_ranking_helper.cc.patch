@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/segmentation_platform/android/home_modules_ranking_helper.cc b/chrome/browser/segmentation_platform/android/home_modules_ranking_helper.cc
-index 2d92fb22f27c48795b9f468cc28c2ccef7016c0e..e603072cb8429c0bea9bda47ed19f373f8a6aa4c 100644
+index b72ccb7aee5b48d56ad9b4d99073d403f12e14a9..2820a2216898762f46a1c56fee55775534dd17ad 100644
 --- a/chrome/browser/segmentation_platform/android/home_modules_ranking_helper.cc
 +++ b/chrome/browser/segmentation_platform/android/home_modules_ranking_helper.cc
 @@ -50,6 +50,7 @@ static void JNI_HomeModulesRankingHelper_GetClassificationResult(
@@ -10,7 +10,7 @@ index 2d92fb22f27c48795b9f468cc28c2ccef7016c0e..e603072cb8429c0bea9bda47ed19f373
    scoped_refptr<segmentation_platform::InputContext> native_input_context =
        segmentation_platform::InputContextAndroid::ToNativeInputContext(
            env, input_context);
-@@ -70,6 +71,7 @@ static void JNI_HomeModulesRankingHelper_NotifyCardShown(
+@@ -72,6 +73,7 @@ static void JNI_HomeModulesRankingHelper_NotifyCardShown(
    segmentation_platform::home_modules::HomeModulesCardRegistry* registry =
        segmentation_platform::SegmentationPlatformServiceFactory::
            GetHomeModulesCardRegistry(profile);
@@ -18,7 +18,7 @@ index 2d92fb22f27c48795b9f468cc28c2ccef7016c0e..e603072cb8429c0bea9bda47ed19f373
    registry->NotifyCardShown(card_label.c_str());
  }
  
-@@ -80,6 +82,7 @@ static void JNI_HomeModulesRankingHelper_NotifyCardInteracted(
+@@ -82,6 +84,7 @@ static void JNI_HomeModulesRankingHelper_NotifyCardInteracted(
    segmentation_platform::home_modules::HomeModulesCardRegistry* registry =
        segmentation_platform::SegmentationPlatformServiceFactory::
            GetHomeModulesCardRegistry(profile);

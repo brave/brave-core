@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
-index 2052141d41874de22551f8c251ab18bbfd20eeda..560b54b4a8a046f41e3d72277b98026cf585908a 100644
+index 1e73eaad44ab1a5b714b7a27e295254103b49b33..1c95a4f0ef2b96c2791876fbc4c4acfeecb033c2 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index 2052141d41874de22551f8c251ab18bbfd20eeda..560b54b4a8a046f41e3d72277b98026c
  import static androidx.annotation.VisibleForTesting.PRIVATE;
  
  import static org.chromium.base.CallbackUtils.emptyRunnable;
-@@ -324,6 +326,12 @@ public class SettingsSearchCoordinator
+@@ -331,6 +333,12 @@ public class SettingsSearchCoordinator
      /** Initializes search UI, sets up listeners, backpress action handler, etc. */
      @Initializer
      public void initializeSearchUi(@Nullable Bundle savedState) {

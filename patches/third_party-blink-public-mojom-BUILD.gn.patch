@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/public/mojom/BUILD.gn b/third_party/blink/public/mojom/BUILD.gn
-index 348e9315ef3d117be8cd92c1547d1d3e4c9dca46..aa3aae09343346bfe6814df24dfb1fe141f39623 100644
+index c36d1b2e2b5c0b900b0bea11155e108a8b4a7423..5bd78da17c1fbfdeeb750e484f219222ba171ba9 100644
 --- a/third_party/blink/public/mojom/BUILD.gn
 +++ b/third_party/blink/public/mojom/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 348e9315ef3d117be8cd92c1547d1d3e4c9dca46..aa3aae09343346bfe6814df24dfb1fe1
  import("//build/config/features.gni")
  import("//build/config/ui.gni")
  import("//mojo/public/tools/bindings/mojom.gni")
-@@ -372,6 +373,7 @@ mojom("mojom_platform") {
+@@ -373,6 +374,7 @@ mojom("mojom_platform") {
      "//url/mojom:url_mojom_origin",
      "//url/mojom:url_mojom_scheme_host_port",
    ]

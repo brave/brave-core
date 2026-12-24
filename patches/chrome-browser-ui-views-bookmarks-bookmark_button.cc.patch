@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_button.cc b/chrome/browser/ui/views/bookmarks/bookmark_button.cc
-index 902ec46aaa8e1d171d77a1e4acd3301e667e4ed8..c7385239d783d557a0c5964698da9d5d72c341be 100644
+index e66978891a16d14effdab789249df84aa70eec62..b1d7a3c0a7828d076439f8a581b8504e9474be34 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_button.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_button.cc
 @@ -65,7 +65,7 @@ BookmarkButtonBase::BookmarkButtonBase(PressedCallback callback,

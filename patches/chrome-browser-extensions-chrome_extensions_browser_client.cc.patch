@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/chrome_extensions_browser_client.cc b/chrome/browser/extensions/chrome_extensions_browser_client.cc
-index d9136afa419720b7baa9cd7e856bd9ef41b92737..247144e2028e841a4ad81c5716827ed7dfab3683 100644
+index f20d7a771c81500198ab2e0d0b1586a239a7aee4..e3578b6e61661a9d98b53d29fe01852a6078c9b0 100644
 --- a/chrome/browser/extensions/chrome_extensions_browser_client.cc
 +++ b/chrome/browser/extensions/chrome_extensions_browser_client.cc
-@@ -301,7 +301,7 @@ bool RegisterTransformers() {
+@@ -302,7 +302,7 @@ bool RegisterTransformers() {
  ChromeExtensionsBrowserClient::ChromeExtensionsBrowserClient()
      : resource_manager_(
            std::make_unique<ChromeComponentExtensionResourceManager>()),
@@ -11,7 +11,7 @@ index d9136afa419720b7baa9cd7e856bd9ef41b92737..247144e2028e841a4ad81c5716827ed7
        event_router_forwarder_(base::MakeRefCounted<EventRouterForwarder>()) {
    CHECK(!g_chrome_extensions_browser_client);
    g_chrome_extensions_browser_client = this;
-@@ -722,6 +722,10 @@ void ChromeExtensionsBrowserClient::AttachExtensionTaskManagerTag(
+@@ -723,6 +723,10 @@ void ChromeExtensionsBrowserClient::AttachExtensionTaskManagerTag(
  scoped_refptr<update_client::UpdateClient>
  ChromeExtensionsBrowserClient::CreateUpdateClient(
      scoped_refptr<update_client::Configurator> configurator) {
@@ -22,7 +22,7 @@ index d9136afa419720b7baa9cd7e856bd9ef41b92737..247144e2028e841a4ad81c5716827ed7
    return update_client::UpdateClientFactory(configurator);
  }
  
-@@ -737,7 +741,7 @@ ChromeExtensionsBrowserClient::CreateUpdateClientConfigurator(
+@@ -738,7 +742,7 @@ ChromeExtensionsBrowserClient::CreateUpdateClientConfigurator(
        override_url = update_url;
      }
    }

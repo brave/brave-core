@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/component_loader.h b/chrome/browser/extensions/component_loader.h
-index 448883bbdbaa48248bd40bcb1c0e677dc02b2415..ea9a002097dff0e19b5f72c7d78ea7488e96ecaa 100644
+index f1b531bae69606aed65acbcfd6dd1ee7dc61a24d..278a2814db2ed47760c52c6596adc1cebe6fcf01 100644
 --- a/chrome/browser/extensions/component_loader.h
 +++ b/chrome/browser/extensions/component_loader.h
-@@ -120,7 +120,7 @@ class ComponentLoader : public KeyedService {
+@@ -119,7 +119,7 @@ class ComponentLoader : public KeyedService {
    // the loader will skip loading component extensions that weren't supposed to
    // be loaded unless we are in signed user session (ChromeOS). For all other
    // platforms this `skip_session_components` is expected to be unset.
@@ -11,7 +11,7 @@ index 448883bbdbaa48248bd40bcb1c0e677dc02b2415..ea9a002097dff0e19b5f72c7d78ea748
  
    // Similar to above but adds the default component extensions for kiosk mode.
    void AddDefaultComponentExtensionsForKioskMode(bool skip_session_components);
-@@ -171,6 +171,7 @@ class ComponentLoader : public KeyedService {
+@@ -170,6 +170,7 @@ class ComponentLoader : public KeyedService {
    void set_profile_for_testing(Profile* profile) { profile_ = profile; }
  
   private:

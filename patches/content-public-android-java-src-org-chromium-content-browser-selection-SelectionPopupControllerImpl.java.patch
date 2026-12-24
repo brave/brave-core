@@ -1,8 +1,8 @@
 diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-index a5ea13ffa91875c7f024525e172ddce0afe774df..6d23df57404eb0fbdf7301698a99dd916f0fffdf 100644
+index 345cb542019b31526005c9e7b3dc26513a4b42ef..5a51d81f4820441a65376233ba422f986fcbb6a1 100644
 --- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
 +++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
-@@ -1089,6 +1089,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+@@ -1082,6 +1082,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
          assumeNonNull(mContext);
          PendingSelectionMenu pendingMenu = getPendingSelectionMenu(MenuType.FLOATING);
          pendingMenu.getMenuAsActionMode(menu);

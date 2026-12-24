@@ -1,8 +1,8 @@
 diff --git a/tools/polymer/html_to_wrapper.py b/tools/polymer/html_to_wrapper.py
-index d3e22e93b23e1b7f67e78932ed16cbb150062419..4a4e4180b65960722da043fce7006b88b5b1b410 100644
+index 8f5b48b0ea8ada4230d51302f3f0edea992e7a55..5ccb80e75c0afa662ec93a104bbc5fc322c88429 100644
 --- a/tools/polymer/html_to_wrapper.py
 +++ b/tools/polymer/html_to_wrapper.py
-@@ -303,5 +303,7 @@ def main(argv):
+@@ -304,5 +304,7 @@ def main(argv):
    return
  
  

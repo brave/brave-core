@@ -1,8 +1,8 @@
 diff --git a/extensions/common/api/schema.gni b/extensions/common/api/schema.gni
-index 2e2d9a1ff496538b548642a071519fe322fa45b5..db86120097460d629bc1fccd192135e22219a33c 100644
+index d6d8d4a41f8942a9bed3b548f6c9599cf01a7e6b..3ff9245fa2a7c7161316423c0f90b534784ec02a 100644
 --- a/extensions/common/api/schema.gni
 +++ b/extensions/common/api/schema.gni
-@@ -127,7 +127,7 @@ if (enable_extensions) {
+@@ -129,7 +129,7 @@ if (enable_extensions) {
  # the C++ types for certain APIs, since they are used from outside the
  # extensions layer. These should be removed as we add support for the full
  # API by moving these entries to the `extensions_api_schema_files_` above.

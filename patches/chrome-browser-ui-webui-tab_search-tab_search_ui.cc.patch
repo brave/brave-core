@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_ui.cc b/chrome/browser/ui/webui/tab_search/tab_search_ui.cc
-index d39ba029cfe11f34a8212d1b4457ab2fe00967fa..d53c4a55936bdfbda313f033e0ea6832291b0ad2 100644
+index 513892bfb06b56dcb09e22e04652e12db625df3b..9f4cef00cad3b4e184a1f852d0ba80060cce9980 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_ui.cc
 +++ b/chrome/browser/ui/webui/tab_search/tab_search_ui.cc
-@@ -56,7 +56,7 @@ std::optional<int> TabSearchUIConfig::GetCommandIdForTesting() {
+@@ -50,7 +50,7 @@ std::optional<int> TabSearchUIConfig::GetCommandIdForTesting() {
    return IDC_TAB_SEARCH;
  }
  
@@ -11,7 +11,7 @@ index d39ba029cfe11f34a8212d1b4457ab2fe00967fa..d53c4a55936bdfbda313f033e0ea6832
      : TopChromeWebUIController(web_ui,
                                 true /* Needed for webui browser tests */),
        webui_load_timer_(web_ui->GetWebContents(),
-@@ -153,22 +153,22 @@ TabSearchUI::TabSearchUI(content::WebUI* web_ui)
+@@ -131,22 +131,22 @@ TabSearchUI::TabSearchUI(content::WebUI* web_ui)
                      perfetto::Track::FromPointer(this));
  }
  
@@ -39,7 +39,7 @@ index d39ba029cfe11f34a8212d1b4457ab2fe00967fa..d53c4a55936bdfbda313f033e0ea6832
    if (page_handler_) {
      // Notify the page handler that tab search bubble widget is shown.
      // This allows it to force a refresh of the tabs.
-@@ -176,7 +176,7 @@ void TabSearchUI::BeforeBubbleWidgetShowed() {
+@@ -154,7 +154,7 @@ void TabSearchUI::BeforeBubbleWidgetShowed() {
    }
  }
  

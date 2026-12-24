@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
-index 08c284e7a9fc41fe6455e8b70008bd29cb3c2962..3ab5de37b230d14d6586467d854bac324505d43d 100644
+index 59f3c08a0561c705bf979d4a87f7b7c080e585de..1220808f3f45cc8b50af98a905b24c318b6ea156 100644
 --- a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
 +++ b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
 @@ -1612,7 +1612,13 @@ void TabDragController::AttachToNewContext(

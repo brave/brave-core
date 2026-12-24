@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui/android/context_menu_helper.h
-index 85934e743ff08f9acc7391125961fb5a9a6ff0f1..e369200e62c9df09b389d60c47e5ceb4ed3bf17f 100644
+index ae7dc298029aa99f356b81101bdfd9daa0db2a23..eb686db2841984053fff44dd5ed36858552a59db 100644
 --- a/chrome/browser/ui/android/context_menu_helper.h
 +++ b/chrome/browser/ui/android/context_menu_helper.h
-@@ -15,11 +15,11 @@
+@@ -16,11 +16,11 @@
  #include "mojo/public/cpp/bindings/associated_remote.h"
  #include "third_party/jni_zero/jni_zero.h"
  
@@ -16,7 +16,7 @@ index 85934e743ff08f9acc7391125961fb5a9a6ff0f1..e369200e62c9df09b389d60c47e5ceb4
  
  namespace content {
  class WebContents;
-@@ -57,9 +57,9 @@ class ContextMenuHelper
+@@ -60,9 +60,9 @@ class ContextMenuHelper
    int64_t java_peer_id_ = 0;
    bool showing_context_menu_ = false;
  

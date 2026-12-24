@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator.cc b/chrome/browser/ui/startup/startup_browser_creator.cc
-index a6af3cda3b1703075f2a58228ab8ff366d2a7bb8..28c4844f004bad8f60fc55859212ebf2ebabe9c5 100644
+index 34745912fb61fbd62e20ce486eb8b19762cef469..d4b4eb868a5149b72ae5ced0a9bbf56ab04c6c6b 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator.cc
 @@ -784,6 +784,11 @@ bool StartupBrowserCreator::Start(const base::CommandLine& cmd_line,

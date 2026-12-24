@@ -1,8 +1,8 @@
 diff --git a/chrome/common/webui_url_constants.h b/chrome/common/webui_url_constants.h
-index 258f017ffeed398de7feec920bae71bf8c10cfce..ca7a346e5bb057e49d8fdfd5e8c1ddeb1ea1e6e8 100644
+index d08b52ca1d15152d5d1983f272a3ff348019e5a1..d0b1a8e260d9f928b3f7ccd6412ee544c14fc53e 100644
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
-@@ -593,7 +593,7 @@ inline constexpr char kTravelSubPage[] = "travel";
+@@ -589,7 +589,7 @@ inline constexpr char kTravelSubPage[] = "travel";
  inline constexpr char kShoppingSubPage[] = "shopping";
  inline constexpr char kOffersAndLoyaltyCardsSubPage[] = "dealsAndRewards";
  inline constexpr char kPeopleSubPage[] = "people";

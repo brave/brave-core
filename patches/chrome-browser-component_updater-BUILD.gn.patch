@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
-index 7eaadd97a0cc97e1e7b16b7a1e395d33a168e26a..0836a83b61e2ae05eeea39a7686864ba36d0d935 100644
+index d92ee49a579825ad1406cf43cd956f06cb8aeecc..5e1e29f7bed0a01c6a91b02859faf9f3d1e303b3 100644
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 7eaadd97a0cc97e1e7b16b7a1e395d33a168e26a..0836a83b61e2ae05eeea39a7686864ba
  import("//build/config/chrome_build.gni")
  import("//chrome/common/request_header_integrity/buildflags.gni")
  import("//components/on_device_translation/buildflags/features.gni")
-@@ -146,6 +147,8 @@ source_set("impl") {
+@@ -145,6 +146,8 @@ source_set("impl") {
    public_deps = [ ":component_updater" ]
  
    deps = [
@@ -19,7 +19,7 @@ index 7eaadd97a0cc97e1e7b16b7a1e395d33a168e26a..0836a83b61e2ae05eeea39a7686864ba
      "//chrome/browser:browser_features",
      "//chrome/browser:browser_process",
      "//chrome/browser:buildflags",
-@@ -195,6 +198,7 @@ source_set("impl") {
+@@ -194,6 +197,7 @@ source_set("impl") {
      "//services/network/public/cpp",
      "//services/on_device_model/public/cpp:buildflags",
    ]

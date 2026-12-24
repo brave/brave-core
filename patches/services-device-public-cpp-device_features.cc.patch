@@ -1,5 +1,5 @@
 diff --git a/services/device/public/cpp/device_features.cc b/services/device/public/cpp/device_features.cc
-index dded06d739759f3924b176a9dc8886fdf3f97b5b..6c140979744aa897b4f4c1379500ed592c3baf56 100644
+index 3661e4adb9096974d71fcae95d67a5a0b141ee15..2e99a90081d4952425ca466b443ba965cca916a5 100644
 --- a/services/device/public/cpp/device_features.cc
 +++ b/services/device/public/cpp/device_features.cc
 @@ -24,8 +24,8 @@ namespace features {
@@ -13,7 +13,7 @@ index dded06d739759f3924b176a9dc8886fdf3f97b5b..6c140979744aa897b4f4c1379500ed59
  
  // Makes "ask" the initial default setting for sensors, instead of "allow".
  // Only takes effect when `kSensorsAllowAskBlockPermissionModel` is also
-@@ -130,9 +130,9 @@ BASE_FEATURE(kSerialIoHandlerWinCancelIoEx, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -138,9 +138,9 @@ BASE_FEATURE(kSerialIoHandlerWinCancelIoEx, base::FEATURE_ENABLED_BY_DEFAULT);
  // the operating system's location API or our network-based provider
  // as the source of location data for Geolocation API.
  #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
@@ -25,7 +25,7 @@ index dded06d739759f3924b176a9dc8886fdf3f97b5b..6c140979744aa897b4f4c1379500ed59
  #endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
  
  #if BUILDFLAG(IS_ANDROID)
-@@ -213,6 +213,7 @@ bool IsWindowsLocationPlatformSupported() {
+@@ -221,6 +221,7 @@ bool IsWindowsLocationPlatformSupported() {
  // have no NetworkManager access, so the network provider is limited to IP-based
  // location there.
  bool ShouldPreferLocationPortal() {

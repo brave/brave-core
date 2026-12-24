@@ -1,8 +1,8 @@
 diff --git a/tools/licenses/licenses.py b/tools/licenses/licenses.py
-index b11fc8ef8f4d814c265159c2201fd053069bc819..3cdba8633b5a30afb6fc7944913611e343bacc49 100755
+index e39b7b91354ec0831929cb4bd7f98fbe5178ac5f..264c4cc15f22e6f475b5c5e7364ac077d138cfaf 100755
 --- a/tools/licenses/licenses.py
 +++ b/tools/licenses/licenses.py
-@@ -853,7 +853,7 @@ def FindThirdPartyDirs(
+@@ -854,7 +854,7 @@ def FindThirdPartyDirs(
          if skip in dirs:
            dirs.remove(skip)
  
@@ -11,7 +11,7 @@ index b11fc8ef8f4d814c265159c2201fd053069bc819..3cdba8633b5a30afb6fc7944913611e3
        # Add all subdirectories that are not marked for skipping.
        for d in dirs:
          dirpath = os.path.join(path, d)
-@@ -1188,6 +1188,7 @@ def _DiscoverMetadatas(args):
+@@ -1206,6 +1206,7 @@ def _DiscoverMetadatas(args):
          m['dir'] = d
          metadatas.append(m)
      except LicenseError as lic_exp:
@@ -19,7 +19,7 @@ index b11fc8ef8f4d814c265159c2201fd053069bc819..3cdba8633b5a30afb6fc7944913611e3
        had_errors = True
        # TODO(phajdan.jr): Convert to fatal error (https://crbug.com/39240).
        if args.enable_warnings:
-@@ -1808,5 +1809,7 @@ def main():
+@@ -1833,5 +1834,7 @@ def main():
    return 0
  
  

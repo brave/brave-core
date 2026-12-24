@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/navigation_request.h b/content/browser/renderer_host/navigation_request.h
-index 77bb2cab7b207ffcf6067e8e5338c6282e2c969e..08a2dc73edd237c17bbf02dcd8881e3b50874e48 100644
+index f469d3e955f491ff4417aea2e819e482a342a44b..30c6f777dd1740d972dbf4c8c8a32f39d2bbabaf 100644
 --- a/content/browser/renderer_host/navigation_request.h
 +++ b/content/browser/renderer_host/navigation_request.h
-@@ -2060,6 +2060,13 @@ class CONTENT_EXPORT NavigationRequest
+@@ -2058,6 +2058,13 @@ class CONTENT_EXPORT NavigationRequest
    // - Updated upon each server redirect.
    StoragePartition* GetTargetStoragePartition() const;
  

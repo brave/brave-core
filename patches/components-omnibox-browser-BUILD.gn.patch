@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
-index 2ba3dcafdf2a7a48e70ffce376df9d4ff32553f6..9cdb7485359350e348647845080860adfe058a7f 100644
+index 20c7c8cb648298903d5a9f383e63709ca3faa596..4f7f2d1cfe947861a7ebca4156f16a051f1d839d 100644
 --- a/components/omnibox/browser/BUILD.gn
 +++ b/components/omnibox/browser/BUILD.gn
 @@ -360,6 +360,7 @@ static_library("browser") {

@@ -1,5 +1,5 @@
 diff --git a/components/permissions/permission_util.cc b/components/permissions/permission_util.cc
-index 83c22152ba65a694256b812acc4edfbb651486cf..1b9f936ab3e1dec40f0babc89ec914da623af768 100644
+index b076ac72e9ad93caf1aaf5174e58096f429c319f..81159501a93d6d4e7117e7d27367a7c227adc4d8 100644
 --- a/components/permissions/permission_util.cc
 +++ b/components/permissions/permission_util.cc
 @@ -107,6 +107,10 @@ bool ShouldUsePrecursorOrigin(content::RenderFrameHost* render_frame_host) {
@@ -29,7 +29,7 @@ index 83c22152ba65a694256b812acc4edfbb651486cf..1b9f936ab3e1dec40f0babc89ec914da
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
      case RequestType::kAmbientLogin:
        return RequestTypeForUma::PERMISSION_AMBIENT_LOGIN;
-@@ -529,6 +542,42 @@ GURL PermissionUtil::GetLastCommittedOriginAsURL(
+@@ -532,6 +545,42 @@ GURL PermissionUtil::GetLastCommittedOriginAsURL(
  ContentSettingsType PermissionUtil::PermissionTypeToContentSettingsTypeSafe(
      PermissionType permission) {
    switch (permission) {

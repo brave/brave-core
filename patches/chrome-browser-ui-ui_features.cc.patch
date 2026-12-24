@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 9165c7d9ab5b170400d759db78c3921723fccb63..673f7985aafdf9967490b9374594b23763326824 100644
+index a9a614b33c2b363670653ca003c21cd4c0762e9f..0d4581b2c01a0837795b41375b777b5bcc0d8283 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -131,7 +131,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -127,7 +127,7 @@ BASE_FEATURE_PARAM(bool,
                     &kMenuSimplification,
                     false);
  BASE_FEATURE(kWebuiRefresh2026, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -11,7 +11,7 @@ index 9165c7d9ab5b170400d759db78c3921723fccb63..673f7985aafdf9967490b9374594b237
  // Enables the redesigned Settings 2026 refresh features and search UX.
  BASE_FEATURE(kSettingsRefresh2026, base::FEATURE_DISABLED_BY_DEFAULT);
  // Enables the new chrome://settings search: the native (C++) search backend
-@@ -227,7 +227,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -223,7 +223,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
  // Shows an infobar on PDFs offering to become the default PDF viewer if Chrome
  // isn't the default already.
@@ -20,7 +20,7 @@ index 9165c7d9ab5b170400d759db78c3921723fccb63..673f7985aafdf9967490b9374594b237
  
  BASE_FEATURE(kSeparateDefaultAndPinPrompt,
  #if BUILDFLAG(IS_WIN)
-@@ -307,13 +307,8 @@ BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -303,13 +303,8 @@ BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
@@ -36,7 +36,7 @@ index 9165c7d9ab5b170400d759db78c3921723fccb63..673f7985aafdf9967490b9374594b237
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -375,7 +370,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -371,7 +366,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kRespectShouldTriggerSessionRestoreOnDesktop,
               base::FEATURE_ENABLED_BY_DEFAULT);
  

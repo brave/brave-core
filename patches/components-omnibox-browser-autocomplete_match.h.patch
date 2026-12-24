@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/autocomplete_match.h b/components/omnibox/browser/autocomplete_match.h
-index 30a0c9ceb128a135c6ff3815097c6d9c4ba5d383..264b2b118f12100c29218b19c62daa9333da3ade 100644
+index 341eed64f36086747e490c5a505d9e2bc98150d9..b927b8e83eb2878b13748b607c25b2ae176523e7 100644
 --- a/components/omnibox/browser/autocomplete_match.h
 +++ b/components/omnibox/browser/autocomplete_match.h
-@@ -846,7 +846,7 @@ struct AutocompleteMatch {
+@@ -848,7 +848,7 @@ struct AutocompleteMatch {
    // The provider of this match, used to remember which provider the user had
    // selected when the input changes. This may be NULL, in which case there is
    // no provider (or memory of the user's selection).

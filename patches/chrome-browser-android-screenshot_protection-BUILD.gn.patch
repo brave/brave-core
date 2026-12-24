@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/screenshot_protection/BUILD.gn b/chrome/browser/android/screenshot_protection/BUILD.gn
-index 074a726e178e964aec343fc26ce66eb3d708dc0b..3d711019d9ccdb278a6fdef0748c1116411ba9ed 100644
+index 464e3752b155f1eac33dee3b8f137cd516a30db7..4fbaca85f0cfeffda280125c49fb1fbb6b6f536a 100644
 --- a/chrome/browser/android/screenshot_protection/BUILD.gn
 +++ b/chrome/browser/android/screenshot_protection/BUILD.gn
 @@ -12,6 +12,7 @@ if (is_android) {

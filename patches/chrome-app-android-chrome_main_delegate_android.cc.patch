@@ -1,8 +1,8 @@
 diff --git a/chrome/app/android/chrome_main_delegate_android.cc b/chrome/app/android/chrome_main_delegate_android.cc
-index 8d3548d5d2ca7bb48aa2e4cbc72501b7b674acb7..24aacf2a70f57bffd01d23e2ef5f52a2d4c909a5 100644
+index 3501e00ce58f3c773129f84b3a6e6e0c9f41ab17..80bd0a29a1010631122485175dffa4ac5a4e5974 100644
 --- a/chrome/app/android/chrome_main_delegate_android.cc
 +++ b/chrome/app/android/chrome_main_delegate_android.cc
-@@ -14,6 +14,7 @@
+@@ -13,6 +13,7 @@
  #include "base/logging.h"
  #include "base/sampling_heap_profiler/poisson_allocation_sampler.h"
  #include "base/trace_event/trace_event.h"
@@ -10,7 +10,7 @@ index 8d3548d5d2ca7bb48aa2e4cbc72501b7b674acb7..24aacf2a70f57bffd01d23e2ef5f52a2
  #include "chrome/browser/android/chrome_startup_flags.h"
  #include "chrome/browser/android/metrics/uma_utils.h"
  #include "chrome/browser/chrome_content_browser_client.h"
-@@ -51,11 +52,11 @@ std::optional<int> ChromeMainDelegateAndroid::BasicStartupComplete() {
+@@ -50,11 +51,11 @@ std::optional<int> ChromeMainDelegateAndroid::BasicStartupComplete() {
    base::android::PreFreezeBackgroundMemoryTrimmer::SetDelegate(
        std::make_unique<ChromePreFreezeDelegate>());
  

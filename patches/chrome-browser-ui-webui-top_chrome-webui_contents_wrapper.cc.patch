@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
-index bee4947bcdc13466619f2be8e250384a4afe4846..c8ccd4bdf9cd813b80af882b02fc6244fde2737a 100644
+index 97b37975f0fabb885aeafa1a85958f35ffdaf9c3..a240d18df8e44a5cbc6448476088bd2fbc15700a 100644
 --- a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
 +++ b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
-@@ -255,6 +255,17 @@ content::WebContents* WebUIContentsWrapper::AddNewContents(
+@@ -259,6 +259,17 @@ content::WebContents* WebUIContentsWrapper::AddNewContents(
      const blink::mojom::WindowFeatures& window_features,
      bool user_gesture,
      bool* was_blocked) {

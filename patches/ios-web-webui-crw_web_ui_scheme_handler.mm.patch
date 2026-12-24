@@ -1,8 +1,8 @@
 diff --git a/ios/web/webui/crw_web_ui_scheme_handler.mm b/ios/web/webui/crw_web_ui_scheme_handler.mm
-index 9ba39f9f6a221bb26873f07db0da3f3799bab1d5..ef5080c10159e2d7a31a24a153268ab4dd0fca1d 100644
+index 21f5bad69ea69069b93b378ad1cc2d1b87bf6753..7f3ae3067a58901a727db8ff506f3804a49ad382 100644
 --- a/ios/web/webui/crw_web_ui_scheme_handler.mm
 +++ b/ios/web/webui/crw_web_ui_scheme_handler.mm
-@@ -90,7 +90,7 @@ NSInteger GetErrorCodeForRequest(NSURLRequest* request,
+@@ -100,7 +100,7 @@ NSInteger GetErrorCodeForRequest(NSURLRequest* request,
    web::WebState* web_state = web::GetWebStateForWebView(web_view);
    GURL committed_url = web_state ? web_state->GetLastCommittedURL() : GURL();
    bool is_main_document_request = url.EqualsIgnoringRef(web_view_url);
@@ -11,7 +11,7 @@ index 9ba39f9f6a221bb26873f07db0da3f3799bab1d5..ef5080c10159e2d7a31a24a153268ab4
                                      GetErrorCodeForUrl(committed_url) == 0;
    if (!web_state || !web_view_url.is_valid() ||
        (!is_main_document_request && !is_shared_resource_request &&
-@@ -181,7 +181,8 @@ NSInteger GetErrorCodeForRequest(NSURLRequest* request,
+@@ -248,7 +248,8 @@ NSInteger GetErrorCodeForPinnedRequest(NSURL* request_nsurl,
                                    statusCode:200
                                   HTTPVersion:@"HTTP/1.1"
                                  headerFields:headers];

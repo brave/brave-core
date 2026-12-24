@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.h b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.h
-index 7db382d831c142219a9f79ce606e574aa86bd27f..bbd452e060fc5064ce969cc93404f570bb626f07 100644
+index a36f12c25e33f01acf7f3b7dd18bbffd82451ca8..c4f1e0f894848b64f5aceec3fc98a230e292a8e4 100644
 --- a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.h
 +++ b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_page_handler.h
-@@ -15,7 +15,7 @@
+@@ -13,7 +13,7 @@
  #include "mojo/public/cpp/bindings/receiver.h"
  #include "mojo/public/cpp/bindings/remote.h"
  
@@ -11,7 +11,7 @@ index 7db382d831c142219a9f79ce606e574aa86bd27f..bbd452e060fc5064ce969cc93404f570
  class BookmarkMergedSurfaceService;
  class BrowserWindowInterface;
  
-@@ -30,7 +30,7 @@ class BookmarksPageHandler : public side_panel::mojom::BookmarksPageHandler,
+@@ -28,7 +28,7 @@ class BookmarksPageHandler : public side_panel::mojom::BookmarksPageHandler,
    explicit BookmarksPageHandler(
        mojo::PendingReceiver<side_panel::mojom::BookmarksPageHandler> receiver,
        mojo::PendingRemote<side_panel::mojom::BookmarksPage> page,
@@ -20,7 +20,7 @@ index 7db382d831c142219a9f79ce606e574aa86bd27f..bbd452e060fc5064ce969cc93404f570
        content::WebUI* web_ui);
    BookmarksPageHandler(const BookmarksPageHandler&) = delete;
    BookmarksPageHandler& operator=(const BookmarksPageHandler&) = delete;
-@@ -133,7 +133,7 @@ class BookmarksPageHandler : public side_panel::mojom::BookmarksPageHandler,
+@@ -100,7 +100,7 @@ class BookmarksPageHandler : public side_panel::mojom::BookmarksPageHandler,
    mojo::Receiver<side_panel::mojom::BookmarksPageHandler> receiver_;
    mojo::Remote<side_panel::mojom::BookmarksPage> page_;
    const raw_ptr<content::WebUI> web_ui_;

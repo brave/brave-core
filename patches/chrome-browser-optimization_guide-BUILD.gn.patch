@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/optimization_guide/BUILD.gn b/chrome/browser/optimization_guide/BUILD.gn
-index f51fb4aec2afa87d94857699155c9f22398148ba..0911eee265903f758e8c26fc4b4f503962d0a2c3 100644
+index c35cb5766ff56276da26a34c7bceff7252c0d95a..fbe854bde532083fb23c0cfe199df3b847d7820c 100644
 --- a/chrome/browser/optimization_guide/BUILD.gn
 +++ b/chrome/browser/optimization_guide/BUILD.gn
 @@ -2,6 +2,8 @@

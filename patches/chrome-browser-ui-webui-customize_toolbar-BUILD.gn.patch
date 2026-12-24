@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/customize_toolbar/BUILD.gn b/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
-index 3aefbc04d1431eb6410b9ad32732bb0c8243fc3a..06f5e10b8def89570c48420e3444032660b1acb5 100644
+index 2145b08772443adffaf3de043576bbe32685e1e5..14f187c9736d7dfd06bbc8e1966d5e0cc7e0aae1 100644
 --- a/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
 +++ b/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
 @@ -26,6 +26,7 @@ if (!is_android) {

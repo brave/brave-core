@@ -1,8 +1,8 @@
 diff --git a/ui/views/controls/menu/menu_item_view.cc b/ui/views/controls/menu/menu_item_view.cc
-index a59f66233532cd5ad48f762f677cb89e745e8f2d..89b78b6c5597296af11fc71a61af1896e92a728f 100644
+index c74461959d3679c809f2dd8213fcf39f35ba1269..5182acc542030f5e5fcce1a3d5e63365db6ff126 100644
 --- a/ui/views/controls/menu/menu_item_view.cc
 +++ b/ui/views/controls/menu/menu_item_view.cc
-@@ -2043,7 +2043,7 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
+@@ -2067,7 +2067,7 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
          features::IsRoundedIconsEnabled()
              ? vector_icons::kKeyboardArrowRightFlippableIcon
              : vector_icons::kSubmenuArrowChromeRefreshOldIcon,

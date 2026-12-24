@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/downloads/BUILD.gn b/chrome/browser/ui/webui/downloads/BUILD.gn
-index 309d47768e9dc12b68f3925e5353a231a365dea0..75638005da0f2221ed4ec9c7e06235c54bcf2f85 100644
+index 9d03a28eddc04100ce901ae3a400f636fa8cdf91..bdc174d03e82b84f52f8586416e6520d4916551c 100644
 --- a/chrome/browser/ui/webui/downloads/BUILD.gn
 +++ b/chrome/browser/ui/webui/downloads/BUILD.gn
 @@ -44,6 +44,7 @@ source_set("downloads") {

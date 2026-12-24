@@ -1,5 +1,5 @@
 diff --git a/build/config/android/config.gni b/build/config/android/config.gni
-index 7ce2564d8e592d51032286d0a6cde863c0b9bcec..9874080f82e5ebb4c5a643b3cc395164f9999090 100644
+index 2d9df27194cec4f43e95bcb3507d8dea7d2397c1..53e669bc21ae0fc49985b6cd11ce57c4c9c5b437 100644
 --- a/build/config/android/config.gni
 +++ b/build/config/android/config.gni
 @@ -18,6 +18,10 @@ assert(!(is_java_debug && is_official_build),

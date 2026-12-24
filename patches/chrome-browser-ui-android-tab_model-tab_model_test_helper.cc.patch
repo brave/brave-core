@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc b/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
-index dd785a6aee8c100c96e0130f16b19a44b44b03d7..5bd588c4037eac5a9a8b914ddc46712b5e96063f 100644
+index b45c4c90325448915da568ffa56c7d1782e0998b..18d42d0b87caa246f168ce2af1dcaf257f36be26 100644
 --- a/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
 +++ b/chrome/browser/ui/android/tab_model/tab_model_test_helper.cc
 @@ -38,10 +38,9 @@
@@ -16,7 +16,7 @@ index dd785a6aee8c100c96e0130f16b19a44b44b03d7..5bd588c4037eac5a9a8b914ddc46712b
  #endif
  
  TestTabModel::TestTabModel(Profile* profile,
-@@ -376,7 +375,7 @@ bool TestTabModel::IsClosingAllTabs() {
+@@ -377,7 +376,7 @@ bool TestTabModel::IsClosingAllTabs() {
    return false;
  }
  

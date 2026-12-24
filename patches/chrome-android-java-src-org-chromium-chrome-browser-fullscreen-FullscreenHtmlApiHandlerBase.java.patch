@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
-index 38badeb0d74df594f6522983f5d5a5039ac53c3c..1bd8b07407f4bb75caaa0c7ec476dcda2f07c150 100644
+index 856b7af12560d7fb2c0a91a557b5d2e06572b9c4..2957fff7fa2d50b8b570aeaf94d43398f34c078b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/FullscreenHtmlApiHandlerBase.java
-@@ -387,6 +387,11 @@ public abstract class FullscreenHtmlApiHandlerBase
+@@ -397,6 +397,11 @@ public abstract class FullscreenHtmlApiHandlerBase
  
                      @Override
                      public void onHidden(Tab tab, @TabHidingType int reason) {
@@ -14,7 +14,7 @@ index 38badeb0d74df594f6522983f5d5a5039ac53c3c..1bd8b07407f4bb75caaa0c7ec476dcda
                          if (reason == TabHidingType.ACTIVITY_HIDDEN
                                  && isPersistentImmersiveModeEnabled()
                                  && mActivity.isChangingConfigurations()
-@@ -1172,6 +1177,10 @@ public abstract class FullscreenHtmlApiHandlerBase
+@@ -1211,6 +1216,10 @@ public abstract class FullscreenHtmlApiHandlerBase
      @Override
      public void onActivityStateChange(Activity activity, int newState) {
          if (newState == ActivityState.STOPPED && mExitFullscreenOnStop) {

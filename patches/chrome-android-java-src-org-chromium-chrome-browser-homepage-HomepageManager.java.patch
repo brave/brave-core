@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
-index b0fd2f08e7d22bd8e49022b422baf1c964132cac..3b1c38d670f40ae756171bb8f2e161930ed69fe6 100644
+index 09340ea002651d52b58849543ece4f4ce669ced4..31af56d1c447b1e034af0f8176bbf892ba571ae8 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
 @@ -76,7 +76,7 @@ public class HomepageManager

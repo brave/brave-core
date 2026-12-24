@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index 05472f689ce4864044a21d04461cfa1a8a376f34..88e5dfa97f598a4e19f73b124577bbf2d88c1c1b 100644
+index 20362e12ae7e9a15af1173e4e537f196f21b70ef..9761ff604990537d49221fd989a6651b54bf98d5 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -6085,6 +6085,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
+@@ -6090,6 +6090,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
      candidate_site_for_cookies = net::SiteForCookies(top_frame_site);
    }
  
@@ -10,7 +10,7 @@ index 05472f689ce4864044a21d04461cfa1a8a376f34..88e5dfa97f598a4e19f73b124577bbf2
    std::optional<base::UnguessableToken> nonce = ComputeNonce(is_credentialless);
    return net::IsolationInfo::Create(
        request_type, top_frame_origin, frame_origin, candidate_site_for_cookies,
-@@ -6094,6 +6095,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
+@@ -6099,6 +6100,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
  
  std::optional<base::UnguessableToken> RenderFrameHostImpl::ComputeNonce(
      bool is_credentialless) {
@@ -18,7 +18,7 @@ index 05472f689ce4864044a21d04461cfa1a8a376f34..88e5dfa97f598a4e19f73b124577bbf2
    // If it's a credentialless frame tree, use its nonce to maintain the
    // guarantee that a credentialless frame tree has a unique nonce.
    if (is_credentialless) {
-@@ -11242,6 +11244,7 @@ void RenderFrameHostImpl::CreateNewWindow(
+@@ -11247,6 +11249,7 @@ void RenderFrameHostImpl::CreateNewWindow(
          dom_storage_context, params->session_storage_namespace_id);
    }
  

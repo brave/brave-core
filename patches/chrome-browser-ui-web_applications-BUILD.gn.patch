@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/web_applications/BUILD.gn b/chrome/browser/ui/web_applications/BUILD.gn
-index fafb61e27dbc7c4d5caa03b298f104f68beef38f..fe2caa1e8f302534b96849e1c1d8638fb4209d42 100644
+index 9316e0b5661058d36792e13e5a98c8d06d667e7d..ce640d5c48edc5c067d7e2d370b86babab214281 100644
 --- a/chrome/browser/ui/web_applications/BUILD.gn
 +++ b/chrome/browser/ui/web_applications/BUILD.gn
 @@ -2,6 +2,7 @@

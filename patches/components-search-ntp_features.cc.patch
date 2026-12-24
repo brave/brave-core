@@ -1,5 +1,5 @@
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c5a5831df 100644
+index 383bb048f6a2a443bbbe64fcf59d602241e70f12..aad6535f6322ec659df6c31057a6c894d17a60c8 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
 @@ -23,17 +23,13 @@ BASE_FEATURE(kCustomizeChromeRefresh, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -90,7 +90,7 @@ index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c
  
  // Dummy feature to set param "NtpModulesLoadedWithOtherModulesMaxInstanceCount"
  // This is used for an emergency Finch param. Keep indefinitely.
-@@ -339,7 +323,7 @@ BASE_FEATURE(kNtpShortcutsRedesign, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -349,7 +333,7 @@ BASE_FEATURE(kNtpShortcutsRedesign, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // If enabled, the bookmark bar may be auto-removed on the NTP and new
  // visibility settings are added.

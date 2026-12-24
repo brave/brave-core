@@ -1,8 +1,8 @@
 diff --git a/ios/web/web_state/web_state_impl_realized_web_state.mm b/ios/web/web_state/web_state_impl_realized_web_state.mm
-index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf4ad5b898 100644
+index 69efd533f4ba454c309fc36d0cea4e9813aea8bf..de141ae6b6fd4df3d5b232bc36895e590c9aeba3 100644
 --- a/ios/web/web_state/web_state_impl_realized_web_state.mm
 +++ b/ios/web/web_state/web_state_impl_realized_web_state.mm
-@@ -82,21 +82,19 @@ class WebStateImpl::RealizedWebState::MainFrameMojoCapability {
+@@ -83,21 +83,19 @@ class WebStateImpl::RealizedWebState::MainFrameMojoCapability {
    ~MainFrameMojoCapability();
  
    const url::Origin& allowed_origin() const {
@@ -27,7 +27,7 @@ index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf
  
  WebStateImpl::RealizedWebState::MainFrameMojoCapability::
      ~MainFrameMojoCapability() = default;
-@@ -383,7 +381,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
+@@ -384,7 +382,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
    // Clear WebUI if the navigation did not commit, failed with an error, loaded
    // an error page, or committed a non-app-specific URL or a URL outside the
    // active WebUI's origin.
@@ -36,7 +36,7 @@ index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf
      CHECK(mojo_capability_, base::NotFatalUntil::M165);
      if (!mojo_capability_ || !context->HasCommitted() ||
          context->GetError() != nil || context->IsLoadingErrorPage() ||
-@@ -478,30 +476,24 @@ void WebStateImpl::RealizedWebState::CreateWebUI(const GURL& url) {
+@@ -479,30 +477,24 @@ void WebStateImpl::RealizedWebState::CreateWebUI(const GURL& url) {
      ClearWebUI();
      return;
    }
@@ -79,7 +79,7 @@ index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf
      mojo_capability_.reset();
    }
  }
-@@ -510,12 +502,12 @@ void WebStateImpl::RealizedWebState::ClearWebUI() {
+@@ -511,12 +503,12 @@ void WebStateImpl::RealizedWebState::ClearWebUI() {
    // Destroy any active `web_ui_` before revoking `mojo_capability_` so the
    // controller destructor still sees a valid `InterfaceBinder` when removing
    // Mojo interfaces.
@@ -94,7 +94,7 @@ index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf
  }
  
  void WebStateImpl::RealizedWebState::HandleWebUIMessage(
-@@ -525,7 +517,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
+@@ -526,7 +518,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
    if (!HasWebUI()) {
      return;
    }
@@ -106,7 +106,7 @@ index f1b6f8c6205edbd0f58737c3b4babb1ed1cc2821..a68d1ddabe77ba2bd26f6ae4a7924ebf
  }
  
  void WebStateImpl::RealizedWebState::SetContentsMimeType(
-@@ -1223,7 +1218,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
+@@ -1276,7 +1271,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
    if (!factory) {
      return nullptr;
    }

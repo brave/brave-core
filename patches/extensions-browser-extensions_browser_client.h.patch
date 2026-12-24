@@ -1,8 +1,8 @@
 diff --git a/extensions/browser/extensions_browser_client.h b/extensions/browser/extensions_browser_client.h
-index 4c0353d3f547151e4c958e88c1c129cb03114e21..43eff77f39d86ca785dac9b309e2402004fd0174 100644
+index 93db92799d778ba4206f916da888282ed6c46d38..7445867b299ea2970ff96d0cc9bf3d63a9e4311d 100644
 --- a/extensions/browser/extensions_browser_client.h
 +++ b/extensions/browser/extensions_browser_client.h
-@@ -762,6 +762,10 @@ class ExtensionsBrowserClient {
+@@ -782,6 +782,10 @@ class ExtensionsBrowserClient {
    [[nodiscard]] virtual base::CallbackListSubscription
    RegisterOnServiceWorkerStartupDeferralComplete(base::OnceClosure callback);
  

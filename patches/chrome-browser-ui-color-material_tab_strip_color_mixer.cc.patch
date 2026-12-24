@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/material_tab_strip_color_mixer.cc b/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
-index 662f3f0d4c3933f65d604b20026345e252c6d3e2..ea000f9c5245ec8e115c3954efa79253ea1140c1 100644
+index 83fbc43ca406db8dd54efb9d8795601d18a0c463..35699e683c838ddae4cda3c21a3fb05456638fbf 100644
 --- a/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
 +++ b/chrome/browser/ui/color/material_tab_strip_color_mixer.cc
 @@ -13,6 +13,7 @@

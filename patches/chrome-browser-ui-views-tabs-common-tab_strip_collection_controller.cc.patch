@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
-index 230ab87b5ac4b4f8c6dc8e605f626678d323c0db..1a6586c2ba770da8aec2d5fb8abdd61e5417d3a7 100644
+index 3db2b4087cff460c5ecd72f5df47be08f4c3612d..552cf328ad7038f29868570916e84a2d04b1af41 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
-@@ -343,7 +343,8 @@ void TabStripCollectionController::SelectTab(
+@@ -357,7 +357,8 @@ void TabStripCollectionController::SelectTab(
          viz::PeakGpuMemoryTracker::Usage::CHANGE_TAB);
    }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/web_applications/navigation_capturing_process.cc b/chrome/browser/ui/web_applications/navigation_capturing_process.cc
-index 51c26e6f02d1d0eed57bba9393248a6358330f44..b4706253d9833ba468ea1544845960408f53416d 100644
+index 8b97f9571f1c10bf2853de9348ff3f59708ac6cd..33829279eac7bdd85986c6b949697ee4f7b69b45 100644
 --- a/chrome/browser/ui/web_applications/navigation_capturing_process.cc
 +++ b/chrome/browser/ui/web_applications/navigation_capturing_process.cc
-@@ -1686,6 +1686,7 @@ void NavigationCapturingProcess::OnAttachedToNavigationHandle() {
+@@ -1700,6 +1700,7 @@ void NavigationCapturingProcess::OnAttachedToNavigationHandle() {
  }
  
  bool NavigationCapturingProcess::IsNavigationCapturingEnabledForDisplayMode() {

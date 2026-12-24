@@ -1,5 +1,5 @@
 diff --git a/components/sync/service/sync_service_impl.h b/components/sync/service/sync_service_impl.h
-index eb00f3899c21b52e1077b60ca65d42b6dd459541..0ecb2b3838ae3c648a2d2b1ca00661510093ea33 100644
+index af58ef76a557c430539f2a0f3cf77089f7617019..ca0451608ed66277774c5da1b3085032590e1b63 100644
 --- a/components/sync/service/sync_service_impl.h
 +++ b/components/sync/service/sync_service_impl.h
 @@ -313,6 +313,7 @@ class SyncServiceImpl : public SyncService,

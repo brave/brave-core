@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
-index c838abc8a0d24d277aee42e5276d37d31002a3f8..ea8001b8d4460a339c7e59c9ea7487109add9648 100644
+index e79cd243bc293cf05422fb1f1decc5b7ad042138..235c6aec2e8a91b8b8e29da4b62ce72ac97bc2bb 100644
 --- a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
 +++ b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
-@@ -430,6 +430,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
+@@ -435,6 +435,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
      pref_change_registrar_.Add(agents::prefs::kAgentsFlyoutContent,
                                 on_agent_settings_changed);
    }
@@ -10,7 +10,7 @@ index c838abc8a0d24d277aee42e5276d37d31002a3f8..ea8001b8d4460a339c7e59c9ea748710
  }
  
  CustomizeToolbarHandler::~CustomizeToolbarHandler() = default;
-@@ -611,7 +612,11 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
+@@ -616,7 +617,11 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
    add_action(kActionShowChromeLabs,
               side_panel::customize_chrome::mojom::CategoryId::kTools);
  
@@ -23,7 +23,7 @@ index c838abc8a0d24d277aee42e5276d37d31002a3f8..ea8001b8d4460a339c7e59c9ea748710
  }
  
  void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
-@@ -623,18 +628,24 @@ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
+@@ -628,18 +633,24 @@ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
    categories.push_back(side_panel::customize_chrome::mojom::Category::New(
        side_panel::customize_chrome::mojom::CategoryId::kYourChrome,
        l10n_util::GetStringUTF8(
@@ -50,7 +50,7 @@ index c838abc8a0d24d277aee42e5276d37d31002a3f8..ea8001b8d4460a339c7e59c9ea748710
    const std::optional<actions::ActionId> chrome_action =
        ChromeActionForMojoAction(action_id);
    if (!chrome_action.has_value()) {
-@@ -669,10 +680,15 @@ void CustomizeToolbarHandler::PinAction(
+@@ -674,10 +685,15 @@ void CustomizeToolbarHandler::PinAction(
  
  void CustomizeToolbarHandler::GetIsCustomized(
      GetIsCustomizedCallback callback) {

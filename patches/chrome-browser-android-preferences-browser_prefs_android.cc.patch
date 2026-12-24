@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/android/preferences/browser_prefs_android.cc b/chrome/browser/android/preferences/browser_prefs_android.cc
-index b60b87f98851b33dddb43e0995c8358c65350585..894e945040477174b052fcef94010ce433ebe6b5 100644
+index 327f2a94dca45f83509870232165d3e7b2e8e138..bfce5deb7a0904e625ed08b0acf5f8af14260cc6 100644
 --- a/chrome/browser/android/preferences/browser_prefs_android.cc
 +++ b/chrome/browser/android/preferences/browser_prefs_android.cc
-@@ -168,10 +168,12 @@ base::span<const MigratedPref> GetMigratedPrefs() {
+@@ -190,10 +190,12 @@ base::span<const MigratedPref> GetMigratedPrefs() {
         prefs::kWebSigninAccountPickerActiveDismissalCount, kInt},
        // Added 12/2026.
        {"Chrome.AdaptiveToolbarCustomization.Enabled",

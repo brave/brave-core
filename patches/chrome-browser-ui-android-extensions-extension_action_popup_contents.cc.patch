@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
-index 9f83a9775e5b9127f272814f3c13d99a01af7839..7b1fb443542c9bbfe4e7775542e88e593cfe1060 100644
+index a105b6ed03607ac2a60e2e4ff46ed91650c41f79..e0453866f4aac83130554f2465580ba32f25a494 100644
 --- a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
 +++ b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
 @@ -22,6 +22,11 @@
@@ -14,7 +14,7 @@ index 9f83a9775e5b9127f272814f3c13d99a01af7839..7b1fb443542c9bbfe4e7775542e88e59
  using content::RenderFrameHost;
  using content::WebContents;
  using jni_zero::AttachCurrentThread;
-@@ -152,7 +157,10 @@ void ExtensionActionPopupContents::LoadInitialPage() {
+@@ -153,7 +158,10 @@ void ExtensionActionPopupContents::LoadInitialPage() {
  
  void ExtensionActionPopupContents::SetUpNewMainFrame(
      RenderFrameHost* render_frame_host) {

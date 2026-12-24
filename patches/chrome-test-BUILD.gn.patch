@@ -1,5 +1,5 @@
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e8717000a98 100644
+index e0058040f9d2025ec0a86fa6e165b1a1df2bc353..d6995e7421224de1a3b985817051ca1a5313527f 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
 @@ -14,6 +14,7 @@
@@ -10,7 +10,7 @@ index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e87
  import("//build/cipd/cipd.gni")
  import("//build/config/buildflags_paint_preview.gni")
  import("//build/config/chrome_build.gni")
-@@ -162,6 +163,7 @@ if (is_android) {
+@@ -165,6 +166,7 @@ if (is_android) {
  # This target no longer has any sources of its own; it is a pure aggregator
  # of public_deps for consumers that have not yet been migrated to direct deps.
  group("test_support") {
@@ -18,7 +18,7 @@ index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e87
    testonly = true
    public_deps = [
      "//chrome/browser/glic/public:provider_features",
-@@ -174,6 +176,7 @@ group("test_support") {
+@@ -177,6 +179,7 @@ group("test_support") {
      "//chrome/browser/search_engines:test_support",
      "//chrome/browser/signin:identity_test_support",
    ]
@@ -26,7 +26,7 @@ index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e87
  
    if (enable_guest_view) {
      public_deps += [ "//components/guest_view/browser:test_support" ]
-@@ -2752,6 +2755,7 @@ test("unit_tests") {
+@@ -2758,6 +2761,7 @@ test("unit_tests") {
      "//ui/strings:app_locale_settings_grit",
      "//ui/webui:unit_tests",
    ]
@@ -34,7 +34,7 @@ index 723f5bdb7817a3d4563dd85a9384244689d94d23..6dc0b1f19b29cc4da0ffdd3e7cae5e87
  
    if (enable_devtools_frontend) {
      deps += [ "//chrome/browser/ui/webui/devtools:unit_tests" ]
-@@ -3733,6 +3737,7 @@ if (!is_android && !is_chromeos_device) {
+@@ -3758,6 +3762,7 @@ if (!is_android && !is_chromeos_device) {
      ldflags = []
  
      deps = [

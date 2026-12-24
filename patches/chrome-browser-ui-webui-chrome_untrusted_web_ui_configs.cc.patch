@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
-index 6e073b7472741fbab91df0aad17bab668728e2c4..00be4a743c747178d8f22322a71a321d873cec39 100644
+index 853ea2d34943679a97fd79759d3080e2767ba629..398b82585c651b23dee418c663920a5a04304409 100644
 --- a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
-@@ -50,6 +50,7 @@
+@@ -49,6 +49,7 @@
  #endif  // BUILDFLAG(IS_ANDROID)
  
  void RegisterChromeUntrustedWebUIConfigs() {
@@ -10,7 +10,7 @@ index 6e073b7472741fbab91df0aad17bab668728e2c4..00be4a743c747178d8f22322a71a321d
    // Don't add calls to `AddUntrustedWebUIConfig()` for ash-specific UIs here.
    // Add them to `AshWebUIConfigManager::RegisterUntrustedWebUIConfigs()` in
    // ash_web_ui_config_manager.cc
-@@ -113,4 +114,6 @@ void RegisterChromeUntrustedWebUIConfigs() {
+@@ -111,4 +112,6 @@ void RegisterChromeUntrustedWebUIConfigs() {
    map.AddUntrustedWebUIConfig(
        std::make_unique<NtpMicrosoftAuthUntrustedUIConfig>());
  #endif  // BUILDFLAG(IS_ANDROID)

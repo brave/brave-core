@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/signin/profile_customization_ui.cc b/chrome/browser/ui/webui/signin/profile_customization_ui.cc
-index f8e06db4443e1b6b02b773bd9260c2d8e00d6ccd..87f8b1d9932ea91221629bd1609d879ad7181c5b 100644
+index 3b9315c6b5cf43d9e8568739410632b81b310b43..804639f330085abbea6268511872497f4a4fa5f9 100644
 --- a/chrome/browser/ui/webui/signin/profile_customization_ui.cc
 +++ b/chrome/browser/ui/webui/signin/profile_customization_ui.cc
-@@ -42,6 +42,8 @@ ProfileCustomizationUI::ProfileCustomizationUI(content::WebUI* web_ui)
+@@ -46,6 +46,8 @@ ProfileCustomizationUI::ProfileCustomizationUI(content::WebUI* web_ui)
        profile, chrome::kChromeUIProfileCustomizationHost);
  
    static constexpr webui::ResourcePath kResources[] = {
@@ -11,7 +11,7 @@ index f8e06db4443e1b6b02b773bd9260c2d8e00d6ccd..87f8b1d9932ea91221629bd1609d879a
        {"profile_customization_app.js",
         IDR_SIGNIN_PROFILE_CUSTOMIZATION_PROFILE_CUSTOMIZATION_APP_JS},
        {"profile_customization_app.css.js",
-@@ -128,6 +130,7 @@ ProfileCustomizationUI::ProfileCustomizationUI(content::WebUI* web_ui)
+@@ -132,6 +134,7 @@ ProfileCustomizationUI::ProfileCustomizationUI(content::WebUI* web_ui)
      // so we force it here.
      Initialize(base::DoNothing());
    }

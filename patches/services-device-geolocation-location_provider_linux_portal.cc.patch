@@ -1,8 +1,8 @@
 diff --git a/services/device/geolocation/location_provider_linux_portal.cc b/services/device/geolocation/location_provider_linux_portal.cc
-index 23391fe32a4fd94efc510201a28488cf830701a2..9855be0fb9e12a26d353e9d386322b3612e2e740 100644
+index 74b6b7b54c8a439b2cf41f32288acc9cb0921a74..891eed4b23cab0232e824de976e0241ab5c13e24 100644
 --- a/services/device/geolocation/location_provider_linux_portal.cc
 +++ b/services/device/geolocation/location_provider_linux_portal.cc
-@@ -345,6 +345,7 @@ void LocationProviderLinuxPortal::OnPortalError(
+@@ -437,6 +437,7 @@ void LocationProviderLinuxPortal::OnPortalError(
  
  std::unique_ptr<LocationProvider> NewSystemLocationProvider(
      scoped_refptr<base::SequencedTaskRunner> main_task_runner) {

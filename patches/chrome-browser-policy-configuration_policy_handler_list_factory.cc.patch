@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/policy/configuration_policy_handler_list_factory.cc b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
-index dfe85464f3b3dc9364c3a2ad7dabfa7aaab83e42..d38a1e9263afe8f78a00677771df7e6680c7fb88 100644
+index 5ecf1710a93cd9e02ce996245ba6c0fe29193a13..3616fdecc5fbdfa780698f8ce1282c0c3271303d 100644
 --- a/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 +++ b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 @@ -2655,6 +2655,7 @@ void PopulatePolicyHandlerParameters(PolicyHandlerParameters* parameters) {

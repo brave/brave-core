@@ -1,8 +1,8 @@
 diff --git a/ui/webui/resources/cr_elements/BUILD.gn b/ui/webui/resources/cr_elements/BUILD.gn
-index e42be3edcc2054148671039df42d3b54681c4a45..ba29490195e51fee2220b8b124865d04aca530a8 100644
+index 2697f72c203a8aaf28d3499e71ac8698d512c444..9213d776d08efc34bef43684fc4dfe10d717fd24 100644
 --- a/ui/webui/resources/cr_elements/BUILD.gn
 +++ b/ui/webui/resources/cr_elements/BUILD.gn
-@@ -48,6 +48,9 @@ build_webui("build") {
+@@ -49,6 +49,9 @@ build_webui("build") {
      "cr_tooltip/cr_tooltip.html.ts",
      "cr_tooltip/cr_tooltip.ts",
    ]
@@ -12,7 +12,7 @@ index e42be3edcc2054148671039df42d3b54681c4a45..ba29490195e51fee2220b8b124865d04
  
    css_files = [
      "cr_button/cr_button.css",
-@@ -169,7 +172,6 @@ build_webui("build") {
+@@ -170,7 +173,6 @@ build_webui("build") {
  
    if ((!is_android && !is_ios) || is_desktop_android) {
      ts_files += [
@@ -20,7 +20,7 @@ index e42be3edcc2054148671039df42d3b54681c4a45..ba29490195e51fee2220b8b124865d04
        "find_shortcut_manager.ts",
        "find_shortcut_mixin_lit.ts",
        "focus_row_mixin_delegate.ts",
-@@ -233,6 +235,9 @@ build_webui("build") {
+@@ -234,6 +236,9 @@ build_webui("build") {
      "../js:build_ts",
      "//third_party/lit/v3_0:build_ts",
    ]

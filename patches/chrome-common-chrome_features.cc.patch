@@ -1,8 +1,8 @@
 diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
-index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f33830c3b 100644
+index d6108b7e6ccff357ec2cf13501163b8f00fe2da2..d07da8630a810e4142b1bbdbcc0e146a7e04b6e9 100644
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -191,13 +191,8 @@ BASE_FEATURE(kPreinstalledWebAppAlwaysMigrateForTesting,
+@@ -219,13 +219,8 @@ BASE_FEATURE(kPreinstalledWebAppAlwaysMigrateForTesting,
  // Controls the enablement of structured metrics on Windows, Linux, Mac, and
  // Android. Disabled by default on Android while it is being rolled out there;
  // enabled everywhere else.
@@ -18,7 +18,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the chrome://craft page.
-@@ -230,7 +225,7 @@ BASE_FEATURE(kDesktopPWAsPreventClose,
+@@ -258,7 +253,7 @@ BASE_FEATURE(kDesktopPWAsPreventClose,
  );
  
  // Adds a user settings that allows PWAs to be opened with a tab strip.
@@ -27,7 +27,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  
  // Removes the Window Controls Overlay toggle button from the PWA toolbar
  // and auto-enables WCO when the app developer specifies it in the manifest.
-@@ -394,7 +389,7 @@ const char kGlicActorUiDebounceTimerName[] = "glic-actor-ui-debounce-timer";
+@@ -422,7 +417,7 @@ const char kGlicActorUiDebounceTimerName[] = "glic-actor-ui-debounce-timer";
  
  // Controls whether the task icon in the actor ui is enabled.
  const base::FeatureParam<bool> kGlicActorUiTaskIcon{
@@ -36,7 +36,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  // Controls whether the Actor Overlay in the actor ui is enabled.
  const base::FeatureParam<bool> kGlicActorUiOverlay{
      &kGlicActorUi, kGlicActorUiOverlayName, true};
-@@ -1204,7 +1199,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopDefaultBrowser,
+@@ -1232,7 +1227,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopDefaultBrowser,
  
  // Enables HTTPS-First Mode in a balanced configuration that doesn't warn on
  // HTTP when HTTPS can't be reasonably expected.
@@ -45,7 +45,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  
  // Automatically enables HTTPS-First Mode in a balanced configuration when
  // possible.
-@@ -1264,7 +1259,7 @@ BASE_FEATURE(kIncomingCallNotifications,
+@@ -1292,7 +1287,7 @@ BASE_FEATURE(kIncomingCallNotifications,
  #endif  // BUILDFLAG(IS_WIN)
  
  // Experimental image replacement feature. b/482792874
@@ -54,7 +54,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  BASE_FEATURE(kIndigoContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoContextualCueingV2, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoWatermark, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -1785,7 +1780,7 @@ BASE_FEATURE(kSystemProxyResolver, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1825,7 +1820,7 @@ BASE_FEATURE(kSystemProxyResolver, base::FEATURE_DISABLED_BY_DEFAULT);
  // TrustSafetySentimentSurvey
  #if !BUILDFLAG(IS_ANDROID)
  // Enables surveying of users of Trust & Safety features with HaTS.
@@ -63,7 +63,7 @@ index a21e494803765c6e273c91607d17511f7932ce2e..29a82a19fef6daa82a168d4b52eaa18f
  // The minimum and maximum time after a user has interacted with a Trust and
  // Safety they are eligible to be surveyed.
  const base::FeatureParam<base::TimeDelta>
-@@ -1848,7 +1843,7 @@ const base::FeatureParam<base::TimeDelta>
+@@ -1888,7 +1883,7 @@ const base::FeatureParam<base::TimeDelta>
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the second version of the sentiment survey for users of Trust &
  // Safety features, using HaTS.

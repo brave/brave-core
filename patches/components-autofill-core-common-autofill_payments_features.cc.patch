@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/common/autofill_payments_features.cc b/components/autofill/core/common/autofill_payments_features.cc
-index e8448a1befd290187bcb8a13c100f2c089085b4b..9920e3e1e32f1db0526f8899cea319db5530ce21 100644
+index a491abfed865f1d450949e6a2da5daa8ce419902..3cf89a7828870fa286d9681d3c1b62efabfeac55 100644
 --- a/components/autofill/core/common/autofill_payments_features.cc
 +++ b/components/autofill/core/common/autofill_payments_features.cc
-@@ -52,14 +52,8 @@ BASE_FEATURE(kAutofillEnableAiCardRecommendation,
+@@ -54,14 +54,8 @@ BASE_FEATURE(kAutofillEnableAiCardRecommendation,
  
  // When enabled, Chrome will extract the checkout amount from the checkout page
  // of the allowlisted merchant websites.
@@ -19,7 +19,7 @@ index e8448a1befd290187bcb8a13c100f2c089085b4b..9920e3e1e32f1db0526f8899cea319db
  
  // Enables testing of the result of checkout amount extraction on desktop.
  // This flag will allow amount extraction to run on any website when a CC
-@@ -85,14 +79,8 @@ BASE_FEATURE(kAutofillEnableBottomSheetScanCardAndFill,
+@@ -87,14 +81,8 @@ BASE_FEATURE(kAutofillEnableBottomSheetScanCardAndFill,
  #endif
  
  // When enabled, buy now pay later (BNPL) in Autofill will be offered.

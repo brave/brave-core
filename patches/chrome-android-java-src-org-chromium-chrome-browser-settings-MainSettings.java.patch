@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
-index a395bce77ec681b7a9070ac0332d834ad9fd2501..f461661055fa0828db312d2cd088fbc860e47b72 100644
+index 8ece34bbb37d36b5eb4e48cdc7155f869df6be25..6ecab2dc16635680e3d11bc7d12d0dd6a57743ee 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
-@@ -999,6 +999,7 @@ public class MainSettings extends ChromeBaseSettingsFragment
+@@ -1001,6 +1001,7 @@ public class MainSettings extends ChromeBaseSettingsFragment
      }
  
      private static boolean shouldShowAddressBarPref(Context context) {

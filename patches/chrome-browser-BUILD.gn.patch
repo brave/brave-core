@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 9bc5563c46329d1e4d94710a14cbcde6fa386346..4a07bc33021e781d88105b77b3e42f5f1eacc83d 100644
+index 39d89b826be6151c3e6743a9cdc7698356c67d99..4b9ca0aeda563a9135d6ad312e97e316496855f6 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
 @@ -1084,6 +1084,7 @@ source_set("core") {
@@ -10,7 +10,7 @@ index 9bc5563c46329d1e4d94710a14cbcde6fa386346..4a07bc33021e781d88105b77b3e42f5f
      "//build/config/linux/dbus:buildflags",
      "//chrome/browser/accessibility",
      "//chrome/browser/accessibility/accessibility_prefs",
-@@ -1462,6 +1463,7 @@ source_set("core") {
+@@ -1463,6 +1464,7 @@ source_set("core") {
      "//ui/webui/resources/cr_components/color_change_listener:mojom",
      "//ui/webui/tracked_element",
    ]
@@ -18,7 +18,7 @@ index 9bc5563c46329d1e4d94710a14cbcde6fa386346..4a07bc33021e781d88105b77b3e42f5f
  
    if (enable_webui_downloads) {
      deps += [
-@@ -2269,6 +2271,7 @@ source_set("browser") {
+@@ -2272,6 +2274,7 @@ source_set("browser") {
      ":browser_features",
      ":buildflags",
      ":primitives",

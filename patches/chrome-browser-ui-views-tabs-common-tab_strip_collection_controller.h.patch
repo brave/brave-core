@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-index 30dff0082ac2e237e586d99c85667cde09a445ff..6c3bd796a0d471d54df40024869731acc9f22e6b 100644
+index a82fb096e91743ff789473932e0d52bc214e21b7..0e79a206aa51e4ed4756e5edb4cf81fbc2635203 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-@@ -201,6 +201,9 @@ class TabStripCollectionController
+@@ -206,6 +206,9 @@ class TabStripCollectionController
    // TabCollectionZOrderManager::Delegate:
    bool ShouldSuppressZOrderUpdates() const override;
  

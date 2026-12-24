@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab.h b/chrome/browser/ui/views/tabs/tab.h
-index c0ddd777ec4f5a3ea76e49a18a1e26c24d4c165c..9dd8bfb618eaf74c27293f77877bf041a59a5a68 100644
+index b8384f7d3d653cbccf3b9c9ed24f9d9bbc897f23..4d555de9f44dbb73b3e0cd0deb312d97fe6132c7 100644
 --- a/chrome/browser/ui/views/tabs/tab.h
 +++ b/chrome/browser/ui/views/tabs/tab.h
 @@ -74,7 +74,7 @@ class Tab : public gfx::AnimationDelegate,
@@ -63,7 +63,7 @@ index c0ddd777ec4f5a3ea76e49a18a1e26c24d4c165c..9dd8bfb618eaf74c27293f77877bf041
    class TabCloseButtonObserver;
    friend class TabContentsTest;
    friend class TabTest;
-@@ -248,15 +256,15 @@ class Tab : public gfx::AnimationDelegate,
+@@ -246,15 +254,15 @@ class Tab : public gfx::AnimationDelegate,
    // Invoked from Layout to adjust the position of the favicon or alert
    // indicator for pinned tabs. The visual_width parameter is how wide the
    // icon looks (rather than how wide the bounds are).
@@ -82,7 +82,7 @@ index c0ddd777ec4f5a3ea76e49a18a1e26c24d4c165c..9dd8bfb618eaf74c27293f77877bf041
  
    // Updates the attention state of the `icon_`. This only updates state; it is
    // the responsibility of the caller to request a paint.
-@@ -264,7 +272,7 @@ class Tab : public gfx::AnimationDelegate,
+@@ -262,7 +270,7 @@ class Tab : public gfx::AnimationDelegate,
  
    // Returns the width of the largest part of the tab that is available for the
    // user to click to select/activate the tab.
@@ -91,7 +91,7 @@ index c0ddd777ec4f5a3ea76e49a18a1e26c24d4c165c..9dd8bfb618eaf74c27293f77877bf041
  
    // Selects, generates, and applies colors for various foreground elements to
    // ensure proper contrast. Elements affected include title text, close button
-@@ -274,11 +282,11 @@ class Tab : public gfx::AnimationDelegate,
+@@ -272,11 +280,11 @@ class Tab : public gfx::AnimationDelegate,
    // Considers switching to hovered mode or [re-]showing the hover card based on
    // the mouse moving over the tab. If the tab is already hovered or mouse
    // events are disabled because of touch input, this is a no-op.
@@ -105,7 +105,7 @@ index c0ddd777ec4f5a3ea76e49a18a1e26c24d4c165c..9dd8bfb618eaf74c27293f77877bf041
                          const tabs::TabData& tab_data);
  
    static std::unique_ptr<TabStyleViewDelegate> CreateStyleDelegate(
-@@ -327,7 +335,7 @@ class Tab : public gfx::AnimationDelegate,
+@@ -325,7 +333,7 @@ class Tab : public gfx::AnimationDelegate,
  
    // Whether we are showing the close button. It is cached so that we can
    // detect when it changes and layout appropriately.

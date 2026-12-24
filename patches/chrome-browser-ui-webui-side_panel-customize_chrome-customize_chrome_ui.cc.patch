@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8ed27c065a 100644
+index a6516350174bad10c8223f94f393440eb146e9cf..e6566e99ac26c134bc875b2f186cb501eab8cde9 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-@@ -91,6 +91,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -94,6 +94,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
            ntp::MakeModuleIdDetails(ntp::IsManagedProfile(profile_), profile_)),
        page_factory_receiver_(this),
        id_(RandInt64()) {
@@ -10,7 +10,7 @@ index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8e
  #if BUILDFLAG(IS_ANDROID)
    const bool wallpaper_search_enabled = false;
  #else
-@@ -117,7 +118,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -120,7 +121,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
        {"backButton", IDS_ACCNAME_BACK},
        {"title", IDS_SIDE_PANEL_CUSTOMIZE_CHROME_TITLE},
        // Header strings.
@@ -19,7 +19,7 @@ index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8e
        {"cardsHeader", IDS_NTP_CUSTOMIZE_MENU_MODULES_LABEL},
        {"categoriesHeader", IDS_NTP_CUSTOMIZE_THEMES_HEADER},
        {"footerHeader", IDS_NTP_CUSTOMIZE_FOOTER_HEADER},
-@@ -325,7 +326,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -354,7 +355,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
    source->AddBoolean("widgetPlatformEnabled",
                       ntp::IsWidgetPlatformEnabled(profile_->GetPrefs()));
  
@@ -28,7 +28,7 @@ index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8e
    bool show_device_theme_toggle = true;
  #elif BUILDFLAG(IS_ANDROID)
    std::optional<SkColor> os_user_color =
-@@ -398,6 +399,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -427,6 +428,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
                  CustomizeChromeUI::kChromeThemeCollectionElementId,
                  CustomizeChromeUI::kChromeThemeElementId,
                  CustomizeChromeUI::kChromeThemeBackElementId});
@@ -37,7 +37,7 @@ index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8e
  }
  
  CustomizeChromeUI::~CustomizeChromeUI() = default;
-@@ -538,6 +541,9 @@ void CustomizeChromeUI::CreatePageHandler(
+@@ -567,6 +570,9 @@ void CustomizeChromeUI::CreatePageHandler(
      customize_chrome_page_handler_->ScrollToSection(*section_);
      section_.reset();
    }

@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/tools/bundle_js.gni b/ui/webui/resources/tools/bundle_js.gni
-index 9af1b4ea3e087c0034519a6ba4ea250c79792203..3b36a8582f2855c8d462dee00464a53a7b7e0cd8 100644
+index 08f1e0cf52a10081f69d46742846a82af8749576..a469ae07090981cf8c250e1858249a2bdd60f02a 100644
 --- a/ui/webui/resources/tools/bundle_js.gni
 +++ b/ui/webui/resources/tools/bundle_js.gni
 @@ -2,6 +2,7 @@
@@ -24,7 +24,7 @@ index 9af1b4ea3e087c0034519a6ba4ea250c79792203..3b36a8582f2855c8d462dee00464a53a
      if (defined(invoker.excludes)) {
        args += [ "--exclude" ] + invoker.excludes
      }
-@@ -126,8 +134,13 @@ template("bundle_js") {
+@@ -128,8 +136,13 @@ template("bundle_js") {
      ]
  
      if (!is_chrome_untrusted) {

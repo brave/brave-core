@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/browser/foundations/autofill_client.h b/components/autofill/core/browser/foundations/autofill_client.h
-index 9f0320e82ef4915e4efb0f519ef27cee40363a4c..828eab72b02b0d365e9774df307dc48d4c00d51a 100644
+index 306e306c5bc3e892afc2372222f27f212a467d50..2019145b069b32fd8f2f6941034f1a17bc33b0d1 100644
 --- a/components/autofill/core/browser/foundations/autofill_client.h
 +++ b/components/autofill/core/browser/foundations/autofill_client.h
-@@ -1093,6 +1093,12 @@ class AutofillClient {
+@@ -1103,6 +1103,12 @@ class AutofillClient {
    // Returns the process-wide `CustomFormControlScriptIndex`, if available.
    virtual const CustomFormControlScriptIndex* GetCustomFormControlScriptIndex()
        const;
