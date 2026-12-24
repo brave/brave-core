@@ -574,6 +574,7 @@ source_set("browser_tests") {
       "//printing/buildflags",
       "//services/screen_ai/buildflags",
       "//services/screen_ai/public/cpp:utilities",
+      "//third_party/blink/public/common",
       "//ui/accessibility:ax_base",
       "//ui/accessibility:ax_features_mojo",
       "//ui/base/clipboard",

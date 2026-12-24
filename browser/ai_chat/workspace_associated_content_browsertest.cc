@@ -58,6 +58,7 @@
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/mojom/content_extraction/script_tools.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -1012,32 +1013,37 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   }
 }
 
-// The viewer has no tools of its own. It is a cross-origin iframe without
-// allow="tools", so the "tools" permissions policy must block it.
+// The viewer offers Leo no tools. It is a cross-origin iframe without
+// allow="tool-composition", so the tools it registers are kept from
+// browser-hosted agents.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
-                       ViewerCannotRegisterTools) {
+                       ViewerToolsAreNotOffered) {
   auto* content = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(base::test::RunUntil([&] { return content->tools_attached(); }));
   content::WebContents* web_contents = content->GetWebContentsForTesting();
-  ASSERT_TRUE(content::WaitForLoadStop(web_contents));
   ASSERT_TRUE(FrameLoads(web_contents, ViewerURL(content->page_url())));
 
   content::RenderFrameHost* viewer =
       content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
   ASSERT_TRUE(viewer);
-  EXPECT_EQ("NotAllowedError", content::EvalJs(viewer, R"JS(
+  EXPECT_EQ("registered", content::EvalJs(viewer, R"JS(
       (async () => {
-        try {
-          await document.modelContext.registerTool({
-            name: 'test_tool',
-            description: 'A tool the viewer must not be able to register',
-            execute: async () => 'ok',
-          });
-          return 'registered';
-        } catch (error) {
-          return error.name;
-        }
+        await document.modelContext.registerTool({
+          name: 'test_tool',
+          description: 'A tool the viewer must not offer',
+          execute: async () => 'ok',
+        });
+        return 'registered';
       })()
   )JS"));
+
+  EXPECT_TRUE(viewer->GetScriptToolsForHostedAgents().empty());
+  base::test::TestFuture<std::vector<std::unique_ptr<Tool>>> tools;
+  content->GetContentTools(tools.GetCallback());
+  ASSERT_FALSE(tools.Get().empty());
+  for (const auto& tool : tools.Get()) {
+    EXPECT_FALSE(tool->Name().ends_with("test_tool")) << tool->Name();
+  }
 }
 
 }  // namespace ai_chat
