@@ -229,17 +229,20 @@ def avd_name(sdk_root):
     return inis[0].stem
 
 
-def prepare_avd(sdk_root, qemu_img=None):
+def prepare_avd(sdk_root, qemu_img=None, location=None):
     """Do what avd.py's Install() does after the CIPD packages are in place.
 
     The AVD's configs hold absolute paths from the machine that installed it,
     and its qcow2 overlays name their backing images, so both are pointed at
-    sdk_root.
+    sdk_root. Configs get paths under location instead when sdk_root will be
+    moved there.
     """
     sdk_root = Path(sdk_root)
+    location = Path(location or sdk_root)
     name = avd_name(sdk_root)
     avd_home = sdk_root / "avd"
     avd_dir = avd_home / f"{name}.avd"
+    final_avd_dir = location / "avd" / f"{name}.avd"
 
     # _MakeWriteable()
     for path in sdk_root.rglob("*"):
@@ -247,13 +250,15 @@ def prepare_avd(sdk_root, qemu_img=None):
             path.chmod(path.stat().st_mode | stat.S_IWUSR)
 
     # _UpdateConfigs()
-    update_ini(avd_home / f"{name}.ini", {"path": str(avd_dir)})
+    update_ini(avd_home / f"{name}.ini", {"path": str(final_avd_dir)})
     if (avd_dir / SDCARD_NAME).exists():
         for config in [
             avd_dir / "config.ini",
             *avd_dir.glob("snapshots/*/hardware.ini"),
         ]:
-            update_ini(config, {"hw.sdCard.path": str(avd_dir / SDCARD_NAME)})
+            update_ini(
+                config, {"hw.sdCard.path": str(final_avd_dir / SDCARD_NAME)}
+            )
     qt_dir = sdk_root / "xdg-config" / "Android Open Source Project"
     qt_dir.mkdir(parents=True, exist_ok=True)
     (qt_dir / "Emulator.conf").write_text(
@@ -294,12 +299,59 @@ def container_output(docker, env, name, *command, workdir=CONTAINER_SRC):
     ).stdout
 
 
+def running_instances(config):
+    """Return the ports of instances of config that are still running."""
+    return [
+        key
+        for key, instance in load_instances().items()
+        if instance["config"] == config
+        and (alive(instance["emulator_pid"]) or alive(instance["server_pid"]))
+    ]
+
+
 def install(args):
+    running = running_instances(args.config)
+    if running:
+        raise RuntimeError(
+            f"{args.config} is in use by the instances on ports "
+            f"{', '.join(running)}; stop them before reinstalling"
+        )
+    root_dir().mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(dir=root_dir(), prefix=f".{args.config}."))
+    try:
+        stage_install(args, staging)
+        replace_install(staging, root_dir() / args.config)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    log(f"Installed {args.config}")
+
+
+def replace_install(staging, sdk_root):
+    """Move a complete install from staging to sdk_root."""
+    previous = None
+    if sdk_root.exists():
+        previous = staging.with_name(staging.name + ".previous")
+        sdk_root.rename(previous)
+    try:
+        staging.rename(sdk_root)
+    except BaseException:
+        if previous is not None:
+            previous.rename(sdk_root)
+        raise
+    if previous is not None:
+        shutil.rmtree(previous)
+
+
+def stage_install(args, sdk_root):
+    """Install args.config in sdk_root, an empty directory.
+
+    Configs point at root_dir() / args.config, where install() moves it.
+    """
     os_name, arch = host_platform()
     docker, env = docker_connection(args.docker)
     proto = f"tools/android/avd/proto/{args.config}.textpb"
     cipd_root = f"{CONTAINER_SRC}/.android_emulator/{args.config}"
-    sdk_root = root_dir() / args.config
 
     log(f"Installing {proto}'s CIPD packages in {args.name}")
     subprocess.run(
@@ -332,9 +384,6 @@ def install(args):
         if line.strip().startswith("gpu_mode:"):
             gpu_mode = line.split(":", 1)[1].strip().strip('"')
 
-    if sdk_root.exists():
-        shutil.rmtree(sdk_root)
-    sdk_root.mkdir(parents=True)
     log(f"Copying the system image and AVD to {sdk_root}")
     # CIPD installs symlinks into its cache, so dereference them. The
     # container's emulator is for Linux; the host's build is downloaded
@@ -380,7 +429,7 @@ def install(args):
     # The emulator only accepts an SDK root that has these directories.
     for directory in ("platforms", "platform-tools"):
         (sdk_root / directory).mkdir(exist_ok=True)
-    prepare_avd(sdk_root)
+    prepare_avd(sdk_root, location=root_dir() / args.config)
     ensure_platform_tools(os_name)
     (sdk_root / "install.json").write_text(
         json.dumps(
@@ -395,7 +444,7 @@ def install(args):
         + "\n",
         encoding="utf-8",
     )
-    log(f"Installed {args.config} with emulator {version} ({build})")
+    log(f"Staged {args.config} with emulator {version} ({build})")
 
 
 def instances_path():

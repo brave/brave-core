@@ -8,7 +8,9 @@
 
 import contextlib
 import io
+import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import sys
@@ -143,6 +145,97 @@ class PrepareAvdTest(unittest.TestCase):
                 ).resolve(),
             )
             self.assertEqual(arguments[-1], str(avd_dir / "system.img.qcow2"))
+
+    def test_staged_configs_point_at_the_final_location(self):
+        with tempfile.TemporaryDirectory() as temp:
+            staging = Path(temp) / "staging"
+            final = Path(temp) / "final"
+            self.make_install(staging)
+            qemu_img = Path(temp) / "qemu-img"
+            qemu_img.write_text("#!/bin/sh\n", encoding="utf-8")
+            qemu_img.chmod(0o755)
+
+            android_emulator.prepare_avd(
+                staging, qemu_img=qemu_img, location=final
+            )
+
+            read = android_emulator.read_properties
+            final_avd = final / "avd" / "test_avd.avd"
+            self.assertEqual(
+                read(staging / "avd" / "test_avd.ini")["path"], str(final_avd)
+            )
+            self.assertEqual(
+                read(staging / "avd" / "test_avd.avd" / "config.ini")[
+                    "hw.sdCard.path"
+                ],
+                str(final_avd / android_emulator.SDCARD_NAME),
+            )
+
+
+class InstallTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        self.enterContext(
+            patch.dict(
+                android_emulator.os.environ,
+                {"BRAVE_ANDROID_EMULATOR_DIR": str(self.root)},
+            )
+        )
+        self.sdk_root = self.root / android_emulator.DEFAULT_CONFIG
+        self.sdk_root.mkdir()
+        (self.sdk_root / "install.json").write_text("old", encoding="utf-8")
+        self.args = android_emulator.parse_args(["install", "--name", "dev"])
+
+    def leftovers(self):
+        return [path for path in self.root.iterdir() if path != self.sdk_root]
+
+    def test_refuses_while_the_config_is_running(self):
+        android_emulator.save_instances(
+            {
+                "5040": {
+                    "config": android_emulator.DEFAULT_CONFIG,
+                    "serial": "emulator-6004",
+                    "server_pid": os.getpid(),
+                    "emulator_pid": os.getpid(),
+                }
+            }
+        )
+        with (
+            patch.object(android_emulator, "stage_install") as stage,
+            self.assertRaisesRegex(RuntimeError, "stop them"),
+        ):
+            android_emulator.install(self.args)
+        stage.assert_not_called()
+        self.assertEqual(
+            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "old"
+        )
+
+    def test_failed_reinstalls_keep_the_previous_install(self):
+        def fail(_args, staging):
+            (staging / "partial").write_text("partial", encoding="utf-8")
+            raise RuntimeError("copy failed")
+
+        with (
+            patch.object(android_emulator, "stage_install", side_effect=fail),
+            self.assertRaisesRegex(RuntimeError, "copy failed"),
+        ):
+            android_emulator.install(self.args)
+        self.assertEqual(
+            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "old"
+        )
+        self.assertEqual(self.leftovers(), [])
+
+    def test_reinstalls_replace_the_previous_install(self):
+        def stage(_args, staging):
+            (staging / "install.json").write_text("new", encoding="utf-8")
+
+        with patch.object(android_emulator, "stage_install", side_effect=stage):
+            android_emulator.install(self.args)
+        self.assertEqual(
+            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "new"
+        )
+        self.assertEqual(self.leftovers(), [])
 
 
 class HostAddressTest(unittest.TestCase):
