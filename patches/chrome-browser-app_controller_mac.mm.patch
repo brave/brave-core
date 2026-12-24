@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index b2fa4ef575277319ed3ac66db5033f74d2a023f3..86f4adf1c2902798d7501e9d9741ccf9d43b9d03 100644
+index c6bb428cda426bc38f577a21c7ede4267c15649c..0d7d28e3112e93b55b8d01b0256eee0ba9b242fb 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
 @@ -797,7 +797,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,

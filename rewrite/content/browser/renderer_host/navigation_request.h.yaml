@@ -17,3 +17,18 @@ substitutions:
       class_name: NavigationRequest
       code: |
         bool BrowsingInstanceSwappedForPageTransition() const override;
+
+  - description: |-
+      Declare `NavigationRequest::HasBypassRedirectChecksForNextRedirect()`.
+
+      `NavigationHandle::HasBypassRedirectChecksForNextRedirect()` checks the
+      pending authorization for `BraveProxyingURLLoaderFactory`, and must
+      leave it in place for `NavigationURLLoaderImpl` to consume, whether it
+      matches or not.
+    add_to_public:
+      class_name: NavigationRequest
+      code: |-
+        // Returns what `ConsumeBypassRedirectChecksForNextRedirect()` would,
+        // leaving any pending authorization in place.
+        bool HasBypassRedirectChecksForNextRedirect(const GURL& from_url,
+                                                    const GURL& target_url);

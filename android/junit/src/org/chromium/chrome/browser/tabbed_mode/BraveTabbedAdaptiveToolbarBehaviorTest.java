@@ -35,8 +35,10 @@ import org.chromium.chrome.browser.browser_controls.BrowserControlsVisibilityMan
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.glic.toolbar_button.GlicButtonDelegate;
 import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.preferences.ProfilePreferenceKeys;
+import org.chromium.chrome.browser.profiles.ProfileSharedPreferences;
+import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
 import org.chromium.chrome.browser.tab_group_suggestion.toolbar.GroupSuggestionsButtonController;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
@@ -100,12 +102,13 @@ public class BraveTabbedAdaptiveToolbarBehaviorTest {
         AdaptiveToolbarBehavior.sValidButtons.clear();
         ChromeSharedPreferences.getInstance()
                 .removeKey(BravePreferenceKeys.BRAVE_TAB_GROUPS_FEATURE_ENABLED);
-        ChromeSharedPreferences.getInstance().removeKey(ChromePreferenceKeys.BOTTOM_BAR_ENABLED);
+        ProfileSharedPreferences.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN)
+                .removeKey(ProfilePreferenceKeys.BOTTOM_BAR_ENABLED);
     }
 
     private static void enableBottomBar() {
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(ChromePreferenceKeys.BOTTOM_BAR_ENABLED, true);
+        ProfileSharedPreferences.getForProfileToken(ProfileTokenProvider.DEFAULT_PROFILE_TOKEN)
+                .writeBoolean(ProfilePreferenceKeys.BOTTOM_BAR_ENABLED, true);
     }
 
     @Test

@@ -5,19 +5,14 @@
 
 substitutions:
   - description: |-
-      Skip the capturing-only Intent Picker handling while
-      kPwaNavigationCapturing is off.
+      Skip the capturing-only Intent Picker handling.
 
-      Upstream inlined the flag as launched, leaving only the display mode check
-      on this branch.
+      Brave keeps navigation capturing off.
     regex:
-      re_pattern: '(if\s*\()(WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture\()'
-      replace:
-        '\1base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)
-        &&\n      \2'
-
-  - description: Make kPwaNavigationCapturing available.
-    add_include:
-      header:
-        - base/feature_list.h
-        - content/public/common/content_features.h
+      pattern: |-
+        if (WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+                  display_mode)) {
+      replace: |-
+        if (/* DISABLES CODE */ (false) &&
+              WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+                  display_mode)) {

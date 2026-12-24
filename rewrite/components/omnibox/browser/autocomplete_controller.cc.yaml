@@ -37,7 +37,8 @@ substitutions:
     preempt_function_impl:
       function_name: AutocompleteController::ShouldRunProvider
       code: |-
-        if (auto run = BraveShouldRunProvider(provider, input_,
-                                              template_url_service_)) {
+        if (auto run = BraveShouldRunProvider(
+                provider, input_, template_url_service_,
+                provider_client_->IsOffTheRecord())) {
           return *run;
         }

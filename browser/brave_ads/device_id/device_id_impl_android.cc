@@ -16,8 +16,8 @@ namespace brave_ads {
 
 // static
 void DeviceIdImpl::GetRawDeviceId(DeviceIdCallback callback) {
-  JNIEnv* env = base::android::AttachCurrentThread();
-  base::android::ScopedJavaLocalRef<jstring> android_id =
+  JNIEnv* env = jni_zero::AttachCurrentThread();
+  jni_zero::ScopedJavaLocalRef<jstring> android_id =
       Java_DeviceIdImplAndroid_getAndroidId(env);
   if (!android_id) {
     return std::move(callback).Run({});

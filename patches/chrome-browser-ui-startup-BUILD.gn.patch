@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
-index f5ff11912c3e9cdb05f18b0ea7eb27cc1fed65cc..e5e321218e4cd70e6f6e82420ad4fbce69440dcb 100644
+index 740da747082205de70cd7efa2a7daa23c7d66c11..fbd9fbdce2003c4c56a9ba2f20b911eb098db48b 100644
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index f5ff11912c3e9cdb05f18b0ea7eb27cc1fed65cc..e5e321218e4cd70e6f6e82420ad4fbce
  }
  
  source_set("startup") {
-@@ -496,6 +498,7 @@ if (!is_android) {
+@@ -495,6 +497,7 @@ if (!is_android) {
        "//base",
        "//base/test:test_support",
        "//base/version_info",

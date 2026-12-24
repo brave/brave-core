@@ -1,8 +1,8 @@
 diff --git a/components/download/internal/common/download_item_impl.cc b/components/download/internal/common/download_item_impl.cc
-index 75473551d31aede0d7b2594f64f5dde077ec7282..57142e29b25b70d2b53a19402fe90bf82487b16b 100644
+index ddd4e937cd12e4ddf7556d36acb682b546293ada..96e6a2527bca9aa6531ccf60448c862e6ec6f917 100644
 --- a/components/download/internal/common/download_item_impl.cc
 +++ b/components/download/internal/common/download_item_impl.cc
-@@ -2083,8 +2083,8 @@ void DownloadItemImpl::OnDownloadCompleting() {
+@@ -2105,8 +2105,8 @@ void DownloadItemImpl::OnDownloadCompleting() {
            &DownloadFile::RenameAndAnnotate,
            base::Unretained(download_file_.get()), GetTargetFilePath(),
            delegate_->GetApplicationClientIdForFileScanning(),

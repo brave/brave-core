@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/settings.html b/chrome/browser/resources/settings/settings.html
-index af6c743fc72049a9ed83c90329c63ac0629a058b..671a83bf94ac62dd2659b17267317ec28428f336 100644
+index 77c343778606a86995457908b87c1391d3fdc1da..5b20a79450657b9adfd853659d6e423d0dd92c4c 100644
 --- a/chrome/browser/resources/settings/settings.html
 +++ b/chrome/browser/resources/settings/settings.html
 @@ -7,6 +7,7 @@
@@ -7,6 +7,6 @@ index af6c743fc72049a9ed83c90329c63ac0629a058b..671a83bf94ac62dd2659b17267317ec2
    <title>$i18n{settings}</title>
    <base href="chrome://settings">
 +  <link rel="stylesheet" href="chrome://resources/brave/page_specific/settings/settings_loading_shim.css"><link rel="stylesheet" href="chrome://resources/brave/css/nala.css">
-   <link rel="stylesheet" href="chrome://resources/css/md_colors.css">
+   <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
    <style>
      html {

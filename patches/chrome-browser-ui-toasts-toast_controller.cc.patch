@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/toasts/toast_controller.cc b/chrome/browser/ui/toasts/toast_controller.cc
-index 446a8805150a6e7071cc4ee97d373835f3a01203..165155edca5a1a8252cebf56a03ea78d5f5e4c94 100644
+index 89e4b069ab10dade2a9406892edfcdc5ca494703..e0e36fbb36586f90ec499c5f73a57d5440949ef7 100644
 --- a/chrome/browser/ui/toasts/toast_controller.cc
 +++ b/chrome/browser/ui/toasts/toast_controller.cc
-@@ -139,6 +139,11 @@ std::optional<ToastId> ToastController::GetCurrentToastId() const {
+@@ -140,6 +140,11 @@ std::optional<ToastId> ToastController::GetCurrentToastId() const {
  }
  
  bool ToastController::MaybeShowToast(ToastParams params) {

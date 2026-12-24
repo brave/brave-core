@@ -1,8 +1,8 @@
 diff --git a/components/segmentation_platform/public/features.cc b/components/segmentation_platform/public/features.cc
-index 59772e2f568f5369c7add0387349a3cb41c020f3..f886f61ef4507d0f11ce001d0681c11e45d8e115 100644
+index 8bc77cc6b468db7882a0dce15c67a8c7eff85ca5..e26f11d726feae0e64a383c6163bb9101afd5caf 100644
 --- a/components/segmentation_platform/public/features.cc
 +++ b/components/segmentation_platform/public/features.cc
-@@ -11,9 +11,9 @@
+@@ -12,9 +12,9 @@
  
  namespace segmentation_platform::features {
  
@@ -14,7 +14,7 @@ index 59772e2f568f5369c7add0387349a3cb41c020f3..f886f61ef4507d0f11ce001d0681c11e
  
  BASE_FEATURE(kSegmentationPlatformUkmEngine,
  
-@@ -73,7 +73,7 @@ const base::FeatureParam<bool>
+@@ -74,7 +74,7 @@ const base::FeatureParam<bool>
  BASE_FEATURE(kSegmentationDefaultReportingSegments,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -23,7 +23,7 @@ index 59772e2f568f5369c7add0387349a3cb41c020f3..f886f61ef4507d0f11ce001d0681c11e
  
  BASE_FEATURE(kSegmentationPlatformTabletProductivityUser,
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -99,7 +99,7 @@ BASE_FEATURE(kSegmentationPlatformAndroidHomeModuleRanker,
+@@ -100,7 +100,7 @@ BASE_FEATURE(kSegmentationPlatformAndroidHomeModuleRanker,
  BASE_FEATURE(kSegmentationPlatformAndroidHomeModuleRankerV2,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -32,7 +32,7 @@ index 59772e2f568f5369c7add0387349a3cb41c020f3..f886f61ef4507d0f11ce001d0681c11e
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enabled only on iOS to improve startup performance of the module ranker.
-@@ -199,7 +199,7 @@ constexpr base::FeatureParam<int> kMaxDefaultBrowserMagicStackIosImpressions{
+@@ -206,7 +206,7 @@ constexpr base::FeatureParam<int> kMaxDefaultBrowserMagicStackIosImpressions{
      "max_default_browser_magic_stack_ios_impressions",
      /*default_value=*/6};
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/elevation_service/BUILD.gn b/chrome/elevation_service/BUILD.gn
-index 0ce72b243f2460ef0bbf353b20d5cd8010b17972..0d177f64db9f32686f2f855f4bab7c0e8548d511 100644
+index 0d6230bff1a8427214194b33a3b436e302a09d30..8e77018e537fd8388281a4750c8e2e0a668d5d07 100644
 --- a/chrome/elevation_service/BUILD.gn
 +++ b/chrome/elevation_service/BUILD.gn
 @@ -10,7 +10,9 @@ import("//testing/libfuzzer/fuzzer_test.gni")
@@ -13,7 +13,7 @@ index 0ce72b243f2460ef0bbf353b20d5cd8010b17972..0d177f64db9f32686f2f855f4bab7c0e
  
    writes_tlb = true
  }
-@@ -69,6 +71,7 @@ source_set("lib") {
+@@ -70,6 +72,7 @@ source_set("lib") {
      "//content/public/common:static_switches",
      "//third_party/zlib/google:zip",
    ]

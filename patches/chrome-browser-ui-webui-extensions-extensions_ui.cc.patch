@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/extensions/extensions_ui.cc b/chrome/browser/ui/webui/extensions/extensions_ui.cc
-index 94c66bc85e205ca14e282acaf66fb54745f6d9f9..4d3c5bcdf848787d9845b25f2ce94f4f4e4fa0d9 100644
+index a9e38fe6bb532bb01d63cee1500556fb572d5367..95e4f9f73b234dbc489d4b725c2a7fcc60a2084c 100644
 --- a/chrome/browser/ui/webui/extensions/extensions_ui.cc
 +++ b/chrome/browser/ui/webui/extensions/extensions_ui.cc
-@@ -126,7 +126,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
+@@ -127,7 +127,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
        {"appsTitle", IDS_EXTENSIONS_APPS_TITLE},
        {"noExtensionsOrApps", IDS_EXTENSIONS_NO_INSTALLED_ITEMS},
        {"noDescription", IDS_EXTENSIONS_NO_DESCRIPTION},
@@ -11,7 +11,7 @@ index 94c66bc85e205ca14e282acaf66fb54745f6d9f9..4d3c5bcdf848787d9845b25f2ce94f4f
        {"extensionWebsite", IDS_EXTENSIONS_ITEM_EXTENSION_WEBSITE},
        {"dropToInstall", IDS_EXTENSIONS_INSTALL_DROP_TARGET},
        {"editSitePermissionsAllowAllExtensions",
-@@ -259,7 +259,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
+@@ -260,7 +260,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
        {"itemSourcePolicy", IDS_EXTENSIONS_ITEM_SOURCE_POLICY},
        {"itemSourceSideloaded", IDS_EXTENSIONS_ITEM_SOURCE_SIDELOADED},
        {"itemSourceUnpacked", IDS_EXTENSIONS_ITEM_SOURCE_UNPACKED},
@@ -20,9 +20,9 @@ index 94c66bc85e205ca14e282acaf66fb54745f6d9f9..4d3c5bcdf848787d9845b25f2ce94f4f
        {"itemVersion", IDS_EXTENSIONS_ITEM_VERSION},
        {"itemReloaded", IDS_EXTENSIONS_ITEM_RELOADED},
        {"itemReloading", IDS_EXTENSIONS_ITEM_RELOADING},
-@@ -549,6 +549,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
-                                             ? "webui-refresh-2026"
-                                             : "");
+@@ -546,6 +546,7 @@ content::WebUIDataSource* CreateAndAddExtensionsSource(Profile* profile,
+           l10n_util::GetStringUTF16(IDS_SHORT_PRODUCT_OS_NAME)));
+ #endif  // BUILDFLAG(IS_CHROMEOS)
  
 +  BraveAddExtensionsResources(source, profile);
    return source;

@@ -584,7 +584,6 @@ are declared in tools/grit/grit_args.gni.
         </if>
       <if expr="not use_titlecase">
         </if>
-
       <if expr="use_titlecase">
         </if>
       <if expr="not use_titlecase">
@@ -803,10 +802,6 @@ are declared in tools/grit/grit_args.gni.
       <if expr="not use_titlecase">
         </if>
 
-      <if expr="use_titlecase">
-          </if>
-        <if expr="not use_titlecase">
-                </if>
       <if expr="not use_titlecase">
         </if>
       <if expr="use_titlecase">
@@ -886,9 +881,6 @@ are declared in tools/grit/grit_args.gni.
         </if>
 
       <if expr="use_titlecase">
-        </if>
-
-      <if expr="is_win or is_macosx or is_linux or is_chromeos">
         </if>
 
       <if expr="not is_chromeos and not is_android">
@@ -1103,7 +1095,6 @@ are declared in tools/grit/grit_args.gni.
    <message name="IDS_INCOGNITO_PROFILE_MENU_TITLE" desc="The title of the Private version of profile menu.">
       Private
     </message>
-
     <message name="IDS_INCOGNITO_CLEAR_BROWSING_DATA_DIALOG_PRIMARY_TEXT" desc="The primary text of the delete browsing data dialog which is shown in Private when users invokes a delete browsing data action in Private. The text describes how Private users can delete the browsing data by closing all Private windows.">
       To delete data, close all Private windows
     </message>

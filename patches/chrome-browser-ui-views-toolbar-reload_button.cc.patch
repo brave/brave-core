@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/toolbar/reload_button.cc b/chrome/browser/ui/views/toolbar/reload_button.cc
+index ce3fdbb8d99469d172634b7a79272f42be135832..e97a25d852714d46d4dde9789f550ccfcc36d893 100644
+--- a/chrome/browser/ui/views/toolbar/reload_button.cc
++++ b/chrome/browser/ui/views/toolbar/reload_button.cc
+@@ -215,7 +215,7 @@ std::unique_ptr<ui::SimpleMenuModel> ReloadButton::CreateMenuModel() {
+ }
+ 
+ void ReloadButton::SetVisibleMode(Mode mode) {
+-  const bool play_animation = !ui::TouchUiController::Get()->touch_ui() &&
++  const bool play_animation = /* DISABLES CODE */ (false) && !ui::TouchUiController::Get()->touch_ui() &&
+                               animate_transitions_ && GetColorProvider();
+ 
+   switch (mode) {

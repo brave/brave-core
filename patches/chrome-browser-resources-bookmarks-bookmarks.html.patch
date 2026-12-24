@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/bookmarks/bookmarks.html b/chrome/browser/resources/bookmarks/bookmarks.html
-index daca06e3af28fb16213a10d44a0a18959089ce60..28df86dff374785e5666fccad89b48e12215fb37 100644
+index 7cd918b091006fc4265dd7064d41c3bd139e29da..c99bad99647aff5754eab17d55f1f57406a73f99 100644
 --- a/chrome/browser/resources/bookmarks/bookmarks.html
 +++ b/chrome/browser/resources/bookmarks/bookmarks.html
-@@ -156,6 +156,7 @@
+@@ -148,6 +148,7 @@
         //chrome/browser/ui/views/bookmarks/bookmark_drag_drop_views.cc:DragImageSpec,
         //chrome/browser/resources/bookmarks/dnd_manager.ts:DragImageSpec) */
    </style>

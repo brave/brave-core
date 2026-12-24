@@ -35,8 +35,7 @@ BraveBookmarkContextMenuController::BraveBookmarkContextMenuController(
     BrowserWindowInterface* browser,
     Profile* profile,
     BookmarkLaunchLocation opened_from,
-    const std::vector<
-        raw_ptr<const bookmarks::BookmarkNode, DanglingUntriaged>>& selection,
+    const Selection& selection,
     bool can_paste)
     : BookmarkContextMenuController(parent_window,
                                     delegate,

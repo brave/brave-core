@@ -376,7 +376,7 @@ public protocol WebViewProxy: AnyObject {
   var frame: CGRect { get }
   var isKeyboardVisible: Bool { get }
   var obscuredInsets: UIEdgeInsets { get set }
-  func setMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets)
+  func updateMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets)
   func overrideLayoutParameters(
     obscuredInsets: UIEdgeInsets,
     minimumViewportInset: UIEdgeInsets,

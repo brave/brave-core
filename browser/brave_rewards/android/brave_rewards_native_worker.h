@@ -13,7 +13,6 @@
 #include <string>
 #include <vector>
 
-#include "base/android/jni_weak_ref.h"
 #include "base/containers/flat_map.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -22,6 +21,7 @@
 #include "brave/components/brave_rewards/content/rewards_notification_service_observer.h"
 #include "brave/components/brave_rewards/content/rewards_service_observer.h"
 #include "brave/components/brave_rewards/core/mojom/rewards.mojom.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 class Profile;
 
@@ -44,7 +44,7 @@ class BraveRewardsNativeWorker
       public brave_rewards::RewardsNotificationServiceObserver {
  public:
   BraveRewardsNativeWorker(JNIEnv* env,
-                           const base::android::JavaRef<jobject>& obj,
+                           const jni_zero::JavaRef<jobject>& obj,
                            Profile& profile);
   ~BraveRewardsNativeWorker() override;
 
@@ -61,13 +61,13 @@ class BraveRewardsNativeWorker
   bool ShouldShowSelfCustodyInvite(JNIEnv* env);
 
   void CreateRewardsWallet(JNIEnv* env,
-                           const base::android::JavaRef<jstring>& country_code);
+                           const jni_zero::JavaRef<jstring>& country_code);
 
   void GetRewardsParameters(JNIEnv* env);
 
   double GetVbatDeadline(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetPayoutStatus(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetPayoutStatus(JNIEnv* env);
 
   void GetUserType(JNIEnv* env);
 
@@ -75,44 +75,43 @@ class BraveRewardsNativeWorker
 
   void GetPublisherInfo(JNIEnv* env,
                         int tabId,
-                        const base::android::JavaRef<jstring>& host);
+                        const jni_zero::JavaRef<jstring>& host);
 
-  base::android::ScopedJavaLocalRef<jstring> GetWalletBalance(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetWalletBalance(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetExternalWalletType(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetExternalWalletType(JNIEnv* env);
 
   void GetAdsAccountStatement(JNIEnv* env);
 
   bool CanConnectAccount(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jdoubleArray> GetTipChoices(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jdoubleArray> GetTipChoices(JNIEnv* env);
 
   double GetWalletRate(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetPublisherURL(JNIEnv* env,
-                                                             uint64_t tabId);
+  jni_zero::ScopedJavaLocalRef<jstring> GetPublisherURL(JNIEnv* env,
+                                                        uint64_t tabId);
 
-  base::android::ScopedJavaLocalRef<jstring> GetPublisherFavIconURL(
-      JNIEnv* env,
-      uint64_t tabId);
+  jni_zero::ScopedJavaLocalRef<jstring> GetPublisherFavIconURL(JNIEnv* env,
+                                                               uint64_t tabId);
 
-  base::android::ScopedJavaLocalRef<jstring> GetPublisherName(JNIEnv* env,
-                                                              uint64_t tabId);
+  jni_zero::ScopedJavaLocalRef<jstring> GetPublisherName(JNIEnv* env,
+                                                         uint64_t tabId);
   // Starts the device-attestation flow to solve a scheduled captcha. The Play
   // Integrity token is fetched on the Java side, which then calls back into
   // AttestPaymentId().
   void StartAttestation(JNIEnv* env,
-                        const base::android::JavaRef<jstring>& captcha_id,
-                        const base::android::JavaRef<jstring>& payment_id);
+                        const jni_zero::JavaRef<jstring>& captcha_id,
+                        const jni_zero::JavaRef<jstring>& payment_id);
   void AttestPaymentId(JNIEnv* env,
-                       const base::android::JavaRef<jstring>& captcha_id,
-                       const base::android::JavaRef<jstring>& payment_id,
-                       const base::android::JavaRef<jstring>& integrity_token,
-                       const base::android::JavaRef<jstring>& unique_value,
-                       const base::android::JavaRef<jstring>& package_name);
+                       const jni_zero::JavaRef<jstring>& captcha_id,
+                       const jni_zero::JavaRef<jstring>& payment_id,
+                       const jni_zero::JavaRef<jstring>& integrity_token,
+                       const jni_zero::JavaRef<jstring>& unique_value,
+                       const jni_zero::JavaRef<jstring>& package_name);
 
-  base::android::ScopedJavaLocalRef<jstring> GetPublisherId(JNIEnv* env,
-                                                            uint64_t tabId);
+  jni_zero::ScopedJavaLocalRef<jstring> GetPublisherId(JNIEnv* env,
+                                                       uint64_t tabId);
 
   int GetPublisherPercent(JNIEnv* env, uint64_t tabId);
 
@@ -125,21 +124,20 @@ class BraveRewardsNativeWorker
   void RemovePublisherFromMap(JNIEnv* env, uint64_t tabId);
 
   void Donate(JNIEnv* env,
-              const base::android::JavaRef<jstring>& publisher_key,
+              const jni_zero::JavaRef<jstring>& publisher_key,
               double amount,
               bool recurring);
 
   void GetAllNotifications(JNIEnv* env);
 
-  void DeleteNotification(
-      JNIEnv* env,
-      const base::android::JavaRef<jstring>& notification_id);
+  void DeleteNotification(JNIEnv* env,
+                          const jni_zero::JavaRef<jstring>& notification_id);
 
   void GetRecurringDonations(JNIEnv* env);
 
   bool IsCurrentPublisherInRecurrentDonations(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& publisher);
+      const jni_zero::JavaRef<jstring>& publisher);
 
   void GetReconcileStamp(JNIEnv* env);
 
@@ -147,10 +145,10 @@ class BraveRewardsNativeWorker
 
   double GetPublisherRecurrentDonationAmount(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& publisher);
+      const jni_zero::JavaRef<jstring>& publisher);
 
   void RemoveRecurring(JNIEnv* env,
-                       const base::android::JavaRef<jstring>& publisher);
+                       const jni_zero::JavaRef<jstring>& publisher);
 
   int GetAdsPerHour(JNIEnv* env);
 
@@ -162,12 +160,12 @@ class BraveRewardsNativeWorker
 
   void AcceptTermsOfServiceUpdate(JNIEnv* env);
 
-  base::android::ScopedJavaLocalRef<jstring> GetCountryCode(JNIEnv* env);
+  jni_zero::ScopedJavaLocalRef<jstring> GetCountryCode(JNIEnv* env);
 
   void GetAvailableCountries(JNIEnv* env);
 
   void GetPublisherBanner(JNIEnv* env,
-                          const base::android::JavaRef<jstring>& publisher_key);
+                          const jni_zero::JavaRef<jstring>& publisher_key);
 
   void GetPublishersVisitedCount(JNIEnv* env);
 
@@ -176,7 +174,7 @@ class BraveRewardsNativeWorker
   void DisconnectWallet(JNIEnv* env);
 
   void RefreshPublisher(JNIEnv* env,
-                        const base::android::JavaRef<jstring>& publisher_key);
+                        const jni_zero::JavaRef<jstring>& publisher_key);
 
   void RecordPanelTrigger(JNIEnv* env);
 
@@ -260,7 +258,7 @@ class BraveRewardsNativeWorker
 
   void OnGetAdsAccountStatement(brave_ads::mojom::StatementInfoPtr statement);
 
-  JavaObjectWeakGlobalRef weak_java_brave_rewards_native_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_rewards_native_worker_;
   raw_ptr<brave_rewards::RewardsService> brave_rewards_service_ = nullptr;
   raw_ptr<brave_adaptive_captcha::BraveAdaptiveCaptchaService>
       adaptive_captcha_service_ = nullptr;

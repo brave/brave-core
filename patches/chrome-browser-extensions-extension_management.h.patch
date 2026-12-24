@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/extensions/extension_management.h b/chrome/browser/extensions/extension_management.h
-index 48a21d700adfd3bd43643132b2e0b489f1417eee..9a910b4c1b8837fc08c8b4c26da7883f75e373c0 100644
+index dab4dd992a6f07fd11042ff203d0acab6bbdc6e6..d91aaabe7df0cfd1922222691000b711f2c3631a 100644
 --- a/chrome/browser/extensions/extension_management.h
 +++ b/chrome/browser/extensions/extension_management.h
-@@ -291,6 +291,7 @@ class ExtensionManagement : public KeyedService,
+@@ -292,6 +292,7 @@ class ExtensionManagement : public KeyedService,
    }
  
   private:
 +  friend class BraveExtensionManagement;
-   using SettingsIdMap =
-       base::flat_map<ExtensionId,
-                      std::unique_ptr<internal::IndividualSettings>>;
+   // Refresh() inserts policy-listed IDs one at a time, and enterprise policies
+   // (e.g. ExtensionInstallBlocklist) can list thousands. flat_map inserts are
+   // O(n), making that O(n^2) on the startup path. Iteration order is not

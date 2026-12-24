@@ -228,16 +228,7 @@ suite('BraveAppearanceToolbar', () => {
   // The toolbar reads the page visibility once, when it is created.
   async function createToolbarWithHomeButtonVisibility(visible: boolean) {
     const original = pageVisibility
-    resetPageVisibilityForTesting({
-      appearance: {
-        bookmarksBar: true,
-        homeButton: visible,
-        hoverCard: true,
-        pageZoom: true,
-        setTheme: true,
-        sidePanel: true,
-      },
-    })
+    resetPageVisibilityForTesting({...original, homeButton: visible})
     try {
       await createToolbar()
     } finally {
@@ -300,6 +291,13 @@ suite('BraveAppearanceToolbar', () => {
     prefsProxy.fakeApi.sendPrefChanges([{key: autocompleteKey, value: false}])
     await microtasksFinished()
     assertFalse(!!getHistoryCheckbox())
+  })
+
+  test('the home button toggle is visible', () => {
+    const toggle = toolbar.shadowRoot.querySelector<SettingsToggleButtonElement>(
+        'settings-toggle-button[pref-key="browser.show_home_button"]')
+    assertTrue(!!toggle)
+    assertFalse(toggle.hidden)
   })
 
   test('the compact mode toggle follows the browser', async () => {

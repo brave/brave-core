@@ -1,8 +1,8 @@
 diff --git a/services/device/public/cpp/device_features.cc b/services/device/public/cpp/device_features.cc
-index 3de6bb5e98b2c6651dddc918a7b90003249ac4b0..c1d0208b614d9d72a5629a6c38671b9e6460d292 100644
+index 3661e4adb9096974d71fcae95d67a5a0b141ee15..2e99a90081d4952425ca466b443ba965cca916a5 100644
 --- a/services/device/public/cpp/device_features.cc
 +++ b/services/device/public/cpp/device_features.cc
-@@ -18,8 +18,8 @@ namespace features {
+@@ -24,8 +24,8 @@ namespace features {
  BASE_FEATURE(kGenericSensorExtraClasses, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables an Allow/Ask/Block set of default permissions for sensors.
@@ -13,7 +13,7 @@ index 3de6bb5e98b2c6651dddc918a7b90003249ac4b0..c1d0208b614d9d72a5629a6c38671b9e
  
  // Makes "ask" the initial default setting for sensors, instead of "allow".
  // Only takes effect when `kSensorsAllowAskBlockPermissionModel` is also
-@@ -117,9 +117,9 @@ BASE_FEATURE(kSerialUsbDisplayNameWin, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -138,9 +138,9 @@ BASE_FEATURE(kSerialIoHandlerWinCancelIoEx, base::FEATURE_ENABLED_BY_DEFAULT);
  // the operating system's location API or our network-based provider
  // as the source of location data for Geolocation API.
  #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
@@ -25,3 +25,11 @@ index 3de6bb5e98b2c6651dddc918a7b90003249ac4b0..c1d0208b614d9d72a5629a6c38671b9e
  #endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
  
  #if BUILDFLAG(IS_ANDROID)
+@@ -221,6 +221,7 @@ bool IsWindowsLocationPlatformSupported() {
+ // have no NetworkManager access, so the network provider is limited to IP-based
+ // location there.
+ bool ShouldPreferLocationPortal() {
++  if (/* DISABLES CODE */ (true)) return false;
+ #if BUILDFLAG(USE_DBUS)
+   return base::nix::GetAppSandbox() != base::nix::AppSandbox::kNone;
+ #else

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index 48f5bf879114429be5fc00e32bd58ea9a35b655b..6baac987920a676b58f4d2d77db1daac2d9bf4d4 100644
+index 67fca5e3a0b9a991071b82efb67cc355377ce855..8f7935462edcb860236c1c0faf7f5f8bb1400380 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
-@@ -518,6 +518,8 @@ void Tab::Layout(PassKey) {
+@@ -514,6 +514,8 @@ void Tab::Layout(PassKey) {
    // indicator, but visually it will be smaller at kFaviconSize wide.
    gfx::Rect favicon_bounds(start, contents_rect.y(), 0, 0);
    if (showing_icon_) {
@@ -11,7 +11,7 @@ index 48f5bf879114429be5fc00e32bd58ea9a35b655b..6baac987920a676b58f4d2d77db1daac
      if (center_icon_) {
        // When centering the favicon, the favicon is allowed to escape the normal
        // contents rect.
-@@ -618,6 +620,12 @@ void Tab::Layout(PassKey) {
+@@ -613,6 +615,12 @@ void Tab::Layout(PassKey) {
      int title_right = contents_rect.right();
      if (showing_alert_indicator_) {
        title_right = alert_indicator_button_->x() - after_title_padding;
@@ -24,7 +24,7 @@ index 48f5bf879114429be5fc00e32bd58ea9a35b655b..6baac987920a676b58f4d2d77db1daac
      } else if (showing_close_button_) {
        // Allow the title to overlay the close button's empty border padding.
        title_right = close_x - after_title_padding;
-@@ -797,7 +805,7 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -790,7 +798,7 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
    // Close tab on middle click, but only if the button is released over the tab
    // (normal windows behavior is to discard presses of a UI element where the
    // releases happen off the element).
@@ -33,7 +33,7 @@ index 48f5bf879114429be5fc00e32bd58ea9a35b655b..6baac987920a676b58f4d2d77db1daac
      if (HitTestPoint(event.location())) {
        controller_->CloseTab(this, CloseTabSource::kFromMouse);
      } else if (closing_) {
-@@ -906,7 +914,7 @@ void Tab::OnGestureEvent(ui::GestureEvent* event) {
+@@ -899,7 +907,7 @@ void Tab::OnGestureEvent(ui::GestureEvent* event) {
  gfx::Size Tab::CalculatePreferredSize(
      const views::SizeBounds& available_size) const {
    return gfx::Size(GetTabSizeInfo().standard_width,
@@ -42,7 +42,7 @@ index 48f5bf879114429be5fc00e32bd58ea9a35b655b..6baac987920a676b58f4d2d77db1daac
  }
  
  void Tab::PaintChildren(const views::PaintInfo& info) {
-@@ -1280,7 +1288,7 @@ void Tab::UpdateIconVisibility() {
+@@ -1268,7 +1276,7 @@ void Tab::UpdateIconVisibility() {
    showing_icon_ = showing_alert_indicator_ = false;
    extra_alert_indicator_padding_ = false;
  

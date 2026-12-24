@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/android/context_menu_helper.h b/chrome/browser/ui/android/context_menu_helper.h
-index ff43283bb65507515ef4f1b2757a2e401ce5a386..aa3cb67742ea2019e94d583942329f5009e119b5 100644
+index ae7dc298029aa99f356b81101bdfd9daa0db2a23..eb686db2841984053fff44dd5ed36858552a59db 100644
 --- a/chrome/browser/ui/android/context_menu_helper.h
 +++ b/chrome/browser/ui/android/context_menu_helper.h
-@@ -17,11 +17,11 @@
- #include "extensions/buildflags/buildflags.h"
+@@ -16,11 +16,11 @@
  #include "mojo/public/cpp/bindings/associated_remote.h"
+ #include "third_party/jni_zero/jni_zero.h"
  
 -#if BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)

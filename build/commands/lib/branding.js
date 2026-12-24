@@ -524,6 +524,23 @@ const update = () => {
       'java',
       'res',
     )
+    const androidBookmarksResSource = path.join(
+      config.braveCoreDir,
+      'browser',
+      'bookmarks',
+      'android',
+      'java',
+      'res',
+    )
+    const androidBookmarksResDest = path.join(
+      config.srcDir,
+      'chrome',
+      'browser',
+      'bookmarks',
+      'android',
+      'java',
+      'res',
+    )
     const androidDownloadInternalResSource = path.join(
       config.braveCoreDir,
       'browser',
@@ -575,6 +592,7 @@ const update = () => {
     // Mapping for copying Brave's Android resource into chromium folder.
     const copyAndroidResourceMapping = {
       [androidResSource]: [androidResDest],
+      [androidBookmarksResSource]: [androidBookmarksResDest],
       [androidDownloadInternalResSource]: [androidDownloadInternalResDest],
       [androidIconSource]: [androidIconDest],
       [androidIconBaseSource]: [androidIconBaseDest],

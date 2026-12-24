@@ -14,7 +14,6 @@
 #import "net/base/apple/url_conversions.h"
 
 @interface CRWWebUISchemeHandler (Override)
-- (void)dummy:(NSHTTPURLResponse*)response;
 - (NSHTTPURLResponse*)processResponse:(NSHTTPURLResponse*)response
                               fetcher:(web::URLFetcherBlockAdapter*)fetcher;
 @end
@@ -44,31 +43,9 @@ bool IsBraveAllowedCrossHostSubResource(const GURL& URL) {
 
 }  // namespace
 
-// Override Chromium's `didReceiveResponse
-// So we can replace the responseHeaders with our own,
-// and whatever comes from the server, so WebKit can enforce CSP
-
-#define didReceiveResponse                                                   \
-  didReceiveResponse:[strongSelf processResponse:response fetcher:fetcher]]; \
-        [strongSelf dummy
-
-// Extend the upstream same-origin guard’s allow-list. Upstream sets
-// isSharedResourceRequest = true when the URL is chrome://resources so the
-// cross-origin SchemeHostPort check is skipped. This macro widens that
-// admission to also cover URLs accepted by IsBraveAllowedCrossHostSubResource,
-// treating them as shared resources (e.g. chrome://image, chrome://favicon2,
-// and registered chrome-untrusted:// WebUI iframes).
-#define DomainIs(host) DomainIs(host) || IsBraveAllowedCrossHostSubResource(URL)
-
 #include <ios/web/webui/crw_web_ui_scheme_handler.mm>
 
-#undef DomainIs
-#undef didReceiveResponse
-
 @implementation CRWWebUISchemeHandler (Override)
-- (void)dummy:(NSHTTPURLResponse*)response {
-}
-
 // Modify the `response` to add the headers from the `fetcher`
 // to enable CSPs
 // Chromium hard-codes headers which is wrong:

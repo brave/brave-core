@@ -414,8 +414,9 @@ void TestBase::FlushImmediateTasks() {
   // `base::SequenceBound` always posts a completion reply to the calling
   // sequence, even for fire-and-forget calls with `base::DoNothing`. Those
   // replies arrive with a 0ms delay and must be flushed so that callers see
-  // only genuinely scheduled tasks.
-  task_environment_.FastForwardBy(base::TimeDelta());
+  // only genuinely scheduled tasks. `FastForwardBy()` hangs when called from
+  // inside `base::test::RunUntil()`.
+  task_environment_.RunUntilIdle();
 }
 
 }  // namespace brave_ads::test

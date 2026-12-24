@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/autofill/chrome_autofill_client.cc b/chrome/browser/ui/autofill/chrome_autofill_client.cc
-index 653756788df6982e0e08fb7d9c9c92c0d843d2cd..80513ca4a0327ae85f5b02385aa10971abbfdc20 100644
+index 7527b384fa8ec70c236b7298ba75a5e6caf8c829..38f6f53dae1192b5a81207ee997c53ca6a801a76 100644
 --- a/chrome/browser/ui/autofill/chrome_autofill_client.cc
 +++ b/chrome/browser/ui/autofill/chrome_autofill_client.cc
 @@ -345,6 +345,12 @@ void ShowEmailVerificationSettings(

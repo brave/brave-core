@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
-index 9e8523ea452d31c56e1109ef18818e210889e5ee..f8c26955d51b7bab0fa60b13f9a43ccfc6abca04 100644
+index 6eedc975e2f9d4b5dee7dfb22cb92337d9ed0ab6..6dba18862d8d0a9dfec154d03c0112bc174ad7b2 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
-@@ -107,7 +107,7 @@ void ImportDataHandler::StartImport(
+@@ -374,7 +374,7 @@ void ImportDataHandler::StartImport(
                      base::Value(kImportStatusInProgress));
    import_did_succeed_ = false;
  
@@ -11,7 +11,7 @@ index 9e8523ea452d31c56e1109ef18818e210889e5ee..f8c26955d51b7bab0fa60b13f9a43ccf
    importer_host_->set_observer(this);
    Profile* profile = Profile::FromWebUI(web_ui());
    importer_host_->StartImportSettings(source_profile, profile, imported_items,
-@@ -150,6 +150,7 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
+@@ -417,6 +417,7 @@ void ImportDataHandler::HandleImportData(const base::ListValue& args) {
    if (*type_dict.FindBool(prefs::kImportDialogSearchEngine)) {
      selected_items |= user_data_importer::SEARCH_ENGINES;
    }
@@ -19,7 +19,7 @@ index 9e8523ea452d31c56e1109ef18818e210889e5ee..f8c26955d51b7bab0fa60b13f9a43ccf
  
    const user_data_importer::SourceProfile& source_profile =
        importer_list_->GetSourceProfileAt(browser_index);
-@@ -232,6 +233,7 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
+@@ -500,6 +501,7 @@ void ImportDataHandler::SendBrowserProfileData(const std::string& callback_id) {
          "autofillFormData",
          (browser_services & user_data_importer::AUTOFILL_FORM_DATA) != 0);
  

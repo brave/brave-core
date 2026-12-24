@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/tools/bundle_js.gni b/ui/webui/resources/tools/bundle_js.gni
-index f7d7a142c79297557808a0b298e0314236b030ce..075dee4401ff45d8b4164cebfe0a8f6fda53837c 100644
+index 08f1e0cf52a10081f69d46742846a82af8749576..a469ae07090981cf8c250e1858249a2bdd60f02a 100644
 --- a/ui/webui/resources/tools/bundle_js.gni
 +++ b/ui/webui/resources/tools/bundle_js.gni
 @@ -2,6 +2,7 @@
@@ -24,22 +24,17 @@ index f7d7a142c79297557808a0b298e0314236b030ce..075dee4401ff45d8b4164cebfe0a8f6f
      if (defined(invoker.excludes)) {
        args += [ "--exclude" ] + invoker.excludes
      }
-@@ -114,6 +122,10 @@ template("bundle_js") {
-       external_paths += [ "chrome://resources/polymer/v3_0/|$polymer_path" ]
-     }
-     external_paths += [ "//resources/polymer/v3_0/|$polymer_path" ]
-+    if (is_chrome_untrusted) {
-+      external_paths +=
-+          brave_resource_tools_extra_external_paths_chrome_untrusted
-+    }
- 
-     lit_path = rebase_path("${root_gen_dir}/third_party/lit/v3_0/minified/",
-                            root_build_dir)
-@@ -126,6 +138,7 @@ template("bundle_js") {
+@@ -128,8 +136,13 @@ template("bundle_js") {
      ]
  
      if (!is_chrome_untrusted) {
 +      external_paths += brave_resource_tools_extra_external_paths
        external_paths += [ "chrome://resources/|$resources_path" ]
      }
++    if (is_chrome_untrusted) {
++      external_paths +=
++          brave_resource_tools_extra_external_paths_chrome_untrusted
++    }
      external_paths += [
+       "//resources/|$resources_path",
+       "ui/webui/resources/|$resources_path",

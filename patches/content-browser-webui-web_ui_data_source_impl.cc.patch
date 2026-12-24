@@ -1,8 +1,8 @@
 diff --git a/content/browser/webui/web_ui_data_source_impl.cc b/content/browser/webui/web_ui_data_source_impl.cc
-index 216b90becb9ab3903f71b7c094ae63ddd4229f0f..82527f5deb3a95dc09c46382de3ebe6155a7f83b 100644
+index a8fe9d2e12a38f9565a226a2deaf4267a05ee9cb..cf53fa69f8f055d9651618f643bbfb1485cc8667 100644
 --- a/content/browser/webui/web_ui_data_source_impl.cc
 +++ b/content/browser/webui/web_ui_data_source_impl.cc
-@@ -362,7 +362,7 @@ void WebUIDataSourceImpl::OverrideContentSecurityPolicy(
+@@ -369,7 +369,7 @@ void WebUIDataSourceImpl::OverrideContentSecurityPolicy(
      network::mojom::CSPDirectiveName directive,
      const std::string& value) {
    CHECK(!resources_frozen_);

@@ -1,24 +1,24 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index 0ba960638e87233162e58813dbd3c67437f3c619..b1a428cca088668bc5d1525c1ba6d35496413e9b 100644
+index 20362e12ae7e9a15af1173e4e537f196f21b70ef..9761ff604990537d49221fd989a6651b54bf98d5 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
-@@ -6173,6 +6173,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
+@@ -6090,6 +6090,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
      candidate_site_for_cookies = net::SiteForCookies(top_frame_site);
    }
  
 +  BRAVE_RENDER_FRAME_HOST_IMPL_COMPUTE_ISOLATION_INFO_INTERNAL
-   std::optional<base::UnguessableToken> nonce =
-       ComputeNonce(is_credentialless, fenced_frame_nonce_for_navigation);
+   std::optional<base::UnguessableToken> nonce = ComputeNonce(is_credentialless);
    return net::IsolationInfo::Create(
-@@ -6184,6 +6185,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
+       request_type, top_frame_origin, frame_origin, candidate_site_for_cookies,
+@@ -6099,6 +6100,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
+ 
  std::optional<base::UnguessableToken> RenderFrameHostImpl::ComputeNonce(
-     bool is_credentialless,
-     std::optional<base::UnguessableToken> fenced_frame_nonce_for_navigation) {
+     bool is_credentialless) {
 +  BRAVE_RENDER_FRAME_HOST_IMPL_COMPUTE_NONCE
-   // If it's a credentialless frame tree, use its nonce even if it's within a
-   // fenced frame tree to maintain the guarantee that a credentialless frame
-   // tree has a unique nonce.
-@@ -11371,6 +11373,7 @@ void RenderFrameHostImpl::CreateNewWindow(
+   // If it's a credentialless frame tree, use its nonce to maintain the
+   // guarantee that a credentialless frame tree has a unique nonce.
+   if (is_credentialless) {
+@@ -11247,6 +11249,7 @@ void RenderFrameHostImpl::CreateNewWindow(
          dom_storage_context, params->session_storage_namespace_id);
    }
  

@@ -23,6 +23,7 @@
 #include "chrome/test/base/chrome_render_view_host_test_harness.h"
 #include "chrome/test/base/testing_profile.h"
 #include "content/public/browser/content_browser_client.h"
+#include "content/public/browser/frame_tree_node_id.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/test/browser_task_environment.h"
@@ -411,9 +412,12 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
 
   AddRedirectResponse(request_url, file_url);
   auto factory = CreateNavigationFactory(handle->GetNavigationId());
+  const content::FrameTreeNodeId frame_tree_node_id =
+      main_rfh()->GetFrameTreeNodeId();
 
   // Mimic the inner proxy authorizing the redirect it is about to synthesize.
-  handle->SetBypassRedirectChecksForNextRedirect(true);
+  content::NavigationHandle::SetBypassRedirectChecksForNextRedirect(
+      frame_tree_node_id, handle->GetNavigationId(), request_url, file_url);
 
   network::TestURLLoaderClient client;
   mojo::Remote<network::mojom::URLLoader> loader;
@@ -427,7 +431,8 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   ASSERT_TRUE(client.has_received_redirect());
   EXPECT_EQ(file_url, client.redirect_info().new_url);
   // The authorization is still pending for the navigation loader.
-  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  EXPECT_TRUE(content::NavigationHandle::HasBypassRedirectChecksForNextRedirect(
+      frame_tree_node_id, handle->GetNavigationId(), request_url, file_url));
 }
 
 TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
@@ -491,13 +496,23 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
           net::MutableNetworkTrafficAnnotationTag(),
           loader.BindNewPipeAndPassReceiver(), client.CreateRemote(), nullptr);
 
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  const GURL file_url("file:///tmp/test_file.html");
+  const GURL other_file_url("file:///tmp/other_file.html");
+  auto has_bypass = [&](const GURL& target_url) {
+    return content::NavigationHandle::HasBypassRedirectChecksForNextRedirect(
+        rfh->GetFrameTreeNodeId(), handle->GetNavigationId(), request.url,
+        target_url);
+  };
 
-  in_progress_request.AuthorizeBypassRedirectChecks();
+  EXPECT_FALSE(has_bypass(file_url));
 
-  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
-  // Consuming resets the flag until authorized again.
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  in_progress_request.AuthorizeBypassRedirectChecks(file_url);
+
+  // The authorization only covers its own redirect, and checking for another
+  // one leaves it pending.
+  EXPECT_FALSE(has_bypass(other_file_url));
+  EXPECT_TRUE(has_bypass(file_url));
+  EXPECT_TRUE(has_bypass(file_url));
 }
 
 }  // namespace

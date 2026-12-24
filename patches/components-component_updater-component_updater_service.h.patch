@@ -1,8 +1,8 @@
 diff --git a/components/component_updater/component_updater_service.h b/components/component_updater/component_updater_service.h
-index 4958a72d6add4f7cde8d35ba71c0c796f3ff0c2f..05d60f3ad874d6dd4a4a89f3cb770e3828764bf9 100644
+index 7e6896ec66d36c18d867b180f36c555de2477dea..361e737efbf6263e15b77e76ecc873af12e42be2 100644
 --- a/components/component_updater/component_updater_service.h
 +++ b/components/component_updater/component_updater_service.h
-@@ -194,6 +194,7 @@ class ComponentUpdateService {
+@@ -186,6 +186,7 @@ class ComponentUpdateService {
    friend class screen_ai::ScreenAIDownloaderNonChromeOS;
    friend class speech::SodaInstallerImpl;
    friend class ::ComponentsHandler;
@@ -10,7 +10,7 @@ index 4958a72d6add4f7cde8d35ba71c0c796f3ff0c2f..05d60f3ad874d6dd4a4a89f3cb770e38
    FRIEND_TEST_ALL_PREFIXES(ComponentInstallerTest, RegisterComponent);
    FRIEND_TEST_ALL_PREFIXES(ComponentUpdaterTest, UpdatesDisabled);
  };
-@@ -208,6 +209,7 @@ class OnDemandUpdater {
+@@ -200,6 +201,7 @@ class OnDemandUpdater {
    enum class Priority { BACKGROUND = 0, FOREGROUND = 1 };
  
    virtual ~OnDemandUpdater() = default;

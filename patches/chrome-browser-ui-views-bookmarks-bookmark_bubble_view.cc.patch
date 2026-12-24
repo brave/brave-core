@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bubble_view.cc b/chrome/browser/ui/views/bookmarks/bookmark_bubble_view.cc
-index 41231d9fe13ceae89572c5b98114132218d392cf..b224b6da94345b858b485cca85aa235c5a7c1e77 100644
+index 5b03020c663aa6e9901aeedf9821301d83cab69f..2d56a492b2ea93850170c4db61f4bb85c238602f 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_bubble_view.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_bubble_view.cc
-@@ -612,6 +612,7 @@ void BookmarkBubbleView::ShowBubble(
+@@ -609,6 +609,7 @@ void BookmarkBubbleView::ShowBubble(views::BubbleAnchor bubble_anchor,
        dialog_model_builder.Build(), bubble_anchor,
        views::BubbleBorder::TOP_RIGHT);
    bookmark_bubble_ = bubble.get();

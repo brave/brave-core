@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h
-index 553d55699e5925ba660ea9f4992e2ecb136cfcfa..a3b9c0ba26cf4ec546586cac4633a15802dda81b 100644
+index f6649cc2382deb3cbd56565265aad65b02692b88..6b9428f1f38e0367a1aa3f0d1d96d61ab1c37907 100644
 --- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h
 +++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h
-@@ -95,6 +95,8 @@ class PinnedActionToolbarButton : public ToolbarButton {
+@@ -91,6 +91,8 @@ class PinnedActionToolbarButton : public ToolbarButton {
      return status_indicator_;
    }
  

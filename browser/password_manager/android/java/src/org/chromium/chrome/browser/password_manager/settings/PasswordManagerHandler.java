@@ -12,7 +12,7 @@ package org.chromium.chrome.browser.password_manager.settings;
 import android.content.Context;
 
 import org.chromium.base.Callback;
-import org.chromium.base.IntStringCallback;
+import org.chromium.base.Callback2;
 import org.chromium.build.annotations.NullMarked;
 
 /**
@@ -66,7 +66,9 @@ public interface PasswordManagerHandler {
      * @param errorCallback is called on failure, with the error message as argument.
      */
     void serializePasswords(
-            String targetPath, IntStringCallback successCallback, Callback<String> errorCallback);
+            String targetPath,
+            Callback2<Integer, String> successCallback,
+            Callback<String> errorCallback);
 
     /**
      * Show the UI that allows to edit saved credentials.

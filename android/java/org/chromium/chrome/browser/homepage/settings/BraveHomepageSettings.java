@@ -19,7 +19,7 @@ public class BraveHomepageSettings extends HomepageSettings {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
 
-        mHomepageManager = HomepageManager.getInstance();
+        mHomepageManager = HomepageManager.getForProfile(getProfile());
         ChromeSwitchPreference homepageSwitch =
                 (ChromeSwitchPreference) findPreference(PREF_HOMEPAGE_SWITCH);
 

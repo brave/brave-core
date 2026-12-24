@@ -1,12 +1,17 @@
 diff --git a/content/browser/renderer_host/navigation_request.h b/content/browser/renderer_host/navigation_request.h
-index d216d7d63cdc756b7d1c8059738961c567284e22..110cd79accd621f16709501481184f8f2778951b 100644
+index f469d3e955f491ff4417aea2e819e482a342a44b..30c6f777dd1740d972dbf4c8c8a32f39d2bbabaf 100644
 --- a/content/browser/renderer_host/navigation_request.h
 +++ b/content/browser/renderer_host/navigation_request.h
-@@ -2041,6 +2041,8 @@ class CONTENT_EXPORT NavigationRequest
+@@ -2058,6 +2058,13 @@ class CONTENT_EXPORT NavigationRequest
    // - Updated upon each server redirect.
    StoragePartition* GetTargetStoragePartition() const;
  
 +  bool BrowsingInstanceSwappedForPageTransition() const override;
++
++  // Returns what `ConsumeBypassRedirectChecksForNextRedirect()` would,
++  // leaving any pending authorization in place.
++  bool HasBypassRedirectChecksForNextRedirect(const GURL& from_url,
++                                              const GURL& target_url);
 +
   private:
    friend class NavigationRequestTest;

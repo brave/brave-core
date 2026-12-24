@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/overlay/BUILD.gn b/chrome/browser/ui/views/overlay/BUILD.gn
-index 61bbfee0ba49637a1f7a99122c4dd43bac30641a..5da0c3010a8e9276bac3ab05b86fbb954378512a 100644
+index c53b56c88522708fd62d5dcfca014391ffaf1d13..a1ea47ea41dcb614f0665fdf4f42f7c33f04648d 100644
 --- a/chrome/browser/ui/views/overlay/BUILD.gn
 +++ b/chrome/browser/ui/views/overlay/BUILD.gn
 @@ -69,6 +69,7 @@ source_set("impl") {

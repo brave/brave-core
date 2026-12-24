@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/public/common/BUILD.gn b/third_party/blink/public/common/BUILD.gn
-index 5b77051d40db436535c773f6c0edbcb7f79e4877..de5637466119945f268447cfe54778eaaaf5a5c0 100644
+index 0694b9d8de30acd0f8b9acd94cc932a1a315a497..c6050618d7f62ba509697894bf8ec56c97d89134 100644
 --- a/third_party/blink/public/common/BUILD.gn
 +++ b/third_party/blink/public/common/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 5b77051d40db436535c773f6c0edbcb7f79e4877..de5637466119945f268447cfe54778ea
  import("//build/buildflag_header.gni")
  import("//build/config/compiler/compiler.gni")
  import("//build/config/features.gni")
-@@ -358,6 +359,7 @@ source_set("headers") {
+@@ -359,6 +360,7 @@ source_set("headers") {
      "//net",
      "//ui/base",
    ]

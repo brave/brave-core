@@ -1,5 +1,5 @@
 diff --git a/components/browser_ui/site_settings/android/BUILD.gn b/components/browser_ui/site_settings/android/BUILD.gn
-index f35cbf2d442ff69be23fc1f08df1d8d393681afa..f646f75211e25c8b8788f5b54e8d591a2ab681d0 100644
+index e5a2a8f35d4d23704fdc2ee880a6b9a1cffc61a0..e9f2dcc9b4f9408e272c3c12814c1acb03b6f50c 100644
 --- a/components/browser_ui/site_settings/android/BUILD.gn
 +++ b/components/browser_ui/site_settings/android/BUILD.gn
 @@ -110,6 +110,7 @@ android_library("java") {
@@ -10,7 +10,7 @@ index f35cbf2d442ff69be23fc1f08df1d8d393681afa..f646f75211e25c8b8788f5b54e8d591a
  
    resources_package = "org.chromium.components.browser_ui.site_settings"
    deps = [
-@@ -154,6 +155,7 @@ android_library("java") {
+@@ -151,6 +152,7 @@ android_library("java") {
      "//ui/android:ui_utils_java",
      "//url:gurl_java",
    ]

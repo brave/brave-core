@@ -11,14 +11,6 @@ import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 import("//ui/webui/webui_features.gni")
 
-source_set("favicon_source_chromium_impl") {
-  sources = [ "favicon_source.cc" ]
-  deps = [
-    "//base",
-    "//brave/components/constants",
-  ]
-}
-
 source_set("brave_webui_source") {
   sources = [
     "brave_webui_source.cc",

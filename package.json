@@ -78,7 +78,7 @@
     "projects": {
       "chrome": {
         "dir": "src",
-        "tag": "161.0.8219.8",
+        "tag": "162.0.8236.1",
         "repository": {
           "url": "https://chromium.googlesource.com/chromium/src.git"
         },

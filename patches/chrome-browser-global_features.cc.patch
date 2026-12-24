@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/global_features.cc b/chrome/browser/global_features.cc
-index 0ed120573a13a4e8f685125be7213c0371200aba..4e5b4245213fc860c405b14021477366178e195a 100644
+index 8d5f501a639c7f72f70c436b8196a9209a57d9fa..3277b36f68787f1ce65b0328367823f7bb7254bb 100644
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
 @@ -11,6 +11,7 @@

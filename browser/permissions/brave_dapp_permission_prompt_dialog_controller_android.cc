@@ -58,13 +58,13 @@ void BraveDappPermissionPromptDialogController::ShowDialog() {
   if (!GetOrCreateJavaObject())
     return;
 
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveDappPermissionPromptDialog_show(env, GetOrCreateJavaObject());
 }
 
 void BraveDappPermissionPromptDialogController::OnPrimaryButtonClicked(
     JNIEnv* env,
-    const base::android::JavaRef<jobjectArray>& account_unique_keys,
+    const jni_zero::JavaRef<JArray<jstring>>& account_unique_keys,
     int permission_lifetime_option) {
   std::vector<std::string> unique_keys;
   base::android::AppendJavaStringArrayToStringVector(env, account_unique_keys,
@@ -105,11 +105,11 @@ void BraveDappPermissionPromptDialogController::OnDialogDismissed(JNIEnv* env) {
 void BraveDappPermissionPromptDialogController::DismissDialog() {
   if (java_object_) {
     Java_BraveDappPermissionPromptDialog_dismissDialog(
-        base::android::AttachCurrentThread(), java_object_);
+        jni_zero::AttachCurrentThread(), java_object_);
   }
 }
 
-base::android::ScopedJavaGlobalRef<jobject>
+jni_zero::ScopedJavaGlobalRef<jobject>
 BraveDappPermissionPromptDialogController::GetOrCreateJavaObject() {
   if (java_object_)
     return java_object_;
@@ -119,7 +119,7 @@ BraveDappPermissionPromptDialogController::GetOrCreateJavaObject() {
     return nullptr;  // No window attached (yet or anymore).
 
   GURL fav_icon_url = GetFavIconURL(web_contents_->GetFaviconURLs());
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   ui::ViewAndroid* view_android = web_contents_->GetNativeView();
   // Pass the origin that receives the grant, so the dialog always shows the
   // site the user is actually granting access to.

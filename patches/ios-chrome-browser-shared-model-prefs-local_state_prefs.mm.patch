@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
-index f8480e701822e7bb9bf61d6a41d40c9cf8f40a3a..36985df2872a078cecc6b369d0afe6b67880fc5a 100644
+index dc521eae66620bdf80b37e781c7272ebb9b0b707..38b7d5dc38d2a1bedbcba4a209ebf4441c912a15 100644
 --- a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
-@@ -348,10 +348,12 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+@@ -361,10 +361,12 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
  
    // Register deprecated prefs.
    RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);

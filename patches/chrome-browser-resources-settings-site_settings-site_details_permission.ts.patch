@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_details_permission.ts b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
-index e47928b72bfc0242daf8aa4661af826ba3efc062..7c9a9c0675c1227cef6958c22321d9d1c53d992d 100644
+index 206d94f4ecd9ea182070c4dc6a6dbe78b6159a92..c9cdd1522d1a9d873e4876f43d6ef14e222d1bee 100644
 --- a/chrome/browser/resources/settings/site_settings/site_details_permission.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
 @@ -505,6 +505,13 @@ export class SiteDetailsPermissionElement extends

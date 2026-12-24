@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/BUILD.gn b/chrome/browser/resources/history/BUILD.gn
-index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22684eb0db 100644
+index ba84a6f03a059f4b60c059ed685e4ca6b6510ff8..107bf376658bb5ddc24ce8e204c17baf1e0ca48f 100644
 --- a/chrome/browser/resources/history/BUILD.gn
 +++ b/chrome/browser/resources/history/BUILD.gn
 @@ -2,6 +2,7 @@

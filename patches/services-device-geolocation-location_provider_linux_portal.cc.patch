@@ -1,0 +1,12 @@
+diff --git a/services/device/geolocation/location_provider_linux_portal.cc b/services/device/geolocation/location_provider_linux_portal.cc
+index 74b6b7b54c8a439b2cf41f32288acc9cb0921a74..891eed4b23cab0232e824de976e0241ab5c13e24 100644
+--- a/services/device/geolocation/location_provider_linux_portal.cc
++++ b/services/device/geolocation/location_provider_linux_portal.cc
+@@ -437,6 +437,7 @@ void LocationProviderLinuxPortal::OnPortalError(
+ 
+ std::unique_ptr<LocationProvider> NewSystemLocationProvider(
+     scoped_refptr<base::SequencedTaskRunner> main_task_runner) {
++  if (/* DISABLES CODE */ (true)) return nullptr;
+   return std::make_unique<LocationProviderLinuxPortal>(
+       std::move(main_task_runner));
+ }

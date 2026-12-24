@@ -7,22 +7,23 @@
 #define BRAVE_BROWSER_BRAVE_VPN_ANDROID_BRAVE_VPN_NATIVE_WORKER_H_
 
 #include <jni.h>
+
 #include <string>
 
-#include "base/android/jni_weak_ref.h"
 #include "base/memory/weak_ptr.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace chrome {
 namespace android {
 class BraveVpnNativeWorker {
  public:
-  BraveVpnNativeWorker(JNIEnv* env, const base::android::JavaRef<jobject>& obj);
+  BraveVpnNativeWorker(JNIEnv* env, const jni_zero::JavaRef<jobject>& obj);
   ~BraveVpnNativeWorker();
 
   BraveVpnNativeWorker(const BraveVpnNativeWorker&) = delete;
   BraveVpnNativeWorker& operator=(const BraveVpnNativeWorker&) = delete;
 
-  void Destroy(JNIEnv* env, const base::android::JavaRef<jobject>& jcaller);
+  void Destroy(JNIEnv* env, const jni_zero::JavaRef<jobject>& jcaller);
 
   void GetTimezonesForRegions(JNIEnv* env);
 
@@ -31,16 +32,16 @@ class BraveVpnNativeWorker {
 
   void GetHostnamesForRegion(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& region,
-      const base::android::JavaRef<jstring>& region_precision);
+      const jni_zero::JavaRef<jstring>& region,
+      const jni_zero::JavaRef<jstring>& region_precision);
 
   void OnGetHostnamesForRegion(const std::string& hostname_json, bool success);
 
   void GetWireguardProfileCredentials(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& subscriber_credential,
-      const base::android::JavaRef<jstring>& public_key,
-      const base::android::JavaRef<jstring>& hostname);
+      const jni_zero::JavaRef<jstring>& subscriber_credential,
+      const jni_zero::JavaRef<jstring>& public_key,
+      const jni_zero::JavaRef<jstring>& hostname);
 
   void OnGetWireguardProfileCredentials(
       const std::string& wireguard_profile_credentials_json,
@@ -48,42 +49,41 @@ class BraveVpnNativeWorker {
 
   void VerifyCredentials(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& hostname,
-      const base::android::JavaRef<jstring>& client_id,
-      const base::android::JavaRef<jstring>& subscriber_credential,
-      const base::android::JavaRef<jstring>& api_auth_token);
+      const jni_zero::JavaRef<jstring>& hostname,
+      const jni_zero::JavaRef<jstring>& client_id,
+      const jni_zero::JavaRef<jstring>& subscriber_credential,
+      const jni_zero::JavaRef<jstring>& api_auth_token);
 
   void OnVerifyCredentials(const std::string& verify_credentials_json,
                            bool success);
   void InvalidateCredentials(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& hostname,
-      const base::android::JavaRef<jstring>& client_id,
-      const base::android::JavaRef<jstring>& subscriber_credential,
-      const base::android::JavaRef<jstring>& api_auth_token);
+      const jni_zero::JavaRef<jstring>& hostname,
+      const jni_zero::JavaRef<jstring>& client_id,
+      const jni_zero::JavaRef<jstring>& subscriber_credential,
+      const jni_zero::JavaRef<jstring>& api_auth_token);
 
   void OnInvalidateCredentials(const std::string& invalidate_credentials_json,
                                bool success);
 
   void GetSubscriberCredential(
       JNIEnv* env,
-      const base::android::JavaRef<jstring>& product_type,
-      const base::android::JavaRef<jstring>& product_id,
-      const base::android::JavaRef<jstring>& validation_method,
-      const base::android::JavaRef<jstring>& purchase_token,
-      const base::android::JavaRef<jstring>& bundle_id);
+      const jni_zero::JavaRef<jstring>& product_type,
+      const jni_zero::JavaRef<jstring>& product_id,
+      const jni_zero::JavaRef<jstring>& validation_method,
+      const jni_zero::JavaRef<jstring>& purchase_token,
+      const jni_zero::JavaRef<jstring>& bundle_id);
 
   void GetSubscriberCredentialV12(JNIEnv* env);
 
   void OnGetSubscriberCredential(const std::string& subscriber_credential,
                                  bool success);
 
-  void VerifyPurchaseToken(
-      JNIEnv* env,
-      const base::android::JavaRef<jstring>& purchase_token,
-      const base::android::JavaRef<jstring>& product_id,
-      const base::android::JavaRef<jstring>& product_type,
-      const base::android::JavaRef<jstring>& bundle_id);
+  void VerifyPurchaseToken(JNIEnv* env,
+                           const jni_zero::JavaRef<jstring>& purchase_token,
+                           const jni_zero::JavaRef<jstring>& product_id,
+                           const jni_zero::JavaRef<jstring>& product_type,
+                           const jni_zero::JavaRef<jstring>& bundle_id);
 
   void OnVerifyPurchaseToken(const std::string& purchase_token,
                              const std::string& product_id,
@@ -102,7 +102,7 @@ class BraveVpnNativeWorker {
                            jlong session_end_time_ms);
 
  private:
-  JavaObjectWeakGlobalRef weak_java_brave_vpn_native_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_vpn_native_worker_;
   base::WeakPtrFactory<BraveVpnNativeWorker> weak_factory_;
 };
 }  // namespace android

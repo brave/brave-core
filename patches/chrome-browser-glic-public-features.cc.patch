@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index f2a657f83a3666be7d43cdad67c4b950acf3173d..f452b2091f7f9a58daa63dcde2cbf7235dd9bc6a 100644
+index 47a09cff0d50cc3c9ee62619549affbb3ba64543..68f03f9d40c915a21d60dd499bc97af7508e8290 100644
 --- a/chrome/browser/glic/public/features.cc
 +++ b/chrome/browser/glic/public/features.cc
-@@ -231,13 +231,8 @@ bool IsGlicNativeLoadingPlaceholderEnabled() {
-          !base::FeatureList::IsEnabled(kGlicNoWebUiLoader);
- }
+@@ -218,13 +218,8 @@ BASE_FEATURE(kGlicSyncGuestSizeBeforeReveal,
+ const base::FeatureParam<base::TimeDelta> kGlicSyncGuestSizeBeforeRevealTimeout{
+     &kGlicSyncGuestSizeBeforeReveal, "timeout", base::Milliseconds(500)};
  
 -BASE_FEATURE(kGeic,
 -#if BUILDFLAG(IS_ANDROID)

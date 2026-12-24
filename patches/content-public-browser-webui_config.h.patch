@@ -1,5 +1,5 @@
 diff --git a/content/public/browser/webui_config.h b/content/public/browser/webui_config.h
-index 49cd7f4da71ba7952699ce96904bc026ec358dbb..7fe37cbc6f1919e0c2502ba326cf5927abf65d73 100644
+index 4aa2911f51eab4f8f8f97c6792f0af852ffe38ea..97f176bb2b94bafa6bb4cdd557f5adaa6c2a06e5 100644
 --- a/content/public/browser/webui_config.h
 +++ b/content/public/browser/webui_config.h
 @@ -113,6 +113,10 @@ class CONTENT_EXPORT WebUIConfig {

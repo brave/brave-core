@@ -28,8 +28,9 @@ namespace chrome {
 namespace android {
 
 BraveSyncDevicesAndroid::BraveSyncDevicesAndroid(
-    JNIEnv* env, const base::android::JavaRef<jobject>& obj) :
-    weak_java_brave_sync_worker_(env, obj) {
+    JNIEnv* env,
+    const jni_zero::JavaRef<jobject>& obj)
+    : weak_java_brave_sync_worker_(env, obj) {
   Java_BraveSyncDevices_setNativePtr(env, obj,
     reinterpret_cast<intptr_t>(this));
 
@@ -56,7 +57,7 @@ void BraveSyncDevicesAndroid::Destroy(JNIEnv* env) {
 
 void BraveSyncDevicesAndroid::OnDeviceInfoChange() {
   // Notify Java code
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   Java_BraveSyncDevices_deviceInfoChanged(env,
       weak_java_brave_sync_worker_.get(env));
 }
@@ -88,7 +89,7 @@ base::ListValue BraveSyncDevicesAndroid::GetSyncDeviceList() {
   return device_list;
 }
 
-base::android::ScopedJavaLocalRef<jstring>
+jni_zero::ScopedJavaLocalRef<jstring>
 BraveSyncDevicesAndroid::GetSyncDeviceListJson(JNIEnv* env) {
   std::string json_string;
   if (!base::JSONWriter::Write(GetSyncDeviceList(), &json_string)) {
@@ -109,7 +110,7 @@ syncer::BraveSyncServiceImpl* BraveSyncDevicesAndroid::GetSyncService() const {
 
 void BraveSyncDevicesAndroid::DeleteDevice(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& device_guid) {
+    const jni_zero::JavaRef<jstring>& device_guid) {
   std::string str_device_guid =
       base::android::ConvertJavaStringToUTF8(device_guid);
   auto* sync_service = GetSyncService();
@@ -125,7 +126,7 @@ void BraveSyncDevicesAndroid::DeleteDevice(
 
 static void JNI_BraveSyncDevices_Init(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jcaller) {
+    const jni_zero::JavaRef<jobject>& jcaller) {
   new BraveSyncDevicesAndroid(env, jcaller);
 }
 

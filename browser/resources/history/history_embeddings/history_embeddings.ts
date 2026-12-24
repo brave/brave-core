@@ -25,7 +25,7 @@ import { loadTimeData } from '//resources/js/load_time_data.js'
 import { CrLitElement } from '//resources/lit/v3_0/lit.rollup.js'
 import type { PropertyValues } from '//resources/lit/v3_0/lit.rollup.js'
 
-import { BrowserProxyImpl } from '../browser_proxy.js'
+import { browserProxyFactory as historyBrowserProxyFactory } from '//resources/cr_components/history/history.mojom-webui.js'
 import { getCss } from './history_embeddings.css.js'
 import { getHtml } from './history_embeddings.html.js'
 import { browserProxyFactory } from '../history_embeddings.mojom-webui.js'
@@ -193,7 +193,7 @@ export class BraveHistoryEmbeddingsElement extends BraveHistoryEmbeddingsElement
     )
     this.searchResultDirty_ = true
     await this.updateComplete
-    BrowserProxyImpl.getInstance().handler.removeVisits([
+    historyBrowserProxyFactory.getInstance().handler.removeVisits([
       {
         url: this.actionMenuItem_.url,
         timestamps: [this.actionMenuItem_.lastUrlVisitTimestamp],

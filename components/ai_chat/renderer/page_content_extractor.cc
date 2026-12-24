@@ -15,6 +15,7 @@
 #include "base/containers/flat_tree.h"
 #include "base/containers/span.h"
 #include "base/functional/bind.h"
+#include "base/json/json_reader.h"
 #include "base/logging.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
@@ -95,6 +96,21 @@ constexpr char16_t kVideoTrackTranscriptUrlExtractionScript[] =
 constexpr auto kVideoTrackHosts = base::MakeFixedFlatSet<std::string_view>({
     "www.ted.com",
 });
+
+// WebMCP tools report their result as JSON text. Decode a JSON string, as
+// Blink's `ToolResultToLegacyString()` does for page scripts, and pass any
+// other JSON on as it is.
+std::string ToolResultToString(std::string result) {
+  if (!result.starts_with('"')) {
+    return result;
+  }
+  std::optional<base::Value> value =
+      base::JSONReader::Read(result, base::JSON_PARSE_RFC);
+  if (value && value->is_string()) {
+    return std::move(*value).TakeString();
+  }
+  return result;
+}
 
 }  // namespace
 
@@ -353,8 +369,9 @@ void PageContentExtractor::ExecuteContentTool(
   // mojo reply is still sent with nullopt.
   auto wrapped = mojo::WrapCallbackWithDefaultInvokeIfNotRun(
       std::move(callback), std::optional<std::string>(std::nullopt));
-  document.ExecuteScriptToolByName(
-      blink::ToolInvocationToken(), blink::WebString::FromUtf8(name),
+  document.ExecuteNaturalLanguageTool(
+      blink::ToolInvocationToken(),
+      blink::WebScriptToolSelector(blink::WebString::FromUtf8(name)),
       blink::WebString::FromUtf8(input_json),
       base::BindOnce(
           [](mojom::PageContentExtractor::ExecuteContentToolCallback cb,
@@ -362,7 +379,7 @@ void PageContentExtractor::ExecuteContentTool(
              base::expected<blink::WebString, blink::WebScriptToolError>
                  result) {
             if (result.has_value()) {
-              std::move(cb).Run(result->Utf8());
+              std::move(cb).Run(ToolResultToString(result->Utf8()));
             } else {
               std::move(cb).Run(std::nullopt);
             }

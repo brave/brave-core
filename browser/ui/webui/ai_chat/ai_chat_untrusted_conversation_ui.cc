@@ -89,6 +89,25 @@
 
 namespace {
 
+// Serves chrome-untrusted://favicon2, which is cross-origin to the
+// conversation frame, so it must allow that origin explicitly.
+class UntrustedFavicon2Source : public FaviconSource {
+ public:
+  explicit UntrustedFavicon2Source(Profile* profile)
+      : FaviconSource(profile, chrome::FaviconUrlFormat::kFavicon2) {}
+  ~UntrustedFavicon2Source() override = default;
+
+  std::string GetSource() override { return "chrome-untrusted://favicon2/"; }
+
+  std::string GetAccessControlAllowOriginForOrigin(
+      const std::string& origin) override {
+    if (base::StrCat({origin, "/"}) == kAIChatUntrustedConversationUIURL) {
+      return origin;
+    }
+    return FaviconSource::GetAccessControlAllowOriginForOrigin(origin);
+  }
+};
+
 // Rejects messages from the untrusted conversation frame that didn't follow a
 // real user interaction. Transient activation can only come from genuine input,
 // so a message without one means the frame is driving these actions itself.
@@ -577,10 +596,8 @@ AIChatUntrustedConversationUI::AIChatUntrustedConversationUI(
       base::StrCat({"frame-ancestors ", kAIChatUIURL, ";"}));
 
   Profile* profile = Profile::FromWebUI(web_ui);
-  content::URLDataSource::Add(profile,
-                              std::make_unique<FaviconSource>(
-                                  profile, chrome::FaviconUrlFormat::kFavicon2,
-                                  /*serve_untrusted=*/true));
+  content::URLDataSource::Add(
+      profile, std::make_unique<UntrustedFavicon2Source>(profile));
   content::URLDataSource::Add(
       profile, std::make_unique<UntrustedSanitizedImageSource>(profile));
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(

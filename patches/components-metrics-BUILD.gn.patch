@@ -1,5 +1,5 @@
 diff --git a/components/metrics/BUILD.gn b/components/metrics/BUILD.gn
-index 0a8a8ad78be0bb869d899c6062bab23e237da71b..21511d0cfacd392604b1bb302bf24b535930cdc4 100644
+index a6a2d264f12f499c263d359b03b1c7804d02ef82..1e162b60286a055b60b1127fedfc6ecfbd407bfe 100644
 --- a/components/metrics/BUILD.gn
 +++ b/components/metrics/BUILD.gn
 @@ -2,6 +2,7 @@

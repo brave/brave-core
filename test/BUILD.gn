@@ -670,6 +670,7 @@ test("brave_unit_tests") {
   if (is_android) {
     deps += [
       "//brave:brave_pak_assets",
+      "//brave/browser/android/preferences:unit_tests",
       "//brave/browser/android/youtube_script_injector:unit_tests",
       "//brave/browser/password_manager/android:unit_tests",
       "//brave/browser/safe_browsing:unit_tests",
@@ -1253,6 +1254,7 @@ test("brave_browser_tests") {
     "//chrome/browser",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/extensions:extension_test_resources",
     "//chrome/browser/media/router:media_router_feature",
     "//chrome/browser/prefetch",
     "//chrome/browser/preloading:prefs",
@@ -1350,6 +1352,7 @@ test("brave_browser_tests") {
       "//brave/browser/ui/commands",
       "//brave/components/commands/common",
       "//chrome/browser/ui/browser_active_state_manager",
+      "//chrome/browser/ui/cocoa",
     ]
   }
 
@@ -1708,6 +1711,7 @@ test("brave_browser_tests") {
       "//brave/browser/file_select:browser_tests",
       "//brave/browser/password_manager:browser_tests",
       "//brave/browser/speech:on_device_speech_browser_tests",
+      "//brave/browser/ssl:browser_tests",
       "//brave/browser/ui/geolocation:browser_tests",
       "//brave/browser/ui/page_info",
       "//brave/browser/ui/tabs:tab_strip",
@@ -2095,6 +2099,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.app",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.app_icon",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.autofill",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.bookmarks",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_news",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_origin",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.compositor",

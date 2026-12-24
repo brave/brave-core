@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
-index b25b3f1e5d3cdc6b8731e3c39fee6f065c313a9f..caa34c5d68039f5db6f7831955a4edbb2144ff98 100644
+index 246d29c0730c46f0f26e19b97891fd5acbaac458..9f8f38b652e9557fbaed0d7e6f38a62091364c03 100644
 --- a/chrome/browser/profiles/profile.cc
 +++ b/chrome/browser/profiles/profile.cc
 @@ -133,7 +133,7 @@ bool Profile::OTRProfileID::AllowsBrowserWindows() const {

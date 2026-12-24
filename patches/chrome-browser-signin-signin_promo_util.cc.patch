@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/signin/signin_promo_util.cc b/chrome/browser/signin/signin_promo_util.cc
-index 725f47cf9a556394ad0c0948bde3faa0a698d1f9..f32eaf144209dae4fc5aeccc230e73b4cb0310fd 100644
+index 808f90557d4ea3f9dedf072bb7d0d10fdb8b00a8..e70e49d7f04712f6ebefb66e37828afd4049313c 100644
 --- a/chrome/browser/signin/signin_promo_util.cc
 +++ b/chrome/browser/signin/signin_promo_util.cc
 @@ -629,6 +629,7 @@ bool CanShowPromoForSyncableDataType(SignInPromoType type, Profile& profile) {
@@ -18,7 +18,7 @@ index 725f47cf9a556394ad0c0948bde3faa0a698d1f9..f32eaf144209dae4fc5aeccc230e73b4
  #if BUILDFLAG(ENABLE_DICE_SUPPORT)
    if (!extensions::sync_util::ShouldSync(&profile, &extension)) {
      return false;
-@@ -925,6 +927,10 @@ void ComputeProfileMenuAvatarButtonPromoInfo(
+@@ -913,6 +915,10 @@ void ComputeProfileMenuAvatarButtonPromoInfo(
      Profile& profile,
      base::OnceCallback<void(ProfileMenuAvatarButtonPromoInfo)> result_callback,
      bool allow_batch_upload_promos) {

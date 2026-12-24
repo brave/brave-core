@@ -1,13 +1,13 @@
 diff --git a/chrome/browser/ui/autofill/autofill_client_provider.cc b/chrome/browser/ui/autofill/autofill_client_provider.cc
-index 2b7963aef85ec9f13efc19cb3ee24aac348dcbdb..95990f774d6a94e59362da0c998ede057cdb8433 100644
+index f5565c5ee4bfd61d83d83dc54ab3f4cb931602cc..6b7b1ce25e0d4a9e19e9f202390d790ecc1b1a27 100644
 --- a/chrome/browser/ui/autofill/autofill_client_provider.cc
 +++ b/chrome/browser/ui/autofill/autofill_client_provider.cc
 @@ -62,7 +62,7 @@ void SetSharedPrefForSettingsContentProvider(bool uses_platform_autofill) {
  AndroidAutofillAvailabilityStatus GetAndroidAutofillAvailabilityStatus(
      PrefService& prefs) {
    return static_cast<AndroidAutofillAvailabilityStatus>(
--      Java_AutofillClientProviderUtils_getAndroidAutofillFrameworkAvailability(
-+      Java_BraveAutofillClientProviderUtils_getAndroidAutofillFrameworkAvailability(
-           base::android::AttachCurrentThread(), &prefs));
+-      AutofillClientProviderUtilsJni::getAndroidAutofillFrameworkAvailability(
++      BraveAutofillClientProviderUtilsJni::getAndroidAutofillFrameworkAvailability(
+           jni_zero::AttachCurrentThread(), &prefs));
  }
  

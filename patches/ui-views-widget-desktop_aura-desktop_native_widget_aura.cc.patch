@@ -1,5 +1,5 @@
 diff --git a/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc b/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
-index ac9b7f53bc70320cfdbcc454a3b05f74cebea725..0b2029946331d46e998e984f11d8b2e394b54093 100644
+index 683fb8e25ed5fc2cc3ff7c817fdf508537893875..2e9668513a66d34b1f5582359c826c116ff69a7a 100644
 --- a/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
 +++ b/ui/views/widget/desktop_aura/desktop_native_widget_aura.cc
 @@ -745,10 +745,10 @@ void DesktopNativeWidgetAura::UpdateWindowTransparency() {

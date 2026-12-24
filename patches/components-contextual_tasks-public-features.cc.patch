@@ -1,8 +1,8 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..68ff77868f368dd24cc02f436a23915e5aadc1b8 100644
+index 58da90db154e959aeefa0120bd7e49271702838f..47f65d9ad05e4e193054bd3bed7810720daf851c 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
-@@ -105,19 +105,14 @@ constexpr base::FeatureState kDisabledByPinningLaunch =
+@@ -107,19 +107,14 @@ constexpr base::FeatureState kDisabledByPinningLaunch =
  namespace contextual_tasks {
  
  // Enables the contextual tasks side panel while browsing.
@@ -25,7 +25,7 @@ index bd7612bbbf865a9b11d5e744b448e79e660a1e4e..68ff77868f368dd24cc02f436a23915e
  
  // Aligns the contextual tasks side panel height with the primary web contents
  // below the browser toolbar.
-@@ -433,7 +428,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
+@@ -436,7 +431,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables prefetching of cookies for contextual tasks.

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/signin/BUILD.gn b/chrome/browser/resources/signin/BUILD.gn
-index d4d5dbeae9b1d249a12d0ddf351a1344115184f4..a623d997761260c820090880504c1e415964a15d 100644
+index 8fb0469a7650142976b8808f227eeee11b1bb689..3170ab7c6c9cd6f623d44eb1cdc4277be78ee639 100644
 --- a/chrome/browser/resources/signin/BUILD.gn
 +++ b/chrome/browser/resources/signin/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -13,6 +13,6 @@ index d4d5dbeae9b1d249a12d0ddf351a1344115184f4..a623d997761260c820090880504c1e41
 @@ -161,4 +162,5 @@ build_webui("build") {
    }
  
-   webui_context_type = "trusted"
+   import_urls_type = "trusted"
 +  preprocessor_defines = [ "enable_brave_custom_profile_image_webui=$enable_brave_custom_profile_image_webui" ]
  }

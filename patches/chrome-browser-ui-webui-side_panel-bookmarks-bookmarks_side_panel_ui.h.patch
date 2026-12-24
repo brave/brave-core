@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_side_panel_ui.h b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_side_panel_ui.h
-index 5fac04d607288c8dea520234a2f6dc5e5d1be398..b7d689d3ef32c0ede0d43ded72ed7755d4580e18 100644
+index 3b8ef447a5dd7740bb0af4ef673f400eec4c3db1..06e5fb90ca61c6d7a0df509e43154640d1e44046 100644
 --- a/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_side_panel_ui.h
 +++ b/chrome/browser/ui/webui/side_panel/bookmarks/bookmarks_side_panel_ui.h
-@@ -31,7 +31,7 @@ namespace page_image_service {
+@@ -27,7 +27,7 @@ namespace page_image_service {
  class ImageServiceHandler;
  }  // namespace page_image_service
  
@@ -11,7 +11,7 @@ index 5fac04d607288c8dea520234a2f6dc5e5d1be398..b7d689d3ef32c0ede0d43ded72ed7755
  
  // Merge nodes Side Panel IDs. Those IDs do not map to any real bookmark ID.
  extern const char kSidePanelRootBookmarkID[];
-@@ -40,26 +40,26 @@ extern const char kSidePanelOtherBookmarksID[];
+@@ -36,25 +36,25 @@ extern const char kSidePanelOtherBookmarksID[];
  extern const char kSidePanelMobileBookmarksID[];
  extern const char kSidePanelManagedBookmarksID[];
  
@@ -32,7 +32,6 @@ index 5fac04d607288c8dea520234a2f6dc5e5d1be398..b7d689d3ef32c0ede0d43ded72ed7755
 +class BookmarksSidePanelUI_ChromiumImpl
      : public TopChromeWebUIController,
        public side_panel::mojom::BookmarksPageHandlerFactory,
-       public shopping_service::mojom::ShoppingServiceHandlerFactory,
        public commerce::price_tracking::mojom::PriceTrackingHandlerFactory {
   public:
 -  explicit BookmarksSidePanelUI(content::WebUI* web_ui);

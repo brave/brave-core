@@ -26,8 +26,8 @@
 #endif
 
 #if BUILDFLAG(IS_ANDROID)
-#include "base/android/jni_android.h"
 #include "chrome/common/chrome_descriptors_android.h"
+#include "third_party/jni_zero/jni_zero.h"
 #include "ui/base/resource/resource_bundle_android.h"
 #endif
 
@@ -75,7 +75,7 @@ namespace brave {
 
 void InitializeResourceBundle() {
 #if BUILDFLAG(IS_ANDROID)
-  if (base::android::IsJavaAvailable()) {
+  if (jni_zero::GetVM()) {
     // Browser/zygote process: open brave_resources.pak from the APK via JNI.
     // The resulting fd/region are cached and shared with child processes (see
     // BraveContentBrowserClient::GetAdditionalMappedFilesForChildProcess).

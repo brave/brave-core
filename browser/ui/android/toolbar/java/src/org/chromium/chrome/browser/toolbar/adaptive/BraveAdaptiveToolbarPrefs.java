@@ -5,24 +5,26 @@
 
 package org.chromium.chrome.browser.toolbar.adaptive;
 
-import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED;
-import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS;
-
 import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.preferences.Pref;
+import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.components.prefs.PrefService;
+import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.ui.base.DeviceFormFactor;
 
+/** Brave's defaults for the adaptive toolbar settings, which the user hasn't set yet. */
 @NullMarked
 public class BraveAdaptiveToolbarPrefs {
-    public static @AdaptiveToolbarButtonVariant int getCustomizationSetting() {
-        return ChromeSharedPreferences.getInstance()
-                .readInt(
-                        ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS,
-                        DeviceFormFactor.isNonMultiDisplayContextOnTablet(
-                                        ContextUtils.getApplicationContext())
-                                ? AdaptiveToolbarButtonVariant.SHARE
-                                : AdaptiveToolbarButtonVariant.NEW_TAB);
+    public static @AdaptiveToolbarButtonVariant int getCustomizationSetting(Profile profile) {
+        PrefService prefs = UserPrefs.get(profile.getOriginalProfile());
+        if (!prefs.hasPrefPath(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING)) {
+            return DeviceFormFactor.isNonMultiDisplayContextOnTablet(
+                            ContextUtils.getApplicationContext())
+                    ? AdaptiveToolbarButtonVariant.SHARE
+                    : AdaptiveToolbarButtonVariant.NEW_TAB;
+        }
+        return prefs.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING);
     }
 
     /**
@@ -30,8 +32,9 @@ public class BraveAdaptiveToolbarPrefs {
      * been set. The value returned is orthogonal to whether the corresponding feature flag is
      * enabled.
      */
-    public static boolean isCustomizationPreferenceEnabled() {
-        return ChromeSharedPreferences.getInstance()
-                .readBoolean(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED, false);
+    public static boolean isCustomizationPreferenceEnabled(Profile profile) {
+        PrefService prefs = UserPrefs.get(profile.getOriginalProfile());
+        return prefs.hasPrefPath(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED)
+                && prefs.getBoolean(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED);
     }
 }

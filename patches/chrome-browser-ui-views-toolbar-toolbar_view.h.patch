@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.h b/chrome/browser/ui/views/toolbar/toolbar_view.h
-index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812bd9d05f58 100644
+index 8037c92be22be51a80f1a007bfd642df3d0e1920..1c621f39d4238094be200aebd9f389cb26d86b22 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.h
-@@ -132,13 +132,13 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -131,13 +131,13 @@ class ToolbarView : public views::AccessiblePaneView,
    ~ToolbarView() override;
  
    // Create the contents of the Browser Toolbar.
@@ -18,7 +18,7 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
  
    // Updates the toolbar's visible security state if the state has changed
    // since the last update. Returns true if the toolbar was updated.
-@@ -172,7 +172,7 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -171,7 +171,7 @@ class ToolbarView : public views::AccessiblePaneView,
        IntentPickerResponse callback);
  
    // Shows a bookmark bubble and anchors it appropriately.
@@ -27,9 +27,9 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
  
    // Returns true if the view is a descendant of the ToolbarView and should be
    // treated as caption area for window dragging purposes.
-@@ -304,6 +304,10 @@ class ToolbarView : public views::AccessiblePaneView,
-   // exclusive and transfers active side-panel state when their location flips.
-   void UpdateAgentButtonsVisibility();
+@@ -299,6 +299,10 @@ class ToolbarView : public views::AccessiblePaneView,
+   // Updates glic button parenting after hiding glic secondary button.
+   void FinalizeHideGlicSecondaryButton();
  
 +  BrowserAppMenuButton* app_menu_button() const { return app_menu_button_; }
 +
@@ -38,7 +38,7 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
   protected:
    // This controls Toolbar, LocationBar and CustomTabBar visibility.
    // If we don't set all three, tab navigation from the app menu breaks
-@@ -311,6 +315,9 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -306,6 +310,9 @@ class ToolbarView : public views::AccessiblePaneView,
    void SetToolbarVisibility(bool visible);
  
   private:
@@ -48,7 +48,7 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
    // Forwards view overrides to this class.
    class ContainerView;
  
-@@ -369,7 +376,7 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -364,7 +371,7 @@ class ToolbarView : public views::AccessiblePaneView,
    void OnChromeLabsPrefChanged();
  
    // Loads the images for all the child views.

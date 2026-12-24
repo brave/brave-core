@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-index 1182b3f248040890912bcea16234434f8ca5305f..4aba2030bddcc2e2d071c5b9f4b705f63bc7c36a 100644
+index edeb10e8b609bc971b0a13764866498c252069f4..efa6178a9484393e2006f054ea14e03b9e630867 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-@@ -285,8 +285,8 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -286,8 +286,8 @@ public class ToolbarPhone extends ToolbarLayout
      private @Nullable PhoneCaptureStateToken mPhoneCaptureStateToken;
      private @Nullable ButtonData mButtonData;
  
@@ -13,7 +13,7 @@ index 1182b3f248040890912bcea16234434f8ca5305f..4aba2030bddcc2e2d071c5b9f4b705f6
      private boolean mUseAdjustedTintColorForNtp;
      private boolean mIsToolbarExpandedOnNtp;
  
-@@ -589,6 +589,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -590,6 +590,7 @@ public class ToolbarPhone extends ToolbarLayout
  
      /** Set the background color of the location bar to appropriately match the theme color. */
      private void updateModernLocationBarColor(@ColorInt int color) {
@@ -21,7 +21,7 @@ index 1182b3f248040890912bcea16234434f8ca5305f..4aba2030bddcc2e2d071c5b9f4b705f6
          if (mCurrentLocationBarColor == color) return;
          mCurrentLocationBarColor = color;
          mLocationBarBackground.setBackgroundColor(color);
-@@ -1293,6 +1294,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1294,6 +1295,7 @@ public class ToolbarPhone extends ToolbarLayout
       * Tab Page.
       */
      private void updateLocationBarLayoutForExpansionAnimation() {
@@ -29,7 +29,7 @@ index 1182b3f248040890912bcea16234434f8ca5305f..4aba2030bddcc2e2d071c5b9f4b705f6
          TraceEvent.begin("ToolbarPhone.updateLocationBarLayoutForExpansionAnimation");
          if (isInTabSwitcherMode()) return;
  
-@@ -1709,6 +1711,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1710,6 +1712,7 @@ public class ToolbarPhone extends ToolbarLayout
              }
          }
  

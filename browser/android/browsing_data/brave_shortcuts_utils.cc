@@ -5,12 +5,12 @@
 
 #include <jni.h>
 
-#include "base/android/scoped_java_ref.h"
 #include "chrome/android/chrome_jni_headers/BraveShortcutsUtils_jni.h"
 #include "chrome/browser/autocomplete/shortcuts_backend_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/omnibox/browser/shortcuts_backend.h"
 #include "third_party/jni_zero/common_apis.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace brave {
 
@@ -25,7 +25,7 @@ class ShortcutsInitCallbackObserver
  public:
   ShortcutsInitCallbackObserver(
       scoped_refptr<ShortcutsBackend> backend,
-      base::android::ScopedJavaGlobalRef<jobject> j_callback)
+      jni_zero::ScopedJavaGlobalRef<JRunnable> j_callback)
       : backend_(std::move(backend)), j_callback_(std::move(j_callback)) {
     backend_->AddObserver(this);
   }
@@ -39,15 +39,15 @@ class ShortcutsInitCallbackObserver
 
  private:
   scoped_refptr<ShortcutsBackend> backend_;
-  base::android::ScopedJavaGlobalRef<jobject> j_callback_;
+  jni_zero::ScopedJavaGlobalRef<JRunnable> j_callback_;
 };
 
 }  // namespace
 
 void JNI_BraveShortcutsUtils_InitThenRun(
     JNIEnv* env,
-    const jni_zero::JavaRef<jobject>& j_profile,
-    const jni_zero::JavaRef<jobject>& j_callback) {
+    const jni_zero::JavaRef<JProfile>& j_profile,
+    const jni_zero::JavaRef<JRunnable>& j_callback) {
   Profile* profile = Profile::FromJavaObject(j_profile);
   auto backend = ShortcutsBackendFactory::GetForProfile(profile);
   if (!backend || backend->initialized()) {
@@ -55,8 +55,7 @@ void JNI_BraveShortcutsUtils_InitThenRun(
     return;
   }
   new ShortcutsInitCallbackObserver(
-      std::move(backend),
-      base::android::ScopedJavaGlobalRef<jobject>(j_callback));
+      std::move(backend), jni_zero::ScopedJavaGlobalRef<JRunnable>(j_callback));
 }
 
 }  // namespace brave

@@ -15,8 +15,8 @@
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/android/jni_android.h"
-#include "base/android/scoped_java_ref.h"
 #include "brave/android/java/org/chromium/chrome/browser/brave_search/jni_headers/BackupResultsWindowFactory_jni.h"
+#include "third_party/jni_zero/jni_zero.h"
 #include "ui/android/view_android.h"
 #include "ui/android/window_android.h"
 #elif defined(USE_AURA)
@@ -77,8 +77,7 @@ BackupResultsViewManager::BackupResultsViewManager(
 #if BUILDFLAG(IS_ANDROID)
   auto* native_view = web_contents->GetNativeView();
   window_ = ui::WindowAndroid::FromJavaWindowAndroid(
-      Java_BackupResultsWindowFactory_create(
-          base::android::AttachCurrentThread()));
+      BackupResultsWindowFactoryJni::create(jni_zero::AttachCurrentThread()));
   if (window_) {
     window_->AddChild(native_view);
   }
@@ -115,7 +114,7 @@ BackupResultsViewManager::~BackupResultsViewManager() {
   }
   auto java_window = window_->GetJavaObject();
   window_ = nullptr;
-  Java_BackupResultsWindowFactory_destroy(base::android::AttachCurrentThread(),
+  Java_BackupResultsWindowFactory_destroy(jni_zero::AttachCurrentThread(),
                                           java_window);
 #endif
 }

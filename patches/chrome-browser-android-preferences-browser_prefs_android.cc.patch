@@ -1,0 +1,19 @@
+diff --git a/chrome/browser/android/preferences/browser_prefs_android.cc b/chrome/browser/android/preferences/browser_prefs_android.cc
+index 327f2a94dca45f83509870232165d3e7b2e8e138..bfce5deb7a0904e625ed08b0acf5f8af14260cc6 100644
+--- a/chrome/browser/android/preferences/browser_prefs_android.cc
++++ b/chrome/browser/android/preferences/browser_prefs_android.cc
+@@ -190,10 +190,12 @@ base::span<const MigratedPref> GetMigratedPrefs() {
+        prefs::kWebSigninAccountPickerActiveDismissalCount, kInt},
+       // Added 12/2026.
+       {"Chrome.AdaptiveToolbarCustomization.Enabled",
+-       prefs::kAdaptiveToolbarCustomizationEnabled, kBoolean},
++       prefs::kAdaptiveToolbarCustomizationEnabled, kBoolean,
++       /*copy_default_value=*/true},
+       // Added 12/2026.
+       {"Chrome.AdaptiveToolbarCustomization.Settings",
+-       prefs::kAdaptiveToolbarCustomizationSetting, kInt},
++       prefs::kAdaptiveToolbarCustomizationSetting, kInt,
++       /*copy_default_value=*/true},
+       // Added 12/2026.
+       {"Chrome.Bookmarks.BookmarkRowDisplay",
+        bookmarks::prefs::kBookmarksRowDisplay, kInt},

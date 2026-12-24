@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel_coordinator.h b/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
-index 3eb5fbd2304bf36a525d0dd8faccc2b11aa5e5d1..93a242389b4d64b18bd37d1694876796a3caddb2 100644
+index 492f3233c675d00b5def98c580af8c29af619e7e..30b21745b3b3e05c98c0fdc30e97f3e23d0328f8 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
 +++ b/chrome/browser/ui/views/side_panel/side_panel_coordinator.h
 @@ -39,7 +39,7 @@ class View;

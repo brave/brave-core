@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ssl/sct_reporting_service.cc b/chrome/browser/ssl/sct_reporting_service.cc
+index 05940920681c6aca69d9fecf4352b3c2fbb7b2b7..c2e59db9ca410e5137c9593b802cb8a4d8b0a004 100644
+--- a/chrome/browser/ssl/sct_reporting_service.cc
++++ b/chrome/browser/ssl/sct_reporting_service.cc
+@@ -241,7 +241,9 @@ network::mojom::SCTAuditingMode SCTReportingService::GetReportingMode() {
+     if (safe_browsing::IsExtendedReportingEnabled(*pref_service_)) {
+       return network::mojom::SCTAuditingMode::kEnhancedSafeBrowsingReporting;
+     }
+-    return network::mojom::SCTAuditingMode::kHashdance;
++    if (/* DISABLES CODE */ (false)) {
++      return network::mojom::SCTAuditingMode::kHashdance;
++    }
+   }
+   return network::mojom::SCTAuditingMode::kDisabled;
+ }

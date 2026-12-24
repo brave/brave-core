@@ -1,16 +1,19 @@
 diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
-index 1b72c127560ba8f16abd02240975c68cd5319e13..97b8b3945b7b2657a6f00bdf273b53019a517e30 100644
+index ffa2e10c1ee2bb0bd35cad90b4e85df808f11b67..0b9780f3efcdb0937c78b2d6199ee37caed6e3f4 100644
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
-@@ -21,6 +21,7 @@ source_set("android") {
+@@ -22,6 +22,10 @@ source_set("android") {
      "//components/signin/public/identity_manager",
      "//url",
    ]
-+  deps = [ "//components/user_data_importer/utility:bookmarks" ]
++  deps = [
++    "//components/user_data_importer/utility:bookmarks",
++    "//ui/android",
++  ]
  }
  
  source_set("impl") {
-@@ -40,6 +41,7 @@ source_set("impl") {
+@@ -40,6 +44,7 @@ source_set("impl") {
      "//ui/base/clipboard",
      "//ui/base/data_transfer_policy",
    ]
@@ -18,7 +21,7 @@ index 1b72c127560ba8f16abd02240975c68cd5319e13..97b8b3945b7b2657a6f00bdf273b5301
  }
  
  android_resources("java_resources") {
-@@ -150,6 +152,7 @@ android_library("java") {
+@@ -221,6 +226,7 @@ android_library("java") {
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarViewBinder.java",
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarVisibilityProvider.java",
    ]

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
-index 9a10d29492fec3bc7cfab7f625874b6a8c159558..d933d013853a24584dd2976bed66a4491ce5bef2 100644
+index d92ee49a579825ad1406cf43cd956f06cb8aeecc..5e1e29f7bed0a01c6a91b02859faf9f3d1e303b3 100644
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 9a10d29492fec3bc7cfab7f625874b6a8c159558..d933d013853a24584dd2976bed66a449
  import("//build/config/chrome_build.gni")
  import("//chrome/common/request_header_integrity/buildflags.gni")
  import("//components/on_device_translation/buildflags/features.gni")
-@@ -147,6 +148,8 @@ source_set("impl") {
+@@ -145,6 +146,8 @@ source_set("impl") {
    public_deps = [ ":component_updater" ]
  
    deps = [
@@ -20,8 +20,8 @@ index 9a10d29492fec3bc7cfab7f625874b6a8c159558..d933d013853a24584dd2976bed66a449
      "//chrome/browser:browser_process",
      "//chrome/browser:buildflags",
 @@ -194,6 +197,7 @@ source_set("impl") {
-     "//services/cert_verifier/public/mojom",
      "//services/network/public/cpp",
+     "//services/on_device_model/public/cpp:buildflags",
    ]
 +  deps += brave_chromium_src_chrome_browser_component_updater_impl_deps
  

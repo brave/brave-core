@@ -35,11 +35,11 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
 
-using base::android::AttachCurrentThread;
 using base::android::ConvertUTF8ToJavaString;
-using base::android::JavaRef;
-using base::android::ScopedJavaLocalRef;
 using content::BrowserThread;
+using jni_zero::AttachCurrentThread;
+using jni_zero::JavaRef;
+using jni_zero::ScopedJavaLocalRef;
 using ntp_background_images::ViewCounterServiceFactory;
 
 namespace ntp_background_images {
@@ -97,26 +97,26 @@ NTPBackgroundImagesBridge::~NTPBackgroundImagesBridge() {
   Java_NTPBackgroundImagesBridge_destroy(AttachCurrentThread(), java_object_);
 }
 
-static base::android::ScopedJavaLocalRef<jobject>
+static jni_zero::ScopedJavaLocalRef<jobject>
 JNI_NTPBackgroundImagesBridge_GetInstance(JNIEnv* env,
-                                          const JavaRef<jobject>& j_profile) {
+                                          const JavaRef<JProfile>& j_profile) {
   auto* profile = Profile::FromJavaObject(j_profile);
   return ntp_background_images::NTPBackgroundImagesBridgeFactory::GetInstance()
       ->GetForProfile(profile)
       ->GetJavaObject();
 }
 
-base::android::ScopedJavaLocalRef<jobject>
+jni_zero::ScopedJavaLocalRef<jobject>
 NTPBackgroundImagesBridge::GetJavaObject() {
-  return base::android::ScopedJavaLocalRef<jobject>(java_object_);
+  return jni_zero::ScopedJavaLocalRef<jobject>(java_object_);
 }
 
 void NTPBackgroundImagesBridge::WallpaperLogoClicked(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj,
-    const base::android::JavaRef<jstring>& jwallpaperId,
-    const base::android::JavaRef<jstring>& jcreativeInstanceId,
-    const base::android::JavaRef<jstring>& jdestinationUrl,
+    const jni_zero::JavaRef<jobject>& obj,
+    const jni_zero::JavaRef<jstring>& jwallpaperId,
+    const jni_zero::JavaRef<jstring>& jcreativeInstanceId,
+    const jni_zero::JavaRef<jstring>& jdestinationUrl,
     int metricType) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   if (view_counter_service_) {
@@ -128,7 +128,7 @@ void NTPBackgroundImagesBridge::WallpaperLogoClicked(
   }
 }
 
-base::android::ScopedJavaLocalRef<jobject>
+jni_zero::ScopedJavaLocalRef<jobject>
 NTPBackgroundImagesBridge::CreateWallpaper(const base::DictValue& data) {
   JNIEnv* env = AttachCurrentThread();
 
@@ -143,7 +143,7 @@ NTPBackgroundImagesBridge::CreateWallpaper(const base::DictValue& data) {
       ConvertUTF8ToJavaString(env, link ? *link : ""));
 }
 
-base::android::ScopedJavaLocalRef<jobject>
+jni_zero::ScopedJavaLocalRef<jobject>
 NTPBackgroundImagesBridge::CreateNewTabTakeoverWallpaper(
     const base::DictValue& data) {
   JNIEnv* env = AttachCurrentThread();
@@ -153,7 +153,7 @@ NTPBackgroundImagesBridge::CreateNewTabTakeoverWallpaper(
   auto* logo_image_path =
       data.FindStringByDottedPath(ntp_background_images::kLogoImagePath);
   if (!image_path || !logo_image_path) {
-    return base::android::ScopedJavaLocalRef<jobject>();
+    return jni_zero::ScopedJavaLocalRef<jobject>();
   }
 
   auto focal_point_x =
@@ -163,19 +163,19 @@ NTPBackgroundImagesBridge::CreateNewTabTakeoverWallpaper(
   auto* logo_destination_url = data.FindStringByDottedPath(
       ntp_background_images::kLogoDestinationURLPath);
   if (!logo_destination_url) {
-    return base::android::ScopedJavaLocalRef<jobject>();
+    return jni_zero::ScopedJavaLocalRef<jobject>();
   }
   bool is_sponsored =
       data.FindBool(ntp_background_images::kIsSponsoredKey).value_or(false);
   auto* creative_instance_id =
       data.FindString(ntp_background_images::kCreativeInstanceIDKey);
   if (!creative_instance_id) {
-    return base::android::ScopedJavaLocalRef<jobject>();
+    return jni_zero::ScopedJavaLocalRef<jobject>();
   }
   const std::string* wallpaper_id =
       data.FindString(ntp_background_images::kWallpaperIDKey);
   if (!wallpaper_id) {
-    return base::android::ScopedJavaLocalRef<jobject>();
+    return jni_zero::ScopedJavaLocalRef<jobject>();
   }
 
   bool is_dynamic_new_tab_takeover = false;
@@ -214,7 +214,7 @@ NTPBackgroundImagesBridge::CreateNewTabTakeoverWallpaper(
 void NTPBackgroundImagesBridge::GetCurrentWallpaper(
     JNIEnv* env,
     const JavaRef<jobject>& obj,
-    const JavaRef<jobject>& jcallback,
+    const JavaRef<JCallback<JNTPImage>>& jcallback,
     bool allow_sponsored_content) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   if (!view_counter_service_) {
@@ -222,7 +222,7 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaper(
     return;
   }
 
-  base::android::ScopedJavaGlobalRef<jobject> callback(jcallback);
+  jni_zero::ScopedJavaGlobalRef<JCallback<JNTPImage>> callback(jcallback);
   view_counter_service_->GetCurrentWallpaperForDisplay(
       base::BindOnce(&NTPBackgroundImagesBridge::GetCurrentWallpaperCallback,
                      weak_ptr_factory_.GetWeakPtr(), std::move(callback)),
@@ -230,7 +230,7 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaper(
 }
 
 void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
-    base::android::ScopedJavaGlobalRef<jobject> callback,
+    jni_zero::ScopedJavaGlobalRef<JCallback<JNTPImage>> callback,
     std::optional<base::DictValue> data) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
   if (!data) {
@@ -242,10 +242,10 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
 
   const bool is_background =
       data->FindBool(ntp_background_images::kIsBackgroundKey).value_or(false);
-  base::android::ScopedJavaLocalRef<jobject> wallpaper =
+  jni_zero::ScopedJavaLocalRef<jobject> wallpaper =
       is_background ? CreateWallpaper(*data)
                     : CreateNewTabTakeoverWallpaper(*data);
-  base::android::RunObjectCallbackAndroid(callback, wallpaper);
+  base::android::RunObjectCallbackAndroid(callback, wallpaper.As<JNTPImage>());
 }
 
 void NTPBackgroundImagesBridge::OnBackgroundImagesDataDidUpdate(

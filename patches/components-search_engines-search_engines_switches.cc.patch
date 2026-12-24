@@ -1,9 +1,9 @@
 diff --git a/components/search_engines/search_engines_switches.cc b/components/search_engines/search_engines_switches.cc
-index eed7e40ef2c555074b80bef17e0e8a88d5118e4a..d0572cf3d4bdba57658268b77f185207cb4a78cb 100644
+index effc2ce15e90270de0512d8b7d9e32ab4fad7c45..61a435ca3c5675e5d725df78ca46c86bb5904a05 100644
 --- a/components/search_engines/search_engines_switches.cc
 +++ b/components/search_engines/search_engines_switches.cc
-@@ -73,7 +73,7 @@ BASE_FEATURE(kClankDefaultSearchApi, base::FEATURE_ENABLED_BY_DEFAULT);
- BASE_FEATURE(kKwdbRefreshDebugging, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -76,7 +76,7 @@ BASE_FEATURE(kSkipPrepopulatedTemplateURLVisitTimeUpdate,
+              base::FEATURE_DISABLED_BY_DEFAULT);
  
  #if !BUILDFLAG(IS_ANDROID)
 -BASE_FEATURE(kSearchSettingsUpdate, base::FEATURE_DISABLED_BY_DEFAULT);

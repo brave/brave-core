@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/page_content_annotations/page_content_annotations_service_factory.cc b/chrome/browser/page_content_annotations/page_content_annotations_service_factory.cc
-index 41ca1d5c347af2b3009b2523003b86f84e94de11..a490bb63b185fbd308d0c7cf8acde9896a29cd92 100644
+index b29ffecf3a88cb1f3803a5643b71ba411cf8b475..43c29f8bf39964c305e90d50a326ed317f44c6b7 100644
 --- a/chrome/browser/page_content_annotations/page_content_annotations_service_factory.cc
 +++ b/chrome/browser/page_content_annotations/page_content_annotations_service_factory.cc
-@@ -75,7 +75,7 @@ bool ShouldEnablePageContentAnnotations(Profile* profile) {
+@@ -78,7 +78,7 @@ bool ShouldEnablePageContentAnnotations(Profile* profile) {
      return false;
    }
    return page_content_annotations::features::

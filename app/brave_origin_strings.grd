@@ -1551,6 +1551,12 @@ Brave is unable to recover your settings.
       <message name="IDS_QR_CODE_BUBBLE_SIGNIN_ON_PHONE_SUBTITLE_PASSWORDS" desc="Subtitle of the cross-device sign-in QR Code bubble shown right after saving a password.">
         To use your saved passwords across devices, scan the QR code with your phone's camera to sign in to Brave.
       </message>
+      <message name="IDS_QR_CODE_BUBBLE_SIGNIN_ON_PHONE_SUBTITLE_ADDRESSES" desc="Subtitle of the cross-device sign-in QR Code bubble shown right after saving an address.">
+        To use your saved addresses across devices, scan the QR code with your phone's camera to sign in to Brave.
+      </message>
+      <message name="IDS_QR_CODE_BUBBLE_SIGNIN_ON_PHONE_SUBTITLE_PAYMENTS" desc="Subtitle of the cross-device sign-in QR Code bubble shown right after saving a payment method.">
+        To use your saved payment methods across devices, scan the QR code with your phone's camera to sign in to Brave.
+      </message>
 
       <message name="IDS_APP_ALSO_DELETE_APPS_DATA" desc="Checkbox text to ask the user during uninstall; Whether they want to remove associated data for the app being uninstalled. Only used when uninstalling an app associated with a particular website.">
         Remove this app's data from Brave
@@ -1790,9 +1796,6 @@ Brave is unable to recover your settings.
       </if>
 
       <!-- User menu errors -->
-      <message name="IDS_SYNC_ERROR_USER_MENU_UPGRADE_BUTTON" desc="Button in the header of desktop user menu that prompts the user to update Brave to fix the out-of-date Brave client error.">
-        Update Brave
-      </message>
       <message name="IDS_SYNC_ERROR_PASSPHRASE_USER_MENU_ERROR_DESCRIPTION" desc="Error description of the sync/signin error header of desktop user menu.">
         Enter your passphrase to use and save Brave data in your account, <ph name="ACCOUNT_EMAIL">$1<ex>elisa.beckett@gmail.com</ex></ph>
       </message>
@@ -2978,14 +2981,41 @@ Brave is unable to recover your settings.
         <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE" desc="In Title Case: Label for the toggle item in the Search in Brave status tray context menu.">
           Open Search with Brave
         </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_BETA" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open Search with Brave (Beta)
+        </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_DEV" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open Search with Brave (Dev)
+        </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_CANARY" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open Search with Brave (Canary)
+        </message>
       </if>
       <if expr="not is_macosx">
         <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE" desc="Label for the toggle item in the Search in Brave status tray context menu.">
           Open search with Brave
         </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_BETA" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open search with Brave (Beta)
+        </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_DEV" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open search with Brave (Dev)
+        </message>
+        <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_MENU_TOGGLE_CANARY" desc="Unused; Brave has no side-by-side channels." translateable="false">
+          Open search with Brave (Canary)
+        </message>
       </if>
       <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP" desc="Tooltip text for the Search with Brave status tray icon.">
         Search with Brave
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_BETA" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Beta)
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_DEV" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Dev)
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_STATUS_ICON_TOOLTIP_CANARY" desc="Unused; Brave has no side-by-side channels." translateable="false">
+        Search with Brave (Canary)
       </message>
       <message name="IDS_OMNIBOX_EVERYWHERE_PROFILE_TOOLTIP" desc="Tooltip header for the profile icon in Omnibox Everywhere.">
         Brave profile
@@ -3143,6 +3173,15 @@ Brave is unable to recover your settings.
         </message>
         <message name="IDS_DICTATION_ONBOARDING_BULLET_DISCLAIMER" desc="The disclaimer text in the onboarding dialog describing the use of AI and potential for mistakes and providing a link for more details." translateable="false">
           Dictation uses AI and can make mistakes. <ph name="LEARN_MORE_LINK">$1<ex>Learn more</ex></ph>
+        </message>
+        <message name="IDS_DICTATION_ON_DEVICE_MODEL_INITIALIZING_TOAST" translateable="false" desc="Text shown in a toast notification when voice typing is triggered while the on-device speech recognition model is still initializing.">
+          On-device model for Dictation is initializing
+        </message>
+        <message name="IDS_DICTATION_ON_DEVICE_MODEL_DOWNLOADING_TOAST" translateable="false" desc="Text shown in a toast notification when voice typing is triggered while the on-device speech recognition model is still downloading.">
+          On-device model for Dictation is downloading
+        </message>
+        <message name="IDS_DICTATION_ON_DEVICE_MODEL_UNSUPPORTED_TOAST" translateable="false" desc="Text shown in a toast notification when voice typing is triggered and the on-device speech recognition model is unsupported.">
+          On-device model for Dictation is unsupported
         </message>
       </if>
 

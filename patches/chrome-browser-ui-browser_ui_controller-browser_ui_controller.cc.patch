@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
-index d3482689d87a9510f495d94aa2d5ff6724a3f10b..38784d3a18ea4830f0085b8bea9a7e07b1ba7e17 100644
+index dc5a9b14c781fe45433e30ee3335b08f8e252511..26d46e5e06365218362dc6d48e861f658a049d6f 100644
 --- a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
 +++ b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
-@@ -113,6 +113,8 @@ void BrowserUiController::UpdateUIForNavigationInTab(
+@@ -111,6 +111,8 @@ void BrowserUiController::UpdateUIForNavigationInTab(
  
  void BrowserUiController::ScheduleUIUpdate(content::WebContents* source,
                                             unsigned changed_flags) {

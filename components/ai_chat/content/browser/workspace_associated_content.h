@@ -19,11 +19,9 @@
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
 #include "brave/components/ai_chat/core/common/mojom/page_content_extractor.mojom.h"
-#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
-#include "third_party/blink/public/mojom/content_extraction/ai_page_content.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -44,8 +42,7 @@ namespace ai_chat {
 // via launchQueue) and registers the local file tools with Leo via WebMCP
 // (document.modelContext). This delegate owns the background WebContents, so
 // its lifetime (and the page's) is tied to the conversation that owns the
-// delegate. Tool discovery reuses the same AIPageContentAgent harvest as tab
-// content (see GetContentTools).
+// delegate. Tool discovery is the same as tab content's (see GetContentTools).
 class WorkspaceAssociatedContent : public AssociatedContentDelegate,
                                    public content::WebContentsObserver,
                                    public mojom::ContentToolsListener {
@@ -122,12 +119,6 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   // user-picked folder. If not, its tools can only touch the workspace's own
   // OPFS, so they run without a permission prompt.
   bool HasFolderAccess() const;
-
-  void OnContentToolsFetched(
-      GetContentToolsCallback callback,
-      content::WeakDocumentPtr rfh,
-      mojo::Remote<blink::mojom::AIPageContentAgent> agent,
-      blink::mojom::AIPageContentPtr result);
 
   // The page hosting the workspace's tools; see page_url().
   const GURL page_url_;

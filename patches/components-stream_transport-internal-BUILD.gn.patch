@@ -1,8 +1,8 @@
 diff --git a/components/stream_transport/internal/BUILD.gn b/components/stream_transport/internal/BUILD.gn
-index 9c453a27fc810dbc6a3ab4358ec2f1f33fdfefb9..4e75391bda1f19474795d34a154c81224b1ca43f 100644
+index cdfcb4d40c056bf3bd18040a52337ec546a76fa8..bf680442a552c9dd2399e8ba168c9375cdaf5e10 100644
 --- a/components/stream_transport/internal/BUILD.gn
 +++ b/components/stream_transport/internal/BUILD.gn
-@@ -34,6 +34,7 @@ source_set("features") {
+@@ -42,6 +42,7 @@ source_set("features") {
      "//components/stream_transport/internal:*",
      "//components/stream_transport/internal/upstream_message_client:*",
    ]

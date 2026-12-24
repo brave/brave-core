@@ -1,8 +1,8 @@
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index afd1e4c4d2a8818be87dabce8b38ac1eac865da5..dbb27624ab2ffdde4abbde2b530bca03c8300431 100644
+index 5b03881da1b511722f8cc2def8b6ca5164eb77e2..d1ebcc5205419448aea18387c4d83ee538769926 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
-@@ -165,10 +165,11 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
+@@ -126,10 +126,11 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
  #if !BUILDFLAG(CHROMIUM_BRANDING)
    brand = version_info::GetProductName();
  #endif
@@ -15,7 +15,7 @@ index afd1e4c4d2a8818be87dabce8b38ac1eac865da5..dbb27624ab2ffdde4abbde2b530bca03
            : major_version;
  
    return GenerateBrandVersionList(major_version_number, brand, brand_version,
-@@ -859,6 +860,7 @@ std::string GetAndroidOSInfo(
+@@ -820,6 +821,7 @@ std::string GetAndroidOSInfo(
  
    // Send information about the device.
    bool semicolon_inserted = false;

@@ -284,8 +284,8 @@ class CORE_EXPORT PageGraph : public GarbageCollected<PageGraph>,
 #undef PAGE_GRAPH_USING_DECL
 
   struct ExecutionContextNodes {
-    raw_ptr<NodeParser, UnprotectedInRelease> parser_node;
-    raw_ptr<NodeExtensions, UnprotectedInRelease> extensions_node;
+    raw_ptr<NodeParser> parser_node;
+    raw_ptr<NodeExtensions> extensions_node;
   };
 
   struct ProcessedJavascriptURL {
@@ -510,21 +510,20 @@ class CORE_EXPORT PageGraph : public GarbageCollected<PageGraph>,
   HashMap<String, NodeAdFilter*> ad_filter_nodes_;
   HashMap<String, NodeTrackerFilter*> tracker_filter_nodes_;
 
-  raw_ptr<NodeShields, UnprotectedInRelease> shields_node_;
-  raw_ptr<NodeShield, UnprotectedInRelease> ad_shield_node_;
-  raw_ptr<NodeShield, UnprotectedInRelease> tracker_shield_node_;
-  raw_ptr<NodeShield, UnprotectedInRelease> js_shield_node_;
-  raw_ptr<NodeShield, UnprotectedInRelease> fingerprinting_shield_node_;
+  raw_ptr<NodeShields> shields_node_;
+  raw_ptr<NodeShield> ad_shield_node_;
+  raw_ptr<NodeShield> tracker_shield_node_;
+  raw_ptr<NodeShield> js_shield_node_;
+  raw_ptr<NodeShield> fingerprinting_shield_node_;
 
   String source_url_;
 
-  raw_ptr<NodeStorageRoot, UnprotectedInRelease> storage_node_;
-  raw_ptr<NodeStorageCookieJar, UnprotectedInRelease> cookie_jar_node_;
-  raw_ptr<NodeStorageLocalStorage, UnprotectedInRelease> local_storage_node_;
-  raw_ptr<NodeStorageSessionStorage, UnprotectedInRelease>
-      session_storage_node_;
+  raw_ptr<NodeStorageRoot> storage_node_;
+  raw_ptr<NodeStorageCookieJar> cookie_jar_node_;
+  raw_ptr<NodeStorageLocalStorage> local_storage_node_;
+  raw_ptr<NodeStorageSessionStorage> session_storage_node_;
 
-  raw_ptr<NodeUnknown, UnprotectedInRelease> unknown_actor_node_;
+  raw_ptr<NodeUnknown> unknown_actor_node_;
 };
 
 }  // namespace blink

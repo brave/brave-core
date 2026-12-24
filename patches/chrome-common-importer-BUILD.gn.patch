@@ -1,5 +1,5 @@
 diff --git a/chrome/common/importer/BUILD.gn b/chrome/common/importer/BUILD.gn
-index 9aecb7847e3f707853bdc2db0fd05bc41223a0b0..943c0b0fc8725fe311b3905d19ac5e51dbcdd78a 100644
+index 82528273dc16b414750bda1e1f1d4bb4638e26a5..58e3e9c1fac0964f85c81e98af9eaaa3c5a3c575 100644
 --- a/chrome/common/importer/BUILD.gn
 +++ b/chrome/common/importer/BUILD.gn
 @@ -2,6 +2,7 @@

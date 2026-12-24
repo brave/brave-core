@@ -45,7 +45,7 @@ PdfTextExtractorAndroid::~PdfTextExtractorAndroid() {
 // static
 bool PdfTextExtractorAndroid::IsSupported() {
   return Java_PdfTextExtractorBridge_isSupported(
-      base::android::AttachCurrentThread());
+      jni_zero::AttachCurrentThread());
 }
 
 void PdfTextExtractorAndroid::ExtractText(
@@ -102,7 +102,7 @@ void PdfTextExtractorAndroid::OnTempFileWritten(
   }
   temp_file_path_ = *temp_path;
 
-  JNIEnv* env = base::android::AttachCurrentThread();
+  JNIEnv* env = jni_zero::AttachCurrentThread();
   java_bridge_ =
       Java_PdfTextExtractorBridge_create(env, reinterpret_cast<intptr_t>(this));
   Java_PdfTextExtractorBridge_extract(env, java_bridge_,
@@ -122,7 +122,7 @@ void PdfTextExtractorAndroid::Cleanup() {
   weak_ptr_factory_.InvalidateWeakPtrs();
   if (java_bridge_) {
     // Java won't call back after this.
-    Java_PdfTextExtractorBridge_destroy(base::android::AttachCurrentThread(),
+    Java_PdfTextExtractorBridge_destroy(jni_zero::AttachCurrentThread(),
                                         java_bridge_);
     java_bridge_.Reset();
   }

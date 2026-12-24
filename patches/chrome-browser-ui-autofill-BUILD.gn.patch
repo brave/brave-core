@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/autofill/BUILD.gn b/chrome/browser/ui/autofill/BUILD.gn
-index ec89a5c38a65a58ab25ed230bb00909eb68044f5..ca3f2695d23848a25f1ef1f5cf57ad246c837bd1 100644
+index abc8b9bd352ae2bff80efc01ac064bd871c680f6..a833fb94bd2551399d60bbd5a8f7241555fee8d4 100644
 --- a/chrome/browser/ui/autofill/BUILD.gn
 +++ b/chrome/browser/ui/autofill/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -11,7 +11,7 @@ index ec89a5c38a65a58ab25ed230bb00909eb68044f5..ca3f2695d23848a25f1ef1f5cf57ad24
  import("//build/config/chrome_build.gni")
  import("//build/config/ui.gni")
  import("//components/compose/features.gni")
-@@ -218,6 +220,7 @@ source_set("impl") {
+@@ -219,6 +221,7 @@ source_set("impl") {
      "//components/variations/service",
      "//components/vector_icons",
    ]
@@ -19,9 +19,9 @@ index ec89a5c38a65a58ab25ed230bb00909eb68044f5..ca3f2695d23848a25f1ef1f5cf57ad24
  
    if (safe_browsing_mode != 0) {
      deps += [ "//components/safe_browsing/content/browser/password_protection" ]
-@@ -234,6 +237,7 @@ source_set("impl") {
-       "//components/android_autofill/browser:android",
+@@ -236,6 +239,7 @@ source_set("impl") {
        "//components/messages/android:feature_flags",
+       "//ui/android",
      ]
 +    deps += brave_chrome_browser_ui_autofill_deps
    } else {

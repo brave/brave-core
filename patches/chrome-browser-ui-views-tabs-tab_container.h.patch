@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_container.h b/chrome/browser/ui/views/tabs/tab_container.h
-index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204a7e6c8ec 100644
+index ae99395ec62d54c8b79e752def85242cefbe40fa..5ae30367b7cf1ae603aaa26408f8bcea6106379c 100644
 --- a/chrome/browser/ui/views/tabs/tab_container.h
 +++ b/chrome/browser/ui/views/tabs/tab_container.h
 @@ -79,12 +79,12 @@ class TabContainer : public views::View,
@@ -124,7 +124,7 @@ index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204
  
    // Starts AnimateToIdealBounds() from a posted task, unless one is already
    // pending, so that tabs inserted by separate model changes within one task
-@@ -300,7 +301,7 @@ class TabContainer : public views::View,
+@@ -305,7 +306,7 @@ class TabContainer : public views::View,
        int former_model_index) const;
  
    // Computes the bounds that `tab` should animate towards as it closes.
@@ -133,7 +133,7 @@ index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204
                                           int former_model_index) const;
  
    // Returns the largest x-value this TabContainer should contain, based on the
-@@ -318,7 +319,7 @@ class TabContainer : public views::View,
+@@ -323,7 +324,7 @@ class TabContainer : public views::View,
  
    // Updates `override_available_width_for_tabs_`, if necessary, to account for
    // the removal of the tab at `model_index`.
@@ -142,7 +142,7 @@ index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204
  
    // Returns whether `tab` is visible, accounting for tab group focusing and
    // collapsed groups.
-@@ -361,7 +362,7 @@ class TabContainer : public views::View,
+@@ -366,7 +367,7 @@ class TabContainer : public views::View,
  
    // Returns true if the specified point in TabStrip coords is within the
    // hit-test region of the specified Tab.
@@ -151,7 +151,7 @@ index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204
  
    // For a given point, finds a tab that is hit by the point. If the point hits
    // an area on which two tabs are overlapping, the tab is selected as follows:
-@@ -375,7 +376,7 @@ class TabContainer : public views::View,
+@@ -380,7 +381,7 @@ class TabContainer : public views::View,
    // (for example, if currently the strip has the last tab selected, and
    // changing that to the first tab would cause `tab` to be pushed over enough
    // to clip).

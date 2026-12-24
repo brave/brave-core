@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/download_ui_model.h b/chrome/browser/download/download_ui_model.h
-index c8e157c965638260902df0304de72cc523578244..8703e03a39baeab14f294a5161411bd6a98413c0 100644
+index 8be8d5dd482db744a3506895d4783b4d21e462a4..befdc189988c74fa11aae6781be78c3a54a205b5 100644
 --- a/chrome/browser/download/download_ui_model.h
 +++ b/chrome/browser/download/download_ui_model.h
-@@ -529,6 +529,9 @@ class DownloadUIModel {
+@@ -537,6 +537,9 @@ class DownloadUIModel {
    virtual bool IsExtensionDownload() const;
  
   protected:

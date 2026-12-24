@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_side_panel_ui.h b/chrome/browser/ui/webui_browser/webui_browser_side_panel_ui.h
-index f4fe66a1fc0998a0ba3e67874352b20e6e200212..1feef89f3c0d8918428c7ab61ad6d89251466378 100644
+index b84abd16d9971c3227c43283af7f39da60a36fb8..159c0a49e1f5e5636bc539a97de3917ae04d0b08 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_side_panel_ui.h
 +++ b/chrome/browser/ui/webui_browser/webui_browser_side_panel_ui.h
 @@ -40,6 +40,8 @@ class WebUIBrowserSidePanelUI : public SidePanelUIBase {

@@ -1,5 +1,5 @@
 diff --git a/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java b/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
-index d578feec5854562768ba77a517014397cd7b672c..9d505233a80cf0aa4ed00520ec093fb9ae64b76c 100644
+index 4cbb95fd010097ec255c106e4d72e4dfb5b15872..65cc71a2b43c26cda07b4544f572df11aa8cf409 100644
 --- a/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
 +++ b/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
 @@ -45,6 +45,9 @@ import javax.annotation.concurrent.GuardedBy;
@@ -12,7 +12,7 @@ index d578feec5854562768ba77a517014397cd7b672c..9d505233a80cf0aa4ed00520ec093fb9
      private static final String TAG = "ChildProcessConn";
      private static final int FALLBACK_TIMEOUT_IN_SECONDS = 10;
      private static final String HISTOGRAM_NAME = "Android.ChildProcessConectionEventCounts";
-@@ -475,6 +478,12 @@ public class ChildProcessConnection {
+@@ -467,6 +470,12 @@ public class ChildProcessConnection {
              mServiceCallback = serviceCallback;
  
              if (!bind(initialBindingState)) {
@@ -25,7 +25,7 @@ index d578feec5854562768ba77a517014397cd7b672c..9d505233a80cf0aa4ed00520ec093fb9
                  Log.e(TAG, "Failed to establish the service connection.");
                  // We have to notify the caller so that they can free-up associated resources.
                  // TODO(ppi): Can we hard-fail here?
-@@ -557,12 +566,14 @@ public class ChildProcessConnection {
+@@ -549,12 +558,14 @@ public class ChildProcessConnection {
       * this multiple times.
       */
      public void stop() {

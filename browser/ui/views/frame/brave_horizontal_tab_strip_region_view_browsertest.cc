@@ -52,7 +52,7 @@ IN_PROC_BROWSER_TEST_F(BraveHorizontalTabStripRegionViewBrowserTest,
   TabSearchBubbleHost* bubble_host = browser_view()->GetTabSearchBubbleHost();
   ASSERT_TRUE(bubble_host) << "bubble host should exist always";
   EXPECT_FALSE(bubble_host->use_brave_vertical_tab());
-  EXPECT_EQ(bubble_host->button(), tab_strip_combo->end_button());
+  EXPECT_EQ(bubble_host->button_for_testing(), tab_strip_combo->end_button());
 
   TabStripComboButton* toolbar_combo = toolbar_view()->combo_button();
   ASSERT_TRUE(toolbar_combo)
@@ -86,7 +86,7 @@ IN_PROC_BROWSER_TEST_F(BraveHorizontalTabStripRegionViewBrowserTest,
       << "tabstrip combo is hidden in vertical tab";
   EXPECT_TRUE(toolbar_combo->GetVisible());
   EXPECT_TRUE(bubble_host->use_brave_vertical_tab());
-  EXPECT_EQ(bubble_host->button(), toolbar_combo->end_button());
+  EXPECT_EQ(bubble_host->button_for_testing(), toolbar_combo->end_button());
 
   // Check combo button position in toolbar.
   const auto back_button_index = toolbar_view()->GetIndexOf(

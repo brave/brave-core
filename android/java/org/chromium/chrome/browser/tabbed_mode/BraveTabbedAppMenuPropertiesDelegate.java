@@ -298,10 +298,10 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
 
         View homeWrapper = view.findViewById(R.id.button_wrapper_home);
         MaterialButton homeButton = view.findViewById(R.id.home_menu_id);
-        if (homeButton != null && HomepageManager.getInstance() != null) {
+        if (homeButton != null) {
             boolean showHome =
                     BottomToolbarConfiguration.isToolbarBottomAnchored()
-                            && HomepageManager.getInstance().isHomepageEnabled();
+                            && HomepageManager.getForContext(mBraveContext).isHomepageEnabled();
             if (homeWrapper != null) {
                 homeWrapper.setVisibility(showHome ? View.VISIBLE : View.GONE);
             }

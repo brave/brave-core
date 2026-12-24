@@ -1,5 +1,5 @@
 diff --git a/content/browser/gpu/gpu_process_host.cc b/content/browser/gpu/gpu_process_host.cc
-index 2ae8a20bdaa6d95b9b04a51d5f785b1f58f6505a..9e7f1cad5079e599bb5697026a7762028fe73cec 100644
+index 69cede95bde8c841f4d6470d25cb45c5666b5946..7a9d4fc36726e656e9c7723761212112e695cda0 100644
 --- a/content/browser/gpu/gpu_process_host.cc
 +++ b/content/browser/gpu/gpu_process_host.cc
 @@ -452,6 +452,8 @@ class GpuSandboxedProcessLauncherDelegate

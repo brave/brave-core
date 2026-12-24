@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/permissions/chrome_permissions_client_unittest.cc b/chrome/browser/permissions/chrome_permissions_client_unittest.cc
-index 0cf199a8bf323c2d27bf2836a8a75d8b970ff2c7..5993e9a65ba3a370d9bd8e83f35c4bc642f45740 100644
+index f06792ec961576d892f08678c0ca9b7d85a9c4b8..f6ebfb83ee1d51c7bf9b5f2c7833876576681c64 100644
 --- a/chrome/browser/permissions/chrome_permissions_client_unittest.cc
 +++ b/chrome/browser/permissions/chrome_permissions_client_unittest.cc
-@@ -252,21 +252,16 @@ TEST_F(ChromePermissionsClientTest, CanBypassEmbeddingOriginCheckWebUI) {
+@@ -251,21 +251,16 @@ TEST_F(ChromePermissionsClientTest, CanBypassEmbeddingOriginCheckWebUI) {
    GURL dummy_requesting("about:blank");
  
    // NTP / New Tab:
@@ -30,7 +30,7 @@ index 0cf199a8bf323c2d27bf2836a8a75d8b970ff2c7..5993e9a65ba3a370d9bd8e83f35c4bc6
                                                       GURL("about:blank")));
  }
  
-@@ -289,12 +284,12 @@ TEST_F(ChromePermissionsClientTest,
+@@ -288,12 +283,12 @@ TEST_F(ChromePermissionsClientTest,
                                        .Resolve("subpath/page?param=1#hash");
  
    EXPECT_TRUE(

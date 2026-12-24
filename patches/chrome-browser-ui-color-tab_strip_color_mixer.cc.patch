@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/tab_strip_color_mixer.cc b/chrome/browser/ui/color/tab_strip_color_mixer.cc
-index 2030ee74f8d4186902ab8f669de41e1dd781f833..1ea94342f90c84c39dd0d49dd9a0f9b75233981e 100644
+index 6dfa2abd0c3b6310807f260245d282fef3581d80..325a6a90c7bd27b4bb9caf77b064c9d0c46d9232 100644
 --- a/chrome/browser/ui/color/tab_strip_color_mixer.cc
 +++ b/chrome/browser/ui/color/tab_strip_color_mixer.cc
 @@ -18,6 +18,7 @@
@@ -10,7 +10,7 @@ index 2030ee74f8d4186902ab8f669de41e1dd781f833..1ea94342f90c84c39dd0d49dd9a0f9b7
    const bool dark_mode =
        key.color_mode == ui::ColorProviderKey::ColorMode::kDark;
    using TP = ThemeProperties;
-@@ -247,4 +248,11 @@ void AddTabStripColorMixer(ui::ColorProvider* provider,
+@@ -261,4 +262,11 @@ void AddTabStripColorMixer(ui::ColorProvider* provider,
        SetAlpha(ui::kColorSysNeutralOutline, std::ceil(0.60f * 255.0f));
    mixer[kColorVerticalTabPinnedOutline] = {
        dark_mode ? kColorVerticalTabStripShadow : kColorTabDividerFrameActive};

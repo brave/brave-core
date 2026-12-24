@@ -21,7 +21,7 @@ import org.jni_zero.JniTypeToken;
 import org.jni_zero.NativeMethods;
 
 import org.chromium.base.Callback;
-import org.chromium.base.IntStringCallback;
+import org.chromium.base.Callback2;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.profiles.Profile;
@@ -113,7 +113,9 @@ public final class PasswordUiView implements PasswordManagerHandler {
 
     @Override
     public void serializePasswords(
-            String targetPath, IntStringCallback successCallback, Callback<String> errorCallback) {
+            String targetPath,
+            Callback2<Integer, String> successCallback,
+            Callback<String> errorCallback) {
         PasswordUiViewJni.get()
                 .handleSerializePasswords(
                         assumeNonNull(mNativePasswordUiViewAndroid),
@@ -223,7 +225,8 @@ public final class PasswordUiView implements PasswordManagerHandler {
         void handleSerializePasswords(
                 JniPtr<NativePasswordUiViewAndroid> self,
                 @JniType("std::string") String targetPath,
-                IntStringCallback successCallback,
+                @JniType("base::OnceCallback<void(int, std::string)>")
+                        Callback2<Integer, String> successCallback,
                 Callback<String> errorCallback);
 
         void handleShowPasswordEntryEditingView(

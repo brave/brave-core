@@ -1,8 +1,8 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index b63cb8c7e6dffcc93cdf4ed10d0ad6661bab8910..4e0acf74bd17044b50eeed90d525def40a978335 100644
+index 95b1d2aceaf8351a9c8d8563e27699a4083d46b4..09c8b6eeee4ecb1d698b06722d4e48772bbda228 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
-@@ -258,6 +258,7 @@ target(link_target_type, "ffmpeg_internal") {
+@@ -263,6 +263,7 @@ target(link_target_type, "ffmpeg_internal") {
      platform_config_root,
      ".",
    ]

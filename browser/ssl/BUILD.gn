@@ -11,3 +11,25 @@ source_set("chromium_impl") {
     "//brave/browser:browser_process",
   ]
 }
+
+if (!is_android) {
+  source_set("browser_tests") {
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    testonly = true
+
+    sources = [ "sct_reporting_service_browsertest.cc" ]
+
+    deps = [
+      "//chrome/browser",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/ssl",
+      "//chrome/test:test_support",
+      "//chrome/test/base:chrome_test_utils",
+      "//components/prefs",
+      "//components/safe_browsing/core/common:safe_browsing_prefs",
+      "//content/test:test_support",
+      "//services/network/public/mojom",
+      "//testing/gtest",
+    ]
+  }
+}

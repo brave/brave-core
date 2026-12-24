@@ -3,7 +3,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "base/android/scoped_java_ref.h"
 #include "brave/browser/ui/webui/new_tab_takeover/android/new_tab_takeover_ui.h"
 #include "chrome/android/chrome_jni_headers/SponsoredRichMediaWebView_jni.h"
 #include "content/public/browser/web_contents.h"
@@ -14,7 +13,7 @@
 
 static void JNI_SponsoredRichMediaWebView_SetSafeArea(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& jweb_contents,
+    const jni_zero::JavaRef<JWebContents>& jweb_contents,
     float x,
     float y,
     float width,

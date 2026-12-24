@@ -1,5 +1,5 @@
 diff --git a/ui/views/view.h b/ui/views/view.h
-index 670031752683c8c8dfdb7273a6bf114a15b956f1..b16bdfbf0720b36d1115f0eeff535bfcb34a5f14 100644
+index dd8204fbe1a189e587bafb7ac71f25af6d1cd0cb..58e8a39f18c2178231cd4ce70e787e4b5fabdf15 100644
 --- a/ui/views/view.h
 +++ b/ui/views/view.h
 @@ -298,6 +298,7 @@ class VIEWS_EXPORT View : public ui::LayerDelegate,

@@ -1,5 +1,5 @@
 diff --git a/components/permissions/features.cc b/components/permissions/features.cc
-index 580b338d20c98cf50efcaa70749f4b89437830ca..8c743daae8191d55d141aa0918a7815c913042e9 100644
+index 8360fb7d3d88800ba816ca5db1b9ad4038d43793..39e3dbc819171f49d3d559371865e31ede6c05ce 100644
 --- a/components/permissions/features.cc
 +++ b/components/permissions/features.cc
 @@ -34,7 +34,7 @@ BASE_FEATURE(kPermissionElementPromptPositioning,

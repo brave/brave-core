@@ -146,7 +146,7 @@ public class ExtensionsSettingsBridge {
         JniUniquePtr<NativeExtensionsSettingsBridge> init(
                 ExtensionsSettingsBridge bridge, @JniType("Profile*") Profile profile);
 
-        @JniType("std::vector<base::android::ScopedJavaLocalRef<jobject>>")
+        @JniType("std::vector<jni_zero::ScopedJavaLocalRef<jobject>>")
         List<ExtensionInfo> getExtensions(JniPtr<NativeExtensionsSettingsBridge> self);
 
         void loadIcon(

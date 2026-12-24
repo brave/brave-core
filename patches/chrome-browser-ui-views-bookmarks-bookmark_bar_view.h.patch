@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
-index 5c943118eb723ab54f3bf4d25d61ca011394b2bb..997de36d6a7808492e60efa907aad61a0b99dd80 100644
+index 0ac976ebb17fbe7dd1d8ae99c95e5bf1335f013a..3679cd82843a3a5ba9e9030a1ad8a4092932c28e 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
-@@ -263,6 +263,7 @@ class BookmarkBarView
+@@ -261,6 +261,7 @@ class BookmarkBarView
        int available_width);
  
   private:
@@ -10,7 +10,7 @@ index 5c943118eb723ab54f3bf4d25d61ca011394b2bb..997de36d6a7808492e60efa907aad61a
    using BookmarkButtonAndNode =
        std::pair<raw_ptr<views::LabelButton>,
                  raw_ptr<const bookmarks::BookmarkNode>>;
-@@ -412,7 +413,7 @@ class BookmarkBarView
+@@ -409,7 +410,7 @@ class BookmarkBarView
    // Updates the visibility of |other_bookmarks_button_| and
    // |managed_bookmarks_button_|. Also shows or hides the separator if required.
    // Returns true if something changed and a LayoutAndPaint() is needed.

@@ -1,22 +1,22 @@
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
-index aa9ee62e530cefe2c4c6dfe6f1cfeadaf571915e..70c6cd859a6278503778ad90d41d586b0b3c54df 100644
+index 8be1741dc120bcab76a31ef6683939c262c7f9f2..0af739625b97de9b8dacced3bea4052b725ee183 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
 +++ b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
-@@ -187,7 +187,7 @@ public class BottomBarConfigUtils {
-      * <p>Feature consumers should call {@link #isBottomBarEnabled(Context)} instead.
-      */
-     public static boolean isBottomBarUserEnabled() {
+@@ -209,7 +209,7 @@ public class BottomBarConfigUtils {
+     }
+ 
+     private static boolean isBottomBarUserEnabled(SharedPreferencesManager prefs) {
 -        boolean defaultValue = ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue();
 +        boolean defaultValue = BraveBottomBarUserPrefs.getDefaultUserEnabled(ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue());
          if (ChromeFeatureList.sAndroidBottomBarUsePinnedDefaultUserEnabled.getValue()) {
+             Boolean releasedPin = sReleasedPinsForProcess.get(prefs);
              defaultValue =
-                     sReleasedPinForProcess == TriState.NOT_SET
-@@ -209,7 +209,7 @@ public class BottomBarConfigUtils {
+@@ -240,7 +240,7 @@ public class BottomBarConfigUtils {
+     // TODO(crbug.com/582747594): Remove once AndroidBottomBar is enabled by default.
+     public static void maybePinDefaultUserEnabled(Profile profile) {
          if (!ChromeFeatureList.sAndroidBottomBar.isEnabled()) return;
-         // Read cached params now so non-tabbed starts (for example Custom Tabs) and unfolded
-         // foldables do not mix pre-native and post-cacheNativeFlags() seeds in the same process.
 -        boolean defaultValue = ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue();
 +        boolean defaultValue = BraveBottomBarUserPrefs.getDefaultUserEnabled(ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue());
          boolean pinDefault = ChromeFeatureList.sAndroidBottomBarPinDefaultUserEnabled.getValue();
-         ChromeFeatureList.sAndroidBottomBarUsePinnedDefaultUserEnabled.getValue();
-         ChromeFeatureList.sAndroidBottomBarEducationEnabled.getValue();
+         SharedPreferencesManager prefs = getPrefs(profile);
+         // Record the state carried over from earlier runs. A default saved on this start shows up

@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/profile/model/keyed_service_factories.mm b/ios/chrome/browser/profile/model/keyed_service_factories.mm
-index 45b498d00dd03b63046db4530a16cd90dabe5588..a35f65c2715122ebd3fa51b11aaa60abd829d1f8 100644
+index 3e064e2e7a9af78c7befafc1f0a41d4c698b6ebc..aa35cda72017b0d622f2551c164c18f143f24d43 100644
 --- a/ios/chrome/browser/profile/model/keyed_service_factories.mm
 +++ b/ios/chrome/browser/profile/model/keyed_service_factories.mm
 @@ -3,6 +3,7 @@

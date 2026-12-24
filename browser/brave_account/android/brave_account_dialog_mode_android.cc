@@ -14,7 +14,7 @@ namespace brave_account {
 
 static void JNI_BraveAccountDialogMode_Set(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& java_web_contents,
+    const jni_zero::JavaRef<JWebContents>& java_web_contents,
     int32_t dialog_mode) {
   BraveAccountDialogModeHolder::SetDialogMode(
       CHECK_DEREF(content::WebContents::FromJavaWebContents(java_web_contents)),

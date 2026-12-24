@@ -1,8 +1,8 @@
 diff --git a/components/commerce/core/commerce_feature_list.cc b/components/commerce/core/commerce_feature_list.cc
-index 82daeb85e1755c4574d50d3756185584e9f5aadf..26214b4fc071933432b3e889dfa29947ba406ef7 100644
+index 3adc98869611fc3fbc67f11e9ec90f31488d3407..0523dea2e8cae423d679658f9fdb4287716f3f41 100644
 --- a/components/commerce/core/commerce_feature_list.cc
 +++ b/components/commerce/core/commerce_feature_list.cc
-@@ -119,14 +119,14 @@ const re2::RE2& GetCouponPartnerMerchantPattern() {
+@@ -100,12 +100,12 @@ const re2::RE2& GetRulePartnerMerchantPattern() {
  
  BASE_FEATURE(kCommerceAllowLocalImages, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -14,14 +14,12 @@ index 82daeb85e1755c4574d50d3756185584e9f5aadf..26214b4fc071933432b3e889dfa29947
 -BASE_FEATURE(kCommerceMerchantViewer, base::FEATURE_DISABLED_BY_DEFAULT);
 +BASE_OVERRIDDEN_FEATURE(kCommerceMerchantViewer, base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kCommerceLocalPDPDetection, base::FEATURE_DISABLED_BY_DEFAULT);
- 
 -BASE_FEATURE(kPriceAnnotations, base::FEATURE_DISABLED_BY_DEFAULT);
 +BASE_OVERRIDDEN_FEATURE(kPriceAnnotations, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kPriceInsights, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -205,12 +205,12 @@ BASE_FEATURE(kDiscountsUiRefactor, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -184,12 +184,12 @@ BASE_FEATURE(kDiscountsUiRefactor, base::FEATURE_DISABLED_BY_DEFAULT);
  const base::FeatureParam<bool> kDeleteAllMerchantsOnClearBrowsingHistory{
      &kCommerceMerchantViewer, "delete_all_merchants_on_clear_history", false};
  
@@ -35,13 +33,4 @@ index 82daeb85e1755c4574d50d3756185584e9f5aadf..26214b4fc071933432b3e889dfa29947
 +BASE_OVERRIDDEN_FEATURE(kShoppingPDPMetrics, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kSubscriptionsApi, base::FEATURE_DISABLED_BY_DEFAULT);
- 
-@@ -218,7 +218,7 @@ BASE_FEATURE(kInStockNotification, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kShoppingPageTypes, base::FEATURE_DISABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kRetailCoupons, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kRetailCoupons, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- const char kRetailCouponsWithCodeParam[] = "RetailCouponsWithCodeParam";
  

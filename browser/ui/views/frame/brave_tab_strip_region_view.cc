@@ -123,9 +123,7 @@ BraveTabStripScrollButton::BraveTabStripScrollButton(
     const gfx::VectorIcon& icon)
     : TabStripControlButton(browser_window_interface,
                             views::Button::PressedCallback(scroll_action),
-                            icon,
-                            Edge::kNone,
-                            Edge::kNone),
+                            icon),
       scroll_action_(std::move(scroll_action)),
       repeater_(base::BindRepeating(&BraveTabStripScrollButton::OnRepeaterFired,
                                     base::Unretained(this))),

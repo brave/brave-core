@@ -29,18 +29,6 @@ substitutions:
       feature_name: kPrivacySandboxAdsAPIsOverride
       value: base::FEATURE_DISABLED_BY_DEFAULT
 
-  - description: |-
-      Ship kPwaNavigationCapturing disabled on Windows, Mac and Linux.
-    set_feature_flag_default_state:
-      feature_name: kPwaNavigationCapturing
-      value: |
-
-        #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-          base::FEATURE_DISABLED_BY_DEFAULT
-        #else
-          base::FEATURE_ENABLED_BY_DEFAULT
-        #endif
-
   - description: 'Ship kServiceWorkerAutoPreload disabled.'
     set_feature_flag_default_state:
       feature_name: kServiceWorkerAutoPreload

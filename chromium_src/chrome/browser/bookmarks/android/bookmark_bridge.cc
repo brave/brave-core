@@ -29,7 +29,6 @@ using BraveBookmarkBridge = BookmarkBridge;
 
 #include <chrome/browser/bookmarks/android/bookmark_bridge.cc>
 
-using base::android::JavaRef;
 using user_data_importer::BookmarkParser;
 using user_data_importer::ContentBookmarkParser;
 using user_data_importer::SearchEngineInfo;
@@ -91,7 +90,7 @@ bool CanImportURL(const GURL& url) {
 
 namespace {
 
-void OnExportFinished(ScopedJavaGlobalRef<jobject> obj,
+void OnExportFinished(jni_zero::ScopedJavaGlobalRef<jobject> obj,
                       bookmark_html_writer::Result result) {
   JNIEnv* env = AttachCurrentThread();
   Java_BraveBookmarkBridge_bookmarksExported(
@@ -119,9 +118,9 @@ std::unique_ptr<TemplateURL> CreateTemplateURL(const std::u16string& url,
 
 void BookmarkBridge::ImportBookmarks(
     JNIEnv* env,
-    const base::android::JavaRef<jobject>& obj,
-    const base::android::JavaRef<jobject>& java_window,
-    const base::android::JavaRef<jstring>& j_import_path) {
+    const jni_zero::JavaRef<jobject>& obj,
+    const jni_zero::JavaRef<JWindowAndroid>& java_window,
+    const jni_zero::JavaRef<jstring>& j_import_path) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   ui::WindowAndroid* window =
       ui::WindowAndroid::FromJavaWindowAndroid(java_window);
@@ -188,7 +187,7 @@ void BookmarkBridge::OnParseFinished(
 
 void BookmarkBridge::ExportBookmarks(JNIEnv* env,
                                      const JavaRef<jobject>& obj,
-                                     const JavaRef<jobject>& java_window,
+                                     const JavaRef<JWindowAndroid>& java_window,
                                      const JavaRef<jstring>& j_export_path) {
   DCHECK(IsLoaded());
 
@@ -205,7 +204,8 @@ void BookmarkBridge::ExportBookmarks(JNIEnv* env,
 
   bookmark_html_writer::WriteBookmarks(
       profile_, file_export_path,
-      base::BindOnce(&OnExportFinished, ScopedJavaGlobalRef<jobject>(obj)));
+      base::BindOnce(&OnExportFinished,
+                     jni_zero::ScopedJavaGlobalRef<jobject>(obj)));
 }
 
 DEFINE_JNI(BraveBookmarkBridge)

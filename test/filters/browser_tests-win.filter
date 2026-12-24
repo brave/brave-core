@@ -197,7 +197,7 @@
 -InstanceIDApiTest.*
 -KnownInterceptionDisclosureUITest.*
 -LocalePolicyTest.*
--NetErrorTabHelperWithFencedFrameTest.*
+-NetErrorTabHelperTest.CanRunDiagnosticsDialogOnMainFrame
 -NotSet/RendererAppContainerEnabledTest.IsRespected/0
 -OnlyAllowProfileWithNoPrimaryAccount/ExistingWinBrowserSigninUtilTest.*
 -PDFPluginDisabledTest.*

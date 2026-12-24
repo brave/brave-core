@@ -1,5 +1,5 @@
 diff --git a/base/trace_event/builtin_categories.h b/base/trace_event/builtin_categories.h
-index 45b09f78d091e5970dcbb4b573b96b069e908913..eb8fa1b40a4e4bd60d42069b999882a25d2c6370 100644
+index a9672f9d7f05a149f48a64526373b20ac4d7d29e..0d908921d043b4afd81d1639a4b2e1987f1c1dc1 100644
 --- a/base/trace_event/builtin_categories.h
 +++ b/base/trace_event/builtin_categories.h
 @@ -60,6 +60,10 @@ PERFETTO_DEFINE_TEST_CATEGORY_PREFIXES("cat",

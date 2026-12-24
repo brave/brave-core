@@ -10,11 +10,11 @@
 #include <string>
 #include <vector>
 
-#include "base/android/scoped_java_ref.h"
 #include "base/files/file_path.h"
 #include "base/memory/weak_ptr.h"
 #include "base/timer/timer.h"
 #include "brave/browser/ai_chat/file_text_extractor.h"
+#include "third_party/jni_zero/jni_zero.h"
 
 namespace ai_chat {
 
@@ -50,7 +50,7 @@ class PdfTextExtractorAndroid : public FileTextExtractor {
 
   ExtractTextCallback callback_;
   base::FilePath temp_file_path_;
-  base::android::ScopedJavaGlobalRef<jobject> java_bridge_;
+  jni_zero::ScopedJavaGlobalRef<jobject> java_bridge_;
   base::OneShotTimer timeout_timer_;
   base::WeakPtrFactory<PdfTextExtractorAndroid> weak_ptr_factory_{this};
 };
