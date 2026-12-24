@@ -1040,7 +1040,7 @@ class WorkspaceAssociatedContentWebMcpBrowserTest
     local_app_data_override_.emplace(base::DIR_LOCAL_APP_DATA);
     permission_context()->ResetBlockPathsForTesting();
   }
-#endif
+#endif  // BUILDFLAG(IS_WIN)
 
  protected:
   static void ExpectToolsRequirePermission(WorkspaceAssociatedContent* content,
