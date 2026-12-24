@@ -5,6 +5,7 @@
 
 #include "brave/browser/brave_shields/ad_block_popup_throttle_delegate.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -87,7 +88,7 @@ class PopupRetryDelegate final : public ChromePopupNavigationDelegate {
 #else
     return ChromePopupNavigationDelegate::NavigateWithGesture(features,
                                                               disposition);
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
   }
 
  private:
@@ -136,10 +137,10 @@ void AdBlockPopupThrottleDelegate::PrepareRetry(
     if (!post_data || post_data->contains_sensitive_info()) {
       return;
     }
-    for (const auto& element : *post_data->elements()) {
-      if (element.type() != network::DataElement::Tag::kBytes) {
-        return;
-      }
+    if (std::ranges::any_of(*post_data->elements(), [](const auto& element) {
+          return element.type() != network::DataElement::Tag::kBytes;
+        })) {
+      return;
     }
     const auto content_type = handle.GetRequestHeaders().GetHeader(
         net::HttpRequestHeaders::kContentType);

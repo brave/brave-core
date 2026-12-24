@@ -9,6 +9,7 @@
 #include <string>
 #include <utility>
 
+#include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/time/time.h"
@@ -33,18 +34,16 @@ namespace brave_shields {
 
 namespace {
 
-// How long after its last commit a window's navigations are still checked.
-// Same as uBO.
-constexpr base::TimeDelta kCandidateLifetime = base::Seconds(10);
-
-// Kept for a window a page opened, for as long as the window is a candidate.
+// Keep expired state until a primary page change so another OnWindowOpened
+// cannot register the same initial blank window again.
 class PopupState : public content::WebContentsObserver,
                    public content::WebContentsUserData<PopupState> {
  public:
   ~PopupState() override = default;
 
   bool IsCandidate() const {
-    return base::TimeTicks::Now() - last_commit_ <= kCandidateLifetime;
+    return base::TimeTicks::Now() - last_commit_ <=
+           AdBlockPopupNavigationThrottle::kCandidateLifetime;
   }
 
   // Only the original document can receive UI. Matching survives its loss.
@@ -69,6 +68,12 @@ class PopupState : public content::WebContentsObserver,
 
   // History updates and subframe commits must not extend the lifetime.
   void PrimaryPageChanged(content::Page&) override {
+    // A slow navigation can outlive the deadline, and page activations can
+    // skip throttle registration entirely. Neither should revive a candidate.
+    if (!IsCandidate()) {
+      web_contents()->RemoveUserData(UserDataKey());  // Deletes this.
+      return;
+    }
     last_commit_ = base::TimeTicks::Now();
   }
 
@@ -105,26 +110,13 @@ void AdBlockPopupNavigationThrottle::MaybeCreateAndAdd(
 
   content::NavigationHandle& handle = registry.GetNavigationHandle();
 
-  if (!handle.IsInPrimaryMainFrame()) {
+  if (!handle.IsInPrimaryMainFrame() || !handle.IsRendererInitiated()) {
     return;
   }
 
-  content::WebContents* popup = handle.GetWebContents();
-  const PopupState* state = PopupState::FromWebContents(popup);
-
-  if (!state) {
-    return;
-  }
-
-  // Like uBO, a window that stops being a candidate never is one again.
-  if (!state->IsCandidate()) {
-    popup->RemoveUserData(PopupState::UserDataKey());
-    return;
-  }
-
-  // After the expiry check, so a navigation the user starts can still expire
-  // the window.
-  if (!handle.IsRendererInitiated()) {
+  const PopupState* state =
+      PopupState::FromWebContents(handle.GetWebContents());
+  if (!state || !state->IsCandidate()) {
     return;
   }
 
@@ -183,12 +175,16 @@ AdBlockPopupNavigationThrottle::AdBlockPopupNavigationThrottle(
       opener_(std::move(opener)),
       delegate_(std::move(delegate)),
       ad_block_service_(ad_block_service),
-      settings_service_(settings_service) {}
+      settings_service_(settings_service) {
+  CHECK(delegate_);
+}
 
 AdBlockPopupNavigationThrottle::~AdBlockPopupNavigationThrottle() = default;
 
 content::NavigationThrottle::ThrottleCheckResult
 AdBlockPopupNavigationThrottle::WillStartRequest() {
+  // A later redirect may be blocked. Save the original GET before the URL
+  // and referrer change.
   if (navigation_handle()->GetRequestMethod() == "GET") {
     delegate_->PrepareRetry(opener_, *navigation_handle());
   }
@@ -209,6 +205,8 @@ AdBlockPopupNavigationThrottle::CheckRequest() {
     return PROCEED;
   }
 
+  // The opener determines the ad-blocking mode. Shields down at the
+  // destination exempts only this hop, so redirects are still checked.
   if (!settings_service_->IsBraveShieldsEnabled(url)) {
     return PROCEED;
   }

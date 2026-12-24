@@ -10,6 +10,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
 #include "content/public/browser/navigation_throttle.h"
 #include "content/public/browser/weak_document_ptr.h"
 #include "url/origin.h"
@@ -37,12 +38,22 @@ struct AdBlockPopupOpener {
 // against `$popup` rules. On a match, cancels it and closes the popup.
 class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
  public:
+  // Like uBO, check navigations for this long after opening or a page commit.
+  static constexpr base::TimeDelta kCandidateLifetime = base::Seconds(10);
+
+  // Handles browser UI and optional retries for one navigation. The original
+  // opener document may no longer be active when either method runs.
   class Delegate {
    public:
     virtual ~Delegate() = default;
 
+    // May capture the original request for a user-initiated retry. Called at
+    // the start of a GET or when a POST is blocked before any redirect.
     virtual void PrepareRetry(const AdBlockPopupOpener& opener,
                               content::NavigationHandle& handle) = 0;
+
+    // Reports the matching origin before cancellation and popup closure,
+    // even if no retry was prepared. May destroy the throttle.
     virtual void OnPopupBlocked(content::WeakDocumentPtr opener,
                                 const url::Origin& blocked_origin) = 0;
   };
@@ -59,6 +70,10 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
   AdBlockPopupNavigationThrottle& operator=(
       const AdBlockPopupNavigationThrottle&) = delete;
 
+  // Adds a throttle for renderer-initiated primary main frame navigations in
+  // a current popup candidate when both services are available and the opener
+  // has Shields and ad blocking enabled. Takes ownership of `delegate`, which
+  // must be non-null if a throttle is created. Services must outlive it.
   static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry,
                                 AdBlockService* ad_block_service,
                                 BraveShieldsSettingsService* settings_service,

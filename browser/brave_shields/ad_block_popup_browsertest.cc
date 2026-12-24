@@ -167,7 +167,7 @@ class AdBlockPopupTestBase : public AdBlockServiceTest {
   // A URL on `host` that redirects to `target`.
   GURL RedirectUrl(const std::string& host, const std::string& target) {
     return embedded_test_server()->GetURL(
-        host, "/cross-site/" + target + "/simple.html");
+        host, base::StrCat({"/cross-site/", target, "/simple.html"}));
   }
 
   brave_shields::BraveShieldsSettingsService* settings() {
@@ -244,7 +244,7 @@ class AdBlockPopupTestBase : public AdBlockServiceTest {
 #else
     blocker->ShowBlockedPopup(requests.begin()->first,
                               WindowOpenDisposition::kNewForegroundTab);
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
     auto* popup = added.Wait();
     return WaitForBlocked(popup) ? nullptr : popup;
   }
@@ -548,7 +548,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, WindowOpen) {
   ASSERT_TRUE(helper);
   EXPECT_EQ(std::vector<GURL>{url::Origin::Create(other).GetURL()},
             helper->GetBlockedAdsList());
-#endif
+#endif  // !BUILDFLAG(IS_ANDROID)
   EXPECT_FALSE(WasRequested("b.com"));
 
   EXPECT_FALSE(WindowOpenIsBlocked(Url("c.com")));
@@ -759,7 +759,12 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ShieldsSettings) {
   settings()->SetBraveShieldsEnabled(false, Url("a.com"));
   EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
 
+  // With Shields up on both sites, only the opener's ad-block mode applies.
   settings()->SetBraveShieldsEnabled(true, Url("a.com"));
+  settings()->SetAdBlockMode(AdBlockMode::ALLOW, Url("b.com"));
+  EXPECT_TRUE(WindowOpenIsBlocked(Url("b.com")));
+
+  settings()->SetAdBlockMode(AdBlockMode::STANDARD, Url("b.com"));
   settings()->SetAdBlockMode(AdBlockMode::ALLOW, Url("a.com"));
   EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
 }
@@ -898,7 +903,7 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, WindowOpenRedirect) {
   NavigateToURL(Url("a.com"));
   const GURL target = Url("b.com").Resolve("?destination=marker");
   const GURL redirect = embedded_test_server()->GetURL(
-      "c.com", "/popup-redirect?" + target.spec());
+      "c.com", base::StrCat({"/popup-redirect?", target.spec()}));
   EXPECT_TRUE(
       OpensBlockedPopup(content::JsReplace("window.open($1)", redirect)));
   EXPECT_TRUE(WasRequested("c.com"));
@@ -974,7 +979,8 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, RequestMethod) {
           base::StrCat({"?", code, filter_post ? "post" : "get"}));
       SCOPED_TRACE(target.spec());
       const GURL redirect = embedded_test_server()->GetURL(
-          "c.com", "/server-redirect-" + code + "?" + target.spec());
+          "c.com",
+          base::StrCat({"/server-redirect-", code, "?", target.spec()}));
       const bool blocked = preserves_post == filter_post;
       EXPECT_EQ(blocked, PostForm(redirect));
       ExpectOneFormSubmission(redirect, "blue");

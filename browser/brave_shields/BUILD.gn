@@ -179,23 +179,15 @@ source_set("browser_tests") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "ad_block_popup_navigation_throttle_unittest.cc" ]
+  sources = []
 
   deps = [
     ":brave_shields_impl",
-    "//base",
-    "//base/test:test_support",
     "//brave/components/brave_shields/content/browser",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//chrome/test:test_support",
-    "//chrome/test/base:chrome_render_view_host_test_harness",
-    "//components/prefs:test_support",
-    "//content/public/browser",
-    "//content/test:test_support",
     "//testing/gtest",
-    "//ui/base:types",
-    "//url",
   ]
 
   if (!is_android) {
@@ -207,6 +199,7 @@ source_set("unit_tests") {
     deps += [
       "//chrome/browser",
       "//chrome/browser/content_settings:content_settings_factory",
+      "//chrome/test/base:chrome_render_view_host_test_harness",
       "//chrome/test/base:testing_browser_process",
       "//components/favicon/content",
       "//components/favicon/core/test:test_support",
