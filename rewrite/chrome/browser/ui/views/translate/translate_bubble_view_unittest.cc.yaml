@@ -1,0 +1,31 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Enable Brave's auto translate for the bubble tests.
+
+      Brave hides the bubble's auto translate options without it, which these
+      tests exercise. It is set up with the fixture's other features, before
+      the task environment starts worker threads that read them.
+    regex:
+      re_pattern:
+        '(ScopedTranslateLanguageSearchFeature\(\s*bool
+        enable_language_search_ui\) \{.*?\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            brave_scoped_feature_list_.InitFromCommandLine("BraveEnableAutoTranslate",
+                                                           "");
+
+  - description: Hold Brave's feature list beside the fixture's own.
+    regex:
+      re_pattern:
+        '(class ScopedTranslateLanguageSearchFeature
+        \{.*?base::test::ScopedFeatureList scoped_feature_list_;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          base::test::ScopedFeatureList brave_scoped_feature_list_;
