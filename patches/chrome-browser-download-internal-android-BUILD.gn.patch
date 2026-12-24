@@ -1,8 +1,24 @@
 diff --git a/chrome/browser/download/internal/android/BUILD.gn b/chrome/browser/download/internal/android/BUILD.gn
-index 51401b398b001c41db58de08cadfdceb6c942f88..20c518bdebc61c8b6ba85bfde28db24caf5dadd9 100644
+index 51401b398b001c41db58de08cadfdceb6c942f88..485b3bcd1c7ea85b7d73656c8dfed2d721da245e 100644
 --- a/chrome/browser/download/internal/android/BUILD.gn
 +++ b/chrome/browser/download/internal/android/BUILD.gn
-@@ -216,6 +216,7 @@ android_resources("java_resources") {
+@@ -109,6 +109,7 @@ android_library("java") {
+     "java/src/org/chromium/chrome/browser/download/interstitial/DownloadInterstitialView.java",
+     "java/src/org/chromium/chrome/browser/download/interstitial/DownloadInterstitialViewBinder.java",
+   ]
++  sources += brave_download_internal_java_sources
+ 
+   deps = [
+     ":java_resources",
+@@ -151,6 +152,7 @@ android_library("java") {
+     "//ui/edge_to_edge:java",
+     "//url:gurl_java",
+   ]
++  deps += brave_download_internal_java_deps
+ 
+   resources_package = "org.chromium.chrome.browser.download.internal"
+ }
+@@ -216,6 +218,7 @@ android_resources("java_resources") {
      "java/res/values/ids.xml",
      "java/res/values/styles.xml",
    ]
@@ -10,3 +26,11 @@ index 51401b398b001c41db58de08cadfdceb6c942f88..20c518bdebc61c8b6ba85bfde28db24c
  
    deps = [
      "//chrome/browser/download/android:java_resources",
+@@ -228,6 +231,7 @@ android_resources("java_resources") {
+     "//content/public/android:content_java_resources",
+     "//ui/android:ui_java_resources",
+   ]
++  deps += brave_download_internal_java_resources_deps
+ }
+ 
+ android_library("javatests") {

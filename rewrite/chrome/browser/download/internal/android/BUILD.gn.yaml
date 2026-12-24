@@ -9,3 +9,18 @@ substitutions:
       target: java_resources
       list_name: sources
       literal: brave_download_internal_java_resources
+  - description: Add the Brave download java sources.
+    add_literal_to_list:
+      target: java
+      list_name: sources
+      literal: brave_download_internal_java_sources
+  - description: Depend on the Brave download store used by the Downloads home.
+    add_literal_to_list:
+      target: java
+      list_name: deps
+      literal: brave_download_internal_java_deps
+  - description: Depend on the Brave strings used by the Downloads home menus.
+    add_literal_to_list:
+      target: java_resources
+      list_name: deps
+      literal: brave_download_internal_java_resources_deps

@@ -8,6 +8,7 @@ import("//third_party/jni_zero/jni_zero.gni")
 
 android_library("java") {
   sources = [
+    "java/src/org/chromium/chrome/browser/download/BraveDownloadHiddenStore.java",
     "java/src/org/chromium/chrome/browser/download/BraveMimeUtils.java",
     "java/src/org/chromium/chrome/browser/download/dialogs/BraveDownloadLocationDialogCoordinator.java",
   ]
@@ -15,10 +16,14 @@ android_library("java") {
   deps = [
     ":jni_headers_java",
     "//base:base_java",
+    "//base:content_uri_utils_java",
     "//build/android:build_java",
     "//chrome/browser/download/android:file_provider_java",
     "//chrome/browser/download/android:java",
+    "//chrome/browser/preferences:java",
     "//chrome/browser/profiles/android:java",
+    "//components/offline_items_collection/core:core_java",
+    "//third_party/androidx:androidx_annotation_annotation_java",
     "//third_party/jni_zero:jni_zero_java",
     "//ui/android:ui_java",
   ]
