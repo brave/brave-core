@@ -16,21 +16,6 @@
 #include "brave/browser/autofill/android/jni_headers/BraveAutofillClientProviderUtils_jni.h"
 #include "chrome/browser/autofill/android/jni_headers/AutofillClientProviderUtils_jni.h"
 
-namespace autofill {
-namespace {
-// Dummy usage to avoid -Wunused-function for the original JNI function that
-// gets replaced by the plaster rewrite (see
-// rewrite/chrome/browser/ui/autofill/autofill_client_provider.cc.yaml).
-bool DummyAutofillClientProviderUtilsUsage() {
-  if (Java_AutofillClientProviderUtils_getAndroidAutofillFrameworkAvailability(
-          nullptr, nullptr)) {
-    return true;
-  }
-  return DummyAutofillClientProviderUtilsUsage();
-}
-}  // namespace
-}  // namespace autofill
-
 #endif  // BUILDFLAG(IS_ANDROID)
 
 #include <chrome/browser/ui/autofill/autofill_client_provider.cc>
