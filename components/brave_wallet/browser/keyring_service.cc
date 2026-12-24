@@ -1163,6 +1163,14 @@ KeyringService::KeyringService(JsonRpcService* json_rpc_service,
 }
 
 KeyringService::~KeyringService() {
+  // Drop in-flight creation callbacks instead of running them mid-destruction.
+  // Receivers go first so dropped mojo responders find their pipes closed.
+  receivers_.Clear();
+  weak_ptr_factory_.InvalidateWeakPtrs();
+  // Don't leave the encrypted mnemonic of an unfinished wallet in prefs.
+  if (HasPendingWalletCreation()) {
+    ClearKeyringServiceProfilePrefs(profile_prefs_);
+  }
   CancelKeyringsCreation();
   auto_lock_timer_.reset();
 }
@@ -1781,14 +1789,42 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
     return;
   }
 
-  if (!ReEncryptWallet(mnemonic, new_password, is_legacy_eth_seed_format)) {
+  auto removed_imported_accounts =
+      ReEncryptWallet(mnemonic, new_password, is_legacy_eth_seed_format);
+  if (!removed_imported_accounts) {
     std::move(callback).Run(mojom::RecoverWalletResult::kInternalError);
     return;
   }
 
   Unlock(new_password,
-         base::BindOnce(&KeyringService::OnRecoverWalletUnlocked,
-                        weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+         base::BindOnce(&KeyringService::OnRecoverWalletReEncryptedUnlocked,
+                        weak_ptr_factory_.GetWeakPtr(),
+                        std::move(*removed_imported_accounts),
+                        std::move(callback)));
+}
+
+void KeyringService::OnRecoverWalletReEncryptedUnlocked(
+    std::vector<mojom::AccountIdPtr> removed_imported_accounts,
+    RecoverWalletCallback callback,
+    bool unlocked) {
+  if (!removed_imported_accounts.empty()) {
+    if (delegate_) {
+      for (const auto& account_id : removed_imported_accounts) {
+        delegate_->ResetPermissionsForAccount(account_id);
+      }
+    }
+
+    ResetAllAccountInfosCache();
+    NotifyAccountsChanged();
+    MaybeFixAccountSelection();
+  }
+
+  // Recovery proves the user has the mnemonic.
+  if (!IsWalletBackedUpSync()) {
+    NotifyWalletBackupComplete();
+  }
+
+  OnRecoverWalletUnlocked(std::move(callback), unlocked);
 }
 
 void KeyringService::OnRecoverWalletUnlocked(RecoverWalletCallback callback,
@@ -1807,13 +1843,14 @@ std::optional<std::string> KeyringService::GetDefaultEthAccountFromSeed(
   return ethereum_keyring.GetDiscoveryAddress(0);
 }
 
-bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
-                                     const std::string& new_password,
-                                     bool is_legacy_eth_seed_format) {
+std::optional<std::vector<mojom::AccountIdPtr>>
+KeyringService::ReEncryptWallet(const std::string& mnemonic,
+                                const std::string& new_password,
+                                bool is_legacy_eth_seed_format) {
   auto salt = CreateSaltArray();
   auto encryptor = PasswordEncryptor::CreateEncryptor(new_password, salt);
   if (!encryptor) {
-    return false;
+    return std::nullopt;
   }
 
   std::vector<mojom::AccountIdPtr> removed_imported_accounts;
@@ -1827,7 +1864,6 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
   }
 
   auto keyrings = profile_prefs_->GetDict(kBraveWalletKeyrings).Clone();
-  const bool had_imported_accounts = HasImportedAccounts(keyrings);
   // Drop imported accounts because they cannot be decrypted without the old
   // password.
   ClearUnrecoverableKeyringSecrets(keyrings);
@@ -1844,24 +1880,7 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
   profile_prefs_->SetDict(kBraveWalletMnemonic, std::move(encrypted_mnemonic));
   profile_prefs_->SetString(kBraveWalletEncryptorSalt, encoded_salt);
 
-  if (had_imported_accounts) {
-    if (delegate_) {
-      for (const auto& account_id : removed_imported_accounts) {
-        delegate_->ResetPermissionsForAccount(account_id);
-      }
-    }
-
-    ResetAllAccountInfosCache();
-    NotifyAccountsChanged();
-    MaybeFixAccountSelection();
-  }
-
-  // Recovery proves the user has the mnemonic.
-  if (!IsWalletBackedUpSync()) {
-    NotifyWalletBackupComplete();
-  }
-
-  return true;
+  return removed_imported_accounts;
 }
 
 mojom::RecoverWalletResult KeyringService::VerifyMnemonicForRecoverySync(
@@ -2838,7 +2857,8 @@ void KeyringService::Lock() {
     return;
   }
 
-  if (IsWalletCreatedSync() && !encryptor_) {
+  // An in-flight unlock already holds the encryptor, so it is cancelled below.
+  if (!encryptor_) {
     return;
   }
 
@@ -2867,6 +2887,18 @@ void KeyringService::Unlock(const std::string& password,
   // Creation already owns the keyrings manager; reject this unlock.
   if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(false);
+    return;
+  }
+
+  // Already unlocked: keep the current keyrings instead of rebuilding them,
+  // which would make the wallet look locked until creation finishes.
+  if (encryptor_ && GetBundle()) {
+    if (!ValidatePasswordInternal(password)) {
+      std::move(callback).Run(false);
+      return;
+    }
+    FinishUnlock();
+    std::move(callback).Run(true);
     return;
   }
 

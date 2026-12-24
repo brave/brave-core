@@ -460,9 +460,16 @@ class KeyringService : public mojom::KeyringService {
       std::string_view mnemonic,
       bool is_legacy_eth_seed_format);
   void OnRecoverWalletUnlocked(RecoverWalletCallback callback, bool unlocked);
-  bool ReEncryptWallet(const std::string& mnemonic,
-                       const std::string& new_password,
-                       bool is_legacy_eth_seed_format);
+  // Notifies about the re-encrypted wallet once it is unlocked.
+  void OnRecoverWalletReEncryptedUnlocked(
+      std::vector<mojom::AccountIdPtr> removed_imported_accounts,
+      RecoverWalletCallback callback,
+      bool unlocked);
+  // Returns the imported accounts it removed, or nullopt on failure.
+  std::optional<std::vector<mojom::AccountIdPtr>> ReEncryptWallet(
+      const std::string& mnemonic,
+      const std::string& new_password,
+      bool is_legacy_eth_seed_format);
   bool IsKeyringEnabled(mojom::KeyringId keyring_id) const;
   bool StartKeyringsCreation(KeyringSeed keyring_seed,
                              base::OnceCallback<void(bool success)> callback);
