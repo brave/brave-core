@@ -55,10 +55,9 @@ TEST_F(KeyringsManagerUnitTest, CallbackWhileCreating) {
   EXPECT_FALSE(manager.bundle());
 
   base::test::TestFuture<bool> future;
-  ASSERT_TRUE(manager.Create(*seed,
-                             {mojom::KeyringId::kDefault,
-                              mojom::KeyringId::kZCashMainnet},
-                             future.GetCallback()));
+  ASSERT_TRUE(manager.Create(
+      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet},
+      future.GetCallback()));
   EXPECT_TRUE(manager.IsCreating());
   EXPECT_FALSE(manager.bundle());
   EXPECT_FALSE(future.IsReady());
@@ -92,10 +91,9 @@ TEST_F(KeyringsManagerUnitTest, CancelRunsInFlightCallback) {
 
   KeyringsManager manager;
   base::test::TestFuture<bool> future;
-  ASSERT_TRUE(manager.Create(*seed,
-                             {mojom::KeyringId::kDefault,
-                              mojom::KeyringId::kZCashMainnet},
-                             future.GetCallback()));
+  ASSERT_TRUE(manager.Create(
+      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet},
+      future.GetCallback()));
 
   manager.Cancel();
   EXPECT_FALSE(future.Get());
@@ -110,16 +108,14 @@ TEST_F(KeyringsManagerUnitTest, DoubleCreateRejectedWhileInProgress) {
 
   KeyringsManager manager;
   base::test::TestFuture<bool> first;
-  ASSERT_TRUE(manager.Create(*seed,
-                             {mojom::KeyringId::kDefault,
-                              mojom::KeyringId::kZCashMainnet},
-                             first.GetCallback()));
+  ASSERT_TRUE(manager.Create(
+      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet},
+      first.GetCallback()));
   EXPECT_TRUE(manager.IsCreating());
 
-  EXPECT_FALSE(manager.Create(*seed,
-                              {mojom::KeyringId::kDefault,
-                               mojom::KeyringId::kZCashMainnet},
-                              base::DoNothing()));
+  EXPECT_FALSE(manager.Create(
+      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet},
+      base::DoNothing()));
   EXPECT_TRUE(first.Get());
 }
 
@@ -127,10 +123,10 @@ TEST_F(KeyringsManagerUnitTest, CreationFailure) {
   KeyringsManager manager;
   // An empty seed cannot produce ZCash HD roots.
   base::test::TestFuture<bool> future;
-  ASSERT_TRUE(manager.Create(KeyringSeed(),
-                             {mojom::KeyringId::kDefault,
-                              mojom::KeyringId::kZCashMainnet},
-                             future.GetCallback()));
+  ASSERT_TRUE(manager.Create(
+      KeyringSeed(),
+      {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet},
+      future.GetCallback()));
   EXPECT_FALSE(future.Get());
   EXPECT_TRUE(manager.IsFinished());
   EXPECT_FALSE(manager.IsCreating());

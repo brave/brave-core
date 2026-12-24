@@ -1793,8 +1793,9 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
 
 void KeyringService::OnRecoverWalletUnlocked(RecoverWalletCallback callback,
                                              bool unlocked) {
-  std::move(callback).Run(unlocked ? mojom::RecoverWalletResult::kSuccess
-                                   : mojom::RecoverWalletResult::kInternalError);
+  std::move(callback).Run(unlocked
+                              ? mojom::RecoverWalletResult::kSuccess
+                              : mojom::RecoverWalletResult::kInternalError);
 }
 
 std::optional<std::string> KeyringService::GetDefaultEthAccountFromSeed(
