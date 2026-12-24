@@ -36,7 +36,7 @@ class KeyringsFactory {
   // `callback` runs synchronously if no async keyring is enabled and receives
   // null if any keyring failed to initialize. Returns false if creation is
   // already in progress.
-  bool Create(const KeyringSeed& keyring_seed,
+  bool Create(KeyringSeed keyring_seed,
               base::span<const mojom::KeyringId> enabled_keyrings,
               FinishCallback callback);
   void Cancel();

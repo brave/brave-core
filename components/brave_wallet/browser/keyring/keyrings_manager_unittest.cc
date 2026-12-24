@@ -8,9 +8,7 @@
 #include <optional>
 #include <utility>
 
-#include "base/functional/bind.h"
-#include "base/location.h"
-#include "base/task/sequenced_task_runner.h"
+#include "base/functional/callback_helpers.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
@@ -49,66 +47,58 @@ class KeyringsManagerUnitTest : public testing::Test {
   base::test::TaskEnvironment task_environment_;
 };
 
-TEST_F(KeyringsManagerUnitTest, SubscribeWhileCreating) {
+TEST_F(KeyringsManagerUnitTest, CallbackWhileCreating) {
   auto seed = MakeTestSeed();
   ASSERT_TRUE(seed);
 
   KeyringsManager manager;
   EXPECT_FALSE(manager.bundle());
-  ASSERT_TRUE(manager.Create(
-      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet}));
+
+  base::test::TestFuture<bool> future;
+  ASSERT_TRUE(manager.Create(*seed,
+                             {mojom::KeyringId::kDefault,
+                              mojom::KeyringId::kZCashMainnet},
+                             future.GetCallback()));
   EXPECT_TRUE(manager.IsCreating());
   EXPECT_FALSE(manager.bundle());
+  EXPECT_FALSE(future.IsReady());
 
-  base::test::TestFuture<bool> first;
-  base::test::TestFuture<bool> second;
-  manager.Subscribe(first.GetCallback());
-  manager.Subscribe(second.GetCallback());
-  EXPECT_FALSE(first.IsReady());
-
-  EXPECT_TRUE(first.Get());
-  EXPECT_TRUE(second.Get());
+  EXPECT_TRUE(future.Get());
   EXPECT_TRUE(manager.IsFinished());
   ASSERT_TRUE(manager.bundle());
   EXPECT_TRUE(manager.bundle()->ethereum_keyring);
   EXPECT_TRUE(manager.bundle()->zcash_hd_mainnet_keyring);
 }
 
-TEST_F(KeyringsManagerUnitTest, SubscribeAfterFinish) {
+TEST_F(KeyringsManagerUnitTest, SyncOnlyKeyringsFinishImmediately) {
   auto seed = MakeTestSeed();
   ASSERT_TRUE(seed);
 
   KeyringsManager manager;
-  ASSERT_TRUE(manager.Create(*seed, {mojom::KeyringId::kDefault}));
-  EXPECT_TRUE(manager.IsFinished());
-  const KeyringsBundle* bundle = manager.bundle();
-
   base::test::TestFuture<bool> future;
-  manager.Subscribe(future.GetCallback());
+  ASSERT_TRUE(manager.Create(*seed, {mojom::KeyringId::kDefault},
+                             future.GetCallback()));
   EXPECT_TRUE(future.IsReady());
   EXPECT_TRUE(future.Get());
-  EXPECT_EQ(manager.bundle(), bundle);
+  EXPECT_TRUE(manager.IsFinished());
+  const KeyringsBundle* bundle = manager.bundle();
+  ASSERT_TRUE(bundle);
   EXPECT_TRUE(bundle->ethereum_keyring);
 }
 
-TEST_F(KeyringsManagerUnitTest, CancelDropsInFlightWork) {
+TEST_F(KeyringsManagerUnitTest, CancelRunsInFlightCallback) {
   auto seed = MakeTestSeed();
   ASSERT_TRUE(seed);
 
   KeyringsManager manager;
-  ASSERT_TRUE(manager.Create(
-      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet}));
-
-  bool callback_called = false;
-  manager.Subscribe(base::BindOnce([](bool* called, bool) { *called = true; },
-                                   &callback_called));
+  base::test::TestFuture<bool> future;
+  ASSERT_TRUE(manager.Create(*seed,
+                             {mojom::KeyringId::kDefault,
+                              mojom::KeyringId::kZCashMainnet},
+                             future.GetCallback()));
 
   manager.Cancel();
-  base::test::TestFuture<void> idle;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
-                                                           idle.GetCallback());
-  EXPECT_TRUE(idle.Wait());
-  EXPECT_FALSE(callback_called);
+  EXPECT_FALSE(future.Get());
   EXPECT_FALSE(manager.IsCreating());
   EXPECT_FALSE(manager.IsFinished());
   EXPECT_FALSE(manager.bundle());
@@ -119,30 +109,32 @@ TEST_F(KeyringsManagerUnitTest, DoubleCreateRejectedWhileInProgress) {
   ASSERT_TRUE(seed);
 
   KeyringsManager manager;
-  ASSERT_TRUE(manager.Create(
-      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet}));
+  base::test::TestFuture<bool> first;
+  ASSERT_TRUE(manager.Create(*seed,
+                             {mojom::KeyringId::kDefault,
+                              mojom::KeyringId::kZCashMainnet},
+                             first.GetCallback()));
   EXPECT_TRUE(manager.IsCreating());
-  EXPECT_FALSE(manager.Create(
-      *seed, {mojom::KeyringId::kDefault, mojom::KeyringId::kZCashMainnet}));
+
+  EXPECT_FALSE(manager.Create(*seed,
+                              {mojom::KeyringId::kDefault,
+                               mojom::KeyringId::kZCashMainnet},
+                              base::DoNothing()));
+  EXPECT_TRUE(first.Get());
 }
 
 TEST_F(KeyringsManagerUnitTest, CreationFailure) {
   KeyringsManager manager;
   // An empty seed cannot produce ZCash HD roots.
-  ASSERT_TRUE(manager.Create(KeyringSeed(), {mojom::KeyringId::kDefault,
-                                             mojom::KeyringId::kZCashMainnet}));
-
   base::test::TestFuture<bool> future;
-  manager.Subscribe(future.GetCallback());
+  ASSERT_TRUE(manager.Create(KeyringSeed(),
+                             {mojom::KeyringId::kDefault,
+                              mojom::KeyringId::kZCashMainnet},
+                             future.GetCallback()));
   EXPECT_FALSE(future.Get());
   EXPECT_TRUE(manager.IsFinished());
   EXPECT_FALSE(manager.IsCreating());
   EXPECT_FALSE(manager.bundle());
-
-  // Late subscribers see the failure too.
-  base::test::TestFuture<bool> late;
-  manager.Subscribe(late.GetCallback());
-  EXPECT_FALSE(late.Get());
 }
 
 }  // namespace brave_wallet

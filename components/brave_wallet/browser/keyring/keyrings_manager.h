@@ -7,7 +7,6 @@
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_KEYRING_KEYRINGS_MANAGER_H_
 
 #include <memory>
-#include <vector>
 
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
@@ -17,7 +16,7 @@
 
 namespace brave_wallet {
 
-// Owns the keyrings of a wallet session and notifies subscribers once all of
+// Owns the keyrings of a wallet session and notifies the subscriber once all of
 // them are created.
 class KeyringsManager {
  public:
@@ -29,15 +28,15 @@ class KeyringsManager {
   KeyringsManager(const KeyringsManager&) = delete;
   KeyringsManager& operator=(const KeyringsManager&) = delete;
 
-  // Discards the current bundle. Returns false if creation is already in
-  // progress.
-  bool Create(const KeyringSeed& keyring_seed,
-              base::span<const mojom::KeyringId> enabled_keyrings);
+  // Discards the current bundle and starts creation. `callback` is the only
+  // allowed subscriber and runs with the result. Returns false if creation is
+  // already in progress; `callback` is not run in that case.
+  bool Create(KeyringSeed keyring_seed,
+              base::span<const mojom::KeyringId> enabled_keyrings,
+              FinishCallback callback);
 
-  // Runs `callback` immediately if creation has already finished.
-  void Subscribe(FinishCallback callback);
-
-  // Drops pending callbacks without running them and destroys the bundle.
+  // Cancels in-flight creation, runs the subscriber with failure if one is
+  // pending, and destroys the bundle.
   void Cancel();
 
   bool IsCreating() const;
@@ -52,7 +51,7 @@ class KeyringsManager {
 
   bool finished_ = false;
   std::unique_ptr<KeyringsBundle> bundle_;
-  std::vector<FinishCallback> finish_callbacks_;
+  FinishCallback finish_callback_;
   KeyringsFactory keyrings_factory_;
 
   base::WeakPtrFactory<KeyringsManager> weak_ptr_factory_{this};

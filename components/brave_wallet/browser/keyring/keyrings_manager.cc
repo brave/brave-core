@@ -7,41 +7,44 @@
 
 #include <utility>
 
+#include "base/check.h"
 #include "base/functional/bind.h"
 
 namespace brave_wallet {
 
 KeyringsManager::KeyringsManager() = default;
-KeyringsManager::~KeyringsManager() = default;
+
+KeyringsManager::~KeyringsManager() {
+  Cancel();
+}
 
 bool KeyringsManager::Create(
-    const KeyringSeed& keyring_seed,
-    base::span<const mojom::KeyringId> enabled_keyrings) {
+    KeyringSeed keyring_seed,
+    base::span<const mojom::KeyringId> enabled_keyrings,
+    FinishCallback callback) {
   if (IsCreating()) {
     return false;
   }
 
   Cancel();
-  return keyrings_factory_.Create(
-      keyring_seed, enabled_keyrings,
+  finish_callback_ = std::move(callback);
+  // Only fails while creating, which is rejected above.
+  CHECK(keyrings_factory_.Create(
+      std::move(keyring_seed), enabled_keyrings,
       base::BindOnce(&KeyringsManager::OnKeyringsCreated,
-                     weak_ptr_factory_.GetWeakPtr()));
-}
-
-void KeyringsManager::Subscribe(FinishCallback callback) {
-  if (IsFinished()) {
-    std::move(callback).Run(!!bundle_);
-    return;
-  }
-  finish_callbacks_.push_back(std::move(callback));
+                     weak_ptr_factory_.GetWeakPtr())));
+  return true;
 }
 
 void KeyringsManager::Cancel() {
+  auto callback = std::move(finish_callback_);
   weak_ptr_factory_.InvalidateWeakPtrs();
   keyrings_factory_.Cancel();
-  finish_callbacks_.clear();
   finished_ = false;
   bundle_.reset();
+  if (callback) {
+    std::move(callback).Run(false);
+  }
 }
 
 bool KeyringsManager::IsCreating() const {
@@ -66,9 +69,8 @@ void KeyringsManager::OnKeyringsCreated(
   bundle_ = std::move(bundle);
   const bool success = !!bundle_;
   // A callback may destroy `this`.
-  auto callbacks = std::move(finish_callbacks_);
-  for (auto& callback : callbacks) {
-    std::move(callback).Run(success);
+  if (finish_callback_) {
+    std::move(finish_callback_).Run(success);
   }
 }
 

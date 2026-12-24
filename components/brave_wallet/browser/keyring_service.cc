@@ -1261,100 +1261,79 @@ bool KeyringService::SetupWalletEncryptor(const std::string& mnemonic,
   return true;
 }
 
-bool KeyringService::CreateWalletInternalAsync(const std::string& mnemonic,
-                                               const std::string& password,
-                                               bool is_legacy_eth_seed_format,
-                                               bool from_restore) {
+void KeyringService::CreateWalletInternalAsync(
+    const std::string& mnemonic,
+    const std::string& password,
+    bool is_legacy_eth_seed_format,
+    bool from_restore,
+    base::OnceCallback<void(bool success)> callback) {
   auto keyring_seed = MakeSeedFromMnemonic(mnemonic, is_legacy_eth_seed_format);
-  if (!keyring_seed) {
-    return false;
+  if (!keyring_seed ||
+      !SetupWalletEncryptor(mnemonic, password, is_legacy_eth_seed_format)) {
+    std::move(callback).Run(false);
+    return;
   }
 
-  if (!SetupWalletEncryptor(mnemonic, password, is_legacy_eth_seed_format)) {
-    return false;
-  }
-
-  pending_create_from_restore_ = from_restore;
-  pending_created_mnemonic_ = mnemonic;
-  if (!StartKeyringsCreation(*keyring_seed)) {
-    Reset(true);
-    return false;
-  }
-  SubscribeToKeyringsCreation();
-  return true;
+  CHECK(StartKeyringsCreation(
+      std::move(*keyring_seed),
+      base::BindOnce(&KeyringService::OnWalletKeyringsCreated,
+                     weak_ptr_factory_.GetWeakPtr(), from_restore,
+                     std::move(callback))));
 }
 
 bool KeyringService::IsKeyringEnabled(mojom::KeyringId keyring_id) const {
   return std::ranges::contains(enabled_keyrings_, keyring_id);
 }
 
-bool KeyringService::StartKeyringsCreation(const KeyringSeed& keyring_seed) {
-  return keyrings_manager_->Create(keyring_seed, enabled_keyrings_);
+bool KeyringService::StartKeyringsCreation(
+    KeyringSeed keyring_seed,
+    base::OnceCallback<void(bool success)> callback) {
+  return keyrings_manager_->Create(std::move(keyring_seed), enabled_keyrings_,
+                                   std::move(callback));
 }
 
-void KeyringService::SubscribeToKeyringsCreation() {
-  keyrings_manager_->Subscribe(base::BindOnce(
-      &KeyringService::OnKeyringsCreated, weak_ptr_factory_.GetWeakPtr()));
-}
-
-void KeyringService::OnKeyringsCreated(bool success) {
-  if (HasPendingWalletCreation()) {
-    if (!success || !CreateDefaultAccounts()) {
-      // Also fails the pending create/restore callback.
+void KeyringService::OnWalletKeyringsCreated(
+    bool from_restore,
+    base::OnceCallback<void(bool success)> callback,
+    bool success) {
+  if (!success || !CreateDefaultAccounts()) {
+    // Not finished means creation was cancelled by Lock(), Reset() or
+    // destruction, which already handle the partially created wallet.
+    if (keyrings_manager_->IsFinished()) {
       Reset(true);
-      return;
     }
-    FinishCreateWallet(pending_create_from_restore_);
-    if (pending_create_wallet_callback_) {
-      std::move(pending_create_wallet_callback_).Run(pending_created_mnemonic_);
-    }
-    if (pending_restore_wallet_callback_) {
-      std::move(pending_restore_wallet_callback_).Run(true);
-    }
-    pending_created_mnemonic_.reset();
+    std::move(callback).Run(false);
     return;
   }
+  FinishCreateWallet(from_restore);
+  std::move(callback).Run(true);
+}
 
+void KeyringService::OnUnlockKeyringsCreated(UnlockCallback callback,
+                                             bool success) {
   if (!success) {
     encryptor_.reset();
     ClearKeyrings();
-    RunPendingUnlockCallbacks(false);
+    std::move(callback).Run(false);
     return;
   }
 
   LoadAllAccountsFromPrefs();
   FinishUnlock();
-  RunPendingUnlockCallbacks(true);
+  std::move(callback).Run(true);
 }
 
 void KeyringService::CancelKeyringsCreation() {
   keyrings_manager_->Cancel();
-  pending_created_mnemonic_.reset();
-  RunPendingUnlockCallbacks(false);
-  if (pending_create_wallet_callback_) {
-    std::move(pending_create_wallet_callback_).Run(std::nullopt);
-  }
-  if (pending_restore_wallet_callback_) {
-    std::move(pending_restore_wallet_callback_).Run(false);
-  }
 }
 
 bool KeyringService::HasInFlightKeyringsCreation() const {
-  return keyrings_manager_->IsCreating() ||
-         !pending_unlock_callbacks_.empty() || HasPendingWalletCreation();
+  return keyrings_manager_->IsCreating();
 }
 
-bool KeyringService::HasPendingWalletCreation() const {
-  return !pending_create_wallet_callback_.is_null() ||
-         !pending_restore_wallet_callback_.is_null();
-}
-
-void KeyringService::RunPendingUnlockCallbacks(bool success) {
-  auto callbacks = std::move(pending_unlock_callbacks_);
-  pending_unlock_callbacks_.clear();
-  for (auto& callback : callbacks) {
-    std::move(callback).Run(success);
-  }
+bool KeyringService::HasPendingWalletCreation() {
+  // Accounts are written only once creation finishes.
+  return keyrings_manager_->IsCreating() && !IsWalletCreatedSync();
 }
 
 const KeyringsBundle* KeyringService::GetBundle() const {
@@ -1755,12 +1734,8 @@ void KeyringService::RestoreWalletAsync(const std::string& mnemonic,
   }
 
   Reset(false);
-  pending_restore_wallet_callback_ = std::move(callback);
-  if (!CreateWalletInternalAsync(mnemonic, password, is_legacy_eth_seed_format,
-                                 true) &&
-      pending_restore_wallet_callback_) {
-    std::move(pending_restore_wallet_callback_).Run(false);
-  }
+  CreateWalletInternalAsync(mnemonic, password, is_legacy_eth_seed_format,
+                            /*from_restore=*/true, std::move(callback));
 }
 
 void KeyringService::VerifyMnemonicForRecovery(
@@ -1794,13 +1769,8 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
   // Unlock wallet if password matches old one.
   if (ValidatePasswordInternal(new_password)) {
     Unlock(new_password,
-           base::BindOnce(
-               [](RecoverWalletCallback callback, bool unlocked) {
-                 std::move(callback).Run(
-                     unlocked ? mojom::RecoverWalletResult::kSuccess
-                              : mojom::RecoverWalletResult::kInternalError);
-               },
-               std::move(callback)));
+           base::BindOnce(&KeyringService::OnRecoverWalletUnlocked,
+                          weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
     return;
   }
 
@@ -1817,13 +1787,14 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
   }
 
   Unlock(new_password,
-         base::BindOnce(
-             [](RecoverWalletCallback callback, bool unlocked) {
-               std::move(callback).Run(
-                   unlocked ? mojom::RecoverWalletResult::kSuccess
-                            : mojom::RecoverWalletResult::kInternalError);
-             },
-             std::move(callback)));
+         base::BindOnce(&KeyringService::OnRecoverWalletUnlocked,
+                        weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+}
+
+void KeyringService::OnRecoverWalletUnlocked(RecoverWalletCallback callback,
+                                             bool unlocked) {
+  std::move(callback).Run(unlocked ? mojom::RecoverWalletResult::kSuccess
+                                   : mojom::RecoverWalletResult::kInternalError);
 }
 
 std::optional<std::string> KeyringService::GetDefaultEthAccountFromSeed(
@@ -2871,7 +2842,7 @@ void KeyringService::Lock() {
   }
 
   // Observers were not notified about an unlock that has not finished.
-  const bool notify_observers = pending_unlock_callbacks_.empty();
+  const bool notify_observers = !keyrings_manager_->IsCreating();
   CancelKeyringsCreation();
   ClearKeyrings();
   encryptor_.reset();
@@ -2892,56 +2863,44 @@ void KeyringService::ReportUsageMetrics() {
 
 void KeyringService::Unlock(const std::string& password,
                             KeyringService::UnlockCallback callback) {
-  if (HasPendingWalletCreation()) {
+  // Creation already owns the keyrings manager; reject this unlock.
+  if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(false);
     return;
   }
 
-  // Join the unlock that is already in progress.
-  if (!pending_unlock_callbacks_.empty()) {
-    if (!ValidatePasswordInternal(password)) {
-      std::move(callback).Run(false);
-      return;
-    }
-    pending_unlock_callbacks_.push_back(std::move(callback));
-    return;
-  }
-
-  pending_unlock_callbacks_.push_back(std::move(callback));
-  if (!UnlockInternal(password)) {
-    RunPendingUnlockCallbacks(false);
-  }
+  UnlockInternal(password, std::move(callback));
 }
 
-bool KeyringService::UnlockInternal(const std::string& password) {
+void KeyringService::UnlockInternal(const std::string& password,
+                                    UnlockCallback callback) {
   MaybeRunPasswordMigrations(profile_prefs_, password);
 
   auto encryptor = PasswordEncryptor::CreateEncryptor(
       password, GetSaltFromPrefs(profile_prefs_));
   if (!encryptor) {
-    return false;
+    std::move(callback).Run(false);
+    return;
   }
 
   auto mnemonic = DecryptWalletMnemonicFromPrefs(profile_prefs_, *encryptor);
   if (!mnemonic) {
-    return false;
+    std::move(callback).Run(false);
+    return;
   }
 
   auto keyring_seed =
       MakeSeedFromMnemonic(*mnemonic, IsLegacyEthSeedFormat(profile_prefs_));
   if (!keyring_seed) {
-    return false;
+    std::move(callback).Run(false);
+    return;
   }
 
   encryptor_ = std::move(encryptor);
-
-  if (!StartKeyringsCreation(*keyring_seed)) {
-    encryptor_.reset();
-    ClearKeyrings();
-    return false;
-  }
-  SubscribeToKeyringsCreation();
-  return true;
+  CHECK(StartKeyringsCreation(
+      std::move(*keyring_seed),
+      base::BindOnce(&KeyringService::OnUnlockKeyringsCreated,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(callback))));
 }
 
 void KeyringService::OnAutoLockFired() {
@@ -4204,11 +4163,19 @@ void KeyringService::OnCreateWalletRegisterComponentUpdater(
     return;
   }
 
-  pending_create_wallet_callback_ = std::move(callback);
-  if (!CreateWalletInternalAsync(mnemonic, password, false, false) &&
-      pending_create_wallet_callback_) {
-    std::move(pending_create_wallet_callback_).Run(std::nullopt);
-  }
+  CreateWalletInternalAsync(
+      mnemonic, password, /*is_legacy_eth_seed_format=*/false,
+      /*from_restore=*/false,
+      base::BindOnce(&KeyringService::OnCreateWalletFinished,
+                     weak_ptr_factory_.GetWeakPtr(), mnemonic,
+                     std::move(callback)));
+}
+
+void KeyringService::OnCreateWalletFinished(std::string mnemonic,
+                                            CreateWalletCallback callback,
+                                            bool success) {
+  std::move(callback).Run(success ? std::make_optional(std::move(mnemonic))
+                                  : std::nullopt);
 }
 
 void KeyringService::OnRestoreWalletRegisterComponentUpdater(

@@ -6354,7 +6354,7 @@ TEST_F(KeyringServiceUnitTest, LockCancelsInFlightZCashKeyringCreation) {
   EXPECT_FALSE(unlock_future.Get());
 }
 
-TEST_F(KeyringServiceUnitTest, UnlockJoinsInFlightUnlock) {
+TEST_F(KeyringServiceUnitTest, UnlockRejectedWhileUnlockInProgress) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletZCashFeature};
 
@@ -6367,17 +6367,50 @@ TEST_F(KeyringServiceUnitTest, UnlockJoinsInFlightUnlock) {
 
   TestFuture<bool> first;
   TestFuture<bool> second;
-  TestFuture<bool> wrong_password;
   service.Unlock("brave", first.GetCallback());
   service.Unlock("brave", second.GetCallback());
-  service.Unlock("wrong", wrong_password.GetCallback());
-  EXPECT_FALSE(wrong_password.Get());
+  EXPECT_FALSE(second.Get());
   EXPECT_FALSE(first.IsReady());
 
   EXPECT_TRUE(first.Get());
-  EXPECT_TRUE(second.Get());
   EXPECT_FALSE(service.IsLockedSync());
   observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, LockCancelsInFlightRestore) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<bool> restore_future;
+  service.RestoreWalletAsync(kMnemonicAbandonAbandon, "brave", false,
+                             restore_future.GetCallback());
+  EXPECT_FALSE(restore_future.IsReady());
+
+  service.Lock();
+  EXPECT_FALSE(restore_future.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+
+  // A new restore is accepted once the cancelled one is gone.
+  EXPECT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  EXPECT_TRUE(service.IsWalletCreatedSync());
+}
+
+TEST_F(KeyringServiceUnitTest, ResetCancelsInFlightRestore) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<bool> restore_future;
+  service.RestoreWalletAsync(kMnemonicAbandonAbandon, "brave", false,
+                             restore_future.GetCallback());
+  EXPECT_FALSE(restore_future.IsReady());
+
+  service.Reset();
+  EXPECT_FALSE(restore_future.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
 }
 
 TEST_F(KeyringServiceUnitTest, LockDuringUnlockDoesNotNotifyLocked) {

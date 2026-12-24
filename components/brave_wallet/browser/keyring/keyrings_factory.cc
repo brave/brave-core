@@ -45,7 +45,7 @@ KeyringsFactory::~KeyringsFactory() {
 }
 
 bool KeyringsFactory::Create(
-    const KeyringSeed& keyring_seed,
+    KeyringSeed keyring_seed,
     base::span<const mojom::KeyringId> enabled_keyrings,
     FinishCallback callback) {
   if (IsCreating()) {

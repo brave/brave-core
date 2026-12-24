@@ -459,16 +459,19 @@ class KeyringService : public mojom::KeyringService {
   mojom::RecoverWalletResult VerifyMnemonicForRecoverySync(
       std::string_view mnemonic,
       bool is_legacy_eth_seed_format);
+  void OnRecoverWalletUnlocked(RecoverWalletCallback callback, bool unlocked);
   bool ReEncryptWallet(const std::string& mnemonic,
                        const std::string& new_password,
                        bool is_legacy_eth_seed_format);
   bool IsKeyringEnabled(mojom::KeyringId keyring_id) const;
-  bool StartKeyringsCreation(const KeyringSeed& keyring_seed);
-  void SubscribeToKeyringsCreation();
-  void OnKeyringsCreated(bool success);
+  bool StartKeyringsCreation(KeyringSeed keyring_seed,
+                             base::OnceCallback<void(bool success)> callback);
+  void OnWalletKeyringsCreated(bool from_restore,
+                               base::OnceCallback<void(bool success)> callback,
+                               bool success);
+  void OnUnlockKeyringsCreated(UnlockCallback callback, bool success);
   void CancelKeyringsCreation();
-  bool HasPendingWalletCreation() const;
-  void RunPendingUnlockCallbacks(bool success);
+  bool HasPendingWalletCreation();
   bool HasInFlightKeyringsCreation() const;
   const KeyringsBundle* GetBundle() const;
   void FinishUnlock();
@@ -480,11 +483,17 @@ class KeyringService : public mojom::KeyringService {
   bool SetupWalletEncryptor(const std::string& mnemonic,
                             const std::string& password,
                             bool is_legacy_eth_seed_format);
-  bool CreateWalletInternalAsync(const std::string& mnemonic,
-                                 const std::string& password,
-                                 bool is_legacy_eth_seed_format,
-                                 bool from_restore);
-  bool UnlockInternal(const std::string& password);
+  // Runs `callback` once the wallet is created, or with false on failure.
+  void CreateWalletInternalAsync(
+      const std::string& mnemonic,
+      const std::string& password,
+      bool is_legacy_eth_seed_format,
+      bool from_restore,
+      base::OnceCallback<void(bool success)> callback);
+  void OnCreateWalletFinished(std::string mnemonic,
+                              CreateWalletCallback callback,
+                              bool success);
+  void UnlockInternal(const std::string& password, UnlockCallback callback);
 
   void NotifyAccountsChanged();
   void NotifyAccountsAdded(const mojom::AccountInfo& added_account);
@@ -533,11 +542,6 @@ class KeyringService : public mojom::KeyringService {
   raw_ptr<PrefService> local_state_ = nullptr;
   raw_ptr<BraveWalletServiceDelegate> delegate_ = nullptr;
   bool request_unlock_pending_ = false;
-  bool pending_create_from_restore_ = false;
-  std::optional<std::string> pending_created_mnemonic_;
-  std::vector<UnlockCallback> pending_unlock_callbacks_;
-  CreateWalletCallback pending_create_wallet_callback_;
-  RestoreWalletCallback pending_restore_wallet_callback_;
 
   bool is_autolock_enabled_ = false;
 
