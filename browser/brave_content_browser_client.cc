@@ -43,6 +43,7 @@
 #include "brave/browser/profiles/brave_renderer_updater_factory.h"
 #include "brave/browser/skus/skus_service_factory.h"
 #include "brave/browser/ui/brave_ui_features.h"
+#include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
 #include "brave/browser/updater/buildflags.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
@@ -423,6 +424,10 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #endif
+#endif
+
+#if BUILDFLAG(ENABLE_PEEK)
+#include "brave/browser/ui/peek/peek_navigation_throttle.h"
 #endif
 
 namespace {
@@ -1855,6 +1860,20 @@ void BraveContentBrowserClient::CreateThrottlesForNavigation(
 #endif
 
   brave_search::BackupResultsNavigationThrottle::MaybeCreateAndAdd(registry);
+
+#if BUILDFLAG(ENABLE_PEEK)
+  PeekNavigationThrottle::MaybeCreateAndAdd(registry);
+#endif
+}
+
+void BraveContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
+    content::NavigationThrottleRegistry& registry) {
+  ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
+      registry);
+
+#if BUILDFLAG(ENABLE_PEEK)
+  PeekNavigationThrottle::MaybeCreateAndAdd(registry);
+#endif
 }
 
 // Updates the global privacy control web preference and returns true if it is
