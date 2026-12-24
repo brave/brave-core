@@ -32,6 +32,8 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/bind_post_task.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/timer/timer.h"
 #include "base/value_iterators.h"
 #include "base/values.h"
@@ -1225,7 +1227,8 @@ void KeyringService::CreateWallet(const std::string& password,
   const auto mnemonic = bip39::GenerateMnemonic(
       base::RandBytesAsVector(bip39::kDefaultEntropySize));
   if (!mnemonic) {
-    std::move(callback).Run(std::nullopt);
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(callback), std::nullopt));
     return;
   }
 
@@ -1729,6 +1732,8 @@ void KeyringService::RestoreWalletAsync(const std::string& mnemonic,
                                         const std::string& password,
                                         bool is_legacy_eth_seed_format,
                                         RestoreWalletCallback callback) {
+  // Keep `callback` async on every path.
+  callback = base::BindPostTaskToCurrentDefault(std::move(callback));
   if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(false);
     return;
@@ -1759,6 +1764,8 @@ void KeyringService::RecoverWallet(const std::string& mnemonic,
                                    bool is_legacy_eth_seed_format,
                                    bool allow_imported_account_removal,
                                    RecoverWalletCallback callback) {
+  // Keep `callback` async on every path.
+  callback = base::BindPostTaskToCurrentDefault(std::move(callback));
   // Re-encrypting prefs now would leave the in-flight unlock with a stale
   // encryptor.
   if (HasInFlightKeyringsCreation()) {
@@ -2884,6 +2891,8 @@ void KeyringService::ReportUsageMetrics() {
 
 void KeyringService::Unlock(const std::string& password,
                             KeyringService::UnlockCallback callback) {
+  // Keep `callback` async on every path.
+  callback = base::BindPostTaskToCurrentDefault(std::move(callback));
   // Creation already owns the keyrings manager; reject this unlock.
   if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(false);
@@ -4191,6 +4200,8 @@ void KeyringService::OnCreateWalletRegisterComponentUpdater(
     const std::string& mnemonic,
     const std::string& password,
     CreateWalletCallback callback) {
+  // Keep `callback` async on every path.
+  callback = base::BindPostTaskToCurrentDefault(std::move(callback));
   if (HasInFlightKeyringsCreation()) {
     std::move(callback).Run(std::nullopt);
     return;
@@ -4207,7 +4218,7 @@ void KeyringService::OnCreateWalletRegisterComponentUpdater(
 void KeyringService::OnCreateWalletFinished(std::string mnemonic,
                                             CreateWalletCallback callback,
                                             bool success) {
-  std::move(callback).Run(success ? std::make_optional(std::move(mnemonic))
+  std::move(callback).Run(success ? std::optional{std::move(mnemonic)}
                                   : std::nullopt);
 }
 

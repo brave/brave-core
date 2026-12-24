@@ -69,7 +69,7 @@ TEST_F(KeyringsManagerUnitTest, CallbackWhileCreating) {
   EXPECT_TRUE(manager.bundle()->zcash_hd_mainnet_keyring);
 }
 
-TEST_F(KeyringsManagerUnitTest, SyncOnlyKeyringsFinishImmediately) {
+TEST_F(KeyringsManagerUnitTest, SyncOnlyKeyringsFinishAsync) {
   auto seed = MakeTestSeed();
   ASSERT_TRUE(seed);
 
@@ -77,7 +77,9 @@ TEST_F(KeyringsManagerUnitTest, SyncOnlyKeyringsFinishImmediately) {
   base::test::TestFuture<bool> future;
   ASSERT_TRUE(manager.Create(*seed, {mojom::KeyringId::kDefault},
                              future.GetCallback()));
-  EXPECT_TRUE(future.IsReady());
+  // Runs from a posted task even without async keyrings.
+  EXPECT_FALSE(future.IsReady());
+  EXPECT_TRUE(manager.IsCreating());
   EXPECT_TRUE(future.Get());
   EXPECT_TRUE(manager.IsFinished());
   const KeyringsBundle* bundle = manager.bundle();

@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/task/sequenced_task_runner.h"
 #include "brave/components/brave_wallet/browser/bitcoin/bitcoin_hardware_keyring.h"
 #include "brave/components/brave_wallet/browser/bitcoin/bitcoin_hd_keyring.h"
 #include "brave/components/brave_wallet/browser/bitcoin/bitcoin_import_keyring.h"
@@ -63,7 +64,10 @@ bool KeyringsFactory::Create(
 
   auto async_keyring_ids = GetEnabledAsyncKeyringIds(enabled_keyrings);
   if (async_keyring_ids.empty()) {
-    Finish();
+    // Keep `callback` async whether or not async keyrings are enabled.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&KeyringsFactory::Finish,
+                                  weak_ptr_factory_.GetWeakPtr()));
     return true;
   }
 

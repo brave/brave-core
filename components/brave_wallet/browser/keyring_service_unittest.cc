@@ -6472,8 +6472,8 @@ TEST_F(KeyringServiceUnitTest, UnlockWhileUnlockedKeepsKeyrings) {
   EXPECT_CALL(observer, Unlocked()).Times(1);
   TestFuture<bool> unlock_future;
   service.Unlock("brave", unlock_future.GetCallback());
-  // Completes without rebuilding keyrings, so the wallet never looks locked.
-  EXPECT_TRUE(unlock_future.IsReady());
+  // Keyrings are not rebuilt, so the wallet never looks locked.
+  EXPECT_FALSE(service.IsLockedSync());
   EXPECT_TRUE(unlock_future.Get());
   EXPECT_FALSE(service.IsLockedSync());
   observer.WaitAndVerify();
