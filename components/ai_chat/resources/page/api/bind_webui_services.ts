@@ -35,6 +35,7 @@ export default function bindWebUiServices() {
     .bindObserver(serviceObserverReceiver.$.bindNewPipeAndPassRemote())
     .then(({ state, generationStates }) => {
       aiChat.api.state.update(state)
+      aiChat.api.serviceStateLoaded.update(true)
       aiChat.api.emitEvent('onConversationGenerationStateChanged', [
         generationStates,
       ])

@@ -169,6 +169,8 @@ export default function createAIChatApi(
         isContentAgentUserSelectable: false,
       }),
 
+      serviceStateLoaded: state<boolean>(false),
+
       // no intial data so we know when the value has been received
       // (undefined until the service responds) to avoid flash
       // of different layout.

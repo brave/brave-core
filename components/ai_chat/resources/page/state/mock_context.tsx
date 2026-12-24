@@ -191,6 +191,7 @@ export function MockContext(props: MockContextProps) {
       ...defaultServiceState,
       ...initialState.serviceState,
     })
+    aiChatApi.api.serviceStateLoaded.update(true)
 
     aiChatApi.api.isStandalone.update(initialState.isStandalone ?? false)
 

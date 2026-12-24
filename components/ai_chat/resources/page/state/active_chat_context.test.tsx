@@ -12,11 +12,13 @@ import {
   tabAssociatedChatId,
   useActiveChat,
 } from './active_chat_context'
+import { useAIChat } from './ai_chat_context'
 import { MockContext } from './mock_context'
 import * as BindConversation from '../api/bind_conversation'
 import {
   createMockConversationHandler,
   defaultConversationState,
+  defaultServiceState,
 } from '../api/mock_interfaces'
 import createConversationAPI from '../api/conversation_api'
 import * as Mojom from '../../common/mojom'
@@ -60,6 +62,7 @@ const makeBindings = (uuid: string): BindConversation.ConversationBindings => {
 interface RenderOptions {
   selectedConversationId: string | undefined
   isGlobalPanel: boolean
+  storageEnabled?: boolean
   updateSelectedConversationId?: jest.Mock
   conversations?: Array<Pick<Mojom.Conversation, 'uuid' | 'hasContent'>>
 }
@@ -72,14 +75,27 @@ const renderProvider = async (opts: RenderOptions) => {
   // becoming truthy after the first bind effect. The Sink captures the
   // context value so tests can read details + invoke methods.
   const detailsRef = { current: null as SelectedChatDetails | null }
+  const updateStoragePrefRef = {
+    current: (_enabled: boolean) => {},
+  }
   const Sink = () => {
     detailsRef.current = useActiveChat()
+    const aiChat = useAIChat()
+    updateStoragePrefRef.current = (enabled) => {
+      aiChat.api.state.update({
+        ...defaultServiceState,
+        isStoragePrefEnabled: enabled,
+      })
+    }
     return null
   }
 
   const tree = (selectedConversationId: string | undefined) => (
     <MockContext
       aiChatOverrides={{ isGlobalPanel: opts.isGlobalPanel }}
+      initialState={{
+        serviceState: { isStoragePrefEnabled: opts.storageEnabled ?? false },
+      }}
       service={{
         getConversations: () =>
           Promise.resolve({
@@ -122,6 +138,9 @@ const renderProvider = async (opts: RenderOptions) => {
   return {
     detailsRef,
     updateSelectedConversationId,
+    setStoragePrefEnabled: (enabled: boolean) => {
+      act(() => updateStoragePrefRef.current(enabled))
+    },
     setSelectedConversationId,
   }
 }
@@ -281,6 +300,29 @@ describe('ActiveChatProvider routing — global panel mode', () => {
 })
 
 describe('ActiveChatProvider routing — sidebar (non-global panel) mode', () => {
+  it('starts a new conversation when history storage is disabled', async () => {
+    const {
+      detailsRef,
+      setStoragePrefEnabled,
+      updateSelectedConversationId,
+    } = await renderProvider({
+      isGlobalPanel: false,
+      selectedConversationId: 'standalone-uuid',
+      storageEnabled: true,
+    })
+
+    mockedBind.newConversation.mockClear()
+    setStoragePrefEnabled(false)
+
+    await waitFor(() =>
+      expect(mockedBind.newConversation).toHaveBeenCalledTimes(1),
+    )
+    expect(updateSelectedConversationId).toHaveBeenCalledWith('')
+    expect(detailsRef.current!.api).toBe(
+      mockedBind.newConversation.mock.results[0].value.api,
+    )
+  })
+
   it('binds a tab-related conversation for the /tab sentinel', async () => {
     const { detailsRef } = await renderProvider({
       isGlobalPanel: false,

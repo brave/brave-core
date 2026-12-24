@@ -78,11 +78,14 @@ export function ActiveChatProvider({
   updateSelectedConversationId,
 }: React.PropsWithChildren<ActiveChatContextProps>) {
   const aiChat = useAIChat()
+  const { data: serviceState } = aiChat.api.useState()
+  const { data: serviceStateLoaded } = aiChat.api.useServiceStateLoaded()
   const isGlobalPanel = aiChat.isGlobalPanel
   const [conversationAPI, setConversationAPI] =
     React.useState<BindConversation.ConversationBindings>()
   const [globalConversationId, setGlobalConversationId] =
     React.useState<string>('')
+  const previousStoragePrefEnabled = React.useRef<boolean>()
 
   // Whenever we create a new conversation in global panel mode, that becomes the main conversation.
   React.useEffect(() => {
@@ -147,6 +150,20 @@ export function ActiveChatProvider({
       globalConversationId,
     ],
   )
+
+  React.useEffect(() => {
+    // The API's initial value is a placeholder, not the user's saved setting.
+    if (!serviceStateLoaded) return
+
+    if (
+      previousStoragePrefEnabled.current === true
+      && !serviceState.isStoragePrefEnabled
+    ) {
+      details.createNewConversation()
+    }
+
+    previousStoragePrefEnabled.current = serviceState.isStoragePrefEnabled
+  }, [serviceStateLoaded, serviceState.isStoragePrefEnabled, details])
 
   // Handle child frame requests we switch to new conversation
   aiChat.api.useRequestNewConversation(() => {
