@@ -91,7 +91,15 @@ declare namespace chrome.windows {
   const getAllAsync: any
 }
 
+// Bridge to `CosmeticFiltersJSHandler`, available in the cosmetic filters
+// isolated world.
 declare namespace cf_worker {
+  /** `input` is a JSON object of the classes and ids to look up. */
+  const hiddenClassIdSelectors: (input: string) => void
+  const isFirstPartyUrl: (url: string) => boolean
+  const injectStylesheet: (stylesheet: string) => void
+  const getPlatform: () => string
+
   const addSiteCosmeticFilter: (selector: string) => void
   const manageCustomFilters: () => void
   const getElementPickerThemeInfo: () =>
@@ -103,7 +111,12 @@ declare namespace cf_worker {
         btnShowRulesBoxText: string;
         btnHideRulesBoxText: string;
         btnQuitText: string}>
-  const getPlatform: () => string
+
+  // Only bound when the extra perf metrics feature is enabled.
+  const onHandleMutationsBegin: (() => number) | undefined
+  const onHandleMutationsEnd: (eventId: number) => void
+  const onQuerySelectorsBegin: (() => number) | undefined
+  const onQuerySelectorsEnd: (eventId: number) => void
 }
 
 declare namespace chrome.test {
