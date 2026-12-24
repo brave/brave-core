@@ -112,6 +112,10 @@ instead of launching one. Filters match test names, so a class needs a wildcard,
 such as `PasswordSettingsSearchTest*`. Use `--config` for other AVDs, and
 `start --server-port --console-port` for more instances.
 
+adb servers listen only on the host's localhost. On Linux, containers reach them
+through host networking, which `create_container.py` sets up there; recreate
+Linux containers created before that to use the emulator.
+
 ## Verify the tooling
 
 Presubmit runs the tooling tests, which need no Docker or remote build

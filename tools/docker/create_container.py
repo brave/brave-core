@@ -33,7 +33,9 @@ that identity, and copies the host's Git user.name and user.email, which must be
 set. Register the selected public key with GitHub as a signing key for verified
 signatures.
 The container requires /dev/fuse, SYS_ADMIN, and an unconfined AppArmor profile
-for the Windows SDK hook. It keeps the image's checkout unchanged and does not
+for the Windows SDK hook. On Linux hosts it uses host networking, so tests can
+reach android_emulator.py's adb servers, which listen only on the host's
+localhost. It keeps the image's checkout unchanged and does not
 fetch refs, synchronize sources, or run builds. Failed setup retains the
 development container for diagnosis; development containers and build outputs
 are never removed.
@@ -691,6 +693,7 @@ def create_container(docker, env, name, image_info, ssh_key=None, labels=()):
             "SYS_ADMIN",
             "--security-opt",
             "apparmor=unconfined",
+            *(["--network=host"] if sys.platform == "linux" else []),
             *label_args,
             "--label",
             f"io.brave.checkout.credentials={mode}",

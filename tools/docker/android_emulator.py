@@ -33,10 +33,11 @@ its own emulator, and several containers can run tests at the same time
 without sharing devices or killing each other's server.
 
 Requires an x86_64 Linux host with KVM or an x86_64 macOS host, because every
-Chromium AVD config uses an x86 or x86_64 system image. The container reaches
-the host through host.docker.internal when Docker provides it, otherwise
-through the container's default gateway; --host-address overrides that. adb
-servers listen on all interfaces so the container can reach them.
+Chromium AVD config uses an x86 or x86_64 system image. adb servers listen
+only on localhost, because they don't authenticate clients. On macOS, Docker
+forwards host.docker.internal to the host's localhost. On Linux, containers
+reach it through host networking, which create_container.py sets up there;
+--host-address overrides the address the container uses.
 
 The prebuilt AVD's boot snapshot was saved on Linux with KVM. Other
 hypervisors, such as macOS's, can't load it, so the emulator boots the same AVD
@@ -52,6 +53,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import signal
 import stat
@@ -73,6 +75,11 @@ DEFAULT_CONSOLE_PORT = 6004
 
 # adb servers look for emulators on ports 5555-5585 by default.
 LAST_SCANNED_PORT = 5585
+
+# Seconds to wait for an adb command that isn't bounded by --boot-timeout.
+ADB_TIMEOUT = 60
+
+AVD_CONFIG_PATTERN = r"[A-Za-z0-9_]+"
 
 # From build/android/pylib/local/emulator/avd.py.
 DEFAULT_GPU_MODE = "swiftshader_indirect"
@@ -407,61 +414,58 @@ def save_instances(instances):
     )
 
 
-def adb(port, *args, serial=None, check=True):
+def adb(port, *args, serial=None, check=True, timeout=ADB_TIMEOUT):
     command = [str(adb_path()), "-P", str(port)]
     command += ["-s", serial] if serial else []
-    result = subprocess.run(
-        command + list(args), text=True, capture_output=True, check=False
-    )
+    command += list(args)
+    try:
+        result = subprocess.run(
+            command,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        if check:
+            raise RuntimeError(f"{' '.join(command)} timed out") from error
+        return ""
     if check and result.returncode:
-        raise RuntimeError(f"{' '.join(command + list(args))}: {result.stderr}")
+        raise RuntimeError(f"{' '.join(command)}: {result.stderr}")
     return result.stdout.strip()
 
 
-def ensure_system_settings(port, serial):
+def remaining(deadline):
+    """Return the seconds left before deadline, a time.monotonic() value."""
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise RuntimeError("The emulator didn't start within --boot-timeout")
+    return left
+
+
+def ensure_system_settings(port, serial, deadline):
     """Apply avd.py's _EnsureSystemSettings() to a booted emulator."""
-    adb(
-        port,
+
+    def run(*args, check=True):
+        return adb(
+            port, *args, serial=serial, check=check, timeout=remaining(deadline)
+        )
+
+    run(
         "shell",
         "settings",
         "put",
         "secure",
         "long_press_timeout",
         LONG_PRESS_TIMEOUT,
-        serial=serial,
     )
-    if adb(port, "shell", "getprop", "ro.build.type", serial=serial) != "user":
-        adb(port, "root", serial=serial, check=False)
-        adb(port, "wait-for-device", serial=serial)
-        if (
-            adb(port, "shell", "getprop", "persist.sys.timezone", serial=serial)
-            != "Etc/UTC"
-        ):
-            adb(
-                port,
-                "shell",
-                "setprop",
-                "persist.sys.timezone",
-                "Etc/UTC",
-                serial=serial,
-            )
-        adb(
-            port,
-            "shell",
-            "date",
-            time.strftime("%m%d%H%M%Y.%S", time.gmtime()),
-            serial=serial,
-        )
-    adb(
-        port,
-        "shell",
-        "settings",
-        "put",
-        "global",
-        "hide_error_dialogs",
-        "1",
-        serial=serial,
-    )
+    if run("shell", "getprop", "ro.build.type") != "user":
+        run("root", check=False)
+        run("wait-for-device")
+        if run("shell", "getprop", "persist.sys.timezone") != "Etc/UTC":
+            run("shell", "setprop", "persist.sys.timezone", "Etc/UTC")
+        run("shell", "date", time.strftime("%m%d%H%M%Y.%S", time.gmtime()))
+    run("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
 
 def alive(pid):
@@ -517,68 +521,74 @@ def start(args):
     name = avd_name(sdk_root)
     logs = root_dir() / "logs"
     logs.mkdir(parents=True, exist_ok=True)
-    with open(
-        logs / f"adb_server_{key}.log", "w", encoding="utf-8"
-    ) as server_log:
-        # The server and emulator outlive this command.
-        server = subprocess.Popen(  # pylint: disable=consider-using-with
-            [str(adb_path()), "-a", "-P", key, "nodaemon", "server"],
-            env={**os.environ, "ADB_LOCAL_TRANSPORT_MAX_PORT": "5554"},
-            stdout=server_log,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-    time.sleep(2)
-
-    # avd.py's _AvdInstance.Start() with its defaults, plus -ports and
-    # ANDROID_ADB_SERVER_PORT to keep the emulator off other adb servers.
-    command = [
-        str(emulator),
-        "-avd",
-        name,
-        "-no-boot-anim",
-        "-no-snapshot-save",
-        "-snapshot",
-        DEFAULT_SNAPSHOT_NAME,
-        "-read-only",
-        "-gpu",
-        gpu_mode,
-        "-no-window",
-        "-ports",
-        f"{args.console_port},{args.console_port + 1}",
-    ]
-    emulator_env = {
-        **os.environ,
-        "ANDROID_SDK_ROOT": str(sdk_root),
-        "ANDROID_HOME": str(sdk_root),
-        "ANDROID_AVD_HOME": str(sdk_root / "avd"),
-        "ANDROID_EMULATOR_HOME": str(sdk_root),
-        "ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL": "1",
-        "ANDROID_SNAPSHOT_COMPRESS": "1",
-        "ANDROID_ADB_SERVER_PORT": key,
-        "XDG_CONFIG_DIRS": str(sdk_root / "xdg-config"),
-    }
-    emulator_log = logs / f"emulator_{name}_{key}.log"
-    log(f"Starting {' '.join(command)}")
-    with open(emulator_log, "w", encoding="utf-8") as output:
-        process = subprocess.Popen(  # pylint: disable=consider-using-with
-            command,
-            env=emulator_env,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
+    server_log_path = logs / f"adb_server_{key}.log"
     serial = f"emulator-{args.console_port}"
-    instances[key] = {
-        "config": args.config,
-        "serial": serial,
-        "server_pid": server.pid,
-        "emulator_pid": process.pid,
-    }
-    save_instances(instances)
-
+    server = process = None
     try:
-        deadline = time.time() + args.boot_timeout
+        with open(server_log_path, "w", encoding="utf-8") as server_log:
+            # The server and emulator outlive this command.
+            server = subprocess.Popen(  # pylint: disable=consider-using-with
+                [str(adb_path()), "-P", key, "nodaemon", "server"],
+                env={**os.environ, "ADB_LOCAL_TRANSPORT_MAX_PORT": "5554"},
+                stdout=server_log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        time.sleep(2)
+        # A server that can't bind its port exits, and adb commands would
+        # then reach whichever server already has it.
+        if server.poll() is not None:
+            raise RuntimeError(
+                f"The adb server on port {key} exited; another process may "
+                f"be using the port. See {server_log_path}"
+            )
+        # avd.py's _AvdInstance.Start() with its defaults, plus -ports and
+        # ANDROID_ADB_SERVER_PORT to keep the emulator off other adb servers.
+        command = [
+            str(emulator),
+            "-avd",
+            name,
+            "-no-boot-anim",
+            "-no-snapshot-save",
+            "-snapshot",
+            DEFAULT_SNAPSHOT_NAME,
+            "-read-only",
+            "-gpu",
+            gpu_mode,
+            "-no-window",
+            "-ports",
+            f"{args.console_port},{args.console_port + 1}",
+        ]
+        emulator_env = {
+            **os.environ,
+            "ANDROID_SDK_ROOT": str(sdk_root),
+            "ANDROID_HOME": str(sdk_root),
+            "ANDROID_AVD_HOME": str(sdk_root / "avd"),
+            "ANDROID_EMULATOR_HOME": str(sdk_root),
+            "ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL": "1",
+            "ANDROID_SNAPSHOT_COMPRESS": "1",
+            "ANDROID_ADB_SERVER_PORT": key,
+            "XDG_CONFIG_DIRS": str(sdk_root / "xdg-config"),
+        }
+        emulator_log = logs / f"emulator_{name}_{key}.log"
+        log(f"Starting {' '.join(command)}")
+        with open(emulator_log, "w", encoding="utf-8") as output:
+            process = subprocess.Popen(  # pylint: disable=consider-using-with
+                command,
+                env=emulator_env,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        instances[key] = {
+            "config": args.config,
+            "serial": serial,
+            "server_pid": server.pid,
+            "emulator_pid": process.pid,
+        }
+        save_instances(instances)
+
+        deadline = time.monotonic() + args.boot_timeout
         while (
             adb(
                 int(key),
@@ -587,15 +597,22 @@ def start(args):
                 "sys.boot_completed",
                 serial=serial,
                 check=False,
+                timeout=remaining(deadline),
             )
             != "1"
         ):
-            if time.time() > deadline or not alive(process.pid):
+            if not alive(process.pid):
                 raise RuntimeError(f"{serial} didn't boot; see {emulator_log}")
+            remaining(deadline)
             time.sleep(3)
-        ensure_system_settings(int(key), serial)
+        ensure_system_settings(int(key), serial, deadline)
     except BaseException:
-        stop_instance(instances, key)
+        if key in instances:
+            stop_instance(instances, key)
+        else:
+            for child in (process, server):
+                if child is not None and child.poll() is None:
+                    child.terminate()
         raise
 
     release = adb(
@@ -633,6 +650,27 @@ def exec_command(args):
         raise RuntimeError(f"No instance on port {key}; run start first")
     docker, env = docker_connection(args.docker)
     address = args.host_address
+    network = subprocess.run(
+        [
+            docker,
+            "inspect",
+            "--format",
+            "{{.HostConfig.NetworkMode}}",
+            args.name,
+        ],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    if address is None and network == "host":
+        address = "127.0.0.1"
+    elif address is None and platform.system() == "Linux":
+        raise RuntimeError(
+            f"{args.name} doesn't use host networking, so it can't reach the "
+            "adb server on this host's localhost. Recreate it with "
+            "create_container.py, or pass --host-address"
+        )
     if address is None:
         getent = subprocess.run(
             [
@@ -752,6 +790,11 @@ def parse_args(argv=None):
     commands.add_parser("status").set_defaults(func=status)
 
     args = parser.parse_args(argv)
+    # install and start use the name as a directory under root_dir().
+    if not re.fullmatch(AVD_CONFIG_PATTERN, args.config):
+        parser.error(
+            "--config must be a config name, such as " + DEFAULT_CONFIG
+        )
     if args.command_name == "start" and (
         args.console_port % 2 or args.console_port <= LAST_SCANNED_PORT
     ):
