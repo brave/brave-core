@@ -37,8 +37,18 @@ optimize_ts("element_picker_js") {
 
   deps = [
     ":element_picker_api_webkit",
+    ":element_picker_in_page",
     ":element_picker_shared",
   ]
+}
+
+# The iOS picker renders the overlay and the card in one in-page shadow root,
+# so it assembles both halves itself. Chromium renders the card in its own
+# WebUI and uses the halves separately.
+compile_ts("element_picker_in_page") {
+  sources = [ "resources/element_picker_template.ts" ]
+
+  deps = [ ":element_picker_shared" ]
 }
 
 compile_ts("element_picker_api_webkit") {
@@ -54,6 +64,11 @@ compile_ts("element_picker_api_webkit") {
 # The picker UI itself is shared with the Chromium (webpack) build. Compiled
 # here so the iOS entry point can supply its own `ElementPickerAPI`.
 #
+# Sources listed here must not import each other: the rollup resolver run by
+# optimize_ts only accepts src-root absolute ('//'-prefixed) imports, which is
+# not how //brave/components code is written. Only the files under resources/
+# compose, importing these as leaves.
+#
 # These sources live under //brave/components, whose nearest package.json is
 # treated as CommonJS, while //brave/ios sources are ESM (`"type": "module"`).
 # Under the default `nodenext` config that would emit CommonJS, which rollup
@@ -64,6 +79,7 @@ compile_ts("element_picker_shared") {
   sources = [
     "//brave/components/cosmetic_filters/resources/data/element_picker.ts",
     "//brave/components/cosmetic_filters/resources/data/element_picker_api.ts",
-    "//brave/components/cosmetic_filters/resources/data/element_picker_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_card_template.ts",
+    "//brave/components/cosmetic_filters/resources/data/element_picker_overlay_template.ts",
   ]
 }
