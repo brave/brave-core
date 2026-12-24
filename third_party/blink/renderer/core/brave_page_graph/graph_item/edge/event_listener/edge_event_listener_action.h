@@ -47,7 +47,7 @@ class EdgeEventListenerAction : public GraphEdge {
   const FrameId frame_id_;
   const blink::String event_type_;
   const EventListenerId listener_id_;
-  raw_ptr<NodeActor, UnprotectedInRelease> listener_script_;
+  raw_ptr<NodeActor> listener_script_;
 };
 
 }  // namespace brave_page_graph

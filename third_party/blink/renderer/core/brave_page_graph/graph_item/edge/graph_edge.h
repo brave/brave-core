@@ -51,8 +51,8 @@ class GraphEdge : public GraphItem {
 
  private:
   // These pointers are not owning: the GraphItemContext instance owns them.
-  const raw_ptr<GraphNode, UnprotectedInRelease> out_node_;
-  const raw_ptr<GraphNode, UnprotectedInRelease> in_node_;
+  const raw_ptr<GraphNode> out_node_;
+  const raw_ptr<GraphNode> in_node_;
 };
 
 }  // namespace brave_page_graph

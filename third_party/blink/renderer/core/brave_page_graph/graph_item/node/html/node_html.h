@@ -46,7 +46,7 @@ class NodeHTML : public GraphNode {
 
  private:
   const blink::DOMNodeId dom_node_id_;
-  raw_ptr<NodeHTMLElement, UnprotectedInRelease> parent_node_;
+  raw_ptr<NodeHTMLElement> parent_node_;
   bool is_deleted_;
 };
 

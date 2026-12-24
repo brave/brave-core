@@ -40,8 +40,8 @@ class EdgeNodeInsert final : public EdgeNode {
   bool IsEdgeNodeInsert() const override;
 
  private:
-  raw_ptr<NodeHTMLElement, UnprotectedInRelease> parent_node_;
-  raw_ptr<NodeHTML, UnprotectedInRelease> prior_sibling_node_;
+  raw_ptr<NodeHTMLElement> parent_node_;
+  raw_ptr<NodeHTML> prior_sibling_node_;
 };
 
 }  // namespace brave_page_graph
