@@ -86,6 +86,11 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     void onDisclosureLabelClicked(View disclosureLabel) {
+        diagNtt62942(
+                "onDisclosureLabelClicked tooltip="
+                        + System.identityHashCode(mTooltip)
+                        + " tooltipShown="
+                        + isTooltipShown());
         if (isTooltipShown()) {
             return;
         }
@@ -94,6 +99,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     void dismiss() {
+        diagNtt62942("dismiss tooltip=" + System.identityHashCode(mTooltip));
         CallbackController callbackController = mCallbackController;
         if (callbackController != null) {
             mCallbackController = null;
@@ -138,6 +144,11 @@ class NewTabTakeoverDisclosureTooltipController {
                 mTooltipFactory.create(
                         disclosureLabel.getContext(), disclosureLabel, mTooltipDelegate);
         mTooltip = tooltip;
+        diagNtt62942(
+                "openTooltip tooltip="
+                        + System.identityHashCode(tooltip)
+                        + " fadeIn="
+                        + shouldFadeIn);
         if (shouldFadeIn) {
             tooltip.showWithFadeIn();
         } else {
@@ -146,6 +157,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private void autoDisplay() {
+        diagNtt62942("autoDisplay");
         if (!canAutoDisplay()) {
             return;
         }
@@ -175,10 +187,22 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private boolean canAutoDisplay() {
+        // TODO(aseren): DO NOT COMMIT. Local testing hack.
+        if (true) return true;
         return !mIsRewardsEnabled.getAsBoolean() && getRemainingDisplayCount() > 0;
     }
 
     private int getRemainingDisplayCount() {
         return mPrefService.getInteger(BravePref.NEW_TAB_TAKEOVER_INFOBAR_REMAINING_DISPLAY_COUNT);
+    }
+
+    // TODO(NTT62942): Temporary diagnostics for QA, remove before landing.
+    private void diagNtt62942(String message) {
+        org.chromium.base.Log.i(
+                "NTT62942",
+                "%d NttController@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                System.identityHashCode(this),
+                message);
     }
 }

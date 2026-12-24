@@ -102,6 +102,9 @@ class NewTabTakeoverDisclosureTooltip {
                         .margin(0f)
                         .onDismissListener(
                                 tooltip -> {
+                                    diagNtt62942(
+                                            "onPopupDismissed popup="
+                                                    + System.identityHashCode(tooltip));
                                     stopFollowingDisclosureLabel();
                                     delegate.onPopupWindowTooltipDismissed(this);
                                 })
@@ -127,16 +130,19 @@ class NewTabTakeoverDisclosureTooltip {
     }
 
     void show() {
+        diagNtt62942("show");
         startFollowingDisclosureLabel();
         mTooltip.show();
     }
 
     void showWithFadeIn() {
+        diagNtt62942("showWithFadeIn");
         startFollowingDisclosureLabel();
         mTooltip.showWithFadeIn(FADE_IN_DURATION_MS);
     }
 
     void dismiss() {
+        diagNtt62942("dismiss");
         stopFollowingDisclosureLabel();
         mTooltip.dismiss();
     }
@@ -179,5 +185,15 @@ class NewTabTakeoverDisclosureTooltip {
                                 onLearnMoreClicked.run();
                             }
                         }));
+    }
+
+    // TODO(NTT62942): Temporary diagnostics for QA, remove before landing.
+    private void diagNtt62942(String message) {
+        org.chromium.base.Log.i(
+                "NTT62942",
+                "%d NttTooltip@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                System.identityHashCode(this),
+                message);
     }
 }
