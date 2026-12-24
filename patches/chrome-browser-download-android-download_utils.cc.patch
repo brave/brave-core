@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/download/android/download_utils.cc b/chrome/browser/download/android/download_utils.cc
+index 3a394162931bfe3416bfa8e0acbce664d0f17ed8..89de268665866adc84520edd6d42c88e7ebfb5d9 100644
+--- a/chrome/browser/download/android/download_utils.cc
++++ b/chrome/browser/download/android/download_utils.cc
+@@ -47,7 +47,7 @@ bool IsGenericMimeType(const std::string& mime_type) {
+ 
+ bool CanAutoOpenMimeType(const std::string& mime_type) {
+   JNIEnv* env = jni_zero::AttachCurrentThread();
+-  return MimeUtilsJni::canAutoOpenMimeType(env, mime_type);
++  return BraveMimeUtilsJni::canAutoOpenMimeType(env, mime_type);
+ }
+ 
+ std::string GetPlatformExtensionForMimeType(const std::string& mime_type) {
