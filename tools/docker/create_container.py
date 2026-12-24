@@ -20,7 +20,7 @@ The configured GitHub identity's public key is preferred when available;
 otherwise the agent's first identity is used for authentication and signing.
 If no usable agent is available, resolve the key from ~/.ssh/config and mount
 it read-only. --ssh-key PATH explicitly selects this direct-key mode, which
-requires a key usable without an agent or passphrase prompt.
+requires a private key usable without an agent or passphrase prompt.
 Both modes mount ~/.ssh/known_hosts read-only; it must contain verified GitHub
 host keys. Source files must be accessible to the Docker daemon and readable
 by the image's builder. The chosen SSH mounts persist for the container's
@@ -439,10 +439,34 @@ def configured_identity_files():
     return paths
 
 
+def usable_private_key(path):
+    """Return whether path is a private key usable without a passphrase.
+
+    An IdentityFile can name a public key whose private half is only in an
+    agent, which a direct key mount can't use.
+    """
+    return (
+        subprocess.run(
+            ["ssh-keygen", "-y", "-P", "", "-f", str(path)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
 def resolve_ssh_key(override=None):
     """Return the supplied key or github.com's configured SSH identity."""
     if override is not None:
-        return Path(override).expanduser().resolve()
+        path = Path(override).expanduser().resolve()
+        if not usable_private_key(path):
+            raise RuntimeError(
+                f"--ssh-key {path} isn't a private key usable without a "
+                "passphrase"
+            )
+        return path
     if not (Path.home() / ".ssh/config").is_file():
         raise RuntimeError(
             "No ~/.ssh/config for github.com; supply --ssh-key PATH"
@@ -450,13 +474,14 @@ def resolve_ssh_key(override=None):
     paths = {
         path
         for path in configured_identity_files()
-        if path.is_file() and os.access(path, os.R_OK)
+        if path.is_file()
+        and os.access(path, os.R_OK)
+        and usable_private_key(path)
     }
     if len(paths) != 1:
         raise RuntimeError(
-            "Cannot determine one readable github.com SSH key "
-            "from ~/.ssh/config; "
-            "supply --ssh-key PATH"
+            "Cannot determine one github.com SSH private key usable without "
+            "a passphrase from ~/.ssh/config; supply --ssh-key PATH"
         )
     return paths.pop()
 

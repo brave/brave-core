@@ -40,6 +40,13 @@ def running_agent(socket):
             process.wait(timeout=5)
 
 
+def make_key(path, passphrase=""):
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", passphrase, "-f", path],
+        check=True,
+    )
+
+
 class SSHCredentialTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()).resolve()
@@ -47,7 +54,7 @@ class SSHCredentialTests(unittest.TestCase):
         self.ssh = self.root / ".ssh"
         self.ssh.mkdir()
         self.key = self.ssh / "github-key"
-        self.key.write_text("test fixture")
+        make_key(self.key)
         self.enterContext(
             patch.object(container_tools.Path, "home", return_value=self.root)
         )
@@ -67,13 +74,27 @@ class SSHCredentialTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "--ssh-key"):
             container_tools.resolve_ssh_key()
         other = self.ssh / "other-key"
-        other.write_text("test fixture")
+        make_key(other)
         (self.ssh / "config").write_text(
             f"Host github.com\n  IdentityFile {self.key}\n"
             f"  IdentityFile {other}\n"
         )
         with self.assertRaisesRegex(RuntimeError, "--ssh-key"):
             container_tools.resolve_ssh_key()
+
+    def test_keys_must_be_private_and_unencrypted(self):
+        encrypted = self.ssh / "encrypted-key"
+        make_key(encrypted, passphrase="secret")
+        public = Path(str(self.key) + ".pub")
+        for identity in (public, encrypted):
+            (self.ssh / "config").write_text(
+                f"Host github.com\n  IdentityFile {identity}\n"
+            )
+            with self.assertRaisesRegex(RuntimeError, "--ssh-key"):
+                container_tools.resolve_ssh_key()
+            with self.assertRaisesRegex(RuntimeError, "passphrase"):
+                container_tools.resolve_ssh_key(identity)
+        self.assertEqual(container_tools.resolve_ssh_key(self.key), self.key)
 
     def test_default_ssh_identities_are_not_guessed(self):
         (self.ssh / "config").write_text("Host github.com\n  User git\n")
