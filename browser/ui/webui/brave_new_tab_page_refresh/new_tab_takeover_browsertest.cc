@@ -289,17 +289,13 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
   WaitForNewTabTakeoverDisclosureLabel();
 }
 
+#if BUILDFLAG(ENABLE_BRAVE_NEWS) && BUILDFLAG(ENABLE_BRAVE_REWARDS)
 class NewTabTakeoverResizeBrowserTest : public NewTabTakeoverBrowserTest {
  public:
   NewTabTakeoverResizeBrowserTest() {
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
     resize_feature_list_.InitWithFeatures(
         {brave_news::features::kBraveNewsFeedUpdate},
         {ntp_background_images::features::kCenterNttCtaButton});
-#else
-    resize_feature_list_.InitAndDisableFeature(
-        ntp_background_images::features::kCenterNttCtaButton);
-#endif
   }
 
  private:
@@ -308,9 +304,6 @@ class NewTabTakeoverResizeBrowserTest : public NewTabTakeoverBrowserTest {
 
 IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
                        RepositionsCTAAfterViewportResize) {
-#if !BUILDFLAG(ENABLE_BRAVE_NEWS) || !BUILDFLAG(ENABLE_BRAVE_REWARDS)
-  GTEST_SKIP() << "This test requires News and Rewards widgets.";
-#else
   brave_l10n::test::ScopedDefaultLocale locale("en_US");
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
@@ -318,7 +311,6 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
   prefs->SetBoolean(brave_news::prefs::kBraveNewsOptedIn, true);
   prefs->SetBoolean(kNewTabPageShowStats, true);
   prefs->SetBoolean(kNewTabPageShowRewards, true);
-#endif
 
   ON_CALL(GetAdsServiceMock(), GetStatementOfAccounts(::testing::_))
       .WillByDefault([](brave_ads::GetStatementOfAccountsCallback callback) {
@@ -469,6 +461,7 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
   ASSERT_NO_FATAL_FAILURE(resize_and_wait(1400, false));
   ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
 }
+#endif
 
 IN_PROC_BROWSER_TEST_F(
     NewTabTakeoverBrowserTest,
