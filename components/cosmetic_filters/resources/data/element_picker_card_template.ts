@@ -130,7 +130,7 @@ export const elementPickerCardStyle: string = /* CSS */ `
     fill: var(--dynamic-color-rgb);
   }
 
-  #main-section.minimized.desktop #slider-container,
+  #main-section.minimized #slider-container,
   #main-section.minimized #buttons {
     display: none;
   }
