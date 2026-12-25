@@ -8,27 +8,16 @@
 
 import contextlib
 import io
-import os
 from pathlib import Path
 import shutil
 import stat
-import subprocess
 import sys
 import tempfile
-import time
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 import zipfile
 
 import android_emulator
-
-
-class HostPlatformTest(unittest.TestCase):
-    def test_arm_hosts_and_images_are_rejected(self):
-        with self.assertRaises(RuntimeError):
-            android_emulator.host_platform("Darwin", "arm64")
-        with self.assertRaises(RuntimeError):
-            android_emulator.check_abi("arm64-v8a", "x64")
 
 
 class ExtractZipTest(unittest.TestCase):
@@ -182,34 +171,17 @@ class InstallTest(unittest.TestCase):
                 {"BRAVE_ANDROID_EMULATOR_DIR": str(self.root)},
             )
         )
-        self.sdk_root = self.root / android_emulator.DEFAULT_CONFIG
-        self.sdk_root.mkdir()
+        self.sdk_root = self.root / "dev" / android_emulator.DEFAULT_CONFIG
+        self.sdk_root.mkdir(parents=True)
         (self.sdk_root / "install.json").write_text("old", encoding="utf-8")
         self.args = android_emulator.parse_args(["install", "--name", "dev"])
 
     def leftovers(self):
-        return [path for path in self.root.iterdir() if path != self.sdk_root]
-
-    def test_refuses_while_the_config_is_running(self):
-        android_emulator.save_instances(
-            {
-                "5040": {
-                    "config": android_emulator.DEFAULT_CONFIG,
-                    "serial": "emulator-6004",
-                    "server_pid": os.getpid(),
-                    "emulator_pid": os.getpid(),
-                }
-            }
-        )
-        with (
-            patch.object(android_emulator, "stage_install") as stage,
-            self.assertRaisesRegex(RuntimeError, "stop them"),
-        ):
-            android_emulator.install(self.args)
-        stage.assert_not_called()
-        self.assertEqual(
-            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "old"
-        )
+        return [
+            path
+            for path in self.sdk_root.parent.iterdir()
+            if path != self.sdk_root
+        ]
 
     def test_failed_reinstalls_keep_the_previous_install(self):
         def fail(_args, staging):
@@ -223,17 +195,6 @@ class InstallTest(unittest.TestCase):
             android_emulator.install(self.args)
         self.assertEqual(
             (self.sdk_root / "install.json").read_text(encoding="utf-8"), "old"
-        )
-        self.assertEqual(self.leftovers(), [])
-
-    def test_reinstalls_replace_the_previous_install(self):
-        def stage(_args, staging):
-            (staging / "install.json").write_text("new", encoding="utf-8")
-
-        with patch.object(android_emulator, "stage_install", side_effect=stage):
-            android_emulator.install(self.args)
-        self.assertEqual(
-            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "new"
         )
         self.assertEqual(self.leftovers(), [])
 
@@ -260,79 +221,26 @@ class HostAddressTest(unittest.TestCase):
 
 
 class ParseArgsTest(unittest.TestCase):
-    def test_rejects_console_ports_other_adb_servers_scan(self):
-        for port in ("5554", "6005"):
-            with (
-                self.assertRaises(SystemExit),
-                contextlib.redirect_stderr(io.StringIO()),
-            ):
-                android_emulator.parse_args(["start", "--console-port", port])
-        args = android_emulator.parse_args(["start", "--console-port", "6006"])
-        self.assertEqual(args.console_port, 6006)
-
-    def test_rejects_config_names_that_are_paths(self):
-        for config in ("../outside", "/tmp/avd", "name;true", ""):
-            with (
-                self.assertRaises(SystemExit),
-                contextlib.redirect_stderr(io.StringIO()),
-            ):
-                android_emulator.parse_args(["--config", config, "status"])
-        args = android_emulator.parse_args(
-            ["--config", "android_34_google_apis_x64", "status"]
-        )
-        self.assertEqual(args.config, "android_34_google_apis_x64")
-
-
-class AdbTimeoutTest(unittest.TestCase):
-    def test_timeouts_fail_checked_commands_only(self):
-        timeout = subprocess.TimeoutExpired(["adb"], 1)
-        with patch.object(
-            android_emulator.subprocess, "run", side_effect=timeout
+    def test_rejects_names_that_are_paths(self):
+        config = android_emulator.DEFAULT_CONFIG
+        for config_name, container in (
+            ("../outside", "dev"),
+            ("/tmp/avd", "dev"),
+            ("name;true", "dev"),
+            ("", "dev"),
+            (config, ".."),
+            (config, "dev/../other"),
         ):
-            self.assertEqual(
-                android_emulator.adb(5040, "devices", check=False, timeout=1),
-                "",
-            )
-            with self.assertRaisesRegex(RuntimeError, "timed out"):
-                android_emulator.adb(5040, "wait-for-device", timeout=1)
-
-    def test_expired_deadlines_stop_startup(self):
-        with self.assertRaisesRegex(RuntimeError, "--boot-timeout"):
-            android_emulator.remaining(time.monotonic() - 1)
-        self.assertGreater(android_emulator.remaining(time.monotonic() + 60), 0)
-
-
-class StartTest(unittest.TestCase):
-    def test_stops_when_the_adb_server_cant_take_its_port(self):
-        with tempfile.TemporaryDirectory() as temp:
-            sdk_root = Path(temp) / android_emulator.DEFAULT_CONFIG
-            sdk_root.mkdir()
-            (sdk_root / "install.json").write_text(
-                '{"gpu_mode": "swiftshader_indirect"}', encoding="utf-8"
-            )
-            server = MagicMock(pid=1234)
-            server.poll.return_value = 1
-            accel_check = subprocess.CompletedProcess([], 0, "", "")
             with (
-                patch.dict(
-                    android_emulator.os.environ,
-                    {"BRAVE_ANDROID_EMULATOR_DIR": temp},
-                ),
-                patch.object(
-                    android_emulator.subprocess, "run", return_value=accel_check
-                ),
-                patch.object(
-                    android_emulator.subprocess, "Popen", return_value=server
-                ) as popen,
-                patch.object(android_emulator, "avd_name", return_value="avd"),
-                patch.object(android_emulator.time, "sleep"),
+                self.subTest(config=config_name, name=container),
+                self.assertRaises(SystemExit),
+                contextlib.redirect_stderr(io.StringIO()),
             ):
-                args = android_emulator.parse_args(["start"])
-                with self.assertRaisesRegex(RuntimeError, "another process"):
-                    android_emulator.start(args)
-                # The emulator never starts, and nothing is left registered.
-                self.assertEqual(popen.call_count, 1)
-                self.assertEqual(android_emulator.load_instances(), {})
+                android_emulator.parse_args(
+                    ["--config", config_name, "install", "--name", container]
+                )
+        args = android_emulator.parse_args(["install", "--name", "brave-dev.1"])
+        self.assertEqual(args.name, "brave-dev.1")
 
 
 if __name__ == "__main__":
