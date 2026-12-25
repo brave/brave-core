@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/core/common/content_settings_uma_constants.h b/components/content_settings/core/common/content_settings_uma_constants.h
-index 527af003452ed10e0c2b167751885f1868ca35db..5ab8a90699c6e9f82814adfabacf5808c1b247ab 100644
+index 527af003452ed10e0c2b167751885f1868ca35db..b6a6d4918f1454cb075ee74a4fe5c9e1e940ec08 100644
 --- a/components/content_settings/core/common/content_settings_uma_constants.h
 +++ b/components/content_settings/core/common/content_settings_uma_constants.h
-@@ -173,6 +173,53 @@ inline constexpr auto kContentSettingsTypeToHistogramValue =
+@@ -173,6 +173,54 @@ inline constexpr auto kContentSettingsTypeToHistogramValue =
  
          // As mentioned at the top, please don't forget to update ContentType in
          // enums.xml when you add entries here!
@@ -22,6 +22,7 @@ index 527af003452ed10e0c2b167751885f1868ca35db..5ab8a90699c6e9f82814adfabacf5808
 +        {ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE, GetBraveHistogramValue(13)},
 +        {ContentSettingsType::BRAVE_OPEN_AI_CHAT, GetBraveHistogramValue(15)},
 +        {ContentSettingsType::BRAVE_AUTO_SHRED, GetBraveHistogramValue(16)},
++        {ContentSettingsType::BRAVE_JAVASCRIPT, GetBraveHistogramValue(17)},
 +        // Begin webcompat items
 +        {ContentSettingsType::BRAVE_WEBCOMPAT_NONE, GetBraveHistogramValue(50)},
 +        {ContentSettingsType::BRAVE_WEBCOMPAT_AUDIO, GetBraveHistogramValue(51)},

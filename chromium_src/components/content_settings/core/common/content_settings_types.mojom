@@ -56,4 +56,5 @@ enum ContentSettingsType {
   BRAVE_PSST,
   BRAVE_POLKADOT,
   BRAVE_WALLET_ACCOUNTS,
+  BRAVE_JAVASCRIPT,
 };
