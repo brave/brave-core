@@ -70,6 +70,7 @@ class Card {
   // The card's actions stay disabled until something is targeted.
   private hasTarget = false
   private previewTimer: ReturnType<typeof setTimeout> | undefined
+  private revealTimer: ReturnType<typeof setTimeout> | undefined
 
   constructor(
     host: HTMLElement,
@@ -115,8 +116,13 @@ class Card {
   }
 
   setMinimized(minimized: boolean) {
+    clearTimeout(this.revealTimer)
+    this.section.style.setProperty('visibility', 'hidden')
     this.section.classList.toggle('minimized', minimized)
     this.reportSize()
+    this.revealTimer = setTimeout(() => {
+      this.section.style.removeProperty('visibility')
+    }, 120)
   }
 
   setPortraitOrientation(portrait: boolean) {
