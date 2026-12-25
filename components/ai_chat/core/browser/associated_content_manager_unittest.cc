@@ -149,7 +149,7 @@ class AssociatedContentManagerUnitTest : public testing::Test {
 
     conversation_ = mojom::Conversation::New(
         "uuid", "title", base::Time::Now(), false, std::nullopt, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     conversation_handler_ = std::make_unique<ConversationHandler>(
         conversation_.get(), ai_chat_service_.get(), model_service_.get(),

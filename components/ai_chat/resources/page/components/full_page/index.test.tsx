@@ -23,6 +23,7 @@ const conversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
 ]

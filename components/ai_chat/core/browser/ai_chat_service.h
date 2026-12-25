@@ -253,6 +253,7 @@ class AIChatService : public KeyedService,
   void DeleteConversation(const std::string& id) override;
   void RenameConversation(const std::string& id,
                           const std::string& new_name) override;
+  void SetConversationPinned(const std::string& id, bool pinned) override;
   void ConversationExists(const std::string& conversation_uuid,
                           ConversationExistsCallback callback) override;
   void ShareConversation(const std::string& encrypted_contents,
@@ -397,6 +398,7 @@ class AIChatService : public KeyedService,
   void OnLoadConversationsLazyData(
       std::vector<mojom::ConversationPtr> conversations);
   void ReloadConversations(bool from_cancel = false);
+  void OnConversationPinnedTimeSaved(const std::string& conversation_uuid);
   void OnConversationDataReceived(
       std::string conversation_uuid,
       base::OnceCallback<void(ConversationHandler*)> callback,
@@ -651,6 +653,10 @@ class AIChatService : public KeyedService,
   // can hand out a proxy delegate before the bridge itself exists; the bridge
   // is owned, accessed, and destroyed only on |db_task_runner_|.
   scoped_refptr<AIChatSyncBackend> sync_backend_;
+
+  // Pin changes per conversation not yet written to the database. A reload
+  // read before they were keeps their in-memory pin.
+  base::flat_map<std::string, int> pending_pin_writes_;
 
   std::unique_ptr<NotificationDelegate> notification_delegate_;
   // Conversations we've shown a notification for.
