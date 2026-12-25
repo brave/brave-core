@@ -363,6 +363,63 @@ describe('brave recap slide transitions', () => {
   })
 })
 
+describe('brave recap card fit', () => {
+  function setViewport(width: number, height: number) {
+    jest
+      .spyOn(document.documentElement, 'clientWidth', 'get')
+      .mockReturnValue(width)
+    jest
+      .spyOn(document.documentElement, 'clientHeight', 'get')
+      .mockReturnValue(height)
+  }
+
+  function card() {
+    return document.querySelector<HTMLElement>('.recap-card')!
+  }
+
+  beforeEach(() => {
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes('(pointer: fine)'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    mockRenderShareCard.mockReturnValue(new Promise(() => {}))
+  })
+  afterEach(() => jest.restoreAllMocks())
+
+  it('keeps the wide card at full size when it fits', () => {
+    setViewport(1200, 800)
+    renderApp(100)
+    expect(card().style.zoom || undefined).toBeUndefined()
+  })
+
+  it('zooms the wide card down to fit a short viewport', () => {
+    setViewport(1200, 400)
+    renderApp(100)
+    expect(card().style.zoom).toBe('0.8')
+  })
+
+  it('refits when the viewport changes', () => {
+    setViewport(1200, 800)
+    renderApp(100)
+    setViewport(600, 800)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(card().style.zoom).toBe('0.75')
+  })
+
+  it('zooms the empty state too', () => {
+    setViewport(1200, 400)
+    renderApp(99)
+    expect(card().style.zoom).toBe('0.8')
+  })
+})
+
 describe('brave recap auto-advance', () => {
   beforeEach(() => {
     mockMatchMedia(false)
