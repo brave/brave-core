@@ -99,18 +99,20 @@ host. Run it on the host:
 ```sh
 python3 tools/docker/android_emulator.py --help
 python3 tools/docker/android_emulator.py install --name "$brave_container"
-python3 tools/docker/android_emulator.py start
+python3 tools/docker/android_emulator.py start --name "$brave_container" &
 python3 tools/docker/android_emulator.py exec --name "$brave_container" -- \
   pnpm run test brave_java_unit_tests Static \
   --target_os=android --target_arch=x64 \
   --filter='PasswordSettingsSearchTest*' --manual_android_test_device
-python3 tools/docker/android_emulator.py stop
+kill %1
 ```
 
-`--manual_android_test_device` makes `pnpm run test` use the connected emulator
-instead of launching one. Filters match test names, so a class needs a wildcard,
-such as `PasswordSettingsSearchTest*`. Use `--config` for other AVDs, and
-`start --server-port --console-port` for more instances.
+Wait for `start` to report that the emulator is up before running `exec`.
+`start` runs until it's interrupted or ended, and then stops the emulator and
+its adb server. `--manual_android_test_device` makes `pnpm run test` use the
+connected emulator instead of launching one. Filters match test names, so a
+class needs a wildcard, such as `PasswordSettingsSearchTest*`. Use `--config`
+for other AVDs, and `start --server-port --console-port` for more emulators.
 
 adb servers listen only on the host's localhost. On Linux, containers reach them
 through host networking, which `create_container.py` sets up there; recreate
