@@ -1,0 +1,16 @@
+diff --git a/components/translate/core/browser/translate_manager.cc b/components/translate/core/browser/translate_manager.cc
+index f47d3997ad164431b342ec464077a1dc82d3648c..3dc47f42f23c0e2618a6c067b388ef4a785d015d 100644
+--- a/components/translate/core/browser/translate_manager.cc
++++ b/components/translate/core/browser/translate_manager.cc
+@@ -542,6 +542,11 @@ void TranslateManager::DoTranslatePage(std::string_view translate_script,
+   language_state_.set_translation_pending(true);
+   if (translate_driver_->GetContentsMimeType() != kPdfMimeType ||
+       !base::FeatureList::IsEnabled(translate::kEnableTranslatePdf)) {
++    language_state_.SetPendingTranslationLanguages(
++        base::i18n::GetLanguageTagFromString(source_lang)
++            .value_or(base::i18n::GetKnownLanguageTag("und")),
++        base::i18n::GetLanguageTagFromString(target_lang)
++            .value_or(base::i18n::GetKnownLanguageTag("und")));
+     translate_driver_->TranslatePage(page_seq_no_, translate_script,
+                                      source_lang, target_lang);
+     return;

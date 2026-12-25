@@ -1,0 +1,44 @@
+diff --git a/components/on_device_translation/service/service_launcher.cc b/components/on_device_translation/service/service_launcher.cc
+index 2148861ae5e54a58e76c35c70e493ddac994af4b..78f2ef066b510dbf449686e900e05cb0e1aa3d17 100644
+--- a/components/on_device_translation/service/service_launcher.cc
++++ b/components/on_device_translation/service/service_launcher.cc
+@@ -7,6 +7,7 @@
+ #include "base/files/file_path.h"
+ #include "base/strings/strcat.h"
+ #include "base/task/thread_pool.h"
++#include "brave/components/translate/translate_kit/built_in_path.h"
+ #include "build/build_config.h"
+ #include "components/on_device_translation/features.h"
+ #include "components/on_device_translation/installer.h"
+@@ -112,7 +113,8 @@ class OnDeviceTranslationServiceLauncherImpl
+ 
+     CHECK(installer);
+     const base::FilePath binary_path = installer->GetLibraryPath();
+-    if (binary_path.empty() || !binary_path.IsAbsolute()) {
++    if (!brave_translate::IsBuiltInLibraryPath(binary_path) &&
++        (binary_path.empty() || !binary_path.IsAbsolute())) {
+       DLOG(ERROR) << "TranslateKit binary path is empty or relative: "
+                   << binary_path;
+       return remote;
+@@ -121,8 +123,10 @@ class OnDeviceTranslationServiceLauncherImpl
+     auto receiver = remote.InitWithNewPipeAndPassReceiver();
+ 
+     std::vector<std::string> extra_switches;
+-    extra_switches.push_back(
+-        base::StrCat({kTranslateKitBinaryPath, "=", ToString(binary_path)}));
++    if (!brave_translate::IsBuiltInLibraryPath(binary_path)) {
++      extra_switches.push_back(base::StrCat(
++          {kTranslateKitBinaryPath, "=", ToString(binary_path)}));
++    }
+ 
+     content::ServiceProcessHost::Launch<mojom::OnDeviceTranslationService>(
+         std::move(receiver),
+@@ -133,7 +137,7 @@ class OnDeviceTranslationServiceLauncherImpl
+             .WithExtraCommandLineSwitches(extra_switches)
+ #if BUILDFLAG(IS_WIN)
+             .WithPreloadedLibraries(
+-                {binary_path},
++                brave_translate::GetLibrariesToPreload(binary_path),
+                 content::ServiceProcessHostPreloadLibraries::GetPassKey())
+ #endif
+             .Pass());

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/component_updater/translate_kit_component_installer.cc b/chrome/browser/component_updater/translate_kit_component_installer.cc
+index cd64d18979f2ef5a0dd5e2119de4f9d78bb0c594..5e98fc46c7b6d3c9e5e9ebc20960819934b90d01 100644
+--- a/chrome/browser/component_updater/translate_kit_component_installer.cc
++++ b/chrome/browser/component_updater/translate_kit_component_installer.cc
+@@ -222,6 +222,7 @@ void RegisterTranslateKitComponent(ComponentUpdateService* cus,
+                                    bool force_install,
+                                    base::OnceClosure registered_callback,
+                                    base::RepeatingClosure on_ready_callback) {
++  if ((true)) return;
+   VLOG(1) << "Registering TranslateKit component.";
+   if (!force_install &&
+       !pref_service->GetBoolean(prefs::kTranslateKitPreviouslyRegistered)) {

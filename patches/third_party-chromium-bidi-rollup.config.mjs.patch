@@ -1,0 +1,12 @@
+diff --git a/third_party/chromium-bidi/rollup.config.mjs b/third_party/chromium-bidi/rollup.config.mjs
+index fdbfdd517e19fab1dc00b5f4e66fac4adf35496f..6b884571f872e01d6eceeb13b17a493790b2a52a 100644
+--- a/third_party/chromium-bidi/rollup.config.mjs
++++ b/third_party/chromium-bidi/rollup.config.mjs
+@@ -39,6 +39,7 @@ const mapperTabConfig = {
+       comments: [/Copyright/i],
+     }),
+     license({
++      cwd: path.resolve(process.cwd(), "../.."),
+       thirdParty: {
+         allow: {
+           test: (dependency) => {

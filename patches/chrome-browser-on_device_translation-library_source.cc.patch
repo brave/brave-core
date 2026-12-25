@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/on_device_translation/library_source.cc b/chrome/browser/on_device_translation/library_source.cc
+index 2b93de1819d913171f033d11d910321cbdb1ac64..5b6ea2e10670cf35cfab99dd47908a994406d926 100644
+--- a/chrome/browser/on_device_translation/library_source.cc
++++ b/chrome/browser/on_device_translation/library_source.cc
+@@ -7,6 +7,7 @@
+ #include <utility>
+ 
+ #include "base/check.h"
++#include "brave/browser/translate/built_in_library_source.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/on_device_translation/component_updater_library_source.h"
+ #include "components/on_device_translation/features.h"
+@@ -15,6 +16,7 @@ namespace on_device_translation {
+ 
+ // static
+ std::unique_ptr<TranslateKitLibrarySource> TranslateKitLibrarySource::Create() {
++  if (GetTranslateKitBinaryPathFromCommandLine().empty()) return std::make_unique<BuiltInLibrarySource>();
+   base::FilePath library_path = GetTranslateKitBinaryPathFromCommandLine();
+   if (!library_path.empty()) {
+     return std::make_unique<FixedPathLibrarySource>(std::move(library_path));
