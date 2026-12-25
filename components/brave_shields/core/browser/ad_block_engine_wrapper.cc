@@ -23,12 +23,14 @@
 #include "base/trace_event/trace_event.h"
 #include "base/values.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine.h"
+#include "brave/components/brave_shields/core/browser/ad_block_request_type.h"
 #include "brave/components/brave_shields/core/browser/ad_block_resource_provider.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service_helper.h"
 #include "brave/components/brave_shields/core/common/adblock/rs/src/lib.rs.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+#include "url/gurl.h"
 #include "url/origin.h"
 
 namespace brave_shields {
@@ -62,7 +64,9 @@ adblock::BlockerResult AdBlockEngineWrapper::ShouldStartRequest(
     bool previously_matched_exception,
     bool previously_matched_important) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  TRACE_EVENT("brave.adblock", "ShouldStartRequest", "url", url);
+  TRACE_EVENT(
+      "brave.adblock", "ShouldStartRequest", "url",
+      request_type == AdBlockRequestType::kPopup ? GURL::EmptyGURL() : url);
 
   adblock::BlockerResult fp_result = default_engine_->ShouldStartRequest(
       url, request_type, request_initiator, method, previously_matched_rule,
