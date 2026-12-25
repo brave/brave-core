@@ -77,7 +77,13 @@
 #endif
 
 #if BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
+#include "base/memory/weak_ptr.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "content/public/browser/navigation_handle.h"
+#include "ui/base/base_window.h"
+#include "ui/base/page_transition_types.h"
 #else
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
@@ -424,9 +430,30 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
                       ui::PAGE_TRANSITION_LINK, false},
                      /*navigation_handle_callback=*/{});
 #else
-    // We handle open link different on Android as we need to close the chat
-    // window because it's always full screen
-    ai_chat::OpenURL(url.spec());
+    // The chat runs in a Custom Tab, so open the link in the tabbed browser and
+    // bring that to the front. Navigate() creates a browser window if there
+    // isn't one, which it only does asynchronously on Android.
+    auto params = std::make_unique<NavigateParams>(
+        Profile::FromWebUI(web_ui_), url, ui::PAGE_TRANSITION_LINK);
+    params->disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+    NavigateParams* params_ptr = params.get();
+    Navigate(params_ptr,
+             base::BindOnce(
+                 [](std::unique_ptr<NavigateParams> params,
+                    base::WeakPtr<content::NavigationHandle> handle) {
+                   if (!handle) {
+                     return;
+                   }
+                   tabs::TabInterface* tab =
+                       tabs::TabInterface::MaybeGetFromContents(
+                           handle->GetWebContents());
+                   BrowserWindowInterface* browser =
+                       tab ? tab->GetBrowserWindowInterface() : nullptr;
+                   if (browser) {
+                     browser->GetWindow()->Activate();
+                   }
+                 },
+                 std::move(params)));
 #endif
   }
 

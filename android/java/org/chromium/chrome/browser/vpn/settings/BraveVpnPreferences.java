@@ -39,8 +39,9 @@ import org.chromium.chrome.browser.billing.PurchaseModel;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.settings.BravePreferenceFragment;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.vpn.BraveVpnNativeWorker;
 import org.chromium.chrome.browser.vpn.BraveVpnObserver;
 import org.chromium.chrome.browser.vpn.models.BraveVpnPrefModel;
@@ -215,9 +216,11 @@ public class BraveVpnPreferences extends BravePreferenceFragment implements Brav
                 new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        TabUtils.openURLWithBraveActivity(
-                                LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                                        InAppPurchaseWrapper.SubscriptionProduct.VPN));
+                        new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                .launchUrl(
+                                        LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                                InAppPurchaseWrapper.SubscriptionProduct.VPN),
+                                        TabLaunchType.FROM_CHROME_UI);
                         return true;
                     }
                 });
