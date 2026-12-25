@@ -1018,7 +1018,7 @@ struct NativeTotals {
 
 // The native amounts the account receives and sends, from the native transfer
 // logs. Returns nullopt if a total overflows, which real amounts can't.
-std::optional<NativeTotals> GetNativeTotals(const std::vector<Log>& logs,
+std::optional<NativeTotals> GetNativeTotals(base::span<const Log> logs,
                                             const std::string& account) {
   base::CheckedNumeric<uint256_t> incoming = 0;
   base::CheckedNumeric<uint256_t> outgoing = 0;
@@ -1085,7 +1085,7 @@ void SetApproval(Approvals& approvals,
 
 // The account's ERC-721 and ApprovalForAll approvals as `logs` leave them.
 // ERC-20 allowances are read instead.
-Approvals GetLoggedApprovals(const std::vector<Log>& logs,
+Approvals GetLoggedApprovals(base::span<const Log> logs,
                              const std::string& account) {
   Approvals approvals;
   for (const auto& log : logs) {
@@ -1119,7 +1119,7 @@ Approvals GetLoggedApprovals(const std::vector<Log>& logs,
 }
 
 // Whether the account sends ERC-20 `contract` tokens in `logs`.
-bool SendsErc20(const std::vector<Log>& logs,
+bool SendsErc20(base::span<const Log> logs,
                 const std::string& contract,
                 const std::string& account) {
   return std::ranges::any_of(logs, [&](const Log& log) {
