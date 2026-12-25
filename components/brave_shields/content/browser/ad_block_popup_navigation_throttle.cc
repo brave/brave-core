@@ -20,6 +20,9 @@
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
 #include "components/blocked_content/popup_blocker.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/render_frame_host.h"
@@ -144,7 +147,8 @@ void AdBlockPopupNavigationThrottle::MaybeCreateAndAdd(
 // static
 void AdBlockPopupNavigationThrottle::OnWindowOpened(
     content::WebContents* new_contents,
-    content::RenderFrameHost* opener) {
+    content::RenderFrameHost* opener,
+    const HostContentSettingsMap& settings_map) {
   // Only a window that a page opens has an original disposition, while a tab
   // opened via middle-click or cmd-click doesn't.
   if (!blocked_content::ConsiderForPopupBlocking(
@@ -156,6 +160,18 @@ void AdBlockPopupNavigationThrottle::OnWindowOpened(
   // fires DidOpenRequestedURL too. Its opener doesn't change, and it stays
   // expired if it has expired.
   if (!new_contents->GetController().IsInitialBlankNavigation()) {
+    return;
+  }
+
+  // Match Chromium's popup permission check, including "Always allow" from
+  // the blocked-popup UI. Filter rules still use the frame that opened it.
+  const GURL& url = opener->GetOutermostMainFrame()->GetLastCommittedURL();
+  const ContentSetting permission =
+      url.is_valid()
+          ? settings_map.GetContentSetting(url, url,
+                                           ContentSettingsType::POPUPS)
+          : settings_map.GetDefaultContentSetting(ContentSettingsType::POPUPS);
+  if (permission == CONTENT_SETTING_ALLOW) {
     return;
   }
 

@@ -32,10 +32,14 @@
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
 #include "build/build_config.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_list/tab_list_interface.h"
 #include "chrome/browser/tab_list/tab_list_interface_observer.h"
 #include "components/blocked_content/popup_blocker_tab_helper.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
@@ -767,6 +771,38 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ShieldsSettings) {
   settings()->SetAdBlockMode(AdBlockMode::STANDARD, Url("b.com"));
   settings()->SetAdBlockMode(AdBlockMode::ALLOW, Url("a.com"));
   EXPECT_FALSE(WindowOpenIsBlocked(Url("b.com")));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, PopupPermissionForTopLevelPage) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* frame = AddFrame(Url("b.com"), "");
+  auto* map = HostContentSettingsMapFactory::GetForProfile(profile());
+  map->SetContentSettingDefaultScope(
+      Url("b.com"), GURL(), ContentSettingsType::POPUPS, CONTENT_SETTING_ALLOW);
+  EXPECT_TRUE(WindowOpenIsBlocked(frame, Url("c.com")));
+
+  // The blocked-popup UI grants permission to the top-level page.
+  map->SetNarrowestContentSetting(Url("a.com"), Url("a.com"),
+                                  ContentSettingsType::POPUPS,
+                                  CONTENT_SETTING_ALLOW);
+  EXPECT_FALSE(WindowOpenIsBlocked(frame, Url("c.com")));
+  EXPECT_TRUE(WasRequested("c.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, GlobalPopupPermission) {
+  UpdateAdBlockInstanceWithRules("||b.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* map = HostContentSettingsMapFactory::GetForProfile(profile());
+  map->SetDefaultContentSetting(ContentSettingsType::POPUPS,
+                                CONTENT_SETTING_ALLOW);
+  EXPECT_FALSE(WindowOpenIsBlocked(RedirectUrl("c.com", "b.com")));
+  EXPECT_TRUE(WasRequested("b.com"));
+  EXPECT_TRUE(LastBlockedPopupUrl(web_contents()).is_empty());
+
+  map->SetContentSettingDefaultScope(
+      Url("a.com"), GURL(), ContentSettingsType::POPUPS, CONTENT_SETTING_BLOCK);
+  EXPECT_TRUE(WindowOpenIsBlocked(Url("b.com")));
 }
 
 // Each hop is checked with the Shields setting of its own URL.

@@ -15,6 +15,8 @@
 #include "content/public/browser/weak_document_ptr.h"
 #include "url/origin.h"
 
+class HostContentSettingsMap;
+
 namespace content {
 class NavigationHandle;
 class RenderFrameHost;
@@ -79,10 +81,11 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
                                 BraveShieldsSettingsService* settings_service,
                                 std::unique_ptr<Delegate> delegate);
 
-  // Records `opener` as the frame that opened `new_contents`. Does nothing for
-  // a window that has already loaded a page.
+  // Tracks a newly opened window unless Chromium's popup permission allows
+  // popups for the opener's top-level page.
   static void OnWindowOpened(content::WebContents* new_contents,
-                             content::RenderFrameHost* opener);
+                             content::RenderFrameHost* opener,
+                             const HostContentSettingsMap& settings_map);
 
   // content::NavigationThrottle:
   ThrottleCheckResult WillStartRequest() override;
