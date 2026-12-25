@@ -403,10 +403,35 @@ void EthereumProviderImpl::SignMessage(const std::string& address,
   mojom::SignDataUnionPtr sign_data = nullptr;
 
   SIWEMessageParser parser;
-  auto siwe_message = parser.Parse(message_str);
+  auto parse_result = parser.Parse(message_str);
 
-  // Non SIWE compliant message will fallback to eip-191(Signed Data Standard)
-  if (siwe_message) {
+  // A broken SIWE message must not be signed as plain data.
+  if (!parse_result.has_value() &&
+      parse_result.error() != SIWEMessageParser::Error::kNonSIWE) {
+    const bool is_corrupted_origin =
+        parse_result.error() == SIWEMessageParser::Error::kCorruptedOrigin;
+    brave_wallet_service_->AddSignMessageError(mojom::SignMessageError::New(
+        GenerateRandomHexString(), MakeDappOriginInfo(dapp_origin_),
+        is_corrupted_origin ? mojom::SignMessageErrorType::kCorruptedOrigin
+                            : mojom::SignMessageErrorType::kCorruptedSIWE,
+        l10n_util::GetStringUTF8(
+            is_corrupted_origin
+                ? IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN_ERR
+                : IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE_ERR),
+        std::nullopt));
+    delegate_->ShowPanel(dapp_origin_);
+    return RejectMismatchError(
+        std::move(id),
+        l10n_util::GetStringUTF8(
+            is_corrupted_origin ? IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN
+                                : IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE),
+        std::move(callback));
+  }
+
+  // Messages that are not SIWE at all (kNonSIWE) fall back to eip-191 (Signed
+  // Data Standard).
+  if (parse_result.has_value()) {
+    auto siwe_message = std::move(parse_result).value();
     const std::string chain_id_hex = GetCurrentChainId();
     uint64_t chain_id;
     if (!base::HexStringToUInt64(chain_id_hex, &chain_id) ||

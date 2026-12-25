@@ -2988,6 +2988,8 @@ enum SignMessageErrorType {
   kChainIdMismatched,
   kAccountMismatched,
   kDomainMismatched,
+  kCorruptedOrigin,
+  kCorruptedSIWE,
 };
 
 struct SignMessageError {

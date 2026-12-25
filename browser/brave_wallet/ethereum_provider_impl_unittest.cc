@@ -1759,19 +1759,28 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
   Navigate(GURL("https://brave.com"));
   AddEthereumPermission(account_0->account_id);
 
+  const std::string corrupted_origin_err = l10n_util::GetStringUTF8(
+      IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN_ERR);
+  const std::string corrupted_origin_provider_err =
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN);
+  const std::string corrupted_siwe_err = l10n_util::GetStringUTF8(
+      IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE_ERR);
+  const std::string corrupted_siwe_provider_err =
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE);
+  const std::string valid_siwe_message = GetSIWEMessage(
+      "https://brave.com", account_0->address, "https://brave.com/login", "1");
+
   struct {
-    std::string domain;
-    std::string address;
-    std::string uri;
-    std::string network;
+    std::string message;
     mojom::SignMessageErrorType siwe_err_type;
     std::string siwe_err_msg;
     std::optional<std::string> chain_id;
     mojom::ProviderError provider_err;
     std::string provider_err_msg;
   } cases[]{
-      {"https://brave.com", account_0->address, "https://brave.com/login",
-       "5566", mojom::SignMessageErrorType::kChainIdMismatched,
+      {GetSIWEMessage("https://brave.com", account_0->address,
+                      "https://brave.com/login", "5566"),
+       mojom::SignMessageErrorType::kChainIdMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
            l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_NETWORK),
@@ -1780,7 +1789,8 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::string("5566"), mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_CHAIN_ID_MISMATCH, u"5566")},
-      {"https://brave.com", account_1->address, "https://brave.com/login", "1",
+      {GetSIWEMessage("https://brave.com", account_1->address,
+                      "https://brave.com/login", "1"),
        mojom::SignMessageErrorType::kAccountMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
@@ -1789,8 +1799,9 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::nullopt, mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_ACCOUNT_MISMATCH,
                                  base::ASCIIToUTF16(account_1->address))},
-      {"https://example.com", account_0->address, "https://brave.com/login",
-       "1", mojom::SignMessageErrorType::kDomainMismatched,
+      {GetSIWEMessage("https://example.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kDomainMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
            l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_DOMAIN),
@@ -1798,14 +1809,69 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::nullopt, mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_DOMAIN_MISMATCH,
                                  u"https://example.com")},
+      {GetSIWEMessage("https://brave.com/login", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("http://brave.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://127.0.0.1", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://user@brave.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://brave.com?x=1", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {base::StrCat({"Do not sign: https://brave.com wants you to sign in with "
+                     "your Ethereum account:\n",
+                     account_0->address, "\n\n\nURI: https://brave.com/login\n",
+                     "Version: 1\nChain ID: 1\nNonce: 32891756\n",
+                     "Issued At: 2021-09-30T16:25:24Z"}),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://brave.com", account_0->address,
+                      "https://brave.com/login", "abc"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {GetSIWEMessage("https://brave.com", "not-an-address",
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {GetSIWEMessage("https://brave.com", account_0->address, "not-a-uri",
+                      "1"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {base::StrCat({"https://brave.com wants you to sign in with your "
+                     "Ethereum account:\n",
+                     account_0->address, "\n"}),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {base::StrCat({valid_siwe_message, "\nUnknown: value"}),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
   };
   for (const auto& invalid_case : cases) {
-    const std::string& siwe_message =
-        GetSIWEMessage(invalid_case.domain, invalid_case.address,
-                       invalid_case.uri, invalid_case.network);
-    SCOPED_TRACE(siwe_message);
-    SignMessage(true, account_0->address, ToHex(siwe_message), &signature,
-                &error, &error_message);
+    SCOPED_TRACE(invalid_case.message);
+    SignMessage(true, account_0->address, ToHex(invalid_case.message),
+                &signature, &error, &error_message);
     EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
     auto errors = GetPendingSignMessageErrors();
     ASSERT_FALSE(errors.empty());
@@ -1814,12 +1880,39 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
     EXPECT_EQ(errors.front()->type, invalid_case.siwe_err_type);
     EXPECT_EQ(errors.front()->localized_err_msg, invalid_case.siwe_err_msg);
     EXPECT_EQ(errors.front()->chain_id, invalid_case.chain_id);
+    EXPECT_TRUE(GetPendingSignMessageRequests().empty());
 
     EXPECT_TRUE(signature.empty());
     EXPECT_EQ(error, invalid_case.provider_err);
     EXPECT_EQ(error_message, invalid_case.provider_err_msg);
 
     brave_wallet_service_->NotifySignMessageErrorProcessed(errors.front()->id);
+  }
+}
+
+TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumNonSIWE) {
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  std::string signature;
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(account_0->account_id);
+
+  for (const auto& message : {
+           std::string("hello world"),
+           std::string("https://brave.com Wants you to sign in with your "
+                       "Ethereum account:\n"),
+           std::string("https://brave.com wants you to sign in with your "
+                       "Ethereum account\n"),
+       }) {
+    SCOPED_TRACE(message);
+    SignMessage(true, account_0->address, ToHex(message), &signature, &error,
+                &error_message);
+    EXPECT_FALSE(signature.empty());
+    EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+    EXPECT_TRUE(error_message.empty());
+    EXPECT_TRUE(GetPendingSignMessageErrors().empty());
   }
 }
 

@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/types/expected.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 
 class GURL;
@@ -43,12 +44,20 @@ class SIWEMessageParser {
     kEnd
   };
 
+  enum class Error {
+    // The SIWE header is present, but its domain is not acceptable.
+    kCorruptedOrigin,
+    // The SIWE header is present, but the rest of the message is invalid.
+    kCorruptedSIWE,
+    // Not a SIWE message.
+    kNonSIWE,
+  };
+
   State state() const { return state_; }
 
-  // If there is any error, nullptr will be returned and state() will indicate
-  // which state it fails at. Only successful parsing with kEnd state contains
-  // valid result.
-  mojom::SIWEMessagePtr Parse(const std::string& message);
+  // On error state() indicates which state parsing failed at.
+  base::expected<mojom::SIWEMessagePtr, Error> Parse(
+      const std::string& message);
 
  private:
   friend class SIWEMessageParserTest;
