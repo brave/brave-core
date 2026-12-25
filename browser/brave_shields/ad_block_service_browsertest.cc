@@ -3077,6 +3077,40 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
   EXPECT_EQ(true, result);
 }
 
+// Scriptlets of a redirecting host must not run in the redirect target, even
+// when the target commits in the frame that started the navigation.
+IN_PROC_BROWSER_TEST_F(AdBlockServiceTest,
+                       CosmeticFilteringScriptletNotAppliedAfterRedirect) {
+  std::string scriptlet =
+      "(function() {"
+      "  window.sval = true;"
+      "})();";
+  UpdateAdBlockResources(
+      "[{"
+      "\"name\": \"set.js\","
+      "\"aliases\": [\"set.js\"],"
+      "\"kind\": {\"mime\": \"application/javascript\"},"
+      "\"content\": \"" +
+      base::Base64Encode(scriptlet) + "\"}]");
+  UpdateAdBlockInstanceWithRules("b.com##+js(set)");
+
+  GURL tab_url =
+      embedded_test_server()->GetURL("a.com", "/cosmetic_filtering.html");
+  NavigateToURL(tab_url);
+
+  content::WebContents* contents = web_contents();
+
+  // b.com redirects back to a.com, same-site with the parent.
+  GURL redirect_url = embedded_test_server()->GetURL(
+      "b.com", "/cross-site/a.com/cosmetic_filtering.html");
+  ASSERT_TRUE(content::NavigateIframeToURL(contents, "iframe", redirect_url));
+
+  content::RenderFrameHost* child = ChildFrameAt(contents, 0);
+  ASSERT_TRUE(child);
+  EXPECT_EQ("a.com", child->GetLastCommittedURL().host());
+  EXPECT_EQ(true, EvalJs(child, "window.sval === undefined"));
+}
+
 // Test network blocking initiated from inside about:blank frames
 IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, NetworkBlockAboutBlank) {
   UpdateAdBlockInstanceWithRules("/ad_banner.png^$1p");
