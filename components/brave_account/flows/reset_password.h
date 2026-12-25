@@ -33,6 +33,11 @@ class ResetPassword : public FlowBase {
  public:
   using FlowBase::FlowBase;
 
+  using Step1SuccessBody = endpoints::VerifyInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::VerifyComplete::Response::SuccessBody;
+  using Step3SuccessBody = endpoints::PasswordInit::Response::SuccessBody;
+  using Step4SuccessBody = endpoints::PasswordFinalize::Response::SuccessBody;
+
   void Step1(const std::string& email,
              mojom::Authentication::ResetPasswordStep1Callback callback);
 
@@ -46,19 +51,24 @@ class ResetPassword : public FlowBase {
              const std::string& email,
              mojom::Authentication::ResetPasswordStep4Callback callback);
 
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
+  static bool IsValidSuccessBody(const Step3SuccessBody& success_body);
+  static bool IsValidSuccessBody(const Step4SuccessBody& success_body);
+
  private:
   void OnStep1(mojom::Authentication::ResetPasswordStep1Callback callback,
-               endpoints::VerifyInit::Response response);
+               Step1SuccessBody success_body);
 
   void OnStep2(mojom::Authentication::ResetPasswordStep2Callback callback,
-               endpoints::VerifyComplete::Response response);
+               Step2SuccessBody success_body);
 
   void OnStep3(mojom::Authentication::ResetPasswordStep3Callback callback,
-               endpoints::PasswordInit::Response response);
+               Step3SuccessBody success_body);
 
   void OnStep4(mojom::Authentication::ResetPasswordStep4Callback callback,
                const std::string& email,
-               endpoints::PasswordFinalize::Response response);
+               Step4SuccessBody success_body);
 };
 
 }  // namespace brave_account

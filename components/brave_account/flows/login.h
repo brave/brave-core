@@ -29,6 +29,9 @@ class Login : public FlowBase {
  public:
   using FlowBase::FlowBase;
 
+  using Step1SuccessBody = endpoints::LoginInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::LoginFinalize::Response::SuccessBody;
+
   void Step1(const std::string& email,
              const std::string& serialized_ke1,
              mojom::Authentication::LoginStep1Callback callback);
@@ -37,12 +40,15 @@ class Login : public FlowBase {
              const std::string& client_mac,
              mojom::Authentication::LoginStep2Callback callback);
 
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
+
  private:
   void OnStep1(mojom::Authentication::LoginStep1Callback callback,
-               endpoints::LoginInit::Response response);
+               Step1SuccessBody success_body);
 
   void OnStep2(mojom::Authentication::LoginStep2Callback callback,
-               endpoints::LoginFinalize::Response response);
+               Step2SuccessBody success_body);
 };
 
 }  // namespace brave_account

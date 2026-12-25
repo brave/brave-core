@@ -28,13 +28,17 @@ class GetServiceToken : public FlowBase {
  public:
   using FlowBase::FlowBase;
 
+  using SuccessBody = endpoints::ServiceToken::Response::SuccessBody;
+
   void operator()(mojom::Service service,
                   mojom::Authentication::GetServiceTokenCallback callback);
 
+  static bool IsValidSuccessBody(const SuccessBody& success_body);
+
  private:
-  void OnResponse(const std::string& service_name,
-                  mojom::Authentication::GetServiceTokenCallback callback,
-                  endpoints::ServiceToken::Response response);
+  void OnResponse(mojom::Authentication::GetServiceTokenCallback callback,
+                  const std::string& service_name,
+                  SuccessBody success_body);
 };
 
 }  // namespace brave_account
