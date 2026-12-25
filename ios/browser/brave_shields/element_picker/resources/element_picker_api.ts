@@ -4,9 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 /**
- * Browser-side bridge used by the element picker. Each platform (Chromium,
- * iOS/WebKit) provides an implementation and passes it to
- * `showElementPicker`.
+ * Browser-side bridge used by the in-page picker. The implementation is passed
+ * to `showElementPicker`.
  */
 export interface ElementPickerAPI {
   /** Persists a user-created cosmetic filter rule for `selector`. */

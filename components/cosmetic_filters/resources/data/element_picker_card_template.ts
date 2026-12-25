@@ -3,18 +3,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Markup for the element picker's shadow root. Kept as a module so both the
-// webpack and rollup builds can consume it without a raw-text loader.
-export const elementPickerTemplate: string = /* HTML */ `
-<style>
+// The picker card: the controls the user interacts with. On Chromium this is
+// rendered in a `chrome-untrusted://element-picker` subframe sized to the card,
+// so the card lays itself out in normal flow and fills its host. On iOS it
+// shares the overlay's shadow root and is pinned by
+// `elementPickerCardShadowLayoutStyle` instead.
+
+export const elementPickerCardStyle: string = /* CSS */ `
   :host {
     background: transparent;
     color: black;
     font: 14px 'Inter Variable', 'Inter', sans-serif;
-    height: 100%;
-    width: 100%;
     margin: 0;
-    overflow: hidden;
     --text-color: #1b1b1f;
     --dynamic-bg-color: color-mix(in srgb, var(--dynamic-color-rgb), var(--text-color) 10%);
     --dynamic-secondary-btn-bg-color: color-mix(in srgb, var(--dynamic-color-rgb), var(--text-color) 3%);
@@ -66,20 +66,27 @@ export const elementPickerTemplate: string = /* HTML */ `
   }
 
   #main-section {
+    /* Anchors \`.card-header\`. The shadow layout re-positions this to fixed. */
+    position: relative;
     background-color: var(--theme-background-color);
     border-radius: 16px;
     color-scheme: light only;
-    bottom: 4px;
-    left: unset;
-    right: 4px;
-    width: min(360px, calc(100vw - 32px));
+    width: 100%;
     box-sizing: border-box;
     padding-top: 56px;
     padding-right: 16px;
     padding-left: 16px;
-    position: fixed;
     opacity: 1;
     height: auto;
+  }
+
+  /* Centres the expand icon. Also keeps the icon's spacing from collapsing out
+     of the card, which would push it past the bottom of its frame: unlike the
+     expanded card, this one has no padding to stop that. */
+  #main-section.minimized {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   #main-section.minimized.desktop {
@@ -95,9 +102,6 @@ export const elementPickerTemplate: string = /* HTML */ `
     width: 30px;
     padding: 0px;
     height: 30px;
-    margin-inline: auto;
-    margin-bottom: 24px;
-    margin-right: 24px;
     border-radius: 28px;
     background-color: var(--dynamic-color-rgb);
   }
@@ -111,7 +115,7 @@ export const elementPickerTemplate: string = /* HTML */ `
     height: 18px;
     width: 18px;
     cursor: pointer;
-    margin: 6px;
+    position: static;
   }
 
   #main-section.minimized .minimized-icon path {
@@ -121,36 +125,28 @@ export const elementPickerTemplate: string = /* HTML */ `
   #main-section.minimized.desktop .minimized-icon {
     height: 25px;
     width: 25px;
-    margin: 15px;
   }
 
   #main-section.minimized.desktop .minimized-icon path {
     fill: var(--dynamic-color-rgb);
   }
 
-  #main-section.minimized.desktop #slider-container,
+  #main-section.minimized #slider-container,
   #main-section.minimized #buttons {
     display: none;
   }
 
-  @media (orientation: portrait) {
-    #main-section:not(.desktop) {
-      bottom: 0;
-      right: 0;
-      left: 0;
-      border-radius: 28px 28px 0 0;
-      padding-top: 41px;
-      border: none;
-      width: 100%;
-    }
+  /* The card is sized to its own content, so it cannot answer
+     \`@media (orientation: ...)\` for the page. The embedder sets these. */
+  #main-section:not(.desktop):not(.minimized).portrait {
+    border-radius: 28px 28px 0 0;
+    padding-top: 41px;
+    border: none;
   }
 
-  @media (orientation: landscape) {
-    #main-section:not(.desktop) {
-      padding-top: 36px;
-    }
+  #main-section:not(.desktop):not(.minimized).landscape {
+    padding-top: 36px;
   }
-
 
   .card-header {
     position: absolute;
@@ -275,16 +271,6 @@ export const elementPickerTemplate: string = /* HTML */ `
     border-color: #4036d3;
   }
 
-  svg {
-    cursor: crosshair;
-    box-sizing: border-box;
-    height: 100%;
-    width: 100%;
-    top: 0;
-    left: 0;
-    position: absolute;
-  }
-
   .collapse-button svg {
     position: static;
   }
@@ -292,21 +278,11 @@ export const elementPickerTemplate: string = /* HTML */ `
     fill: var(--primary);
   }
 
-  #darken {
-    fill: rgba(0, 0, 0, 0.5);
-  }
-
   #slider-container {
     padding-bottom: 10px;
     padding-top: 10px;
     padding-left: 4px;
     padding-right: 6px;
-  }
-
-  .target {
-    stroke: #3d39c8;
-    stroke-width: 2px;
-    fill: rgba(121, 116, 224, 0.25);
   }
 
   input[type="range"] {
@@ -346,17 +322,53 @@ export const elementPickerTemplate: string = /* HTML */ `
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     transition: background 0.2s ease-in-out, border-color 0.2s ease-in-out;
   }
-</style>
-<svg xmlns="http://www.w3.org/2000/svg" id="picker-ui">
-  <defs>
-    <mask id="highlight-mask">
-      <rect x="0" y="0" width="100%" height="100%" fill="white">
-      </rect>
-    </mask>
-  </defs>
-  <rect id="darken" x="0" y="0" width="100%" height="100vh" mask="url(#highlight-mask)">
-  </rect>
-</svg>
+`
+
+// Pins the card to the bottom of the viewport. Only needed when the card
+// shares the full-viewport overlay's shadow root; the Chromium card gets its
+// box from the subframe it is rendered in.
+export const elementPickerCardShadowLayoutStyle: string = /* CSS */ `
+  #main-section {
+    position: fixed;
+    bottom: 4px;
+    left: unset;
+    right: 4px;
+    width: min(360px, calc(100vw - 32px));
+  }
+
+  #main-section.minimized:not(.desktop) {
+    margin-inline: auto;
+    margin-bottom: 24px;
+    margin-right: 24px;
+  }
+
+  @media (orientation: portrait) {
+    #main-section:not(.desktop) {
+      bottom: 0;
+      right: 0;
+      left: 0;
+      border-radius: 28px 28px 0 0;
+      padding-top: 41px;
+      border: none;
+      width: 100%;
+    }
+  }
+
+  @media (orientation: landscape) {
+    #main-section:not(.desktop) {
+      padding-top: 36px;
+    }
+  }
+`
+
+// Reserves room above the card for the collapse handle.
+export const elementPickerCardFrameLayoutStyle: string = /* CSS */ `
+  #main-section:not(.desktop):not(.minimized) {
+    margin-top: 16px;
+  }
+`
+
+export const elementPickerCardMarkup: string = /* HTML */ `
 <section id="main-section">
   <div id="card-header" class="card-header">
     <div id="title">Block Element</div>
