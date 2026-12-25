@@ -38,11 +38,18 @@ class Login : public FlowBase {
              mojom::Authentication::LoginStep2Callback callback);
 
  private:
-  void OnStep1(mojom::Authentication::LoginStep1Callback callback,
-               endpoints::LoginInit::Response response);
+  friend class FlowBase;
 
+  using Step1SuccessBody = endpoints::LoginInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::LoginFinalize::Response::SuccessBody;
+
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
+  void OnStep1(mojom::Authentication::LoginStep1Callback callback,
+               Step1SuccessBody success_body);
+
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
   void OnStep2(mojom::Authentication::LoginStep2Callback callback,
-               endpoints::LoginFinalize::Response response);
+               Step2SuccessBody success_body);
 };
 
 }  // namespace brave_account

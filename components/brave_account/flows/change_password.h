@@ -46,17 +46,28 @@ class ChangePassword : public FlowBase {
              mojom::Authentication::ChangePasswordStep4Callback callback);
 
  private:
+  friend class FlowBase;
+
+  using Step1SuccessBody = endpoints::VerifyInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::VerifyComplete::Response::SuccessBody;
+  using Step3SuccessBody = endpoints::PasswordInit::Response::SuccessBody;
+  using Step4SuccessBody = endpoints::PasswordFinalize::Response::SuccessBody;
+
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
   void OnStep1(mojom::Authentication::ChangePasswordStep1Callback callback,
-               endpoints::VerifyInit::Response response);
+               Step1SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
   void OnStep2(mojom::Authentication::ChangePasswordStep2Callback callback,
-               endpoints::VerifyComplete::Response response);
+               Step2SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step3SuccessBody& success_body);
   void OnStep3(mojom::Authentication::ChangePasswordStep3Callback callback,
-               endpoints::PasswordInit::Response response);
+               Step3SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step4SuccessBody& success_body);
   void OnStep4(mojom::Authentication::ChangePasswordStep4Callback callback,
-               endpoints::PasswordFinalize::Response response);
+               Step4SuccessBody success_body);
 };
 
 }  // namespace brave_account
