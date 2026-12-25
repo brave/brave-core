@@ -492,11 +492,7 @@ void AIChatUIPageHandler::OpenWorkspaceFile(const GURL& workspace_url,
     return;
   }
 
-  // AI Chat is itself the current tab, so don't navigate it away from the
-  // conversation. Move the conversation into the side panel (when supported)
-  // and open the file in a tab in its place, as for other links.
-  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
-  OpenURLInNewTab(*file_url);
+  OpenURLInNewTabAndMoveChat(*file_url);
 }
 
 void AIChatUIPageHandler::OpenAIChatSettings() {
@@ -560,30 +556,22 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
     return;
   }
 
-  // A link in the AI Chat UI was clicked. If AI Chat is a full browser tab,
-  // move the live conversation into the side panel and open the link in a tab
-  // in its place. No-op unless the feature is enabled and AI Chat is a full
-  // tab. Neither the links AI Chat opens itself (`GoPremium` and friends, which
-  // use OpenURLInNewTab directly) nor the anchors a conversation renders (which
-  // the browser opens, and `AIChatFullPageLinkObserver` moves for) reach here.
-  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
-
-  OpenURLInNewTab(url);
+  OpenURLInNewTabAndMoveChat(url);
 }
 
-void AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
-#if BUILDFLAG(IS_ANDROID)
-  owner_web_contents_->OpenURL(
+void AIChatUIPageHandler::OpenURLInNewTabAndMoveChat(const GURL& url) {
+  auto chat = owner_web_contents_->GetWeakPtr();
+  if (OpenURLInNewTab(url) && chat) {
+    ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());
+  }
+}
+
+content::WebContents* AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
+  return owner_web_contents_->OpenURL(
       {url, content::Referrer(),
        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
        ui::PAGE_TRANSITION_LINK, false},
       /*navigation_handle_callback=*/{});
-#else
-  NavigateParams params(profile_, url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
-  params.referrer = content::Referrer();
-  Navigate(&params);
-#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::OpenStorageSupportUrl() {
