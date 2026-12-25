@@ -34,7 +34,12 @@ constexpr char kProbeContractAddress[] =
     "0x00000000000000000000000000000000005714c0";
 // Called with a 20 byte target address followed by calldata, it STATICCALLs
 // the target and returns or reverts with its result. A target without code
-// returns a zero word.
+// returns a zero word. In pseudocode:
+//   target = calldata[0:20]
+//   if (target.code.length == 0) return bytes32(0)
+//   (ok, result) = target.staticcall(calldata[20:])
+//   if (ok) return result else revert(result)
+// The opcodes, in the same order:
 //   PUSH1 0 CALLDATALOAD PUSH1 0x60 SHR      target
 //   DUP1 EXTCODESIZE PUSH1 0x10 JUMPI
 //   PUSH1 0x20 PUSH1 0 RETURN                no code: zero word
