@@ -17,3 +17,34 @@ substitutions:
       code: |-
         MaybeDisableDeviceBoundSessionForEphemeralStorage(
             request, network_context_->cookie_manager()->cookie_settings());
+
+  - description: |-
+      Use the ephemeral blocked-cookie annotation.
+
+      Third-party cookies kept in ephemeral storage must stay in the included
+      set instead of being reported as user-blocked.
+    regex:
+      re_pattern: '\bAnnotateAndMoveUserBlockedCookies\('
+      replace: 'AnnotateAndMoveUserBlockedEphemeralCookies('
+
+  - description: |-
+      Use the ephemeral cookie-access check.
+
+      IsEphemeralCookieAccessible allows a cookie when the request is served
+      from ephemeral storage, which the upstream per-cookie check would block.
+    regex:
+      pattern: 'IsCookieAccessible('
+      replace: 'IsEphemeralCookieAccessible('
+
+  - description: |-
+      Use the ephemeral privacy-mode check in OnForcePrivacyMode only.
+
+      Requests served from third-party ephemeral storage still need to attach
+      and store ephemeral cookies. HandleClearSiteDataHeader is intentionally
+      left on the real IsPrivacyModeEnabled so a third-party Clear-Site-Data
+      header reports kPartitionedStateAllowedOnly and cannot wipe unpartitioned
+      first-party cookies or DBSC sessions.
+    regex:
+      re_pattern: '(NetworkServiceNetworkDelegate::OnForcePrivacyMode\b[^{]*\{[^}]*\.)IsPrivacyModeEnabled\('
+      re_flags: [DOTALL]
+      replace: '\1IsEphemeralPrivacyModeEnabled('
