@@ -7,10 +7,12 @@
 
 #include <algorithm>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "base/files/file_path.h"
+#include "base/files/safe_base_name.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
 #include "base/strings/pattern.h"
@@ -47,12 +49,31 @@ bool GetUrlPatternsFromValue(const base::Value* value,
   return true;
 }
 
+bool IsSafePathComponent(const base::FilePath& path) {
+  return path == path.BaseName() && base::SafeBaseName::Create(path);
+}
+
 bool GetFilePathFromValue(const base::Value* value, base::FilePath* result) {
   if (!value->is_string()) {
     return false;
   }
+  base::FilePath path = base::FilePath::FromASCII(value->GetString());
+  if (!IsSafePathComponent(path)) {
+    return false;
+  }
+  *result = std::move(path);
+  return true;
+}
+
+bool GetRuleNameFromValue(const base::Value* value, std::string* result) {
+  if (!value->is_string()) {
+    return false;
+  }
   const auto& val = value->GetString();
-  *result = base::FilePath::FromASCII(val);
+  if (!IsSafePathComponent(base::FilePath::FromASCII(val))) {
+    return false;
+  }
+  *result = val;
   return true;
 }
 
@@ -124,7 +145,8 @@ void PsstRule::RegisterJSONConverter(
       kInclude, &PsstRule::include_patterns_, GetUrlPatternsFromValue);
   converter->RegisterCustomValueField<std::vector<PsstUrlPattern>>(
       kExclude, &PsstRule::exclude_patterns_, GetUrlPatternsFromValue);
-  converter->RegisterStringField(kName, &PsstRule::name_);
+  converter->RegisterCustomValueField<std::string>(kName, &PsstRule::name_,
+                                                   GetRuleNameFromValue);
   converter->RegisterCustomValueField<base::FilePath>(
       kUserScript, &PsstRule::user_script_path_, GetFilePathFromValue);
   converter->RegisterCustomValueField<base::FilePath>(
