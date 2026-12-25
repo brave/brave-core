@@ -204,7 +204,8 @@ void BraveProxyingURLLoaderFactory<
   ctx_ = brave::BraveRequestInfo::MakeCTX(
       request_, render_frame_token_, request_id_, browser_context_, ctx_.get(),
       original_initiator_, factory_->url_loader_factory_type_,
-      factory_->request_initiator_, factory_->isolation_info_);
+      factory_->request_initiator_, factory_->isolation_info_,
+      factory_->document_settings_origin_);
 }
 
 template <>
@@ -216,7 +217,8 @@ void BraveProxyingURLLoaderFactory<
   ctx_owned_ = brave::BraveRequestInfo::MakeCTX(
       request_, render_frame_token_, request_id_, browser_context_,
       ctx_owned_.get(), original_initiator_, factory_->url_loader_factory_type_,
-      factory_->request_initiator_, factory_->isolation_info_);
+      factory_->request_initiator_, factory_->isolation_info_,
+      factory_->document_settings_origin_);
   ctx_ = ctx_owned_->AsWeakPtr();
 }
 
@@ -785,13 +787,16 @@ BraveProxyingURLLoaderFactory<T>::BraveProxyingURLLoaderFactory(
     std::optional<int64_t> navigation_id,
     scoped_refptr<RequestIDGenerator> request_id_generator,
     DisconnectCallback on_disconnect,
-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    std::optional<brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin)
     : request_handler_(request_handler),
       browser_context_(browser_context),
       render_frame_token_(render_frame_token),
       url_loader_factory_type_(url_loader_factory_type),
       request_initiator_(request_initiator),
       isolation_info_(isolation_info),
+      document_settings_origin_(std::move(document_settings_origin)),
       navigation_id_(navigation_id),
       request_id_generator_(request_id_generator),
       disconnect_callback_(std::move(on_disconnect)),
@@ -832,12 +837,25 @@ BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
     std::optional<int64_t> navigation_id,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  // A frame can host another document, or none, by the time a request is
+  // processed, so the key is captured now. An outermost main frame's
+  // navigation hops each use their destination instead.
+  std::optional<brave_shields::ShieldsSettingsOrigin> document_settings_origin;
+  if (render_frame_host &&
+      (url_loader_factory_type !=
+           content::ContentBrowserClient::URLLoaderFactoryType::kNavigation ||
+       render_frame_host->GetParentOrOuterDocument())) {
+    document_settings_origin =
+        brave_shields::ShieldsSettingsOrigin::ForDocumentRequests(
+            *render_frame_host);
+  }
   return ResourceContextData<T>::StartProxying(
       browser_context,
       render_frame_host ? render_frame_host->GetGlobalFrameToken()
                         : content::GlobalRenderFrameHostToken(),
       factory_builder, url_loader_factory_type, request_initiator,
-      isolation_info, navigation_id, navigation_response_task_runner);
+      isolation_info, navigation_id, navigation_response_task_runner,
+      std::move(document_settings_origin));
 }
 
 template <template <typename> class T>

@@ -19,6 +19,7 @@
 #include "base/values.h"
 #include "brave/browser/net/resource_context_data.h"
 #include "brave/browser/net/url_context.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "content/public/browser/content_browser_client.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -51,14 +52,17 @@ class BraveProxyingWebSocket
                          content::BrowserContext* browser_context,
                          scoped_refptr<RequestIDGenerator> request_id_generator,
                          BraveRequestHandler<T>& handler,
-                         DisconnectCallback on_disconnect);
+                         DisconnectCallback on_disconnect,
+                         std::optional<brave_shields::ShieldsSettingsOrigin>
+                             document_settings_origin = std::nullopt);
   BraveProxyingWebSocket(const BraveProxyingWebSocket&) = delete;
   BraveProxyingWebSocket& operator=(const BraveProxyingWebSocket&) = delete;
   ~BraveProxyingWebSocket() override;
 
   // `render_frame_token` is default-constructed when the initiator is a shared
   // or service worker (no frame). In that case `initiator_origin` is the only
-  // origin source.
+  // origin source. `document_settings_origin` is the key of the document that
+  // opened the WebSocket, unset without a frame.
   static BraveProxyingWebSocket* ProxyWebSocket(
       content::BrowserContext* browser_context,
       content::GlobalRenderFrameHostToken render_frame_token,
@@ -66,7 +70,9 @@ class BraveProxyingWebSocket
       content::ContentBrowserClient::WebSocketFactory factory,
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
-      const std::optional<std::string>& user_agent);
+      const std::optional<std::string>& user_agent,
+      std::optional<brave_shields::ShieldsSettingsOrigin>
+          document_settings_origin);
 
   void Start(mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
                  handshake_client,
@@ -143,6 +149,8 @@ class BraveProxyingWebSocket
   T<brave::BraveRequestInfo> ctx_;
 
   const content::GlobalRenderFrameHostToken render_frame_token_;
+  const std::optional<brave_shields::ShieldsSettingsOrigin>
+      document_settings_origin_;
   content::ContentBrowserClient::WebSocketFactory factory_;
   const raw_ptr<content::BrowserContext> browser_context_;
   scoped_refptr<RequestIDGenerator> request_id_generator_;

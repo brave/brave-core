@@ -44,7 +44,9 @@ BraveProxyingURLLoaderFactory<T>* ResourceContextData<T>::StartProxying(
     const url::Origin& request_initiator,
     const net::IsolationInfo& isolation_info,
     std::optional<int64_t> navigation_id,
-    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
+    scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+    std::optional<brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   auto* self = static_cast<ResourceContextData*>(
@@ -65,7 +67,7 @@ BraveProxyingURLLoaderFactory<T>* ResourceContextData<T>::StartProxying(
       isolation_info, navigation_id, self->request_id_generator_,
       base::BindOnce(&ResourceContextData::RemoveProxy,
                      self->weak_factory_.GetWeakPtr()),
-      navigation_response_task_runner);
+      navigation_response_task_runner, std::move(document_settings_origin));
 
   auto* proxy_ptr = proxy.get();
   self->proxies_.emplace(std::move(proxy));
@@ -81,7 +83,9 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
     const std::optional<std::string>& user_agent,
     content::BrowserContext* browser_context,
     content::GlobalRenderFrameHostToken render_frame_token,
-    const url::Origin& origin) {
+    const url::Origin& origin,
+    std::optional<brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   auto* self = static_cast<ResourceContextData*>(
@@ -110,7 +114,8 @@ BraveProxyingWebSocket<T>* ResourceContextData<T>::CreateProxyingWebSocket(
       std::move(factory), request, render_frame_token, browser_context,
       self->request_id_generator_, *self->request_handler_,
       base::BindOnce(&ResourceContextData::RemoveProxyWebSocket,
-                     self->weak_factory_.GetWeakPtr()));
+                     self->weak_factory_.GetWeakPtr()),
+      std::move(document_settings_origin));
 
   auto* raw_proxy = proxy.get();
   self->websocket_proxies_.emplace(std::move(proxy));
