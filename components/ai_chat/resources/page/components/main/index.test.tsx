@@ -39,8 +39,11 @@ jest.mock('../conversations_list', () => ({
   ),
 }))
 
+const conversationUuid = 'main-conversation'
+
 async function renderMain(isStandalone: boolean) {
   const reportConversationIsVisible = jest.fn()
+  const reportDisplayedConversation = jest.fn()
   const conversationUIObserverRef: {
     current?: Mojom.ConversationUIInterface
   } = {}
@@ -50,13 +53,20 @@ async function renderMain(isStandalone: boolean) {
       <MockContext
         initialState={{
           isStandalone,
+          conversationState: { conversationUuid },
           serviceState: { hasAcceptedAgreement: true },
         }}
+        uiHandler={{ reportDisplayedConversation }}
         conversationHandler={{ reportConversationIsVisible }}
         conversationUIObserverRef={conversationUIObserverRef}
       >
         <Main />
       </MockContext>,
+    )
+  })
+  await waitFor(() => {
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(
+      conversationUuid,
     )
   })
   const click = (text: string) =>
@@ -66,6 +76,7 @@ async function renderMain(isStandalone: boolean) {
   return {
     result: result!,
     reportConversationIsVisible,
+    reportDisplayedConversation,
     click,
     conversationUIObserverRef,
   }
@@ -74,6 +85,10 @@ async function renderMain(isStandalone: boolean) {
 describe('Main', () => {
   beforeEach(() => {
     clearAllDataForTesting()
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
   it('closes the conversation list when the open conversation is deleted', async () => {
@@ -101,9 +116,22 @@ describe('Main', () => {
     ])
   })
 
+  it('clears and restores the displayed chat when history covers it', async () => {
+    const { result, reportDisplayedConversation, click } =
+      await renderMain(false)
+    await click('open list')
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(null)
+    await click('close list')
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(
+      conversationUuid,
+    )
+    result.unmount()
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(null)
+  })
+
   it('reports not visible while the page is hidden', async () => {
     let visibilityState: DocumentVisibilityState = 'visible'
-    const visibility = jest
+    jest
       .spyOn(document, 'visibilityState', 'get')
       .mockImplementation(() => visibilityState)
     const setVisibility = (state: DocumentVisibilityState) => {
@@ -113,16 +141,16 @@ describe('Main', () => {
       })
     }
 
-    const { reportConversationIsVisible } = await renderMain(true)
+    const { reportConversationIsVisible, reportDisplayedConversation } =
+      await renderMain(true)
     setVisibility('hidden')
     setVisibility('visible')
+    expect(reportDisplayedConversation.mock.calls).toEqual([[conversationUuid]])
     expect(reportConversationIsVisible.mock.calls).toEqual([
       [true],
       [false],
       [true],
     ])
-
-    visibility.mockRestore()
   })
 
   it('tells the side panel list that it covers the conversation', async () => {

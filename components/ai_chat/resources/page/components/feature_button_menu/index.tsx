@@ -179,6 +179,7 @@ export default function FeatureMenu(props: Props) {
       {!aiChatContext.isStandalone && aiChatContext.isHistoryFeatureEnabled && (
         <>
           <leo-menu-item
+            data-testid='conversation-history-menu-item'
             onClick={() => props.setIsConversationsListOpen?.(true)}
           >
             <div

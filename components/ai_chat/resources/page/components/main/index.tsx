@@ -77,6 +77,20 @@ function Main() {
     isConversationListOverlayShown,
   ])
 
+  // <if expr="is_desktop">
+  // A notification can bring a background window to the front, but doing so
+  // won't uncover a conversation behind the history list.
+  const displayedConversation = isConversationListOverlayShown
+    ? null
+    : conversationContext.conversationUuid
+  const { uiHandler } = aiChatContext.api
+  React.useEffect(() => {
+    if (!displayedConversation) return
+    uiHandler.reportDisplayedConversation(displayedConversation)
+    return () => uiHandler.reportDisplayedConversation(null)
+  }, [uiHandler, displayedConversation])
+  // </if>
+
   const showAttachments = !!conversationContext.attachmentsDialog
 
   const headerElement = React.useRef<HTMLDivElement>(null)
