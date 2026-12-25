@@ -152,7 +152,7 @@ class ZCashCompleteTransactionTaskV6Test : public testing::Test {
                           ZCashRpc::GetLightdInfoCallback callback) {
           EXPECT_EQ(chain_id, mojom::kZCashMainnet);
           std::move(callback).Run(
-              zcash::mojom::LightdInfo::New(kConsensusBranchId));
+              zcash::mojom::LightdInfo::New(kConsensusBranchId, false, false));
         });
 
     ON_CALL(mock_zcash_rpc(), GetLatestBlock(_, _))
@@ -268,7 +268,7 @@ TEST_F(ZCashCompleteTransactionTaskV6Test, InvalidConsensusBranchId) {
       .WillOnce([](const std::string& chain_id,
                    ZCashRpc::GetLightdInfoCallback callback) {
         std::move(callback).Run(
-            zcash::mojom::LightdInfo::New("not-a-valid-hex-branch-id"));
+            zcash::mojom::LightdInfo::New("not-a-valid-hex-branch-id", false, false));
       });
 
   auto result = RunTask(MakeShieldedV6Transaction(account_id()));

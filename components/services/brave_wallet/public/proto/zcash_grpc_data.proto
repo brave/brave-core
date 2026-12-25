@@ -137,6 +137,12 @@ message LightdInfo {
   uint64 estimatedHeight = 12;   // less than tip height if zcashd is syncing
   string zcashdBuild = 13;       // example: "v4.1.1-877212414"
   string zcashdSubversion = 14;  // example: "/MagicBean:4.1.1/"
+  // Fields 15-18 (donationAddress, upgradeName, upgradeHeight,
+  // lightwalletProtocolVersion) are skipped for now.
+  reserved 15, 16, 17, 18;
+  // NU8 / Bonsai PQ capability flags (zcash/lightwallet-protocol).
+  bool pqTransparentSupport = 19;
+  bool pqCompactSupport = 20;
 };
 
 enum ShieldedProtocol {
