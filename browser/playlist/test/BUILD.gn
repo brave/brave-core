@@ -4,6 +4,7 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/config/features.gni")
 
 assert(enable_playlist)
@@ -25,15 +26,19 @@ source_set("browser_tests") {
     deps += [
       "//brave/app:command_ids",
       "//brave/browser/ui",
-      "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views/playlist",
       "//brave/browser/ui/views/side_panel/playlist",
+      "//brave/components/sidebar/buildflags",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui/actions",
       "//chrome/browser/ui/views/frame:browser_view_header",
       "//chrome/browser/ui/views/frame:toolbar_button_provider",
       "//chrome/browser/ui/views/page_action:page_action_test_support",
     ]
+
+    if (enable_sidebar) {
+      deps += [ "//brave/browser/ui/sidebar" ]
+    }
   }
 
   deps += [

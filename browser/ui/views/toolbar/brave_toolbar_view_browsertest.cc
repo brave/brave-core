@@ -21,13 +21,13 @@
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
-#include "brave/browser/ui/views/toolbar/side_panel_button.h"
 #include "brave/browser/workspaces/features.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
@@ -72,6 +72,10 @@
 #include "content/public/test/test_utils.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/views/view.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/views/toolbar/side_panel_button.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/browser/ui/views/toolbar/wallet_button.h"
@@ -316,6 +320,9 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
   EXPECT_EQ(GURL(kAIChatUIURL), web_contents->GetVisibleURL());
 }
 
+// The highlight tracks the Leo sidebar panel, so there is nothing to assert
+// without sidebar.
+#if BUILDFLAG(ENABLE_SIDEBAR)
 IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
                        AIChatButtonHighlightFollowsSidebar) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
@@ -400,6 +407,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
       browser()->tab_strip_model()->GetActiveWebContents()->GetVisibleURL());
   EXPECT_FALSE(is_highlighted());
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
                        AIChatButtonVisibility) {
@@ -474,7 +482,9 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   toolbar_view_->SetBoundsRect(toolbar_bounds);
 
   EXPECT_FALSE(toolbar_view_->bookmark_button()->GetVisible());
+#if BUILDFLAG(ENABLE_SIDEBAR)
   EXPECT_FALSE(toolbar_view_->side_panel_button()->GetVisible());
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   EXPECT_GE(location_bar->width(), location_bar_min)
       << "location bar width: " << location_bar->width()
       << ", min: " << location_bar_min;

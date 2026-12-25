@@ -28,6 +28,7 @@
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/request_otr/common/pref_names.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
@@ -67,9 +68,9 @@
 #include "brave/components/local_ai/core/pref_names.h"
 #endif
 
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
 #include "brave/components/sidebar/browser/pref_names.h"
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/components/speedreader/speedreader_pref_names.h"
@@ -203,10 +204,10 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kBoolean;
 #endif
 #endif
-#if defined(TOOLKIT_VIEWS)
+#if BUILDFLAG(ENABLE_SIDEBAR)
   (*s_brave_allowlist)[sidebar::kSidebarShowOption] =
       settings_api::PrefType::kNumber;
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 #if BUILDFLAG(ENABLE_SPEEDREADER)
   (*s_brave_allowlist)[speedreader::kSpeedreaderEnabled] =
       settings_api::PrefType::kBoolean;

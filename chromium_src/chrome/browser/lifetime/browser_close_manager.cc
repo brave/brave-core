@@ -5,6 +5,8 @@
 
 #include "chrome/browser/lifetime/browser_close_manager.h"
 
+#include "brave/components/sidebar/buildflags/buildflags.h"
+
 namespace sidebar {
 
 // Web panels are backed by pinned tabs, so they have to be closed before
@@ -12,7 +14,11 @@ namespace sidebar {
 // they come back as ordinary pinned tabs on the next launch. The per-window
 // hook in UnloadController::OnWindowClosing() runs too late here, as quitting
 // shuts the session services down before any window starts closing.
+#if BUILDFLAG(ENABLE_SIDEBAR)
 void CloseAllWebPanelsForShutdown();
+#else
+inline void CloseAllWebPanelsForShutdown() {}
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace sidebar
 

@@ -17,16 +17,13 @@
 #include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/types/to_address.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header_controller.h"
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -52,14 +49,23 @@
 #include "brave/components/brave_news/common/features.h"
 #endif
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
 namespace {
 
 std::optional<SidePanelEntry::Id> GetDefaultEntryId(Profile* profile) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile);
   auto panel_item = sidebar::GetDefaultPanelItem(service->items());
   if (panel_item.has_value()) {
     return SidePanelIdFromSideBarItem(panel_item.value());
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   return std::nullopt;
 }
 
@@ -114,6 +120,7 @@ void BraveSidePanelCoordinator::Show(
     const UniqueKey& entry,
     std::optional<SidePanelOpenTrigger> open_trigger,
     bool suppress_animations) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   sidebar::SetLastUsedSidePanel(browser_->GetProfile()->GetPrefs(),
                                 entry.key.id());
 
@@ -134,6 +141,9 @@ void BraveSidePanelCoordinator::Show(
   SidePanelCoordinator::Show(entry, open_trigger, suppress);
 
   controller->HandleSidePanelOpened(entry.key.id());
+#else
+  SidePanelCoordinator::Show(entry, open_trigger, suppress_animations);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveSidePanelCoordinator::Close(SidePanelEntryHideReason hide_reason,
@@ -143,10 +153,12 @@ void BraveSidePanelCoordinator::Close(SidePanelEntryHideReason hide_reason,
   // As upstream creates SidePanelCoordinator for all browser type
   // Close() is called when Browser shutdown. When it calls from non-normal
   // browser, there is no SidebarController.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (auto* controller =
           sidebar::SidebarController::From(base::to_address(browser_))) {
     controller->HandleSidePanelClosed();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   SidePanelCoordinator::Close(hide_reason, suppress_animations);
 }
@@ -172,11 +184,13 @@ BraveSidePanelCoordinator::GetLastActiveEntryKey() const {
     return std::nullopt;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Use last used one from previous launch instead of default entry if we have
   // it.
   if (const auto entry_id = sidebar::GetLastUsedSidePanel(&*browser_)) {
     return SidePanelEntryKey(*entry_id);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return SidePanelEntryKey(*default_entry_id);
 }

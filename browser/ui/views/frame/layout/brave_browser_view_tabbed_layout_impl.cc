@@ -16,7 +16,7 @@
 #include "brave/browser/ui/views/brave_layout_provider.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/infobars/brave_infobar_container_view.h"
-#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
@@ -37,6 +37,10 @@
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/layout/proposed_layout.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 BraveBrowserViewTabbedLayoutImpl::BraveBrowserViewTabbedLayoutImpl(
     std::unique_ptr<BrowserViewLayoutDelegate> delegate,
@@ -159,6 +163,7 @@ gfx::Size BraveBrowserViewTabbedLayoutImpl::GetMinimumSize(
   // Start with the parent's minimum size calculation
   gfx::Size min_size = BrowserViewTabbedLayoutImpl::GetMinimumSize(host);
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Add sidebar width if present
   if (views().sidebar_container &&
       views().sidebar_container->IsSidebarVisible()) {
@@ -166,6 +171,7 @@ gfx::Size BraveBrowserViewTabbedLayoutImpl::GetMinimumSize(
         views().sidebar_container->GetMinimumSize().width();
     min_size.set_width(min_size.width() + sidebar_min_width);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return min_size;
 }
@@ -573,6 +579,7 @@ void BraveBrowserViewTabbedLayoutImpl::CalculateBraveVerticalTabStripLayout(
 void BraveBrowserViewTabbedLayoutImpl::CalculateSideBarLayout(
     ProposedLayout& layout,
     const BrowserLayoutParams& params) const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!views().sidebar_container) {
     return;
   }
@@ -680,6 +687,7 @@ void BraveBrowserViewTabbedLayoutImpl::CalculateSideBarLayout(
   // This is a Brave-specific view; upstream must not have populated it.
   CHECK(views().sidebar_container);
   layout.AddChild(views().sidebar_container, sidebar_bounds);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
@@ -720,6 +728,7 @@ void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
   // abuts the contents there owns the gap. The panel reserves it as border
   // insets so its resize strip has room (see
   // CalculateSidePanelInsets()).
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (views().sidebar_container &&
       (views().sidebar_container->IsSidebarVisible() ||
        delegate().IsContentTypeSidePanelVisible())) {
@@ -729,6 +738,7 @@ void BraveBrowserViewTabbedLayoutImpl::InsetContentsContainerBounds(
       contents_margins.set_right(0);
     }
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   contents_container_bounds.Inset(contents_margins);
   contents_layout->bounds = contents_container_bounds;
@@ -1089,10 +1099,14 @@ bool BraveBrowserViewTabbedLayoutImpl::ShouldPushBookmarkBarForVerticalTabs()
 }
 
 bool BraveBrowserViewTabbedLayoutImpl::IsSidebarLeading() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // In stored coordinates, the leading (lowest-X) edge renders on the visual
   // left in LTR and the visual right in RTL. Flip the pref in RTL so the
   // sidebar always appears on the visual side the user chose.
   return views().sidebar_container->sidebar_on_left() != base::i18n::IsRTL();
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveBrowserViewTabbedLayoutImpl::IsVerticalTabStripLeading() const {

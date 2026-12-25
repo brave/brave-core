@@ -15,15 +15,12 @@
 #include "base/unguessable_token.h"
 #include "brave/browser/ui/peek/buildflags/buildflags.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/public/before_unload_ignore_controller.h"
 #include "brave/browser/ui/tabs/public/closing_last_tab_controller.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/tab_cycling_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/tabs/tree_tab_session_manager.h"
-#include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/brave_help_bubble/shields_help_bubble_controller.h"
 #include "brave/browser/ui/views/frame/brave_non_client_hit_test_helper.h"
 #include "brave/browser/ui/views/page_info/brave_shields_ui_contents_cache.h"
@@ -78,6 +75,12 @@
 #include "brave/browser/ui/views/side_panel/playlist/playlist_side_panel_coordinator.h"
 #include "brave/components/playlist/core/browser/utils.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/views/animations/web_panel_animations.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -143,25 +146,29 @@ void BraveBrowserWindowFeatures::Init() {
             browser_->GetTabStripModel(), browser_->GetSessionID());
   }
 
-  if (sidebar::IsWebPanelFeatureEnabled()) {
-    BrowserAnimationController::From(base::to_address(browser_))
-        ->AddAnimationProvider(std::make_unique<WebPanelAnimations>());
-  }
-
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Created before the window, as `BraveBrowserView` hands the sidebar its view
   // and the side panel registers the Playlist entry while they are built.
   if (sidebar::CanUseSidebar(base::to_address(browser_))) {
+    if (sidebar::IsWebPanelFeatureEnabled()) {
+      BrowserAnimationController::From(base::to_address(browser_))
+          ->AddAnimationProvider(std::make_unique<WebPanelAnimations>());
+    }
+
     sidebar_controller_ =
         GetUserDataFactory().CreateInstance<sidebar::SidebarController>(
             *browser_, base::to_address(browser_), profile);
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    if (playlist::IsPlaylistAllowed(profile->GetPrefs())) {
-      playlist_side_panel_coordinator_ =
-          GetUserDataFactory().CreateInstance<PlaylistSidePanelCoordinator>(
-              *browser_, base::to_address(browser_), profile);
-    }
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
+#if BUILDFLAG(ENABLE_PLAYLIST)
+  if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
+      playlist::IsPlaylistAllowed(profile->GetPrefs())) {
+    playlist_side_panel_coordinator_ =
+        GetUserDataFactory().CreateInstance<PlaylistSidePanelCoordinator>(
+            *browser_, base::to_address(browser_), profile);
+  }
+#endif  // BUILDFLAG(ENABLE_PLAYLIST)
 }
 
 void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
@@ -283,10 +290,13 @@ void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   email_aliases_controller_.reset();
 #endif
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar_controller_) {
     sidebar_controller_->TearDownPreBrowserWindowDestruction();
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    playlist_side_panel_coordinator_.reset();
-#endif
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
+#if BUILDFLAG(ENABLE_PLAYLIST)
+  playlist_side_panel_coordinator_.reset();
+#endif
 }

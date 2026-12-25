@@ -29,6 +29,7 @@ import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//brave/components/traffic_control/buildflags/buildflags.gni")
 import("//brave/components/web_discovery/buildflags/buildflags.gni")
@@ -150,6 +151,7 @@ brave_chrome_browser_deps = [
   "//brave/components/ai_chat/core/common/buildflags",
   "//brave/components/debounce/core/browser",
   "//brave/components/misc_metrics",
+  "//brave/components/sidebar/buildflags",
   "//components/bookmarks/common",
 
   # Unconditional for gn check as the NTP WebUI always needs the mojom
@@ -713,8 +715,11 @@ if (toolkit_views) {
     "//brave/browser/onboarding:impl",
     "//brave/browser/ui/darker_theme",
     "//brave/browser/ui/views/brave_help_bubble:impl",
-    "//brave/components/sidebar/browser",
   ]
+
+  if (enable_sidebar) {
+    brave_chrome_browser_deps += [ "//brave/components/sidebar/browser" ]
+  }
 }
 
 if (enable_extensions_core) {
@@ -849,10 +854,13 @@ if (enable_ai_chat_tab_management_tool) {
 
 if (toolkit_views) {
   brave_chrome_browser_deps += [
-    "//brave/browser/ui/sidebar",
     "//brave/browser/ui/views/location_bar",
     "//brave/browser/ui/views/page_info",
   ]
+
+  if (enable_sidebar) {
+    brave_chrome_browser_deps += [ "//brave/browser/ui/sidebar" ]
+  }
 }
 
 if (enable_extensions) {

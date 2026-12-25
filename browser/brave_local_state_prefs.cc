@@ -41,6 +41,7 @@
 #include "brave/components/p3a/p3a_service.h"
 #include "brave/components/p3a/rotation_scheduler.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/skus/browser/skus_utils.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
@@ -96,8 +97,11 @@
 #if defined(TOOLKIT_VIEWS)
 #include "brave/browser/onboarding/onboarding_tab_helper.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/components/sidebar/browser/pref_names.h"
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/browser/pref_names.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
@@ -225,10 +229,13 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 
 #if defined(TOOLKIT_VIEWS)
   onboarding::RegisterLocalStatePrefs(registry);
-  registry->RegisterBooleanPref(sidebar::kTargetUserForSidebarEnabledTest,
-                                false);
   brave_tabs::RegisterLocalStatePrefs(registry);
 #endif
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+  registry->RegisterBooleanPref(sidebar::kTargetUserForSidebarEnabledTest,
+                                false);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_CRASH_DIALOG)
   registry->RegisterBooleanPref(kDontAskForCrashReporting, false);

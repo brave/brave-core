@@ -19,9 +19,7 @@
 #include "brave/browser/ui/peek/peek_contents.h"
 #include "brave/browser/ui/peek/peek_utils.h"
 #include "brave/browser/ui/peek/peek_view.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -33,6 +31,12 @@
 #include "ui/content_accelerators/accelerator_util.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/widget/widget.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // One Peek: its page, and the widget and card that show it over its source
 // tab. Owned by the controller.
@@ -214,6 +218,7 @@ bool PeekControllerImpl::CanOpenFrom(content::WebContents* source) {
     return false;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Sidebar web panels are tabs too, but shown outside the tab's area.
   if (auto* sidebar_controller = sidebar::SidebarController::From(&*browser_);
       sidebar_controller && sidebar::IsWebPanelFeatureEnabled()) {
@@ -224,6 +229,7 @@ bool PeekControllerImpl::CanOpenFrom(content::WebContents* source) {
       return false;
     }
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   return true;
 }
 

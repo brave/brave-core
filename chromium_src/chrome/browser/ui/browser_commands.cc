@@ -11,6 +11,7 @@
 #include "base/check.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -72,7 +73,13 @@ int BraveInsertDuplicatedTab(TabStripModel* tab_strip_model,
 // view pivots on the active tab. We don't want to make split tab with web
 // panel's tab.
 namespace sidebar {
+#if BUILDFLAG(ENABLE_SIDEBAR)
 bool IsWebPanelTabActive(BrowserWindowInterface* browser);
+#else
+inline bool IsWebPanelTabActive(BrowserWindowInterface* browser) {
+  return false;
+}
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }  // namespace sidebar
 
 #include <chrome/browser/ui/browser_commands.cc>

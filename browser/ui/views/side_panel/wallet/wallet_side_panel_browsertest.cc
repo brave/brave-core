@@ -4,7 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/test/scoped_feature_list.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/common/features.h"
 #include "chrome/browser/profiles/profile.h"
@@ -38,7 +37,6 @@ class WalletSidePanelBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(WalletSidePanelBrowserTest,
                        RegistersContextualEntryForTab) {
   ASSERT_TRUE(brave_wallet::IsAllowed(browser()->GetProfile()->GetPrefs()));
-  ASSERT_TRUE(sidebar::CanUseSidebar(browser()));
 
   auto* registry = SidePanelRegistry::From(browser()->GetActiveTabInterface());
   ASSERT_TRUE(registry);

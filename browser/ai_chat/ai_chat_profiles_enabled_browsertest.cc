@@ -8,11 +8,9 @@
 #include "base/notreached.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
-#include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/constants/webui_url_constants.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/browser/profiles/profile_window.h"
@@ -29,6 +27,12 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -115,6 +119,7 @@ class AIChatProfilesEnabledTest
   base::test::ScopedFeatureList scoped_feature_list_;
 };
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 IN_PROC_BROWSER_TEST_P(AIChatProfilesEnabledTest, SidebarCheck) {
   auto* sidebar_model = sidebar::SidebarController::From(browser_)->model();
 
@@ -129,6 +134,7 @@ IN_PROC_BROWSER_TEST_P(AIChatProfilesEnabledTest, SidebarCheck) {
     EXPECT_FALSE(is_in_sidebar);
   }
 }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 IN_PROC_BROWSER_TEST_P(AIChatProfilesEnabledTest, Autocomplete) {
   auto* autocomplete_controller = BrowserWindow::FromBrowser(browser_)

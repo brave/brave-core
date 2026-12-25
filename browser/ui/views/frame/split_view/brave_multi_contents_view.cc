@@ -14,10 +14,10 @@
 #include "base/i18n/rtl.h"
 #include "base/memory/raw_ref.h"
 #include "base/numerics/safe_conversions.h"
-#include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/brave_layout_provider.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_view.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/devtools/devtools_ui_controller.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
@@ -36,8 +36,13 @@
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/widget/widget.h"
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/views/animations/web_panel_animations.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+
 namespace {
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 constexpr int kWebPanelResizeAreaWidth =
     MultiContentsResizeArea::kHandleResizeAxisSize +
     MultiContentsResizeArea::kHandleResizeAxisPadding;
@@ -63,6 +68,7 @@ class WebPanelResizeArea : public views::ResizeArea,
 
 BEGIN_METADATA(WebPanelResizeArea)
 END_METADATA
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 }  // namespace
 
@@ -124,6 +130,7 @@ BraveMultiContentsView::BraveMultiContentsView(
 BraveMultiContentsView::~BraveMultiContentsView() = default;
 
 void BraveMultiContentsView::UseContentsContainerViewForWebPanel() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!contents_container_view_for_web_panel_) {
     contents_container_view_for_web_panel_ =
         AddChildView(std::make_unique<BraveContentsContainerView>(
@@ -166,11 +173,13 @@ void BraveMultiContentsView::UseContentsContainerViewForWebPanel() {
     DevtoolsUIController::From(browser_view_->browser())
         ->MakeSureControllerExists(contents_container_view_for_web_panel_);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::SetWebPanelContents(
     content::WebContents* web_contents,
     bool animate) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   UseContentsContainerViewForWebPanel();
 
   contents_container_view_for_web_panel_->contents_view()->SetWebContents(
@@ -187,10 +196,12 @@ void BraveMultiContentsView::SetWebPanelContents(
   }
 
   UpdateContentsBorderAndOverlay();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveMultiContentsView::StartWebPanelCloseAnimation(
     base::OnceClosure on_finished) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!IsWebPanelVisible() || !ShouldAnimateWebPanel()) {
     return false;
   }
@@ -199,15 +210,21 @@ bool BraveMultiContentsView::StartWebPanelCloseAnimation(
   GetAnimationController()->Start(WebPanelAnimations::kWebPanel,
                                   WebPanelAnimations::kClose);
   return true;
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::CancelWebPanelCloseAnimation() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   web_panel_close_animation_finished_.Reset();
   GetAnimationController()->Start(WebPanelAnimations::kWebPanel,
                                   WebPanelAnimations::kOpen);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::ResetWebPanelAnimation() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   web_panel_close_animation_finished_.Reset();
 
   // A motion that runs to its end leaves 0.0 behind, which is already what the
@@ -222,6 +239,7 @@ void BraveMultiContentsView::ResetWebPanelAnimation() {
   // open that was never animated away - would otherwise make the next open
   // start part-done, or skip entirely.
   GetAnimationController()->Clear(WebPanelAnimations::kWebPanel);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 BrowserAnimationController* BraveMultiContentsView::GetAnimationController()
@@ -232,21 +250,30 @@ BrowserAnimationController* BraveMultiContentsView::GetAnimationController()
 }
 
 double BraveMultiContentsView::GetWebPanelAnimationValue() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // The container is visible throughout both motions, so the fallback only
   // ever applies when nothing is animating: fully open or fully closed.
   return GetAnimationController()
       ->GetCurrentValue(WebPanelAnimations::kWebPanel,
                         WebPanelAnimations::kPanelWidth)
       .value_or(IsWebPanelVisible() ? 1.0 : 0.0);
+#else
+  return 0.0;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveMultiContentsView::ShouldAnimateWebPanel() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return gfx::Animation::ShouldRenderRichAnimation();
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::OnWebPanelAnimationProgressed(
     const BrowserAnimationController* controller,
     BrowserAnimationUpdate status) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   switch (status) {
     case BrowserAnimationUpdate::kStarted:
       break;
@@ -271,39 +298,57 @@ void BraveMultiContentsView::OnWebPanelAnimationProgressed(
       InvalidateLayout();
       break;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveMultiContentsView::IsWebPanelVisible() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return contents_container_view_for_web_panel_ &&
          contents_container_view_for_web_panel_->GetVisible();
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 views::View*
 BraveMultiContentsView::GetWebPanelContentsViewForTesting()  // IN-TEST
     const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return contents_container_view_for_web_panel_
              ? contents_container_view_for_web_panel_->contents_view()
              : nullptr;
+#else
+  return nullptr;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 views::View*
 BraveMultiContentsView::GetWebPanelContainerForTesting()  // IN-TEST
     const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return contents_container_view_for_web_panel_;
+#else
+  return nullptr;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::SetWebPanelWidth(int width) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   web_panel_width_ = width;
   InvalidateLayout();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::SetWebPanelOnLeft(bool left) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   web_panel_on_left_ = left;
   InvalidateLayout();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::OnWebPanelResize(int resize_amount,
                                               bool done_resizing) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!web_panel_width_on_resize_start_) {
     // Not |web_panel_width_|: if the window shrank below it, the drag would
     // have to make up the difference before the panel moved at all.
@@ -319,6 +364,7 @@ void BraveMultiContentsView::OnWebPanelResize(int resize_amount,
   if (done_resizing) {
     web_panel_width_on_resize_start_.reset();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::OnShowActiveContentsDomainChanged() {
@@ -326,16 +372,20 @@ void BraveMultiContentsView::OnShowActiveContentsDomainChanged() {
 }
 
 void BraveMultiContentsView::OnWebPanelVisibilityChanged() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   BraveBrowserView::From(browser_view_)->OnPanelVisibilityChanged();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::UpdateContentsCornerRadii(
     const gfx::RoundedCornersF& corner_radii,
     const gfx::RoundedCornersF& web_panel_corner_radii) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (contents_container_view_for_web_panel_) {
     contents_container_view_for_web_panel_->SetContentsCornerRadii(
         web_panel_corner_radii);
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // |corner_radii| is for the contents area as a whole, so in a split the
   // divider's corners come off it and each pane keeps the outer corners on its
@@ -359,6 +409,7 @@ void BraveMultiContentsView::UpdateContentsCornerRadii(
 
 views::ProposedLayout BraveMultiContentsView::CalculateProposedLayout(
     const views::SizeBounds& size_bounds) const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!size_bounds.is_fully_bounded() ||
       !contents_container_view_for_web_panel_) {
     return MultiContentsView::CalculateProposedLayout(size_bounds);
@@ -412,6 +463,9 @@ views::ProposedLayout BraveMultiContentsView::CalculateProposedLayout(
 
   layouts.host_size = gfx::Size(host_width, host_height);
   return layouts;
+#else
+  return MultiContentsView::CalculateProposedLayout(size_bounds);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::ResetResizeArea() {
@@ -422,6 +476,7 @@ void BraveMultiContentsView::ResetResizeArea() {
 }
 
 void BraveMultiContentsView::UpdateContentsBorderAndOverlay() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!contents_container_view_for_web_panel_ ||
       !contents_container_view_for_web_panel_->GetVisible()) {
     MultiContentsView::UpdateContentsBorderAndOverlay();
@@ -448,6 +503,9 @@ void BraveMultiContentsView::UpdateContentsBorderAndOverlay() {
                                                     /*is_active*/ false,
                                                     /*is_highlighted*/ false);
   }
+#else
+  MultiContentsView::UpdateContentsBorderAndOverlay();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
@@ -455,6 +513,7 @@ void BraveMultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
     return;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // Early return if web panel is not used.
   if (!contents_container_view_for_web_panel_ ||
       !contents_container_view_for_web_panel_->GetVisible()) {
@@ -486,37 +545,55 @@ void BraveMultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
   // Also, web panel's tab also needs focus.
   // So, notify always.
   delegate_->WebContentsFocused(web_view->web_contents());
+#else
+  MultiContentsView::OnWebContentsFocused(web_view);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 void BraveMultiContentsView::ExecuteOnEachVisibleContentsView(
     base::RepeatingCallback<void(ContentsWebView*)> callback) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (contents_container_view_for_web_panel_ &&
       contents_container_view_for_web_panel_->GetVisible()) {
     callback.Run(contents_container_view_for_web_panel_->contents_view());
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   MultiContentsView::ExecuteOnEachVisibleContentsView(callback);
 }
 
 int BraveMultiContentsView::GetWebPanelWidth() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!contents_container_view_for_web_panel_ ||
       !contents_container_view_for_web_panel_->GetVisible()) {
     return 0;
   }
 
   return web_panel_width_;
+#else
+  return 0;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 int BraveMultiContentsView::GetWebPanelResizeAreaWidth() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return IsWebPanelVisible() ? kWebPanelResizeAreaWidth : 0;
+#else
+  return 0;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 bool BraveMultiContentsView::IsWebPanelLeading() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   return web_panel_on_left_ != base::i18n::IsRTL();
+#else
+  return false;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 int BraveMultiContentsView::ClampWebPanelWidth(int requested_width,
                                                int host_width) const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (!IsWebPanelVisible()) {
     return 0;
   }
@@ -527,32 +604,41 @@ int BraveMultiContentsView::ClampWebPanelWidth(int requested_width,
       std::max(kMinWebContentsSize,
                host_width - GetWebPanelResizeAreaWidth() - kMinWebContentsSize);
   return std::clamp(requested_width, kMinWebContentsSize, max_width);
+#else
+  return 0;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 ContentsContainerView* BraveMultiContentsView::GetActiveContentsContainerView()
     const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (is_web_panel_active_ && !ignore_web_panel_active_) {
     return contents_container_view_for_web_panel_;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return MultiContentsView::GetActiveContentsContainerView();
 }
 
 ContentsWebView* BraveMultiContentsView::GetActiveContentsView() const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (is_web_panel_active_ && !ignore_web_panel_active_) {
     return contents_container_view_for_web_panel_->contents_view();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return MultiContentsView::GetActiveContentsView();
 }
 
 ContentsContainerView* BraveMultiContentsView::GetContentsContainerViewFor(
     content::WebContents* web_contents) const {
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (is_web_panel_active_ && !ignore_web_panel_active_ &&
       contents_container_view_for_web_panel_->contents_view()->web_contents() ==
           web_contents) {
     return contents_container_view_for_web_panel_;
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   return MultiContentsView::GetContentsContainerViewFor(web_contents);
 }

@@ -5,6 +5,7 @@
 
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//build/config/ui.gni")
 import("//components/vector_icons/vector_icons.gni")
@@ -23,20 +24,23 @@ aggregate_vector_icons("brave_vector_icons") {
     "brave_tooltips_stopwatch.icon",
     "download_unlock.icon",
     "incognito_profile.icon",
-    "sidebar_toolbar_button.icon",
-    "sidebar_toolbar_button_right.icon",
     "user_menu_guest.icon",
     "web_discovery_infobar_close_button.icon",
   ]
 
-  if (toolkit_views) {
+  if (enable_sidebar) {
     sources += [
       "sidebar_edit.icon",
       "sidebar_item_added_check.icon",
       "sidebar_items_down_arrow.icon",
       "sidebar_items_up_arrow.icon",
+      "sidebar_toolbar_button.icon",
+      "sidebar_toolbar_button_right.icon",
       "sidebar_trash.icon",
     ]
+  }
+
+  if (toolkit_views) {
     sources += rebase_path([
                              "leo_monitor.icon",
                              "leo_open_in_tab.icon",

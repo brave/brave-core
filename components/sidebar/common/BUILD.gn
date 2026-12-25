@@ -9,5 +9,7 @@ static_library("common") {
     "features.h",
   ]
 
+  public_deps = [ "//brave/components/sidebar/buildflags" ]
+
   deps = [ "//base" ]
 }

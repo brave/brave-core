@@ -3,7 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+// <if expr="enable_sidebar">
 import '../brave_appearance_page/sidebar.js'
+// </if>
 import '../brave_appearance_page/tabs.js'
 import '../brave_content_page/content.js'
 import '../brave_content_page/playlist.js'
