@@ -6,6 +6,7 @@
 #include "brave/components/brave_wallet/browser/eth_response_parser.h"
 
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "base/test/values_test_util.h"
@@ -677,6 +678,101 @@ TEST(EthResponseParserUnitTest, DecodeGetERC20TokenBalancesEthCallResponse) {
   EXPECT_EQ(
       (*result)[2].value(),
       "0x0000000000000000000000000000000000000000000000000000000000000000");
+}
+
+TEST(EthResponseParserUnitTest, ParseEthSimulateV1) {
+  // Trimmed from a mainnet response. Calls from every block are returned in
+  // order, and fields other than address/topics/data are ignored.
+  auto results = ParseEthSimulateV1(ParseJson(R"({
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": [{
+      "number": "0x194cb34",
+      "calls": [{
+        "returnData": "0x",
+        "logs": [{
+          "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045",
+            "0x000000000000000000000000000000000000000000000000000000000000dead"
+          ],
+          "data": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000",
+          "blockNumber": "0x194cb34",
+          "logIndex": "0x0",
+          "removed": false
+        }],
+        "gasUsed": "0x5208",
+        "status": "0x1"
+      }]
+    }, {
+      "calls": [{
+        "returnData": "0x08c379a0",
+        "logs": [],
+        "gasUsed": "0x8cb9",
+        "status": "0x0",
+        "error": {
+          "code": 3,
+          "message": "execution reverted: transfer amount exceeds balance",
+          "data": "0x08c379a0"
+        }
+      }, {
+        "status": "0x1"
+      }]
+    }]
+  })"));
+  ASSERT_TRUE(results);
+  ASSERT_EQ(results->size(), 3u);
+
+  EXPECT_TRUE((*results)[0].success);
+  EXPECT_EQ((*results)[0].revert_reason, "");
+  EXPECT_EQ((*results)[0].return_data, "0x");
+  ASSERT_EQ((*results)[0].logs.size(), 1u);
+  const Log& log = (*results)[0].logs[0];
+  EXPECT_EQ(log.address, "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
+  EXPECT_EQ(log.topics,
+            (std::vector<std::string>{
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df52"
+                "3b3ef",
+                "0x000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa"
+                "96045",
+                "0x00000000000000000000000000000000000000000000000000000000000"
+                "0dead"}));
+  EXPECT_EQ(
+      log.data,
+      "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000");
+
+  EXPECT_FALSE((*results)[1].success);
+  EXPECT_EQ((*results)[1].revert_reason,
+            "execution reverted: transfer amount exceeds balance");
+  EXPECT_EQ((*results)[1].return_data, "0x08c379a0");
+  EXPECT_TRUE((*results)[1].logs.empty());
+
+  EXPECT_TRUE((*results)[2].success);
+  EXPECT_EQ((*results)[2].return_data, "");
+  EXPECT_TRUE((*results)[2].logs.empty());
+}
+
+TEST(EthResponseParserUnitTest, ParseEthSimulateV1Invalid) {
+  EXPECT_FALSE(ParseEthSimulateV1(base::Value()));
+  EXPECT_FALSE(ParseEthSimulateV1(ParseJson(R"({
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {"code": -32601, "message": "Method not found"}
+  })")));
+  // Missing call status.
+  EXPECT_FALSE(ParseEthSimulateV1(ParseJson(R"({
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": [{"calls": [{"logs": []}]}]
+  })")));
+  // Log without topics.
+  EXPECT_FALSE(ParseEthSimulateV1(ParseJson(R"({
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": [{"calls": [{"status": "0x1",
+                           "logs": [{"address": "0x1", "data": "0x"}]}]}]
+  })")));
 }
 
 }  // namespace brave_wallet::eth

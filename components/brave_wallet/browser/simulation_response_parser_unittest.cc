@@ -7,9 +7,16 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
+#include "base/containers/span.h"
+#include "base/strings/string_util.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/hash_utils.h"
+#include "brave/components/brave_wallet/common/hex_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
@@ -2127,6 +2134,568 @@ TEST(SimulationResponseParserUnitTest, ParseSolanaResponseNotDict) {
   auto simulation_response = solana::ParseSimulationResponse(
       ParseJson(json), "8eekKfUAGSJbq3CdA2TmHb8tKuyzd5gtEas3MYAtXzrT");
   EXPECT_FALSE(simulation_response);
+}
+
+namespace {
+
+constexpr char kAccount[] = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
+constexpr char kOther[] = "0x7a250d5630b4cf539739df2c5dacb4c659f2488d";
+constexpr char kToken[] = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+constexpr char kToken2[] = "0x6b175474e89094c44da98b954eedeac495271d0f";
+constexpr char kWeth[] = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+constexpr char kNft[] = "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d";
+// Where traceTransfers, and EIP-7708 once active, log native transfers.
+constexpr char kTraceTransfersLog[] =
+    "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+constexpr char kEip7708TransferLog[] =
+    "0xfffffffffffffffffffffffffffffffffffffffe";
+constexpr char kZero[] = "0x0000000000000000000000000000000000000000";
+constexpr char kMaxUint256[] =
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+
+using AssetKind = mojom::EvmSimulationAssetKind;
+using ApprovalKind = mojom::EvmSimulationApprovalKind;
+using BalanceChange = mojom::EvmSimulationBalanceChange;
+
+// Computing topics here also checks the hardcoded topic hashes.
+std::string Topic(std::string_view event_signature) {
+  return ToHex(KeccakHash(base::as_byte_span(event_signature)));
+}
+
+// Left-pads a hex value or address to a 32 byte word.
+std::string Word(std::string_view hex) {
+  std::string word;
+  EXPECT_TRUE(PadHexEncodedParameter(hex, &word));
+  return word;
+}
+
+// ABI-encodes static words back to back.
+std::string Words(std::initializer_list<std::string_view> hex_values) {
+  std::string result = "0x";
+  for (auto hex : hex_values) {
+    result += Word(hex).substr(2);
+  }
+  return result;
+}
+
+Log MakeLog(std::string_view address,
+            std::vector<std::string> topics,
+            std::string_view data = "0x") {
+  Log log;
+  log.address = address;
+  log.topics = std::move(topics);
+  log.data = data;
+  return log;
+}
+
+Log TransferLog(std::string_view contract,
+                std::string_view from,
+                std::string_view to,
+                std::string_view amount) {
+  return MakeLog(
+      contract,
+      {Topic("Transfer(address,address,uint256)"), Word(from), Word(to)},
+      Word(amount));
+}
+
+Log ApprovalLog(std::string_view contract,
+                std::string_view owner,
+                std::string_view spender,
+                std::string_view amount) {
+  return MakeLog(
+      contract,
+      {Topic("Approval(address,address,uint256)"), Word(owner), Word(spender)},
+      Word(amount));
+}
+
+EthSimulateV1CallResult Call(std::vector<Log> logs) {
+  EthSimulateV1CallResult call;
+  call.success = true;
+  call.logs = std::move(logs);
+  return call;
+}
+
+// A balance probe that answered `word`, or nullopt for one that failed.
+using ProbeAnswer = std::optional<std::string_view>;
+
+EthSimulateV1CallResult Probe(ProbeAnswer word) {
+  EthSimulateV1CallResult probe;
+  probe.success = word.has_value();
+  probe.return_data = word ? Word(*word) : "0x";
+  return probe;
+}
+
+// The result of `logs` between probes of `assets` that answered `before` and
+// `after`.
+mojom::EvmSimulationResultPtr GetProbedResult(
+    std::vector<Log> logs,
+    const std::vector<EvmSimulationAsset>& assets,
+    const std::vector<ProbeAnswer>& before,
+    const std::vector<ProbeAnswer>& after) {
+  std::vector<EthSimulateV1CallResult> calls;
+  for (auto word : before) {
+    calls.push_back(Probe(word));
+  }
+  calls.push_back(Call(std::move(logs)));
+  for (auto word : after) {
+    calls.push_back(Probe(word));
+  }
+  return evm::ParseEthSimulateV1Result(calls, assets, kAccount);
+}
+
+std::vector<EvmSimulationAsset> GetAssets(std::vector<Log> logs) {
+  return evm::GetEthSimulateV1Assets(Call(std::move(logs)), kAccount);
+}
+
+// The result of `logs` with every probe failing, which leaves native changes
+// and the approvals that come from logs.
+mojom::EvmSimulationResultPtr GetResult(std::vector<Log> logs) {
+  auto assets = GetAssets(logs);
+  const std::vector<ProbeAnswer> failed(assets.size(), std::nullopt);
+  return GetProbedResult(std::move(logs), assets, failed, failed);
+}
+
+template <typename... Ts>
+std::vector<mojom::EvmSimulationBalanceChangePtr> Changes(Ts&&... changes) {
+  std::vector<mojom::EvmSimulationBalanceChangePtr> result;
+  (result.push_back(std::forward<Ts>(changes)), ...);
+  return result;
+}
+
+}  // namespace
+
+// Captured from Uniswap V2 swapExactETHForTokens on mainnet, swapping 0.1 ETH
+// for USDC. The router wraps the ETH, so the user never holds WETH and only
+// USDC is probed.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1EthToTokenSwap) {
+  constexpr char kRouter[] = "0x7a250d5630b4cf539739df2c5dacb4c659f2488d";
+  constexpr char kPair[] = "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc";
+  const std::vector<Log> logs = {
+      TransferLog(kTraceTransfersLog, kAccount, kRouter, "0x16345785d8a0000"),
+      TransferLog(kTraceTransfersLog, kRouter, kWeth, "0x16345785d8a0000"),
+      MakeLog(kWeth, {Topic("Deposit(address,uint256)"), Word(kRouter)},
+              Word("0x16345785d8a0000")),
+      TransferLog(kWeth, kRouter, kPair, "0x16345785d8a0000"),
+      TransferLog(kToken, kPair, kAccount, "0x8c8b727"),
+      MakeLog(kPair, {Topic("Sync(uint112,uint112)")}, Word("0x1"))};
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kToken}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x0"}, {"0x8c8b727"});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->success);
+  EXPECT_EQ(result->balance_changes,
+            Changes(BalanceChange::New(AssetKind::kNative, "", "",
+                                       "0x16345785d8a0000", false),
+                    BalanceChange::New(AssetKind::kErc20, kToken, "",
+                                       "0x8c8b727", true)));
+  EXPECT_TRUE(result->approvals.empty());
+}
+
+// Captured from WETH deposit() on mainnet. WETH emits Deposit, not Transfer.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1WrapNative) {
+  const std::vector<Log> logs = {
+      TransferLog(kTraceTransfersLog, kAccount, kWeth, "0xde0b6b3a7640000"),
+      MakeLog(kWeth, {Topic("Deposit(address,uint256)"), Word(kAccount)},
+              Word("0xde0b6b3a7640000"))};
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kWeth}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x0"}, {"0xde0b6b3a7640000"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->balance_changes,
+            Changes(BalanceChange::New(AssetKind::kNative, "", "",
+                                       "0xde0b6b3a7640000", false),
+                    BalanceChange::New(AssetKind::kErc20, kWeth, "",
+                                       "0xde0b6b3a7640000", true)));
+}
+
+// Shaped like a Sepolia eth_simulateV1 response: with EIP-7708 active, the
+// protocol logs native transfers from 0xff..fe instead.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Eip7708NativeTransfer) {
+  const std::vector<Log> logs = {
+      TransferLog(kEip7708TransferLog, kAccount, kOther, "0x1")};
+  EXPECT_TRUE(GetAssets(logs).empty());
+
+  auto result = GetResult(logs);
+  ASSERT_TRUE(result);
+  EXPECT_EQ(
+      result->balance_changes,
+      Changes(BalanceChange::New(AssetKind::kNative, "", "", "0x1", false)));
+}
+
+// Real native amounts can't overflow, so ones that do mean a broken response.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1NativeOverflowFails) {
+  EXPECT_FALSE(
+      GetResult({TransferLog(kTraceTransfersLog, kOther, kAccount, kMaxUint256),
+                 TransferLog(kTraceTransfersLog, kOther, kAccount, "0x1")}));
+  EXPECT_FALSE(
+      GetResult({TransferLog(kTraceTransfersLog, kAccount, kOther, kMaxUint256),
+                 TransferLog(kTraceTransfersLog, kAccount, kOther, "0x1")}));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1UnwrapNative) {
+  const std::vector<Log> logs = {
+      MakeLog(kWeth, {Topic("Withdrawal(address,uint256)"), Word(kAccount)},
+              Word("0x5")),
+      TransferLog(kTraceTransfersLog, kWeth, kAccount, "0x5")};
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kWeth}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x5"}, {"0x0"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(
+      result->balance_changes,
+      Changes(BalanceChange::New(AssetKind::kNative, "", "", "0x5", true),
+              BalanceChange::New(AssetKind::kErc20, kWeth, "", "0x5", false)));
+}
+
+// Fee-on-transfer and rebasing tokens log amounts that differ from the
+// balance change. The balances win.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1BalancesOverrideLogs) {
+  auto result =
+      GetProbedResult({TransferLog(kToken, kOther, kAccount, "0x64")},
+                      {{AssetKind::kErc20, kToken}}, {"0x0"}, {"0x62"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(
+      result->balance_changes,
+      Changes(BalanceChange::New(AssetKind::kErc20, kToken, "", "0x62", true)));
+}
+
+// Contracts other than WETH emit Deposit(address,uint256) too, and transfers
+// can cancel out. Only a changed balance is shown.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1UnchangedBalanceHidden) {
+  const std::vector<Log> logs = {
+      MakeLog(kToken, {Topic("Deposit(address,uint256)"), Word(kAccount)},
+              Word("0x5")),
+      TransferLog(kToken2, kAccount, kOther, "0x5"),
+      TransferLog(kToken2, kOther, kAccount, "0x5")};
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kToken},
+                                                  {AssetKind::kErc20, kToken2}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x1", "0x7"}, {"0x1", "0x7"});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
+}
+
+// Real tokens always answer balanceOf, so one that doesn't is left out.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1FailedProbeHidesAsset) {
+  constexpr char kToken3[] = "0xdac17f958d2ee523a2206206994597c13d831ec7";
+  auto result = GetProbedResult({},
+                                {{AssetKind::kErc20, kToken},
+                                 {AssetKind::kErc20, kToken2},
+                                 {AssetKind::kErc20, kToken3}},
+                                {std::nullopt, "0x5", "0x5"},
+                                {"0x5", std::nullopt, "0x3"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->balance_changes,
+            Changes(BalanceChange::New(AssetKind::kErc20, kToken3, "", "0x2",
+                                       false)));
+
+  // Return data shorter than a word is no answer either.
+  std::vector<EthSimulateV1CallResult> calls = {Probe("0x1"), Call({}),
+                                                Probe("0x2")};
+  calls[2].return_data = "0x02";
+  result = evm::ParseEthSimulateV1Result(calls, {{AssetKind::kErc20, kToken}},
+                                         kAccount);
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1IgnoresOtherAccounts) {
+  const std::vector<Log> logs = {
+      TransferLog(kToken, kOther, kZero, "0x5"),
+      ApprovalLog(kToken, kOther, kAccount, "0x5"),
+      TransferLog(kTraceTransfersLog, kOther, kZero, "0x5")};
+  EXPECT_TRUE(GetAssets(logs).empty());
+
+  auto result = GetResult(logs);
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
+  EXPECT_TRUE(result->approvals.empty());
+}
+
+// ownerOf reverts for tokens that are not minted yet or burned.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc721) {
+  const std::string topic = Topic("Transfer(address,address,uint256)");
+  const std::vector<Log> logs = {
+      MakeLog(kNft, {topic, Word(kZero), Word(kAccount), Word("0x2a")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kZero), Word("0x3")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kOther), Word("0x7")}),
+      MakeLog(kNft, {topic, Word(kOther), Word(kZero), Word("0x9")}),
+  };
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc721, kNft, 0x2a},
+      {AssetKind::kErc721, kNft, 0x3},
+      {AssetKind::kErc721, kNft, 0x7}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result =
+      GetProbedResult(logs, assets, {std::nullopt, kAccount, kAccount},
+                      {kAccount, std::nullopt, kOther});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(
+      result->balance_changes,
+      Changes(
+          BalanceChange::New(AssetKind::kErc721, kNft, "0x2a", "0x1", true),
+          BalanceChange::New(AssetKind::kErc721, kNft, "0x3", "0x1", false),
+          BalanceChange::New(AssetKind::kErc721, kNft, "0x7", "0x1", false)));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc1155) {
+  constexpr char kMultiToken[] = "0x76be3b62873462d2142405439777e971754e8e77";
+  const std::string single_topic =
+      Topic("TransferSingle(address,address,address,uint256,uint256)");
+  const std::string batch_topic =
+      Topic("TransferBatch(address,address,address,uint256[],uint256[])");
+  // (ids [0x1, 0x2], values [0x3, 0x4])
+  const std::string batch_data =
+      Words({"0x40", "0xa0", "0x2", "0x1", "0x2", "0x2", "0x3", "0x4"});
+  const std::vector<Log> logs = {
+      MakeLog(kMultiToken,
+              {single_topic, Word(kOther), Word(kOther), Word(kAccount)},
+              Words({"0x1", "0x5"})),
+      MakeLog(kMultiToken,
+              {batch_topic, Word(kOther), Word(kAccount), Word(kOther)},
+              batch_data),
+  };
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc1155, kMultiToken, 0x1},
+      {AssetKind::kErc1155, kMultiToken, 0x2}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x3", "0x4"}, {"0x5", "0x0"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->balance_changes,
+            Changes(BalanceChange::New(AssetKind::kErc1155, kMultiToken, "0x1",
+                                       "0x2", true),
+                    BalanceChange::New(AssetKind::kErc1155, kMultiToken, "0x2",
+                                       "0x4", false)));
+}
+
+// Captured from USDC approve(router, max) on mainnet. Allowances are read,
+// since tokens also log Approval when an allowance is spent.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc20Approval) {
+  const std::vector<Log> logs = {
+      ApprovalLog(kToken, kAccount, kOther, kMaxUint256)};
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc20, kToken, 0, kOther}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x0"}, {kMaxUint256});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
+  ASSERT_EQ(result->approvals.size(), 1u);
+  EXPECT_EQ(result->approvals[0],
+            mojom::EvmSimulationApproval::New(ApprovalKind::kErc20, kToken,
+                                              kOther, "", kMaxUint256, true));
+
+  // Approving what is already allowed changes nothing.
+  result = GetProbedResult(logs, assets, {kMaxUint256}, {kMaxUint256});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->approvals.empty());
+
+  // Nor does an allowance that can't be read.
+  result = GetProbedResult(logs, assets, {std::nullopt}, {kMaxUint256});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->approvals.empty());
+}
+
+// Tokens such as OpenZeppelin v4 log Approval with the remaining allowance
+// when a spender calls transferFrom.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1AllowanceSpendIsNotGrant) {
+  const std::vector<Log> logs = {ApprovalLog(kToken, kAccount, kOther, "0x384"),
+                                 TransferLog(kToken, kAccount, kZero, "0x64")};
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc20, kToken, 0, kOther}, {AssetKind::kErc20, kToken}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result =
+      GetProbedResult(logs, assets, {"0x3e8", "0x3e8"}, {"0x384", "0x384"});
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->balance_changes,
+            Changes(BalanceChange::New(AssetKind::kErc20, kToken, "", "0x64",
+                                       false)));
+  EXPECT_TRUE(result->approvals.empty());
+
+  // Spending all of it is no revoke either.
+  result = GetProbedResult(logs, assets, {"0x64", "0x64"}, {"0x0", "0x0"});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->approvals.empty());
+}
+
+// permit followed by transferFrom can log just the grant and the transfer,
+// and leaves the rest of the grant.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1PermitThenTransferFrom) {
+  const std::vector<Log> logs = {ApprovalLog(kToken, kAccount, kOther, "0x3e8"),
+                                 TransferLog(kToken, kAccount, kOther, "0x64")};
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc20, kToken, 0, kOther}, {AssetKind::kErc20, kToken}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result =
+      GetProbedResult(logs, assets, {"0x0", "0x3e8"}, {"0x384", "0x384"});
+  ASSERT_TRUE(result);
+  ASSERT_EQ(result->approvals.size(), 1u);
+  EXPECT_EQ(result->approvals[0],
+            mojom::EvmSimulationApproval::New(ApprovalKind::kErc20, kToken,
+                                              kOther, "", "0x384", true));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc20Revoke) {
+  const std::vector<Log> logs = {ApprovalLog(kToken, kAccount, kOther, "0x0")};
+  const std::vector<EvmSimulationAsset> assets = {
+      {AssetKind::kErc20, kToken, 0, kOther}};
+  EXPECT_EQ(GetAssets(logs), assets);
+
+  auto result = GetProbedResult(logs, assets, {"0x5"}, {"0x0"});
+  ASSERT_TRUE(result);
+  ASSERT_EQ(result->approvals.size(), 1u);
+  EXPECT_EQ(result->approvals[0],
+            mojom::EvmSimulationApproval::New(ApprovalKind::kErc20, kToken,
+                                              kOther, "", "0x0", true));
+}
+
+// An ERC-721 token has one approved address, which approving the zero address
+// clears, and so does a transfer, which not every token logs.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Erc721ApprovalFinalState) {
+  const std::string topic = Topic("Approval(address,address,uint256)");
+  auto result = GetResult({
+      MakeLog(kNft, {topic, Word(kAccount), Word(kOther), Word("0x8")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kToken2), Word("0x8")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kOther), Word("0x9")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kZero), Word("0x9")}),
+      MakeLog(kNft, {Topic("Transfer(address,address,uint256)"), Word(kAccount),
+                     Word(kToken2), Word("0x9")}),
+      MakeLog(kNft, {topic, Word(kAccount), Word(kOther), Word("0xa")}),
+      MakeLog(kNft, {Topic("Transfer(address,address,uint256)"), Word(kAccount),
+                     Word(kOther), Word("0xa")}),
+  });
+
+  ASSERT_TRUE(result);
+  ASSERT_EQ(result->approvals.size(), 1u);
+  EXPECT_EQ(result->approvals[0],
+            mojom::EvmSimulationApproval::New(ApprovalKind::kErc721, kNft,
+                                              kToken2, "0x8", "", true));
+}
+
+TEST(SimulationResponseParserUnitTest,
+     EthSimulateV1ApprovalForAllKeepsFinalState) {
+  const std::string topic = Topic("ApprovalForAll(address,address,bool)");
+  auto result = GetResult(
+      {MakeLog(kNft, {topic, Word(kAccount), Word(kOther)}, Word("0x1")),
+       MakeLog(kNft, {topic, Word(kAccount), Word(kOther)}, Word("0x0"))});
+
+  ASSERT_TRUE(result);
+  ASSERT_EQ(result->approvals.size(), 1u);
+  EXPECT_EQ(result->approvals[0],
+            mojom::EvmSimulationApproval::New(ApprovalKind::kApprovalForAll,
+                                              kNft, kOther, "", "", false));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1Reverted) {
+  EthSimulateV1CallResult reverted;
+  reverted.revert_reason = "execution reverted";
+  reverted.logs.push_back(TransferLog(kToken, kOther, kAccount, "0x5"));
+
+  // The transaction can also revert between the probes, when the chain moved
+  // on since it was first simulated.
+  for (size_t asset_count : {0u, 1u}) {
+    SCOPED_TRACE(asset_count);
+    std::vector<EthSimulateV1CallResult> calls(2 * asset_count + 1,
+                                               Probe("0x1"));
+    calls[asset_count] = reverted;
+    std::vector<EvmSimulationAsset> assets(asset_count,
+                                           {AssetKind::kErc20, kToken});
+    auto result = evm::ParseEthSimulateV1Result(calls, assets, kAccount);
+
+    ASSERT_TRUE(result);
+    EXPECT_FALSE(result->success);
+    EXPECT_EQ(result->revert_reason, "execution reverted");
+    EXPECT_TRUE(result->balance_changes.empty());
+    EXPECT_TRUE(result->approvals.empty());
+  }
+}
+
+// The chain can move on between the two simulations, so that the transaction
+// changes an asset that the first one didn't, such as the next NFT of a mint.
+TEST(SimulationResponseParserUnitTest, EthSimulateV1UnprobedAssetFails) {
+  const std::vector<Log> logs = {
+      MakeLog(kNft, {Topic("Transfer(address,address,uint256)"), Word(kZero),
+                     Word(kAccount), Word("0x2b")}),
+  };
+  EXPECT_FALSE(GetProbedResult(logs, {{AssetKind::kErc721, kNft, 0x2a}},
+                               {std::nullopt}, {kAccount}));
+  EXPECT_FALSE(GetProbedResult(logs, {}, {}, {}));
+  EXPECT_TRUE(GetProbedResult(logs, {{AssetKind::kErc721, kNft, 0x2b}},
+                              {std::nullopt}, {kAccount}));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1WrongShape) {
+  const std::vector<EvmSimulationAsset> assets = {{AssetKind::kErc20, kToken}};
+  EXPECT_FALSE(evm::ParseEthSimulateV1Result({}, {}, kAccount));
+  EXPECT_FALSE(evm::ParseEthSimulateV1Result({Call({})}, assets, kAccount));
+  EXPECT_FALSE(evm::ParseEthSimulateV1Result(
+      {Probe("0x1"), Call({}), Probe("0x1"), Probe("0x1")}, assets, kAccount));
+}
+
+TEST(SimulationResponseParserUnitTest,
+     EthSimulateV1AddressesAreCaseInsensitive) {
+  auto assets = evm::GetEthSimulateV1Assets(
+      Call({TransferLog(base::ToUpperASCII(kToken), kOther, kAccount, "0x5")}),
+      base::ToLowerASCII(kAccount));
+  EXPECT_EQ(assets,
+            (std::vector<EvmSimulationAsset>{{AssetKind::kErc20, kToken}}));
+
+  std::vector<EthSimulateV1CallResult> calls = {Call({TransferLog(
+      base::ToUpperASCII(kTraceTransfersLog), kOther, kAccount, "0x5")})};
+  auto result =
+      evm::ParseEthSimulateV1Result(calls, {}, base::ToUpperASCII(kAccount));
+  ASSERT_TRUE(result);
+  EXPECT_EQ(
+      result->balance_changes,
+      Changes(BalanceChange::New(AssetKind::kNative, "", "", "0x5", true)));
+}
+
+TEST(SimulationResponseParserUnitTest, EthSimulateV1MalformedLogsSkipped) {
+  auto assets = GetAssets(
+      {MakeLog(kToken, {}, Word("0x1")),
+       MakeLog(
+           kToken,
+           {Topic("Transfer(address,address,uint256)"), "0x1", Word(kAccount)},
+           Word("0x1")),
+       MakeLog(kToken, {Topic("Deposit(address,uint256)")}, Word("0x1")),
+       MakeLog(kNft, {Topic("Transfer(address,address,uint256)"), Word(kOther),
+                      Word(kAccount), "0xzz"}),
+       MakeLog(kNft,
+               {Topic("TransferSingle(address,address,address,uint256,"
+                      "uint256)"),
+                Word(kOther), Word(kOther), Word(kAccount)},
+               "0x1"),
+       MakeLog(
+           kToken,
+           {Topic("Approval(address,address,uint256)"), Word(kAccount), "0x1"},
+           Word("0x1")),
+       TransferLog(kToken2, kOther, kAccount, "0x2")});
+  EXPECT_EQ(assets,
+            (std::vector<EvmSimulationAsset>{{AssetKind::kErc20, kToken2}}));
+}
+
+// Token balances are read, so a token Transfer whose value can't be decoded
+// still names the token. A native one is left out, since its value is the
+// change.
+TEST(SimulationResponseParserUnitTest,
+     EthSimulateV1TransferValueOnlyForNative) {
+  const std::string topic = Topic("Transfer(address,address,uint256)");
+  EXPECT_EQ(GetAssets({MakeLog(kToken, {topic, Word(kOther), Word(kAccount)},
+                               "0xzz")}),
+            (std::vector<EvmSimulationAsset>{{AssetKind::kErc20, kToken}}));
+
+  auto result = GetResult({MakeLog(
+      kTraceTransfersLog, {topic, Word(kOther), Word(kAccount)}, "0xzz")});
+  ASSERT_TRUE(result);
+  EXPECT_TRUE(result->balance_changes.empty());
 }
 
 }  // namespace brave_wallet
