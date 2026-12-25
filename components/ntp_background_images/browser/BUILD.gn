@@ -32,6 +32,8 @@ static_library("browser") {
     "sponsored_content/site/ntp_sponsored_sites_data.h",
     "sponsored_content/site/sponsored_sites_provider.cc",
     "sponsored_content/site/sponsored_sites_provider.h",
+    "sponsored_content/site/sponsored_sites_top_sites_util.cc",
+    "sponsored_content/site/sponsored_sites_top_sites_util.h",
     "switches.h",
     "url_constants.h",
     "view_counter_model.cc",
@@ -172,6 +174,7 @@ source_set("unit_tests") {
     "sponsored_content/new_tab_takeover/ntp_sponsored_content_data_unittest.cc",
     "sponsored_content/ntp_sponsored_content_source_util_unittest.cc",
     "sponsored_content/site/ntp_sponsored_sites_data_unittest.cc",
+    "sponsored_content/site/sponsored_sites_top_sites_util_unittest.cc",
     "view_counter_model_unittest.cc",
     "wallpapers/ntp_wallpaper_provider_util_unittest.cc",
   ]
