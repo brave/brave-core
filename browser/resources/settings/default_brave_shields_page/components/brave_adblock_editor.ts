@@ -5,15 +5,17 @@
 
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 
-import {PrefServiceObserverMixin} from '../../pref_service_observer_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PrefServiceObserverMixin } from '../../pref_service_observer_mixin.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../../base_mixin.js'
+import { BaseMixin } from '../../base_mixin.js'
 
-import {getTemplate} from './brave_adblock_editor.html.js'
+import { getTemplate } from './brave_adblock_editor.html.js'
 
-const AdBlockFiltersEditorBase = PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement)))
+const AdBlockFiltersEditorBase = PrefServiceObserverMixin(
+  I18nMixin(BaseMixin(PolymerElement)),
+)
 
 class AdBlockFiltersEditor extends AdBlockFiltersEditorBase {
   static get is() {
@@ -27,14 +29,14 @@ class AdBlockFiltersEditor extends AdBlockFiltersEditorBase {
   static get properties() {
     return {
       value: {
-        type: String
+        type: String,
       },
-      developerModePref_: Object
+      developerModePref_: Object,
     }
   }
 
-  private declare value: string
-  private declare developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
+  declare private value: string
+  declare private developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
 
   override connectedCallback() {
     super.connectedCallback()

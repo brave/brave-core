@@ -3,22 +3,25 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
-import {ChooserType, ContentSettingsTypes} from '../site_settings/constants.js';
+import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import {
+  ChooserType,
+  ContentSettingsTypes,
+} from '../site_settings/constants.js'
 
-import {getTemplate} from './site_settings_shields.html.js';
+import { getTemplate } from './site_settings_shields.html.js'
 
-const SiteSettingsShieldsPageElementBase = SettingsViewMixin(PolymerElement);
+const SiteSettingsShieldsPageElementBase = SettingsViewMixin(PolymerElement)
 
 export class SiteSettingsShieldsPageElement extends SiteSettingsShieldsPageElementBase {
   static get is() {
-    return 'site-settings-shields-page';
+    return 'site-settings-shields-page'
   }
 
   static get template() {
-    return getTemplate();
+    return getTemplate()
   }
 
   static get properties() {
@@ -28,19 +31,22 @@ export class SiteSettingsShieldsPageElement extends SiteSettingsShieldsPageEleme
         type: Object,
         value: ContentSettingsTypes,
       },
-    };
+    }
   }
 
   // SettingsViewMixin implementation.
   override focusBackButton() {
-    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton();
+    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton()
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'site-settings-shields-page': SiteSettingsShieldsPageElement;
+    'site-settings-shields-page': SiteSettingsShieldsPageElement
   }
 }
 
-customElements.define(SiteSettingsShieldsPageElement.is, SiteSettingsShieldsPageElement);
+customElements.define(
+  SiteSettingsShieldsPageElement.is,
+  SiteSettingsShieldsPageElement,
+)

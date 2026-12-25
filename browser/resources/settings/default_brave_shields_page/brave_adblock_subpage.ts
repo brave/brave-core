@@ -7,33 +7,30 @@ import './components/brave_adblock_editor.js'
 import './components/brave_adblock_scriptlet_list.js'
 import './components/brave_adblock_subscribe_dropdown.js'
 
-import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import type {
-  DomRepeatEvent
-} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {
-  PolymerElement
-} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PrefServiceObserverMixin } from '../pref_service_observer_mixin.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import type { DomRepeatEvent } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../base_mixin.js'
+import { BaseMixin } from '../base_mixin.js'
 
 import {
   BraveAdblockBrowserProxy,
   BraveAdblockBrowserProxyImpl,
   FilterList,
   Scriptlet,
-  SubscriptionInfo
+  SubscriptionInfo,
 } from './brave_adblock_browser_proxy.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
+import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
 
-import {getTemplate} from './brave_adblock_subpage.html.js'
+import { getTemplate } from './brave_adblock_subpage.html.js'
 
-import {loadTimeData} from '../i18n_setup.js'
+import { loadTimeData } from '../i18n_setup.js'
 
 const AdBlockSubpageBase = SettingsViewMixin(
-  PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement))))
+  PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement))),
+)
 
 class AdBlockSubpage extends AdBlockSubpageBase {
   static get is() {
@@ -53,31 +50,31 @@ class AdBlockSubpage extends AdBlockSubpageBase {
       listsUpdatingState_: String,
       hasListExpanded_: {
         type: Boolean,
-        value: false
+        value: false,
       },
       shouldShowCustomFilters_: Boolean,
       shouldShowCustomScriptlets_: Boolean,
       customScriptlets_: Array,
-      developerModePref_: Object
+      developerModePref_: Object,
     }
   }
 
   static get observers() {
     return [
-      'updateState_(developerModePref_.value, customFilters_, customScriptlets_)'
+      'updateState_(developerModePref_.value, customFilters_, customScriptlets_)',
     ]
   }
 
-  private declare filterList_: FilterList[]
-  private declare subscriptionList_: SubscriptionInfo[]
-  private declare customFilters_: string
-  private declare subscribeUrl_: string
-  private declare listsUpdatingState_: string
-  private declare hasListExpanded_: boolean
-  private declare shouldShowCustomFilters_: boolean
-  private declare shouldShowCustomScriptlets_: boolean
-  private declare customScriptlets_: Scriptlet[]
-  private declare developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
+  declare private filterList_: FilterList[]
+  declare private subscriptionList_: SubscriptionInfo[]
+  declare private customFilters_: string
+  declare private subscribeUrl_: string
+  declare private listsUpdatingState_: string
+  declare private hasListExpanded_: boolean
+  declare private shouldShowCustomFilters_: boolean
+  declare private shouldShowCustomScriptlets_: boolean
+  declare private customScriptlets_: Scriptlet[]
+  declare private developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
 
   private browserProxy_: BraveAdblockBrowserProxy =
     BraveAdblockBrowserProxyImpl.getInstance()
@@ -93,15 +90,15 @@ class AdBlockSubpage extends AdBlockSubpageBase {
 
     this.listsUpdatingState_ = ''
 
-    this.browserProxy_.getRegionalLists().then(value => {
+    this.browserProxy_.getRegionalLists().then((value) => {
       this.filterList_ = value
     })
 
-    this.browserProxy_.getListSubscriptions().then(value => {
+    this.browserProxy_.getListSubscriptions().then((value) => {
       this.subscriptionList_ = value
     })
 
-    this.browserProxy_.getCustomFilters().then(value => {
+    this.browserProxy_.getCustomFilters().then((value) => {
       this.customFilters_ = value
     })
 
@@ -110,14 +107,16 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     })
 
     this.browserProxy_.addWebUiListener(
-      'brave_adblock.onGetListSubscriptions', (value: SubscriptionInfo[]) => {
+      'brave_adblock.onGetListSubscriptions',
+      (value: SubscriptionInfo[]) => {
         this.subscriptionList_ = value
-    })
+      },
+    )
     this.browserProxy_.addWebUiListener(
       'brave_adblock.onCustomFiltersChanged',
       (value: string) => {
         this.customFilters_ = value
-      }
+      },
     )
     this.browserProxy_.addWebUiListener(
       'brave_adblock.onCustomResourcesChanged',
@@ -132,17 +131,17 @@ class AdBlockSubpage extends AdBlockSubpageBase {
   private updateState_(
     devMode: boolean,
     customFilters: string,
-    customScriptlets: Scriptlet[]
+    customScriptlets: Scriptlet[],
   ) {
     this.shouldShowCustomScriptlets_ =
-      devMode !== undefined &&
-      customScriptlets !== undefined &&
-      (customScriptlets.length > 0 || devMode)
+      devMode !== undefined
+      && customScriptlets !== undefined
+      && (customScriptlets.length > 0 || devMode)
 
     this.shouldShowCustomFilters_ =
-      devMode !== undefined &&
-      customFilters !== undefined &&
-      (customFilters.trim().length > 0 || devMode)
+      devMode !== undefined
+      && customFilters !== undefined
+      && (customFilters.trim().length > 0 || devMode)
   }
 
   private handleShowList_() {
@@ -158,11 +157,14 @@ class AdBlockSubpage extends AdBlockSubpageBase {
 
     this.listsUpdatingState_ = 'updating'
 
-    this.browserProxy_.updateFilterLists().then(() => {
-      this.listsUpdatingState_ = 'updated'
-    }, () => {
-      this.listsUpdatingState_ = 'failed'
-    })
+    this.browserProxy_.updateFilterLists().then(
+      () => {
+        this.listsUpdatingState_ = 'updated'
+      },
+      () => {
+        this.listsUpdatingState_ = 'failed'
+      },
+    )
   }
 
   private searchListBy_(title: string) {
@@ -174,8 +176,10 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     return (item: FilterList) => {
       this.hasListExpanded_ = true
       title = title.toLowerCase()
-      return (item.title?.toLowerCase().includes(title) ||
-              item.desc?.toLowerCase().includes(title))
+      return (
+        item.title?.toLowerCase().includes(title)
+        || item.desc?.toLowerCase().includes(title)
+      )
     }
   }
 
@@ -185,11 +189,13 @@ class AdBlockSubpage extends AdBlockSubpageBase {
   }
 
   private handleSubscribeUrlItemItemToggle_(
-    e: DomRepeatEvent<SubscriptionInfo>)
-  {
+    e: DomRepeatEvent<SubscriptionInfo>,
+  ) {
     const subscriptionInfo = e.model.item
     this.browserProxy_.setSubscriptionEnabled(
-      subscriptionInfo.subscription_url, subscriptionInfo.enabled)
+      subscriptionInfo.subscription_url,
+      subscriptionInfo.enabled,
+    )
   }
 
   private onKeyUp_(e: KeyboardEvent) {
@@ -212,25 +218,25 @@ class AdBlockSubpage extends AdBlockSubpageBase {
   }
 
   private handleUpdateSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
+    e: Event & { model: { item: SubscriptionInfo } },
+  ) {
     this.browserProxy_.updateSubscription(e.model.item.subscription_url)
   }
 
   private handleDeleteSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
+    e: Event & { model: { item: SubscriptionInfo } },
+  ) {
     this.browserProxy_.deleteSubscription(e.model.item.subscription_url)
   }
 
   private handleViewSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
+    e: Event & { model: { item: SubscriptionInfo } },
+  ) {
     this.browserProxy_.viewSubscription(e.model.item.subscription_url)
   }
 
   private getStringHtml_(id: string, link: string) {
-    return this.i18nAdvanced(id, { substitutions: [ link ]})
+    return this.i18nAdvanced(id, { substitutions: [link] })
   }
 
   private isEqual_(lhs: unknown, rhs: unknown) {
@@ -238,13 +244,17 @@ class AdBlockSubpage extends AdBlockSubpageBase {
   }
 
   private isFailedUpdate_(item: SubscriptionInfo) {
-    return item.last_successful_update_attempt !== 0 &&
-           item.last_successful_update_attempt !== item.last_update_attempt
+    return (
+      item.last_successful_update_attempt !== 0
+      && item.last_successful_update_attempt !== item.last_update_attempt
+    )
   }
 
   private isLastAttemptFailed_(item: SubscriptionInfo) {
-    return item.last_successful_update_attempt !== 0 &&
-           item.last_successful_update_attempt === item.last_update_attempt
+    return (
+      item.last_successful_update_attempt !== 0
+      && item.last_successful_update_attempt === item.last_update_attempt
+    )
   }
 }
 

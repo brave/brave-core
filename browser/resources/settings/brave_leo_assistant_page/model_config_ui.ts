@@ -31,33 +31,33 @@ export class ModelConfigUI extends ModelConfigUIBase {
   static get properties() {
     return {
       label: {
-        type: String
+        type: String,
       },
       modelRequestName: {
-        type: String
+        type: String,
       },
       contextSize: {
-        type: Number
+        type: Number,
       },
       modelSystemPrompt: {
         type: String,
-        value: ''
+        value: '',
       },
       promptTokensEstimate: {
         type: Number,
-        value: 0
+        value: 0,
       },
       promptTokensEstimateString: {
         type: String,
-        value: ''
+        value: '',
       },
       endpointUrl: {
         type: String,
-        value: ''
+        value: '',
       },
       apiKey: {
         type: String,
-        value: ''
+        value: '',
       },
       isUrlInvalid: {
         type: Boolean,
@@ -73,30 +73,30 @@ export class ModelConfigUI extends ModelConfigUIBase {
       },
       invalidUrlErrorMessage: {
         type: String,
-        value: ''
+        value: '',
       },
       modelItem: {
         type: Object,
         value: null,
         notify: true,
-        observer: 'onModelItemChange_'
+        observer: 'onModelItemChange_',
       },
       isEditing_: {
         type: Boolean,
         value: false,
         readOnly: true,
-        computed: 'computeIsEditing_(modelItem)'
+        computed: 'computeIsEditing_(modelItem)',
       },
       buttonLabel_: {
         type: String,
-        computed: 'computeButtonLabel_(isEditing_)'
+        computed: 'computeButtonLabel_(isEditing_)',
       },
-      hasVisionSupport : {
-        type: Boolean
+      hasVisionSupport: {
+        type: Boolean,
       },
       supportsTools: {
-        type: Boolean
-      }
+        type: Boolean,
+      },
     }
   }
 
@@ -159,8 +159,8 @@ export class ModelConfigUI extends ModelConfigUIBase {
           longConversationWarningCharacterLimit: -1,
           modelSystemPrompt: this.modelSystemPrompt,
           endpoint: this.endpointUrl,
-          apiKey: this.apiKey
-        }
+          apiKey: this.apiKey,
+        },
       },
       key: modelKey,
       displayName: this.label,
@@ -172,9 +172,9 @@ export class ModelConfigUI extends ModelConfigUIBase {
       isSuggestedModel: false,
       isNearModel: false,
       supportsPrivateInference: false,
-    };
+    }
 
-    this.fire('save', {modelConfig})
+    this.fire('save', { modelConfig })
   }
 
   handleCloseClick_() {
@@ -190,7 +190,7 @@ export class ModelConfigUI extends ModelConfigUIBase {
   }
 
   onModelSystemPromptChange_(e: LeoInputEvent) {
-    this.modelSystemPrompt = e.value;
+    this.modelSystemPrompt = e.value
   }
 
   onContextSizeChange_(e: LeoInputEvent) {
@@ -216,12 +216,12 @@ export class ModelConfigUI extends ModelConfigUIBase {
       charsLength = this.modelSystemPrompt.length
     }
 
-    tokensLength = charsLength > 0 ? Math.ceil(charsLength/4) : 0;
+    tokensLength = charsLength > 0 ? Math.ceil(charsLength / 4) : 0
 
     this.promptTokensEstimate = tokensLength
     this.promptTokensEstimateString = this.i18n(
       'braveLeoAssistantTokensCount',
-      this.promptTokensEstimate
+      this.promptTokensEstimate,
     )
   }
 
@@ -235,10 +235,12 @@ export class ModelConfigUI extends ModelConfigUIBase {
 
   private saveEnabled_() {
     // Make sure all required fields are filled
-    return !!this.label?.trim()
-        && !!this.modelRequestName?.trim()
-        && !!this.endpointUrl?.trim()
-        && !this.isUrlInvalid
+    return (
+      !!this.label?.trim()
+      && !!this.modelRequestName?.trim()
+      && !!this.endpointUrl?.trim()
+      && !this.isUrlInvalid
+    )
   }
 
   private checkEndpointValidity_() {
@@ -248,30 +250,29 @@ export class ModelConfigUI extends ModelConfigUIBase {
         isValid: boolean
         isValidAsPrivateEndpoint: boolean
         isValidDueToPrivateIPsFeature: boolean
-      }>('validateModelEndpoint', { url })
-        .then((response) => {
-          this.isUrlInvalid = !response.isValid
-          this.isValidAsPrivateEndpoint = response.isValidAsPrivateEndpoint
-          this.shouldShowUnsafeEndpointLabel =
-            response.isValidDueToPrivateIPsFeature
-          this.invalidUrlErrorMessage =
-            this.i18n('braveLeoAssistantEndpointError')
-        })
+      }>('validateModelEndpoint', { url }).then((response) => {
+        this.isUrlInvalid = !response.isValid
+        this.isValidAsPrivateEndpoint = response.isValidAsPrivateEndpoint
+        this.shouldShowUnsafeEndpointLabel =
+          response.isValidDueToPrivateIPsFeature
+        this.invalidUrlErrorMessage = this.i18n(
+          'braveLeoAssistantEndpointError',
+        )
+      })
     }
   }
 
   private onModelItemChange_(newValue: mojom.Model | null) {
     if (newValue?.options.customModelOptions) {
-      this.label = newValue.displayName;
+      this.label = newValue.displayName
       this.modelRequestName =
-        newValue.options.customModelOptions.modelRequestName;
-      this.contextSize =
-        newValue.options.customModelOptions.contextSize;
-      this.endpointUrl = newValue.options.customModelOptions.endpoint;
-      this.apiKey = newValue.options.customModelOptions.apiKey;
+        newValue.options.customModelOptions.modelRequestName
+      this.contextSize = newValue.options.customModelOptions.contextSize
+      this.endpointUrl = newValue.options.customModelOptions.endpoint
+      this.apiKey = newValue.options.customModelOptions.apiKey
       this.modelSystemPrompt =
-        newValue.options.customModelOptions.modelSystemPrompt;
-      this.hasVisionSupport = newValue.visionSupport;
+        newValue.options.customModelOptions.modelSystemPrompt
+      this.hasVisionSupport = newValue.visionSupport
       this.supportsTools = newValue.supportsTools
     }
     this.constructTokenEstimateString_()

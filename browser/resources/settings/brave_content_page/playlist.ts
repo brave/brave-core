@@ -10,40 +10,44 @@ import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
 import { getTemplate } from './playlist.html.js'
 
 const BravePlaylistPageBase = WebUiListenerMixin(
-  I18nMixin(PrefServiceObserverMixin(PolymerElement))
+  I18nMixin(PrefServiceObserverMixin(PolymerElement)),
 )
 
 /**
  * 'setting-brave-content-playlist' is the settings page containing settings for Playlist
  */
 class SettingsBraveContentPlaylistElement extends BravePlaylistPageBase {
-  static get is () {
+  static get is() {
     return 'settings-brave-content-playlist'
   }
 
-  static get template () {
+  static get template() {
     return getTemplate()
   }
 
-  static get properties () {
+  static get properties() {
     return {
       playlistEnabledPref_: Object,
     }
   }
 
-  private declare playlistEnabledPref_:
-      chrome.settingsPrivate.PrefObject<boolean> | undefined
+  declare private playlistEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
 
-  override connectedCallback () {
+  override connectedCallback() {
     super.connectedCallback()
     this.mirrorPref('brave.playlist.enabled', 'playlistEnabledPref_')
   }
 
-  private isPlaylistManaged_(
-      pref: chrome.settingsPrivate.PrefObject): boolean {
-    return pref &&
-        pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED;
+  private isPlaylistManaged_(pref: chrome.settingsPrivate.PrefObject): boolean {
+    return (
+      pref && pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED
+    )
   }
 }
 
-customElements.define(SettingsBraveContentPlaylistElement.is, SettingsBraveContentPlaylistElement)
+customElements.define(
+  SettingsBraveContentPlaylistElement.is,
+  SettingsBraveContentPlaylistElement,
+)

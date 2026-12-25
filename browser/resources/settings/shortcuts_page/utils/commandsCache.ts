@@ -8,14 +8,15 @@ import {
   CommandsListenerInterface,
   CommandsListenerReceiver,
   CommandsService,
-  CommandsServiceRemote
+  CommandsServiceRemote,
 } from 'gen/brave/components/commands/common/commands.mojom.m.js'
 
 export const api = CommandsService.getRemote()
 
 export class CommandsCache
   extends EntityCachingWrapper<Command>
-  implements CommandsListenerInterface {
+  implements CommandsListenerInterface
+{
   private receiver = new CommandsListenerReceiver(this)
   private controller: CommandsServiceRemote
 
@@ -26,21 +27,21 @@ export class CommandsCache
 
     if (process.env.NODE_ENV !== 'test') {
       this.controller.addCommandsListener(
-        this.receiver.$.bindNewPipeAndPassRemote()
+        this.receiver.$.bindNewPipeAndPassRemote(),
       )
     }
   }
 
   assignAccelerator(
     commandId: number,
-    accelerator: { codes: string; keys: string }
+    accelerator: { codes: string; keys: string },
   ) {
     this.notifyChanged({
       ...this.cache,
       [commandId]: {
         ...this.cache[commandId],
-        accelerators: [...this.cache[commandId].accelerators, accelerator]
-      }
+        accelerators: [...this.cache[commandId].accelerators, accelerator],
+      },
     })
     this.controller.assignAcceleratorToCommand(commandId, accelerator.codes)
   }
@@ -48,11 +49,11 @@ export class CommandsCache
   unassignAccelerator(commandId: number, accelerator: string) {
     const command = { ...this.cache[commandId] }
     command.accelerators = command.accelerators.filter(
-      (a) => a.codes !== accelerator
+      (a) => a.codes !== accelerator,
     )
     this.notifyChanged({
       ...this.cache,
-      [commandId]: command
+      [commandId]: command,
     })
 
     this.controller.unassignAcceleratorFromCommand(commandId, accelerator)
@@ -63,10 +64,10 @@ export class CommandsCache
   }
 
   resetAll() {
-    this.controller.resetAccelerators();
+    this.controller.resetAccelerators()
   }
 
   getKeyFromCode(code: string): Promise<string> {
-    return this.controller.getKeyFromCode(code).then(c => c.key)
+    return this.controller.getKeyFromCode(code).then((c) => c.key)
   }
 }

@@ -10,40 +10,46 @@ import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
 import { getTemplate } from './speedreader.html.js'
 
 const SpeedreaderBase = WebUiListenerMixin(
-  I18nMixin(PrefServiceObserverMixin(PolymerElement))
+  I18nMixin(PrefServiceObserverMixin(PolymerElement)),
 )
 
 /**
  * 'settings-content-speedreader' is the settings page containing settings for Speedreader
  */
 class SettingsBraveContentSpeedreaderElement extends SpeedreaderBase {
-  static get is () {
+  static get is() {
     return 'settings-brave-content-speedreader'
   }
 
-  static get template () {
+  static get template() {
     return getTemplate()
   }
 
-  static get properties () {
+  static get properties() {
     return {
       featureEnabledPref_: Object,
     }
   }
 
-  private declare featureEnabledPref_:
-      chrome.settingsPrivate.PrefObject<boolean> | undefined
+  declare private featureEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
 
-  override connectedCallback () {
+  override connectedCallback() {
     super.connectedCallback()
     this.mirrorPref('brave.speedreader.feature_enabled', 'featureEnabledPref_')
   }
 
   private isSpeedreaderFeatureManaged_(
-      pref: chrome.settingsPrivate.PrefObject): boolean {
-    return pref &&
-        pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED;
+    pref: chrome.settingsPrivate.PrefObject,
+  ): boolean {
+    return (
+      pref && pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED
+    )
   }
 }
 
-customElements.define(SettingsBraveContentSpeedreaderElement.is, SettingsBraveContentSpeedreaderElement)
+customElements.define(
+  SettingsBraveContentSpeedreaderElement.is,
+  SettingsBraveContentSpeedreaderElement,
+)

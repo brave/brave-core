@@ -9,7 +9,7 @@
  * let it be affected by any of the conditional templating upstairs.
  */
 
-import { loadTimeData } from "chrome://resources/js/load_time_data.js"
+import { loadTimeData } from 'chrome://resources/js/load_time_data.js'
 
 // Unfortunately, our current WebPack build does not support ESModule output and
 // it expects loadTimeData to be on the globalThis. The settings page has been
@@ -21,13 +21,12 @@ class ShortcutsPage extends HTMLElement {
   connectedCallback() {
     this.attachShadow({ mode: 'open' })
 
-
     const bundlePath = '/commands.bundle.js'
     import(bundlePath)
       .then(({ mount }) => {
         mount(this.shadowRoot)
       })
-      .catch(() => { })
+      .catch(() => {})
   }
 }
 

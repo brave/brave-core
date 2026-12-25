@@ -17,27 +17,31 @@ import '../icons.html.js'
 
 import { getTemplate } from './brave_clear_browsing_data_on_exit_page.html.js'
 import { BrowsingDataType } from '../clear_browsing_data_dialog/clear_browsing_data_browser_proxy.js'
-import { ALL_BROWSING_DATATYPES_LIST, BrowsingDataTypeOption, getDataTypeLabel, getDataTypePrefName } from '../clear_browsing_data_dialog/clear_browsing_data_dialog.js'
+import {
+  ALL_BROWSING_DATATYPES_LIST,
+  BrowsingDataTypeOption,
+  getDataTypeLabel,
+  getDataTypePrefName,
+} from '../clear_browsing_data_dialog/clear_browsing_data_dialog.js'
 
 /**
  * Returns the pref name for clearing data on exit.
  * Reuses Chromium's getDataTypePrefName and appends '_on_exit' suffix.
  */
 function getDataTypePrefNameOnExit(datatypes: BrowsingDataType) {
-  return getDataTypePrefName(datatypes) + '_on_exit';
+  return getDataTypePrefName(datatypes) + '_on_exit'
 }
 
 export interface SettingsBraveClearBrowsingDataOnExitPageElement {
   $: {
-    checkboxContainer: HTMLElement,
+    checkboxContainer: HTMLElement
   }
 }
 
 const SettingsBraveClearBrowsingDataOnExitPageElementBase =
   BaseMixin(PolymerElement)
 
-export class SettingsBraveClearBrowsingDataOnExitPageElement
-  extends SettingsBraveClearBrowsingDataOnExitPageElementBase {
+export class SettingsBraveClearBrowsingDataOnExitPageElement extends SettingsBraveClearBrowsingDataOnExitPageElementBase {
   static get is() {
     return 'settings-brave-clear-browsing-data-on-exit-page'
   }
@@ -69,10 +73,12 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
       isLeoAssistantAndHistoryAllowed_: {
         type: Boolean,
         value() {
-          return loadTimeData.getBoolean('isLeoAssistantAllowed')
+          return (
+            loadTimeData.getBoolean('isLeoAssistantAllowed')
             && loadTimeData.getBoolean('isLeoAssistantHistoryAllowed')
+          )
         },
-      }
+      },
       // </if>
     }
   }
@@ -88,16 +94,20 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
   override ready() {
     super.ready()
 
-    PrefService.getInstance().whenInitialized().then(() => {
-      this.setUpDataTypeOptionLists_();
-    });
+    PrefService.getInstance()
+      .whenInitialized()
+      .then(() => {
+        this.setUpDataTypeOptionLists_()
+      })
 
     this.addEventListener(
-      'settings-boolean-control-change', this.updateModified_)
+      'settings-boolean-control-change',
+      this.updateModified_,
+    )
   }
 
   public getChangedSettings() {
-    let changed: Array<{ key: string, value: boolean }> = []
+    let changed: Array<{ key: string; value: boolean }> = []
     const checkboxContainer = this.$.checkboxContainer
     const boxes = checkboxContainer.querySelectorAll('settings-checkbox')
     boxes.forEach((checkbox) => {
@@ -116,22 +126,22 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
    * Sets up the data type options list
    */
   private setUpDataTypeOptionLists_() {
-    const optionsList: BrowsingDataTypeOption[] = [];
+    const optionsList: BrowsingDataTypeOption[] = []
 
     ALL_BROWSING_DATATYPES_LIST.forEach((datatype: BrowsingDataType) => {
       if (!this.shouldDataTypeBeIncluded_(datatype)) {
-        return;
+        return
       }
 
       const datatypeOption: BrowsingDataTypeOption = {
         label: getDataTypeLabel(datatype),
         prefKey: getDataTypePrefNameOnExit(datatype),
-      };
+      }
 
-      optionsList.push(datatypeOption);
-    });
+      optionsList.push(datatypeOption)
+    })
 
-    this.browsingDataTypeOptionsList_ = optionsList;
+    this.browsingDataTypeOptionsList_ = optionsList
   }
 
   /**
@@ -140,23 +150,25 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
   private shouldDataTypeBeIncluded_(datatype: BrowsingDataType): boolean {
     // There's no on-exit pref for Skills.
     if (datatype === BrowsingDataType.SKILLS) {
-      return false;
+      return false
     }
 
     // Skip browsing/download history for child accounts
-    if (this.isChildAccount_ &&
-      (datatype === BrowsingDataType.HISTORY ||
-        datatype === BrowsingDataType.DOWNLOADS)) {
-      return false;
+    if (
+      this.isChildAccount_
+      && (datatype === BrowsingDataType.HISTORY
+        || datatype === BrowsingDataType.DOWNLOADS)
+    ) {
+      return false
     }
 
-// <if expr="enable_ai_chat">
+    // <if expr="enable_ai_chat">
     if (datatype === BrowsingDataType.BRAVE_AI_CHAT) {
-      return this.isLeoAssistantAndHistoryAllowed_;
+      return this.isLeoAssistantAndHistoryAllowed_
     }
-// </if>
+    // </if>
 
-    return true;
+    return true
   }
 
   private updateModified_() {
@@ -179,4 +191,5 @@ export class SettingsBraveClearBrowsingDataOnExitPageElement
 
 customElements.define(
   SettingsBraveClearBrowsingDataOnExitPageElement.is,
-  SettingsBraveClearBrowsingDataOnExitPageElement)
+  SettingsBraveClearBrowsingDataOnExitPageElement,
+)

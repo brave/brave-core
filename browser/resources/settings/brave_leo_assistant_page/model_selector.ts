@@ -5,15 +5,14 @@
 
 import 'chrome://resources/brave/leo.bundle.js'
 
-import {CrLitElement} from
-  '//resources/lit/v3_0/lit.rollup.js'
+import { CrLitElement } from '//resources/lit/v3_0/lit.rollup.js'
 
 import {
   ModelWithSubtitle,
   ModelAccess,
 } from './brave_leo_assistant_browser_proxy.js'
-import {getCss} from './model_selector.css.js'
-import {getHtml} from './model_selector.html.js'
+import { getCss } from './model_selector.css.js'
+import { getHtml } from './model_selector.html.js'
 
 export class LeoModelSelectorElement extends CrLitElement {
   static get is() {
@@ -30,9 +29,9 @@ export class LeoModelSelectorElement extends CrLitElement {
 
   static override get properties() {
     return {
-      selectedKey: {type: String},
-      models: {type: Array},
-      isPremiumUser: {type: Boolean},
+      selectedKey: { type: String },
+      models: { type: Array },
+      isPremiumUser: { type: Boolean },
     }
   }
 
@@ -41,22 +40,21 @@ export class LeoModelSelectorElement extends CrLitElement {
   accessor isPremiumUser: boolean = false
 
   getSelectedEntry(): ModelWithSubtitle | undefined {
-    return this.models?.find(
-      (entry) => entry.model.key === this.selectedKey
-    )
+    return this.models?.find((entry) => entry.model.key === this.selectedKey)
   }
 
-  onSelectionChange_(e: {value: string}) {
-    this.fire('model-changed', {value: e.value})
+  onSelectionChange_(e: { value: string }) {
+    this.fire('model-changed', { value: e.value })
   }
 
-  shouldShowPremiumLabel_(entry: ModelWithSubtitle):
-      boolean {
+  shouldShowPremiumLabel_(entry: ModelWithSubtitle): boolean {
     if (!entry.model.options.leoModelOptions) {
       return false
     }
-    return entry.model.options.leoModelOptions.access
-        === ModelAccess.PREMIUM && !this.isPremiumUser
+    return (
+      entry.model.options.leoModelOptions.access === ModelAccess.PREMIUM
+      && !this.isPremiumUser
+    )
   }
 }
 
@@ -66,5 +64,4 @@ declare global {
   }
 }
 
-customElements.define(
-  LeoModelSelectorElement.is, LeoModelSelectorElement)
+customElements.define(LeoModelSelectorElement.is, LeoModelSelectorElement)

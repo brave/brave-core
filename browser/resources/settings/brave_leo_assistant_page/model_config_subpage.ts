@@ -3,35 +3,37 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { I18nMixin, I18nMixinInterface } from
-  'chrome://resources/cr_elements/i18n_mixin.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
 import {
   afterNextRender,
-  PolymerElement
+  PolymerElement,
 } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
 import { routes } from '../route.js'
 import {
   RouteObserverMixin,
   RouteObserverMixinInterface,
-  Router
+  Router,
 } from '../router.js'
 import type { Route } from '../router.js'
 import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
 import {
   BraveLeoAssistantBrowserProxy,
   BraveLeoAssistantBrowserProxyImpl,
-  OperationResult
+  OperationResult,
 } from './brave_leo_assistant_browser_proxy.js'
 import type { Model } from './brave_leo_assistant_browser_proxy.js'
 import { getTemplate } from './model_config_subpage.html.js'
 import './model_config_ui.js'
 
-const ModelConfigSubpageBase =
-    SettingsViewMixin(I18nMixin(RouteObserverMixin(PolymerElement))) as {
-      new (): PolymerElement & I18nMixinInterface &
-        RouteObserverMixinInterface
-    }
+const ModelConfigSubpageBase = SettingsViewMixin(
+  I18nMixin(RouteObserverMixin(PolymerElement)),
+) as {
+  new (): PolymerElement & I18nMixinInterface & RouteObserverMixinInterface
+}
 
 class ModelConfigSubpage extends ModelConfigSubpageBase {
   static get is() {
@@ -83,13 +85,14 @@ class ModelConfigSubpage extends ModelConfigSubpageBase {
     // render once the previous form has been destroyed.
     this.showForm_ = false
 
-    const indexParam =
-      Router.getInstance().getQueryParameters().get('index')
+    const indexParam = Router.getInstance().getQueryParameters().get('index')
     if (indexParam !== null) {
       const index = Number(indexParam)
       this.editingModelIndex_ = index
       this.pageTitle_ = this.i18n('braveLeoAssistantEditModelLabel')
-      this.browserProxy_.getSettingsHelper().getCustomModels()
+      this.browserProxy_
+        .getSettingsHelper()
+        .getCustomModels()
         .then((value: { models: Model[] }) => {
           this.editingModel_ = value.models[index] ?? null
           this.showFormAfterReset_()
@@ -111,8 +114,9 @@ class ModelConfigSubpage extends ModelConfigSubpageBase {
   private showFormAfterReset_() {
     afterNextRender(this, () => {
       // Only show if we are still on the add/edit route.
-      if (Router.getInstance().getCurrentRoute() ===
-          routes.BRAVE_LEO_ADD_MODEL) {
+      if (
+        Router.getInstance().getCurrentRoute() === routes.BRAVE_LEO_ADD_MODEL
+      ) {
         this.showForm_ = true
       }
     })
@@ -121,11 +125,12 @@ class ModelConfigSubpage extends ModelConfigSubpageBase {
   async onModelConfigSave_(e: { detail: { modelConfig: Model } }) {
     const isEditing = this.editingModelIndex_ !== null
 
-    const modelConfigElement =
-      this.shadowRoot!.querySelector('#model-config-ui') as unknown as {
-        isUrlInvalid: boolean
-        invalidUrlErrorMessage: string
-      }
+    const modelConfigElement = this.shadowRoot!.querySelector(
+      '#model-config-ui',
+    ) as unknown as {
+      isUrlInvalid: boolean
+      invalidUrlErrorMessage: string
+    }
 
     if (!e.detail.modelConfig.options.customModelOptions) {
       console.error('Custom model options are missing')
@@ -138,7 +143,7 @@ class ModelConfigSubpage extends ModelConfigSubpageBase {
         .getSettingsHelper()
         .saveCustomModel(
           this.editingModelIndex_ as number,
-          e.detail.modelConfig
+          e.detail.modelConfig,
         )
     } else {
       response = await this.browserProxy_
@@ -149,7 +154,7 @@ class ModelConfigSubpage extends ModelConfigSubpageBase {
     if (response.result === OperationResult.InvalidUrl) {
       modelConfigElement.isUrlInvalid = true
       modelConfigElement.invalidUrlErrorMessage = this.i18n(
-        'braveLeoAssistantEndpointError'
+        'braveLeoAssistantEndpointError',
       )
       return
     }

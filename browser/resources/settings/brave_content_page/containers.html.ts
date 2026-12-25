@@ -3,7 +3,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { html, nothing, repeat } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {
+  html,
+  nothing,
+  repeat,
+} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import { SettingsBraveContentContainersElement } from './containers.js'
 import { ContainersStrings } from '../brave_generated_resources_webui_strings.js'
 import { Icon } from '../containers.mojom-webui.js'
@@ -16,7 +20,10 @@ import './containers_background_chip.js'
 
 export function getHtml(this: SettingsBraveContentContainersElement) {
   return html`<!--_html_template_start_-->
-    <settings-section id="containers" page-title="$i18n{SETTINGS_CONTAINERS_SECTION_LABEL}">
+    <settings-section
+      id="containers"
+      page-title="$i18n{SETTINGS_CONTAINERS_SECTION_LABEL}"
+    >
       <div class="cr-row first two-line">
         <div class="flex">
           <localized-link
@@ -182,7 +189,8 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                                 this.editingContainer_!.backgroundColor,
                               )}"
                               icon=${item}
-                              ?selected="${item === this.editingContainer_!.icon}"
+                              ?selected="${item
+                              === this.editingContainer_!.icon}"
                               @icon-selected="${this.onContainersIconSelected_}"
                             ></settings-brave-content-containers-icon>
                           `,
@@ -190,11 +198,15 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                     </section>
                   </div>
                 </div>
-                ${this.editDialogError_
+                ${
+                  this.editDialogError_
                     ? html`
-                        <div class="error-message">${this.editDialogError_}</div>
+                        <div class="error-message">
+                          ${this.editDialogError_}
+                        </div>
                       `
-                    : nothing}
+                    : nothing
+                }
               </div>
               <div slot="button-container">
                 <cr-button
@@ -207,7 +219,8 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                   class="action-button"
                   @click="${this.onSaveContainerFromDialogClick_}"
                   ?disabled="${
-                    !this.editingContainer_?.name || this.isEditDialogNameInvalid_
+                    !this.editingContainer_?.name
+                    || this.isEditDialogNameInvalid_
                   }"
                 >
                   $i18n{save}
@@ -236,7 +249,9 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                 </div>
                 ${this.deleteDialogError_
                   ? html`
-                      <div class="error-message">${this.deleteDialogError_}</div>
+                      <div class="error-message">
+                        ${this.deleteDialogError_}
+                      </div>
                     `
                   : nothing}
               </div>

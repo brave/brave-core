@@ -11,12 +11,15 @@ import { SettingsSafetyHubPageElement } from '../safety_hub/safety_hub_page.js'
 // Brave doesn't show the passwords card. Upstream only colors the `cr:check`
 // header icon, so color the `shield-done-filled` one the
 // safety_hub_page.html.ts.lit_mangler.ts override swaps in.
-injectStyle(SettingsSafetyHubPageElement, css`
-  #passwords {
-    display: none;
-  }
+injectStyle(
+  SettingsSafetyHubPageElement,
+  css`
+    #passwords {
+      display: none;
+    }
 
-  #emptyStateModule {
-    --iron-icon-fill-color: var(--google-green-700);
-  }
-`)
+    #emptyStateModule {
+      --iron-icon-fill-color: var(--google-green-700);
+    }
+  `,
+)

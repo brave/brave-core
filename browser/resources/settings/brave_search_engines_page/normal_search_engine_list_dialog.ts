@@ -8,32 +8,37 @@ import 'chrome://resources/cr_elements/cr_radio_button/cr_radio_button.js'
 import 'chrome://resources/cr_elements/cr_radio_group/cr_radio_group.js'
 import 'chrome://resources/cr_elements/cr_shared_style.css.js'
 import 'chrome://resources/cr_elements/cr_shared_vars.css.js'
-import '../search_page/search_engine_icon.js';
+import '../search_page/search_engine_icon.js'
 import '../settings_shared.css.js'
 import '../site_favicon.js'
 
-import type {CrDialogElement} from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {assert} from 'chrome://resources/js/assert.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {loadTimeData} from '../i18n_setup.js'
+import type { CrDialogElement } from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
+import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
+import { assert } from 'chrome://resources/js/assert.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { loadTimeData } from '../i18n_setup.js'
 
-import type {SearchEngine, SearchEnginesBrowserProxy} from '../search_page/search_engines_browser_proxy.js'
-import {ChoiceMadeLocation, SearchEnginesBrowserProxyImpl} from '../search_page/search_engines_browser_proxy.js'
+import type {
+  SearchEngine,
+  SearchEnginesBrowserProxy,
+} from '../search_page/search_engines_browser_proxy.js'
+import {
+  ChoiceMadeLocation,
+  SearchEnginesBrowserProxyImpl,
+} from '../search_page/search_engines_browser_proxy.js'
 
-import {getTemplate} from './normal_search_engine_list_dialog.html.js'
+import { getTemplate } from './normal_search_engine_list_dialog.html.js'
 
 export interface SettingsNormalSearchEngineListDialogElement {
   $: {
-    dialog: CrDialogElement,
+    dialog: CrDialogElement
   }
 }
 
 const SettingsNormalSearchEngineListDialogElementBase =
   WebUiListenerMixin(PolymerElement)
 
-export class SettingsNormalSearchEngineListDialogElement extends
-    SettingsNormalSearchEngineListDialogElementBase {
+export class SettingsNormalSearchEngineListDialogElement extends SettingsNormalSearchEngineListDialogElementBase {
   static get is() {
     return 'settings-normal-search-engine-list-dialog'
   }
@@ -82,47 +87,53 @@ export class SettingsNormalSearchEngineListDialogElement extends
       /**
        * Promoted search engine
        */
-       promotedEngine_: {
-         type: Object,
-         computed: 'computePromotedEngine_(searchEngines)',
-       },
+      promotedEngine_: {
+        type: Object,
+        computed: 'computePromotedEngine_(searchEngines)',
+      },
     }
   }
 
   declare searchEngines: SearchEngine[]
 
-  private declare promotedEngine_: SearchEngine|undefined
-  private declare selectedEngineId_: string
-  private declare showSaveGuestChoice_: boolean
-  private declare saveGuestChoice_: boolean|null
+  declare private promotedEngine_: SearchEngine | undefined
+  declare private selectedEngineId_: string
+  declare private showSaveGuestChoice_: boolean
+  declare private saveGuestChoice_: boolean | null
   private browserProxy_: SearchEnginesBrowserProxy =
-      SearchEnginesBrowserProxyImpl.getInstance();
+    SearchEnginesBrowserProxyImpl.getInstance()
 
   override ready() {
     super.ready()
 
-    this.browserProxy_.getSaveGuestChoice().then(
-      (saveGuestChoice: boolean|null) => {
+    this.browserProxy_
+      .getSaveGuestChoice()
+      .then((saveGuestChoice: boolean | null) => {
         this.saveGuestChoice_ = saveGuestChoice
       })
   }
 
   private onSetAsDefaultClick_() {
     const searchEngine = this.searchEngines.find(
-      engine => engine.id === this.selectedEngineId_)
+      (engine) => engine.id === this.selectedEngineId_,
+    )
     assert(searchEngine)
 
     this.browserProxy_.setDefaultSearchEngine(
-      searchEngine.id, ChoiceMadeLocation.SEARCH_SETTINGS,
-      this.saveGuestChoice_)
+      searchEngine.id,
+      ChoiceMadeLocation.SEARCH_SETTINGS,
+      this.saveGuestChoice_,
+    )
 
-    this.dispatchEvent(new CustomEvent('search-engine-changed', {
-      bubbles: true,
-      composed: true,
-      detail: {
-        searchEngine: searchEngine,
-      },
-    }))
+    this.dispatchEvent(
+      new CustomEvent('search-engine-changed', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          searchEngine: searchEngine,
+        },
+      }),
+    )
     this.$.dialog.close()
   }
 
@@ -135,13 +146,16 @@ export class SettingsNormalSearchEngineListDialogElement extends
       return
     }
 
-    const defaultSearchEngine =
-        this.searchEngines.find(searchEngine => searchEngine.default)
+    const defaultSearchEngine = this.searchEngines.find(
+      (searchEngine) => searchEngine.default,
+    )
     assert(defaultSearchEngine)
     this.selectedEngineId_ = defaultSearchEngine.id
   }
 
-  private computeShowSaveGuestChoice_(saveGuestChoice: boolean|null): boolean {
+  private computeShowSaveGuestChoice_(
+    saveGuestChoice: boolean | null,
+  ): boolean {
     return saveGuestChoice !== null
   }
 
@@ -150,12 +164,15 @@ export class SettingsNormalSearchEngineListDialogElement extends
   }
 
   private isBraveSearchEngine_(engine: SearchEngine): boolean {
-    return engine.name === loadTimeData.getString('braveSearchEngineName')
-        && engine.isPrepopulated === true
+    return (
+      engine.name === loadTimeData.getString('braveSearchEngineName')
+      && engine.isPrepopulated === true
+    )
   }
 
   private computePromotedEngine_(
-      searchEngines: Array<SearchEngine>): SearchEngine|undefined {
+    searchEngines: Array<SearchEngine>,
+  ): SearchEngine | undefined {
     if (loadTimeData.getBoolean('isLocaleJapan') || !searchEngines?.length) {
       return undefined
     }
@@ -165,11 +182,11 @@ export class SettingsNormalSearchEngineListDialogElement extends
 
 declare global {
   interface HTMLElementTagNameMap {
-    'settings-normal-search-engine-list-dialog':
-     SettingsNormalSearchEngineListDialogElement;
+    'settings-normal-search-engine-list-dialog': SettingsNormalSearchEngineListDialogElement
   }
 }
 
 customElements.define(
-    SettingsNormalSearchEngineListDialogElement.is,
-    SettingsNormalSearchEngineListDialogElement);
+  SettingsNormalSearchEngineListDialogElement.is,
+  SettingsNormalSearchEngineListDialogElement,
+)

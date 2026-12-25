@@ -7,22 +7,22 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import './add_wallet_network_dialog.js'
 import './wallet_networks_list.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { SettingsViewMixin } from '../settings_page/settings_view_mixin.js'
+import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
-import {BaseMixin} from '../base_mixin.js'
+import { BaseMixin } from '../base_mixin.js'
 
-import {getTemplate} from './wallet_networks_subpage.html.js'
+import { getTemplate } from './wallet_networks_subpage.html.js'
 
 import {
   BraveWalletBrowserProxy,
-  BraveWalletBrowserProxyImpl
+  BraveWalletBrowserProxyImpl,
 } from './brave_wallet_browser_proxy.js'
 
-const SettingsWalletNetworksSubpageBase =
-  SettingsViewMixin(
-    I18nMixin(BaseMixin(PolymerElement)))
+const SettingsWalletNetworksSubpageBase = SettingsViewMixin(
+  I18nMixin(BaseMixin(PolymerElement)),
+)
 
 class SettingsWalletNetworksSubpage extends SettingsWalletNetworksSubpageBase {
   static get is() {
@@ -37,62 +37,62 @@ class SettingsWalletNetworksSubpage extends SettingsWalletNetworksSubpageBase {
     return {
       isZCashEnabled: {
         type: Boolean,
-        value: false
+        value: false,
       },
       isBitcoinEnabled: {
         type: Boolean,
-        value: false
+        value: false,
       },
       isCardanoEnabled: {
         type: Boolean,
-        value: false
+        value: false,
       },
       isPolkadotEnabled: {
         type: Boolean,
-        value: false
+        value: false,
       },
       ethCoin: {
         type: Number,
-        value: 60
+        value: 60,
       },
       filCoin: {
         type: Number,
-        value: 461
+        value: 461,
       },
       solCoin: {
         type: Number,
-        value: 501
+        value: 501,
       },
       btcCoin: {
         type: Number,
-        value: 0
+        value: 0,
       },
       zecCoin: {
         type: Number,
-        value: 133
+        value: 133,
       },
       adaCoin: {
         type: Number,
-        value: 1815
+        value: 1815,
       },
       dotCoin: {
         type: Number,
-        value: 354
-      }
+        value: 354,
+      },
     }
   }
 
-  private declare isZCashEnabled: boolean
-  private declare isBitcoinEnabled: boolean
-  private declare isCardanoEnabled: boolean
-  private declare isPolkadotEnabled: boolean
-  private declare ethCoin: number
-  private declare filCoin: number
-  private declare solCoin: number
-  private declare btcCoin: number
-  private declare zecCoin: number
-  private declare adaCoin: number
-  private declare dotCoin: number
+  declare private isZCashEnabled: boolean
+  declare private isBitcoinEnabled: boolean
+  declare private isCardanoEnabled: boolean
+  declare private isPolkadotEnabled: boolean
+  declare private ethCoin: number
+  declare private filCoin: number
+  declare private solCoin: number
+  declare private btcCoin: number
+  declare private zecCoin: number
+  declare private adaCoin: number
+  declare private dotCoin: number
 
   private browserProxy_: BraveWalletBrowserProxy =
     BraveWalletBrowserProxyImpl.getInstance()
@@ -119,4 +119,6 @@ class SettingsWalletNetworksSubpage extends SettingsWalletNetworksSubpageBase {
 }
 
 customElements.define(
-  SettingsWalletNetworksSubpage.is, SettingsWalletNetworksSubpage)
+  SettingsWalletNetworksSubpage.is,
+  SettingsWalletNetworksSubpage,
+)

@@ -3,9 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {pageVisibility} from './br/page_visibility.js'
-import {loadTimeData} from './i18n_setup.js'
-import {SettingsRoutes} from './router.js'
+import { pageVisibility } from './br/page_visibility.js'
+import { loadTimeData } from './i18n_setup.js'
+import { SettingsRoutes } from './router.js'
 
 export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
   const isGuest = loadTimeData.getBoolean('isGuest')
@@ -14,8 +14,12 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     return
   }
   if (pageVisibility.getStarted) {
-    r.GET_STARTED = r.BASIC.createSection('/getStarted', 'getStarted',
-      loadTimeData.getString('braveGetStartedTitle'), 'rocket')
+    r.GET_STARTED = r.BASIC.createSection(
+      '/getStarted',
+      'getStarted',
+      loadTimeData.getString('braveGetStartedTitle'),
+      'rocket',
+    )
 
     // Bring back people's /manageProfile (now in getStarted)
     if (!r.MANAGE_PROFILE) {
@@ -35,11 +39,19 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     }
   }
   if (pageVisibility.origin) {
-    r.ORIGIN = r.BASIC.createSection('/origin', 'origin',
-      loadTimeData.getString('braveOriginTitle'), 'product-origin')
+    r.ORIGIN = r.BASIC.createSection(
+      '/origin',
+      'origin',
+      loadTimeData.getString('braveOriginTitle'),
+      'product-origin',
+    )
   }
-  r.SHIELDS = r.BASIC.createSection('/shields', 'shields',
-    loadTimeData.getString('braveShieldsTitle'), 'shield-done')
+  r.SHIELDS = r.BASIC.createSection(
+    '/shields',
+    'shields',
+    loadTimeData.getString('braveShieldsTitle'),
+    'shield-done',
+  )
   r.SHIELDS_ADBLOCK = r.SHIELDS.createChild('/shields/filters')
 
   if (loadTimeData.getBoolean('areShortcutsSupported')) {
@@ -50,42 +62,65 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     }
   }
 
-  r.EXTENSIONS = r.BASIC.createSection('/extensions', 'extensions',
-    loadTimeData.getString('braveDefaultExtensions'), 'browser-extensions')
+  r.EXTENSIONS = r.BASIC.createSection(
+    '/extensions',
+    'extensions',
+    loadTimeData.getString('braveDefaultExtensions'),
+    'browser-extensions',
+  )
   r.EXTENSIONS_V2 = r.EXTENSIONS.createChild('/extensions/v2')
   if (pageVisibility.braveSync) {
-    r.BRAVE_SYNC = r.BASIC.createSection('/braveSync', 'braveSync',
-      loadTimeData.getString('braveSync'), 'product-sync')
+    r.BRAVE_SYNC = r.BASIC.createSection(
+      '/braveSync',
+      'braveSync',
+      loadTimeData.getString('braveSync'),
+      'product-sync',
+    )
     r.BRAVE_SYNC_SETUP = r.BRAVE_SYNC.createChild('/braveSync/setup')
   }
   if (pageVisibility.braveWallet) {
-    r.BRAVE_WEB3 = r.BASIC.createSection('/web3', 'web3',
-      loadTimeData.getString('braveWeb3'), 'product-brave-wallet')
+    r.BRAVE_WEB3 = r.BASIC.createSection(
+      '/web3',
+      'web3',
+      loadTimeData.getString('braveWeb3'),
+      'product-brave-wallet',
+    )
 
     r.BRAVE_WALLET_NETWORKS = r.BRAVE_WEB3.createChild('/wallet/networks')
   }
-  r.BRAVE_NEW_TAB = r.BASIC.createSection('/newTab', 'newTab',
-    loadTimeData.getString('braveNewTab'), 'browser-ntp-widget')
+  r.BRAVE_NEW_TAB = r.BASIC.createSection(
+    '/newTab',
+    'newTab',
+    loadTimeData.getString('braveNewTab'),
+    'browser-ntp-widget',
+  )
 
   if (pageVisibility.leoAssistant) {
-    r.BRAVE_LEO_ASSISTANT =
-      r.BASIC.createSection('/leo-ai', 'leoAssistant',
-        loadTimeData.getString('leoAssistant'), 'product-brave-leo')
+    r.BRAVE_LEO_ASSISTANT = r.BASIC.createSection(
+      '/leo-ai',
+      'leoAssistant',
+      loadTimeData.getString('leoAssistant'),
+      'product-brave-leo',
+    )
 
-    r.BRAVE_LEO_CUSTOMIZATION = r.BRAVE_LEO_ASSISTANT
-      .createChild('/leo-ai/customization')
+    r.BRAVE_LEO_CUSTOMIZATION = r.BRAVE_LEO_ASSISTANT.createChild(
+      '/leo-ai/customization',
+    )
 
-    r.BRAVE_LEO_ADD_MODEL = r.BRAVE_LEO_ASSISTANT
-      .createChild('/leo-ai/add-model')
+    r.BRAVE_LEO_ADD_MODEL =
+      r.BRAVE_LEO_ASSISTANT.createChild('/leo-ai/add-model')
   }
   if (pageVisibility.content) {
-    r.BRAVE_CONTENT = r.BASIC.createSection('/braveContent', 'content',
+    r.BRAVE_CONTENT = r.BASIC.createSection(
+      '/braveContent',
+      'content',
       loadTimeData.getString('contentSettingsContentSection'),
-      'window-content')
+      'window-content',
+    )
 
     // Move fonts from APPEARANCE to BRAVE_CONTENT
     if (r.FONTS) {
-        delete r.FONTS
+      delete r.FONTS
     }
     r.FONTS = r.BRAVE_CONTENT.createChild('/fonts')
   }
@@ -97,23 +132,26 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
   }
   if (r.SITE_SETTINGS) {
     r.SITE_SETTINGS_AUTOPLAY = r.SITE_SETTINGS.createChild('autoplay')
-    const isGoogleSignInFeatureEnabled =
-      loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
+    const isGoogleSignInFeatureEnabled = loadTimeData.getBoolean(
+      'isGoogleSignInFeatureEnabled',
+    )
     if (isGoogleSignInFeatureEnabled) {
       r.SITE_SETTINGS_GOOGLE_SIGN_IN =
         r.SITE_SETTINGS.createChild('googleSignIn')
     }
     // <if expr="enable_ai_chat">
-    const isOpenAIChatFromBraveSearchEnabled =
-      loadTimeData.getBoolean('isOpenAIChatFromBraveSearchEnabled')
+    const isOpenAIChatFromBraveSearchEnabled = loadTimeData.getBoolean(
+      'isOpenAIChatFromBraveSearchEnabled',
+    )
     if (isOpenAIChatFromBraveSearchEnabled) {
       r.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT =
         r.SITE_SETTINGS.createChild('braveOpenAIChat')
     }
     // </if>
     // <if expr="enable_brave_wallet">
-    const isCardanoDappSupportFeatureEnabled =
-      loadTimeData.getBoolean('isCardanoDappSupportFeatureEnabled')
+    const isCardanoDappSupportFeatureEnabled = loadTimeData.getBoolean(
+      'isCardanoDappSupportFeatureEnabled',
+    )
     const isBraveWalletAllowed = loadTimeData.getBoolean('isBraveWalletAllowed')
     if (isBraveWalletAllowed) {
       r.SITE_SETTINGS_ETHEREUM = r.SITE_SETTINGS.createChild('ethereum')
@@ -128,13 +166,15 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
       delete r.SITE_SETTINGS_ADS
     } else {
       console.error(
-        '[Settings] could not find expected route site_settings_ads')
+        '[Settings] could not find expected route site_settings_ads',
+      )
     }
     if (r.SITE_SETTINGS_AUTO_VERIFY) {
       delete r.SITE_SETTINGS_AUTO_VERIFY
     } else {
       console.error(
-        '[Settings] could not find expected route site_settings_auto_verify')
+        '[Settings] could not find expected route site_settings_auto_verify',
+      )
     }
   } else if (!isGuest) {
     console.error('[Settings] Routes: could not find SITE_SETTINGS page')
@@ -145,7 +185,9 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     r.AUTOFILL.parent = r.ADVANCED
   } else if (!isGuest) {
     console.error(
-      '[Settings] Could not move autofill route to advanced route', r)
+      '[Settings] Could not move autofill route to advanced route',
+      r,
+    )
   }
   // <if expr="enable_email_aliases">
   if (loadTimeData.getBoolean('isEmailAliasesEnabled') && r.AUTOFILL) {

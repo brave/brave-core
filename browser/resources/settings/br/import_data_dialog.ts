@@ -40,8 +40,8 @@ interface PatchableImportDataDialog {
   selected_: BrowserProfile & { extensions?: boolean; payments?: boolean }
 }
 
-const proto = SettingsImportDataDialogElement.prototype as unknown as
-  PatchableImportDataDialog & {
+const proto =
+  SettingsImportDataDialogElement.prototype as unknown as PatchableImportDataDialog & {
     updated: (changedProperties: PropertyValues) => void
   }
 

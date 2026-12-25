@@ -3,32 +3,37 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import {injectStyle} from '//resources/brave/lit_overriding.js'
-import {css} from '//resources/lit/v3_0/lit.rollup.js'
+import { injectStyle } from '//resources/brave/lit_overriding.js'
+import { css } from '//resources/lit/v3_0/lit.rollup.js'
 // Registers <leo-alertcenter>.
 import 'chrome://resources/brave/leo.bundle.js'
 
-import {SettingsUiElement} from '../settings_ui/settings_ui.js'
-import {setGlobalScrollTarget, resetGlobalScrollTargetForTesting} from '../global_scroll_target_mixin.js';
-import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js';
+import { SettingsUiElement } from '../settings_ui/settings_ui.js'
+import {
+  setGlobalScrollTarget,
+  resetGlobalScrollTargetForTesting,
+} from '../global_scroll_target_mixin.js'
+import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js'
 
 // Expose BraveOriginHandler to window object for devtools console access
 function initializeBraveOriginHandler() {
-  const handler = BraveOriginMojom.BraveOriginSettingsHandler.getRemote();
-  (window as unknown as {
-    BraveOriginHandler: BraveOriginMojom.BraveOriginSettingsHandlerRemote
-  }).BraveOriginHandler = handler;
+  const handler = BraveOriginMojom.BraveOriginSettingsHandler.getRemote()
+  ;(
+    window as unknown as {
+      BraveOriginHandler: BraveOriginMojom.BraveOriginSettingsHandlerRemote
+    }
+  ).BraveOriginHandler = handler
 }
 
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initializeBraveOriginHandler);
+  document.addEventListener('DOMContentLoaded', initializeBraveOriginHandler)
 } else {
-  initializeBraveOriginHandler();
+  initializeBraveOriginHandler()
 }
 
 // TODO: move throttle utility to a chrome://resources module
-function throttle (callback: () => void, maxWaitTime: number = 30) {
+function throttle(callback: () => void, maxWaitTime: number = 30) {
   // Call on first invocation
   let shouldWait = false
   return function (this: unknown, ...args: []) {
@@ -42,60 +47,64 @@ function throttle (callback: () => void, maxWaitTime: number = 30) {
   }
 }
 
-injectStyle(SettingsUiElement, css`
-  :host {
-    /* we will enforce sizing at the container level and let children fill 100% of parent
+injectStyle(
+  SettingsUiElement,
+  css`
+    :host {
+      /* we will enforce sizing at the container level and let children fill 100% of parent
       top-down, rather than chromium's strategy of children setting their max width
       bottom-up, which can be confusing, especially when our layout is different. */
-    --cr-centered-card-container_-_max-width: 100% !important; /* was 680px */
-    --brave-settings-content-max-width: 708px;
-    --brave-settings-menu-width: var(--settings-menu-width);
-    --brave-settings-menu-margin: 12px;
-    background-color: var(--leo-color-container-background);
-  }
+      --cr-centered-card-container_-_max-width: 100% !important; /* was 680px */
+      --brave-settings-content-max-width: 708px;
+      --brave-settings-menu-width: var(--settings-menu-width);
+      --brave-settings-menu-margin: 12px;
+      background-color: var(--leo-color-container-background);
+    }
 
-  /** Styling tweaks for the settings-menu when we display it inside the
+    /** Styling tweaks for the settings-menu when we display it inside the
     * drawer. */
-  cr-drawer settings-menu {
-    --brave-settings-menu-margin-v: 0;
-    --brave-settings-menu-padding: 24px;
-    --brave-settings-menu-margin: 0;
-  }
+    cr-drawer settings-menu {
+      --brave-settings-menu-margin-v: 0;
+      --brave-settings-menu-padding: 24px;
+      --brave-settings-menu-margin: 0;
+    }
 
-  cr-drawer settings-menu::part(header) {
-    display: none;
-  }
-  .cr-scrollable-top-shadow {
-    display: none !important;
-  }
-  #container {
-    /* menu and content next to each other in the horizontal center */
-  }
-  #left{
-    flex:0 !important;
-  }
-  #main {
-    margin: 0 var(--leo-spacing-m) var(--leo-spacing-m) 0;
-    background: var(--leo-color-page-background);
-    border-radius: var(--leo-radius-xl) var(--leo-radius-m) var(--leo-radius-m) var(--leo-radius-xl);
-    overflow: auto;
-  }
-  #right {
-    /* this element is only a space filler in chromium */
-    display: none;
-  }
-  @media (prefers-color-scheme: dark) {
+    cr-drawer settings-menu::part(header) {
+      display: none;
+    }
+    .cr-scrollable-top-shadow {
+      display: none !important;
+    }
     #container {
+      /* menu and content next to each other in the horizontal center */
     }
-  }
-  @media (max-width: 980px) {
+    #left {
+      flex: 0 !important;
+    }
     #main {
-      margin: 0;
-      border-radius: 0;
-      min-height: 100%;
+      margin: 0 var(--leo-spacing-m) var(--leo-spacing-m) 0;
+      background: var(--leo-color-page-background);
+      border-radius: var(--leo-radius-xl) var(--leo-radius-m)
+        var(--leo-radius-m) var(--leo-radius-xl);
+      overflow: auto;
     }
-  }
-`)
+    #right {
+      /* this element is only a space filler in chromium */
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      #container {
+      }
+    }
+    @media (max-width: 980px) {
+      #main {
+        margin: 0;
+        border-radius: 0;
+        min-height: 100%;
+      }
+    }
+  `,
+)
 
 function clearSettingsMenuHighlight(this: SettingsUiElement) {
   // Clear menu selection after scrolling away.
@@ -138,9 +147,11 @@ function clearSettingsMenuHighlight(this: SettingsUiElement) {
       const latestDistance = calcDistance()
       if (latestDistance > distance) {
         if (menu) {
-          (menu as unknown as {
-            setSelectedPath_(path: string): void
-          }).setSelectedPath_('')
+          ;(
+            menu as unknown as {
+              setSelectedPath_(path: string): void
+            }
+          ).setSelectedPath_('')
         }
         stopObservingScroll()
       } else {
@@ -170,13 +181,13 @@ function addAlertCenter(this: SettingsUiElement) {
 }
 
 const connectedCallback = SettingsUiElement.prototype.connectedCallback
-SettingsUiElement.prototype.connectedCallback = function() {
+SettingsUiElement.prototype.connectedCallback = function () {
   connectedCallback.call(this)
   useMainAsScrollTarget.call(this)
 }
 
 const firstUpdated = SettingsUiElement.prototype.firstUpdated
-SettingsUiElement.prototype.firstUpdated = function() {
+SettingsUiElement.prototype.firstUpdated = function () {
   firstUpdated.call(this)
   addAlertCenter.call(this)
   clearSettingsMenuHighlight.call(this)
@@ -187,8 +198,9 @@ SettingsUiElement.prototype.firstUpdated = function() {
 const settingsUi = document.querySelector('settings-ui')
 if (settingsUi instanceof SettingsUiElement) {
   settingsUi.shadowRoot.adoptedStyleSheets =
-      SettingsUiElement.elementStyles.map(
-          s => s instanceof CSSStyleSheet ? s : s.styleSheet!)
+    SettingsUiElement.elementStyles.map((s) =>
+      s instanceof CSSStyleSheet ? s : s.styleSheet!,
+    )
   addAlertCenter.call(settingsUi)
   clearSettingsMenuHighlight.call(settingsUi)
   useMainAsScrollTarget.call(settingsUi)

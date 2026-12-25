@@ -3,17 +3,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import '../settings_shared.css.js';
+import '../settings_shared.css.js'
 
-import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
-import 'chrome://resources/cr_elements/cr_button/cr_button.js';
-import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
+import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
+import 'chrome://resources/cr_elements/cr_button/cr_button.js'
+import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js'
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {BaseMixin} from '../base_mixin.js'
-import {BraveSyncBrowserProxy} from './brave_sync_browser_proxy.js';
-import {getTemplate} from './brave_sync_code_dialog.html.js'
+import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {
+  I18nMixin,
+  I18nMixinInterface,
+} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import { BaseMixin } from '../base_mixin.js'
+import { BraveSyncBrowserProxy } from './brave_sync_browser_proxy.js'
+import { getTemplate } from './brave_sync_code_dialog.html.js'
 
 /**
  * @fileoverview
@@ -23,10 +26,11 @@ import {getTemplate} from './brave_sync_code_dialog.html.js'
  * qr-code.
  */
 
-const SettingsBraveSyncCodeDialogElementBase =
-  I18nMixin(BaseMixin(PolymerElement)) as {
-    new(): PolymerElement & I18nMixinInterface
-  }
+const SettingsBraveSyncCodeDialogElementBase = I18nMixin(
+  BaseMixin(PolymerElement),
+) as {
+  new (): PolymerElement & I18nMixinInterface
+}
 
 export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDialogElementBase {
   static get is() {
@@ -41,7 +45,7 @@ export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDia
     return {
       syncCode: {
         type: String,
-        notify: true
+        notify: true,
       },
       /**
        * 'qr' | 'words' | 'choose' | 'input'
@@ -49,56 +53,57 @@ export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDia
       codeType: {
         type: String,
         value: 'choose',
-        notify: true
+        notify: true,
       },
       syncCodeValidationError: {
         type: String,
         value: '',
-        notify: true
+        notify: true,
       },
       syncCodeWordCount_: {
         type: Number,
-        value: 0
+        value: 0,
       },
       hasCopiedSyncCode_: {
         type: Boolean,
-        value: false
+        value: false,
       },
       qrCodeImageUrl_: {
         type: String,
-        value: null
+        value: null,
       },
-    };
+    }
   }
 
   static get observers() {
     return [
       'getQRCode_(syncCode, codeType)',
       'computeSyncCodeWordCount_(syncCode, codeType)',
-    ];
+    ]
   }
 
-  private declare syncCode: string | undefined;
-  private declare codeType: 'qr' | 'words' | 'choose' | 'input' | null;
-  private declare syncCodeValidationError: string;
-  private declare syncCodeWordCount_: number;
-  private declare hasCopiedSyncCode_: boolean;
-  private declare qrCodeImageUrl_: string;
-  private hasCopiedSyncCodeTimer_: ReturnType<typeof window.setTimeout>;
+  declare private syncCode: string | undefined
+  declare private codeType: 'qr' | 'words' | 'choose' | 'input' | null
+  declare private syncCodeValidationError: string
+  declare private syncCodeWordCount_: number
+  declare private hasCopiedSyncCode_: boolean
+  declare private qrCodeImageUrl_: string
+  private hasCopiedSyncCodeTimer_: ReturnType<typeof window.setTimeout>
 
-  syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
+  syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance()
 
   async computeSyncCodeWordCount_() {
     if (this.codeType !== 'words' && this.codeType !== 'input') {
       return
     }
 
-    this.syncCodeWordCount_ =
-      await this.syncBrowserProxy_.getWordsCount(this.syncCode ?? '')
+    this.syncCodeWordCount_ = await this.syncBrowserProxy_.getWordsCount(
+      this.syncCode ?? '',
+    )
   }
 
   isCodeType(askingType: string) {
-    return (this.codeType === askingType)
+    return this.codeType === askingType
   }
 
   handleClose_() {
@@ -150,7 +155,9 @@ export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDia
       return
     }
     try {
-      this.qrCodeImageUrl_ = await this.syncBrowserProxy_.getQRCode(this.syncCode)
+      this.qrCodeImageUrl_ = await this.syncBrowserProxy_.getQRCode(
+        this.syncCode,
+      )
     } catch (e) {
       console.error('getQRCode failed', e)
     }
@@ -158,4 +165,6 @@ export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDia
 }
 
 customElements.define(
-  SettingsBraveSyncCodeDialogElement.is, SettingsBraveSyncCodeDialogElement)
+  SettingsBraveSyncCodeDialogElement.is,
+  SettingsBraveSyncCodeDialogElement,
+)

@@ -20,8 +20,7 @@
   height: 68px;
 }
 
-.label.primary-title
-{
+.label.primary-title {
   font: var(--leo-font-large-regular);
   padding-top: var(--leo-spacing-xl);
 }

@@ -8,8 +8,11 @@ import { css } from '//resources/lit/v3_0/lit.rollup.js'
 
 import { SettingsEditDictionaryPageElement } from '../languages_page/edit_dictionary_page.js'
 
-injectStyle(SettingsEditDictionaryPageElement, css`
-  .cr-row.first {
-    padding-top: var(--leo-spacing-l);
-  }
-`)
+injectStyle(
+  SettingsEditDictionaryPageElement,
+  css`
+    .cr-row.first {
+      padding-top: var(--leo-spacing-l);
+    }
+  `,
+)
