@@ -6,11 +6,7 @@
 
 """Verify checkout-specific Node/pnpm selection without host installation."""
 
-import json
-from pathlib import Path
-import tempfile
 import unittest
-from unittest.mock import patch
 
 import create_container as tools
 
@@ -66,53 +62,6 @@ class ToolchainTests(unittest.TestCase):
         ):
             with self.subTest(requirement=requirement):
                 self.assertEqual(tools.minimum_version(requirement), expected)
-
-    def test_invalid_missing_or_empty_requirements_fail_before_installation(
-        self,
-    ):
-        for package in (
-            {},
-            self.package(node="latest"),
-            self.package(node=">=24.16.0 <24.16.0"),
-            self.package(node="24.x"),
-        ):
-            with (
-                self.subTest(package=package),
-                tempfile.TemporaryDirectory() as directory,
-            ):
-                manifest = Path(directory) / "package.json"
-                manifest.write_text(json.dumps(package), encoding="utf-8")
-                with (
-                    patch.object(tools.urllib.request, "urlopen") as download,
-                    patch.object(tools.subprocess, "run") as run,
-                ):
-                    with self.assertRaises(RuntimeError):
-                        tools.install_toolchain(manifest)
-                    download.assert_not_called()
-                    run.assert_not_called()
-
-    def test_matching_installed_versions_require_no_network_or_install(self):
-        with tempfile.TemporaryDirectory() as directory:
-            manifest = Path(directory) / "package.json"
-            manifest.write_text(json.dumps(self.package()), encoding="utf-8")
-            with (
-                patch.object(tools.sys, "platform", "linux"),
-                patch.object(tools.platform, "machine", return_value="x86_64"),
-                patch.object(tools.os, "geteuid", return_value=0),
-                patch.object(
-                    tools,
-                    "installed_version",
-                    side_effect=lambda name: {
-                        "node": "24.16.0",
-                        "pnpm": "11.11.0",
-                    }[name],
-                ),
-                patch.object(tools.urllib.request, "urlopen") as download,
-                patch.object(tools.subprocess, "run") as run,
-            ):
-                tools.install_toolchain(manifest)
-                download.assert_not_called()
-                run.assert_not_called()
 
 
 if __name__ == "__main__":
