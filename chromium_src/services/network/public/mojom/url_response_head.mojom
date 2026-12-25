@@ -1,0 +1,16 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module network.mojom;
+
+import "mojo/public/mojom/base/values.mojom";
+
+[BraveExtend]
+struct URLResponseHead {
+  // Adblock `$replace` rules that apply to this response, as a list of
+  // dictionaries with `pattern`, `replacement` and `flags` string keys. Only
+  // set when the browser process delivers the rules via the response head.
+  mojo_base.mojom.ListValue? brave_replace_rules;
+};
