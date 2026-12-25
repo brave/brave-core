@@ -53,7 +53,13 @@ source_set("brave_rewards") {
   }
 
   if (is_android) {
-    deps += [ "//brave/browser/ui/android/brave_rewards" ]
+    deps += [
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/navigator",
+      "//components/tabs:public",
+      "//ui/base",
+      "//url",
+    ]
   } else {
     sources += [
       "rewards_page_top_ui.cc",
