@@ -120,6 +120,13 @@ export const isWorkspaceContent = (
   return content.contentType === Mojom.ContentType.Workspace
 }
 
+// Leo only uses the newest workspace; see AssociatedContentManager::GetTools().
+export const getActiveWorkspaceUrl = (
+  associatedContent?: Mojom.AssociatedContent[],
+): string | undefined => {
+  return associatedContent?.findLast(isWorkspaceContent)?.url?.url
+}
+
 /**
  * Updates the conversation history by either merging a new entry with an
  * existing one or appending it if it doesn't exist.

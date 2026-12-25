@@ -41,6 +41,31 @@ test('WorkspaceFileViewer frames the workspace page showing the file', () => {
   expect(screen.getByText('src/a b&c.tsx')).toBeInTheDocument()
 })
 
+test('WorkspaceFileViewer shows the newest workspace', () => {
+  const newestUuid = '7a1f0c9d-3b52-4e86-8d14-5c9e2b7f6a03'
+  render(
+    <MockContext
+      overrides={{
+        associatedContent: [
+          workspaceContent,
+          {
+            ...workspaceContent,
+            uuid: 'workspace-2',
+            url: { url: `workspace://${newestUuid}` },
+          },
+        ],
+      }}
+    >
+      <WorkspaceFileViewer path='src/app.tsx' />
+    </MockContext>,
+  )
+
+  expect(screen.getByTitle('app.tsx')).toHaveAttribute(
+    'src',
+    `chrome-untrusted://${newestUuid}.leo-workspace/#file=src%2Fapp.tsx`,
+  )
+})
+
 test('WorkspaceFileViewer expands the file into the lightbox', () => {
   const showWorkspaceFileLightbox = jest.fn()
   render(

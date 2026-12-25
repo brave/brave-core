@@ -1728,6 +1728,62 @@ TEST_P(AIChatDatabaseTest, GetWorkspaceUrls) {
   EXPECT_EQ(urls, base::flat_set<GURL>{shared_workspace_url});
 }
 
+TEST_P(AIChatDatabaseTest, WorkspacesKeepTheOrderTheyWereAttachedIn) {
+  auto history = CreateSampleChatHistory(1u);
+  const std::string entry_uuid = history[0]->uuid.value();
+  auto make_workspace = [&](const std::string& uuid) {
+    return mojom::AssociatedContent::New(
+        uuid, mojom::ContentType::Workspace, "Workspace", 1,
+        GURL("workspace://11111111-1111-4111-8111-111111111111"), 100,
+        entry_uuid, false);
+  };
+  std::vector<mojom::AssociatedContentPtr> contents;
+  contents.push_back(make_workspace("c"));
+  contents.push_back(make_workspace("a"));
+  ASSERT_TRUE(db_->AddConversation(
+      mojom::Conversation::New("conv", "title", base::Time::Now(), true,
+                               std::nullopt, 0, 0, false, std::move(contents)),
+      {"", ""}, history[0]->Clone()));
+
+  // A later entry saves all of the conversation's content again.
+  std::vector<mojom::AssociatedContentPtr> updated;
+  updated.push_back(make_workspace("c"));
+  updated.push_back(make_workspace("a"));
+  updated.push_back(make_workspace("b"));
+  ASSERT_TRUE(db_->AddOrUpdateAssociatedContent("conv", std::move(updated),
+                                                {"", "", ""}));
+
+  auto archive = db_->GetConversationData("conv");
+  ASSERT_TRUE(archive);
+  std::vector<std::string> uuids;
+  for (const auto& content : archive->associated_content) {
+    uuids.push_back(content->content_uuid);
+  }
+  EXPECT_THAT(uuids, testing::ElementsAre("c", "a", "b"));
+}
+
+// A page can be attached to several conversations under the same uuid.
+TEST_P(AIChatDatabaseTest, ContentSavedWithAnotherConversationIsSkipped) {
+  auto make_content = [](const std::string& uuid, const std::string& entry) {
+    return mojom::AssociatedContent::New(
+        uuid, mojom::ContentType::PageContent, "page title", 1,
+        GURL("https://example.com/page"), 100, entry, false);
+  };
+  for (const std::string conversation : {"first", "second"}) {
+    auto entry = std::move(CreateSampleChatHistory(1u)[0]);
+    std::vector<mojom::AssociatedContentPtr> contents;
+    contents.push_back(make_content("shared", *entry->uuid));
+    contents.push_back(make_content(conversation, *entry->uuid));
+    EXPECT_TRUE(db_->AddConversation(
+        mojom::Conversation::New(conversation, "title", base::Time::Now(), true,
+                                 std::nullopt, 0, 0, false,
+                                 std::move(contents)),
+        {"text", "text"}, std::move(entry)));
+  }
+  EXPECT_EQ(db_->GetConversationUuidForAssociatedContent("shared"), "first");
+  EXPECT_EQ(db_->GetConversationUuidForAssociatedContent("second"), "second");
+}
+
 TEST_P(AIChatDatabaseTest, DeleteAllDataAndGetWorkspaceUrls) {
   const GURL workspace_url("workspace://11111111-1111-4111-8111-111111111111");
   auto history = CreateSampleChatHistory(1u, -1);

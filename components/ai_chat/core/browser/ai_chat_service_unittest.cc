@@ -1339,6 +1339,115 @@ TEST_P(AIChatServiceUnitTest, ScreenshotsAddedAfterEntryArePersisted) {
             mojom::UploadedFileType::kScreenshot);
 }
 
+// Workspaces are saved with the message they were attached for, however late,
+// and stay saved in that order when a message is replaced.
+TEST_P(AIChatServiceUnitTest, WorkspacesAreRestoredInOrder) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  // Each returns the number of answers left.
+  constexpr auto kNoChange = [](ConversationHandler*) -> size_t { return 2u; };
+  constexpr auto kEditFirstQuestion =
+      [](ConversationHandler* handler) -> size_t {
+    handler->ModifyConversation(*handler->GetConversationHistory()[0]->uuid,
+                                "Edited", std::nullopt, std::nullopt);
+    return 1u;
+  };
+  constexpr auto kEditQuestion = [](ConversationHandler* handler) -> size_t {
+    handler->ModifyConversation(*handler->GetConversationHistory()[2]->uuid,
+                                "Edited", std::nullopt, std::nullopt);
+    return 2u;
+  };
+  constexpr auto kRegenerateAnswer =
+      [](ConversationHandler* handler) -> size_t {
+    handler->RegenerateAnswer(*handler->GetConversationHistory()[3]->uuid,
+                              kChatAutomaticModelKey, std::nullopt);
+    return 2u;
+  };
+  constexpr auto kEditOlderAnswer = [](ConversationHandler* handler) -> size_t {
+    handler->ModifyConversation(*handler->GetConversationHistory()[1]->uuid,
+                                "Edited", std::nullopt, std::nullopt);
+    return 2u;
+  };
+  const std::pair<const char*, size_t (*)(ConversationHandler*)> kChanges[] = {
+      {"no change", kNoChange},
+      {"edit first question", kEditFirstQuestion},
+      {"edit question", kEditQuestion},
+      {"regenerate answer", kRegenerateAnswer},
+      {"edit older answer", kEditOlderAnswer},
+  };
+
+  for (const auto& [name, change] : kChanges) {
+    SCOPED_TRACE(name);
+    ConversationHandler* handler = CreateConversation();
+    const std::string conversation_uuid = handler->get_conversation_uuid();
+    auto client = CreateConversationClient(handler);
+    handler->SetEngineForTesting(
+        std::make_unique<NiceMock<MockEngineConsumer>>());
+    ON_CALL(*static_cast<MockEngineConsumer*>(handler->GetEngineForTesting()),
+            GenerateAssistantResponse)
+        .WillByDefault(testing::DoAll(
+            testing::WithArg<6>(
+                [](EngineConsumer::GenerationDataCallback callback) {
+                  callback.Run(EngineConsumer::GenerationResultData(
+                      Answer(), std::nullopt));
+                }),
+            testing::WithArg<7>(&CompleteGeneration)));
+    auto wait_for_answers = [&](size_t count) {
+      ASSERT_TRUE(base::test::RunUntil([&] {
+        return !handler->IsRequestInProgress() &&
+               handler->GetConversationHistory().size() == count * 2;
+      }));
+    };
+    auto* manager = handler->associated_content_manager();
+    std::vector<std::string> attached;
+    auto attach_workspace = [&] {
+      auto workspace = std::make_unique<NiceMock<MockAssociatedContent>>();
+      workspace->SetContentType(mojom::ContentType::Workspace);
+      workspace->SetUrl(
+          GURL("workspace://11111111-1111-4111-8111-111111111111"));
+      attached.push_back(workspace->uuid());
+      manager->AddOwnedContent(std::move(workspace));
+    };
+
+    attach_workspace();
+    handler->SubmitHumanConversationEntry("First", std::nullopt);
+    wait_for_answers(1u);
+    // As if Leo had made this one while answering.
+    attach_workspace();
+    ASSERT_TRUE(manager->AssociateContentWithTurn(
+        attached[1], *handler->GetConversationHistory()[1]->uuid));
+    attach_workspace();
+    handler->SubmitHumanConversationEntry("Second", std::nullopt);
+    wait_for_answers(2u);
+    const size_t answers_left = change(handler);
+    wait_for_answers(answers_left);
+    if (answers_left == 1u) {
+      // Leo's workspace goes with the answer it was made in.
+      attached.erase(attached.begin() + 1);
+    }
+
+    client.reset();
+    FlushDatabase();
+    ResetService();
+
+    base::test::TestFuture<ConversationHandler*> restored;
+    ai_chat_service_->GetConversation(conversation_uuid,
+                                      restored.GetCallback());
+    handler = restored.Get();
+    ASSERT_TRUE(handler);
+    std::vector<std::string> restored_uuids;
+    for (const auto& content :
+         handler->associated_content_manager()->GetAssociatedContent()) {
+      restored_uuids.push_back(content->uuid);
+      EXPECT_TRUE(std::ranges::contains(handler->GetConversationHistory(),
+                                        content->conversation_turn_uuid,
+                                        &mojom::ConversationTurn::uuid));
+    }
+    EXPECT_EQ(restored_uuids, attached);
+  }
+}
+
 TEST_P(AIChatServiceUnitTest, MaybeInitStorage_DisableStoragePref) {
   // This test is only relevant when history feature is enabled initially
   if (!IsAIChatHistoryEnabled()) {
@@ -3184,12 +3293,16 @@ TEST_P(AIChatServiceUnitTest,
   }));
 
   // The approved tool runs without a generation request in progress.
-  ExpectGenerationState(
-      *client_, uuid, mojom::ConversationGenerationState::kGenerating,
-      base::BindLambdaForTesting([&] {
-        handler->ProcessPermissionChallenge(
-            "tool_id_1", mojom::PermissionChallengeDecision::kAllowOnce);
-      }));
+  ExpectGenerationState(*client_, uuid,
+                        mojom::ConversationGenerationState::kGenerating,
+                        base::BindLambdaForTesting([&] {
+                          handler->ProcessPermissionChallenge(
+                              "tool_id_1",
+                              ToolUseNeedingPermission()
+                                  ->get_tool_use_event()
+                                  ->permission_challenge.Clone(),
+                              mojom::PermissionChallengeDecision::kAllowOnce);
+                        }));
   EXPECT_TRUE(handler->IsToolUseInProgress());
 }
 

@@ -61,6 +61,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -1152,6 +1153,68 @@ IN_PROC_BROWSER_TEST_F(
   // Without the folder, they can only reach the workspace's own OPFS.
   permission_context()->RevokeGrants(content->GetOrigin());
   ExpectToolsRequirePermission(content, false);
+}
+
+// Attaching a folder makes Leo work in it, whichever workspace the conversation
+// had before.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
+                       ToolsRunInTheNewestWorkspace) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  ConversationHandler* conversation =
+      AIChatServiceFactory::GetForBrowserContext(browser()->GetProfile())
+          ->CreateConversation();
+  // Keeps the conversation loaded.
+  mojo::PendingReceiver<mojom::ConversationUI> client;
+  conversation->Bind(client.InitWithNewPipeAndPassRemote());
+  auto* manager = conversation->associated_content_manager();
+  auto attach = [&](std::optional<base::FilePath> folder) {
+    auto workspace = std::make_unique<WorkspaceAssociatedContent>(
+        std::move(folder), browser()->GetProfile(), base::DoNothing());
+    auto* content = workspace.get();
+    manager->AddOwnedContent(std::move(workspace));
+    return content;
+  };
+  // Appends to a file with the only tool there is for it.
+  auto append = [&](WorkspaceAssociatedContent* newest, std::string_view text) {
+    EXPECT_TRUE(base::test::RunUntil([&] { return newest->tools_attached(); }));
+    base::test::TestFuture<void> loaded;
+    manager->UpdateToolsForNewGenerationLoop(loaded.GetCallback());
+    EXPECT_TRUE(loaded.Wait());
+    std::vector<base::WeakPtr<Tool>> tools = manager->GetTools();
+    std::erase_if(
+        tools, [](const auto& tool) { return tool->Name() != "append_file"; });
+    ASSERT_EQ(1u, tools.size());
+    base::test::TestFuture<Tool::ToolResult, Tool::ToolArtifacts> result;
+    tools[0]->UseTool(
+        base::StrCat({R"({"path": "hello.txt", "content": ")", text, R"("})"}),
+        result.GetCallback());
+    EXPECT_TRUE(result.Wait());
+  };
+  auto read = [](const base::FilePath& folder) {
+    std::string contents;
+    EXPECT_TRUE(
+        base::ReadFileToString(folder.AppendASCII("hello.txt"), &contents));
+    return contents;
+  };
+  const base::FilePath folder = CreateWorkspaceFolder();
+  const base::FilePath other_folder = CreateWorkspaceFolder();
+
+  // Leo's own workspace, then a folder.
+  append(attach(std::nullopt), " private");
+  EXPECT_EQ("hello world", read(folder));
+  auto* attached = attach(folder);
+  append(attached, " 1");
+  EXPECT_EQ("hello world 1", read(folder));
+
+  // The same folder again, after its access was removed.
+  permission_context()->RevokeGrants(attached->GetOrigin());
+  append(attach(folder), " 2");
+  EXPECT_EQ("hello world 1 2", read(folder));
+
+  // A different folder.
+  append(attach(other_folder), " 3");
+  EXPECT_EQ("hello world 3", read(other_folder));
+  EXPECT_EQ("hello world 1 2", read(folder));
 }
 
 // The viewer has no tools of its own. It is a cross-origin iframe without

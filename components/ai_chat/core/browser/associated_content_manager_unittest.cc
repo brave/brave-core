@@ -1834,4 +1834,98 @@ TEST_F(AssociatedContentManagerUnitTest,
       base::test::RunUntil([&] { return page_tools.probe_count() == 5; }));
 }
 
+TEST_F(AssociatedContentManagerUnitTest,
+       GetTools_OnlyIncludesTheNewestWorkspace) {
+  // Every workspace has the same tools, which a page can have one of too.
+  NiceMock<MockAssociatedContent> page;
+  page.SetUrl(GURL("https://example.com/cart"));
+  NiceMock<MockAssociatedContent> older;
+  older.SetOrigin(url::Origin::Create(GURL("https://older.example")));
+  NiceMock<MockAssociatedContent> newer;
+  newer.SetOrigin(url::Origin::Create(GURL("https://newer.example")));
+  for (auto* workspace : {&older, &newer}) {
+    workspace->SetContentType(mojom::ContentType::Workspace);
+  }
+  // A workspace has no tools until its page has loaded.
+  bool is_newer_loaded = false;
+  for (auto* content : {&page, &older, &newer}) {
+    ON_CALL(*content, GetContentTools)
+        .WillByDefault(
+            [&,
+             content](AssociatedContentDelegate::GetContentToolsCallback cb) {
+              std::vector<std::unique_ptr<Tool>> tools;
+              if (content != &newer || is_newer_loaded) {
+                tools.push_back(std::make_unique<NiceMock<MockTool>>(
+                    "view", content->GetOrigin().Serialize()));
+              }
+              std::move(cb).Run(std::move(tools));
+            });
+  }
+
+  auto* manager = conversation_handler_->associated_content_manager();
+  auto tool_origins = [&] {
+    std::vector<std::string> origins;
+    for (const auto& tool : manager->GetTools()) {
+      origins.emplace_back(tool->Description());
+    }
+    return origins;
+  };
+  manager->AddContent(&page);
+  manager->AddContent(&older);
+  EXPECT_THAT(tool_origins(),
+              testing::UnorderedElementsAre("https://example.com",
+                                            "https://older.example"));
+
+  // The older workspace's tools aren't used while the newer one loads.
+  manager->AddContent(&newer);
+  EXPECT_THAT(tool_origins(), testing::ElementsAre("https://example.com"));
+
+  is_newer_loaded = true;
+  newer.set_tools_attached(true);
+  EXPECT_THAT(tool_origins(),
+              testing::UnorderedElementsAre("https://example.com",
+                                            "https://newer.example"));
+
+  // An older workspace that loads later isn't used either.
+  older.set_tools_attached(false);
+  base::test::TestFuture<void> done;
+  manager->UpdateToolsForNewGenerationLoop(done.GetCallback());
+  ASSERT_TRUE(done.Wait());
+  older.set_tools_attached(true);
+  EXPECT_THAT(tool_origins(),
+              testing::UnorderedElementsAre("https://example.com",
+                                            "https://newer.example"));
+}
+
+TEST_F(AssociatedContentManagerUnitTest,
+       SetToolPermissionForModelToolName_AppliesToTheNewestWorkspace) {
+  NiceMock<MockAssociatedContent> older;
+  older.SetOrigin(url::Origin::Create(GURL("https://older.example")));
+  NiceMock<MockAssociatedContent> newer;
+  newer.SetOrigin(url::Origin::Create(GURL("https://newer.example")));
+  auto* manager = conversation_handler_->associated_content_manager();
+  for (auto* workspace : {&older, &newer}) {
+    workspace->SetContentType(mojom::ContentType::Workspace);
+    ON_CALL(*workspace, GetContentTools)
+        .WillByDefault(
+            [](AssociatedContentDelegate::GetContentToolsCallback cb) {
+              std::vector<std::unique_ptr<Tool>> tools;
+              tools.push_back(std::make_unique<NiceMock<MockTool>>("view"));
+              std::move(cb).Run(std::move(tools));
+            });
+    manager->AddContent(workspace);
+  }
+
+  manager->SetToolPermissionForModelToolName(
+      "view", mojom::ToolPermission::kAllowSession);
+
+  auto get_permission = [&](const MockAssociatedContent& content) {
+    base::test::TestFuture<std::vector<mojom::ToolInfoPtr>> infos;
+    manager->GetToolInfos(content.uuid(), infos.GetCallback());
+    return infos.Take().at(0)->permission;
+  };
+  EXPECT_EQ(mojom::ToolPermission::kAsk, get_permission(older));
+  EXPECT_EQ(mojom::ToolPermission::kAllowSession, get_permission(newer));
+}
+
 }  // namespace ai_chat

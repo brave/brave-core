@@ -120,8 +120,10 @@ interface UntrustedConversationUserActions {
                           array<ToolArtifact> artifacts);
 
   // Called when user responds to a permission challenge. kAllowSession is only
-  // honoured for challenges which reported |supports_allow_session|.
+  // honoured for challenges which reported |supports_allow_session|. The answer
+  // is dropped if |challenge|, the one the user was shown, has been replaced.
   ProcessPermissionChallenge(string tool_use_id,
+                             PermissionChallenge challenge,
                              PermissionChallengeDecision decision);
 
   // Submit one of the generated suggested questions for response from

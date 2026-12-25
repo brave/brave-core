@@ -278,6 +278,36 @@ describe('useProvideConversationContext default tab attachment', () => {
     )
   })
 
+  it('previews a file from the newest workspace', async () => {
+    const rendered = renderConversation()
+    const { result } = rendered
+    await setUpAttached(rendered, 10)
+
+    const workspace = (uuid: string): Mojom.AssociatedContent => ({
+      ...stagedContent(0),
+      uuid,
+      contentType: Mojom.ContentType.Workspace,
+      url: { url: `workspace://${uuid}` },
+    })
+    await act(async () => {
+      result.current.conversation.api.getState.update({
+        ...defaultConversationState,
+        associatedContent: [workspace('older'), workspace('newer')],
+      })
+    })
+    await act(async () => rendered.rerender())
+    await act(async () => {
+      result.current.aiChat.api.emitEvent('showWorkspaceFileLightbox', [
+        'app.tsx',
+      ])
+    })
+
+    expect(result.current.conversation.previewWorkspaceFile).toEqual({
+      workspaceUrl: 'workspace://newer',
+      filePath: 'app.tsx',
+    })
+  })
+
   it('attachFiles flips isUploadingFiles to true while running, and back to false when done', async () => {
     // Hold the processXFile call open via a controllable resolver so we can
     // observe both the rising and falling edge of isUploadingFiles.

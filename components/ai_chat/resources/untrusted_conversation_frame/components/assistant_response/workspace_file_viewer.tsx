@@ -7,7 +7,7 @@ import * as React from 'react'
 import Button from '@brave/nala/react/button'
 import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
-import { isWorkspaceContent } from '../../../common/conversation_history_utils'
+import { getActiveWorkspaceUrl } from '../../../common/conversation_history_utils'
 import {
   buildViewerUrl,
   getFilename,
@@ -30,8 +30,7 @@ export default function WorkspaceFileViewer(props: Props) {
   const context = useUntrustedConversationContext()
 
   const viewerUrl = React.useMemo(() => {
-    const workspaceUrl =
-      context.associatedContent?.find(isWorkspaceContent)?.url?.url
+    const workspaceUrl = getActiveWorkspaceUrl(context.associatedContent)
     const origin = workspaceUrl ? getWorkspaceOrigin(workspaceUrl) : ''
     return origin ? buildViewerUrl(origin, props.path) : ''
   }, [context.associatedContent, props.path])

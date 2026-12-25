@@ -11,6 +11,14 @@ import MockContext from '../../mock_untrusted_conversation_context'
 import ToolEvent from './tool_event'
 
 describe('ToolEvent', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
   it('should not render tool label for inactive tool events', () => {
     const { container } = render(
       <MockContext>
@@ -151,14 +159,18 @@ describe('ToolEvent', () => {
     fireEvent.click(approveButton)
     expect(mockProcessPermissionChallenge).toHaveBeenCalledWith(
       '123',
+      expect.anything(),
       Mojom.PermissionChallengeDecision.kAllowOnce,
     )
     const denyButton = screen.getByText(
       S.CHAT_UI_PERMISSION_CHALLENGE_DENY_BUTTON,
     )
+    // Not part of the same double click.
+    jest.advanceTimersByTime(500)
     fireEvent.click(denyButton)
     expect(mockProcessPermissionChallenge).toHaveBeenCalledWith(
       '123',
+      expect.anything(),
       Mojom.PermissionChallengeDecision.kDeny,
     )
     expect(
@@ -205,14 +217,18 @@ describe('ToolEvent', () => {
     fireEvent.click(approveButton)
     expect(mockProcessPermissionChallenge).toHaveBeenCalledWith(
       '123',
+      expect.anything(),
       Mojom.PermissionChallengeDecision.kAllowOnce,
     )
     const denyButton = screen.getByText(
       S.CHAT_UI_PERMISSION_CHALLENGE_DENY_BUTTON,
     )
+    // Not part of the same double click.
+    jest.advanceTimersByTime(500)
     fireEvent.click(denyButton)
     expect(mockProcessPermissionChallenge).toHaveBeenCalledWith(
       '123',
+      expect.anything(),
       Mojom.PermissionChallengeDecision.kDeny,
     )
   })
@@ -351,8 +367,114 @@ describe('ToolEvent', () => {
     )
     expect(mockProcessPermissionChallenge).toHaveBeenCalledWith(
       '123',
+      expect.anything(),
       Mojom.PermissionChallengeDecision.kAllowSession,
     )
+  })
+
+  describe('when a permission challenge takes the place of another', () => {
+    const processPermissionChallenge = jest.fn()
+
+    beforeEach(() => {
+      processPermissionChallenge.mockClear()
+    })
+
+    // Shows a challenge for each tool ID, naming its origin.
+    const challenges = (origins: Record<string, string>) => (
+      <MockContext userActions={{ processPermissionChallenge }}>
+        {Object.entries(origins).map(([id, origin]) => (
+          <ToolEvent
+            key={id}
+            toolUseEvent={{
+              toolName: 'edit',
+              id,
+              argumentsJson: '{}',
+              output: undefined,
+              artifacts: undefined,
+              permissionChallenge: {
+                assessment: undefined,
+                plan: undefined,
+                title: undefined,
+                description: `Edit files on ${origin}`,
+                implications: undefined,
+                supportsAllowSession: false,
+              },
+              isServerResult: false,
+            }}
+            isEntryActive={true}
+            isExecuting={false}
+          />
+        ))}
+      </MockContext>
+    )
+
+    const clickAllow = () =>
+      fireEvent.click(
+        screen.getAllByText(S.CHAT_UI_PERMISSION_CHALLENGE_ALLOW_BUTTON)[0],
+      )
+
+    const expectAnswers = (...answers: Array<[string, string]>) =>
+      expect(processPermissionChallenge.mock.calls).toEqual(
+        answers.map(([id, origin]) => [
+          id,
+          expect.objectContaining({ description: `Edit files on ${origin}` }),
+          Mojom.PermissionChallengeDecision.kAllowOnce,
+        ]),
+      )
+
+    it('should ignore rapid clicks on the new one', () => {
+      const { rerender } = render(challenges({ a: 'older' }))
+      clickAllow()
+      expectAnswers(['a', 'older'])
+
+      rerender(challenges({ a: 'newer' }))
+      clickAllow()
+      jest.advanceTimersByTime(400)
+      clickAllow()
+      jest.advanceTimersByTime(400)
+      clickAllow()
+      expectAnswers(['a', 'older'])
+
+      // Showing the same one again doesn't restart the wait.
+      jest.advanceTimersByTime(500)
+      rerender(challenges({ a: 'newer' }))
+      clickAllow()
+      expectAnswers(['a', 'older'], ['a', 'newer'])
+    })
+
+    it('should ignore clicks if it was removed in between', () => {
+      const { rerender } = render(challenges({ a: 'older' }))
+      clickAllow()
+      rerender(challenges({}))
+      jest.advanceTimersByTime(600)
+      rerender(challenges({ a: 'newer' }))
+      clickAllow()
+      expectAnswers(['a', 'older'])
+      jest.advanceTimersByTime(500)
+      clickAllow()
+      expectAnswers(['a', 'older'], ['a', 'newer'])
+    })
+
+    it('should ignore clicks if both were already shown', () => {
+      const { rerender } = render(challenges({ a: 'first', b: 'second' }))
+      clickAllow()
+      rerender(challenges({ b: 'second' }))
+      clickAllow()
+      expectAnswers(['a', 'first'])
+      jest.advanceTimersByTime(500)
+      clickAllow()
+      expectAnswers(['a', 'first'], ['b', 'second'])
+    })
+
+    it('should ignore clicks if the first one was never answered', () => {
+      const { rerender } = render(challenges({ a: 'older' }))
+      rerender(challenges({ a: 'newer' }))
+      clickAllow()
+      expectAnswers()
+      jest.advanceTimersByTime(500)
+      clickAllow()
+      expectAnswers(['a', 'newer'])
+    })
   })
 
   it('should not allow permission challenge interaction in a non-active event', () => {
