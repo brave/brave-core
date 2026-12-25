@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/autofill/chrome_autofill_client.cc b/chrome/browser/ui/autofill/chrome_autofill_client.cc
-index 94e1bfb832ea60cb779029a4a1c17f519a607114..e0961e7267cfa6188f73a2a31c7e12290b3f5248 100644
+index 94e1bfb832ea60cb779029a4a1c17f519a607114..4c2e6531f07c54b8504443bc43a86124690e9697 100644
 --- a/chrome/browser/ui/autofill/chrome_autofill_client.cc
 +++ b/chrome/browser/ui/autofill/chrome_autofill_client.cc
-@@ -313,6 +313,12 @@ void ShowEmailVerificationSettings(
+@@ -313,6 +313,16 @@ void ShowEmailVerificationSettings(
  // static
  void ChromeAutofillClient::CreateForWebContents(
      content::WebContents* web_contents) {
@@ -11,6 +11,10 @@ index 94e1bfb832ea60cb779029a4a1c17f519a607114..e0961e7267cfa6188f73a2a31c7e1229
 +        UserDataKey(),
 +        base::WrapUnique(new BraveChromeAutofillClient(web_contents)));
 +  }
++  #if BUILDFLAG(IS_ANDROID)
++  brave_autofill::BraveAndroidAutofillFallbackController::
++      MaybeCreateForWebContents(web_contents);
++  #endif
 +  return;
    CHECK(web_contents, base::NotFatalUntil::M162);
    if (!FromWebContents(web_contents)) {
