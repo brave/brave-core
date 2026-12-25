@@ -17,11 +17,7 @@ class TabGridItemViewModel: TabObserver {
   private(set) var isVisible: Bool = false
   var isSelectedInEditMode: Bool = false
   var isPrivateBrowsing: Bool = false
-  var swipeToDeleteGestureState: GestureState?
-
-  struct GestureState {
-    var initialCenter: CGPoint = .zero
-  }
+  var isSwipingToClose: Bool = false
 
   @ObservationIgnored
   private weak var tab: (any TabState)?
@@ -56,7 +52,7 @@ class TabGridItemViewModel: TabObserver {
     favicon = nil
     snapshot = nil
     isVisible = false
-    swipeToDeleteGestureState = nil
+    isSwipingToClose = false
     isSelectedInEditMode = false
   }
 
@@ -171,9 +167,9 @@ struct TabGridItemView: View {
           Color(uiColor: browserColors.tabSwitcherCellBackground)
             .shadow(
               .drop(
-                color: viewModel.swipeToDeleteGestureState != nil
+                color: viewModel.isSwipingToClose
                   ? Color.black.opacity(0.25) : Color(braveSystemName: .elevationSecondary),
-                radius: viewModel.swipeToDeleteGestureState != nil ? 15 : 4,
+                radius: viewModel.isSwipingToClose ? 15 : 4,
                 x: 0,
                 y: 1
               )
