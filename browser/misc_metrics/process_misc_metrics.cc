@@ -7,7 +7,9 @@
 
 #include "base/feature_list.h"
 #include "base/metrics/histogram_macros.h"
+#include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/misc_metrics/captcha_rate_metrics.h"
 #include "brave/browser/misc_metrics/doh_metrics.h"
 #include "brave/browser/misc_metrics/media_session_metrics_impl.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
@@ -54,7 +56,10 @@ ProcessMiscMetrics::ProcessMiscMetrics(PrefService* local_state)
   tab_metrics_ = std::make_unique<TabMetrics>(local_state);
 #endif
   if (base::FeatureList::IsEnabled(features::kCaptchaMetricsCollection)) {
-    captcha_metrics_ = std::make_unique<CaptchaMetrics>(local_state);
+    captcha_metrics_ = std::make_unique<CaptchaMetrics>(
+        local_state,
+        std::make_unique<CaptchaRateMetrics>(
+            local_state, BraveShieldsSettingsServiceFactory::GetInstance()));
   }
   image_metadata_stripper_metrics_ =
       std::make_unique<ImageMetadataStripperMetrics>(local_state);

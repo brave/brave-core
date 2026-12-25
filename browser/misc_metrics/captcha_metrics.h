@@ -41,6 +41,7 @@ class TabInterface;
 namespace misc_metrics {
 
 struct CaptchaProviderMetricDetails;
+class CaptchaRateMetrics;
 
 // Keep the histogram name consistent with metric_names.h
 inline constexpr char kCaptchaTotalCountHistogramName[] =
@@ -69,6 +70,9 @@ inline constexpr char kCaptchaCustomAttributeBotName[] = "likely_bot";
 // This class provides the back-end implementation to record a captcha
 // metrics once the captcha was detected by the
 // BraveCaptchaPageLoadMetricsObserver.
+// TODO(https://github.com/brave/brave-browser/issues/62891): Move captcha
+// related files as a separate target inside browser/misc_metrics/captcha since
+// it's growing bigger.
 class CaptchaMetrics {
  public:
   // Observes Cloudflare javascript-detection script loads. A same-origin
@@ -129,13 +133,17 @@ class CaptchaMetrics {
   };
 
   // Schedules the first P3A report. Does not emit on a first-ever registration.
-  explicit CaptchaMetrics(PrefService* local_state);
+  // |rate_metrics| records interactive-rate histograms from the page events
+  // observed by this class.
+  CaptchaMetrics(PrefService* local_state,
+                 std::unique_ptr<CaptchaRateMetrics> rate_metrics);
   ~CaptchaMetrics();
 
   CaptchaMetrics(const CaptchaMetrics&) = delete;
   CaptchaMetrics& operator=(const CaptchaMetrics&) = delete;
 
-  // Registers the captcha related prefs to store the histogram count.
+  // Registers the captcha related prefs to store the histogram count and
+  // interactive-rate counts.
   static void RegisterPrefs(PrefRegistrySimple* registry);
 
   // Returns a page-load observer when captcha metrics collection is enabled
@@ -169,8 +177,11 @@ class CaptchaMetrics {
   void MaybeReportProvider(
       const CaptchaProviderMetricDetails& provider_details);
 
-  // The timer to help schedule the next reporting.
+  // The timer to help schedule the next reporting. Declared first, so it is
+  // destroyed last. Unretained MaybeReport callbacks stay safe because
+  // ~WallClockTimer cancels them while |this| is still alive.
   base::WallClockTimer report_timer_;
+  std::unique_ptr<CaptchaRateMetrics> rate_metrics_;
   raw_ptr<PrefService> local_state_;
 };
 
