@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
+#include <string_view>
 
 #include "base/check_op.h"
 #include "base/command_line.h"
@@ -19,6 +21,7 @@
 #include "base/task/thread_pool.h"
 #include "base/types/optional_ref.h"
 #include "base/values.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_component_installer.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_data.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
@@ -70,6 +73,23 @@ std::string HandleComponentData(const base::FilePath& installed_dir,
   }
 
   return contents;
+}
+
+std::optional<base::FilePath> MaybeGetSponsoredSiteImageRequestPath(
+    std::string_view relative_image_url_spec) {
+  const GURL image_url(relative_image_url_spec);
+  if (!image_url.SchemeIs(content::kChromeUIScheme) ||
+      image_url.host() != kSponsoredSiteImageHost) {
+    // Only images served by the sponsored site image source are allowed.
+    return std::nullopt;
+  }
+  std::string_view path = image_url.path();
+  if (path.size() <= 1) {
+    // The path is empty or just "/", so it names no image.
+    return std::nullopt;
+  }
+  return base::FilePath::FromUTF8Unsafe(path.substr(1))
+      .NormalizePathSeparators();
 }
 
 }  // namespace
@@ -281,19 +301,25 @@ NTPBackgroundImagesService::MaybeGetSponsoredSiteImageFilePath(
   const bool is_known_site_image = std::ranges::any_of(
       sites_data->sites,
       [&normalized_request_path](const NTPSponsoredSite& site) {
-        const GURL image_url(site.relative_image_url_spec);
-        std::string_view path = image_url.path();
-        if (path.size() <= 1) {
-          return false;
-        }
-        return base::FilePath::FromUTF8Unsafe(path.substr(1))
-                   .NormalizePathSeparators() == normalized_request_path;
+        return MaybeGetSponsoredSiteImageRequestPath(
+                   site.relative_image_url_spec) == normalized_request_path;
       });
   if (!is_known_site_image) {
     return std::nullopt;
   }
 
   return sponsored_content_installed_dir_->Append(normalized_request_path);
+}
+
+std::optional<base::FilePath>
+NTPBackgroundImagesService::MaybeGetSponsoredSiteImageFilePath(
+    const mojom::SponsoredSite& site) const {
+  std::optional<base::FilePath> request_path =
+      MaybeGetSponsoredSiteImageRequestPath(site.relative_image_url);
+  if (!request_path) {
+    return std::nullopt;
+  }
+  return MaybeGetSponsoredSiteImageFilePath(*request_path);
 }
 
 const std::optional<std::string>&
