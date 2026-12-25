@@ -13,10 +13,17 @@
 #include "components/tabs/public/tab_collection_types.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 
+class TabCollectionNode;
+class TabDragHandler;
 class TabStripModel;
 struct TabStripUserGestureDetails;
 
+namespace gfx {
+class Rect;
+}  // namespace gfx
+
 namespace views {
+struct ProposedLayout;
 class View;
 }  // namespace views
 
@@ -84,6 +91,21 @@ void ActivateTabAndSelectTreeTabSubtree(
     TabStripModel& tab_strip_model,
     int index,
     const TabStripUserGestureDetails& detail);
+
+// Same as TabDragHandler::HandleDraggedTabsIntoPosition(), but in tree tab mode
+// also decides the nesting of the dragged tabs in |container| by where
+// |dragged_bounds| is relative to the tab above the drop position in |layout|:
+// a sibling of the tab above when dragged up, a child of it when dragged down,
+// or the current nesting around the rest position. The dragged tabs never
+// become shallower than the tab above. When there's no tab above, they become
+// a sibling of the tab below (|target|). Also makes the move when only the
+// nesting changes. Called by
+// DraggedTabsContainer::HandleTabDragInContainer().
+bool HandleDraggedTabsIntoPosition(TabDragHandler& drag_handler,
+                                   const TabCollectionNode& container,
+                                   const views::ProposedLayout& layout,
+                                   const TabCollectionNode* target,
+                                   const gfx::Rect& dragged_bounds);
 
 }  // namespace tree_tab_view_utils
 

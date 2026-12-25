@@ -11,9 +11,11 @@
 #include <utility>
 #include <vector>
 
+#include "base/auto_reset.h"
 #include "base/callback_list.h"
 #include "base/containers/span.h"
 #include "base/memory/weak_ptr.h"
+#include "brave/browser/ui/tabs/tree_tab_drag_hint.h"
 #include "brave/components/tabs/public/brave_tab_strip_collection.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -102,6 +104,32 @@ class BraveTabStripModel : public TabStripModel {
   // TakeTreeTabSubtreeSelectedOnPress() returns the value and clears it.
   void SetTreeTabSubtreeSelectedOnPress(tabs::TabHandle handle);
   std::optional<tabs::TabHandle> TakeTreeTabSubtreeSelectedOnPress();
+
+  // Sets the hint used to decide the nesting level of tabs moved by
+  // MoveSelectedTabsTo() or MoveGroupTo() calls while the returned object is
+  // alive. The hint is reset when it goes out of scope. Tree tabs must be
+  // enabled.
+  [[nodiscard]] base::AutoReset<std::optional<TreeTabDragTarget>>
+  ScopedTreeTabDragTarget(TreeTabDragTarget target);
+
+  // Returns the indices of the tabs in |group| if it's set, or of the selected
+  // tabs otherwise, in ascending order.
+  std::vector<int> GetGroupOrSelectedTabIndices(
+      std::optional<tab_groups::TabGroupId> group) const;
+
+  // Returns true if the dragged tabs (see GetGroupOrSelectedTabIndices()) are
+  // already nested in the current tree as |target| requests, i.e. where a move
+  // would place them with |target| set. Used to tell whether another move is
+  // needed. Tree tabs must be enabled.
+  bool IsTreeTabDragTargetSatisfied(
+      const TreeTabDragTarget& target,
+      std::optional<tab_groups::TabGroupId> dragged_group);
+
+  // Moves the dragged tabs (see GetGroupOrSelectedTabIndices()) to where they
+  // already are, so that only their nesting changes as the pending drag target
+  // requests.
+  void MoveTreeTabDraggedTabsInPlace(
+      std::optional<tab_groups::TabGroupId> dragged_group);
 
   // TabStripModel:
   using TabStripModel::DetachTabsAndCollectionsForInsertion;
