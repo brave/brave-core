@@ -20,11 +20,13 @@
 #include "base/containers/fixed_flat_map.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/no_destructor.h"
 #include "base/notreached.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/types/optional_util.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
@@ -2267,9 +2269,13 @@ void JsonRpcService::EthSimulateV1(const std::string& chain_id,
       it != eth_simulate_v1_unsupported_times_.end()) {
     if (base::TimeTicks::Now() - it->second <
         kEthSimulateV1UnsupportedRetryDelay) {
-      std::move(callback).Run(
-          {}, mojom::ProviderError::kMethodNotFound,
-          l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR));
+      // Posted, so that the callback runs later as it does after a request.
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE,
+          base::BindOnce(
+              std::move(callback), std::vector<EthSimulateV1CallResult>(),
+              mojom::ProviderError::kMethodNotFound,
+              l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR)));
       return;
     }
     eth_simulate_v1_unsupported_times_.erase(it);
