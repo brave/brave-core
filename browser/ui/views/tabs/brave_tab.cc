@@ -18,6 +18,7 @@
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
+#include "brave/browser/ui/tabs/tab_double_click_close.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
@@ -26,6 +27,7 @@
 #include "brave/grit/brave_generated_resources.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
 #include "chrome/browser/ui/tabs/features.h"
@@ -58,7 +60,6 @@
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/common/features.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "components/tabs/public/tab_interface.h"
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
@@ -237,6 +238,13 @@ bool BraveTab::IsHovering() const {
 }
 
 bool BraveTab::OnMousePressed(const ui::MouseEvent& event) {
+  auto* browser = controller()->GetBrowserWindowInterface();
+  if (!closing() &&
+      ShouldCloseTabOnDoubleClick(
+          event, browser ? browser->GetProfile()->GetPrefs() : nullptr)) {
+    controller()->CloseTab(this, CloseTabSource::kFromMouse);
+    return true;
+  }
   if (pinned_tab_reset::MaybeResetOnMousePressed(tab_handle().Get(), event)) {
     return true;
   }
