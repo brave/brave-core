@@ -5,8 +5,6 @@
 
 static_library("browser") {
   sources = [
-    "ad_block_pref_service.cc",
-    "ad_block_pref_service.h",
     "ad_block_request_type_util.cc",
     "ad_block_request_type_util.h",
     "adblock_stub_response.cc",
@@ -47,9 +45,7 @@ static_library("browser") {
     "//components/content_settings/core/browser",
     "//components/content_settings/core/browser:cookie_settings",
     "//components/content_settings/core/common",
-    "//components/pref_registry",
     "//components/prefs",
-    "//components/proxy_config",
     "//components/security_interstitials/content:security_interstitial_page",
     "//components/security_interstitials/core",
     "//components/sessions",

@@ -22,10 +22,10 @@
 #include "base/strings/string_util.h"
 #include "base/timer/elapsed_timer.h"
 #include "brave/browser/brave_browser_process.h"
-#include "brave/browser/brave_shields/ad_block_pref_service_factory.h"
+#include "brave/browser/brave_shields/ad_block_cname_proxy_config_service.h"
+#include "brave/browser/brave_shields/ad_block_cname_proxy_config_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "brave/browser/net/url_context.h"
-#include "brave/components/brave_shields/content/browser/ad_block_pref_service.h"
 #include "brave/components/brave_shields/content/browser/ad_block_request_type_util.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
@@ -376,13 +376,13 @@ bool ProxySettingsAllowUncloaking(content::BrowserContext* browser_context) {
 
   bool can_uncloak = true;
 
-  auto* ad_block_pref_service =
-      brave_shields::AdBlockPrefServiceFactory::GetForBrowserContext(
-          browser_context);
+  auto* proxy_config_service =
+      brave_shields::AdBlockCnameProxyConfigServiceFactory::
+          GetForBrowserContext(browser_context);
 
   net::ProxyConfigWithAnnotation config;
   net::ProxyConfigService::ConfigAvailability availability =
-      ad_block_pref_service->GetLatestProxyConfig(&config);
+      proxy_config_service->GetLatestProxyConfig(&config);
 
   if (availability ==
       net::ProxyConfigService::ConfigAvailability::CONFIG_VALID) {

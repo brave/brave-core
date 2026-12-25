@@ -306,6 +306,15 @@ void RegisterPrefsForAdBlockServiceForMigration(PrefRegistrySimple* registry);
 // Migrates or clears obsolete local_state preferences used by Adblock
 void MigrateObsoletePrefsForAdBlockService(PrefService* local_state);
 
+// Registers profile Adblock preferences needed for migration
+void RegisterProfilePrefsForAdBlockServiceForMigration(
+    PrefRegistrySimple* registry);
+
+// Migrates the social media embed blocking settings from the profile to
+// local_state. Should only be called for regular profiles.
+void MigrateObsoleteProfilePrefsForAdBlockService(PrefService* profile_prefs,
+                                                  PrefService* local_state);
+
 }  // namespace brave_shields
 
 #endif  // BRAVE_COMPONENTS_BRAVE_SHIELDS_CORE_BROWSER_AD_BLOCK_SERVICE_H_
