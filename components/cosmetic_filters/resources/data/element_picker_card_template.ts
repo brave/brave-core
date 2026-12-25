@@ -115,6 +115,7 @@ export const elementPickerCardStyle: string = /* CSS */ `
     height: 18px;
     width: 18px;
     cursor: pointer;
+    position: static;
   }
 
   #main-section.minimized .minimized-icon path {
