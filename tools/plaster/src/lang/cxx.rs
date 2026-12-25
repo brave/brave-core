@@ -1,0 +1,1494 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! The C++ vocabulary: the ast-grep rules each kind of scope matches with,
+//! and how its actions become edits once matched. It records what it finds
+//! on the graph's resolution; `Graph::check` decides whether that is valid.
+
+pub mod blank;
+pub mod include;
+pub mod preprocessor;
+
+use anyhow::Result;
+use serde_json::{json, Value};
+
+use crate::ast_grep::{AstGrep, Match, Rule};
+use crate::code::{
+    collapse, extended_condition, extended_expression, list_elements, parenthesised, spaced,
+};
+use crate::conflict::Conflict;
+use crate::decl::{Action, Code, CxxKind, Elements, Kind, Qualifier};
+use crate::graph::{ActionId, Edit, Graph, NodeId, Presence, Resolution};
+use crate::language::Language;
+use crate::lines::{indent_lines, line_indent, line_start};
+use crate::resolver::{self, aux_rule_id, rule_id, Backend, List, Resolver};
+use crate::span::Span;
+
+/// Leading `[[attributes]]`, which `virtual` goes after.
+/// An integer literal, not part of a name.
+static INTEGER: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| regex::Regex::new(r"\b[0-9]+\b").expect("valid"));
+
+static ATTRIBUTES: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"^(?:\[\[.*?\]\]\s*)*").expect("the pattern is valid")
+});
+
+/// Escapes `text` for an ast-grep (Rust `regex`) pattern.
+fn escape_regex(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for c in text.chars() {
+        if "\\.+*?()|[]{}^$#&-~".contains(c) {
+            escaped.push('\\');
+        }
+        escaped.push(c);
+    }
+    escaped
+}
+
+fn exact(text: &str) -> String {
+    format!("^{}$", escape_regex(text))
+}
+
+/// The id of a node's rule as other rules refer to it: without its
+/// captures, since ast-grep would unify them with the referring rule's.
+fn scope_id(graph: &Graph, id: NodeId) -> String {
+    aux_rule_id(graph, id, "scope")
+}
+
+/// `rule` with each capture made anonymous.
+fn without_captures(rule: &Value) -> Value {
+    match rule {
+        Value::Object(fields) => Value::Object(
+            fields
+                .iter()
+                .map(|(key, value)| match (key.as_str(), value.as_str()) {
+                    ("pattern", Some(pattern)) if pattern.starts_with("$$$") => {
+                        (key.clone(), json!("$$$"))
+                    }
+                    ("pattern", Some(pattern)) if pattern.starts_with('$') => {
+                        (key.clone(), json!("$_"))
+                    }
+                    _ => (key.clone(), without_captures(value)),
+                })
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(without_captures).collect()),
+        other => other.clone(),
+    }
+}
+
+fn access_id(graph: &Graph, type_id: NodeId) -> String {
+    aux_rule_id(graph, type_id, "access_specifiers")
+}
+
+fn last_entry_id(graph: &Graph, enum_id: NodeId) -> String {
+    aux_rule_id(graph, enum_id, "last_entry")
+}
+
+fn final_id(graph: &Graph, type_id: NodeId) -> String {
+    aux_rule_id(graph, type_id, "final")
+}
+
+fn tokens_id(graph: &Graph, type_id: NodeId) -> String {
+    aux_rule_id(graph, type_id, "name_tokens")
+}
+
+/// Binds a child matching `with` if there is one, and matches either way.
+fn statement_kinds() -> Value {
+    let kinds = [
+        "expression_statement",
+        "declaration",
+        "return_statement",
+        "if_statement",
+        "for_statement",
+        "for_range_loop",
+        "while_statement",
+        "do_statement",
+        "switch_statement",
+        "break_statement",
+        "continue_statement",
+        "throw_statement",
+        "try_statement",
+        "co_return_statement",
+        "goto_statement",
+        "labeled_statement",
+    ];
+    json!(kinds.iter().map(|k| json!({"kind": k})).collect::<Vec<_>>())
+}
+
+fn optional_capture(with: Value, without: Value) -> Value {
+    json!({"any": [{"has": with}, {"not": {"has": without}}]})
+}
+
+/// Every code token spelling `name`: types, namespaces, identifiers, and
+/// member initialisers naming a base.
+fn name_tokens(name: &str) -> Value {
+    json!({
+        "regex": exact(name),
+        "any": [
+            {"kind": "type_identifier"},
+            {"kind": "namespace_identifier"},
+            {"kind": "identifier"},
+            {"all": [
+                {"kind": "field_identifier"},
+                {"nthChild": 1},
+                {"inside": {"kind": "field_initializer"}},
+            ]},
+        ],
+    })
+}
+
+/// The types of a parameter list, `(const Foo& foo, int = 0)` or
+/// `const Foo&, int`, as `const Foo&, int`: names and defaults dropped,
+/// whitespace collapsed and none before `*` or `&`.
+pub fn parameter_types(list: &str) -> String {
+    static NAMED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^(.*?[\s*&>])[A-Za-z_]\w*$").expect("valid")
+    });
+    let list = list.trim();
+    let list = list.strip_prefix('(').and_then(|l| l.strip_suffix(')')).unwrap_or(list);
+    let mut parameters = Vec::new();
+    let (mut depth, mut start) = (0i32, 0);
+    for (i, c) in list.char_indices() {
+        match c {
+            '(' | '<' | '[' | '{' => depth += 1,
+            ')' | '>' | ']' | '}' => depth -= 1,
+            ',' if depth == 0 => {
+                parameters.push(&list[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    parameters.push(&list[start..]);
+    parameters
+        .into_iter()
+        .map(|p| {
+            let p = collapse(p.split_once('=').map_or(p, |(p, _)| p));
+            let p = p.replace(" *", "*").replace(" &", "&");
+            // A name follows the type; a type alone, such as `int`, stays.
+            match NAMED.captures(&p) {
+                Some(named) if named[1].trim() != "const" => named[1].trim().to_owned(),
+                _ => p,
+            }
+        })
+        .filter(|p| !p.is_empty() && p != "void")
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The rules resolving `file`'s nodes needs, all run in one scan.
+pub fn rules(graph: &Graph, file: &str) -> Vec<Rule> {
+    let mut rules = Vec::new();
+    for id in resolver::nodes(graph, file) {
+        let node = &graph.nodes[id];
+        let kind = kind(graph, id);
+        // Matched by regex, or read from the text, in `resolve`; includes
+        // with their own rules, as each header is placed.
+        if matches!(
+            kind,
+            CxxKind::Feature
+                | CxxKind::PpIf
+                | CxxKind::MacroList
+                | CxxKind::Metadata
+                | CxxKind::Includes
+        ) {
+            continue;
+        }
+        if kind == CxxKind::Enum {
+            let id_rule = scope_id(graph, id);
+            let mut all = vec![json!({"has": {"field": "body", "kind": "enumerator_list"}})];
+            if !node.name.is_empty() {
+                all.push(json!({"has": {"field": "name", "regex": exact(&node.name)}}));
+            }
+            // An anonymous enum, by one of its entries.
+            if let Some(Qualifier::Entry(entry)) = &node.qualifier {
+                all.push(json!({"has": {"field": "body", "has": {
+                    "kind": "enumerator",
+                    "has": {"field": "name", "regex": exact(entry)},
+                }}}));
+            }
+            let rule = json!({"kind": "enum_specifier", "all": all});
+            rules.push(Rule::new(&rule_id(graph, id), rule.clone()));
+            rules.push(Rule::new(&id_rule, rule));
+            // Its last entry, which comments after it do not displace.
+            rules.push(Rule::new(
+                &last_entry_id(graph, id),
+                json!({
+                    "kind": "enumerator",
+                    "nthChild": {"position": 1, "reverse": true, "ofRule": {"kind": "enumerator"}},
+                    "inside": {"kind": "enumerator_list", "inside": {"matches": id_rule}},
+                }),
+            ));
+            continue;
+        }
+        let parent = node.parent.map(|p| scope_id(graph, p));
+        let rule = match kind {
+            // A definition, not a declaration.
+            CxxKind::Type | CxxKind::Struct | CxxKind::Union => json!({
+                "any": match kind {
+                    CxxKind::Struct => vec![json!({"kind": "struct_specifier"})],
+                    CxxKind::Union => vec![json!({"kind": "union_specifier"})],
+                    _ => vec![
+                        json!({"kind": "class_specifier"}),
+                        json!({"kind": "struct_specifier"}),
+                        json!({"kind": "union_specifier"}),
+                    ],
+                },
+                "all": [
+                    {"has": {"field": "name", "regex": exact(&node.name)}},
+                    {"has": {"field": "body", "kind": "field_declaration_list", "pattern": "$BODY"}},
+                    optional_capture(
+                        json!({"kind": "base_class_clause", "pattern": "$BASES"}),
+                        json!({"kind": "base_class_clause"}),
+                    ),
+                ],
+            }),
+            CxxKind::Method | CxxKind::Constructor | CxxKind::Destructor => {
+                let type_name = node.parent.map(|p| {
+                    graph.nodes[p].name.rsplit("::").next().unwrap_or_default().to_owned()
+                });
+                let name = match node.kind {
+                    Kind::Cxx(CxxKind::Constructor) => {
+                        type_name.expect("constructors are in a type")
+                    }
+                    Kind::Cxx(CxxKind::Destructor) => {
+                        format!("~{}", type_name.expect("destructors are in a type"))
+                    }
+                    _ => node.name.clone(),
+                };
+                let all = vec![
+                    json!({"any": [
+                        {"kind": "field_declaration"},
+                        {"kind": "declaration"},
+                        {"all": [
+                            {"kind": "function_definition"},
+                            {"not": {"inside": {"kind": "template_declaration", "stopBy": "end"}}},
+                        ]},
+                    ]}),
+                    json!({"has": {
+                        "kind": "function_declarator",
+                        "stopBy": "end",
+                        "all": [
+                            {"has": {"field": "declarator", "regex": exact(&name)}},
+                            {"has": {"field": "parameters", "pattern": "$PARAMS"}},
+                        ],
+                    }}),
+                    // A method's `const`, after its parameters.
+                    optional_capture(
+                        json!({"kind": "function_declarator", "stopBy": "end", "has": {"kind": "type_qualifier", "regex": "^const$", "pattern": "$CONST"}}),
+                        json!({"kind": "function_declarator", "stopBy": "end", "has": {"kind": "type_qualifier", "regex": "^const$"}}),
+                    ),
+                ];
+                json!({"all": all, "inside": {"matches": parent, "stopBy": "end"}})
+            }
+            // Directly in the type: its body's parent is the type.
+            CxxKind::Section => json!({
+                "kind": "access_specifier",
+                "regex": exact(&node.name),
+                "inside": {
+                    "kind": "field_declaration_list",
+                    "inside": {"matches": parent},
+                },
+            }),
+            CxxKind::Name => name_tokens(&node.name),
+            // The definition, named by its declarator as written there. The
+            // optional captures give the function's return type.
+            CxxKind::Function => json!({
+                "kind": "function_definition",
+                "all": [
+                    {"has": {"field": "body", "pattern": "$BODY"}},
+                    {"has": {
+                        "kind": "function_declarator",
+                        "stopBy": "end",
+                        "all": [
+                            {"has": {"field": "declarator", "pattern": "$FUNCTION", "regex": exact(&node.name)}},
+                            {"has": {"field": "parameters", "pattern": "$PARAMS"}},
+                            optional_capture(json!({"kind": "trailing_return_type", "has": {"kind": "type_descriptor", "pattern": "$TRAILING_RETURN_TYPE"}}),
+                                json!({"kind": "trailing_return_type"})),
+                        ],
+                    }},
+                    optional_capture(json!({"field": "type", "pattern": "$RETURN_TYPE"}),
+                        json!({"field": "type", "pattern": "$_"})),
+                    optional_capture(json!({"kind": "type_qualifier", "pattern": "$LEADING_QUALIFIER"}),
+                        json!({"kind": "type_qualifier"})),
+                ],
+            }),
+            CxxKind::Namespace => {
+                let named = match node.name.as_str() {
+                    "" => json!({"not": {"has": {"field": "name", "pattern": "$_"}}}),
+                    name => json!({"has": {"field": "name", "regex": spaced(name)}}),
+                };
+                json!({
+                    "kind": "namespace_definition",
+                    "all": [named, {"has": {"field": "body", "pattern": "$BODY"}}],
+                })
+            }
+            // By its start: the graph requires a single match.
+            CxxKind::Statement => {
+                let text = spaced(&node.name);
+                json!({"any": statement_kinds(), "regex": &text[..text.len() - 1]})
+            }
+            CxxKind::Condition => json!({
+                "kind": "if_statement",
+                "all": [
+                    {"has": {"field": "condition", "regex": parenthesised(&node.name), "pattern": "$CONDITION"}},
+                    optional_capture(
+                        json!({"field": "consequence", "kind": "compound_statement", "pattern": "$BODY"}),
+                        json!({"field": "consequence", "kind": "compound_statement"}),
+                    ),
+                ],
+            }),
+            CxxKind::Call => {
+                let mut all = vec![
+                    json!({"has": {"field": "function", "regex": spaced(&node.name), "pattern": "$FUNCTION"}}),
+                    json!({"has": {"field": "arguments", "pattern": "$ARGS"}}),
+                ];
+                if let Some(Qualifier::Argument(argument)) = &node.qualifier {
+                    all.push(
+                        json!({"has": {"field": "arguments", "has": {"regex": spaced(argument)}}}),
+                    );
+                }
+                json!({"kind": "call_expression", "all": all})
+            }
+            // The type constructed: a factory's first template argument, or
+            // what `new` constructs.
+            CxxKind::Construction => json!({
+                "regex": spaced(&node.name),
+                "any": [
+                    {
+                        "kind": "type_descriptor",
+                        "nthChild": {"position": 1, "ofRule": {"kind": "type_descriptor"}},
+                        "inside": {
+                            "kind": "template_argument_list",
+                            "inside": {
+                                "kind": "template_function",
+                                "has": {"field": "name", "regex": "^(make_unique|make_shared|MakeRefCounted|WrapUnique|MakeUnique)$"},
+                            },
+                        },
+                    },
+                    {
+                        "any": [{"kind": "type_identifier"}, {"kind": "qualified_identifier"}, {"kind": "template_type"}],
+                        "inside": {"kind": "new_expression", "field": "type"},
+                    },
+                ],
+            }),
+            CxxKind::Switch => json!({
+                "kind": "switch_statement",
+                "all": [
+                    {"has": {"field": "condition", "regex": parenthesised(&node.name)}},
+                    {"has": {"field": "body", "pattern": "$BODY"}},
+                ],
+            }),
+            CxxKind::Case => {
+                let label = match node.name.as_str() {
+                    "default" => json!({"not": {"has": {"field": "value", "pattern": "$_"}}}),
+                    label => {
+                        json!({"has": {"field": "value", "regex": spaced(label), "pattern": "$VALUE"}})
+                    }
+                };
+                let switch = scope_id(graph, node.parent.expect("cases are in a switch"));
+                json!({
+                    "kind": "case_statement",
+                    "all": [label],
+                    "inside": {"kind": "compound_statement", "inside": {"matches": switch}},
+                })
+            }
+            CxxKind::Initialiser => json!({
+                "kind": "init_declarator",
+                "all": [
+                    {"has": {"field": "declarator", "any": [
+                        {"regex": exact(&node.name)},
+                        {"has": {"kind": "identifier", "regex": exact(&node.name), "stopBy": "end"}},
+                    ]}},
+                    {"has": {
+                        "field": "value",
+                        "pattern": "$VALUE",
+                        "any": [{"kind": "initializer_list"}, {"kind": "call_expression"}],
+                        "all": [optional_capture(
+                            json!({"field": "arguments", "pattern": "$ARGS"}),
+                            json!({"field": "arguments", "pattern": "$_"}),
+                        )],
+                    }},
+                ],
+            }),
+            CxxKind::Closure => {
+                let mut declarator = json!({
+                    "kind": "init_declarator",
+                    "has": {"field": "declarator", "regex": exact(&node.name)},
+                });
+                if let Some(parent) = &parent {
+                    declarator["inside"] = json!({"matches": parent, "stopBy": "end"});
+                }
+                json!({
+                    "kind": "lambda_expression",
+                    "all": [{"has": {"field": "captures", "pattern": "$CAPTURES"}}],
+                    "inside": declarator,
+                })
+            }
+            CxxKind::Field => json!({
+                "kind": "field_declaration",
+                "all": [
+                    {"has": {"field": "declarator", "pattern": "$DECLARATOR", "any": [
+                        {"regex": exact(&node.name)},
+                        {"has": {"kind": "field_identifier", "regex": exact(&node.name), "stopBy": "end"}},
+                    ]}},
+                    optional_capture(
+                        json!({"field": "default_value", "pattern": "$DEFAULT"}),
+                        json!({"field": "default_value", "pattern": "$_"}),
+                    ),
+                    optional_capture(
+                        json!({"kind": "type_qualifier", "regex": "^const$", "pattern": "$CONST"}),
+                        json!({"kind": "type_qualifier", "regex": "^const$"}),
+                    ),
+                ],
+                "inside": {"kind": "field_declaration_list", "inside": {"matches": parent}},
+            }),
+            CxxKind::Else => json!({
+                "kind": "else_clause",
+                "inside": {
+                    "kind": "if_statement",
+                    "has": {"field": "condition", "regex": parenthesised(&node.name)},
+                },
+                "all": [optional_capture(
+                    json!({"kind": "compound_statement", "pattern": "$BODY"}),
+                    json!({"kind": "compound_statement"}),
+                )],
+            }),
+            CxxKind::Loop => {
+                let header = spaced(&node.name);
+                json!({
+                    "any": [{"kind": "for_statement"}, {"kind": "for_range_loop"}, {"kind": "while_statement"}],
+                    "regex": format!(r"^(?:for|while)\s*\(\s*{}\s*\)", &header[1..header.len() - 1]),
+                    "all": [optional_capture(
+                        json!({"field": "body", "kind": "compound_statement", "pattern": "$BODY"}),
+                        json!({"field": "body", "kind": "compound_statement"}),
+                    )],
+                })
+            }
+            CxxKind::StaticAssert => {
+                let text = spaced(&node.name);
+                json!({
+                    "kind": "static_assert_declaration",
+                    "regex": &text[1..text.len() - 1],
+                    "all": [{"has": {"field": "condition", "pattern": "$CONDITION"}}],
+                })
+            }
+            CxxKind::Feature
+            | CxxKind::Includes
+            | CxxKind::Enum
+            | CxxKind::PpIf
+            | CxxKind::MacroList
+            | CxxKind::Metadata => continue,
+        };
+        // Within its parent: types and functions in a namespace, and code
+        // anywhere within its scope. Sections, cases, fields and closures
+        // say where they are themselves.
+        let mut rule = rule;
+        let placed = matches!(
+            kind,
+            CxxKind::Method | CxxKind::Section | CxxKind::Case | CxxKind::Closure | CxxKind::Field
+        );
+        if let Some(parent) = &parent
+            && !placed
+        {
+            rule["inside"] = json!({"matches": parent, "stopBy": "end"});
+        }
+        rules.push(Rule::new(&scope_id(graph, id), without_captures(&rule)));
+        rules.push(Rule::new(&rule_id(graph, id), rule));
+        match kind {
+            CxxKind::Call => rules.push(Rule::new(
+                &aux_rule_id(graph, id, "statement"),
+                json!({"any": statement_kinds(), "has": {"matches": scope_id(graph, id), "stopBy": "end"}}),
+            )),
+            CxxKind::Switch => rules.push(Rule::new(
+                &aux_rule_id(graph, id, "cases"),
+                json!({
+                    "kind": "case_statement",
+                    "all": [optional_capture(
+                        json!({"field": "value", "pattern": "$VALUE"}),
+                        json!({"field": "value", "pattern": "$_"}),
+                    )],
+                    "inside": {"kind": "compound_statement", "inside": {"matches": scope_id(graph, id)}},
+                }),
+            )),
+            _ => {}
+        }
+        if node.kind.is_type()
+            && node.children.iter().any(|&c| {
+                graph.nodes[c].kind == Kind::Cxx(CxxKind::Section)
+                    && graph.nodes[c].actions.iter().any(|a| matches!(a, Action::Append(_)))
+            })
+        {
+            // Every access specifier directly in the type, so a section's
+            // end is where the next one starts.
+            let id_rule = scope_id(graph, id);
+            rules.push(Rule::new(
+                &access_id(graph, id),
+                json!({
+                    "kind": "access_specifier",
+                    "inside": {
+                        "kind": "field_declaration_list",
+                        "inside": {"matches": id_rule},
+                    },
+                }),
+            ));
+        }
+        if node.kind.is_type() && node.actions.contains(&Action::DropFinal) {
+            // The class head's `final`, not a method's.
+            let type_rule = scope_id(graph, id);
+            rules.push(Rule::new(
+                &final_id(graph, id),
+                json!({
+                    "kind": "virtual_specifier",
+                    "regex": "^final$",
+                    "inside": {"matches": type_rule},
+                }),
+            ));
+        }
+        if node.kind.is_type() && node.actions.iter().any(|a| matches!(a, Action::Rename(_))) {
+            // File-wide, so out-of-line definitions and uses outside the
+            // class follow.
+            rules.push(Rule::new(&tokens_id(graph, id), name_tokens(&node.name)));
+        }
+    }
+    rules
+}
+
+/// The C++ kind of a node of a C++ file.
+fn kind(graph: &Graph, id: NodeId) -> CxxKind {
+    match graph.nodes[id].kind {
+        Kind::Cxx(kind) => kind,
+        kind => unreachable!("`Graph::build` keeps `{}` out of C++ files", kind.as_str()),
+    }
+}
+
+/// The C++ side of resolving a file.
+struct Cxx<'a> {
+    ast_grep: &'a AstGrep,
+    r: Resolver<'a>,
+}
+
+impl<'a> Cxx<'a> {
+    /// Binds the node to its rule's matches, an overload by its parameters'
+    /// types.
+    fn bind_by_signature(&mut self, id: NodeId) {
+        let node = &self.r.graph.nodes[id];
+        let source = self.r.source;
+        let signature = match &node.qualifier {
+            Some(Qualifier::Parameters(types)) => Some(types),
+            _ => None,
+        };
+        self.r.bind(id, |m| {
+            signature.is_none_or(|wanted| {
+                m.captures
+                    .get("PARAMS")
+                    .is_some_and(|params| parameter_types(&source[*params]) == *wanted)
+            })
+        });
+        // A class may reopen a section; the first one is the section.
+        if kind(self.r.graph, id) == CxxKind::Section
+            && let Some(found) = self.r.resolution.bindings.get_mut(&id)
+        {
+            found.truncate(1);
+        }
+    }
+
+    /// The offset just past the `:` ending an access specifier.
+    fn after_colon(&self, specifier: &Match) -> Option<usize> {
+        self.r.source[specifier.range.end..].starts_with(':').then_some(specifier.range.end + 1)
+    }
+
+    fn add_entries(&mut self, act: ActionId, entries: &[String], last: Option<&str>) {
+        let id = act.node;
+        let graph = self.r.graph;
+        let Some(enum_range) = self.r.single(id).map(|m| m.range) else {
+            return;
+        };
+        let Some(entry) = self
+            .r
+            .matches(&last_entry_id(graph, id))
+            .iter()
+            .map(|m| m.range)
+            .find(|r| enum_range.contains(*r))
+        else {
+            self.r.conflict(id, Conflict::EnumHasNoEntries);
+            return;
+        };
+        let text = &self.r.source[entry];
+        let name: String = text.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+        let indent = line_indent(self.r.source, entry.start).to_owned();
+        let block = entries.join(&format!(",\n{indent}")) + ",";
+        match last {
+            Some(sentinel) => {
+                if name != sentinel {
+                    self.r.conflict(
+                        id,
+                        Conflict::EnumEndsIn {
+                            last: name.to_string(),
+                            sentinel: sentinel.to_owned(),
+                        },
+                    );
+                    return;
+                }
+                // The sentinel stays last; one carrying a value follows the
+                // last new entry.
+                let value = if text.contains('=') {
+                    let new_last: String = entries[entries.len() - 1]
+                        .chars()
+                        .take_while(|c| c.is_alphanumeric() || *c == '_')
+                        .collect();
+                    format!(" = {new_last}")
+                } else {
+                    String::new()
+                };
+                let replacement = format!("{block}\n{indent}{name}{value}");
+                self.r.edit(act, entry, replacement);
+            }
+            None => {
+                // After the last entry and its comma, if it has one.
+                let rest = &self.r.source[entry.end..];
+                let comma = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+                let (at, lead) = if rest[comma..].starts_with(',') {
+                    (entry.end + comma + 1, "")
+                } else {
+                    (entry.end, ",")
+                };
+                self.r.edit(act, Span::empty(at), format!("{lead}\n{indent}{block}"));
+            }
+        }
+    }
+
+    fn prepend_member(&mut self, act: ActionId, code: &Code) {
+        let section = act.node;
+        let graph = self.r.graph;
+        let node = &graph.nodes[section];
+        let type_id = node.parent.expect("sections have a type");
+        if let Some(at) = self.r.single(section).and_then(|m| self.after_colon(m)) {
+            // At the head of the existing section.
+            let member = format!("{} ", line_indent(self.r.source, at));
+            let text = format!("\n{}", code.indented(&member));
+            self.r.edit_within(act, type_id, Span::empty(at), text);
+            return;
+        }
+        self.create_section(act, code);
+    }
+
+    /// The whole of `std::make_unique<T>` whose `T` is `site`: from the
+    /// factory's name to its `>`.
+    fn factory_call(&self, site: &Span) -> Option<Span> {
+        let head = self.r.source[..site.start].trim_end();
+        let open = head.strip_suffix('<')?.len();
+        let name = self.r.source[..open].trim_end();
+        let start = name
+            .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == ':'))
+            .map_or(0, |i| i + 1);
+        let rest = &self.r.source[site.end..];
+        let close = site.end + rest.len() - rest.trim_start().len();
+        self.r.source[close..].starts_with('>').then_some(Span::new(start, close + 1))
+    }
+
+    /// The condition of the directive starting at `start`.
+    fn directive_argument(&self, start: usize) -> Span {
+        preprocessor::directives(self.r.source)
+            .into_iter()
+            .find(|d| d.range.start == start)
+            .map(|d| d.argument)
+            .expect("bound to a directive")
+    }
+
+    fn extend_condition(&mut self, act: ActionId, joint: &str, clause: &str) {
+        let id = act.node;
+        let Some(condition) = self.r.single(id).map(|m| m.captures["CONDITION"]) else {
+            return;
+        };
+        let (range, text) = extended_condition(self.r.source, condition, joint, clause);
+        self.r.edit(act, range, text);
+    }
+
+    /// The indent of the first line after a block's `{` holding code.
+    fn first_statement_indent(&self, block: &Span) -> Option<String> {
+        self.r.source[block.start + 1..block.end.saturating_sub(1)]
+            .lines()
+            .skip(1)
+            .find(|l| {
+                let line = l.trim_start();
+                !line.is_empty() && !line.starts_with('#') && !line.starts_with("//")
+            })
+            .map(|l| l[..l.len() - l.trim_start().len()].to_owned())
+    }
+
+    /// Just past the `:` ending a case's label.
+    fn after_case_colon(&self, id: NodeId) -> Option<usize> {
+        let found = self.r.single(id)?;
+        let label_end = match found.captures.get("VALUE") {
+            Some(value) => value.end,
+            None => found.range.start + "default".len(),
+        };
+        let rest = &self.r.source[label_end..found.range.end];
+        let blanks = rest.len() - rest.trim_start().len();
+        rest[blanks..].starts_with(':').then_some(label_end + blanks + 1)
+    }
+
+    /// Cases, as code, at the top of the switch.
+    fn add_cases(&mut self, act: ActionId, blocks: &[Code]) -> Result<()> {
+        let id = act.node;
+        let Some(switch) = self.r.single(id) else {
+            return Ok(());
+        };
+        let groups: Vec<&Match> = self
+            .r
+            .matches(&aux_rule_id(self.r.graph, id, "cases"))
+            .iter()
+            .filter(|m| switch.range.contains(m.range))
+            .collect();
+        let Some(first) = groups.first() else {
+            self.r.conflict(id, Conflict::NoCases);
+            return Ok(());
+        };
+        let label_indent = line_indent(self.r.source, first.range.start).to_owned();
+        let label = |g: &&Match| match g.captures.get("VALUE") {
+            Some(v) => collapse(&self.r.source[*v]),
+            None => "default".to_owned(),
+        };
+        let existing: Vec<String> = groups.iter().map(label).collect();
+        let mut text = String::new();
+        for block in blocks {
+            let cases =
+                match crate::lang::cases::parse(self.ast_grep, Language::Cxx, block.as_str())? {
+                    Ok(cases) => cases,
+                    Err(problem) => {
+                        self.r.conflict(id, problem);
+                        return Ok(());
+                    }
+                };
+            if let Some(present) = cases.labels.iter().find(|l| existing.contains(l)) {
+                self.r.conflict(id, Conflict::AlreadyHasCase(present.clone()));
+                return Ok(());
+            }
+            if cases.falls_through {
+                self.r.conflict(id, Conflict::LabelsWithoutStatements);
+                return Ok(());
+            }
+            text.push_str(&format!("{}\n", block.indented(&label_indent)));
+        }
+        // At the top, where no case falls into them.
+        let at = line_start(self.r.source, first.range.start);
+        self.r.edit(act, Span::empty(at), text);
+        Ok(())
+    }
+
+    fn append_member(&mut self, act: ActionId, blocks: &[Code]) {
+        let section = act.node;
+        let graph = self.r.graph;
+        let node = &graph.nodes[section];
+        let type_id = node.parent.expect("sections have a type");
+        let Some(binding) = self.r.single(section).map(|m| m.range) else {
+            self.create_section(act, &Code::joined(blocks));
+            return;
+        };
+        let Some(type_match) = self.r.single(type_id) else {
+            return;
+        };
+        // Before the next section, a blank line apart, one column in from
+        // its specifier.
+        let next = self
+            .r
+            .matches(&access_id(graph, type_id))
+            .iter()
+            .map(|m| m.range.start)
+            .filter(|&start| {
+                type_match.range.start <= start
+                    && start < type_match.range.end
+                    && start > binding.end
+            })
+            .min();
+        if let Some(next) = next {
+            let at = line_start(self.r.source, next);
+            let member = format!("{} ", line_indent(self.r.source, next));
+            let text: String =
+                blocks.iter().map(|code| format!("{}\n\n", code.indented(&member))).collect();
+            self.r.edit_within(act, type_id, Span::empty(at), text);
+            return;
+        }
+        // Or, as the last section, before the type's closing brace.
+        let Some(body) = type_match.captures.get("BODY") else {
+            return;
+        };
+        let close = body.end - 1;
+        let at = line_start(self.r.source, close);
+        let member = format!("{}  ", line_indent(self.r.source, close));
+        let text: String =
+            blocks.iter().map(|code| format!("{}\n", code.indented(&member))).collect();
+        self.r.edit_within(act, type_id, Span::empty(at), text);
+    }
+
+    /// Opens a new section with `code`, before the type's private one.
+    fn create_section(&mut self, act: ActionId, code: &Code) {
+        let section = act.node;
+        let graph = self.r.graph;
+        let node = &graph.nodes[section];
+        if node.presence != Presence::Creatable {
+            return;
+        }
+        let type_id = node.parent.expect("sections have a type");
+        let Some(private) = graph.child(type_id, Kind::Cxx(CxxKind::Section), "private") else {
+            return;
+        };
+        let Some(at) = self.r.single(private).map(|m| m.range.start) else {
+            return;
+        };
+        let indent = line_indent(self.r.source, at);
+        let members = code.indented(&format!("{indent} "));
+        // A second action on the same new section joins its members.
+        if let Some(existing) =
+            self.r.resolution.edits.iter_mut().find(|e| e.creates == Some(section))
+        {
+            let tail = format!("\n\n{indent}");
+            let head = existing.text.strip_suffix(&tail).expect("built below").to_owned();
+            existing.text = format!("{head}\n{members}{tail}");
+            existing.made_by.push(act);
+            return;
+        }
+        let text = format!("{}:\n{members}\n\n{indent}", node.name);
+        let edit = Edit::new(Span::empty(at), text, vec![act]);
+        self.r.record(edit.within(type_id).creating(Some(section)));
+    }
+}
+
+impl<'a> Backend<'a> for Cxx<'a> {
+    fn resolver(&mut self) -> &mut Resolver<'a> {
+        &mut self.r
+    }
+
+    fn bind(&mut self, id: NodeId) {
+        let node = &self.r.graph.nodes[id];
+        let source = self.r.source;
+        if kind(self.r.graph, id) == CxxKind::Includes {
+            // The whole file: the preamble it adds to is found per header.
+            self.r.bind_file(id);
+        } else if kind(self.r.graph, id) == CxxKind::Feature {
+            let found =
+                feature_pattern(&node.name).find_iter(source).map(|m| m.range().into()).collect();
+            self.r.bind_spans(id, found);
+        } else if let Some(found) = text_scope(node, source) {
+            self.r.bind_spans(id, found);
+        } else {
+            self.bind_by_signature(id);
+        }
+    }
+
+    /// The statement a scope's insertions go around: its own, or for a
+    /// call, the innermost statement holding it.
+    fn statement_of(&self, id: NodeId) -> Option<Span> {
+        match kind(self.r.graph, id) {
+            CxxKind::Call => self.r.enclosing_statement(id),
+            _ => self.r.span(id),
+        }
+    }
+
+    /// The elements of the braced list the variable is initialised with,
+    /// directly or as a call's single argument; or within the call's
+    /// parentheses.
+    fn list(&mut self, id: NodeId) -> Option<List> {
+        let found = self.r.single(id)?;
+        let source = self.r.source;
+        let value = found.captures["VALUE"];
+        let region = if source[value].starts_with('{') {
+            value.inside()
+        } else {
+            let inner = found.captures.get("ARGS").unwrap_or(&value).inside();
+            let text = &source[inner];
+            let trimmed = text.trim();
+            match trimmed.starts_with('{') && trimmed.ends_with('}') {
+                true => {
+                    let start = inner.start + (text.len() - text.trim_start().len());
+                    Span::new(start + 1, start + trimmed.len() - 1)
+                }
+                false => inner,
+            }
+        };
+        Some(List { region, elements: list_elements(source, region) })
+    }
+
+    /// A macro list's entries and a metadata block's are its lines.
+    fn plan_elements(&mut self, act: ActionId, action: &'a Elements) {
+        let id = act.node;
+        let node = &self.r.graph.nodes[id];
+        match (kind(self.r.graph, id), action) {
+            (CxxKind::MacroList, Elements::Prepend(entries) | Elements::Append(entries)) => {
+                let Some(range) = self.r.span(id) else {
+                    return;
+                };
+                let Some(list) = preprocessor::macro_lists(self.r.source, &node.name)
+                    .into_iter()
+                    .find(|l| l.range == range)
+                else {
+                    return;
+                };
+                let Some(first) = list.entries.first() else {
+                    self.r.conflict(id, Conflict::NoEntries);
+                    return;
+                };
+                let indent = line_indent(self.r.source, first.start).to_owned();
+                if matches!(action, Elements::Prepend(_)) {
+                    let at = first.start;
+                    let text: String =
+                        entries.iter().map(|e| format!("{indent}{e} \\\n")).collect();
+                    self.r.edit(act, Span::empty(at), text);
+                } else {
+                    let last = list.entries.last().expect("not empty").end;
+                    let lines: Vec<String> =
+                        entries.iter().map(|e| format!("{indent}{e}")).collect();
+                    self.r.edit(act, Span::empty(last), format!(" \\\n{}", lines.join(" \\\n")));
+                }
+            }
+            (CxxKind::Metadata, Elements::Append(lines)) => {
+                let Some(range) = self.r.span(id) else {
+                    return;
+                };
+                let end =
+                    range.start + self.r.source[range].rfind("END_METADATA").expect("found by it");
+                let at = line_start(self.r.source, end);
+                let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+                self.r.edit(act, Span::empty(at), text);
+            }
+            _ => resolver::plan_elements(self, act, action),
+        }
+    }
+
+    fn plan(&mut self, act: ActionId, action: &'a Action) -> Result<()> {
+        let id = act.node;
+        let graph = self.r.graph;
+        let node = &graph.nodes[id];
+        match (kind(self.r.graph, id), action) {
+            (kind, Action::Rename(rename)) if kind.is_type() => {
+                let tokens: Vec<_> =
+                    self.r.matches(&tokens_id(graph, id)).iter().map(|m| m.range).collect();
+                for range in tokens {
+                    self.r.edit_beside(act, range, rename.clone());
+                }
+            }
+            (kind, Action::Friend(_) | Action::FriendTest { .. }) if kind.is_type() => {
+                let Some(private) = graph.child(id, Kind::Cxx(CxxKind::Section), "private") else {
+                    return Ok(());
+                };
+                let Some(at) = self.r.single(private).and_then(|m| self.after_colon(m)) else {
+                    return Ok(());
+                };
+                let line = match action {
+                    Action::FriendTest { suite, name } => {
+                        format!("FRIEND_TEST_ALL_PREFIXES({suite}, {name});")
+                    }
+                    Action::Friend(friend) => format!("friend {friend};"),
+                    _ => unreachable!("matched above"),
+                };
+                let member = format!("{} ", line_indent(self.r.source, at));
+                let text = format!("\n{}", indent_lines(&line, &member));
+                self.r.edit(act, Span::empty(at), text);
+            }
+            (kind, Action::ChangeBase(bases)) if kind.is_type() => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let Some(clause) = found.captures.get("BASES").copied() else {
+                    self.r.conflict(id, Conflict::NoBaseClasses);
+                    return Ok(());
+                };
+                for (old, new) in bases {
+                    let pattern = regex::Regex::new(&format!(
+                        r"(?:^|[^\w:]){}(?:$|[^\w:])",
+                        regex::escape(old)
+                    ))
+                    .expect("escaped");
+                    let text = &self.r.source[clause];
+                    match pattern.find(text) {
+                        Some(m) => {
+                            let offset = m.as_str().find(old.as_str()).expect("matched it");
+                            let start = clause.start + m.start() + offset;
+                            self.r.edit(act, Span::new(start, start + old.len()), new.clone());
+                        }
+                        None => self.r.conflict(id, Conflict::DoesNotDerive(old.clone())),
+                    }
+                }
+            }
+            (CxxKind::Method | CxxKind::Field, Action::DropConst) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let Some(qualifier) = found.captures.get("CONST").copied() else {
+                    self.r.conflict(id, Conflict::NotConst);
+                    return Ok(());
+                };
+                // A method's `const` with the blanks before it, a
+                // field's with those after it.
+                let range = match node.kind {
+                    Kind::Cxx(CxxKind::Method) => {
+                        let before = self.r.source[..qualifier.start].trim_end().len();
+                        Span::new(before, qualifier.end)
+                    }
+                    _ => {
+                        let rest = &self.r.source[qualifier.end..];
+                        let blanks = rest.len() - rest.trim_start().len();
+                        Span::new(qualifier.start, qualifier.end + blanks)
+                    }
+                };
+                self.r.edit(act, range, String::new());
+            }
+            (CxxKind::Call, Action::Wrap(format)) => {
+                let Some(call) = self.r.single(id).map(|m| m.range) else {
+                    return Ok(());
+                };
+                let text = format.replacen("{}", &self.r.source[call], 1);
+                self.r.edit(act, call, text);
+            }
+            (CxxKind::Function, Action::RenameToImpl { name, wrapper, .. }) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let body = found.captures["BODY"];
+                let function = found.captures["FUNCTION"];
+                let declarator = &self.r.source[function];
+                let last = function.start + declarator.rfind("::").map_or(0, |i| i + 2);
+                let mut head = self.r.source[found.range.start..body.start].to_owned();
+                head.replace_range(
+                    last - found.range.start..function.end - found.range.start,
+                    name,
+                );
+                let outer = line_indent(self.r.source, found.range.start).to_owned();
+                let indent =
+                    self.first_statement_indent(&body).unwrap_or_else(|| format!("{outer}  "));
+                let at = body.start + 1;
+                let text = format!("\n{}\n{outer}}}\n\n{outer}{head}{{", wrapper.indented(&indent));
+                self.r.edit(act, Span::empty(at), text);
+            }
+            (CxxKind::Method | CxxKind::Destructor, Action::MakeVirtual { .. }) => {
+                // At the start of each overload's declaration, after any
+                // attributes; the graph checks their number.
+                let ranges = self.r.bound(id).to_vec();
+                for range in ranges {
+                    let at = range.start
+                        + ATTRIBUTES.find(&self.r.source[range.start..]).map_or(0, |m| m.end());
+                    self.r.edit(act, Span::empty(at), "virtual ".to_owned());
+                }
+            }
+            (CxxKind::Name, Action::Rename(rename)) => {
+                let tokens = self.r.bound(id).to_vec();
+                for range in tokens {
+                    self.r.edit_beside(act, range, rename.clone());
+                }
+            }
+            (CxxKind::Feature, Action::SetDefault { value, .. }) => {
+                // In every definition, one per `#if` branch.
+                let ranges = self.r.bound(id).to_vec();
+                for range in ranges {
+                    let captures = feature_pattern(&node.name)
+                        .captures(&self.r.source[range])
+                        .expect("the binding is a match");
+                    let group = |i| captures.get(i).map_or("", |m| m.as_str());
+                    // The arguments before the default, and their layout,
+                    // are kept; only the default and the macro change.
+                    let text = format!(
+                        "{}BASE_OVERRIDDEN_FEATURE({}{}{}{value}{}",
+                        group(1),
+                        group(2),
+                        group(3),
+                        group(4),
+                        group(5)
+                    );
+                    self.r.edit(act, range, text);
+                }
+            }
+            (kind, Action::DropFinal) if kind.is_type() => {
+                let Some(type_range) = self.r.single(id).map(|m| m.range) else {
+                    return Ok(());
+                };
+                let found = self
+                    .r
+                    .matches(&final_id(graph, id))
+                    .iter()
+                    .map(|m| m.range)
+                    .find(|r| type_range.contains(*r));
+                let Some(specifier) = found else {
+                    self.r.conflict(id, Conflict::NotFinal);
+                    return Ok(());
+                };
+                // The space before `final` goes with it.
+                let start = if self.r.source[..specifier.start].ends_with(' ') {
+                    specifier.start - 1
+                } else {
+                    specifier.start
+                };
+                self.r.edit(act, Span::new(start, specifier.end), String::new());
+            }
+            (CxxKind::Includes, Action::AddIncludes(headers)) => {
+                let added = crate::lang::cxx::include::add(
+                    self.ast_grep,
+                    Language::Cxx,
+                    self.r.source,
+                    headers,
+                    act,
+                )?;
+                for header in added.already {
+                    self.r.conflict(id, Conflict::AlreadyIncluded(header));
+                }
+                for header in added.nowhere {
+                    self.r.conflict(id, Conflict::NowhereToInclude(header));
+                }
+                for insertion in added.insertions.into_insertions() {
+                    let at = insertion.at;
+                    self.r.edit_beside(act, Span::empty(at), insertion.text);
+                }
+            }
+            (CxxKind::Function, Action::Then { code, result_var, return_type }) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let (Some(body), Some(function)) =
+                    (found.captures.get("BODY"), found.captures.get("FUNCTION"))
+                else {
+                    return Ok(());
+                };
+                // What the lambda returns: the trailing return type, or
+                // the type (and a leading qualifier) up to the name.
+                let span = |name: &str| {
+                    found
+                        .captures
+                        .get(name)
+                        .map(|r| collapse(&self.r.source[r.start..function.start]))
+                };
+                let return_type = return_type
+                    .clone()
+                    .or_else(|| {
+                        found
+                            .captures
+                            .get("TRAILING_RETURN_TYPE")
+                            .map(|r| collapse(&self.r.source[*r]))
+                    })
+                    .or_else(|| span("LEADING_QUALIFIER"))
+                    .or_else(|| span("RETURN_TYPE"))
+                    .unwrap_or_else(|| "void".to_owned());
+                let declaration = result_var
+                    .as_ref()
+                    .map(|var| format!("{return_type} {var} = "))
+                    .unwrap_or_default();
+                let indent = format!("{}  ", line_indent(self.r.source, found.range.start));
+                // The upstream body is wrapped as it is, not reindented:
+                // the lambda opens after its `{`, and closes, followed by
+                // the code, on the line of its `}`.
+                let head = body.start + 1;
+                self.r.edit(
+                    act,
+                    Span::empty(head),
+                    format!("\n{indent}{declaration}[&]() -> {return_type} {{"),
+                );
+                let tail = line_start(self.r.source, body.end - 1);
+                let text = format!("{indent}}}();\n{}\n", code.indented(&indent));
+                self.r.edit(act, Span::empty(tail), text);
+            }
+            (CxxKind::Function, Action::Before(code)) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let Some(body) = found.captures.get("BODY") else {
+                    return Ok(());
+                };
+                // One level in from the definition, outside the lambda.
+                let indent = format!("{}  ", line_indent(self.r.source, found.range.start));
+                let at = body.start + 1;
+                self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
+            }
+            (CxxKind::Includes, Action::AfterIncludes(code)) => {
+                match crate::lang::cxx::include::after(
+                    self.ast_grep,
+                    Language::Cxx,
+                    self.r.source,
+                    code,
+                )? {
+                    Some((at, text)) => self.r.edit_beside(act, Span::empty(at), text),
+                    None => self.r.conflict(id, Conflict::NoDirectiveToInsertAfter),
+                }
+            }
+            (CxxKind::Enum, Action::AddEntries { entries, last }) => {
+                self.add_entries(act, entries, last.as_deref())
+            }
+            (CxxKind::Section, Action::Prepend(code)) => self.prepend_member(act, code),
+            (CxxKind::Section, Action::Append(blocks)) => self.append_member(act, blocks),
+            (CxxKind::Function, Action::Prepend(code)) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let Some(body) = found.captures.get("BODY") else {
+                    return Ok(());
+                };
+                // After the body's `{`, aligned with its first statement,
+                // or one level in from the definition if it has none.
+                let at = body.start + 1;
+                let inner = &self.r.source[at..body.end.saturating_sub(1)];
+                // Preprocessor lines, and comments ahead of them, may sit
+                // at column 0, so they do not count.
+                let statement = inner.lines().skip(1).find(|l| {
+                    let line = l.trim_start();
+                    !line.is_empty() && !line.starts_with('#') && !line.starts_with("//")
+                });
+                let indent = match statement {
+                    Some(line) => line[..line.len() - line.trim_start().len()].to_owned(),
+                    None => format!("{}  ", line_indent(self.r.source, found.range.start)),
+                };
+                let text = format!("\n{}", code.indented(&indent));
+                self.r.edit(act, Span::empty(at), text);
+            }
+            (CxxKind::Condition, Action::AddOr(clause)) => self.extend_condition(act, "||", clause),
+            (CxxKind::Condition, Action::AddAnd(clause)) => {
+                self.extend_condition(act, "&&", clause)
+            }
+            (CxxKind::Condition | CxxKind::Else | CxxKind::Loop, Action::Prepend(code)) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                let Some(body) = found.captures.get("BODY").copied() else {
+                    self.r.conflict(id, Conflict::NoBraces);
+                    return Ok(());
+                };
+                let indent = self.first_statement_indent(&body).unwrap_or_else(|| {
+                    format!("{}  ", line_indent(self.r.source, found.range.start))
+                });
+                let at = body.start + 1;
+                self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
+            }
+            (CxxKind::Call, Action::AddArgument(argument)) => {
+                let Some(args) = self.r.single(id).map(|m| m.captures["ARGS"]) else {
+                    return Ok(());
+                };
+                let close = args.end - 1;
+                let (range, text) = if self.r.source[args.start + 1..close].trim().is_empty() {
+                    (Span::new(args.start + 1, close), argument.clone())
+                } else {
+                    (Span::empty(close), format!(", {argument}"))
+                };
+                self.r.edit(act, range, text);
+            }
+            (CxxKind::Call, Action::ReplaceCallee(callee)) => {
+                let Some(function) = self.r.single(id).map(|m| m.captures["FUNCTION"]) else {
+                    return Ok(());
+                };
+                self.r.edit(act, function, callee.clone());
+            }
+            (CxxKind::Construction, Action::ReplaceConstruction { with, factory, .. }) => {
+                let sites = self.r.bound(id).to_vec();
+                for site in sites {
+                    let range = match factory {
+                        false => Some(site),
+                        true => self.factory_call(&site),
+                    };
+                    match range {
+                        Some(range) => self.r.edit_beside(act, range, with.clone()),
+                        None => self.r.conflict(id, Conflict::ConstructsWithNew),
+                    }
+                }
+            }
+            (CxxKind::Switch, Action::AddCases(blocks)) => {
+                self.add_cases(act, blocks)?;
+            }
+            (CxxKind::Case, Action::AddLabels(labels)) => {
+                let Some(at) = self.after_case_colon(id) else {
+                    return Ok(());
+                };
+                let indent =
+                    line_indent(self.r.source, self.r.single(id).expect("bound").range.start)
+                        .to_owned();
+                let text: String = labels.iter().map(|l| format!("\n{indent}case {l}:")).collect();
+                self.r.edit(act, Span::empty(at), text);
+            }
+            (CxxKind::Case, Action::Prepend(code)) => {
+                let Some(at) = self.after_case_colon(id) else {
+                    return Ok(());
+                };
+                let start = self.r.single(id).expect("bound").range.start;
+                let next = self.r.source[at..].lines().nth(1).unwrap_or_default();
+                let trimmed = next.trim_start();
+                let indent = if trimmed.is_empty()
+                    || trimmed.starts_with("case ")
+                    || trimmed.starts_with("default")
+                {
+                    format!("{}  ", line_indent(self.r.source, start))
+                } else {
+                    next[..next.len() - trimmed.len()].to_owned()
+                };
+                self.r.edit(act, Span::empty(at), format!("\n{}", code.indented(&indent)));
+            }
+            (CxxKind::Closure, Action::AddCapture(captures)) => {
+                let Some(list) = self.r.single(id).map(|m| m.captures["CAPTURES"]) else {
+                    return Ok(());
+                };
+                let close = list.end - 1;
+                let joined = captures.join(", ");
+                let (range, text) = if self.r.source[list.start + 1..close].trim().is_empty() {
+                    (Span::new(list.start + 1, close), joined)
+                } else {
+                    (Span::empty(close), format!(", {joined}"))
+                };
+                self.r.edit(act, range, text);
+            }
+            (CxxKind::Field, Action::SetValue(value)) => {
+                let Some(found) = self.r.single(id) else {
+                    return Ok(());
+                };
+                match found.captures.get("DEFAULT") {
+                    Some(default) => self.r.edit(act, *default, value.clone()),
+                    None => {
+                        let end = found.captures["DECLARATOR"].end;
+                        self.r.edit(act, Span::empty(end), format!(" = {value}"));
+                    }
+                }
+            }
+            (CxxKind::PpIf, Action::SetCondition { value, .. }) => {
+                let ranges = self.r.bound(id).to_vec();
+                let branches = preprocessor::branches(self.r.source);
+                for range in ranges {
+                    let condition = self.directive_argument(range.start);
+                    self.r.edit(act, condition, value.clone());
+                    // The `#else` and `#endif` comments naming it follow
+                    // it, beside the branch.
+                    let branch = branches
+                        .iter()
+                        .find(|b| b.range.start == range.start)
+                        .expect("bound to it");
+                    for closing in &branch.closing {
+                        if let Some(named) =
+                            preprocessor::comment_naming(self.r.source, closing, &node.name)
+                        {
+                            self.r.edit_beside(act, named, value.clone());
+                        }
+                    }
+                }
+            }
+            (CxxKind::PpIf, Action::AddOr(clause) | Action::AddAnd(clause)) => {
+                let Some(range) = self.r.single(id).map(|m| m.range).or_else(|| self.r.span(id))
+                else {
+                    return Ok(());
+                };
+                let joint = if matches!(action, Action::AddOr(_)) { "||" } else { "&&" };
+                let condition = self.directive_argument(range.start);
+                let (range, text) = extended_expression(self.r.source, condition, joint, clause);
+                self.r.edit(act, range, text);
+            }
+            (CxxKind::Metadata, Action::MoveToEnd) => {
+                let Some(range) = self.r.span(id) else {
+                    return Ok(());
+                };
+                // With the blank line after it, to the end, a blank line
+                // ahead of it.
+                let end = if self.r.source[range.end..].starts_with("\n\n") {
+                    range.end + 2
+                } else {
+                    range.end
+                };
+                self.r.edit_beside(act, Span::new(range.start, end), String::new());
+                let at = self.r.source.len();
+                let lead = if self.r.source.ends_with('\n') { "\n" } else { "\n\n" };
+                let block = self.r.source[range].to_owned();
+                self.r.edit_beside(act, Span::empty(at), format!("{lead}{block}\n"));
+            }
+            (CxxKind::Function, Action::MoveOut) => {
+                let Some(function) = self.r.span(id) else {
+                    return Ok(());
+                };
+                let namespace = node
+                    .parent
+                    .filter(|&p| self.r.graph.nodes[p].kind == Kind::Cxx(CxxKind::Namespace))
+                    .and_then(|p| self.r.span(p));
+                let Some(namespace) = namespace else {
+                    self.r.conflict(id, Conflict::NotInNamespace);
+                    return Ok(());
+                };
+                // The function with the comment lines directly above it.
+                let mut start = line_start(self.r.source, function.start);
+                while start > 0 {
+                    let above = line_start(self.r.source, start - 1);
+                    if !self.r.source[above..start - 1].trim_start().starts_with("//") {
+                        break;
+                    }
+                    start = above;
+                }
+                let end = self.r.source[function.end..]
+                    .find('\n')
+                    .map_or(self.r.source.len(), |e| function.end + e + 1);
+                // One of the blank lines around it goes with it.
+                let blank_before = start >= 2 && &self.r.source[start - 2..start] == "\n\n";
+                let cut = match blank_before && self.r.source[end..].starts_with('\n') {
+                    true => Span::new(start, end + 1),
+                    false => Span::new(start, end),
+                };
+                // After the namespace's closing line, with what edits it.
+                let close = self.r.source[namespace.end..]
+                    .find('\n')
+                    .map_or(self.r.source.len(), |e| namespace.end + e + 1);
+                self.r.resolution.moves.push(crate::graph::Move {
+                    range: Span::new(start, end),
+                    cut,
+                    to: close,
+                    lead: "\n".to_owned(),
+                    made_by: act,
+                });
+            }
+            (CxxKind::StaticAssert, Action::Adjust(by)) => {
+                let Some(condition) = self.r.single(id).map(|m| m.captures["CONDITION"]) else {
+                    return Ok(());
+                };
+                let text = &self.r.source[condition];
+                let Some(number) = INTEGER.find(text) else {
+                    self.r.conflict(id, Conflict::NoIntegerCompared);
+                    return Ok(());
+                };
+                let range = Span::from(number.range()).shifted(condition.start);
+                let adjusted = match by {
+                    by if *by < 0 => format!("{} - {}", number.as_str(), -by),
+                    by => format!("{} + {by}", number.as_str()),
+                };
+                self.r.edit(act, range, adjusted);
+            }
+            _ => unreachable!("declare only builds valid actions"),
+        }
+        Ok(())
+    }
+}
+
+/// A `BASE_FEATURE` defining `name`, from its indentation to its `);`. The
+/// groups are the indentation, the name, any arguments before the default,
+/// the whitespace before the default, and the closing `);`.
+fn feature_pattern(name: &str) -> regex::Regex {
+    regex::Regex::new(&format!(
+        r"([ \t]*)BASE_FEATURE\((\s*{}\s*,)([^;]*,)?(\s*)[^;]*?(\);)",
+        regex::escape(name)
+    ))
+    .expect("the pattern is valid")
+}
+
+/// What a scope read from the text matches: a conditional's branches, a
+/// macro list or a metadata block; `None` for any other scope.
+fn text_scope(node: &crate::graph::Node, source: &str) -> Option<Vec<Span>> {
+    Some(match node.kind {
+        Kind::Cxx(CxxKind::PpIf) => preprocessor::branches(source)
+            .into_iter()
+            .filter(|b| collapse(&source[b.directive.argument].replace("\\\n", " ")) == node.name)
+            .map(|b| b.range)
+            .collect(),
+        Kind::Cxx(CxxKind::MacroList) => {
+            preprocessor::macro_lists(source, &node.name).into_iter().map(|m| m.range).collect()
+        }
+        Kind::Cxx(CxxKind::Metadata) => preprocessor::metadata(source, &node.name),
+        _ => return None,
+    })
+}
+
+/// Records, on a resolution of `file`, what each node matched in `source`
+/// and the edits its actions make.
+pub fn resolve(ast_grep: &AstGrep, graph: &Graph, file: &str, source: &str) -> Result<Resolution> {
+    let found =
+        ast_grep.scan(Language::Cxx, &rules(graph, file), &Language::Cxx.parse_text(source))?;
+    let nodes = resolver::nodes(graph, file);
+    resolver::run(&mut Cxx { ast_grep, r: Resolver::new(graph, source, &found) }, &nodes)
+}

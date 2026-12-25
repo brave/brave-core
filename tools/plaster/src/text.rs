@@ -1,0 +1,243 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//! Regexes, the fallback matcher: each runs over the pristine text of its
+//! scope's binding, or the whole file. Like the C++ vocabulary, it only
+//! records matches and edits on the resolution; `Graph::check` judges them.
+
+use anyhow::{anyhow, Result};
+
+use crate::decl::{Action, Code, Kind, Pattern, Qualifier, Statement, TextKind};
+use crate::graph::ActionId;
+use crate::resolver::Resolver;
+use crate::span::Span;
+
+/// A regex, compiled with the engine its pattern needs.
+pub enum Compiled {
+    /// Without lookaround or backreferences.
+    Plain(regex::Regex),
+    /// With lookaround or backreferences.
+    Fancy(fancy_regex::Regex),
+}
+
+/// Compiles `pattern`, with the engine and flags it asks for.
+pub fn compile(pattern: &Pattern) -> Result<Compiled> {
+    let mut flags = String::new();
+    if pattern.dotall {
+        flags.push('s');
+    }
+    if pattern.multiline {
+        flags.push('m');
+    }
+    let source = if flags.is_empty() {
+        pattern.source.clone()
+    } else {
+        format!("(?{flags}){}", pattern.source)
+    };
+    if pattern.fancy {
+        return Ok(Compiled::Fancy(fancy_regex::Regex::new(&source)?));
+    }
+    regex::Regex::new(&source).map(Compiled::Plain).map_err(|error| match error {
+        regex::Error::Syntax(message) if message.contains("look-around") => {
+            anyhow!("{message}\nlookaround and backreferences need `re.pattern(..., fancy = True)`")
+        }
+        other => other.into(),
+    })
+}
+
+impl Compiled {
+    /// Each match in `text`, with `replace` expanded for it.
+    pub fn replacements(&self, text: &str, replace: &str) -> Result<Vec<(Span, String)>> {
+        let mut found = Vec::new();
+        match self {
+            Compiled::Plain(regex) => {
+                for captures in regex.captures_iter(text) {
+                    let mut expanded = String::new();
+                    captures.expand(replace, &mut expanded);
+                    found.push((captures.get(0).expect("group 0 exists").range().into(), expanded));
+                }
+            }
+            Compiled::Fancy(regex) => {
+                for captures in regex.captures_iter(text) {
+                    let captures = captures?;
+                    let mut expanded = String::new();
+                    captures.expand(replace, &mut expanded);
+                    found.push((captures.get(0).expect("group 0 exists").range().into(), expanded));
+                }
+            }
+        }
+        Ok(found)
+    }
+}
+
+/// Where the line holding `offset` ends, its line break excluded.
+fn line_end(source: &str, offset: usize) -> usize {
+    source[offset..].find('\n').map_or(source.len(), |e| offset + e)
+}
+
+/// The lines `scope` spans, each without its line break.
+fn lines(source: &str, scope: Span) -> Vec<Span> {
+    let mut found = Vec::new();
+    let mut at = line_start(source, scope.start);
+    loop {
+        let end = line_end(source, at);
+        found.push(Span::new(at, end));
+        if end >= scope.end || end >= source.len() {
+            return found;
+        }
+        at = end + 1;
+    }
+}
+
+fn line_start(source: &str, offset: usize) -> usize {
+    source[..offset].rfind('\n').map_or(0, |i| i + 1)
+}
+
+/// What a text scope or an anchor binds within `scope`.
+fn bind(node: &crate::graph::Node, kind: TextKind, source: &str, scope: Span) -> Result<Vec<Span>> {
+    let collapse = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
+    Ok(match kind {
+        TextKind::File => vec![Span::up_to(source.len())],
+        TextKind::Line => {
+            let wanted = collapse(&node.name);
+            lines(source, scope).into_iter().filter(|l| collapse(&source[*l]) == wanted).collect()
+        }
+        TextKind::Region => {
+            let end_text = match &node.qualifier {
+                Some(Qualifier::End(end)) => end.as_str(),
+                _ => "",
+            };
+            let all = lines(source, scope);
+            let mut found = Vec::new();
+            for (i, line) in all.iter().enumerate() {
+                if !source[*line].contains(node.name.as_str()) {
+                    continue;
+                }
+                if let Some(end) = all[i + 1..].iter().find(|l| source[**l].contains(end_text)) {
+                    found.push(Span::new(line.start, end.end));
+                }
+            }
+            found
+        }
+        TextKind::Anchor => {
+            let Some(Action::AnchorCode { pattern, .. }) = node.actions.first() else {
+                unreachable!("anchors hold their pattern");
+            };
+            compile(pattern)?
+                .replacements(&source[scope], "")?
+                .into_iter()
+                .map(|(span, _)| span.shifted(scope.start))
+                .collect()
+        }
+    })
+}
+
+/// The edits a text scope's or an anchor's actions make on `range`.
+fn plan(node: &crate::graph::Node, source: &str, range: Span) -> Vec<(usize, Span, String)> {
+    let indent = crate::lines::line_indent(source, range.start);
+    let lines_of = |code: &Code| code.indented(indent);
+    let before = line_start(source, range.start);
+    let after = line_end(source, range.end);
+    let mut edits = Vec::new();
+    for (index, action) in node.actions.iter().enumerate() {
+        let edit = match (node.kind, action) {
+            (Kind::Text(TextKind::File), Action::Prepend(code)) => {
+                (Span::empty(0), format!("{}\n", code.as_str()))
+            }
+            (Kind::Text(TextKind::File), Action::Append(blocks)) => {
+                let lead = if source.is_empty() || source.ends_with('\n') { "" } else { "\n" };
+                let text: String = blocks.iter().map(|c| format!("{}\n", c.as_str())).collect();
+                (Span::empty(source.len()), format!("{lead}{text}"))
+            }
+            (
+                Kind::Text(TextKind::Line | TextKind::Anchor),
+                Action::Statement(Statement::InsertBefore(code)),
+            )
+            | (Kind::Text(TextKind::Anchor), Action::AnchorCode { code, after: false, .. }) => {
+                (Span::empty(before), format!("{}\n", lines_of(code)))
+            }
+            (
+                Kind::Text(TextKind::Line | TextKind::Anchor),
+                Action::Statement(Statement::InsertAfter(code)),
+            )
+            | (Kind::Text(TextKind::Anchor), Action::AnchorCode { code, after: true, .. }) => {
+                (Span::empty(after), format!("\n{}", lines_of(code)))
+            }
+            (Kind::Text(TextKind::Line), Action::Statement(Statement::Replace(code))) => {
+                (Span::new(before + indent.len(), after), lines_of(code).trim_start().to_owned())
+            }
+            // After the region's first line, and before its last.
+            (Kind::Text(TextKind::Region), Action::Prepend(code)) => {
+                let at = line_end(source, range.start);
+                (
+                    Span::empty(at),
+                    format!("\n{}", code.indented(crate::lines::line_indent(source, range.start))),
+                )
+            }
+            // At the indentation of the lines within, if it has any.
+            (Kind::Text(TextKind::Region), Action::Append(blocks)) => {
+                let at = line_start(source, range.end);
+                let inner = match at > range.start && line_start(source, at - 1) > range.start {
+                    true => crate::lines::line_indent(source, line_start(source, at - 1)),
+                    false => crate::lines::line_indent(source, at),
+                };
+                let text: String =
+                    blocks.iter().map(|c| format!("{}\n", c.indented(inner))).collect();
+                (Span::empty(at), text)
+            }
+            (_, Action::Shared(_)) => continue,
+            _ => unreachable!("declare only builds valid text actions"),
+        };
+        edits.push((index, edit.0, edit.1));
+    }
+    edits
+}
+
+/// Binds `file`'s text scopes, anchors and regexes, and records their
+/// edits. Runs after the file's backend has bound its scopes, since each
+/// searches only its scope's text.
+pub fn resolve(r: &mut Resolver, file: &str) -> Result<()> {
+    let (graph, source) = (r.graph, r.source);
+    for id in graph.file_nodes(file) {
+        let node = &graph.nodes[id];
+        let scope = match node.parent {
+            None => Span::up_to(source.len()),
+            // The check reports the unmatched or ambiguous scope.
+            Some(parent) => match r.span(parent) {
+                Some(span) => span,
+                None => continue,
+            },
+        };
+        match node.kind {
+            Kind::Text(kind) => {
+                r.bind_spans(id, bind(node, kind, source, scope)?);
+                let Some(span) = r.span(id) else {
+                    continue;
+                };
+                for (index, range, text) in plan(node, source, span) {
+                    r.edit_beside(ActionId::new(id, index), range, text);
+                }
+            }
+            Kind::Regex => {
+                let Some(Action::Regex { pattern, replace, .. }) = node.actions.first() else {
+                    unreachable!("regex nodes hold their regex");
+                };
+                let act = ActionId::new(id, 0);
+                let mut bindings = Vec::new();
+                for (range, text) in compile(pattern)?.replacements(&source[scope], replace)? {
+                    let range = range.shifted(scope.start);
+                    bindings.push(range);
+                    match node.parent {
+                        Some(parent) => r.edit_within(act, parent, range, text),
+                        None => r.edit_beside(act, range, text),
+                    }
+                }
+                r.bind_spans(id, bindings);
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}

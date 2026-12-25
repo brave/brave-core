@@ -15,6 +15,8 @@ resources outside this repository, go to:
   patching of upstream Chromium.
 - [Plaster Dos and Don'ts](plaster_dos_and_donts.md) Guidance for authoring
   robust plasters, and for choosing the right rewriter.
+- [Starlark plasters](plaster_starlark.md) Writing and applying plasters as
+  Starlark files, in a typed vocabulary of scopes for each language.
 - [WebUI Overriding](webui_overriding.md)
 - [DevTools Frontend Patching](devtools_frontend_patching.md) Managing changes
   to the upstream project.
