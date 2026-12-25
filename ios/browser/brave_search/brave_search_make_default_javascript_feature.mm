@@ -13,6 +13,8 @@
 #include "base/values.h"
 #include "brave/ios/browser/brave_search/brave_search_make_default_tab_helper.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/web_state.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
@@ -70,16 +72,13 @@ void BraveSearchMakeDefaultJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  const base::DictValue* body =
-      message.legacy_body() ? message.legacy_body()->GetIfDict() : nullptr;
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
   if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
 
-  // All numbers from the WKWebView JS bridge arrive as doubles regardless of
-  // their type on the JS side, so read as double and cast to int.
-  std::optional<double> method_id = body->FindDouble(kMethodIdKey);
+  std::optional<int> method_id = body->FindInt(kMethodIdKey);
   if (!method_id) {
     std::move(callback).Run(nullptr, nil);
     return;
@@ -92,7 +91,7 @@ void BraveSearchMakeDefaultJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  switch (base::saturated_cast<int>(*method_id)) {
+  switch (*method_id) {
     case kMethodGetCanSetDefault: {
       const base::Value reply(tab_helper->GetCanSetDefaultSearchProvider());
       std::move(callback).Run(&reply, nil);

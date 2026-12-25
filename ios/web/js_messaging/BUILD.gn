@@ -54,6 +54,7 @@ source_set("prompt_facade") {
   deps = [
     "//ios/web/js_messaging",
     "//ios/web/js_messaging:java_script_content_world_header",
+    "//ios/web/js_messaging:java_script_feature",
     "//ios/web/js_messaging:java_script_feature_manager_header",
     "//ios/web/public",
     "//ios/web/public/js_messaging",

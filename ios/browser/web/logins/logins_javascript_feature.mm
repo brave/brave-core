@@ -14,6 +14,8 @@
 #include "brave/ios/browser/web/logins/logins_tab_helper.h"
 #include "ios/web/public/js_messaging/java_script_feature.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/web_state.h"
 #include "url/gurl.h"
 
@@ -59,14 +61,13 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
     web::WebState* web_state,
     const web::ScriptMessage& message,
     ScriptMessageReplyCallback callback) {
-  const base::DictValue* body =
-      message.legacy_body() ? message.legacy_body()->GetIfDict() : nullptr;
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
   if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
 
-  const std::string* type = body->FindString(kMessageTypeKey);
+  std::optional<std::string> type = body->FindString(kMessageTypeKey);
   if (!type) {
     std::move(callback).Run(nullptr, nil);
     return;
@@ -80,7 +81,8 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
 
   if (*type == kMessageTypeRequest) {
     url::Origin security_origin = message.security_origin();
-    const std::string* action_origin = body->FindString(kActionOriginKey);
+    std::optional<std::string> action_origin =
+        body->FindString(kActionOriginKey);
     if (security_origin.opaque() || !action_origin) {
       std::move(callback).Run(nullptr, nil);
       return;
@@ -95,7 +97,7 @@ void LoginsJavaScriptFeature::ScriptMessageReceivedWithReply(
             },
             std::move(callback)));
   } else if (*type == kMessageTypeSubmit) {
-    const std::string* json = body->FindString(kSubmitDataKey);
+    std::optional<std::string> json = body->FindString(kSubmitDataKey);
     if (!json) {
       std::move(callback).Run(nullptr, nil);
       return;
