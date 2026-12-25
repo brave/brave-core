@@ -1412,6 +1412,23 @@ void CreateTemporaryContainerAndOpenUrl(
       is_link, std::move(initiator_origin), started_from_context_menu);
 }
 
+void CreateTemporaryContainerAndOpenUrls(BrowserWindowInterface* bwi,
+                                         base::span<const GURL> urls) {
+  CHECK(bwi);
+  if (urls.empty()) {
+    return;
+  }
+
+  auto* containers_service =
+      ContainersServiceFactory::GetForProfile(bwi->GetProfile());
+  CHECK(containers_service);
+  const auto container =
+      containers_service->CreateAndPersistTemporaryContainer();
+  for (const auto& url : urls) {
+    OpenUrlInContainer(bwi, url, container);
+  }
+}
+
 void OpenContainerMenuOnPageActionView(BrowserWindowInterface* bwi,
                                        actions::ActionItem* item) {
 #if !defined(TOOLKIT_VIEWS)

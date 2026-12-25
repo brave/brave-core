@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_UI_TOOLBAR_BRAVE_BOOKMARK_CONTEXT_MENU_CONTROLLER_H_
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
@@ -72,7 +73,9 @@ class BraveBookmarkContextMenuController
 
   void AddShowAllBookmarksButtonMenu();
 #if BUILDFLAG(ENABLE_CONTAINERS)
-  void MaybeAddContainersBookmarkSubmenu(Profile* profile, const GURL& url);
+  void MaybeAddContainersBookmarkSubmenu(Profile* profile,
+                                         std::vector<GURL> urls,
+                                         bool is_folder);
 #endif
 
   void SetPrefsForTesting(PrefService* prefs);
@@ -85,6 +88,7 @@ class BraveBookmarkContextMenuController
   std::unique_ptr<containers::ContainersBookmarkMenuModelDelegate>
       containers_bookmark_menu_model_delegate_;
   std::unique_ptr<containers::ContainersMenuModel> containers_bookmark_submenu_;
+  std::u16string containers_bookmark_submenu_label_;
 #endif
 };
 
