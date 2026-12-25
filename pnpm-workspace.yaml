@@ -64,7 +64,7 @@ overrides:
   'react-dom': 'catalog:'
 
   # Security-related overrides.
-  'axios': '1.20.0'
+  'axios': '1.22.0'
   'body-parser': '1.20.9'
   'glob': '14.0.6'
   'http-proxy-middleware': '2.0.12'
