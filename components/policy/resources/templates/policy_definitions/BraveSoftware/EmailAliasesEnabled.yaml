@@ -33,5 +33,6 @@ schema:
 supported_on:
 - chrome.*:147-
 - android:156-
+- ios:160-
 tags: []
 type: main
