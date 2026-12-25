@@ -23,6 +23,7 @@ import ErrorConnection from '../alerts/error_connection'
 import ErrorConversationEnd from '../alerts/error_conversation_end'
 import ErrorInvalidAPIKey from '../alerts/error_invalid_api_key'
 import ErrorInvalidEndpointURL from '../alerts/error_invalid_endpoint_url'
+import ErrorPaymentRequired from '../alerts/error_payment_required'
 import ErrorServiceOverloaded from '../alerts/error_service_overloaded'
 import NoticeConversationStorage from '../notices/notice_conversation_storage'
 import PremiumSuggestion from '../premium_suggestion'
@@ -117,6 +118,13 @@ function Conversation(props: ConversationProps) {
       case Mojom.APIError.InvalidAPIKey:
         currentErrorElement = (
           <ErrorInvalidAPIKey
+            onRetry={() => context.conversationHandler.retryAPIRequest(null)}
+          />
+        )
+        break
+      case Mojom.APIError.PaymentRequired:
+        currentErrorElement = (
+          <ErrorPaymentRequired
             onRetry={() => context.conversationHandler.retryAPIRequest(null)}
           />
         )

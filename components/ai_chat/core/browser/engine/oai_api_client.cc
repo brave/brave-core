@@ -99,9 +99,12 @@ base::DictValue OAIAPIClient::CreateJSONRequestBody(
 mojom::APIError OAIAPIClient::MapResponseCodeToError(int response_code) {
   // https://platform.openai.com/docs/guides/error-codes
   // https://docs.anthropic.com/en/api/errors
+  // https://api-docs.deepseek.com/quick_start/error_codes
   switch (response_code) {
     case 401:  // Incorrect API key provided
       return mojom::APIError::InvalidAPIKey;
+    case 402:  // Out of credits, or the endpoint charges for access
+      return mojom::APIError::PaymentRequired;
     case 429:  // Rate limit reached or out of credits
       return mojom::APIError::RateLimitReached;
     case 529:  // Temporary server overload

@@ -114,6 +114,9 @@
   <message name="IDS_CHAT_UI_ERROR_INVALID_API_KEY" desc="An error presented when the configured API key is invalid" formatter_data="webui=AiChat">
     The API key configured for this model is invalid. Please check your configuration and try again.
   </message>
+  <message name="IDS_CHAT_UI_ERROR_PAYMENT_REQUIRED" desc="An error presented when the provider of a BYOM model refuses a request until the user pays or adds credits" formatter_data="webui=AiChat">
+    This model's provider requires payment, or your account is out of credits. Check your account with the provider and try again.
+  </message>
   <message name="IDS_CHAT_UI_ERROR_SERVICE_OVERLOADED" desc="An error presented when the API service is overloaded" formatter_data="webui=AiChat">
     The endpoint is currently overloaded. Please try again later.
   </message>
