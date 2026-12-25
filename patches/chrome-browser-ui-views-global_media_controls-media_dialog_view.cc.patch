@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc b/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
-index 8d9fc9ae31f451693bbe7e86cd56467799885923..cf134d98e4afa81683c056dfa035aa0414d949bf 100644
+index 38c31cab8a9be45707162a390affd83e0e332622..3f4ca73d9e4aa056fbb728315cf212efa3c6d929 100644
 --- a/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
 +++ b/chrome/browser/ui/views/global_media_controls/media_dialog_view.cc
-@@ -340,7 +340,7 @@ void MediaDialogView::RefreshMediaItem(
+@@ -336,7 +336,7 @@ void MediaDialogView::RefreshMediaItem(
        BuildFooter(id, item, profile_, media_color_theme_));
    items_[id]->UpdateDeviceSelectorView(
        BuildDeviceSelector(id, item, service_, service_, profile_, entry_point_,
@@ -11,7 +11,7 @@ index 8d9fc9ae31f451693bbe7e86cd56467799885923..cf134d98e4afa81683c056dfa035aa04
    if (route_observer_) {
      route_observer_->OnItemShown(id, item);
    }
-@@ -508,6 +508,7 @@ MediaDialogView::MediaDialogView(
+@@ -504,6 +504,7 @@ MediaDialogView::MediaDialogView(
            std::make_unique<global_media_controls::MediaItemUIListView>())),
        web_contents_for_presentation_request_(contents),
        entry_point_(entry_point) {
@@ -19,7 +19,7 @@ index 8d9fc9ae31f451693bbe7e86cd56467799885923..cf134d98e4afa81683c056dfa035aa04
    SetProperty(views::kElementIdentifierKey, kToolbarMediaBubbleElementId);
    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
    SetAccessibleTitle(
-@@ -832,7 +833,7 @@ MediaDialogView::BuildMediaItemUIUpdatedView(
+@@ -828,7 +829,7 @@ MediaDialogView::BuildMediaItemUIUpdatedView(
    return std::make_unique<global_media_controls::MediaItemUIUpdatedView>(
        id, item, media_color_theme_,
        BuildDeviceSelector(id, item, service_, service_, profile_, entry_point_,

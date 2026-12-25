@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemContextMenuCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemContextMenuCoordinator.java
-index 593a728b9a693070ed6b8bc5a08d7869a8af758c..6bcf334a238f662807e02073b68de7d569c603dc 100644
+index 8da65003b7585fc3eccb468a696ba6269042c463..d593dace8e66482cd5f5be86c71e92512c2548a6 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemContextMenuCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemContextMenuCoordinator.java
-@@ -259,7 +259,7 @@ public class PinnedTabStripItemContextMenuCoordinator
+@@ -262,7 +262,7 @@ public class PinnedTabStripItemContextMenuCoordinator
                  profile.isOffTheRecord() ? null : TabGroupSyncServiceFactory.getForProfile(profile);
          CollaborationService collaborationService =
                  CollaborationServiceFactory.getForProfile(profile);

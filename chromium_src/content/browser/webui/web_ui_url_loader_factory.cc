@@ -6,8 +6,6 @@
 #include "content/public/browser/web_ui_url_loader_factory.h"
 
 #include "base/strings/string_number_conversions.h"
-#include "base/timer/elapsed_timer.h"
-#include "base/types/optional_util.h"
 #include "content/browser/loader/keep_alive_url_loader_service.h"
 #include "content/browser/service_worker/service_worker_single_script_update_checker.h"
 #include "content/browser/service_worker/service_worker_updated_script_loader.h"
@@ -28,30 +26,12 @@ void RangeDataAvailable(
     scoped_refptr<URLDataSourceImpl> source,
     mojo::PendingRemote<network::mojom::URLLoaderClient> client_remote,
     std::optional<net::HttpByteRange> requested_range,
-    base::ElapsedTimer url_request_elapsed_timer,
     URLDataSource::RangeDataResult result);
 
 }  // namespace
 }  // namespace content
 
-#define GotDataCallback                                                       \
-  GotDataCallback unused_callback;                                            \
-  if (range_or_error.has_value() &&                                           \
-      source->source()->SupportsRangeRequests(request.url)) {                 \
-    URLDataSource::GotRangeDataCallback callback = base::BindOnce(            \
-        RangeDataAvailable, request.url, std::move(resource_response),        \
-        replacements, replace_in_js, base::RetainedRef(source),               \
-        std::move(client_remote), base::OptionalFromExpected(range_or_error), \
-        std::move(url_request_elapsed_timer));                                \
-    source->source()->StartRangeDataRequest(                                  \
-        request.url, wc_getter, range_or_error.value(), std::move(callback)); \
-    return;                                                                   \
-  }                                                                           \
-  URLDataSource::GotDataCallback
-
 #include <content/browser/webui/web_ui_url_loader_factory.cc>
-
-#undef GotDataCallback
 
 namespace content {
 namespace {
@@ -64,7 +44,6 @@ void RangeDataAvailable(
     scoped_refptr<URLDataSourceImpl> source,
     mojo::PendingRemote<network::mojom::URLLoaderClient> client_remote,
     std::optional<net::HttpByteRange> requested_range,
-    base::ElapsedTimer url_request_elapsed_timer,
     URLDataSource::RangeDataResult result) {
   TRACE_EVENT0("ui", "WebUIURLLoader::RangeDataAvailable");
   const auto& [bytes, range, total_size, mimetype] = result;
@@ -104,8 +83,7 @@ void RangeDataAvailable(
   }
 
   DataAvailable(std::move(headers), replacements, replace_in_js, source,
-                std::move(client_remote), requested_range,
-                std::move(url_request_elapsed_timer), bytes);
+                std::move(client_remote), requested_range, bytes);
 }
 
 }  // namespace

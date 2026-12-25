@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/glic/public/provider_features.cc b/chrome/browser/glic/public/provider_features.cc
-index dc59a31b6b0ead4fe7a57742fbd490ab7123a582..40a2769f331bf0a14c0329d65b57283ceeacd534 100644
+index 91e8de05a2d69f8812ed8276190d56de82ff6ac1..fc3d6befc007f9a492bab6ddc89a419c714f9a53 100644
 --- a/chrome/browser/glic/public/provider_features.cc
 +++ b/chrome/browser/glic/public/provider_features.cc
-@@ -72,13 +72,8 @@ PopulateSelectionInlineCueFeatureParams(const base::Feature& feature) {
+@@ -71,13 +71,8 @@ PopulateSelectionInlineCueFeatureParams(const base::Feature& feature) {
    return params;
  }
  
@@ -18,3 +18,12 @@ index dc59a31b6b0ead4fe7a57742fbd490ab7123a582..40a2769f331bf0a14c0329d65b57283c
  glic::GlicTextSelectionContextMenuFeatureParams
  PopulateTextSelectionContextMenuFeatureParams(const base::Feature& feature) {
    glic::GlicTextSelectionContextMenuFeatureParams params;
+@@ -167,7 +162,7 @@ BASE_FEATURE(kGlicLiveMode,
+ #endif
+ );
+ 
+-BASE_FEATURE(kGlicNetworkWarmup, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kGlicNetworkWarmup, base::FEATURE_DISABLED_BY_DEFAULT);
+ glic::GlicNetworkWarmupFeatureParams PopulateNetworkWarmupFeatureParams(
+     const base::Feature& feature) {
+   if (!base::FeatureList::IsEnabled(feature)) {

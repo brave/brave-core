@@ -1,5 +1,5 @@
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5fdc7e97b 100644
+index b9a8697474ed36cd558adac9e09960128553e45f..938d9aa73dd264a122ff3762fd1b16b4e46c75bf 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
 @@ -2,6 +2,11 @@
@@ -14,7 +14,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
  import("//build/config/chrome_build.gni")
  import("//build/config/chromeos/args.gni")
  import("//build/config/compiler/compiler.gni")
-@@ -419,6 +424,20 @@ if (!is_android && !is_mac) {
+@@ -425,6 +430,20 @@ if (!is_android && !is_mac) {
      if (is_chrome_for_testing) {
        deps += [ "//chrome/browser/chrome_for_testing:browser" ]
      }
@@ -35,7 +35,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
    }
  
    # TODO(crbug.com/40204298): Make this work on other platforms.
-@@ -555,6 +574,12 @@ if (is_win) {
+@@ -584,6 +603,12 @@ if (is_win) {
      }
    }
  
@@ -48,7 +48,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
    mac_app_bundle("chrome_app") {
      output_name = chrome_product_full_name
  
-@@ -576,6 +601,7 @@ if (is_win) {
+@@ -605,6 +630,7 @@ if (is_win) {
        "//chrome/common:buildflags",
        "//content/public/app:aperitif",
      ]
@@ -56,7 +56,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
  
      # Links the framework's shared library directly, after libaperitif, so
      # that the framework's load command follows libaperitif's. `+link` can't
-@@ -622,6 +648,7 @@ if (is_win) {
+@@ -658,6 +684,7 @@ if (is_win) {
        # for runtime_deps at create_bundle nodes (https://crbug.com/40101435).
        data_deps = [ ":chrome_framework" ]
      }
@@ -64,7 +64,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
    }
  
    if (verify_dynamic_libraries) {
-@@ -750,6 +777,9 @@ if (is_win) {
+@@ -786,6 +813,9 @@ if (is_win) {
        # resources directory.
        public_deps += [ ":chrome_framework_widevine_signature" ]
      }
@@ -74,7 +74,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
    }
  
    if (enable_updater) {
-@@ -793,8 +823,15 @@ if (is_win) {
+@@ -829,8 +859,15 @@ if (is_win) {
      ]
    }
  
@@ -90,7 +90,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
      if (is_chrome_branded && include_branded_entitlements) {
        # These entitlements are bound to the official Google Chrome signing
        # certificate and will not necessarily work in any other build.
-@@ -819,6 +856,7 @@ if (is_win) {
+@@ -891,6 +928,7 @@ if (is_win) {
          info_plist_target = invoker.info_plist_target
        } else {
          info_plist_target = ":chrome_helper_plist"
@@ -98,7 +98,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
        }
  
        extra_substitutions = [
-@@ -1030,6 +1068,11 @@ if (is_win) {
+@@ -1121,6 +1159,11 @@ if (is_win) {
      if (enable_updater) {
        if (is_chrome_branded) {
          sources += [ "//third_party/updater/chrome_mac_universal_prod/cipd/${updater_product_full_name}.app" ]
@@ -110,7 +110,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
        } else {
          sources += [ "$root_out_dir/${updater_product_full_name}.app" ]
  
-@@ -1340,6 +1383,7 @@ if (is_win) {
+@@ -1431,6 +1474,7 @@ if (is_win) {
        "Libraries",
        "Resources",
      ]
@@ -118,7 +118,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
  
      configs -= [ "//build/config/compiler:thinlto_optimize_default" ]
      configs += [ "//build/config/compiler:thinlto_optimize_max" ]
-@@ -1351,6 +1395,7 @@ if (is_win) {
+@@ -1442,6 +1486,7 @@ if (is_win) {
      ]
  
      public_deps = [ ":chrome_dll" ]
@@ -126,7 +126,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
  
      bundle_deps = [
        ":aperitif_library",
-@@ -1362,6 +1407,7 @@ if (is_win) {
+@@ -1453,6 +1498,7 @@ if (is_win) {
        "//chrome/browser/resources/media/mei_preload:component_bundle",
        "//chrome/browser/web_applications/isolated_web_apps/key_distribution/preload:component_bundle",
      ]
@@ -134,7 +134,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
  
      if (is_chrome_branded) {
        bundle_deps += [ ":chromecompaneros_bundle_data" ]
-@@ -1599,6 +1645,7 @@ if (is_win) {
+@@ -1690,6 +1736,7 @@ if (is_win) {
  
  group("dependencies") {
    public_deps = [
@@ -142,7 +142,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
      "//build:branding_buildflags",
      "//build:chromeos_buildflags",
      "//chrome/browser",
-@@ -1645,7 +1692,7 @@ group("dependencies") {
+@@ -1736,7 +1783,7 @@ group("dependencies") {
  
  if (is_win) {
    process_version_rc_template("chrome_exe_version") {
@@ -151,7 +151,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
      output = "$target_gen_dir/chrome_exe_version.rc"
    }
  
-@@ -1691,6 +1738,7 @@ copy("visual_elements_resources") {
+@@ -1782,6 +1829,7 @@ copy("visual_elements_resources") {
  
  group("resources") {
    public_deps = [
@@ -159,7 +159,7 @@ index 6149578b26303588af89e5f9230b3f65fc727296..03594ee94159bdb2d33c2dafdb46ece5
      "//chrome/browser:resources",
      "//chrome/common:resources",
      "//chrome/renderer:resources",
-@@ -1719,6 +1767,10 @@ if (!is_android) {
+@@ -1810,6 +1858,10 @@ if (!is_android) {
      if (enable_resource_allowlist_generation) {
        repack_allowlist = _chrome_resource_allowlist
        deps = [ ":resource_allowlist" ]

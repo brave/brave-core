@@ -710,3 +710,64 @@ export function getList(this: string[]) {
 `)
   })
 })
+
+describe('takeTemplateBlock', () => {
+  const original = `<div id="views">
+  \${this.showA_() ? html\`<view-a id="a"></view-a>\` : ''}
+  \${this.showB_({a: 1}) ? html\`<view-b id="b"></view-b>\` : ''}
+  <view-c id="c"></view-c>
+</div>`
+
+  const move = (
+    nested: Parameters<typeof utilsForTest.takeTemplateBlock>[1],
+  ) => {
+    const template = loadTextForTesting(original)
+    utilsForTest.mangle((root) => {
+      const views = root.getElementById('views')!
+      views.append(utilsForTest.takeTemplateBlock(root, nested))
+    }, template)
+    return getOutputForTesting(template)
+  }
+
+  it('moves the block that wraps a nested template', () => {
+    expect(move((t) => t.text.includes('id="a"'))).toBe(`<div id="views">
+  
+  \${this.showB_({a: 1}) ? html\`<view-b id="b"></view-b>\` : ''}
+  <view-c id="c"></view-c>
+\${this.showA_() ? html\`<view-a id="a"></view-a>\` : ''}</div>`)
+  })
+
+  it('keeps braces in the block together', () => {
+    expect(move((t) => t.text.includes('id="b"'))).toContain(
+      `<view-c id="c"></view-c>\n\${this.showB_({a: 1}) ? html\`<view-b id="b"></view-b>\` : ''}</div>`,
+    )
+  })
+
+  it('takes a template given as it is', () => {
+    const template = loadTextForTesting(original)
+    utilsForTest.mangle((root) => {
+      const block = utilsForTest.takeTemplateBlock(root, template.children[0])
+      // The nested template is still a placeholder, written back at the end.
+      expect(block.data).toBe(
+        `\${this.showA_() ? html\`$$lit_mangler_${template.children[0].id}$$\` : ''}`,
+      )
+    }, template)
+  })
+
+  it('can drop the block', () => {
+    const template = loadTextForTesting(original)
+    utilsForTest.mangle((root) => {
+      utilsForTest.takeTemplateBlock(root, (t) => t.text.includes('id="a"'))
+    }, template)
+    expect(getOutputForTesting(template)).not.toContain('view-a')
+  })
+
+  it('throws when no block wraps a matching template', () => {
+    const template = loadTextForTesting(original)
+    expect(() =>
+      utilsForTest.mangle((root) => {
+        utilsForTest.takeTemplateBlock(root, (t) => t.text.includes('missing'))
+      }, template),
+    ).toThrow('Failed to find a ${...} block')
+  })
+})

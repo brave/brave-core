@@ -10,7 +10,7 @@ import '../controls/settings_dropdown_menu.js'
 import '../controls/settings_toggle_button.js'
 
 import { I18nMixinLit } from '//resources/cr_elements/i18n_mixin_lit.js'
-import { assert } from '//resources/js/assert.js'
+import { assert, assertNotReachedCase } from '//resources/js/assert.js'
 import { CrInputElement } from 'chrome://resources/cr_elements/cr_input/cr_input.js'
 import {
   CrLitElement,
@@ -208,7 +208,7 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
       id: '',
       name: '',
       icon: Icon.kDefault,
-      backgroundColor: backgroundColors[0],
+      backgroundColor: backgroundColors[0]!,
     }
     this.editDialogError_ = undefined
   }
@@ -312,11 +312,17 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
           ContainersStrings.SETTINGS_CONTAINERS_ERROR_NOT_FOUND,
         )
         break
-      default:
+      case ContainerOperationError.kIdShouldBeEmpty:
+      case ContainerOperationError.kIdShouldBeSet:
+      case ContainerOperationError.kInvalidName:
+      case ContainerOperationError.kInvalidIcon:
+      case ContainerOperationError.kInvalidBackgroundColor:
         // These errors are not expected and should be fixed. Just display the
         // error code for debugging.
         errorMessage = ContainerOperationError[error]
         break
+      default:
+        assertNotReachedCase(error)
     }
     return this.i18n(
       ContainersStrings.SETTINGS_CONTAINERS_ERROR_TEMPLATE,

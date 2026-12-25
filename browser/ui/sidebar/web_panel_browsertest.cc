@@ -2243,6 +2243,29 @@ IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
   }
 }
 
+// The split stays on screen beside an active panel, so its divider can still be
+// dragged while the active tab isn't in a split.
+IN_PROC_BROWSER_TEST_F(WebPanelSplitViewBrowserTest,
+                       ResizeWhilePanelIsActiveDoesNotCrash) {
+  // Avoid the "item added" feedback bubble interfering with the test.
+  browser()->GetProfile()->GetPrefs()->SetInteger(
+      kSidebarItemAddedFeedbackBubbleShowCount, 3);
+
+  content::WebContents* main_contents = nullptr;
+  content::WebContents* other_contents = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      CreateSplitAndActivatePanel(&main_contents, &other_contents));
+  RunScheduledLayouts();
+
+  auto* multi_contents_view = GetBraveMultiContentsView();
+  multi_contents_view->OnWebPanelResize(50, /*done_resizing=*/false);
+  multi_contents_view->OnWebPanelResize(50, /*done_resizing=*/true);
+  RunScheduledLayouts();
+
+  multi_contents_view->OnResize(30, /*done_resizing=*/false);
+  multi_contents_view->OnResize(30, /*done_resizing=*/true);
+}
+
 // The third command upstream can offer on the panel's tab. With a split
 // active, right-clicking a tab outside it offers to swap that tab into the
 // split, which would put the panel in one.

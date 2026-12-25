@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
-index f87b5de82bfb165aadd43683d4201e4a7afe5b6c..da4be416ae98426c7a6904e211e7e1931315ddbe 100644
+index 5b4ca97a19a664d0f4b5583beb6040b9ce3f2e3f..fc62d27500585d5c2c68e79f1df64f7c178048bf 100644
 --- a/chrome/browser/ui/color/chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixer.cc
-@@ -152,6 +152,7 @@ TabGroupColorParams CreateColorParams(
+@@ -165,6 +165,7 @@ TabGroupColorParams CreateColorParams(
  
  void AddChromeColorMixer(ui::ColorProvider* provider,
                           const ui::ColorProviderKey& key) {
@@ -10,7 +10,7 @@ index f87b5de82bfb165aadd43683d4201e4a7afe5b6c..da4be416ae98426c7a6904e211e7e193
    const bool dark_mode =
        key.color_mode == ui::ColorProviderKey::ColorMode::kDark;
    ui::ColorMixer& mixer = provider->AddMixer();
-@@ -1157,4 +1158,6 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+@@ -1168,4 +1169,6 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
                                                             : SK_ColorLTGRAY};
    mixer[ui::kColorFrameActive] = {SK_ColorDKGRAY};
    mixer[ui::kColorFrameInactive] = {SK_ColorGRAY};

@@ -121,8 +121,7 @@ void Remove(Profile& profile, Callback callback) {
     ReplyLater(std::move(callback), Result::kUnavailable);
     return;
   }
-  // Clearing an empty slot would notify observers for no change, and DCHECKs
-  // if a read that finished after an earlier removal cached the old image.
+  // Clearing an empty slot would notify observers for no change.
   if (HasSavedImage(*entry)) {
     entry->SetGAIAPicture(std::string(), gfx::Image());
   }

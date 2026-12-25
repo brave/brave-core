@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc b/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
-index 9166d4ca733fac55ddff62877d397cd92a1bb4a4..1934178d2b5aae86852fdbc8cfa659bb05921832 100644
+index 717fa650025ec418782e9b668edbb62f1cf9ecb7..dd4e1dc7526dcc22cfff010bd9b809e9e465da89 100644
 --- a/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.cc
-@@ -271,20 +271,20 @@ ReadAnythingUntrustedUI::ReadAnythingUntrustedUI(content::WebUI* web_ui)
+@@ -284,20 +284,20 @@ ReadAnythingUntrustedUI::ReadAnythingUntrustedUI(content::WebUI* web_ui)
    source->OverrideContentSecurityPolicy(
        network::mojom::CSPDirectiveName::ScriptSrc,
        "script-src 'self' chrome-untrusted://resources "

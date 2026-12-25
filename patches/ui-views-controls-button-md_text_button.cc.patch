@@ -1,5 +1,5 @@
 diff --git a/ui/views/controls/button/md_text_button.cc b/ui/views/controls/button/md_text_button.cc
-index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339294224c8 100644
+index 2e2fb4f3ddc267d4cae5245a1dd8b19d3e49fed2..5d91362ad432b5c532e13d062fc3685336103b91 100644
 --- a/ui/views/controls/button/md_text_button.cc
 +++ b/ui/views/controls/button/md_text_button.cc
 @@ -43,7 +43,7 @@
@@ -178,7 +178,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    int target_height = LayoutProvider::GetControlHeightForFont(
        label()->GetTextContext(), style::STYLE_PRIMARY, label()->font_list());
  
-@@ -247,7 +247,7 @@ gfx::Insets MdTextButton::CalculateDefaultPadding() const {
+@@ -250,7 +250,7 @@ gfx::Insets MdTextButton::CalculateDefaultPadding() const {
                             right_padding);
  }
  
@@ -187,7 +187,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    if (explicitly_set_normal_color()) {
      return;
    }
-@@ -275,7 +275,7 @@ void MdTextButton::UpdateTextColor() {
+@@ -278,7 +278,7 @@ void MdTextButton::UpdateTextColor() {
    set_explicitly_set_colors(colors);
  }
  
@@ -196,7 +196,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    bool is_disabled = GetVisualState() == STATE_DISABLED;
    const ui::ColorProvider* color_provider = GetColorProvider();
    SkColor bg_color = color_provider->GetColor(ui::kColorButtonBackground);
-@@ -320,7 +320,7 @@ void MdTextButton::UpdateBackgroundColor() {
+@@ -323,7 +323,7 @@ void MdTextButton::UpdateBackgroundColor() {
            true /* antialias */, true /* should_border_scale */)));
  }
  
@@ -205,7 +205,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    if (use_text_color_for_icon_ && HasImage(ButtonState::STATE_NORMAL)) {
      const std::optional<ui::ImageModel>& image_model =
          GetImageModel(ButtonState::STATE_NORMAL);
-@@ -335,7 +335,7 @@ void MdTextButton::UpdateIconColor() {
+@@ -338,7 +338,7 @@ void MdTextButton::UpdateIconColor() {
    }
  }
  
@@ -214,7 +214,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    if (GetWidget()) {
      UpdateTextColor();
      UpdateBackgroundColor();
-@@ -344,7 +344,7 @@ void MdTextButton::UpdateColors() {
+@@ -347,7 +347,7 @@ void MdTextButton::UpdateColors() {
    }
  }
  
@@ -223,7 +223,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
    switch (button_style) {
      case ui::ButtonStyle::kProminent:
        return GetColorProvider()->GetColor(ui::kColorSysStateHoverOnProminent);
-@@ -356,18 +356,18 @@ SkColor MdTextButton::GetHoverColor(ui::ButtonStyle button_style) {
+@@ -359,18 +359,18 @@ SkColor MdTextButton::GetHoverColor(ui::ButtonStyle button_style) {
    }
  }
  
@@ -245,7 +245,7 @@ index 7d4cc443bfee648c9db6ca7794b8dcbb91e629b7..8fab26a0bd17983f03190dc19fe10339
      : LabelButtonActionViewInterface(action_view), action_view_(action_view) {}
  
  void MdTextButtonActionViewInterface::ActionItemChangedImpl(
-@@ -378,7 +378,7 @@ void MdTextButtonActionViewInterface::ActionItemChangedImpl(
+@@ -381,7 +381,7 @@ void MdTextButtonActionViewInterface::ActionItemChangedImpl(
                                action_item->GetImage());
  }
  

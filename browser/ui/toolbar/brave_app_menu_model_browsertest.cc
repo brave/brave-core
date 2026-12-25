@@ -440,7 +440,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, ShareAndSaveSubmenuTest) {
   // Check that the Screenshot menu item is present in the Save and Share
   // submenu after "Save Page As..." menu item.
   const auto screenshot_index =
-      save_and_share_model->GetIndexOfCommandId(IDC_SHARING_HUB_SCREENSHOT);
+      save_and_share_model->GetIndexOfCommandId(IDC_SCREENSHOT);
   const auto save_page_as_index =
       save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
   ASSERT_TRUE(screenshot_index.has_value());

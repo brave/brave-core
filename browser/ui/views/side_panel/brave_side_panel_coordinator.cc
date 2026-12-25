@@ -111,7 +111,7 @@ BraveSidePanelCoordinator::BraveSidePanelCoordinator(
 BraveSidePanelCoordinator::~BraveSidePanelCoordinator() = default;
 
 void BraveSidePanelCoordinator::Show(
-    const UniqueKey& entry,
+    UniqueKey entry,
     std::optional<SidePanelOpenTrigger> open_trigger,
     bool suppress_animations) {
   sidebar::SetLastUsedSidePanel(browser_->GetProfile()->GetPrefs(),

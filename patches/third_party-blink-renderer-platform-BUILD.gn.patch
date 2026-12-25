@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
-index f8bd1d8d562de359a7d13a1edb705e155613cd07..14af035488b20c017041ee0ce9ffe99919613f79 100644
+index 8972cf3700228fa27aed666dbdb4c01666b4bc08..592aa5d4d41ce475386a0782fae4b7ccb596db00 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -1756,6 +1756,7 @@ component("platform") {
+@@ -1768,6 +1768,7 @@ component("platform") {
      "widget/widget_base_client.h",
      "windows_keyboard_codes.h",
    ]
@@ -10,7 +10,7 @@ index f8bd1d8d562de359a7d13a1edb705e155613cd07..14af035488b20c017041ee0ce9ffe999
  
    sources -= blink_platform_avx_files
  
-@@ -1883,6 +1884,7 @@ component("platform") {
+@@ -1895,6 +1896,7 @@ component("platform") {
      "//ui/gfx",
      "//ui/native_theme/features",
    ]
@@ -18,7 +18,7 @@ index f8bd1d8d562de359a7d13a1edb705e155613cd07..14af035488b20c017041ee0ce9ffe999
    deps = [
      ":character_property_data",
      ":font_rust_support",
-@@ -1945,6 +1947,7 @@ component("platform") {
+@@ -1957,6 +1959,7 @@ component("platform") {
      "//ui/native_theme",
      "//v8/src/inspector:inspector_headers",
    ]
@@ -26,7 +26,7 @@ index f8bd1d8d562de359a7d13a1edb705e155613cd07..14af035488b20c017041ee0ce9ffe999
  
    if (has_zstd_compression) {
      deps += [
-@@ -2066,6 +2069,7 @@ component("platform") {
+@@ -2079,6 +2082,7 @@ component("platform") {
  
    configs -= [ "//build/config/compiler:default_symbols" ]
    configs += blink_symbols_config

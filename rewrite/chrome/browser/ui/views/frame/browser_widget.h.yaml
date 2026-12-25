@@ -13,3 +13,17 @@ substitutions:
     add_friend:
       class_name: BrowserWidget
       friend_type: class BraveBrowserWidget
+
+  - description: |-
+      Make the `include_user_color_override` overloads virtual
+
+      `WebContentsColorProviderSource` builds the key tab contents use from
+      these, bypassing the widget's no-argument overrides.
+    count: 2
+    regex:
+      re_pattern:
+        '^(  )(ui::ColorProviderKey\S*
+        Get(?:CustomTheme|ColorProviderKey)\(\s+bool
+        include_user_color_override\) const;)'
+      re_flags: [MULTILINE]
+      replace: '\1virtual \2'

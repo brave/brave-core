@@ -152,12 +152,20 @@ class CampaignIndexTest(unittest.TestCase):
             'chromium_src/ui/full.ts': (
                 "import {y} from './other-chromium.js'\n"
             ),
+            'chromium_src/ui/folder_node.css': (
+                '/* #css_wrapper_metadata_start\n'
+                ' * #import=./folder_node-chromium.css.js\n'
+                ' * #css_wrapper_metadata_end */\n'
+            ),
+            'chromium_src/ui/full.css': '.x { color: red; }\n',
         }.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text(text, encoding='utf-8')
         self.assertFalse(self.index._whole_file('ui/app.ts'))
         self.assertFalse(self.index._whole_file('ui/item.html.ts'))
         self.assertTrue(self.index._whole_file('ui/full.ts'))
+        self.assertFalse(self.index._whole_file('ui/folder_node.css'))
+        self.assertTrue(self.index._whole_file('ui/full.css'))
 
     def test_parse(self) -> None:
         commits = CampaignIndex.parse(_LOG)

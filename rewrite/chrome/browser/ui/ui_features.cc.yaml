@@ -38,3 +38,11 @@ substitutions:
     set_feature_flag_default_state:
       feature_name: kToolbarGlowUp
       value: base::FEATURE_DISABLED_BY_DEFAULT
+
+  - description: |-
+      Ship kAppMenuGlowUp disabled.
+
+      Brave has not made a decision on switching to this style of menu yet.
+    set_feature_flag_default_state:
+      feature_name: kAppMenuGlowUp
+      value: base::FEATURE_DISABLED_BY_DEFAULT

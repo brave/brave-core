@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
-index acae8a3714a4305bad7a025b292a55a4146dde84..623fd06c40b377ab76874116d29d71206972091e 100644
+index 5a79ce9e0dba0d5121df28119c29e567894c69d3..cf3c95d311f17fcd1eb8773687a4ef4e7a95d4e3 100644
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -25,6 +25,7 @@
+@@ -29,6 +29,7 @@
  #include "base/task/single_thread_task_runner.h"
  #include "base/time/time.h"
  #include "base/trace_event/trace_event.h"
@@ -10,7 +10,7 @@ index acae8a3714a4305bad7a025b292a55a4146dde84..623fd06c40b377ab76874116d29d7120
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
-@@ -230,6 +231,9 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
+@@ -238,6 +239,9 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
  
      // See note at top, new items added here also need to be added to
      // histograms.xml's TrackedPreference enum.

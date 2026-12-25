@@ -19,7 +19,7 @@ import com.google.android.material.button.MaterialButton;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
-import org.chromium.chrome.browser.download.DownloadUtils;
+import org.chromium.chrome.browser.offlinepages.OfflinePageUtils;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuDelegate;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuHandler;
@@ -127,7 +127,7 @@ public class AppMenuIconRowFooter extends LinearLayout implements View.OnClickLi
         updateBookmarkMenuItem(bookmarkBridge, currentTab);
 
         mDownloadButton.setEnabled(
-                currentTab == null ? false : DownloadUtils.isAllowedToDownloadPage(currentTab));
+                currentTab == null ? false : OfflinePageUtils.isAllowedToDownloadPage(currentTab));
 
         loadingStateChanged(currentTab == null ? false : currentTab.isLoading());
     }

@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Remove the mic/camera autoplay bypass.
+
+      A site granted the microphone or camera must not autoplay without a user
+      gesture, e.g. for audio fingerprinting. The whole block is matched, so a
+      new nested block in it fails the match and gets reviewed.
+    regex:
+      re_pattern:
+        '// Allow Autoplay if the user provided mic/cam
+        access\.[^{]*\{[^{}]*\{[^{}]*kAllowedByMicCameraPermission[^{}]*\}\s*\}'
+      replace: '// Brave never lets a mic/camera grant bypass autoplay.'
+
+  - description: |-
+      Bail out of `AddChromeSchemeFactories()` without a profile.
+    regex:
+      re_pattern:
+        '(ChromeContentBrowserClient::AddChromeSchemeFactories\([^)]*\)\s*\{.*?Profile\*
+        profile
+        =\s*Profile::FromBrowserContext\(web_contents->GetBrowserContext\(\)\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (!profile) {
+            return;
+          }
+
+  - description: Let Brave decide which origins use a first-party storage key.
+    preempt_function_impl:
+      function_name: ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey
+      return_if: BraveShouldUseFirstPartyStorageKey(origin)
+      return_value: 'true'

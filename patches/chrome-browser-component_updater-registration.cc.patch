@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/component_updater/registration.cc
-index 2e1d3741b7f3e5331c03ddb0cdeaa12e281fd034..c41f11472313573d676ee6b6c5fd837040ba74b4 100644
+index 49b55594eeeb08e469cd9dd610f80a7b6227f162..b640eb8873e93acdf47c4830776e8f4f185fdb3b 100644
 --- a/chrome/browser/component_updater/registration.cc
 +++ b/chrome/browser/component_updater/registration.cc
-@@ -144,6 +144,7 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
+@@ -145,6 +145,7 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
  }  // namespace
  
  void RegisterComponentsForUpdate() {
@@ -10,7 +10,7 @@ index 2e1d3741b7f3e5331c03ddb0cdeaa12e281fd034..c41f11472313573d676ee6b6c5fd8370
    auto* const cus = g_browser_process->component_updater();
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-@@ -247,6 +248,8 @@ void RegisterComponentsForUpdate() {
+@@ -259,6 +260,8 @@ void RegisterComponentsForUpdate() {
          FROM_HERE, {base::TaskPriority::BEST_EFFORT, base::MayBlock()},
          base::BindOnce(&DeleteOldComponents, path));
    }

@@ -10,6 +10,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import static org.chromium.base.test.transit.Condition.whether;
+
 import androidx.test.filters.MediumTest;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -20,6 +22,9 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.ThreadUtils;
+import org.chromium.base.TriState;
+import org.chromium.base.test.transit.SimpleConditions;
+import org.chromium.base.test.transit.Triggers;
 import org.chromium.base.test.util.ApplicationTestUtils;
 import org.chromium.base.test.util.CommandLineFlags;
 import org.chromium.base.test.util.Criteria;
@@ -27,12 +32,15 @@ import org.chromium.base.test.util.CriteriaHelper;
 import org.chromium.base.test.util.DoNotBatch;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
+import org.chromium.chrome.browser.ntp.IncognitoNewTabPage;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tabmodel.IncognitoTabHostUtils;
+import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeatureKey;
@@ -40,7 +48,11 @@ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskTrackerFac
 import org.chromium.chrome.browser.ui.extensions.windowing.ExtensionWindowControllerBridge;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
-import org.chromium.chrome.test.util.ChromeTabUtils;
+import org.chromium.chrome.test.transit.page.NativePageCondition;
+import org.chromium.chrome.test.transit.page.PageLoadedCondition;
+import org.chromium.chrome.test.transit.tabmodel.TabAddedCondition;
+import org.chromium.chrome.test.transit.tabmodel.TabSelectedCondition;
+import org.chromium.chrome.test.util.MenuUtils;
 
 /** Tests the extension window bridge registration in {@link BraveActivity}. */
 @RunWith(ChromeJUnit4ClassRunner.class)
@@ -54,11 +66,28 @@ public class BraveActivityWindowingFeaturesTest {
             new ChromeTabbedActivityTestRule();
 
     private Tab newIncognitoTabFromMenu() {
-        return ChromeTabUtils.newTabFromMenu(
-                InstrumentationRegistry.getInstrumentation(),
-                mActivityTestRule.getActivity(),
-                /* incognito= */ true,
-                /* waitForNtpLoad= */ true);
+        ChromeTabbedActivity activity = mActivityTestRule.getActivity();
+        TabModel tabModel = activity.getTabModelSelector().getModel(/* incognito= */ true);
+        TabSelectedCondition tabSelected =
+                new TabSelectedCondition(/* numTabsBeingSelected= */ 1, () -> tabModel);
+        NativePageCondition<IncognitoNewTabPage> incognitoNtp =
+                new NativePageCondition<>(IncognitoNewTabPage.class, tabSelected);
+        Triggers.runTo(
+                        () ->
+                                MenuUtils.invokeCustomMenuActionSync(
+                                        InstrumentationRegistry.getInstrumentation(),
+                                        activity,
+                                        R.id.new_incognito_tab_menu_id))
+                .waitFor(
+                        new TabAddedCondition(/* numTabsBeingOpened= */ 1, () -> tabModel),
+                        tabSelected,
+                        new PageLoadedCondition(tabSelected, TriState.NOT_SET),
+                        incognitoNtp,
+                        SimpleConditions.uiThreadCondition(
+                                "Incognito NTP is loaded",
+                                incognitoNtp,
+                                ntp -> whether(ntp.isLoadedForTests())));
+        return tabSelected.get();
     }
 
     @Before

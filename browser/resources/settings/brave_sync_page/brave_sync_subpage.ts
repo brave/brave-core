@@ -4,11 +4,10 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_button/cr_button.js'
+import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js'
 import 'chrome://resources/cr_elements/icons.html.js'
-import 'chrome://resources/cr_elements/cr_shared_style.css.js'
 import 'chrome://resources/cr_elements/cr_shared_vars.css.js'
-import '../settings_shared.css.js'
 import '../settings_vars.css.js'
 import '../people_page/sync_controls.js'
 import './brave_sync_configure.js'
@@ -19,101 +18,61 @@ import {
   SyncBrowserProxyImpl
 } from '/shared/settings/people_page/sync_browser_proxy.js'
 
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
 import {assert} from 'chrome://resources/js/assert.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {RouteObserverMixin, Router} from '../router.js'
+import {Router, RouteObserverMixinLit} from '../router.js'
 
 import {
   BraveSyncBrowserProxy,
   BraveSyncStatus
 } from './brave_sync_browser_proxy.js'
-import {SyncPrefs} from '/shared/settings/people_page/sync_browser_proxy.js';
 
-import {getTemplate} from './brave_sync_subpage.html.js'
+import {getCss} from './brave_sync_subpage.css.js'
+import {getHtml} from './brave_sync_subpage.html.js'
 
 type PageStatus = 'configure' | 'setup' | 'spinner'
 
-const SettingBraveSyncSubpageBase =
-  I18nMixin(RouteObserverMixin(PolymerElement))
+type SyncCodeDialogType = 'qr' | 'words' | 'input' | 'choose' | null
 
-class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
+const SettingsBraveSyncSubpageElementBase =
+  I18nMixinLit(RouteObserverMixinLit(CrLitElement))
+
+export class SettingsBraveSyncSubpageElement extends SettingsBraveSyncSubpageElementBase {
   static get is() {
     return 'settings-brave-sync-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
-    return {
-      pageStatus_: {
-        type: String,
-        value: 'configure',
-      },
+  override render() {
+    return getHtml.bind(this)()
+  }
 
-      /**
-       * The current sync preferences, supplied by SyncBrowserProxy.
-       * @type {SyncPrefs|undefined}
-       */
-      syncPrefs: {
-        type: Object,
-      },
+  static override get properties() {
+    return {
+      pageStatus_: {type: String},
 
       /** @type {BraveSyncStatus} */
-      syncStatus: {
-        type: Object,
-      },
+      syncStatus: {type: Object},
 
-      syncLabel: {
-        type: String,
-      },
+      syncLabel: {type: String},
 
       syncCodeDialogType: {
         type: String,
         notify: true,
       },
-
-      syncDisabledByAdmin_: {
-        type: Boolean,
-        value: false,
-        computed: 'computeSyncDisabledByAdmin_(syncStatus.managed)',
-      },
-
-      hasLockedSafeStorage_ : {
-        type: Boolean,
-        value: false,
-        computed: 'computeLockedSafeStorage_(syncStatus)',
-      },
-
-      hasUnlockedSafeStorageCannotDecryptSeed_ : {
-        type: Boolean,
-        value: false,
-        computed: 'computeUnlockedSafeStorageCannotDecryptSeed_(syncStatus)',
-      },
-
-      syncSectionDisabled_: {
-        type: Boolean,
-        value: false,
-        computed: 'computeSyncSectionDisabled_(' +
-          'syncStatus.disabled, ' +
-          'syncStatus.hasError, syncStatus.statusAction, ' +
-          'syncPrefs.trustedVaultKeysRequired)',
-      },
     }
   }
 
-  private declare pageStatus_: PageStatus
-  private declare syncPrefs: SyncPrefs | undefined
-  private declare syncStatus: BraveSyncStatus
-  private declare syncLabel: string
-  private declare syncCodeDialogType: 'qr' | 'words' | 'input' | 'choose' | null
-  private declare syncDisabledByAdmin_: boolean
-  private declare hasLockedSafeStorage_: boolean
-  private declare hasUnlockedSafeStorageCannotDecryptSeed_: boolean
-  private declare syncSectionDisabled_: boolean
+  private accessor pageStatus_: PageStatus = 'configure'
+  accessor syncStatus: BraveSyncStatus | undefined = undefined
+  accessor syncLabel: string = ''
+  accessor syncCodeDialogType: SyncCodeDialogType = null
 
   private browserProxy_ = SyncBrowserProxyImpl.getInstance()
 
@@ -144,10 +103,31 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
    */
   private setupSuccessful_: boolean = false
 
-  static get observers() {
-    return [
-      'updatePageStatus_(syncStatus.*)'
-    ]
+  protected syncDisabledByAdmin_(): boolean {
+    return !!this.syncStatus?.managed
+  }
+
+  protected hasLockedSafeStorage_(): boolean {
+    return !!this.syncStatus &&
+      this.syncStatus.hasSyncWordsDecryptionError &&
+      !this.syncStatus.isOsEncryptionAvailable
+  }
+
+  protected hasUnlockedSafeStorageCannotDecryptSeed_(): boolean {
+    return !!this.syncStatus &&
+      this.syncStatus.hasSyncWordsDecryptionError &&
+      this.syncStatus.isOsEncryptionAvailable
+  }
+
+  protected syncSectionDisabled_(): boolean {
+    return this.syncStatus !== undefined &&
+      (!!this.syncStatus.disabled ||
+       this.syncStatus.hasSyncWordsDecryptionError ||
+       (!!this.syncStatus.hasError &&
+        this.syncStatus.statusAction !==
+          StatusAction.ENTER_PASSPHRASE &&
+        this.syncStatus.statusAction !==
+          StatusAction.RETRIEVE_TRUSTED_VAULT_KEYS))
   }
 
   override currentRouteChanged() {
@@ -192,39 +172,20 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
     super.disconnectedCallback()
   }
 
-  private updatePageStatus_(_newValue: PageStatus, _oldValue: PageStatus) {
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    if (changedProperties.has('syncStatus')) {
+      this.updatePageStatus_()
+    }
+  }
+
+  private updatePageStatus_() {
     const isFirstSetup = this.syncStatus && this.syncStatus.firstSetupInProgress
     this.pageStatus_ = isFirstSetup ? 'setup' : 'configure'
   }
 
-  private computeSyncSectionDisabled_(): boolean {
-    return this.syncStatus !== undefined &&
-      (!!this.syncStatus.disabled ||
-       this.syncStatus.hasSyncWordsDecryptionError ||
-       (!!this.syncStatus.hasError &&
-        this.syncStatus.statusAction !==
-          StatusAction.ENTER_PASSPHRASE &&
-        this.syncStatus.statusAction !==
-          StatusAction.RETRIEVE_TRUSTED_VAULT_KEYS))
-  }
-
-  private computeSyncDisabledByAdmin_(): boolean {
-    return !!this.syncStatus?.managed
-  }
-
-  private computeLockedSafeStorage_(): boolean {
-      return this.syncStatus &&
-        this.syncStatus.hasSyncWordsDecryptionError &&
-        !this.syncStatus.isOsEncryptionAvailable
-  }
-
-  private computeUnlockedSafeStorageCannotDecryptSeed_(): boolean {
-    return this.syncStatus &&
-      this.syncStatus.hasSyncWordsDecryptionError &&
-      this.syncStatus.isOsEncryptionAvailable
-  }
-
-  private isStatus_(expectedPageStatus: PageStatus): boolean {
+  protected isStatus_(expectedPageStatus: PageStatus): boolean {
     return expectedPageStatus === this.pageStatus_
   }
 
@@ -275,10 +236,15 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
     }
   }
 
+  protected onSyncCodeDialogTypeChanged_(
+      e: CustomEvent<{value: SyncCodeDialogType}>) {
+    this.syncCodeDialogType = e.detail.value
+  }
+
   /**
    * Called when setup is complete and sync code is set
    */
-  private onSetupSuccess_() {
+  protected onSetupSuccess_() {
     this.setupSuccessful_ = true
     // This navigation causes the firstSetupInProgress flag to be marked as
     // false via `didNavigateAwayFromSyncPage`.
@@ -292,7 +258,7 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
    * Called when we see that OS safe storage is not locked, but we can't decrypt
    * the passphrase. So we proposing user to clear data and re-join the chain.
    */
-  async onRejoin_(_e: Event) {
+  protected async onRejoinClick_() {
     const messageText = this.i18n('braveSyncResetConfirmation')
     const shouldReset = confirm(messageText)
     if (!shouldReset) {
@@ -305,5 +271,11 @@ class SettingBraveSyncSubpage extends SettingBraveSyncSubpageBase {
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-sync-subpage': SettingsBraveSyncSubpageElement;
+  }
+}
+
 customElements.define(
-  SettingBraveSyncSubpage.is, SettingBraveSyncSubpage)
+  SettingsBraveSyncSubpageElement.is, SettingsBraveSyncSubpageElement)

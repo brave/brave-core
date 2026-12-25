@@ -65,7 +65,9 @@ source_set("ios_web_webui_inttests") {
     "//ios/web/public/test/fakes",
     "//ios/web/public/webui",
     "//ios/web/test:test_constants",
+    "//ios/web/test/fakes",
     "//ios/web/web_state:web_state_impl_header",
+    "//ios/web/web_state/ui:web_controller_header",
     "//ui/base",
     "//url",
   ]

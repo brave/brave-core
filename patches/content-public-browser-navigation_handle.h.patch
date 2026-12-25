@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/navigation_handle.h b/content/public/browser/navigation_handle.h
-index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..965f98e1fd2aaae9119e2caf0b3cdfdeaa7ecfb4 100644
+index 180bd670212e976139609c59d434e88df888ec97..a1d18aacbfbb739fff33450927ed2ca815d05a1f 100644
 --- a/content/public/browser/navigation_handle.h
 +++ b/content/public/browser/navigation_handle.h
-@@ -993,6 +993,18 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
+@@ -992,6 +992,18 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
    // Returns true if the next redirect should bypass redirect checks, and resets
    // the flag to false.
    virtual bool ConsumeBypassRedirectChecksForNextRedirect() = 0;

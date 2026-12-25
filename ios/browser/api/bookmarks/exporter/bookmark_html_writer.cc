@@ -477,8 +477,9 @@ void BookmarkFaviconFetcher::ExtractUrls(const BookmarkNode* node) {
     if (!url.empty())
       bookmark_urls_.push_back(url);
   } else {
-    for (const auto& child : node->children())
-      ExtractUrls(child.get());
+    for (const BookmarkNode* child : node->children()) {
+      ExtractUrls(child);
+    }
   }
 }
 

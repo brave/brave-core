@@ -20,7 +20,7 @@ import org.chromium.base.ContextUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.ChromeTabbedActivity;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -61,7 +61,7 @@ public class BraveAppIconManager {
      */
     public enum AppIcon {
         DEFAULT(
-                ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME,
+                BrowserIntentUtils.MAIN_LAUNCHER_ACTIVITY_NAME,
                 R.string.app_icon_default,
                 R.drawable.ic_launcher),
         THREE_D(

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/bookmarks/BUILD.gn b/chrome/browser/ui/bookmarks/BUILD.gn
-index b830ac52d59ad9c4e6427163d1334226640081b3..85ac57f71d21506a4759b22f78b169c99825742f 100644
+index a116b6ce1870a56b708fc645adcceec0b065a1e1..e5ea8c1ee5c0c709da8b8c284261db304466362a 100644
 --- a/chrome/browser/ui/bookmarks/BUILD.gn
 +++ b/chrome/browser/ui/bookmarks/BUILD.gn
-@@ -67,6 +67,7 @@ source_set("impl") {
+@@ -65,6 +65,7 @@ source_set("impl") {
  
    deps = [
      ":bookmarks",

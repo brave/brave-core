@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/messages/android/BUILD.gn b/chrome/browser/ui/messages/android/BUILD.gn
-index 6aea71fdfe3e90a464c9326075a3a5a37b1ca5a3..8eedf226a056bc822d8048866fab2200b10d5814 100644
+index b1767f1887530ad0e9b208eddda241d2b701173e..7a38593e9f9586abd2bf3ebed52296cac4c635a5 100644
 --- a/chrome/browser/ui/messages/android/BUILD.gn
 +++ b/chrome/browser/ui/messages/android/BUILD.gn
-@@ -30,6 +30,7 @@ android_library("java") {
+@@ -29,6 +29,7 @@ android_library("java") {
      "java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarSwipeHandler.java",
      "java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarView.java",
    ]

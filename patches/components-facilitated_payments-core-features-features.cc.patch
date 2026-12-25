@@ -1,0 +1,13 @@
+diff --git a/components/facilitated_payments/core/features/features.cc b/components/facilitated_payments/core/features/features.cc
+index 0af50554f2c96b662c4a065831ba0cd477b9f1bb..dbad6f823cc85576cf4bdbacc2ef7fdc0c7e592d 100644
+--- a/components/facilitated_payments/core/features/features.cc
++++ b/components/facilitated_payments/core/features/features.cc
+@@ -54,7 +54,7 @@ BASE_FEATURE(kEnableEwalletNewAccountLinking,
+ 
+ // When enabled, Chrome will offer a native Pix account linking flow for
+ // users on Chrome, removing the Wallet app dependency.
+-BASE_FEATURE(kEnablePixAccountLinkingNative, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kEnablePixAccountLinkingNative, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ const base::FeatureParam<int> kPixAccountLinkingNativeTriggerDelaySeconds{
+     &kEnablePixAccountLinkingNative, "trigger_delay_seconds", 7};

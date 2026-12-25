@@ -23,7 +23,9 @@ Diff the `status:` dicts too
 (`git diff -U12 $A $B -- <json5> | grep -E '^[-+]\s+(status|"Android")|name:'`).
 A string whose entry has a `base::Feature` (no `base_feature: "none"`) should be
 a json5 pin instead, and a string for a feature the plaster already pins is
-dead.
+dead. A `status` that turns `stable` for a name in `kBraveDisabledTrialNames`
+(`chromium_src/third_party/blink/common/origin_trials/origin_trials.cc`) ships
+it past Brave's trial block: it needs a json5 pin.
 
 ## Examples
 
@@ -34,3 +36,6 @@ dead.
   [2ae93f9b43b9](https://chromium.googlesource.com/chromium/src/+/2ae93f9b43b9bb8d54e382a9257ef950feaa308c),
   stayed in `brave_content_renderer_client.cc` after its json5 pins were
   dropped.
+- M162, 8232.1: `ExtendedTextMetrics` went stable
+  ([c977ba705180](https://chromium.googlesource.com/chromium/src/+/c977ba705180250e840c90deef66be6bb71421c8))
+  while Brave only blocked its origin trial.

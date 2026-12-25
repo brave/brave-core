@@ -16,8 +16,10 @@ import org.chromium.components.prefs.PrefService;
 import org.chromium.components.signin.base.CoreAccountInfo;
 import org.chromium.components.signin.identitymanager.IdentityManager;
 import org.chromium.components.signin.identitymanager.IdentityMutator;
+import org.chromium.components.signin.identitymanager.PrimaryAccountEligibility;
 import org.chromium.components.signin.metrics.SigninAccessPoint;
 import org.chromium.components.signin.metrics.SignoutReason;
+import org.chromium.google_apis.gaia.CoreAccountId;
 
 @NullMarked
 public class BraveSigninManager implements SigninManager {
@@ -44,6 +46,21 @@ public class BraveSigninManager implements SigninManager {
 
     @Override
     public boolean isSwitchAccountAllowed() {
+        return false;
+    }
+
+    @Override
+    public boolean canAddAccount() {
+        return false;
+    }
+
+    @Override
+    public @PrimaryAccountEligibility int getPrimaryAccountEligibility(CoreAccountId accountId) {
+        return PrimaryAccountEligibility.ELIGIBLE;
+    }
+
+    @Override
+    public boolean isPrimaryAccountEligibilityRestrictedByPolicy() {
         return false;
     }
 

@@ -1,5 +1,5 @@
 diff --git a/scripts/build/generate_devtools_grd.py b/scripts/build/generate_devtools_grd.py
-index baad55e800e9a90ba718f0ac2ba661ec5caf697a..555bcef59bb9f6ab8d7620090d975c7cdc2a5708 100644
+index baad55e800e9a90ba718f0ac2ba661ec5caf697a..555bcef59bb9f6ab8d7620090d975c7cdc2a5708 100755
 --- a/scripts/build/generate_devtools_grd.py
 +++ b/scripts/build/generate_devtools_grd.py
 @@ -117,5 +117,7 @@ def main(argv):

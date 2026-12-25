@@ -14,12 +14,32 @@ substitutions:
     regex:
       re_pattern: 'std::make_unique<WebUIIOSImpl>\(owner_\)'
       replace: 'std::make_unique<WebUIIOSImpl>(owner_, url.GetHost())'
+  - description: |-
+      Leave the main-frame Mojo capability with the binder alone.
+
+      Each of Brave's per-host WebUIIOSImpls owns the MojoFacade serving its
+      own frame (see the web_ui_ios_impl.h plaster). A facade here as well
+      would poll the main frame alongside the main frame WebUI's own, and the
+      two would split its message stream.
+    regex:
+      re_pattern:
+        '// `interface_binder_` must be declared before
+        `mojo_facade_`[^\n]*\n[^\n]*\n\s*(WebState::InterfaceBinder
+        interface_binder_;)\s*MojoFacade mojo_facade_;'
+      replace: '\1'
+  - description: Build the capability without a facade; see above.
+    regex:
+      re_pattern:
+        'interface_binder_\(web_state\), mojo_facade_\(web_state\) \{\}'
+      replace: 'interface_binder_(web_state) {}'
   - description: |
       Create a WebUI per host
 
       Don't recreate the WebUI for a host that has one. At the moment this is a
       required limitation, as there isn't the info to associate a WebUI with a
-      specific frame like desktop and Android do.
+      specific frame like desktop and Android do. The first WebUI grants the
+      main-frame Mojo capability, whose binder every WebUI's facade binds
+      through; it is revoked with the WebUIs, or at once if the URL has none.
     regex:
       re_pattern: |-
         (void WebStateImpl::RealizedWebState::CreateWebUI\(const GURL& url\) \{\n).*?(\n\}\n)
@@ -29,10 +49,23 @@ substitutions:
           if (web_uis_.contains(host)) {
             return;
           }
+          const bool had_mojo_capability = HasMainFrameMojoCapability();
+          if (!had_mojo_capability) {
+            mojo_capability_ = std::make_unique<MainFrameMojoCapability>(owner_);
+          }
           std::unique_ptr<WebUIIOS> web_ui = CreateWebUIIOS(url);
           if (web_ui) {
             web_uis_.insert({std::string(host), std::move(web_ui)});
+          } else if (!had_mojo_capability) {
+            mojo_capability_.reset();
           }\2
+  - description: |
+      Clear the WebUIs only if there are any
+
+      They are kept in `web_uis_` instead of `web_ui_`.
+    regex:
+      re_pattern: 'if \(!web_ui_\) \{'
+      replace: 'if (!HasWebUI()) {'
   - description: |
       Clear every WebUI
 

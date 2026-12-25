@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
-index 359b914e32c9418943a5ad1ce45cfeaf64b500aa..a4cf3123215b3d9744d044845139f76e3fe1c00e 100644
+index 227420158fc2016518fc76eddfd13aaff04a1104..7667356a4ae4c14aa5a7d0550335ef3c1689006a 100644
 --- a/chrome/browser/ui/browser_tabrestore.cc
 +++ b/chrome/browser/ui/browser_tabrestore.cc
-@@ -72,6 +72,10 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+@@ -75,6 +75,10 @@ std::unique_ptr<WebContents> CreateRestoredTab(
        content::CreateMapWithDefaultSessionStorageNamespace(
            browser->GetProfile(), session_storage_namespace);
    WebContents::CreateParams create_params(browser->GetProfile());
@@ -13,7 +13,7 @@ index 359b914e32c9418943a5ad1ce45cfeaf64b500aa..a4cf3123215b3d9744d044845139f76e
    create_params.initially_hidden = initially_hidden;
    create_params.desired_renderer_state =
        WebContents::CreateParams::kNoRendererProcess;
-@@ -289,9 +293,10 @@ WebContents* AddRestoredTab(
+@@ -292,9 +296,10 @@ WebContents* AddRestoredTab(
        last_active_time_ticks, last_active_time, session_storage_namespace,
        user_agent_override, extra_data, initially_hidden, from_session_restore);
  
@@ -25,7 +25,7 @@ index 359b914e32c9418943a5ad1ce45cfeaf64b500aa..a4cf3123215b3d9744d044845139f76e
  }
  
  WebContents* ReplaceRestoredTab(
-@@ -330,6 +335,7 @@ WebContents* ReplaceRestoredTab(
+@@ -333,6 +338,7 @@ WebContents* ReplaceRestoredTab(
  
    LoadRestoredTabIfVisible(browser, raw_web_contents);
  

@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/browser/content_settings_registry.cc b/components/content_settings/core/browser/content_settings_registry.cc
-index a49200fbeb99a4c86caa0d5370a3858e5a9e268c..e72a513b8a06ccfac20bad011a645465f07a75e1 100644
+index e3110b7d64c70ce7bad49c5cd2f3aa2c79460461..d46c5c7cd720b9ba9948197fc6264eaf36d22752 100644
 --- a/components/content_settings/core/browser/content_settings_registry.cc
 +++ b/components/content_settings/core/browser/content_settings_registry.cc
 @@ -123,6 +123,7 @@ void ContentSettingsRegistry::Init() {
@@ -10,7 +10,7 @@ index a49200fbeb99a4c86caa0d5370a3858e5a9e268c..e72a513b8a06ccfac20bad011a645465
  #if BUILDFLAG(USE_BLINK)
                 | WebsiteSettingsRegistry::PLATFORM_IOS
  #endif
-@@ -845,6 +846,7 @@ void ContentSettingsRegistry::Init() {
+@@ -844,6 +845,7 @@ void ContentSettingsRegistry::Init() {
             WebsiteSettingsRegistry::DESKTOP,
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
             PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);

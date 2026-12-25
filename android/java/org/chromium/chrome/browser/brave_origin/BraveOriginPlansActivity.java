@@ -153,6 +153,6 @@ public class BraveOriginPlansActivity extends AsyncInitializationActivity {
     @NonNull
     @Override
     protected OneshotSupplier<ProfileProvider> createProfileProvider() {
-        return new ActivityProfileProvider(getLifecycleDispatcher());
+        return new ActivityProfileProvider(getLifecycleDispatcher(), /* profileToken= */ null);
     }
 }

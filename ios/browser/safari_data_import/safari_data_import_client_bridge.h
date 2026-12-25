@@ -25,6 +25,7 @@ class BraveSafariDataImportClientBridge
   // SafariDataImportClient implementation
   void OnTotalFailure() override;
   void OnBookmarksReady(user_data_importer::CountOrError result) override;
+  void OnReadingListReady(user_data_importer::CountOrError result) override;
   void OnHistoryReady(
       user_data_importer::CountOrError estimated_count) override;
   void OnPasswordsReady(
@@ -33,6 +34,7 @@ class BraveSafariDataImportClientBridge
       override;
   void OnPaymentCardsReady(user_data_importer::CountOrError result) override;
   void OnBookmarksImported(size_t count) override;
+  void OnReadingListImported(size_t count) override;
   void OnHistoryImported(size_t count) override;
   void OnPasswordsImported(
       const password_manager::ImportResults& results) override;

@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/mac/signing/parts.py b/chrome/installer/mac/signing/parts.py
-index ecac8f56905992b9120ac74593dd4af0ba7b1324..8a7f5ee4d965a07d41d45c6aef75a5dcc8055317 100644
+index 79101bd7a4f781a0db4aa08e573a51a0eb7cbaaf..84faccff7047515abed1930f2bb2153632965331 100644
 --- a/chrome/installer/mac/signing/parts.py
 +++ b/chrome/installer/mac/signing/parts.py
-@@ -156,6 +156,7 @@ def get_parts(config):
+@@ -161,6 +161,7 @@ def get_parts(config):
              verify_options=verify_options,
          )
  
@@ -10,7 +10,7 @@ index ecac8f56905992b9120ac74593dd4af0ba7b1324..8a7f5ee4d965a07d41d45c6aef75a5dc
      return parts
  
  
-@@ -223,6 +224,7 @@ async def sign_chrome(paths, config, sign_framework=False):
+@@ -228,6 +229,7 @@ async def sign_chrome(paths, config, sign_framework=False):
                  continue
              signing.sign_part(paths, config, part)
  
@@ -18,7 +18,7 @@ index ecac8f56905992b9120ac74593dd4af0ba7b1324..8a7f5ee4d965a07d41d45c6aef75a5dc
          # Sign the framework bundle.
          signing.sign_part(paths, config, parts['framework'])
  
-@@ -284,3 +286,5 @@ def _sanity_check_version_keys(paths, parts):
+@@ -289,3 +291,5 @@ def _sanity_check_version_keys(paths, parts):
                      cf_version, ks_version
                  )
              )

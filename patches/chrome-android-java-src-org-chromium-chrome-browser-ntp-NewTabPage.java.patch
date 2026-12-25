@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
-index fb6d619f0a0828c7ec4bb1f90bfbc5e0de59abe3..f614ab638e55595bcb298b34cccd6a3f82e91fab 100644
+index d70c40b9938a38f3301e32d8ddec492ef951f081..782ee9e87eb10ce3e3e494bb992529f1a3ac4648 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPage.java
 @@ -821,7 +821,7 @@ public class NewTabPage

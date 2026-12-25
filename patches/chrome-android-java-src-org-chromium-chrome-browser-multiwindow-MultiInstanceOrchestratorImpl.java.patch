@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
-index 3e4dce0de9c066ac36553332783f30ac7d6f23b2..80e10e1a129f4d142d56b9383b98dd13bb8745d4 100644
+index 5ce45970bf49176dbae3d4ec541feeef5215b667..11519322fefd6eed17b4c7046b68af368a926a7f 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceOrchestratorImpl.java
-@@ -56,7 +56,7 @@ import java.util.function.Supplier;
+@@ -57,7 +57,7 @@ import java.util.function.Supplier;
  
  /** Implements {@link MultiInstanceOrchestrator} as a singleton. */
  @NullMarked
@@ -11,7 +11,7 @@ index 3e4dce0de9c066ac36553332783f30ac7d6f23b2..80e10e1a129f4d142d56b9383b98dd13
      private static @Nullable MultiInstanceOrchestrator sInstance;
      private static @Nullable TabReparentingDelegate sTabReparentingDelegateForTesting;
  
-@@ -78,7 +78,7 @@ import java.util.function.Supplier;
+@@ -79,7 +79,7 @@ import java.util.function.Supplier;
          return sInstance;
      }
  

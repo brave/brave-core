@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/media/encrypted_media_supported_types_browsertest.cc b/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
-index 87bb935e2a79cb0804f2d52ed565f4d106c0b026..50405aa107298efb6f6827250095691e94fbda7e 100644
+index d71f542ea251167c194a06e38e4fd0ce9cbd67ae..10f0c8442ee81c44cb881e1a2d5e1c74db474a68 100644
 --- a/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
 +++ b/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
-@@ -528,7 +528,11 @@ class EncryptedMediaSupportedTypesTest : public InProcessBrowserTest {
+@@ -531,7 +531,11 @@ class EncryptedMediaSupportedTypesTest : public InProcessBrowserTest {
      // capabilities which won't indicate support when running the tests.
      // TODO(crbug.com/40226210): Fix this so that we can inject HEVC support on
      // Windows.

@@ -6,6 +6,7 @@
 import { assert } from 'chai'
 import { it } from 'mocha'
 
+import type * as ProtocolClient from '../../core/protocol_client/protocol_client.js'
 import * as SDK from '../../core/sdk/sdk.js'
 import * as Protocol from '../../generated/protocol.js'
 import { renderElementIntoDOM } from '../../testing/DOMHelpers.js'
@@ -41,8 +42,10 @@ const BLOCKED_INFO = {
 async function startRequest(): Promise<{
   request: SDK.NetworkRequest.NetworkRequest
   dispatcher: SDK.NetworkManager.NetworkDispatcher & AdblockDispatcher
+  target: SDK.Target.Target
 }> {
-  const manager = createTarget().model(SDK.NetworkManager.NetworkManager)!
+  const target = createTarget()
+  const manager = target.model(SDK.NetworkManager.NetworkManager)!
   const started = manager.once(SDK.NetworkManager.Events.RequestStarted)
   manager.dispatcher.requestWillBeSent({
     requestId: REQUEST_ID,
@@ -58,7 +61,8 @@ async function startRequest(): Promise<{
   return {
     request,
     dispatcher: manager.dispatcher as SDK.NetworkManager.NetworkDispatcher &
-      AdblockDispatcher
+      AdblockDispatcher,
+    target
   }
 }
 
@@ -93,6 +97,24 @@ describeWithEnvironment('RequestAdblockView', () => {
       ['didMatchException', 'false'],
       ['filter', JSON.stringify(BLOCKED_INFO.filter)]
     ])
+  })
+
+  it('receives the info as a protocol event', async () => {
+    const { request, target } = await startRequest()
+
+    // Unlike `dispatchEvent()` from the testing helpers, which registers the
+    // event itself, this only reaches the dispatcher if the protocol backend
+    // knows Brave's event.
+    target.dispatch({
+      sessionId: target.sessionId,
+      method:
+        'Network.requestAdblockInfoReceived' as ProtocolClient.InspectorBackend.QualifiedName,
+      params: { requestId: REQUEST_ID, info: BLOCKED_INFO }
+    })
+
+    const view = await renderView(request)
+
+    assert.includeDeepMembers(rows(view), [['blocked', 'true']])
   })
 
   it('renders nothing for a request without Adblock info', async () => {

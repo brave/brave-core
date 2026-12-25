@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Never show the NTP theme customization IPH.
+
+      Brave uses its own NTP backgrounds, and the IPH crashes in debug builds
+      when its anchor view isn't attached to a window yet as its async
+      callback fires.
+    regex:
+      re_pattern: '(public boolean canShowCustomizationIph\([^)]*\) \{)'
+      replace: |-
+        \1
+                if ((true)) return false;

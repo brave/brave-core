@@ -1,8 +1,8 @@
 diff --git a/components/permissions/permission_context_base.cc b/components/permissions/permission_context_base.cc
-index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2ccb71bace 100644
+index dd4f2d9a7c9af7252a1f8784bc2ba59174e444f5..4ccd9d55f7c9241e52a94502a1bb5802a4abb827 100644
 --- a/components/permissions/permission_context_base.cc
 +++ b/components/permissions/permission_context_base.cc
-@@ -94,13 +94,13 @@ void LogPermissionBlockedMessage(content::RenderFrameHost* rfh,
+@@ -95,13 +95,13 @@ void LogPermissionBlockedMessage(content::RenderFrameHost* rfh,
  }  // namespace
  
  // static
@@ -19,7 +19,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::BrowserContext* browser_context,
      ContentSettingsType content_settings_type,
      network::mojom::PermissionsPolicyFeature permissions_policy_feature)
-@@ -111,12 +111,12 @@ PermissionContextBase::PermissionContextBase(
+@@ -112,12 +112,12 @@ PermissionContextBase::PermissionContextBase(
        << content_settings_type_;
  }
  
@@ -34,7 +34,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      std::unique_ptr<PermissionRequestData> request_data,
      BrowserPermissionCallback callback) {
    DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-@@ -284,25 +284,25 @@ void PermissionContextBase::RequestPermission(
+@@ -295,25 +295,25 @@ void PermissionContextBase::RequestPermission(
    DecidePermission(std::move(request_data), std::move(callback));
  }
  
@@ -64,7 +64,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::WebContents* web_contents,
      std::unique_ptr<PermissionRequestData> request_data,
      PermissionRequest::PermissionDecidedCallback permission_decided_callback,
-@@ -312,11 +312,11 @@ PermissionContextBase::CreatePermissionRequest(
+@@ -323,11 +323,11 @@ PermissionContextBase::CreatePermissionRequest(
        std::move(request_finished_callback), UsesAutomaticEmbargo());
  }
  
@@ -78,7 +78,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionRequestID& id) const {
    const auto request = pending_requests_.find(id.ToString());
  
-@@ -327,12 +327,12 @@ const PermissionRequest* PermissionContextBase::FindPermissionRequest(
+@@ -338,12 +338,12 @@ const PermissionRequest* PermissionContextBase::FindPermissionRequest(
    return &*(request->second.first);
  }
  
@@ -93,7 +93,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionRequestData& request_data,
      content::RenderFrameHost* render_frame_host) const {
    if (base::FeatureList::IsEnabled(blink::features::kGeolocationElement) &&
-@@ -356,7 +356,7 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
+@@ -367,7 +367,7 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
                               request_data.embedding_origin);
  }
  
@@ -102,7 +102,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionResolver& resolver,
      content::RenderFrameHost* render_frame_host,
      const GURL& requesting_origin,
-@@ -500,7 +500,7 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
+@@ -514,7 +514,7 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
                                     retrieved_permission_data);
  }
  
@@ -111,7 +111,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const blink::mojom::PermissionDescriptorPtr& permission_descriptor,
      content::RenderFrameHost* render_frame_host,
      const GURL& requesting_origin,
-@@ -510,10 +510,10 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
+@@ -524,10 +524,10 @@ content::PermissionResult PermissionContextBase::GetPermissionStatus(
                               embedding_origin);
  }
  
@@ -124,7 +124,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const GURL& requesting_origin,
      const GURL& embedding_origin) const {
    if (IsRestrictedToSecureOrigins()) {
-@@ -525,7 +525,7 @@ bool PermissionContextBase::IsPermissionAvailableToOrigins(
+@@ -539,7 +539,7 @@ bool PermissionContextBase::IsPermissionAvailableToOrigins(
      // possible as this corresponds to the requirements of the secure contexts
      // spec and matches what is implemented in blink. Right now we just check
      // the top level and requesting origins.
@@ -133,7 +133,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
              requesting_origin, embedding_origin) &&
          !network::IsUrlPotentiallyTrustworthy(embedding_origin)) {
        return false;
-@@ -535,7 +535,7 @@ bool PermissionContextBase::IsPermissionAvailableToOrigins(
+@@ -549,7 +549,7 @@ bool PermissionContextBase::IsPermissionAvailableToOrigins(
  }
  
  content::PermissionResult
@@ -142,7 +142,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::WebContents* web_contents,
      content::PermissionResult result,
      const GURL& requesting_origin,
-@@ -580,7 +580,7 @@ PermissionContextBase::UpdatePermissionStatusWithDeviceStatus(
+@@ -594,7 +594,7 @@ PermissionContextBase::UpdatePermissionStatusWithDeviceStatus(
    return result;
  }
  
@@ -151,7 +151,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
                                              const GURL& embedding_origin) {
    if (!content_settings::WebsiteSettingsRegistry::GetInstance()->Get(
            content_settings_type())) {
-@@ -593,11 +593,11 @@ void PermissionContextBase::ResetPermission(const GURL& requesting_origin,
+@@ -607,11 +607,11 @@ void PermissionContextBase::ResetPermission(const GURL& requesting_origin,
                                        content_settings_type(), base::Value());
  }
  
@@ -165,7 +165,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
    const std::string param = base::GetFieldTrialParamValue(
        kPermissionsKillSwitchFieldStudy,
        PermissionUtil::GetPermissionString(content_settings_type_));
-@@ -605,7 +605,7 @@ bool PermissionContextBase::IsPermissionKillSwitchOn() const {
+@@ -619,7 +619,7 @@ bool PermissionContextBase::IsPermissionKillSwitchOn() const {
    return param == kPermissionsKillSwitchBlockedValue;
  }
  
@@ -174,7 +174,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::RenderFrameHost* render_frame_host,
      const GURL& requesting_origin,
      const GURL& embedding_origin) const {
-@@ -615,7 +615,7 @@ PermissionSetting PermissionContextBase::GetPermissionStatusInternal(
+@@ -629,7 +629,7 @@ PermissionSetting PermissionContextBase::GetPermissionStatusInternal(
                               content_settings_type());
  }
  
@@ -183,7 +183,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      std::unique_ptr<PermissionRequestData> request_data,
      BrowserPermissionCallback callback) {
    DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-@@ -624,7 +624,7 @@ void PermissionContextBase::DecidePermission(
+@@ -638,7 +638,7 @@ void PermissionContextBase::DecidePermission(
    // origin displayed in the prompt should never differ from the top-level
    // origin. Storage access API requests are excluded as they are expected to
    // request permissions from the frame origin needing access.
@@ -192,7 +192,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
               request_data->requesting_origin, request_data->embedding_origin) ||
           request_data->requesting_origin == request_data->embedding_origin ||
           content_settings_type_ == ContentSettingsType::STORAGE_ACCESS);
-@@ -646,8 +646,8 @@ void PermissionContextBase::DecidePermission(
+@@ -660,8 +660,8 @@ void PermissionContextBase::DecidePermission(
    }
  
    auto decided_cb = base::BindRepeating(
@@ -203,7 +203,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
                                     weak_factory_.GetWeakPtr(), web_contents,
                                     request_data->id);
    PermissionRequestID permission_request_id = request_data->id;
-@@ -668,7 +668,7 @@ void PermissionContextBase::DecidePermission(
+@@ -682,7 +682,7 @@ void PermissionContextBase::DecidePermission(
    permission_request_manager->AddRequest(rfh, std::move(request));
  }
  
@@ -212,7 +212,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const permissions::PermissionPromptDecision& decision,
      const PermissionRequestData& request_data) {
    UserMadePermissionDecision(request_data.id, request_data.requesting_origin,
-@@ -698,18 +698,18 @@ void PermissionContextBase::PermissionDecided(
+@@ -712,18 +712,18 @@ void PermissionContextBase::PermissionDecided(
                        persist, /*permission_result=*/nullptr, decision);
  }
  
@@ -234,7 +234,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      permissions::Observer* permission_observer) {
    if (permission_observers_.empty() &&
        !content_setting_observer_registered_by_subclass_) {
-@@ -720,7 +720,7 @@ void PermissionContextBase::AddObserver(
+@@ -734,7 +734,7 @@ void PermissionContextBase::AddObserver(
    permission_observers_.AddObserver(permission_observer);
  }
  
@@ -243,7 +243,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      permissions::Observer* permission_observer) {
    permission_observers_.RemoveObserver(permission_observer);
    if (permission_observers_.empty() &&
-@@ -732,13 +732,13 @@ void PermissionContextBase::RemoveObserver(
+@@ -746,13 +746,13 @@ void PermissionContextBase::RemoveObserver(
  }
  
  std::unique_ptr<PermissionResolver>
@@ -259,7 +259,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::WebContents* web_contents) {
    bool has_device_permission;
    if (has_device_permission_for_test_.has_value()) {
-@@ -773,7 +773,7 @@ void PermissionContextBase::MaybeUpdateCachedHasDevicePermission(
+@@ -787,7 +787,7 @@ void PermissionContextBase::MaybeUpdateCachedHasDevicePermission(
    }
  }
  
@@ -268,7 +268,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionRequestData& request_data,
      const permissions::PermissionPromptDecision& decision) {
    // Note that rfh may be null, see crbug.com/426909787.
-@@ -791,7 +791,7 @@ content::PermissionResult PermissionContextBase::ComputeNewPermissionResult(
+@@ -805,7 +805,7 @@ content::PermissionResult PermissionContextBase::ComputeNewPermissionResult(
        content::PermissionStatusSource::UNSPECIFIED, new_value);
  }
  
@@ -277,7 +277,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionRequestData& request_data,
      BrowserPermissionCallback callback,
      bool persist,
-@@ -832,7 +832,7 @@ void PermissionContextBase::NotifyPermissionSet(
+@@ -848,7 +848,7 @@ void PermissionContextBase::NotifyPermissionSet(
              content::RenderFrameHost::FromID(
                  request_data.id.global_render_frame_host_id()));
      request->second.first->set_request_finished_callback(base::BindOnce(
@@ -286,7 +286,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
          weak_factory_.GetWeakPtr(), web_contents, request_data.id,
          std::move(callback), decision.overall_decision, new_permission_result));
    } else {
-@@ -840,13 +840,13 @@ void PermissionContextBase::NotifyPermissionSet(
+@@ -856,13 +856,13 @@ void PermissionContextBase::NotifyPermissionSet(
    }
  }
  
@@ -302,7 +302,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::WebContents* web_contents,
      const PermissionRequestID& id,
      BrowserPermissionCallback callback,
-@@ -862,7 +862,7 @@ void PermissionContextBase::CleanUpRequestEmbeddedPermissionElement(
+@@ -878,7 +878,7 @@ void PermissionContextBase::CleanUpRequestEmbeddedPermissionElement(
    CleanUpRequest(web_contents, id);
  }
  
@@ -311,7 +311,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      const PermissionRequestData& request_data,
      const PermissionSetting& setting,
      bool is_one_time) {
-@@ -900,7 +900,7 @@ void PermissionContextBase::UpdateSetting(
+@@ -916,7 +916,7 @@ void PermissionContextBase::UpdateSetting(
            content_settings_type(), setting, constraints);
  }
  
@@ -320,7 +320,7 @@ index 0f9da619803d9d511993882a27a934f7fd7a135e..617ba8973f85f0b7814ee91c73b2ae2c
      content::RenderFrameHost* rfh) const {
    // Some features don't have an associated permissions policy yet. Allow those.
    if (permissions_policy_feature_ ==
-@@ -911,7 +911,7 @@ bool PermissionContextBase::PermissionAllowedByPermissionsPolicy(
+@@ -927,7 +927,7 @@ bool PermissionContextBase::PermissionAllowedByPermissionsPolicy(
    return rfh->IsFeatureEnabled(permissions_policy_feature_);
  }
  

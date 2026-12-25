@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/common/cookie_settings_base.h b/components/content_settings/core/common/cookie_settings_base.h
-index bd133e8cdd8ee060dd78a98ba8c35949dd312d66..f134102e0ccd571edfcb81a2348cd8bd92bd7683 100644
+index 6972e75ec9bab4b6781110e3f03f96168b7e2099..7087a3f6d74b8016c389dfdb04b1b3399778a1a6 100644
 --- a/components/content_settings/core/common/cookie_settings_base.h
 +++ b/components/content_settings/core/common/cookie_settings_base.h
 @@ -79,7 +79,7 @@ class CookieSettingsBase {

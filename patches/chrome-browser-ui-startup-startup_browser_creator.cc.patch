@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator.cc b/chrome/browser/ui/startup/startup_browser_creator.cc
-index e9687f7f8b507e77fc60fd43984ae55790b2d533..bcff1057ea22dfce221167399c4bcb8de2d06265 100644
+index a6af3cda3b1703075f2a58228ab8ff366d2a7bb8..28c4844f004bad8f60fc55859212ebf2ebabe9c5 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator.cc
-@@ -783,6 +783,11 @@ bool StartupBrowserCreator::Start(const base::CommandLine& cmd_line,
+@@ -784,6 +784,11 @@ bool StartupBrowserCreator::Start(const base::CommandLine& cmd_line,
                                    const base::FilePath& cur_dir,
                                    StartupProfileInfo profile_info,
                                    const Profiles& last_opened_profiles) {
@@ -14,7 +14,7 @@ index e9687f7f8b507e77fc60fd43984ae55790b2d533..bcff1057ea22dfce221167399c4bcb8d
    TRACE_EVENT0("startup", "StartupBrowserCreator::Start");
    return ProcessCmdLineImpl(cmd_line, cur_dir,
                              chrome::startup::IsProcessStartup::kYes,
-@@ -838,7 +843,7 @@ void StartupBrowserCreator::LaunchBrowser(
+@@ -844,7 +849,7 @@ void StartupBrowserCreator::LaunchBrowser(
        InitialWebUIProfileService::MaybeBuildStartupSpare(*profile);
      }
  
@@ -23,7 +23,7 @@ index e9687f7f8b507e77fc60fd43984ae55790b2d533..bcff1057ea22dfce221167399c4bcb8d
      lwp.Launch(profile,
                 in_synchronous_profile_launch_
                     ? chrome::startup::IsProcessStartup::kYes
-@@ -1709,6 +1714,7 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
+@@ -1715,6 +1720,7 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
      const base::CommandLine& command_line,
      const base::FilePath& cur_dir,
      const StartupProfilePathInfo& profile_path_info) {
@@ -31,7 +31,7 @@ index e9687f7f8b507e77fc60fd43984ae55790b2d533..bcff1057ea22dfce221167399c4bcb8d
    if (profile_path_info.mode == StartupProfileMode::kError) {
      return;
    }
-@@ -1754,7 +1760,7 @@ void StartupBrowserCreator::OpenStartupPages(
+@@ -1760,7 +1766,7 @@ void StartupBrowserCreator::OpenStartupPages(
    chrome::startup::IsFirstRun is_first_run =
        first_run::IsChromeFirstRun() ? chrome::startup::IsFirstRun::kYes
                                      : chrome::startup::IsFirstRun::kNo;

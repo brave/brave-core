@@ -1,0 +1,13 @@
+diff --git a/components/search_engines/search_engine_choice/search_engine_choice_switches.cc b/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
+index 699f879e9f01d9f6cbb7d8549ef1b8af40c1d67f..e370ef389261b58200fc12f6f1171ae48efbf30b 100644
+--- a/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
++++ b/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
+@@ -17,7 +17,7 @@ BASE_FEATURE(kChoiceScreenEligibilityCheckManagementStatus,
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
+     BUILDFLAG(IS_CHROMEOS)
+-BASE_FEATURE(kSearchSettingsWithMoreEngines, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kSearchSettingsWithMoreEngines, base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif
+ 
+ }  // namespace switches

@@ -19,6 +19,7 @@ import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.cc.input.BrowserControlsState;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
 import org.chromium.chrome.browser.browser_controls.BrowserControlsVisibilityManager;
 import org.chromium.chrome.browser.browser_controls.BrowserStateBrowserControlsVisibilityDelegate;
 import org.chromium.chrome.browser.browser_controls.TopControlsStacker;
@@ -111,6 +112,7 @@ public class BraveTopToolbarCoordinator extends TopToolbarCoordinator {
             HomeButtonCoordinator homeButtonCoordinator,
             TopControlsStacker topControlsStacker,
             BrowserControlsVisibilityManager browserControlsVisibilityManager,
+            NonNullObservableSupplier<@ControlsPosition Integer> toolbarPositionSupplier,
             Supplier<Integer> incognitoWindowCountSupplier,
             MonotonicObservableSupplier<Profile> profileSupplier,
             OneshotSupplier<OmniboxStub> omniboxStubSupplier,
@@ -161,6 +163,7 @@ public class BraveTopToolbarCoordinator extends TopToolbarCoordinator {
                 homeButtonCoordinator,
                 topControlsStacker,
                 browserControlsVisibilityManager,
+                toolbarPositionSupplier,
                 incognitoWindowCountSupplier,
                 profileSupplier,
                 omniboxStubSupplier,

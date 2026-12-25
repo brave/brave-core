@@ -323,12 +323,8 @@ export function getGreeting() {
 }
 ```
 
-When overriding Typescript you need to know whether the upstream file is using
-Polymer or Lit (they're very gradually migrating to Lit) as we have different
-utilities for overriding each.
-
-`//resources/brave/lit_overriding.js` has our Lit overriding utilities
-`//resources/brave/polymer_overriding.js` has our Polymer overriding utilities
+`//resources/brave/lit_overriding.js` has our Lit overriding utilities. We have
+no equivalent for Polymer elements any longer.
 
 ### Accessing private methods
 

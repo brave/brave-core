@@ -1,5 +1,5 @@
 diff --git a/content/public/android/BUILD.gn b/content/public/android/BUILD.gn
-index af551511b391a785eab2e17601e25a11b34e80f4..c9a05ce38fb50eebb385f98a9fc05473f067187b 100644
+index 7c90d830a3c7ea658298fdc0a8f7ef86911013b5..1385ab4bb30dad0c4d70383ec622aca0f69ad564 100644
 --- a/content/public/android/BUILD.gn
 +++ b/content/public/android/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -11,7 +11,7 @@ index af551511b391a785eab2e17601e25a11b34e80f4..c9a05ce38fb50eebb385f98a9fc05473
  import("//build/config/android/rules.gni")
  import("//content/public/common/features.gni")
 @@ -454,6 +455,7 @@ android_library("content_full_java") {
-     "java/src/org/chromium/content_public/browser/selection/SelectionDropdownMenuDelegate.java",
+     "java/src/org/chromium/content_public/browser/selection/SelectionPopupController.java",
      "java/src/org/chromium/content_public/browser/selection/SelectionUtils.java",
    ]
 +  sources += brave_content_full_java_sources

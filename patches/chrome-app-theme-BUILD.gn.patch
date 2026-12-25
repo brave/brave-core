@@ -1,8 +1,8 @@
 diff --git a/chrome/app/theme/BUILD.gn b/chrome/app/theme/BUILD.gn
-index 361f09f7fd3aaf2b391dac51b3f2f85c4277e4b0..addc91a407123274e34df2c7e6bc56a2bdcec765 100644
+index eaccba8e3fb647f2ef6c81f9f2d906903e4fcb8f..752f6c85064c42b687e5cf0523d4d2fdb92b5bfa 100644
 --- a/chrome/app/theme/BUILD.gn
 +++ b/chrome/app/theme/BUILD.gn
-@@ -70,6 +70,9 @@ grit("webui_theme_resources") {
+@@ -68,6 +68,9 @@ grit("webui_theme_resources") {
      ":chrome_unscaled_resources",
      "//ui/resources",
    ]
@@ -12,7 +12,7 @@ index 361f09f7fd3aaf2b391dac51b3f2f85c4277e4b0..addc91a407123274e34df2c7e6bc56a2
  
    output_dir = "$root_gen_dir/chrome"
  }
-@@ -83,4 +86,7 @@ grit("chrome_unscaled_resources") {
+@@ -81,4 +84,7 @@ grit("chrome_unscaled_resources") {
    ]
  
    output_dir = "$root_gen_dir/chrome"

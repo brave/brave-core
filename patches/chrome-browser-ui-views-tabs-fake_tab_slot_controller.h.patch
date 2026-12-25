@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h b/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
-index 6921834b69a8a646d8d4b24aea0119461dc2edfe..1e2d68efda16591c2b67be840efe29c60371a8d8 100644
+index 03a85b0dc8df2fc2918143db1ba6161ae1516522..94850fbc9d99c13687af8bd08695cca5ee0e19ec 100644
 --- a/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
 +++ b/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
-@@ -102,6 +102,47 @@ class FakeTabSlotController : public TabSlotController {
+@@ -103,6 +103,47 @@ class FakeTabSlotController : public TabSlotController {
    BrowserWindowInterface* GetBrowserWindowInterface() override;
    TabGroup* GetTabGroup(const tab_groups::TabGroupId& group_id) const override;
  
@@ -49,4 +49,4 @@ index 6921834b69a8a646d8d4b24aea0119461dc2edfe..1e2d68efda16591c2b67be840efe29c6
 +
   private:
    raw_ptr<TabStripController> tab_strip_controller_;
-   raw_ptr<TabContainer, DanglingUntriaged> tab_container_;
+   raw_ptr<TabContainer> tab_container_;

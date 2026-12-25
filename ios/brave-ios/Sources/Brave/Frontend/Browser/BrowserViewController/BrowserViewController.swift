@@ -212,6 +212,8 @@ public class BrowserViewController: UIViewController {
   private var toolbarBottomConstraint: Constraint?
   var toolbarVisibilityCancellable: AnyCancellable?
 
+  private let webViewObscuredInsetsAnimator = WebViewObscuredInsetsAnimator()
+
   var keyboardState: KeyboardState?
 
   /// Whether the keyboard currently up was presented by web content or find-in-page (as opposed to
@@ -790,8 +792,9 @@ public class BrowserViewController: UIViewController {
       }
     }
 
-    // Setting obscuredInsets actually includes a side-effect of setting the web views contentInset
-    webViewProxy.obscuredInsets = obscuredInsets
+    // Setting obscuredInsets actually includes a side-effect of setting the web views contentInset.
+    // They no longer animate on their own, so spring them along with any toolbar animation.
+    webViewObscuredInsetsAnimator.setObscuredInsets(obscuredInsets, on: webViewProxy)
 
     // But we still need to update the scroll indicator insets manually
     webViewProxy.scrollView?.scrollIndicatorInsets = scrollIndicatorInsets

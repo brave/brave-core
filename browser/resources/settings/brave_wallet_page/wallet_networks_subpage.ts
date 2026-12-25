@@ -7,98 +7,63 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import './add_wallet_network_dialog.js'
 import './wallet_networks_list.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import {BaseMixin} from '../base_mixin.js'
-
-import {getTemplate} from './wallet_networks_subpage.html.js'
+import {getCss} from './wallet_networks_subpage.css.js'
+import {getHtml} from './wallet_networks_subpage.html.js'
 
 import {
   BraveWalletBrowserProxy,
   BraveWalletBrowserProxyImpl
 } from './brave_wallet_browser_proxy.js'
 
-const SettingsWalletNetworksSubpageBase =
-  SettingsViewMixin(
-    I18nMixin(BaseMixin(PolymerElement)))
+const SettingsWalletNetworksSubpageElementBase =
+  SettingsViewMixinLit(
+    I18nMixinLit(CrLitElement))
 
-class SettingsWalletNetworksSubpage extends SettingsWalletNetworksSubpageBase {
+export class SettingsWalletNetworksSubpageElement extends
+    SettingsWalletNetworksSubpageElementBase {
   static get is() {
     return 'settings-wallet-networks-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      isZCashEnabled: {
-        type: Boolean,
-        value: false
-      },
-      isBitcoinEnabled: {
-        type: Boolean,
-        value: false
-      },
-      isCardanoEnabled: {
-        type: Boolean,
-        value: false
-      },
-      isPolkadotEnabled: {
-        type: Boolean,
-        value: false
-      },
-      ethCoin: {
-        type: Number,
-        value: 60
-      },
-      filCoin: {
-        type: Number,
-        value: 461
-      },
-      solCoin: {
-        type: Number,
-        value: 501
-      },
-      btcCoin: {
-        type: Number,
-        value: 0
-      },
-      zecCoin: {
-        type: Number,
-        value: 133
-      },
-      adaCoin: {
-        type: Number,
-        value: 1815
-      },
-      dotCoin: {
-        type: Number,
-        value: 354
-      }
+      isZCashEnabled: {type: Boolean},
+      isBitcoinEnabled: {type: Boolean},
+      isCardanoEnabled: {type: Boolean},
+      isPolkadotEnabled: {type: Boolean},
     }
   }
 
-  private declare isZCashEnabled: boolean
-  private declare isBitcoinEnabled: boolean
-  private declare isCardanoEnabled: boolean
-  private declare isPolkadotEnabled: boolean
-  private declare ethCoin: number
-  private declare filCoin: number
-  private declare solCoin: number
-  private declare btcCoin: number
-  private declare zecCoin: number
-  private declare adaCoin: number
-  private declare dotCoin: number
+  protected accessor isZCashEnabled: boolean = false
+  protected accessor isBitcoinEnabled: boolean = false
+  protected accessor isCardanoEnabled: boolean = false
+  protected accessor isPolkadotEnabled: boolean = false
+  protected readonly ethCoin: number = 60
+  protected readonly filCoin: number = 461
+  protected readonly solCoin: number = 501
+  protected readonly btcCoin: number = 0
+  protected readonly zecCoin: number = 133
+  protected readonly adaCoin: number = 1815
+  protected readonly dotCoin: number = 354
 
   private browserProxy_: BraveWalletBrowserProxy =
     BraveWalletBrowserProxyImpl.getInstance()
 
-  override ready() {
-    super.ready()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
     this.browserProxy_.isZCashEnabled().then((enabled: boolean) => {
       this.isZCashEnabled = enabled
@@ -118,5 +83,11 @@ class SettingsWalletNetworksSubpage extends SettingsWalletNetworksSubpageBase {
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-wallet-networks-subpage': SettingsWalletNetworksSubpageElement;
+  }
+}
+
 customElements.define(
-  SettingsWalletNetworksSubpage.is, SettingsWalletNetworksSubpage)
+  SettingsWalletNetworksSubpageElement.is, SettingsWalletNetworksSubpageElement)

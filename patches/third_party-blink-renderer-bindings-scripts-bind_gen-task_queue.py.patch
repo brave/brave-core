@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/task_queue.py b/third_party/blink/renderer/bindings/scripts/bind_gen/task_queue.py
-index cd40c546ebd5175f958c0e0b535b10732be6dbe5..6e5a743722cb03003efa134aca5a52558c6d2246 100644
+index 77b551840f69a3380ba8b6da57279db595a2473e..8a8204d1774aade9cae3d8b0c3181359137c4c89 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/task_queue.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/task_queue.py
-@@ -136,3 +136,5 @@ class TaskQueue(object):
+@@ -144,3 +144,5 @@ class TaskQueue(object):
                  break
  
          self._pool.join()

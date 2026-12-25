@@ -49,6 +49,7 @@
 -All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsCookiesEnabledFor/*
 -All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsGetAllForUrl/*
 -All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsGetCookiesString/*
+-All/RestrictedCookieManagerTest.StripsStorageAccessGrantEligibleOverride/*
 -NetworkContextTest.PrivacyModeEnabledIfCookiesBlocked
 -NetworkContextTest.PrivacyModeEnabledIfThirdPartyCookiesBlocked
 
@@ -78,3 +79,9 @@
 -StorageAccessHeaderNetworkContextParameterizedTest.RetryAfterInactive/1
 -StorageAccessHeaderNetworkContextTest.OptedInViaResourceRequest
 -StorageAccessHeaderRedirectNetworkContextTest.RetryThenRedirect/*
+
+# #partition-hsts
+# This test fails because of kBravePartitionHSTS: AddHSTS() stores the entry in
+# the host's own partition, and the test's request looks it up in its
+# NetworkAnonymizationKey's, so it isn't upgraded.
+-WebSocketFactoryHandshakeTest.FrameInterceptorMatchesUpgradedUrlAfterHstsUpgrade
