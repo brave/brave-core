@@ -164,7 +164,10 @@ export default function AttachmentButtonMenu(props: Props) {
             </div>
           </leo-menu-item>
         )}
-        <leo-menu-item onClick={() => props.setAttachmentsDialog('bookmarks')}>
+        <leo-menu-item
+          data-testid='open-bookmarks'
+          onClick={() => props.setAttachmentsDialog('bookmarks')}
+        >
           <div className={styles.buttonContent}>
             <Icon
               className={styles.buttonIcon}
@@ -173,7 +176,10 @@ export default function AttachmentButtonMenu(props: Props) {
             {getLocale(S.AI_CHAT_ATTACH_OPEN_BOOKMARKS_BUTTON_LABEL)}
           </div>
         </leo-menu-item>
-        <leo-menu-item onClick={() => props.setAttachmentsDialog('history')}>
+        <leo-menu-item
+          data-testid='open-history'
+          onClick={() => props.setAttachmentsDialog('history')}
+        >
           <div className={styles.buttonContent}>
             <Icon
               className={styles.buttonIcon}

@@ -102,14 +102,25 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   }, [tabsData, conversationState.associatedContent])
 
   // If there are no unassociated tabs, hide the attachments picker. This
-  // happens when the last available tab is attached from the picker, so return
-  // focus to the composer just as closing it manually would.
+  // happens when the last available tab is attached from the picker.
   React.useEffect(() => {
     if (unassociatedTabs.length === 0 && attachmentsDialog === 'tabs') {
       setAttachmentsDialog(null)
+    }
+  }, [unassociatedTabs, attachmentsDialog])
+
+  // Return focus to the composer whenever the attachments picker closes. This
+  // must wait until the close has been committed: while the modal dialog is
+  // still mounted the rest of the page is inert and focus() is ignored.
+  const wasAttachmentsDialogOpen = React.useRef(false)
+  React.useEffect(() => {
+    if (attachmentsDialog) {
+      wasAttachmentsDialogOpen.current = true
+    } else if (wasAttachmentsDialogOpen.current) {
+      wasAttachmentsDialogOpen.current = false
       focusInput()
     }
-  }, [unassociatedTabs, attachmentsDialog, focusInput])
+  }, [attachmentsDialog, focusInput])
 
   const [
     hasDismissedLongConversationInfo,
@@ -732,14 +743,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     visionModelSwitchModel,
 
     attachmentsDialog,
-    setAttachmentsDialog: (dialog: 'tabs' | 'bookmarks' | 'history' | null) => {
-      setAttachmentsDialog(dialog)
-      // When the picker closes (including after selecting a tab) return focus
-      // to the composer so the user can keep typing without an extra click.
-      if (dialog === null) {
-        focusInput()
-      }
-    },
+    setAttachmentsDialog,
 
     focusInput,
 
