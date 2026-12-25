@@ -22,6 +22,7 @@ class QuickSearchItemTests: XCTestCase {
     Preferences.Search.orderedEngines.reset()
     Preferences.Search.quickSearchOrder.reset()
     Preferences.Search.quickSearchDisabled.reset()
+    Preferences.Search.quickSearchLegacyMigrationCompleted.reset()
   }
 
   // MARK: - Helpers
