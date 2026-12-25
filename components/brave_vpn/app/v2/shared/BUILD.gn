@@ -21,6 +21,7 @@ static_library("shared") {
     "client_session_base.h",
     "helper_utils.cc",
     "helper_utils.h",
+    "secure_directory.h",
     "shutdown_handlers.cc",
     "shutdown_handlers.h",
     "switches.h",
@@ -50,12 +51,17 @@ static_library("shared") {
   if (is_win) {
     sources += [
       "win/client_process_identity_win.cc",
+      "win/secure_directory_win.cc",
+      "win/secure_directory_win_internal.h",
       "win/shutdown_handlers_win.cc",
     ]
   }
 
   if (is_posix) {
-    sources += [ "posix/shutdown_handlers_posix.cc" ]
+    sources += [
+      "posix/secure_directory_posix.cc",
+      "posix/shutdown_handlers_posix.cc",
+    ]
   }
 
   if (is_linux) {
@@ -130,11 +136,16 @@ source_set("unit_tests") {
     "client_session_base_unittest.cc",
     "crash_reporter_client_unittest.cc",
     "helper_utils_unittest.cc",
+    "secure_directory_unittest.cc",
     "shutdown_handlers_unittest.cc",
   ]
 
   if (is_linux) {
     sources += [ "linux/client_process_identity_linux_internal_unittest.cc" ]
+  }
+
+  if (is_win) {
+    sources += [ "win/secure_directory_win_unittest.cc" ]
   }
 
   deps = [
