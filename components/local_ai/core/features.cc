@@ -15,4 +15,9 @@ BASE_FEATURE(kBraveOnDeviceSpeechRecognition,
 BASE_FEATURE(kBraveOnDeviceSpeechMultilingual,
              base::FEATURE_DISABLED_BY_DEFAULT);
 
+// Runs the EmbeddingGemma passage embedder on the GPU when the device has one,
+// falling back to the CPU otherwise.
+BASE_FEATURE(kBraveEmbeddingsGpuAcceleration,
+             base::FEATURE_DISABLED_BY_DEFAULT);
+
 }  // namespace local_ai
