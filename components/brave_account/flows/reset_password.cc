@@ -11,6 +11,7 @@
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
+#include "base/types/expected_macros.h"
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
@@ -29,7 +30,6 @@ using endpoint_client::WithHeaders;
 using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
-using internal::ToServerError;
 
 void ResetPassword::Step1(
     const std::string& email,
@@ -125,45 +125,31 @@ void ResetPassword::OnStep1(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  std::string encrypted_verification_token;
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody            ]> ==>
-          // expected<SuccessBody, [ResetPasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
-          // expected<[ResetPasswordStep1ResultPtr], ResetPasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ResetPasswordStep1ResultPtr,
-                                          mojom::ResetPasswordErrorPtr> {
-            if (success_body.verification_token.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  if (success_body.verification_token.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-            if (encrypted_verification_token =
-                    Encrypt(success_body.verification_token);
-                encrypted_verification_token.empty()) {
-              return MakeClientError<Error>(kVerificationTokenEncryptionFailed);
-            }
-
-            return mojom::ResetPasswordStep1Result::New();
-          });
+  const std::string encrypted_verification_token =
+      Encrypt(success_body.verification_token);
+  if (encrypted_verification_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kVerificationTokenEncryptionFailed));
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOut ==> LoggedOutWithVerification (no state swap).
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
-
-  if (success) {
-    CHECK(!encrypted_verification_token.empty());
-    account_state_prefs_->AddVerification(
-        encrypted_verification_token,
-        mojom::VerificationIntent::NewLoggedOutIntent(
-            mojom::LoggedOutVerificationIntent::kResetPassword));
-  }
+  std::move(callback).Run(mojom::ResetPasswordStep1Result::New());
+  account_state_prefs_->AddVerification(
+      encrypted_verification_token,
+      mojom::VerificationIntent::NewLoggedOutIntent(
+          mojom::LoggedOutVerificationIntent::kResetPassword));
 }
 
 void ResetPassword::OnStep2(
@@ -176,39 +162,22 @@ void ResetPassword::OnStep2(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  std::string email;
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody         ]> ==>
-          // expected<SuccessBody, [ResetPasswordError]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
-          // expected<[ResetPasswordStep2ResultPtr], ResetPasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ResetPasswordStep2ResultPtr,
-                                          mojom::ResetPasswordErrorPtr> {
-            if (success_body.email.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
-
-            email = std::move(success_body.email);
-
-            return mojom::ResetPasswordStep2Result::New();
-          });
+  if (success_body.email.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedOutWithVerification (no state swap):
   // records the verified email.
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
-
-  if (success) {
-    CHECK(!email.empty());
-    account_state_prefs_->SetVerificationVerifiedEmail(email);
-  }
+  std::move(callback).Run(mojom::ResetPasswordStep2Result::New());
+  account_state_prefs_->SetVerificationVerifiedEmail(success_body.email);
 }
 
 void ResetPassword::OnStep3(
@@ -221,27 +190,19 @@ void ResetPassword::OnStep3(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody       ]> ==>
-          // expected<SuccessBody, [ResetPasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
-          // expected<[ResetPasswordStep3ResultPtr], ResetPasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ResetPasswordStep3ResultPtr,
-                                          mojom::ResetPasswordErrorPtr> {
-            if (success_body.serialized_response.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-            return mojom::ResetPasswordStep3Result::New(
-                std::move(success_body.serialized_response));
-          });
+  if (success_body.serialized_response.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(mojom::ResetPasswordStep3Result::New(
+      std::move(success_body.serialized_response)));
 }
 
 void ResetPassword::OnStep4(
@@ -255,44 +216,29 @@ void ResetPassword::OnStep4(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  std::string encrypted_authentication_token;
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody       ]> ==>
-          // expected<SuccessBody, [ResetPasswordErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
-          // expected<[ResetPasswordStep4ResultPtr], ResetPasswordErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::ResetPasswordStep4ResultPtr,
-                                          mojom::ResetPasswordErrorPtr> {
-            if (!success_body.auth_token.is_string() ||
-                success_body.auth_token.GetString().empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  if (!success_body.auth_token.is_string() ||
+      success_body.auth_token.GetString().empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-            if (encrypted_authentication_token =
-                    Encrypt(success_body.auth_token.GetString());
-                encrypted_authentication_token.empty()) {
-              return MakeClientError<Error>(
-                  kAuthenticationTokenEncryptionFailed);
-            }
-
-            return mojom::ResetPasswordStep4Result::New();
-          });
+  const std::string encrypted_authentication_token =
+      Encrypt(success_body.auth_token.GetString());
+  if (encrypted_authentication_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedIn (state swap).
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
-
-  if (success) {
-    CHECK(!encrypted_authentication_token.empty());
-    account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
-  }
+  std::move(callback).Run(mojom::ResetPasswordStep4Result::New());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
 }
 
 }  // namespace brave_account
