@@ -81,6 +81,7 @@ overrides:
   'cross-spawn': '7.1.2'
   'devalue': '5.9.4'
   'esbuild': '0.28.1'
+  'es-toolkit': '1.53.1'
   # Scoped: jayson needs ws 7.x.
   'jayson>ws': '7.5.14'
   'fast-uri': '3.1.9'
