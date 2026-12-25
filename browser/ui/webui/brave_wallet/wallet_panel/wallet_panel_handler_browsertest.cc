@@ -7,8 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <utility>
-#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
@@ -191,10 +189,8 @@ IN_PROC_BROWSER_TEST_F(
   prompt_observer.Wait();
   ASSERT_TRUE(prompt_observer.request_shown());
 
-  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
-  accounts.push_back(account_id.Clone());
   handler->ConnectToSite(
-      std::move(accounts),
+      account_id.Clone(),
       brave_wallet::mojom::PermissionLifetimeOption::kForever);
   EXPECT_TRUE(granted.Get());
 

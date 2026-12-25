@@ -34,7 +34,6 @@ import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
 import org.chromium.chrome.browser.app.helpers.ImageLoader;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletServiceFactory;
-import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter.Mode;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
 import org.chromium.chrome.browser.custom_layout.DelayedButton;
@@ -73,7 +72,7 @@ public class BraveDappPermissionPromptDialog
     private MaterialCardView mCvFavContainer;
     private ImageView mFavIconImage;
     private RecyclerView mRecyclerView;
-    private BravePermissionAccountsListAdapter mAccountsListAdapter;
+    private BravePermissionAccountSelectionAdapter mAccountsListAdapter;
     private KeyringService mKeyringService;
     private boolean mMojoServicesClosed;
     private View mPermissionDialogPositiveButton;
@@ -205,21 +204,12 @@ public class BraveDappPermissionPromptDialog
     private void initAccounts() {
         assert mKeyringService != null;
         assert mWalletModel != null;
-        // Solana accounts support only single account selection,
-        // while Ethereum account offer multiple selection mode.
-        final Mode mode =
-                mCoinType == CoinType.SOL
-                        ? Mode.SINGLE_ACCOUNT_SELECTION
-                        : Mode.MULTIPLE_ACCOUNT_SELECTION;
         mAccountsListAdapter =
-                new BravePermissionAccountsListAdapter(
+                new BravePermissionAccountSelectionAdapter(
                         new AccountInfo[0],
-                        mode,
-                        null,
-                        (account, checked) -> {
+                        account -> {
                             if (mPermissionDialogPositiveButton != null) {
-                                mPermissionDialogPositiveButton.setEnabled(
-                                        mAccountsListAdapter.getCheckedAccounts().length > 0);
+                                mPermissionDialogPositiveButton.setEnabled(true);
                             }
                         });
         mRecyclerView.setAdapter(mAccountsListAdapter);
@@ -250,24 +240,19 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public String[] getSelectedAccountUniqueKeys() {
-        assert mAccountsListAdapter != null;
-        AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        String[] uniqueKeys = new String[accountInfo.length];
-        for (int i = 0; i < accountInfo.length; i++) {
-            uniqueKeys[i] = accountInfo[i].accountId.uniqueKey;
-        }
-
-        return uniqueKeys;
-    }
-
     @Override
     public void onClick(PropertyModel model, @ButtonType int buttonType) {
         if (buttonType == ButtonType.POSITIVE) {
+            assert mAccountsListAdapter != null;
+            final AccountInfo account = mAccountsListAdapter.getCheckedAccount();
+            if (account == null) {
+                // The connect button is disabled until an account is selected.
+                return;
+            }
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccountUniqueKeys(),
+                            account.accountId.uniqueKey,
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -321,7 +306,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                String[] accountUniqueKeys,
+                String accountUniqueKey,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

@@ -36,9 +36,8 @@ import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
 import org.chromium.chrome.browser.crypto_wallet.fragments.CreateAccountBottomSheetFragment;
-import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter;
-import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter.Mode;
-import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter.PermissionListener;
+import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountConnectionAdapter;
+import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountConnectionAdapter.PermissionListener;
 import org.chromium.chrome.browser.crypto_wallet.util.AccountsPermissionsHelper;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletUtils;
@@ -64,7 +63,7 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
     private ImageView mFavicon;
     private @MonotonicNonNull AccountInfo[] mAccountInfos;
     private @MonotonicNonNull HashSet<AccountInfo> mAccountsWithPermissions;
-    private @MonotonicNonNull BravePermissionAccountsListAdapter mAccountsListAdapter;
+    private @MonotonicNonNull BravePermissionAccountConnectionAdapter mAccountsListAdapter;
     private RecyclerView mRecyclerView;
     private @Nullable AccountInfo mSelectedAccount;
     private @Nullable Tab mObservedTab;
@@ -105,8 +104,7 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
                                     mAccountsWithPermissions.size()));
                     if (mAccountsListAdapter == null) {
                         mAccountsListAdapter =
-                                new BravePermissionAccountsListAdapter(
-                                        mAccountInfos, Mode.ACCOUNT_CONNECTION, this, null);
+                                new BravePermissionAccountConnectionAdapter(mAccountInfos, this);
                         mRecyclerView.setAdapter(mAccountsListAdapter);
                         LinearLayoutManager layoutManager = new LinearLayoutManager(getActivity());
                         mRecyclerView.setLayoutManager(layoutManager);
