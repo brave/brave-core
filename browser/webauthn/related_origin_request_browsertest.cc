@@ -10,6 +10,7 @@
 
 #include "base/command_line.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/synchronization/lock.h"
@@ -128,7 +129,10 @@ class RelatedOriginRequestBrowserTest
   }
 
   // Loads a page of `site` and returns its main frame.
-  content::RenderFrameHost* LoadPage(const std::string& site) {
+  content::RenderFrameHost* LoadPage(
+      const std::string& site,
+      const base::Location& location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     EXPECT_TRUE(ui_test_utils::NavigateToURL(
         window_, GURL(base::StrCat({site, "/empty.html"}))));
     return window_->GetTabStripModel()
@@ -138,7 +142,10 @@ class RelatedOriginRequestBrowserTest
 
   // Makes a WebAuthn call for `kRpId` in `frame`. The response lists no
   // origins, so the call fails once the fetch is done, without any prompt.
-  void RequestRelatedOrigin(content::RenderFrameHost* frame) {
+  void RequestRelatedOrigin(
+      content::RenderFrameHost* frame,
+      const base::Location& location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     EXPECT_EQ("SecurityError",
               content::EvalJs(frame,
                               content::JsReplace(
@@ -218,8 +225,8 @@ class RelatedOriginRequestBrowserTest
   base::Lock lock_;
   std::vector<std::string> top_frame_origins_ GUARDED_BY(lock_);
   std::vector<std::string> etags_received_ GUARDED_BY(lock_);
-  raw_ptr<BrowserWindowInterface> window_ = nullptr;
   std::unique_ptr<content::URLLoaderInterceptor> interceptor_;
+  raw_ptr<BrowserWindowInterface> window_ = nullptr;
   // Declared after the state its handler uses, so the server shuts down
   // before that state is destroyed.
   net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
