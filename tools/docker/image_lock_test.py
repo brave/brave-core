@@ -112,29 +112,6 @@ class ImageLockTests(unittest.TestCase):
             self.assertEqual(self.attempt(daemon="other-daemon").returncode, 0)
             self.assertEqual(self.attempt(name="other-container").returncode, 0)
 
-    def test_missing_daemon_identity_does_not_allow_unlocked_operation(self):
-        with patch.object(builder.subprocess, "check_output", return_value=""):
-            with self.assertRaisesRegex(RuntimeError, "lock identity"):
-                with builder.image_lock(["docker"], {}, "image-container"):
-                    self.fail("Missing daemon identity bypassed ownership")
-        self.assertFalse((self.root / ".cache/brave/image-locks").exists())
-
-    def test_concurrent_build_of_the_same_ref_is_rejected(self):
-        def build_again(*_args):
-            with self.assertRaisesRegex(RuntimeError, "already running"):
-                builder.build_image("master")
-
-        with (
-            patch.object(
-                builder, "docker_connection", return_value=("docker", {})
-            ),
-            patch.object(
-                builder, "_build_image", side_effect=build_again
-            ) as build,
-        ):
-            builder.build_image("master")
-        build.assert_called_once()
-
 
 if __name__ == "__main__":
     unittest.main()

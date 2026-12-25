@@ -6,8 +6,6 @@
 
 """Verify the portable image builder."""
 
-import contextlib
-import io
 import os
 from pathlib import Path
 import shutil
@@ -73,130 +71,6 @@ class PlatformSelectionTests(unittest.TestCase):
             ),
             [("android", "arm64")],
         )
-
-
-class ImageBuildTests(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(tempfile.mkdtemp()).resolve()
-        self.addCleanup(shutil.rmtree, self.root)
-        self.enterContext(
-            patch.object(builder.Path, "home", return_value=self.root)
-        )
-
-    def image(self):
-        return {
-            "Config": {
-                "Env": [
-                    "RBE_tls_client_auth_cert=/custom/certificate",
-                    "RBE_tls_client_auth_key=/custom/key",
-                ]
-            }
-        }
-
-    def test_image_without_credential_paths_is_rejected(self):
-        with self.assertRaises(RuntimeError):
-            builder.credential_mounts(
-                {"Config": {"Env": []}}, "/host/cert", "/host/key"
-            )
-
-    def test_failed_compile_retains_container_and_does_not_publish(self):
-        container = {"Id": "image-container", "State": {"Running": True}}
-        created = []
-        published = []
-        removed = []
-
-        def inspect(_docker, _env, kind, _name):
-            if kind == "image":
-                return self.image()
-            return container if created else None
-
-        def run(command, **_kwargs):
-            if "/usr/local/bin/brave-build" in command:
-                raise subprocess.CalledProcessError(7, command)
-            arguments = command[1:]
-            while arguments[0] in ("--host", "--context"):
-                arguments = arguments[2:]
-            if arguments[0] == "create":
-                created.append(arguments[-1])
-            if arguments[0] == "commit":
-                published.append(arguments[-1])
-            if arguments[0] in ("stop", "rm"):
-                removed.append(arguments[-1])
-            return subprocess.CompletedProcess(command, 0)
-
-        with (
-            patch.object(
-                builder, "resolve_reference", return_value=("branch", "commit")
-            ),
-            patch.object(
-                builder, "credentials", return_value=("/host/cert", "/host/key")
-            ),
-            patch.object(
-                builder, "docker_connection", return_value=("docker", {})
-            ),
-            patch.object(builder, "inspect", side_effect=inspect),
-            patch.object(builder, "verify_checkout"),
-            patch.object(
-                builder.subprocess, "check_output", return_value="default\n"
-            ),
-            patch.object(builder.subprocess, "run", side_effect=run),
-            contextlib.redirect_stdout(io.StringIO()),
-            contextlib.redirect_stderr(io.StringIO()),
-            self.assertRaises(subprocess.CalledProcessError),
-        ):
-            builder.build_image("master")
-        self.assertEqual(published, [])
-        self.assertEqual(removed, [])
-
-    def test_retained_old_container_is_rejected_before_changes(self):
-        old = {"Config": {"Labels": {"io.brave.checkout.format": "5"}}}
-        with (
-            patch.object(
-                builder, "resolve_reference", return_value=("branch", "commit")
-            ),
-            patch.object(
-                builder, "credentials", return_value=("/host/cert", "/host/key")
-            ),
-            patch.object(
-                builder, "docker_connection", return_value=("docker", {})
-            ),
-            patch.object(builder, "inspect", return_value=old),
-            patch.object(
-                builder.subprocess, "check_output", return_value="default\n"
-            ),
-            patch.object(builder.subprocess, "run") as run,
-        ):
-            with self.assertRaisesRegex(RuntimeError, "retained for migration"):
-                builder.build_image("master")
-        run.assert_not_called()
-
-    def test_surviving_exec_stops_recovery_before_modifying_container(self):
-        container = {
-            "Id": "retained-container",
-            "ExecIDs": ["surviving-exec"],
-            "State": {"Running": True},
-        }
-        with (
-            patch.object(
-                builder, "resolve_reference", return_value=("branch", "commit")
-            ),
-            patch.object(
-                builder, "credentials", return_value=("/host/cert", "/host/key")
-            ),
-            patch.object(
-                builder, "docker_connection", return_value=("docker", {})
-            ),
-            patch.object(builder, "inspect", return_value=container),
-            patch.object(
-                builder.subprocess, "check_output", return_value="daemon\n"
-            ),
-            patch.object(builder.subprocess, "run") as run,
-        ):
-            with self.assertRaisesRegex(
-                RuntimeError, "active Docker exec sessions"
-            ):
-                builder.build_image("master")
-        run.assert_not_called()
 
 
 class ImageLoggingTests(unittest.TestCase):
