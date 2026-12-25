@@ -7,4 +7,5 @@ brave_shields_api_public_headers = [
   "//brave/ios/browser/api/brave_shields/adblock_engine.h",
   "//brave/ios/browser/api/brave_shields/adblock_filter_list_catalog_entry.h",
   "//brave/ios/browser/api/brave_shields/adblock_service.h",
+  "//brave/ios/browser/api/brave_shields/domain_block_interstitial.h",
 ]

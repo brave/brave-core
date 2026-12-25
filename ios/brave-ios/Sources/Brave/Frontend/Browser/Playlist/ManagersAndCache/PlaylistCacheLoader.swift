@@ -393,8 +393,7 @@ extension LivePlaylistWebLoader: TabPolicyDecider {
 
     if ["http", "https", "data", "blob", "file"].contains(requestURL.scheme) {
       if requestInfo.isMainFrame,
-        let etldP1 = requestURL.baseDomain,
-        tab.proceedAnywaysDomainList?.contains(etldP1) == false
+        BlockedDomainTabHelper.canBlockDomain(requestURL, tab: tab)
       {
         let shouldBlock = await AdBlockGroupsManager.shared.shouldBlock(
           requestURL: requestURL,
@@ -404,10 +403,8 @@ extension LivePlaylistWebLoader: TabPolicyDecider {
           isAdBlockModeAggressive: true
         )
 
-        if shouldBlock, let url = requestURL.encodeEmbeddedInternalURL(for: .blocked) {
-          let request = PrivilegedRequest(url: url) as URLRequest
-          tab.loadRequest(request)
-          return .cancel
+        if shouldBlock {
+          return .cancelAndDisplayError(BraveDomainBlockInterstitial.error as NSError)
         }
       }
 

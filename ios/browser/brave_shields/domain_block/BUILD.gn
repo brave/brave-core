@@ -1,0 +1,30 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+source_set("domain_block") {
+  sources = [
+    "domain_block_controller_client.h",
+    "domain_block_controller_client.mm",
+    "domain_block_error.h",
+    "domain_block_error.mm",
+    "domain_block_page.h",
+    "domain_block_page.mm",
+    "domain_block_tab_storage.h",
+    "domain_block_tab_storage.mm",
+  ]
+  deps = [
+    "//base",
+    "//brave/components/resources:static_resources_grit",
+    "//brave/components/resources:strings_grit",
+    "//components/security_interstitials/core",
+    "//ios/components/security_interstitials",
+    "//ios/components/ui_util",
+    "//ios/web/public",
+    "//net",
+    "//third_party/abseil-cpp:absl",
+    "//ui/base",
+    "//url",
+  ]
+}

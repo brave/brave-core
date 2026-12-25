@@ -1,0 +1,30 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Render the cancelled-navigation error page when `targetFrame` is nil.
+
+      A `cancelAndDisplayError` policy decision (e.g. a blocked domain) can
+      arrive as a new-window navigation, for which WebKit leaves
+      `action.targetFrame` nil. The existing `action.targetFrame.mainFrame`
+      gate is then false, so the error page is never rendered even though the
+      navigation is a main-frame navigation. Use the class's own
+      `isMainFrameNavigationAction` (which falls back to the source frame when
+      the target frame is nil), the same test used for the block decision and
+      for `createPendingNavigationInfoFromNavigationAction`, so the error page
+      renders for any cancelled main-frame navigation.
+    regex:
+      re_pattern:
+        '([ \t]+)if \(action\.targetFrame\.mainFrame\) \{\n([ \t]+if
+        \(!self\.beingDestroyed && policyDecision\.ShouldDisplayError\(\)\) \{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1// Use `isMainFrameNavigationAction` rather than `action.targetFrame.mainFrame`
+        \1// so that a cancelled navigation which should display an error page is still
+        \1// rendered when `targetFrame` is nil (e.g. a new-window navigation), in
+        \1// which case the source frame determines whether it is a main frame.
+        \1if ([self isMainFrameNavigationAction:action]) {
+        \2

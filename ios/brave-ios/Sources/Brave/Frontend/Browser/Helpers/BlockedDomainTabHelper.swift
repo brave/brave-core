@@ -6,7 +6,7 @@
 import BraveCore
 import BraveShields
 import Shared
-import Web
+@_spi(ChromiumWebViewAccess) import Web
 
 extension TabDataValues {
   private struct BlockedDomainTabHelperKey: TabDataKey {
@@ -28,11 +28,18 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
     tab.addPolicyDecider(self)
   }
 
+  /// Whether `requestURL` is eligible for a blocked-domain check, i.e. it has a base domain and
+  /// the user has not proceeded past the interstitial for it in this tab.
+  static func canBlockDomain(_ requestURL: URL, tab: some TabState) -> Bool {
+    guard requestURL.baseDomain != nil, let webView = BraveWebView.from(tab: tab) else {
+      return false
+    }
+    return !BraveDomainBlockInterstitial.isBypassed(for: requestURL, in: webView)
+  }
+
   /// Whether shields would block this request as a blocked-domain navigation.
   static func isDomainBlocked(_ requestURL: URL, tab: some TabState) async -> Bool {
-    guard let etldP1 = requestURL.baseDomain,
-      tab.proceedAnywaysDomainList?.contains(etldP1) == false
-    else { return false }
+    guard canBlockDomain(requestURL, tab: tab) else { return false }
 
     let shieldLevel =
       tab.braveShieldsHelper?.shieldLevel(
@@ -60,11 +67,9 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
 
     if ["http", "https", "data", "blob", "file"].contains(requestURL.scheme),
       requestInfo.isMainFrame,
-      await Self.isDomainBlocked(requestURL, tab: tab),
-      let internalURL = requestURL.encodeEmbeddedInternalURL(for: .blocked)
+      await Self.isDomainBlocked(requestURL, tab: tab)
     {
-      tab.loadRequest(PrivilegedRequest(url: internalURL) as URLRequest)
-      return .cancel
+      return .cancelAndDisplayError(BraveDomainBlockInterstitial.error as NSError)
     }
 
     return .allow
