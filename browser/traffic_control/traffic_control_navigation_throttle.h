@@ -40,13 +40,20 @@ class TrafficControlNavigationThrottle : public content::NavigationThrottle {
   const char* GetNameForLogging() override;
 
  private:
+  struct RerouteTarget {
+    GURL url;
+    bool replayed_from_start = false;
+  };
+
+  bool IsSandboxedNavigationAllowed();
   ThrottleCheckResult MaybeReroute();
 
-  // Returns the URL to reopen at |target|. On a server redirect this is the
-  // URL the request started at, so that a cross-site hand-off (e.g. a sign-in
-  // redirect carrying a token) runs again with the target's cookies instead of
-  // carrying the source's session across.
-  GURL GetRerouteUrl(const mojom::Target& target);
+  // Returns the URL to reopen at |target| and whether it replays the start of
+  // a server redirect chain. On a server redirect this is the URL the request
+  // started at, so that a cross-site hand-off (e.g. a sign-in redirect
+  // carrying a token) runs again with the target's cookies instead of carrying
+  // the source's session across.
+  RerouteTarget GetRerouteTarget(const mojom::Target& target);
 
   const raw_ref<TrafficControlService> service_;
 };
