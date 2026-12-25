@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import assert from 'node:assert'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import path from 'node:path'
 
 // This function is used to get the call stack of the guarded operation. It is
@@ -52,7 +52,7 @@ export default class ActionGuard {
       'Cannot mark the action as started while it is already running.',
     )
     this.#isRunning = true
-    fs.ensureDirSync(path.dirname(this.#guardFilePath))
+    fs.mkdirSync(path.dirname(this.#guardFilePath), { recursive: true })
     fs.writeFileSync(this.#guardFilePath, getGuardCallStack())
   }
 

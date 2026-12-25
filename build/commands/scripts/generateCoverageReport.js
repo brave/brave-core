@@ -2,8 +2,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
-import { glob, rm } from 'node:fs/promises'
-import fs from 'fs-extra'
+import fs from 'node:fs/promises'
 import utils from '../lib/util.ts'
 import config from '../lib/config.ts'
 import * as buildOptions from '../lib/buildOptions.ts'
@@ -55,14 +54,14 @@ export default (program) =>
       const distPath = `${reportPath}/dist`
 
       const recordings = await Array.fromAsync(
-        glob(`${out}/${dirsGlob}/*.profraw`),
+        fs.glob(`${out}/${dirsGlob}/*.profraw`),
       )
 
       if (args.clean) {
         await Promise.all(
           recordings
             .concat([reportPath])
-            .map((path) => rm(path, { recursive: true, force: true })),
+            .map((path) => fs.rm(path, { recursive: true, force: true })),
         )
 
         return
@@ -97,7 +96,7 @@ export default (program) =>
       const cwd = config.outputDir
       const coverageToolPath = `${config.srcDir}/third_party/llvm-build/Release+Asserts/bin`
       // fetch coverage tools if not available
-      await fs.mkdirp(distPath)
+      await fs.mkdir(distPath, { recursive: true })
 
       await utils.runAsync(
         `${coverageToolPath}/llvm-profdata`,
@@ -132,7 +131,10 @@ export default (program) =>
 
       try {
         const summary = JSON.parse(output)
-        await fs.writeJSON(`${distPath}/coverage.json`, summary)
+        await fs.writeFile(
+          `${distPath}/coverage.json`,
+          JSON.stringify(summary) + '\n',
+        )
         console.log(summary.data[0].totals)
       } catch (e) {
         console.error(e)
