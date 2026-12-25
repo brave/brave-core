@@ -61,8 +61,9 @@ class AdBlockSubscriptionDownloadManager final : public KeyedService {
     subscription_path_callback_ = subscription_path_callback;
   }
 
+  // `from_ui` is the value passed to `StartDownload()`.
   void set_on_download_succeeded_callback(
-      base::RepeatingCallback<void(const GURL&)>
+      base::RepeatingCallback<void(const GURL&, bool from_ui)>
           on_download_succeeded_callback) {
     on_download_succeeded_callback_ = on_download_succeeded_callback;
   }
@@ -76,6 +77,11 @@ class AdBlockSubscriptionDownloadManager final : public KeyedService {
 
  private:
   friend class AdBlockSubscriptionDownloadClient;
+
+  struct PendingDownload {
+    GURL url;
+    bool from_ui = false;
+  };
 
   bool service_ready_;
 
@@ -99,6 +105,7 @@ class AdBlockSubscriptionDownloadManager final : public KeyedService {
   // Invoked when the download has been accepted and persisted by the
   // DownloadService.
   void OnDownloadStarted(const GURL download_url,
+                         bool from_ui,
                          const std::string& guid,
                          download::DownloadParams::StartResult start_result);
 
@@ -110,16 +117,15 @@ class AdBlockSubscriptionDownloadManager final : public KeyedService {
   void OnDownloadFailed(const std::string& failed_download_guid);
 
   void OnDirCreated(base::FilePath downloaded_file,
-                    const GURL& download_url,
+                    const PendingDownload& download,
                     bool created);
 
   // Invoked after ReplaceFile to report the status of moving the temporary
   // download file to its destination path.
-  void ReplaceFileCallback(const GURL& download_url, bool success);
+  void ReplaceFileCallback(const PendingDownload& download, bool success);
 
-  // GUIDs that are still pending download, mapped to the corresponding URLs of
-  // their subscription services.
-  std::map<std::string, GURL> pending_download_guids_;
+  // GUIDs that are still pending download.
+  std::map<std::string, PendingDownload> pending_download_guids_;
 
   // The Download Service to schedule list downloads with.
   //
@@ -142,7 +148,8 @@ class AdBlockSubscriptionDownloadManager final : public KeyedService {
 
   base::RepeatingCallback<base::FilePath(const GURL&)>
       subscription_path_callback_;
-  base::RepeatingCallback<void(const GURL&)> on_download_succeeded_callback_;
+  base::RepeatingCallback<void(const GURL&, bool)>
+      on_download_succeeded_callback_;
   base::RepeatingCallback<void(const GURL&)> on_download_failed_callback_;
 
   base::WeakPtrFactory<AdBlockSubscriptionDownloadManager> weak_ptr_factory_{
