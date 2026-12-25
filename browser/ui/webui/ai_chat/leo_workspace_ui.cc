@@ -21,9 +21,18 @@
 #include "brave/components/ai_chat/core/common/leo_workspace_util.h"
 #include "brave/components/ai_chat/resources/grit/ai_chat_ui_generated_map.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "build/build_config.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/file_system_access/chrome_file_system_access_permission_context.h"
+#include "chrome/browser/file_system_access/file_system_access_permission_context_factory.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
+#include "content/public/browser/file_system_access_permission_context.h"
+#include "content/public/browser/file_system_access_permission_grant.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/service_worker_context.h"
 #include "content/public/browser/storage_partition.h"
@@ -231,6 +240,10 @@ LeoWorkspaceUI::LeoWorkspaceUI(content::WebUI* web_ui, const GURL& url)
   content::BrowserContext* browser_context =
       web_ui->GetWebContents()->GetBrowserContext();
   CreateAndAddWorkspaceDataSource(browser_context, url);
+#if !BUILDFLAG(IS_ANDROID)
+  // Android has neither persisted grants nor their setting.
+  ActivatePersistedFolderAccess(url::Origin::Create(url));
+#endif
 }
 
 LeoWorkspaceUI::~LeoWorkspaceUI() = default;
@@ -239,6 +252,41 @@ void LeoWorkspaceUI::BindInterface(
     mojo::PendingReceiver<mojom::LeoWorkspaceHandler> receiver) {
   page_handler_ =
       std::make_unique<LeoWorkspacePageHandler>(web_ui(), std::move(receiver));
+}
+
+void LeoWorkspaceUI::ActivatePersistedFolderAccess(const url::Origin& origin) {
+  content::BrowserContext* browser_context =
+      web_ui()->GetWebContents()->GetBrowserContext();
+  // Reset by "Remove access". BLOCK keeps the access for this session.
+  if (HostContentSettingsMapFactory::GetForProfile(browser_context)
+          ->GetContentSetting(
+              origin.GetURL(), origin.GetURL(),
+              ContentSettingsType::FILE_SYSTEM_ACCESS_EXTENDED_PERMISSION) ==
+      CONTENT_SETTING_ASK) {
+    return;
+  }
+
+  using PermissionContext = content::FileSystemAccessPermissionContext;
+  auto* permission_context =
+      FileSystemAccessPermissionContextFactory::GetForProfile(browser_context);
+  // Holding a grant that is still active would keep it from a site-wide block.
+  if (!permission_context->CanObtainReadPermission(origin)) {
+    return;
+  }
+  // Empty if editing is blocked.
+  const auto persisted = permission_context->ConvertObjectsToGrants(
+      permission_context->GetGrantedObjects(origin));
+
+  for (const content::PathInfo& folder : persisted.directory_read_grants) {
+    folder_grants_.push_back(permission_context->GetReadPermissionGrant(
+        origin, folder, PermissionContext::HandleType::kDirectory,
+        PermissionContext::AccessTrigger::kDragAndDrop));
+  }
+  for (const content::PathInfo& folder : persisted.directory_write_grants) {
+    folder_grants_.push_back(permission_context->GetWritePermissionGrant(
+        origin, folder, PermissionContext::HandleType::kDirectory,
+        PermissionContext::AccessTrigger::kSave));
+  }
 }
 
 WEB_UI_CONTROLLER_TYPE_IMPL(LeoWorkspaceUI)
