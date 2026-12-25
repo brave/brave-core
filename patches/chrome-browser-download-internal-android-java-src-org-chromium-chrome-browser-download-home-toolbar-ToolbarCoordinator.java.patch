@@ -1,0 +1,29 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+index 7d4778f76c1387f07839a1df82ef3867b915b4e0..2240b09e142b42979923b55680612c78661f4179 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ package org.chromium.chrome.browser.download.home.toolbar;
++import org.chromium.chrome.browser.download.home.list.BraveDownloadListActions;
+ 
+ import android.content.Context;
+ import android.view.LayoutInflater;
+@@ -33,6 +34,8 @@ import java.util.List;
+ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPressHandler {
+     /** A delegate to handle various actions taken by user that relate to list items. */
+     public interface ToolbarListActionDelegate {
++        BraveDownloadListActions getBraveListActions();
++
+         /**
+          * Invoked when user taps on the delete button to delete the currently selected items.
+          * @return The number of items that were deleted.
+@@ -197,6 +200,7 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+     }
+ 
+     private boolean onMenuItemClick(MenuItem item) {
++        if (mListActionDelegate.getBraveListActions().onToolbarMenuItem(item, mToolbar)) return true;
+         if (item.getItemId() == R.id.close_menu_id) {
+             mDelegate.close();
+             return true;

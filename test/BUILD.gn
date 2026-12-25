@@ -2085,6 +2085,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.contextmenu",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.custom_layout.popup_window_tooltip",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.custom_search_engines",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.download",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.fullscreen",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.homepage",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.hub",

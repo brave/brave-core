@@ -53,6 +53,7 @@
             regexp="The resource `R.style.TextAppearance_IncognitoNewTabLearnMoreLinkModern` appears to be unused" />
         <ignore regexp="The resource `R.dimen.quick_action_search_widget_.*` appears to be unused"/>
         <ignore regexp="The resource `R.xml.quick_action_search_widget_.*` appears to be unused"/>
+        <ignore regexp="The resource `R.string.undo_bar_multiple_downloads_delete_message` appears to be unused"/>
         <ignore regexp="The resource `R.layout.quick_action_search_widget_.*` appears to be unused"/>
         <ignore regexp="The resource `R.string.quick_action_search_widget_.*` appears to be unused"/>
         <ignore regexp="The resource `R.drawable.quick_action_search_widget_.*` appears to be unused"/>

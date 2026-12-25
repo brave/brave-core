@@ -75,4 +75,19 @@ brave_base_module_resources =
 brave_download_internal_java_resources = [
   "java/res/drawable-night/downloads_empty_state_illustration.xml",
   "java/res/drawable/no_dynamic_download_search_bar_background.xml",
+  "java/res/menu/download_manager_more_menu.xml",
+]
+
+brave_download_internal_java_deps = [ "//brave/browser/download/android:java" ]
+
+brave_download_internal_java_resources_deps = [
+  "//brave/android/nala:java_resources",
+  "//brave/build/android:android_brave_strings_grd",
+]
+
+brave_download_internal_java_sources = [
+  "//brave/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/filter/BraveHiddenOfflineItemFilter.java",
+  "//brave/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/BraveDownloadListActions.java",
+  "//brave/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/BraveDeleteController.java",
+  "//brave/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/BraveDownloadMoreMenu.java",
 ]

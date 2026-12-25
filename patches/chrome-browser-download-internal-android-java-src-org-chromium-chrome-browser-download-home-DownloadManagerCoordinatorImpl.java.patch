@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
+index 4aeeb7d388eaafc85cab7db85226c01fe84d7840..6e65ae639876ccca68d0add37f2e1425d9d5b189 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ package org.chromium.chrome.browser.download.home;
++import org.chromium.chrome.browser.download.home.snackbars.BraveDeleteController;
+ 
+ import android.app.Activity;
+ import android.content.Context;
+@@ -86,7 +87,7 @@ class DownloadManagerCoordinatorImpl
+                         config,
+                         exploreOfflineTabVisibilitySupplier,
+                         provider,
+-                        mDeleteCoordinator::showSnackbar,
++                        new BraveDeleteController(snackbarManager, mDeleteCoordinator::showSnackbar),
+                         mSelectionDelegate,
+                         this::notifyFilterChanged,
+                         createDateOrderedListObserver(),

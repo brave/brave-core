@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+index 0369bbbcf6d6dc2bb096c7f070b5e88e50c9003e..a585e21b18c0d20f8e312543ba05fe296890949f 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+@@ -48,6 +48,11 @@ import java.util.function.Supplier;
+ /** The top level coordinator for the download home UI. */
+ @NullMarked
+ public class DateOrderedListCoordinator implements ToolbarCoordinator.ToolbarListActionDelegate {
++    @Override
++    public BraveDownloadListActions getBraveListActions() {
++        return mMediator.getBraveListActions();
++    }
++
+     /**
+      * A helper interface for exposing the decision for whether or not to delete
+      * {@link OfflineItem}s to an external layer.
