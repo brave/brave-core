@@ -16,6 +16,7 @@
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_model.h"
@@ -30,6 +31,7 @@
 #include "brave/components/sidebar/browser/sidebar_service.h"
 #include "brave/components/sidebar/common/features.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabrestore.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -55,6 +57,8 @@
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/serialized_user_agent_override.h"
+#include "components/sessions/core/session_types.h"
+#include "components/split_tabs/split_tab_id.h"
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "components/tabs/public/tab_alert.h"
 #include "components/tabs/public/tab_interface.h"
@@ -63,7 +67,10 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/views/view_utils.h"
+#include "ui/views/widget/any_widget_observer.h"
+#include "ui/views/widget/widget.h"
 
 namespace {
 
@@ -1389,6 +1396,84 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceWithSplitBrowserTest,
     EXPECT_FALSE(
         HasPlaceholderInPaneFor(browser_2, model_2->GetWebContentsAt(index)));
   }
+}
+
+// Session restore shows a window before it has added the rest of the window's
+// tabs, which activates it right away on Mac. Synchronizing shared pinned tabs
+// then must not misplace the tabs restored after it, or their split can't be
+// restored.
+IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceWithSplitBrowserTest,
+                       ActivatedDuringSessionRestore_RestoresSplit) {
+  auto* service = GetForBrowser(browser());
+  auto* model_1 = browser()->tab_strip_model();
+  ASSERT_TRUE(
+      content::NavigateToURL(model_1->GetActiveWebContents(),
+                             https_server()->GetURL("a.com", "/index.html")));
+  chrome::AddTabAt(browser(), GURL(), /*index=*/-1, /*foreground=*/false);
+  model_1->SetTabPinned(0, /* pinned= */ true);
+  auto* shared_contents = model_1->GetWebContentsAt(0);
+
+  // A window without browser()'s shared pinned tab, whose active tab is the
+  // first half of a split.
+  const std::vector<GURL> urls = {
+      https_server()->GetURL("b.com", "/index.html"),
+      https_server()->GetURL("c.com", "/index.html"),
+      https_server()->GetURL("d.com", "/index.html")};
+  const split_tabs::SplitTabId split_id = split_tabs::SplitTabId::GenerateNew();
+  sessions::SessionWindow window;
+  window.selected_tab_index = 1;
+  for (int i = 0; i < static_cast<int>(urls.size()); ++i) {
+    auto tab = std::make_unique<sessions::SessionTab>();
+    tab->window_id = window.window_id;
+    tab->tab_visual_index = i;
+    tab->current_navigation_index = 0;
+    sessions::SerializedNavigationEntry navigation;
+    navigation.set_index(0);
+    navigation.set_virtual_url(urls[i]);
+    navigation.set_transition_type(ui::PAGE_TRANSITION_TYPED);
+    tab->navigations.push_back(navigation);
+    if (i > 0) {
+      tab->split_id = split_id;
+    }
+    window.tabs.push_back(std::move(tab));
+  }
+
+  // Activate the restored window as soon as it's shown, like on Mac.
+  views::AnyWidgetObserver widget_observer(views::test::AnyWidgetTestPasskey{});
+  widget_observer.set_shown_callback(
+      base::BindLambdaForTesting([&](views::Widget* widget) {
+        auto* browser_view = BrowserView::GetBrowserViewForNativeWindow(
+            widget->GetNativeWindow());
+        if (browser_view && browser_view->browser() != browser()) {
+          service->OnBrowserActivated(browser_view->browser());
+        }
+      }));
+
+  const std::vector<const sessions::SessionWindow*> session = {&window};
+  base::test::TestFuture<std::vector<BrowserWindowInterface*>> future;
+  SessionRestore::RestoreForeignSessionWindows(browser()->GetProfile(),
+                                               session.begin(), session.end(),
+                                               future.GetCallback());
+  const std::vector<BrowserWindowInterface*> browsers = future.Get();
+  ASSERT_EQ(1u, browsers.size());
+  BrowserWindowInterface* browser_2 = browsers[0];
+  TrackBrowser(browser_2);
+  auto* model_2 = browser_2->GetTabStripModel();
+
+  // The window gets the shared pinned tab once restore is done, and the
+  // restored tabs keep their order and their split.
+  WaitUntil(base::BindLambdaForTesting(
+      [&]() { return model_2->IndexOfFirstNonPinnedTab() == 1; }));
+  ASSERT_EQ(4, model_2->count());
+  EXPECT_EQ(shared_contents,
+            SharedPinnedTabService::GetSharedContentsForDummyContents(
+                model_2->GetWebContentsAt(0)));
+  for (int i = 0; i < static_cast<int>(urls.size()); ++i) {
+    EXPECT_EQ(urls[i], model_2->GetWebContentsAt(i + 1)->GetVisibleURL());
+  }
+  ASSERT_TRUE(model_2->GetTabAtIndex(2)->IsSplit());
+  EXPECT_EQ(model_2->GetTabAtIndex(2)->GetSplit(),
+            model_2->GetTabAtIndex(3)->GetSplit());
 }
 
 // A window with the web panel's tab active keeps displaying whichever tab its

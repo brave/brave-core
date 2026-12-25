@@ -107,6 +107,15 @@ class SharedPinnedTabService : public KeyedService,
   void OnProfileWillBeDestroyed(Profile* profile) override;
 
  private:
+  // Synchronizes |browser| with the shared pinned tabs and makes it the active
+  // one.
+  void SynchronizeActivatedBrowser(BrowserWindowInterface* browser);
+
+  // Runs SynchronizeActivatedBrowser() for a browser that was activated while
+  // session restore was still adding its tabs.
+  void SynchronizeBrowserActivatedDuringRestore(
+      base::WeakPtr<BrowserWindowInterface> browser);
+
   void OnTabAdded(TabStripModel* tab_strip_model,
                   const TabStripModelChange::Insert* insert);
   void OnTabMoved(TabStripModel* tab_strip_model,
