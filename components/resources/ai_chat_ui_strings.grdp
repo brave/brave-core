@@ -924,6 +924,12 @@
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL" desc="Accessibility label and tooltip for the warning icon shown on a conversation that stopped while it wasn't open, because Leo needs the user to answer a request (e.g. permission to use a tool) before it can continue" formatter_data="webui=AiChat">
     Waiting for your approval
   </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEEDS_REPLY" desc="Accessibility label and tooltip for the help icon shown on a conversation that stopped while it wasn't open, because Leo asked the user to pick one of some options before it can continue" formatter_data="webui=AiChat">
+    Waiting for your reply
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_FAILED" desc="Accessibility label and tooltip for the error icon shown on a conversation whose response failed to generate while it wasn't open" formatter_data="webui=AiChat">
+    Something went wrong
+  </message>
   <message name="IDS_AI_CHAT_NOTIFICATION_TITLE" desc="Title of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
     Leo AI - <ph name="CONVERSATION_TITLE">$1<ex>Planning a trip</ex></ph>
   </message>
