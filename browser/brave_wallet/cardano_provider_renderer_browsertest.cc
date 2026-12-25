@@ -10,6 +10,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -229,8 +230,10 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     // The provider is only injected once a wallet exists, so create one before
     // the navigations below.
-    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
-        kMnemonicScarePiece, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    GetKeyringService()->RestoreWallet(kMnemonicScarePiece, kTestWalletPassword,
+                                       false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     old_client_ =
         content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir =

@@ -5,8 +5,11 @@
 
 #include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 
+#include "base/functional/bind.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/bip39.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/features.h"
@@ -36,11 +39,30 @@ using mojom::ZCashKeyId;
 using mojom::KeyringId::kZCashMainnet;
 using mojom::KeyringId::kZCashTestnet;
 
+TEST(ZCashKeyringUnitTest, Init) {
+  base::test::TaskEnvironment task_environment;
+  auto seed = MnemonicToSeed(kBip84TestMnemonic);
+  ASSERT_TRUE(seed);
+
+  ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  EXPECT_FALSE(keyring.GetPubkey(ZCashKeyId(0, 0, 0)));
+
+  base::test::TestFuture<bool> future;
+  keyring.Init(*seed, future.GetCallback());
+  EXPECT_TRUE(future.Get());
+
+  auto pubkey = keyring.GetPubkey(ZCashKeyId(0, 0, 0));
+  ASSERT_TRUE(pubkey);
+  EXPECT_EQ(
+      base::HexEncode(*pubkey),
+      "022C3E9812AA4DC6B93BAACAF54AFAA1FF6CCF65EA2493763AA66C8C8B18CD03CE");
+}
+
 TEST(ZCashKeyringUnitTest, GetPubKey) {
   auto seed = MnemonicToSeed(kBip84TestMnemonic);
   ASSERT_TRUE(seed);
-  ZCashKeyring keyring(*seed, kZCashMainnet,
-                       base::BindRepeating(IsAddressAllowed));
+  ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  ASSERT_TRUE(keyring.InitSync(*seed));
 
   auto pubkey = keyring.GetPubkey(ZCashKeyId(0, 0, 0));
   ASSERT_TRUE(pubkey);
@@ -63,8 +85,8 @@ TEST(ZCashKeyringUnitTest, GetTransparentAddress) {
   {
     auto seed = MnemonicToSeed(kBip84TestMnemonic);
     ASSERT_TRUE(seed);
-    ZCashKeyring keyring(*seed, kZCashMainnet,
-                         base::BindRepeating(IsAddressAllowed));
+    ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(*seed));
 
     auto addr = keyring.GetTransparentAddress(ZCashKeyId(0, 0, 0));
     ASSERT_TRUE(addr);
@@ -135,8 +157,8 @@ TEST(ZCashKeyringUnitTest, GetTransparentAddress) {
   {
     auto seed = MnemonicToSeed(kDeputyVisaTestMnemonic);
     ASSERT_TRUE(seed);
-    ZCashKeyring keyring(*seed, kZCashMainnet,
-                         base::BindRepeating(IsAddressAllowed));
+    ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(*seed));
     auto addr = keyring.GetTransparentAddress(ZCashKeyId(0, 0, 0));
     ASSERT_TRUE(addr);
     EXPECT_EQ(addr->address_string, "t1PKtYdJJHhc3Pxowmznkg7vdTwnhEsCvR4");
@@ -145,8 +167,8 @@ TEST(ZCashKeyringUnitTest, GetTransparentAddress) {
   {
     auto seed = MnemonicToSeed(kDeputyVisaTestMnemonic);
     ASSERT_TRUE(seed);
-    ZCashKeyring keyring(*seed, kZCashTestnet,
-                         base::BindRepeating(IsAddressAllowed));
+    ZCashKeyring keyring(kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(*seed));
     auto addr = keyring.GetTransparentAddress(ZCashKeyId(0, 0, 0));
     ASSERT_TRUE(addr);
     EXPECT_EQ(addr->address_string, "tm9v3KTsjXK8XWSqiwFjic6Vda6eHY9Mjjq");
@@ -157,8 +179,8 @@ TEST(ZCashKeyringUnitTest, GetPubkey) {
   {
     auto seed = MnemonicToSeed(kBip84TestMnemonic);
     ASSERT_TRUE(seed);
-    ZCashKeyring keyring(*seed, kZCashMainnet,
-                         base::BindRepeating(IsAddressAllowed));
+    ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(*seed));
 
     auto pubkey = keyring.GetPubkey(ZCashKeyId(0, 0, 0));
     ASSERT_TRUE(pubkey);
@@ -197,8 +219,8 @@ TEST(ZCashKeyringUnitTest, GetPubkey) {
   {
     auto seed = MnemonicToSeed(kDeputyVisaTestMnemonic);
     ASSERT_TRUE(seed);
-    ZCashKeyring keyring(*seed, kZCashMainnet,
-                         base::BindRepeating(IsAddressAllowed));
+    ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(*seed));
     auto pubkey = keyring.GetPubkey(ZCashKeyId(0, 0, 0));
     ASSERT_TRUE(pubkey);
     EXPECT_EQ(
@@ -209,14 +231,15 @@ TEST(ZCashKeyringUnitTest, GetPubkey) {
   // Generated using
   // https://github.com/zcash/zcash-test-vectors/tree/master/zcash_test_vectors
   {
-    ZCashKeyring keyring(
+    const std::vector<uint8_t> seed(
         {0x5e, 0xb0, 0x0b, 0xbd, 0xdc, 0xf0, 0x69, 0x08, 0x48, 0x89, 0xa8,
          0xab, 0x91, 0x55, 0x56, 0x81, 0x65, 0xf5, 0xc4, 0x53, 0xcc, 0xb8,
          0x5e, 0x70, 0x81, 0x1a, 0xae, 0xd6, 0xf6, 0xda, 0x5f, 0xc1, 0x9a,
          0x5a, 0xc4, 0x0b, 0x38, 0x9c, 0xd3, 0x70, 0xd0, 0x86, 0x20, 0x6d,
          0xec, 0x8a, 0xa6, 0xc4, 0x3d, 0xae, 0xa6, 0x69, 0x0f, 0x20, 0xad,
-         0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4},
-        kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+         0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4});
+    ZCashKeyring keyring(kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(seed));
     EXPECT_EQ(keyring.GetPubkeyHash(ZCashKeyId(5, 0, 2)),
               std::vector<uint8_t>({0xcf, 0x60, 0x56, 0xbf, 0x0c, 0xe1, 0x72,
                                     0x08, 0x0a, 0x76, 0x08, 0xd8, 0x30, 0x67,
@@ -225,12 +248,12 @@ TEST(ZCashKeyringUnitTest, GetPubkey) {
 
   // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L73
   {
-    ZCashKeyring keyring(
-        std::vector<uint8_t>({0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-                              0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
-                              0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
-                              0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}),
-        kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    const std::vector<uint8_t> seed(
+        {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a,
+         0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15,
+         0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f});
+    ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+    ASSERT_TRUE(keyring.InitSync(seed));
     EXPECT_EQ(keyring.GetPubkeyHash(ZCashKeyId(1, 0, 3)),
               std::vector<uint8_t>({0xca, 0xd2, 0x68, 0x75, 0x8c, 0x5e, 0x71,
                                     0x49, 0x30, 0x66, 0x44, 0x6b, 0x98, 0xe7,
@@ -247,12 +270,12 @@ TEST(ZCashKeyringUnitTest, GetShieldedAddress) {
       {}  // disabled features
   );
 
-  ZCashKeyring keyring(
-      std::vector<uint8_t>({0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-                            0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
-                            0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
-                            0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}),
-      kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  const std::vector<uint8_t> seed(
+      {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a,
+       0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15,
+       0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f});
+  ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  ASSERT_TRUE(keyring.InitSync(seed));
   // Shielded address
   // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L524
   auto shielded = keyring.GetShieldedAddress(ZCashKeyId(9, 0, 0));
@@ -279,15 +302,15 @@ TEST(ZCashKeyringUnitTest, GetShieldedAddress_Testnet) {
       {}  // disabled features
   );
 
-  ZCashKeyring keyring(
-      std::vector<uint8_t>(
-          {0x5e, 0xb0, 0x0b, 0xbd, 0xdc, 0xf0, 0x69, 0x08, 0x48, 0x89, 0xa8,
-           0xab, 0x91, 0x55, 0x56, 0x81, 0x65, 0xf5, 0xc4, 0x53, 0xcc, 0xb8,
-           0x5e, 0x70, 0x81, 0x1a, 0xae, 0xd6, 0xf6, 0xda, 0x5f, 0xc1, 0x9a,
-           0x5a, 0xc4, 0x0b, 0x38, 0x9c, 0xd3, 0x70, 0xd0, 0x86, 0x20, 0x6d,
-           0xec, 0x8a, 0xa6, 0xc4, 0x3d, 0xae, 0xa6, 0x69, 0x0f, 0x20, 0xad,
-           0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4}),
-      kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+  const std::vector<uint8_t> seed(
+      {0x5e, 0xb0, 0x0b, 0xbd, 0xdc, 0xf0, 0x69, 0x08, 0x48, 0x89, 0xa8,
+       0xab, 0x91, 0x55, 0x56, 0x81, 0x65, 0xf5, 0xc4, 0x53, 0xcc, 0xb8,
+       0x5e, 0x70, 0x81, 0x1a, 0xae, 0xd6, 0xf6, 0xda, 0x5f, 0xc1, 0x9a,
+       0x5a, 0xc4, 0x0b, 0x38, 0x9c, 0xd3, 0x70, 0xd0, 0x86, 0x20, 0x6d,
+       0xec, 0x8a, 0xa6, 0xc4, 0x3d, 0xae, 0xa6, 0x69, 0x0f, 0x20, 0xad,
+       0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4});
+  ZCashKeyring keyring(kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+  ASSERT_TRUE(keyring.InitSync(seed));
   // Shielded address
   // Generated using
   // https://github.com/zcash/zcash-test-vectors/blob/master/zcash_test_vectors/unified_address.py
@@ -307,12 +330,12 @@ TEST(ZCashKeyringUnitTest, GetUnifiedAddress) {
       {}  // disabled features
   );
 
-  ZCashKeyring keyring(
-      std::vector<uint8_t>({0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-                            0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
-                            0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
-                            0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f}),
-      kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  const std::vector<uint8_t> seed(
+      {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a,
+       0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15,
+       0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f});
+  ZCashKeyring keyring(kZCashMainnet, base::BindRepeating(IsAddressAllowed));
+  ASSERT_TRUE(keyring.InitSync(seed));
 
   // Merged address
   // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L472
@@ -391,15 +414,15 @@ TEST(ZCashKeyringUnitTest, GetUnifiedAddress_Testnet) {
       {}  // disabled features
   );
 
-  ZCashKeyring keyring(
-      std::vector<uint8_t>(
-          {0x5e, 0xb0, 0x0b, 0xbd, 0xdc, 0xf0, 0x69, 0x08, 0x48, 0x89, 0xa8,
-           0xab, 0x91, 0x55, 0x56, 0x81, 0x65, 0xf5, 0xc4, 0x53, 0xcc, 0xb8,
-           0x5e, 0x70, 0x81, 0x1a, 0xae, 0xd6, 0xf6, 0xda, 0x5f, 0xc1, 0x9a,
-           0x5a, 0xc4, 0x0b, 0x38, 0x9c, 0xd3, 0x70, 0xd0, 0x86, 0x20, 0x6d,
-           0xec, 0x8a, 0xa6, 0xc4, 0x3d, 0xae, 0xa6, 0x69, 0x0f, 0x20, 0xad,
-           0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4}),
-      kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+  const std::vector<uint8_t> seed(
+      {0x5e, 0xb0, 0x0b, 0xbd, 0xdc, 0xf0, 0x69, 0x08, 0x48, 0x89, 0xa8,
+       0xab, 0x91, 0x55, 0x56, 0x81, 0x65, 0xf5, 0xc4, 0x53, 0xcc, 0xb8,
+       0x5e, 0x70, 0x81, 0x1a, 0xae, 0xd6, 0xf6, 0xda, 0x5f, 0xc1, 0x9a,
+       0x5a, 0xc4, 0x0b, 0x38, 0x9c, 0xd3, 0x70, 0xd0, 0x86, 0x20, 0x6d,
+       0xec, 0x8a, 0xa6, 0xc4, 0x3d, 0xae, 0xa6, 0x69, 0x0f, 0x20, 0xad,
+       0x3d, 0x8d, 0x48, 0xb2, 0xd2, 0xce, 0x9e, 0x38, 0xe4});
+  ZCashKeyring keyring(kZCashTestnet, base::BindRepeating(IsAddressAllowed));
+  ASSERT_TRUE(keyring.InitSync(seed));
 
   // Generated using
   // https://github.com/zcash/zcash-test-vectors/tree/master/zcash_test_vectors.

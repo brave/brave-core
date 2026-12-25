@@ -605,8 +605,10 @@ class SolanaProviderTest : public InProcessBrowserTest {
   }
 
   void RestoreWallet() {
-    ASSERT_TRUE(keyring_service()->RestoreWalletSync(
-        kMnemonicScarePiece, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    keyring_service()->RestoreWallet(kMnemonicScarePiece, kTestWalletPassword,
+                                     false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     EXPECT_EQ(kFirstAccount, GetAccountUtils().EnsureSolAccount(0)->address);
     EXPECT_EQ(kSecondAccount, GetAccountUtils().EnsureSolAccount(1)->address);

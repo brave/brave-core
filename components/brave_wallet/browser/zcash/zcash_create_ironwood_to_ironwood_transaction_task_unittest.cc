@@ -68,8 +68,10 @@ class ZCashCreateIronwoodToIronwoodTransactionTaskTest : public testing::Test {
     keyring_service_ =
         std::make_unique<KeyringService>(nullptr, &prefs_, &local_state_);
     keyring_service_->Reset();
+    base::test::TestFuture<bool> restore_future;
     keyring_service_->RestoreWallet(kMnemonicGalleryEqual, kTestWalletPassword,
-                                    false, base::DoNothing());
+                                    false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     zcash_wallet_service_ = std::make_unique<TestingZCashWalletService>(
         *keyring_service_, std::make_unique<ZCashRpc>(nullptr, nullptr));

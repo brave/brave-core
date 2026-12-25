@@ -130,8 +130,11 @@ class WalletWatchAssetBrowserTest : public InProcessBrowserTest {
   }
 
   void RestoreWallet() {
-    ASSERT_TRUE(brave_wallet_service()->keyring_service()->RestoreWalletSync(
-        kMnemonicDripCaution, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    brave_wallet_service()->keyring_service()->RestoreWallet(
+        kMnemonicDripCaution, kTestWalletPassword, false,
+        restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
   }
 
   std::vector<mojom::BlockchainTokenPtr> GetUserAssets() {

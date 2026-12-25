@@ -224,9 +224,11 @@ IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
                        GetPendingPermissionRequest_DescribesPendingRequest) {
   ASSERT_NO_FATAL_FAILURE(LoadPageAndFocusSubframe());
 
-  ASSERT_TRUE(keyring_service()->RestoreWalletSync(
-      brave_wallet::kMnemonicDripCaution, brave_wallet::kTestWalletPassword,
-      false));
+  base::test::TestFuture<bool> restore_future;
+  keyring_service()->RestoreWallet(brave_wallet::kMnemonicDripCaution,
+                                   brave_wallet::kTestWalletPassword, false,
+                                   restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       brave_wallet::AccountUtils(keyring_service()).EnsureEthAccount(0);
 
