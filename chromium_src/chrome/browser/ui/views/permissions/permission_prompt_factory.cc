@@ -21,7 +21,8 @@ bool IsBraveWalletRequest(permissions::PermissionPrompt::Delegate* delegate) {
   return request_type == permissions::RequestType::kBraveEthereum ||
          request_type == permissions::RequestType::kBraveSolana ||
          request_type == permissions::RequestType::kBraveCardano ||
-         request_type == permissions::RequestType::kBravePolkadot;
+         request_type == permissions::RequestType::kBravePolkadot ||
+         request_type == permissions::RequestType::kBraveWalletAccount;
 #else
   return false;
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)

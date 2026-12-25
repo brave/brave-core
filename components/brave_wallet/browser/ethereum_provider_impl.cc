@@ -1421,7 +1421,8 @@ void EthereumProviderImpl::OnContentSettingChanged(
     const ContentSettingsPattern& primary_pattern,
     const ContentSettingsPattern& secondary_pattern,
     ContentSettingsType content_type) {
-  if (content_type == ContentSettingsType::BRAVE_ETHEREUM) {
+  if (content_type == ContentSettingsType::BRAVE_ETHEREUM ||
+      content_type == ContentSettingsType::BRAVE_WALLET_ACCOUNTS) {
     UpdateKnownAccounts();
   }
 }

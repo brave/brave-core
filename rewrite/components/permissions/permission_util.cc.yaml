@@ -33,6 +33,7 @@ substitutions:
             case RequestType::kBraveSolana:
             case RequestType::kBraveCardano:
             case RequestType::kBravePolkadot:
+            case RequestType::kBraveWalletAccount:
             case RequestType::kBraveGoogleSignInPermission:
             case RequestType::kBraveOnDeviceSpeechModel:
             case RequestType::kBraveOpenAIChat:

@@ -561,7 +561,8 @@ void SolanaProviderImpl::OnContentSettingChanged(
     const ContentSettingsPattern& primary_pattern,
     const ContentSettingsPattern& secondary_pattern,
     ContentSettingsType content_type) {
-  if (content_type != ContentSettingsType::BRAVE_SOLANA) {
+  if (content_type != ContentSettingsType::BRAVE_SOLANA &&
+      content_type != ContentSettingsType::BRAVE_WALLET_ACCOUNTS) {
     return;
   }
   if (!GetAndVerifyConnectedAccount()) {
