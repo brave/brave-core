@@ -7,6 +7,7 @@ import BraveStrings
 import Data
 import SnapKit
 import SpeechRecognition
+import SwiftUI
 import UIKit
 import Web
 
@@ -224,23 +225,22 @@ class SearchContainerViewController: UIViewController {
 
   /// The delegate for the quick-search-engines settings screen.
   func presentQuickSearchEnginesViewController(profile: LegacyBrowserProfile) {
-    let quickSearchEnginesViewController = SearchQuickEnginesViewController(profile: profile)
-    quickSearchEnginesViewController.navigationItem.leftBarButtonItem =
-      UIBarButtonItem(
-        title: Strings.close,
-        style: .done,
-        target: self,
-        action: #selector(dismissQuickSearchEngines)
+    let controller = UIHostingController(
+      rootView: QuickSearchEditView(
+        profile: profile,
+        onUpdate: { [weak self] in
+          self?.searchController.reloadSearchEngines()
+        },
+        onClose: { [weak self] in
+          self?.dismissQuickSearchEngines()
+        }
       )
-    quickSearchEnginesViewController.delegate = searchController
-
-    let navVC = ModalSettingsNavigationController(
-      rootViewController: quickSearchEnginesViewController
     )
+    let navVC = ModalSettingsNavigationController(rootViewController: controller)
     self.present(navVC, animated: true, completion: nil)
   }
 
-  @objc private func dismissQuickSearchEngines() {
+  private func dismissQuickSearchEngines() {
     dismiss(animated: true) {
       self.reloadSearchEngineLayout()
     }
