@@ -101,6 +101,22 @@ bool ShouldBlockOnTaskRunner(const GURL& url,
 
 }  // namespace
 
+AdBlockPopupNavigationThrottle::AdBlockPopupNavigationThrottle(
+    content::NavigationThrottleRegistry& registry,
+    AdBlockService* ad_block_service,
+    BraveShieldsSettingsService* settings_service,
+    AdBlockPopupOpener opener,
+    std::unique_ptr<Delegate> delegate)
+    : content::NavigationThrottle(registry),
+      opener_(std::move(opener)),
+      delegate_(std::move(delegate)),
+      ad_block_service_(ad_block_service),
+      settings_service_(settings_service) {
+  CHECK(delegate_);
+}
+
+AdBlockPopupNavigationThrottle::~AdBlockPopupNavigationThrottle() = default;
+
 // static
 void AdBlockPopupNavigationThrottle::MaybeCreateAndAdd(
     content::NavigationThrottleRegistry& registry,
@@ -146,26 +162,26 @@ void AdBlockPopupNavigationThrottle::MaybeCreateAndAdd(
 
 // static
 void AdBlockPopupNavigationThrottle::OnWindowOpened(
-    content::WebContents* new_contents,
-    content::RenderFrameHost* opener,
+    content::WebContents& new_contents,
+    content::RenderFrameHost& opener,
     const HostContentSettingsMap& settings_map) {
   // Only a window that a page opens has an original disposition, while a tab
   // opened via middle-click or cmd-click doesn't.
   if (!blocked_content::ConsiderForPopupBlocking(
-          new_contents->GetOriginalWindowOpenDisposition())) {
+          new_contents.GetOriginalWindowOpenDisposition())) {
     return;
   }
 
   // This can also be called for a window that is already open, since OpenURL
   // fires DidOpenRequestedURL too. Its opener doesn't change, and it stays
   // expired if it has expired.
-  if (!new_contents->GetController().IsInitialBlankNavigation()) {
+  if (!new_contents.GetController().IsInitialBlankNavigation()) {
     return;
   }
 
   // Match Chromium's popup permission check, including "Always allow" from
   // the blocked-popup UI. Filter rules still use the frame that opened it.
-  const GURL& url = opener->GetOutermostMainFrame()->GetLastCommittedURL();
+  const GURL& url = opener.GetOutermostMainFrame()->GetLastCommittedURL();
   const ContentSetting permission =
       url.is_valid()
           ? settings_map.GetContentSetting(url, url,
@@ -176,26 +192,10 @@ void AdBlockPopupNavigationThrottle::OnWindowOpened(
   }
 
   PopupState::CreateForWebContents(
-      new_contents, opener->GetWeakDocumentPtr(),
-      opener->GetLastCommittedOrigin(),
-      ShieldsSettingsOrigin::ForFrame(*opener).GetURL());
+      &new_contents, opener.GetWeakDocumentPtr(),
+      opener.GetLastCommittedOrigin(),
+      ShieldsSettingsOrigin::ForFrame(opener).GetURL());
 }
-
-AdBlockPopupNavigationThrottle::AdBlockPopupNavigationThrottle(
-    content::NavigationThrottleRegistry& registry,
-    AdBlockService* ad_block_service,
-    BraveShieldsSettingsService* settings_service,
-    AdBlockPopupOpener opener,
-    std::unique_ptr<Delegate> delegate)
-    : content::NavigationThrottle(registry),
-      opener_(std::move(opener)),
-      delegate_(std::move(delegate)),
-      ad_block_service_(ad_block_service),
-      settings_service_(settings_service) {
-  CHECK(delegate_);
-}
-
-AdBlockPopupNavigationThrottle::~AdBlockPopupNavigationThrottle() = default;
 
 content::NavigationThrottle::ThrottleCheckResult
 AdBlockPopupNavigationThrottle::WillStartRequest() {
@@ -210,6 +210,10 @@ AdBlockPopupNavigationThrottle::WillStartRequest() {
 content::NavigationThrottle::ThrottleCheckResult
 AdBlockPopupNavigationThrottle::WillRedirectRequest() {
   return CheckRequest();
+}
+
+const char* AdBlockPopupNavigationThrottle::GetNameForLogging() {
+  return "AdBlockPopupNavigationThrottle";
 }
 
 content::NavigationThrottle::ThrottleCheckResult
@@ -266,10 +270,6 @@ void AdBlockPopupNavigationThrottle::OnShouldBlock(bool should_block) {
                      navigation_handle()->GetWebContents()->GetWeakPtr()));
   // Deletes `this`.
   CancelDeferredNavigation(CANCEL_AND_IGNORE);
-}
-
-const char* AdBlockPopupNavigationThrottle::GetNameForLogging() {
-  return "AdBlockPopupNavigationThrottle";
 }
 
 }  // namespace brave_shields

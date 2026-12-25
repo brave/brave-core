@@ -332,7 +332,7 @@ void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
 
   if (base::FeatureList::IsEnabled(features::kBraveAdblockPopupBlocking)) {
     AdBlockPopupNavigationThrottle::OnWindowOpened(
-        new_contents, source_render_frame_host,
+        *new_contents, *source_render_frame_host,
         *HostContentSettingsMapFactory::GetForProfile(
             web_contents()->GetBrowserContext()));
   }

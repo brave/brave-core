@@ -110,7 +110,8 @@ AdBlockPopupThrottleDelegate::~AdBlockPopupThrottleDelegate() = default;
 void AdBlockPopupThrottleDelegate::PrepareRetry(
     const AdBlockPopupOpener& opener,
     content::NavigationHandle& handle) {
-  // A later self-navigation belongs to a different document.
+  // A later self-navigation belongs to a different document. Don't expose
+  // embedded credentials in the blocked-popup UI.
   auto* popup = handle.GetWebContents();
   const auto& url = handle.GetURL();
   if (!popup->GetController().IsInitialBlankNavigation() ||
@@ -118,6 +119,7 @@ void AdBlockPopupThrottleDelegate::PrepareRetry(
     return;
   }
 
+  // Retrying from the opener would misattribute another frame's request.
   auto* frame = ActiveOpener(opener.document);
   const auto& initiator = handle.GetInitiatorFrameToken();
   if (!frame || !initiator ||
@@ -130,18 +132,23 @@ void AdBlockPopupThrottleDelegate::PrepareRetry(
   scoped_refptr<network::ResourceRequestBody> post_data;
   std::string extra_headers;
   if (handle.IsPost()) {
+    // A redirected form may already have been processed by the first server.
     if (!handle.IsFormSubmission() || handle.GetRedirectChain().size() != 1u) {
       return;
     }
+    // Keep sensitive data out of the opener's list of pending retries.
     post_data = handle.GetPostData();
     if (!post_data || post_data->contains_sensitive_info()) {
       return;
     }
+    // A retry must not need access to files or upload streams.
     if (std::ranges::any_of(*post_data->elements(), [](const auto& element) {
           return element.type() != network::DataElement::Tag::kBytes;
         })) {
       return;
     }
+    // Preserve the form encoding, including any multipart boundary, only
+    // if it's safe to forward as a header.
     const auto content_type = handle.GetRequestHeaders().GetHeader(
         net::HttpRequestHeaders::kContentType);
     if (!content_type || content_type->empty() ||

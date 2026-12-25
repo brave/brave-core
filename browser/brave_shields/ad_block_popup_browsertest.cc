@@ -12,6 +12,7 @@
 
 #include "base/callback_list.h"
 #include "base/command_line.h"
+#include "base/containers/map_util.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/location.h"
@@ -133,10 +134,10 @@ class TabAddedWaiter : public TabListInterfaceObserver {
     }
   }
 
-  raw_ptr<tabs::TabInterface> tab_ = nullptr;
   base::RunLoop run_loop_;
   base::ScopedObservation<TabListInterface, TabListInterfaceObserver>
       observation_{this};
+  raw_ptr<tabs::TabInterface> tab_ = nullptr;
 };
 
 void CloseTab(TabListInterface* tab_list, content::WebContents* contents) {
@@ -446,8 +447,8 @@ class AdBlockPopupTest : public AdBlockPopupTestBase {
 
   std::vector<Request> RequestsFor(const GURL& url) {
     base::AutoLock lock(lock_);
-    const auto it = requests_.find(url.GetWithoutRef());
-    return it == requests_.end() ? std::vector<Request>() : it->second;
+    const auto* found = base::FindOrNull(requests_, url.GetWithoutRef());
+    return found ? *found : std::vector<Request>();
   }
 
   bool PostForm(
@@ -494,18 +495,17 @@ class AdBlockPopupTest : public AdBlockPopupTestBase {
 
  private:
   void OnRequest(const net::test_server::HttpRequest& request) {
-    auto host = request.headers.find("Host");
-
-    if (host == request.headers.end()) {
+    const auto* host = base::FindOrNull(request.headers, "Host");
+    if (!host) {
       return;
     }
 
     const GURL url(
-        base::StrCat({url::kHttpScheme, url::kStandardSchemeSeparator,
-                      host->second, request.relative_url}));
+        base::StrCat({url::kHttpScheme, url::kStandardSchemeSeparator, *host,
+                      request.relative_url}));
     const auto header = [&](const char* name) {
-      auto it = request.headers.find(name);
-      return it == request.headers.end() ? std::string() : it->second;
+      const auto* value = base::FindOrNull(request.headers, name);
+      return value ? *value : std::string();
     };
     base::AutoLock lock(lock_);
     requests_[url].push_back({request.method, request.content,
@@ -1065,10 +1065,10 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ReopenMultipartForm) {
   ASSERT_TRUE(request.content_type.starts_with(prefix));
   const auto boundary = request.content_type.substr(prefix.size());
   ASSERT_FALSE(boundary.empty());
-  EXPECT_EQ("--" + boundary +
-                "\r\nContent-Disposition: form-data; "
-                "name=\"choice\"\r\n\r\nblue\r\n--" +
-                boundary + "--\r\n",
+  EXPECT_EQ(base::StrCat({"--", boundary,
+                          "\r\nContent-Disposition: form-data; "
+                          "name=\"choice\"\r\n\r\nblue\r\n--",
+                          boundary, "--\r\n"}),
             request.content);
 }
 

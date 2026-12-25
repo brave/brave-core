@@ -83,8 +83,8 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
 
   // Tracks a newly opened window unless Chromium's popup permission allows
   // popups for the opener's top-level page.
-  static void OnWindowOpened(content::WebContents* new_contents,
-                             content::RenderFrameHost* opener,
+  static void OnWindowOpened(content::WebContents& new_contents,
+                             content::RenderFrameHost& opener,
                              const HostContentSettingsMap& settings_map);
 
   // content::NavigationThrottle:

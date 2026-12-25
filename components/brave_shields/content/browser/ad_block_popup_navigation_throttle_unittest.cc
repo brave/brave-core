@@ -89,7 +89,7 @@ class AdBlockPopupNavigationThrottleTest
                      WindowOpenDisposition::kNewForegroundTab) {
     content::WebContentsTester::For(popup_.get())
         ->SetOriginalWindowOpenDisposition(disposition);
-    AdBlockPopupNavigationThrottle::OnWindowOpened(popup_.get(), main_rfh(),
+    AdBlockPopupNavigationThrottle::OnWindowOpened(*popup_, *main_rfh(),
                                                    *settings_map_);
   }
 
