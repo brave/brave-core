@@ -1,0 +1,2 @@
+# Browser commands available via Brave Education content
+per-file brave_browser_command_handler.cc=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS

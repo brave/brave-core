@@ -1,0 +1,2 @@
+# Bitcoin-core
+per-file BUILD.gn=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
