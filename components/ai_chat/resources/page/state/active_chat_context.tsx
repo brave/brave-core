@@ -85,7 +85,9 @@ export function ActiveChatProvider({
     React.useState<BindConversation.ConversationBindings>()
   const [globalConversationId, setGlobalConversationId] =
     React.useState<string>('')
-  const previousStoragePrefEnabled = React.useRef<boolean>()
+  const previousStoragePrefEnabled = React.useRef<boolean | undefined>(
+    undefined,
+  )
 
   // Whenever we create a new conversation in global panel mode, that becomes the main conversation.
   React.useEffect(() => {
