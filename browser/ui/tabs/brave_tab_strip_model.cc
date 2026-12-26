@@ -310,6 +310,10 @@ void BraveTabStripModel::NotifyTreeTabNodeChildrenChanged(
 
 const tree_tab::TreeTabNodeId* BraveTabStripModel::GetTreeTabNodeIdForGroup(
     tab_groups::TabGroupId group_id) const {
+  if (!tree_tab_model_) {
+    return nullptr;
+  }
+
   return static_cast<const tabs::BraveTabStripCollection*>(contents_data_.get())
       ->GetTreeTabNodeIdForGroup(group_id);
 }
