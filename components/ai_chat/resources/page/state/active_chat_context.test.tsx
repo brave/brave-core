@@ -17,7 +17,6 @@ import * as BindConversation from '../api/bind_conversation'
 import {
   createMockConversationHandler,
   defaultConversationState,
-  defaultServiceState,
 } from '../api/mock_interfaces'
 import createConversationAPI from '../api/conversation_api'
 import * as Mojom from '../../common/mojom'
@@ -61,7 +60,6 @@ const makeBindings = (uuid: string): BindConversation.ConversationBindings => {
 interface RenderOptions {
   selectedConversationId: string | undefined
   isGlobalPanel: boolean
-  storageEnabled?: boolean
   updateSelectedConversationId?: jest.Mock
   conversations?: Array<Pick<Mojom.Conversation, 'uuid' | 'hasContent'>>
 }
@@ -74,7 +72,6 @@ const renderProvider = async (opts: RenderOptions) => {
   // becoming truthy after the first bind effect. The Sink captures the
   // context value so tests can read details + invoke methods.
   const detailsRef = { current: null as SelectedChatDetails | null }
-  const serviceObserverRef: { current?: Mojom.ServiceObserverInterface } = {}
   const Sink = () => {
     detailsRef.current = useActiveChat()
     return null
@@ -83,10 +80,6 @@ const renderProvider = async (opts: RenderOptions) => {
   const tree = (selectedConversationId: string | undefined) => (
     <MockContext
       aiChatOverrides={{ isGlobalPanel: opts.isGlobalPanel }}
-      serviceObserverRef={serviceObserverRef}
-      initialState={{
-        serviceState: { isStoragePrefEnabled: opts.storageEnabled ?? false },
-      }}
       service={{
         getConversations: () =>
           Promise.resolve({
@@ -129,16 +122,6 @@ const renderProvider = async (opts: RenderOptions) => {
   return {
     detailsRef,
     updateSelectedConversationId,
-    // Sends every change before React can render any of them.
-    changeStoragePref: (...changes: boolean[]) =>
-      act(() => {
-        for (const isStoragePrefEnabled of changes) {
-          serviceObserverRef.current!.onStateChanged({
-            ...defaultServiceState,
-            isStoragePrefEnabled,
-          })
-        }
-      }),
     setSelectedConversationId,
   }
 }
@@ -298,57 +281,6 @@ describe('ActiveChatProvider routing — global panel mode', () => {
 })
 
 describe('ActiveChatProvider routing — sidebar (non-global panel) mode', () => {
-  it.each([
-    ['disabled', true, [false]],
-    ['disabled and re-enabled before rendering', true, [false, true]],
-    ['disabled before rendering as enabled', false, [true, false]],
-  ])('starts a new chat when storage is %s', async (_, initial, changes) => {
-    const { detailsRef, changeStoragePref } = await renderProvider({
-      isGlobalPanel: false,
-      selectedConversationId: 'standalone-uuid',
-      storageEnabled: initial,
-    })
-
-    mockedBind.newConversation.mockClear()
-    window.history.replaceState(null, '', '/standalone-uuid')
-    changeStoragePref(...changes)
-
-    await waitFor(() =>
-      expect(mockedBind.newConversation).toHaveBeenCalledTimes(1),
-    )
-    expect(window.location.pathname).toBe('/')
-    expect(detailsRef.current!.api).toBe(
-      mockedBind.newConversation.mock.results[0].value.api,
-    )
-  })
-
-  it('keeps a temporary conversation when storage is disabled', async () => {
-    const { detailsRef, changeStoragePref } = await renderProvider({
-      isGlobalPanel: false,
-      selectedConversationId: 'standalone-uuid',
-      storageEnabled: true,
-    })
-    act(() => detailsRef.current!.api.getState.update({ temporary: true }))
-
-    mockedBind.newConversation.mockClear()
-    changeStoragePref(false)
-
-    expect(mockedBind.newConversation).not.toHaveBeenCalled()
-  })
-
-  it('keeps the conversation when storage is enabled', async () => {
-    const { changeStoragePref } = await renderProvider({
-      isGlobalPanel: false,
-      selectedConversationId: 'standalone-uuid',
-      storageEnabled: false,
-    })
-
-    mockedBind.newConversation.mockClear()
-    changeStoragePref(true)
-
-    expect(mockedBind.newConversation).not.toHaveBeenCalled()
-  })
-
   it('binds a tab-related conversation for the /tab sentinel', async () => {
     const { detailsRef } = await renderProvider({
       isGlobalPanel: false,

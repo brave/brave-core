@@ -636,9 +636,10 @@ class AIChatServiceUnitTest : public testing::Test,
   void DisableStorage() {
     prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
     ASSERT_FALSE(ai_chat_service_->IsAIChatHistoryEnabled());
-    // The database is dropped once its data has been deleted.
-    ASSERT_TRUE(base::test::RunUntil(
-        [&] { return !ai_chat_service_->HasDatabaseForTesting(); }));
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return !ai_chat_service_->IsStoredDataDeletionPendingForTesting();
+    }));
+    ASSERT_FALSE(ai_chat_service_->HasDatabaseForTesting());
   }
 
   // Waits for the deletion of the stored data of the workspaces nothing
@@ -1416,16 +1417,50 @@ TEST_P(AIChatServiceUnitTest, DisableStoragePref_DeletesLiveContentChats) {
   auto client = CreateConversationClient(open_handler);
   ExpectConversationsSize(FROM_HERE, 2u);
 
+  // The open conversation's UI is told to stop showing it.
+  base::test::TestFuture<void> deleted;
+  EXPECT_CALL(*client, OnConversationDeleted).WillOnce([&] {
+    deleted.SetValue();
+  });
+
   // Re-enabling storage straight away mustn't bring anything back.
   prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
   prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, true);
   EXPECT_FALSE(ai_chat_service_->GetConversation(closed_uuid));
   EXPECT_TRUE(ai_chat_service_->GetConversation(open_uuid));
+  EXPECT_TRUE(deleted.Wait());
 
   DisconnectConversationClient(client.get());
   EXPECT_TRUE(base::test::RunUntil(
       [&] { return !ai_chat_service_->GetConversation(open_uuid); }));
   ExpectConversationsSize(FROM_HERE, 0u);
+}
+
+// Temporary conversations and those without messages were never stored, so
+// their UI, which may have unsent attachments, is left alone.
+TEST_P(AIChatServiceUnitTest, DisableStoragePref_KeepsUnstoredChatsOpen) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  WaitForSyncBridgeReady();
+
+  ConversationHandler* temporary_handler = CreateConversation();
+  temporary_handler->SetTemporary(true);
+  temporary_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  const std::string temporary_uuid = temporary_handler->get_conversation_uuid();
+  auto temporary_client = CreateConversationClient(temporary_handler);
+
+  ConversationHandler* unsent_handler = CreateConversation();
+  const std::string unsent_uuid = unsent_handler->get_conversation_uuid();
+  auto unsent_client = CreateConversationClient(unsent_handler);
+
+  EXPECT_CALL(*temporary_client, OnConversationDeleted).Times(0);
+  EXPECT_CALL(*unsent_client, OnConversationDeleted).Times(0);
+  DisableStorage();
+  WaitForConversationUnload();
+
+  EXPECT_TRUE(ai_chat_service_->GetConversation(temporary_uuid));
+  EXPECT_TRUE(ai_chat_service_->GetConversation(unsent_uuid));
 }
 
 TEST_P(AIChatServiceUnitTest, GetConversations_AgainFromLoadCallback) {
@@ -1912,6 +1947,40 @@ TEST_P(AIChatServiceUnitTest,
   WaitForConversationUnload();
   EXPECT_FALSE(ai_chat_service_->GetConversation(uuid));
   EXPECT_THAT(deleted_workspaces, testing::ElementsAre(saved_url, open_url));
+}
+
+// If deleting the stored data fails, it still references the workspaces of the
+// conversations deleted from memory, so they are kept.
+TEST_P(AIChatServiceUnitTest,
+       DisableStoragePref_KeepsWorkspacesWhenDeletionFails) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces);
+
+  const GURL closed_url("workspace://11111111-1111-4111-8111-111111111111");
+  const GURL open_url("workspace://22222222-2222-4222-8222-222222222222");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  SetSavedWorkspaces(*mock_db, {closed_url, open_url},
+                     /*delete_all_succeeds=*/false);
+
+  const std::string closed_uuid =
+      CreateConversationWithWorkspace(closed_url, /*temporary=*/false)
+          ->get_conversation_uuid();
+  ConversationHandler* open_handler =
+      CreateConversationWithWorkspace(open_url, /*temporary=*/false);
+  const std::string open_uuid = open_handler->get_conversation_uuid();
+  auto client = CreateConversationClient(open_handler);
+
+  DisableStorage();
+  EXPECT_FALSE(ai_chat_service_->GetConversation(closed_uuid));
+
+  DisconnectConversationClient(client.get());
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !ai_chat_service_->GetConversation(open_uuid); }));
+  WaitForWorkspaceDeletions();
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
 }
 
 // Removing a workspace from a conversation which stays loaded deletes the

@@ -615,6 +615,8 @@ void AIChatService::MaybeInitStorage() {
     if (ai_chat_db_) {
       DVLOG(0) << "Unloading AI Chat database due to pref change";
       base::SequenceBound<AIChatDatabase> ai_chat_db = std::move(ai_chat_db_);
+      ++stored_data_deletions_pending_;
+      stored_data_may_remain_ = true;
       ai_chat_db.AsyncCall(&AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls)
           .Then(base::BindOnce(&AIChatService::OnDataDeletedForDisabledStorage,
                                weak_ptr_factory_.GetWeakPtr()));
@@ -647,6 +649,9 @@ void AIChatService::OnOsCryptAsyncReady(
         base::BindOnce(&AIChatSyncBackend::SetDatabase, sync_backend_));
   }
 
+  // The database can now tell whether these are still referenced.
+  DeleteWorkspacesIfUnreferenced(
+      std::exchange(workspaces_awaiting_stored_data_deletion_, {}));
   MaybeDeleteUnreferencedStoredWorkspaces();
 }
 
@@ -660,6 +665,7 @@ void AIChatService::DeleteConversationsForDisabledStorage() {
     const auto* handler = base::FindOrNull(conversation_handlers_, uuid);
     if (handler && (*handler)->IsAnyClientConnected()) {
       conversations_to_delete_when_closed_.insert(uuid);
+      (*handler)->OnConversationDeleted();
     } else {
       closed_conversations.push_back(uuid);
     }
@@ -719,7 +725,15 @@ void AIChatService::OnDataDeletedForDisabledStorage(
   // of conversations still open. Those go once the conversations unload, as
   // they can no longer be persisted. If the deletion failed, the data may still
   // reference them once storage is re-enabled, so they are kept.
+  --stored_data_deletions_pending_;
   if (deleted_workspace_urls) {
+    if (stored_data_deletions_pending_ == 0) {
+      stored_data_may_remain_ = false;
+      deleted_workspace_urls->insert(
+          workspaces_awaiting_stored_data_deletion_.begin(),
+          workspaces_awaiting_stored_data_deletion_.end());
+      workspaces_awaiting_stored_data_deletion_.clear();
+    }
     DeleteWorkspacesIfUnreferenced(std::move(*deleted_workspace_urls));
   }
   // Re-check the preference since it could have been re-enabled
@@ -1039,6 +1053,13 @@ base::flat_set<GURL> AIChatService::GetInMemoryWorkspaceUrls() const {
 void AIChatService::DeleteWorkspacesIfUnreferenced(
     base::flat_set<GURL> disassociated_workspace_urls) {
   if (!workspace_data_deleter_ || disassociated_workspace_urls.empty()) {
+    return;
+  }
+  // Without the database, stored data that references them can't be checked.
+  if (!ai_chat_db_ && stored_data_may_remain_) {
+    workspaces_awaiting_stored_data_deletion_.insert(
+        disassociated_workspace_urls.begin(),
+        disassociated_workspace_urls.end());
     return;
   }
   workspace_data_deleter_->DeleteIfUnreferenced(

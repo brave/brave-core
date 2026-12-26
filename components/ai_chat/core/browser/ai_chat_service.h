@@ -349,6 +349,9 @@ class AIChatService : public KeyedService,
     ai_chat_db_ = std::move(db);
   }
   bool HasDatabaseForTesting() const { return !ai_chat_db_.is_null(); }
+  bool IsStoredDataDeletionPendingForTesting() const {
+    return stored_data_deletions_pending_ > 0;
+  }
   // Null until storage has been initialized.
   scoped_refptr<base::SequencedTaskRunner> GetDatabaseTaskRunnerForTesting()
       const {
@@ -479,7 +482,8 @@ class AIChatService : public KeyedService,
   void OnDataDeletedForDisabledStorage(
       std::optional<base::flat_set<GURL>> deleted_workspace_urls);
   // Deletes the in-memory copies of stored conversations when storage is
-  // disabled. Those with a connected client are deleted once it disconnects.
+  // disabled. Those with a connected client are deleted once it disconnects,
+  // which it is told to do.
   void DeleteConversationsForDisabledStorage();
   // Deletes conversation |id| unless a client is connected to it.
   void DeleteConversationIfClosed(const std::string& id);
@@ -642,6 +646,13 @@ class AIChatService : public KeyedService,
   // Conversations that were open when storage was disabled, to delete when
   // their last client disconnects, even if they have live content.
   base::flat_set<std::string> conversations_to_delete_when_closed_;
+
+  // Deletions of all stored data, due to storage being disabled, in progress.
+  int stored_data_deletions_pending_ = 0;
+  // True from when storage is disabled until its data is known to be deleted.
+  bool stored_data_may_remain_ = false;
+  // Workspaces to check once it's known whether stored data references them.
+  base::flat_set<GURL> workspaces_awaiting_stored_data_deletion_;
 
   // Background task runner for the database and sync bridge. Created
   // synchronously the first time MaybeInitStorage() succeeds so that a

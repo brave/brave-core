@@ -148,13 +148,6 @@ export function ActiveChatProvider({
     ],
   )
 
-  aiChat.api.useOnStorageDisabled(() => {
-    // Temporary conversations are never stored, so they aren't deleted.
-    if (!details.api?.getState.current().temporary) {
-      details.createNewConversation()
-    }
-  }, [aiChat.api, details])
-
   // Handle child frame requests we switch to new conversation
   aiChat.api.useRequestNewConversation(() => {
     details.createNewConversation()

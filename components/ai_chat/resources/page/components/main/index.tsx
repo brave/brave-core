@@ -51,10 +51,6 @@ function Main() {
     React.useState(false)
   const { isDragActive, isDragOver } = conversationContext
 
-  aiChatContext.api.useOnStorageDisabled(() => {
-    setIsConversationsListOpen(false)
-  }, [aiChatContext.api])
-
   // Deleting the open conversation, usually from this list, starts a new one.
   // Show it, as starting a new conversation from the list does.
   conversationContext.api.useOnConversationDeleted(() => {
