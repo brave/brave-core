@@ -158,6 +158,7 @@ export function ActiveChatProvider({
       if (
         previousStoragePrefEnabled.current === true
         && !isStoragePrefEnabled
+        && !details.api?.getState.current().temporary
       ) {
         details.createNewConversation()
       }
