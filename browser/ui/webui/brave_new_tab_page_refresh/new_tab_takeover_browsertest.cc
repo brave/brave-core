@@ -8,18 +8,26 @@
 #include <string_view>
 
 #include "base/callback_list.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/location.h"
 #include "base/path_service.h"
 #include "base/test/gmock_callback_support.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_timeouts.h"
+#include "base/values.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
+#include "brave/components/brave_news/common/buildflags/buildflags.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/constants/brave_paths.h"
+#include "brave/components/constants/pref_names.h"
+#include "brave/components/l10n/common/test/scoped_default_locale.h"
 #include "brave/components/ntp_background_images/browser/features.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service_waiter.h"
@@ -50,9 +58,15 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_devtools_protocol_client.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_NEWS)
+#include "brave/components/brave_news/common/features.h"
+#include "brave/components/brave_news/common/pref_names.h"
+#endif
 
 namespace {
 
@@ -274,6 +288,179 @@ IN_PROC_BROWSER_TEST_F(NewTabTakeoverBrowserTest,
   VerifyNewTabPageLoadedExpectation();
   WaitForNewTabTakeoverDisclosureLabel();
 }
+
+#if BUILDFLAG(ENABLE_BRAVE_NEWS) && BUILDFLAG(ENABLE_BRAVE_REWARDS)
+class NewTabTakeoverResizeBrowserTest : public NewTabTakeoverBrowserTest {
+ public:
+  NewTabTakeoverResizeBrowserTest() {
+    resize_feature_list_.InitWithFeatures(
+        {brave_news::features::kBraveNewsFeedUpdate},
+        {ntp_background_images::features::kCenterNttCtaButton});
+  }
+
+ private:
+  brave_l10n::test::ScopedDefaultLocale locale_{"en_US"};
+  base::test::ScopedFeatureList resize_feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(NewTabTakeoverResizeBrowserTest,
+                       RepositionsCTAAfterViewportResize) {
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(brave_news::prefs::kNewTabPageShowToday, true);
+  prefs->SetBoolean(brave_news::prefs::kBraveNewsOptedIn, true);
+  prefs->SetBoolean(kNewTabPageShowStats, true);
+  prefs->SetBoolean(kNewTabPageShowRewards, true);
+
+  ON_CALL(GetAdsServiceMock(), GetStatementOfAccounts(::testing::_))
+      .WillByDefault([](brave_ads::GetStatementOfAccountsCallback callback) {
+        std::move(callback).Run(/*mojom_statement=*/nullptr);
+      });
+
+  EXPECT_CALL(GetAdsServiceMock(), MaybeServeNewTabPageAd)
+      .WillOnce(base::test::RunOnceCallback<0>(BuildNewTabPageAd()));
+
+  OpenNewTabAndWaitForLoad();
+  VerifyNewTabPageLoadedExpectation();
+
+  content::TestDevToolsProtocolClient client;
+  client.AttachToWebContents(GetActiveWebContents());
+
+  base::ScopedClosureRunner detach_client(
+      base::BindOnce(&content::TestDevToolsProtocolClient::DetachProtocolClient,
+                     base::Unretained(&client)));
+
+  auto resize_and_wait = [&](int width, bool beside_widgets) {
+    base::DictValue params;
+    params.Set("width", width);
+    params.Set("height", 900);
+    params.Set("deviceScaleFactor", 1);
+    params.Set("mobile", false);
+
+    ASSERT_TRUE(client.SendCommandSync("Emulation.setDeviceMetricsOverride",
+                                       std::move(params)));
+
+    const auto result = content::EvalJs(
+        GetActiveWebContents(),
+        content::JsReplace(
+            R"(
+          new Promise((resolve) => {
+            let previousState = '';
+            let stableFrames = 0;
+            let frameId;
+
+            function readState() {
+              const caption = document.querySelector('.caption-container');
+              const logo = document.querySelector('.sponsored-logo');
+              const image = logo?.querySelector('img');
+              const widgets = document.querySelector('.widget-container');
+
+              const cta = logo?.getBoundingClientRect().toJSON() ?? null;
+              const cards = widgets?.getBoundingClientRect().toJSON() ?? null;
+
+              const direction = getComputedStyle(document.documentElement).direction;
+
+              const disclosure = document.querySelector(
+                '.new-tab-takeover-disclosure');
+
+              let position = 'unknown';
+
+              if (cta?.width && cards?.height) {
+                const beside = direction === 'rtl'
+                    ? cta.left >= cards.right
+                    : cta.right <= cards.left;
+
+                const verticalOverlap =
+                    cta.bottom > cards.top && cta.top < cards.bottom;
+
+                const horizontalOverlap =
+                    cta.right > cards.left && cta.left < cards.right;
+
+                if (beside && verticalOverlap) {
+                  position = 'beside';
+                } else if (cta.bottom <= cards.top && horizontalOverlap) {
+                  position = 'above';
+                }
+              }
+
+              return {
+                width: window.innerWidth,
+                direction,
+                widgetCount: widgets?.children.length ?? 0,
+                imageLoaded: !!image && image.complete && image.naturalWidth > 0,
+                disclosurePresent: !!disclosure,
+                cta,
+                cards,
+                position,
+                fallback: caption
+                    ? getComputedStyle(caption)
+                        .getPropertyValue('position-try-fallbacks')
+                    : '',
+                inlineFallback: caption
+                    ? caption.style.getPropertyValue(
+                        '--caption-position-fallback')
+                    : ''
+              };
+            }
+
+            function finish(state, settled) {
+              clearTimeout(timeoutId);
+              cancelAnimationFrame(frameId);
+              resolve({ ...state, settled });
+            }
+
+            function checkLayout() {
+              const state = readState();
+              const snapshot = JSON.stringify(state);
+
+              if (state.width === $1 &&
+                  state.widgetCount === 3 &&
+                  state.imageLoaded &&
+                  state.disclosurePresent &&
+                  state.cta?.width &&
+                  state.cards?.height) {
+                stableFrames = snapshot === previousState
+                    ? stableFrames + 1
+                    : 0;
+
+                if (stableFrames >= 2) {
+                  finish(state, true);
+                  return;
+                }
+              } else {
+                stableFrames = 0;
+              }
+
+              previousState = snapshot;
+              frameId = requestAnimationFrame(checkLayout);
+            }
+
+            // Return diagnostic information even if layout never settles.
+            const timeoutId = setTimeout(
+                () => finish(readState(), false), $2);
+
+            frameId = requestAnimationFrame(checkLayout);
+          })
+        )",
+            width, TestTimeouts::action_timeout().InMillisecondsF() / 2));
+
+    ASSERT_TRUE(result.is_ok()) << result;
+
+    const auto& state = result.ExtractDict();
+
+    ASSERT_TRUE(state.FindBool("settled").value_or(false)) << result;
+
+    const std::string* position = state.FindString("position");
+    ASSERT_TRUE(position) << result;
+
+    ASSERT_EQ(beside_widgets ? "beside" : "above", *position) << result;
+  };
+
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1300, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(1300, false));
+  ASSERT_NO_FATAL_FAILURE(resize_and_wait(2800, true));
+}
+#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS) && BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
 IN_PROC_BROWSER_TEST_F(
     NewTabTakeoverBrowserTest,

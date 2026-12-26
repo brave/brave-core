@@ -30,12 +30,41 @@ const threeColumnQuery = `(width > ${threeColumnBreakpoint})`
 export function App() {
   const searchLayoutReady = useSearchLayoutReady()
   const widgetLayoutReady = useWidgetLayoutReady()
-
+  const mainRef = React.useRef<HTMLElement>(null)
+  const captionRef = React.useRef<HTMLDivElement>(null)
+  const widgetsRef = React.useRef<HTMLDivElement>(null)
   const [settingsView, setSettingsView] = React.useState<SettingsView | null>(
     null,
   )
 
   const threeColumnWidth = useMediaQuery(threeColumnQuery)
+  React.useLayoutEffect(() => {
+    const main = mainRef.current
+    const caption = captionRef.current
+    const widgets = widgetsRef.current
+
+    if (!main || !caption || !widgets) {
+      return
+    }
+
+    let alternate = false
+
+    const observer = new ResizeObserver(() => {
+      alternate = !alternate
+      caption.style.setProperty(
+        '--caption-position-fallback',
+        alternate ? '--try-captions-above-alternate' : '--try-captions-above',
+      )
+    })
+
+    observer.observe(main)
+    observer.observe(widgets)
+
+    return () => {
+      observer.disconnect()
+      caption.style.removeProperty('--caption-position-fallback')
+    }
+  }, [])
 
   React.useEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -51,7 +80,10 @@ export function App() {
     <div data-css-scope={style.scope}>
       <Background />
       <div className='background-filter allow-background-pointer-events' />
-      <main className='allow-background-pointer-events'>
+      <main
+        ref={mainRef}
+        className='allow-background-pointer-events'
+      >
         <button
           className='clock'
           onClick={() => setSettingsView('clock')}
@@ -80,10 +112,16 @@ export function App() {
         >
           <BackgroundClickRegion />
         </div>
-        <div className='caption-container allow-background-pointer-events'>
+        <div
+          ref={captionRef}
+          className='caption-container allow-background-pointer-events'
+        >
           <BackgroundCaption />
         </div>
-        <div className='widget-container allow-background-pointer-events'>
+        <div
+          ref={widgetsRef}
+          className='widget-container allow-background-pointer-events'
+        >
           {widgetLayoutReady && (
             <>
               {threeColumnWidth ? (
