@@ -1436,6 +1436,70 @@ TEST_P(AIChatServiceUnitTest, DisableStoragePref_DeletesLiveContentChats) {
   ExpectConversationsSize(FROM_HERE, 0u);
 }
 
+// Until its last client disconnects, a deleted conversation can still be found.
+TEST_P(AIChatServiceUnitTest, DisableStoragePref_LateClientIsNotified) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  WaitForSyncBridgeReady();
+
+  NiceMock<MockAssociatedContent> content;
+  content.SetUrl(GURL("https://example.com"));
+  content.SetContentId(1);
+  ConversationHandler* handler =
+      ai_chat_service_->GetOrCreateConversationHandlerForContent(
+          content.content_id(), content.GetWeakPtr());
+  handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  const std::string uuid = handler->get_conversation_uuid();
+  auto client = CreateConversationClient(handler);
+
+  DisableStorage();
+  ASSERT_EQ(ai_chat_service_->GetConversation(uuid), handler);
+
+  // Created directly, so that the expectation is set before any message to the
+  // client is dispatched.
+  auto late_client =
+      std::make_unique<NiceMock<MockConversationHandlerClient>>(handler);
+  bool notified = false;
+  ON_CALL(*late_client, OnConversationDeleted).WillByDefault([&] {
+    notified = true;
+  });
+  EXPECT_TRUE(base::test::RunUntil([&] { return notified; }));
+
+  // The tab gets a new conversation rather than the deleted one.
+  ConversationHandler* new_handler =
+      ai_chat_service_->GetOrCreateConversationHandlerForContent(
+          content.content_id(), content.GetWeakPtr());
+  EXPECT_NE(new_handler->get_conversation_uuid(), uuid);
+
+  // It is only deleted once both clients have disconnected.
+  DisconnectConversationClient(client.get());
+  FlushSequence(*task_environment_.GetMainThreadTaskRunner());
+  EXPECT_TRUE(ai_chat_service_->GetConversation(uuid));
+  DisconnectConversationClient(late_client.get());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return !ai_chat_service_->GetConversation(uuid); }));
+}
+
+TEST_P(AIChatServiceUnitTest, DisableStoragePref_WhileConversationLoads) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  WaitForSyncBridgeReady();
+  ConversationHandler* handler = CreateConversation();
+  handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  const std::string uuid = handler->get_conversation_uuid();
+  FlushDatabase();
+  ResetService();
+  WaitForSyncBridgeReady();
+
+  base::test::TestFuture<ConversationHandler*> future;
+  ai_chat_service_->GetConversation(uuid, future.GetCallback());
+  DisableStorage();
+  EXPECT_FALSE(future.Get());
+  ExpectConversationsSize(FROM_HERE, 0u);
+}
+
 // Temporary conversations and those without messages were never stored, so
 // their UI, which may have unsent attachments, is left alone.
 TEST_P(AIChatServiceUnitTest, DisableStoragePref_KeepsUnstoredChatsOpen) {
@@ -1979,8 +2043,39 @@ TEST_P(AIChatServiceUnitTest,
   DisconnectConversationClient(client.get());
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return !ai_chat_service_->GetConversation(open_uuid); }));
-  WaitForWorkspaceDeletions();
+  FlushSequence(*task_environment_.GetMainThreadTaskRunner());
   EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+  // They're checked again once there is a database, here a new one which
+  // doesn't reference them.
+  prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, true);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return deleted_workspaces.size() == 2u; }));
+  EXPECT_THAT(deleted_workspaces,
+              testing::UnorderedElementsAre(closed_url, open_url));
+}
+
+// The cleanup at startup can still be looking for stored workspaces when
+// storage is disabled.
+TEST_P(AIChatServiceUnitTest,
+       DisableStoragePref_StartupCleanupWaitsForDeletion) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  const GURL saved_url("workspace://11111111-1111-4111-8111-111111111111");
+  NiceMock<MockAIChatDatabase>* mock_db = UseMockDatabase();
+  SetSavedWorkspaces(*mock_db, {saved_url}, /*delete_all_succeeds=*/false);
+
+  std::vector<GURL> deleted_workspaces;
+  UseWorkspaceDataDeleter(deleted_workspaces, {saved_url});
+  DisableStorage();
+  FlushSequence(*task_environment_.GetMainThreadTaskRunner());
+  EXPECT_THAT(deleted_workspaces, testing::IsEmpty());
+
+  // As above, the new database doesn't reference it.
+  prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, true);
+  WaitForStartupWorkspaceCleanup();
+  EXPECT_THAT(deleted_workspaces, testing::ElementsAre(saved_url));
 }
 
 // Removing a workspace from a conversation which stays loaded deletes the

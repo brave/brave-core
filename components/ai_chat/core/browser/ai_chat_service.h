@@ -375,10 +375,13 @@ class AIChatService : public KeyedService,
   // Runs |callback| with the workspace URLs referenced by any conversation:
   // those persisted, read after every database write already requested, and
   // those in memory when the read completes. Without a database, it runs
-  // straight away with the in-memory ones. Runs it with std::nullopt if the
-  // persisted ones couldn't be read.
-  void GetReferencedWorkspaceUrls(
-      base::OnceCallback<void(std::optional<base::flat_set<GURL>>)> callback);
+  // straight away with the in-memory ones, unless storage was disabled and its
+  // data isn't known to be deleted: it then waits until it is, or until there
+  // is a database again. Runs it with std::nullopt if the persisted ones
+  // couldn't be read.
+  using ReferencedWorkspaceUrlsCallback =
+      base::OnceCallback<void(std::optional<base::flat_set<GURL>>)>;
+  void GetReferencedWorkspaceUrls(ReferencedWorkspaceUrlsCallback callback);
 
   // Signaled once the deletion of the stored data of the workspaces nothing
   // references, which SetWorkspaceDataDeleter() sets off, has been started.
@@ -485,8 +488,11 @@ class AIChatService : public KeyedService,
   // disabled. Those with a connected client are deleted once it disconnects,
   // which it is told to do.
   void DeleteConversationsForDisabledStorage();
-  // Deletes conversation |id| unless a client is connected to it.
+  // Deletes conversation |id| if it is still marked for deletion and no client
+  // is connected to it.
   void DeleteConversationIfClosed(const std::string& id);
+  // Retries the GetReferencedWorkspaceUrls() calls that had to wait.
+  void RunPendingReferencedWorkspaceUrlsCallbacks();
   mojom::ServiceStatePtr BuildState();
   void OnStateChanged();
   void OnSkillsChanged();
@@ -651,8 +657,9 @@ class AIChatService : public KeyedService,
   int stored_data_deletions_pending_ = 0;
   // True from when storage is disabled until its data is known to be deleted.
   bool stored_data_may_remain_ = false;
-  // Workspaces to check once it's known whether stored data references them.
-  base::flat_set<GURL> workspaces_awaiting_stored_data_deletion_;
+  // Waiting for it to be known which workspaces stored data references.
+  std::vector<ReferencedWorkspaceUrlsCallback>
+      pending_referenced_workspace_urls_callbacks_;
 
   // Background task runner for the database and sync bridge. Created
   // synchronously the first time MaybeInitStorage() succeeds so that a

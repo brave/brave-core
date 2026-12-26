@@ -220,6 +220,7 @@ void AIChatService::Shutdown() {
   // Nothing is deleted once the profile is shutting down, including by
   // replies to database reads already in flight.
   workspace_data_deleter_.reset();
+  pending_referenced_workspace_urls_callbacks_.clear();
   // Tear down the sync bridge on the DB sequence BEFORE destroying the
   // database. The bridge holds a raw_ptr<AIChatDatabase>; if the database
   // were destroyed first, the raw_ptr would dangle until the
@@ -377,6 +378,11 @@ void AIChatService::GetConversation(
           std::move(callback).Run(nullptr);
           return;
         }
+        // Storage can have been turned off while the conversations loaded.
+        if (!instance->ai_chat_db_) {
+          std::move(callback).Run(nullptr);
+          return;
+        }
         mojom::ConversationPtr& metadata = conversation_it->second;
         // Get archive content and conversation entries
         instance->ai_chat_db_.AsyncCall(&AIChatDatabase::GetConversationData)
@@ -425,8 +431,10 @@ ConversationHandler* AIChatService::GetOrCreateConversationHandlerForContent(
     auto conversation_uuid = conversation_uuid_it->second;
     // Load from memory or database, but probably not database as if the
     // conversation is in the associated content map then it's probably recent
-    // and still in memory.
-    conversation = GetConversation(conversation_uuid);
+    // and still in memory. One that's about to be deleted isn't reused.
+    if (!conversations_to_delete_when_closed_.contains(conversation_uuid)) {
+      conversation = GetConversation(conversation_uuid);
+    }
   }
   if (!conversation) {
     // New conversation needed
@@ -649,9 +657,7 @@ void AIChatService::OnOsCryptAsyncReady(
         base::BindOnce(&AIChatSyncBackend::SetDatabase, sync_backend_));
   }
 
-  // The database can now tell whether these are still referenced.
-  DeleteWorkspacesIfUnreferenced(
-      std::exchange(workspaces_awaiting_stored_data_deletion_, {}));
+  RunPendingReferencedWorkspaceUrlsCallbacks();
   MaybeDeleteUnreferencedStoredWorkspaces();
 }
 
@@ -684,8 +690,11 @@ void AIChatService::DeleteConversationsForDisabledStorage() {
 }
 
 void AIChatService::DeleteConversationIfClosed(const std::string& id) {
+  if (!conversations_to_delete_when_closed_.contains(id)) {
+    return;
+  }
   const auto* handler = base::FindOrNull(conversation_handlers_, id);
-  if (!handler || (*handler)->IsAnyClientConnected()) {
+  if (handler && (*handler)->IsAnyClientConnected()) {
     return;
   }
   DeleteConversation(id);
@@ -727,12 +736,10 @@ void AIChatService::OnDataDeletedForDisabledStorage(
   // reference them once storage is re-enabled, so they are kept.
   --stored_data_deletions_pending_;
   if (deleted_workspace_urls) {
+    // Storage may have been disabled again since, with more data to delete.
     if (stored_data_deletions_pending_ == 0) {
       stored_data_may_remain_ = false;
-      deleted_workspace_urls->insert(
-          workspaces_awaiting_stored_data_deletion_.begin(),
-          workspaces_awaiting_stored_data_deletion_.end());
-      workspaces_awaiting_stored_data_deletion_.clear();
+      RunPendingReferencedWorkspaceUrlsCallbacks();
     }
     DeleteWorkspacesIfUnreferenced(std::move(*deleted_workspace_urls));
   }
@@ -1002,9 +1009,21 @@ void AIChatService::MaybeDeleteUnreferencedStoredWorkspaces() {
       weak_ptr_factory_.GetWeakPtr()));
 }
 
+void AIChatService::RunPendingReferencedWorkspaceUrlsCallbacks() {
+  for (auto& callback :
+       std::exchange(pending_referenced_workspace_urls_callbacks_, {})) {
+    GetReferencedWorkspaceUrls(std::move(callback));
+  }
+}
+
 void AIChatService::GetReferencedWorkspaceUrls(
-    base::OnceCallback<void(std::optional<base::flat_set<GURL>>)> callback) {
+    ReferencedWorkspaceUrlsCallback callback) {
   if (!ai_chat_db_) {
+    if (stored_data_may_remain_) {
+      pending_referenced_workspace_urls_callbacks_.push_back(
+          std::move(callback));
+      return;
+    }
     std::move(callback).Run(GetInMemoryWorkspaceUrls());
     return;
   }
@@ -1015,8 +1034,7 @@ void AIChatService::GetReferencedWorkspaceUrls(
   ai_chat_db_.AsyncCall(&AIChatDatabase::GetWorkspaceUrls)
       .Then(base::BindOnce(
           [](base::WeakPtr<AIChatService> service,
-             base::OnceCallback<void(std::optional<base::flat_set<GURL>>)>
-                 callback,
+             ReferencedWorkspaceUrlsCallback callback,
              std::optional<base::flat_set<GURL>> urls) {
             if (!service) {
               return;
@@ -1053,13 +1071,6 @@ base::flat_set<GURL> AIChatService::GetInMemoryWorkspaceUrls() const {
 void AIChatService::DeleteWorkspacesIfUnreferenced(
     base::flat_set<GURL> disassociated_workspace_urls) {
   if (!workspace_data_deleter_ || disassociated_workspace_urls.empty()) {
-    return;
-  }
-  // Without the database, stored data that references them can't be checked.
-  if (!ai_chat_db_ && stored_data_may_remain_) {
-    workspaces_awaiting_stored_data_deletion_.insert(
-        disassociated_workspace_urls.begin(),
-        disassociated_workspace_urls.end());
     return;
   }
   workspace_data_deleter_->DeleteIfUnreferenced(
@@ -1337,6 +1348,13 @@ void AIChatService::MaybeUnloadConversation(
   }
 
   if (!CanUnloadConversation(conversation_handler.get())) {
+    return;
+  }
+
+  // Its metadata must go too, even if storage has been re-enabled since.
+  if (conversations_to_delete_when_closed_.contains(
+          conversation_handler->get_conversation_uuid())) {
+    DeleteConversation(conversation_handler->get_conversation_uuid());
     return;
   }
 
@@ -1670,9 +1688,13 @@ void AIChatService::OnClientConnectionChanged(ConversationHandler* handler) {
     ai_chat_metrics_->RecordConversationUnload(
         handler->get_conversation_uuid());
   }
-  if (!handler->IsAnyClientConnected() &&
-      conversations_to_delete_when_closed_.contains(
+  if (conversations_to_delete_when_closed_.contains(
           handler->get_conversation_uuid())) {
+    if (handler->IsAnyClientConnected()) {
+      // A client that has just connected missed the first notification.
+      handler->OnConversationDeleted();
+      return;
+    }
     // Posted as the handler is still notifying its observers.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&AIChatService::DeleteConversationIfClosed,
