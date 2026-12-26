@@ -8,10 +8,8 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
-#include "base/types/expected_macros.h"
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
@@ -23,14 +21,12 @@ namespace brave_account {
 
 using Error = mojom::GetServiceTokenError;
 using enum internal::ClientErrorCodeOf<Error>;
-using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
 
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
 using endpoints::ServiceToken;
 using internal::MakeClientError;
 using internal::MakeRequest;
-using internal::MakeServerError;
 
 void GetServiceToken::operator()(
     mojom::Service service,
@@ -55,32 +51,19 @@ void GetServiceToken::operator()(
   request.body.service = service_name;
 
   SendFlowOwnedRequest<ServiceToken>(
-      std::move(request), &GetServiceToken::OnResponse, std::move(service_name),
-      std::move(callback));
+      std::move(request), &GetServiceToken::OnResponse, std::move(callback),
+      std::move(service_name));
+}
+
+// static
+bool GetServiceToken::IsValidSuccessBody(const SuccessBody& success_body) {
+  return !success_body.auth_token.empty();
 }
 
 void GetServiceToken::OnResponse(
-    const std::string& service_name,
     mojom::Authentication::GetServiceTokenCallback callback,
-    ServiceToken::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.auth_token.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+    const std::string& service_name,
+    SuccessBody success_body) {
   auto encrypted_service_token = Encrypt(success_body.auth_token);
   if (encrypted_service_token.empty()) {
     return std::move(callback).Run(

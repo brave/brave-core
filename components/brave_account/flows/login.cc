@@ -8,10 +8,8 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
-#include "base/types/expected_macros.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/login.mojom.h"
@@ -22,13 +20,13 @@ namespace brave_account {
 
 using Error = mojom::LoginError;
 using enum internal::ClientErrorCodeOf<Error>;
-using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
 
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
+using endpoints::LoginFinalize;
+using endpoints::LoginInit;
 using internal::MakeClientError;
 using internal::MakeRequest;
-using internal::MakeServerError;
 
 void Login::Step1(const std::string& email,
                   const std::string& serialized_ke1,
@@ -36,12 +34,12 @@ void Login::Step1(const std::string& email,
   CHECK(!email.empty());
   CHECK(!serialized_ke1.empty());
 
-  auto request = MakeRequest<endpoints::LoginInit::Request>();
+  auto request = MakeRequest<LoginInit::Request>();
   request.body.email = email;
   request.body.serialized_ke1 = serialized_ke1;
 
-  SendFlowOwnedRequest<endpoints::LoginInit>(
-      std::move(request), &Login::OnStep1, std::move(callback));
+  SendFlowOwnedRequest<LoginInit>(std::move(request), &Login::OnStep1,
+                                  std::move(callback));
 }
 
 void Login::Step2(const std::string& encrypted_login_token,
@@ -56,34 +54,27 @@ void Login::Step2(const std::string& encrypted_login_token,
         MakeClientError<Error>(kLoginTokenDecryptionFailed));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::LoginFinalize::Request>>();
+  auto request = MakeRequest<WithHeaders<LoginFinalize::Request>>();
   SetBearerToken(request, login_token);
   request.body.client_mac = client_mac;
 
-  SendFlowOwnedRequest<endpoints::LoginFinalize>(
-      std::move(request), &Login::OnStep2, std::move(callback));
+  SendFlowOwnedRequest<LoginFinalize>(std::move(request), &Login::OnStep2,
+                                      std::move(callback));
+}
+
+// static
+bool Login::IsValidSuccessBody(const Step1SuccessBody& success_body) {
+  return !success_body.login_token.empty() &&
+         !success_body.serialized_ke2.empty();
+}
+
+// static
+bool Login::IsValidSuccessBody(const Step2SuccessBody& success_body) {
+  return !success_body.auth_token.empty() && !success_body.email.empty();
 }
 
 void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
-                    endpoints::LoginInit::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.login_token.empty() || success_body.serialized_ke2.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+                    Step1SuccessBody success_body) {
   std::string encrypted_login_token = Encrypt(success_body.login_token);
   if (encrypted_login_token.empty()) {
     return std::move(callback).Run(
@@ -96,25 +87,7 @@ void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
 }
 
 void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
-                    endpoints::LoginFinalize::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.auth_token.empty() || success_body.email.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+                    Step2SuccessBody success_body) {
   const std::string encrypted_authentication_token =
       Encrypt(success_body.auth_token);
   if (encrypted_authentication_token.empty()) {

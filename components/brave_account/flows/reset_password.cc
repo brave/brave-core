@@ -8,10 +8,9 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
-#include "base/types/expected_macros.h"
+#include "base/values.h"
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
@@ -23,20 +22,22 @@ namespace brave_account {
 
 using Error = mojom::ResetPasswordError;
 using enum internal::ClientErrorCodeOf<Error>;
-using internal::ServerErrorCodeOf<Error>::kInvalidResponse;
 
 using endpoint_client::SetBearerToken;
 using endpoint_client::WithHeaders;
+using endpoints::PasswordFinalize;
+using endpoints::PasswordInit;
+using endpoints::VerifyComplete;
+using endpoints::VerifyInit;
 using internal::MakeClientError;
 using internal::MakeRequest;
-using internal::MakeServerError;
 
 void ResetPassword::Step1(
     const std::string& email,
     mojom::Authentication::ResetPasswordStep1Callback callback) {
   CHECK(!email.empty());
 
-  auto request = MakeRequest<endpoints::VerifyInit::Request>();
+  auto request = MakeRequest<VerifyInit::Request>();
   request.body.email = email;
   request.body.intent = "reset_password";
   // Server side will determine locale based on the Accept-Language request
@@ -44,8 +45,8 @@ void ResetPassword::Step1(
   request.body.locale = "";
   request.body.service = kServiceToString.at(mojom::Service::kAccounts);
 
-  SendFlowOwnedRequest<endpoints::VerifyInit>(
-      std::move(request), &ResetPassword::OnStep1, std::move(callback));
+  SendFlowOwnedRequest<VerifyInit>(std::move(request), &ResetPassword::OnStep1,
+                                   std::move(callback));
 }
 
 void ResetPassword::Step2(
@@ -61,11 +62,11 @@ void ResetPassword::Step2(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::VerifyComplete::Request>>();
+  auto request = MakeRequest<WithHeaders<VerifyComplete::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.code = code;
 
-  SendFlowOwnedRequest<endpoints::VerifyComplete>(
+  SendFlowOwnedRequest<VerifyComplete>(
       std::move(request), &ResetPassword::OnStep2, std::move(callback));
 }
 
@@ -82,12 +83,12 @@ void ResetPassword::Step3(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request = MakeRequest<WithHeaders<endpoints::PasswordInit::Request>>();
+  auto request = MakeRequest<WithHeaders<PasswordInit::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.blinded_message = blinded_message;
   request.body.serialize_response = true;
 
-  SendFlowOwnedRequest<endpoints::PasswordInit>(
+  SendFlowOwnedRequest<PasswordInit>(
       std::move(request), &ResetPassword::OnStep3, std::move(callback));
 }
 
@@ -106,36 +107,38 @@ void ResetPassword::Step4(
         base::unexpected(std::move(verification_token).error()));
   }
 
-  auto request =
-      MakeRequest<WithHeaders<endpoints::PasswordFinalize::Request>>();
+  auto request = MakeRequest<WithHeaders<PasswordFinalize::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.serialized_record = serialized_record;
 
-  SendFlowOwnedRequest<endpoints::PasswordFinalize>(
+  SendFlowOwnedRequest<PasswordFinalize>(
       std::move(request), &ResetPassword::OnStep4, std::move(callback), email);
+}
+
+// static
+bool ResetPassword::IsValidSuccessBody(const Step1SuccessBody& success_body) {
+  return !success_body.verification_token.empty();
+}
+
+// static
+bool ResetPassword::IsValidSuccessBody(const Step2SuccessBody& success_body) {
+  return !success_body.email.empty();
+}
+
+// static
+bool ResetPassword::IsValidSuccessBody(const Step3SuccessBody& success_body) {
+  return !success_body.serialized_response.empty();
+}
+
+// static
+bool ResetPassword::IsValidSuccessBody(const Step4SuccessBody& success_body) {
+  const auto auth_token = success_body.auth_token.GetIfStr();
+  return auth_token && !auth_token->empty();
 }
 
 void ResetPassword::OnStep1(
     mojom::Authentication::ResetPasswordStep1Callback callback,
-    endpoints::VerifyInit::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.verification_token.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+    Step1SuccessBody success_body) {
   const std::string encrypted_verification_token =
       Encrypt(success_body.verification_token);
   if (encrypted_verification_token.empty()) {
@@ -154,25 +157,7 @@ void ResetPassword::OnStep1(
 
 void ResetPassword::OnStep2(
     mojom::Authentication::ResetPasswordStep2Callback callback,
-    endpoints::VerifyComplete::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.email.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+    Step2SuccessBody success_body) {
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedOutWithVerification (no state swap):
   // records the verified email.
@@ -182,25 +167,7 @@ void ResetPassword::OnStep2(
 
 void ResetPassword::OnStep3(
     mojom::Authentication::ResetPasswordStep3Callback callback,
-    endpoints::PasswordInit::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (success_body.serialized_response.empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+    Step3SuccessBody success_body) {
   std::move(callback).Run(mojom::ResetPasswordStep3Result::New(
       std::move(success_body.serialized_response)));
 }
@@ -208,26 +175,7 @@ void ResetPassword::OnStep3(
 void ResetPassword::OnStep4(
     mojom::Authentication::ResetPasswordStep4Callback callback,
     const std::string& email,
-    endpoints::PasswordFinalize::Response response) {
-  if (!response.body) {
-    return std::move(callback).Run(MakeServerError<Error>(
-        response.status_code.value_or(response.net_error), kInvalidResponse));
-  }
-
-  const auto status_code = CHECK_DEREF(response.status_code);
-
-  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
-                   [&](const auto& error_body) {
-                     std::move(callback).Run(
-                         MakeServerError<Error>(status_code, error_body));
-                   });
-
-  if (!success_body.auth_token.is_string() ||
-      success_body.auth_token.GetString().empty()) {
-    return std::move(callback).Run(
-        MakeServerError<Error>(status_code, kInvalidResponse));
-  }
-
+    Step4SuccessBody success_body) {
   const std::string encrypted_authentication_token =
       Encrypt(success_body.auth_token.GetString());
   if (encrypted_authentication_token.empty()) {
