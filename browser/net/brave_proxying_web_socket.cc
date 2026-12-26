@@ -274,6 +274,14 @@ void BraveProxyingWebSocket<T>::OnAuthRequired(
     return;
   }
 
+  // The downstream auth handler is only bound when the factory was given
+  // one. Without it there is nobody to answer the challenge, so fail the
+  // handshake instead of calling into an unbound remote.
+  if (!proxy_auth_handler_.is_bound()) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
   proxy_auth_handler_->OnAuthRequired(auth_info, headers, remote_endpoint,
                                       std::move(callback));
 }
