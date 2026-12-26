@@ -107,10 +107,14 @@ describe('Main', () => {
   })
 
   it.each([
-    ['disabled', [false]],
-    ['disabled and re-enabled before rendering', [false, true]],
-  ])('closes the side panel list when storage is %s', async (_, changes) => {
-    const { result, click, changeStoragePref } = await renderMain(false, true)
+    ['disabled', true, [false]],
+    ['disabled and re-enabled before rendering', true, [false, true]],
+    ['disabled before rendering as enabled', false, [true, false]],
+  ])('closes the list when storage is %s', async (_, initial, changes) => {
+    const { result, click, changeStoragePref } = await renderMain(
+      false,
+      initial,
+    )
     await click('open list')
     expect(result.getByTestId('conversations-list')).toBeInTheDocument()
 

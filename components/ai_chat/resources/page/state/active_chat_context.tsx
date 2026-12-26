@@ -78,16 +78,11 @@ export function ActiveChatProvider({
   updateSelectedConversationId,
 }: React.PropsWithChildren<ActiveChatContextProps>) {
   const aiChat = useAIChat()
-  const { data: serviceState } = aiChat.api.useState()
-  const { data: serviceStateLoaded } = aiChat.api.useServiceStateLoaded()
   const isGlobalPanel = aiChat.isGlobalPanel
   const [conversationAPI, setConversationAPI] =
     React.useState<BindConversation.ConversationBindings>()
   const [globalConversationId, setGlobalConversationId] =
     React.useState<string>('')
-  const previousStoragePrefEnabled = React.useRef<boolean | undefined>(
-    undefined,
-  )
 
   // Whenever we create a new conversation in global panel mode, that becomes the main conversation.
   React.useEffect(() => {
@@ -153,38 +148,12 @@ export function ActiveChatProvider({
     ],
   )
 
-  const handleStoragePrefChange = React.useCallback(
-    (isStoragePrefEnabled: boolean) => {
-      if (
-        previousStoragePrefEnabled.current === true
-        && !isStoragePrefEnabled
-        && !details.api?.getState.current().temporary
-      ) {
-        details.createNewConversation()
-      }
-      previousStoragePrefEnabled.current = isStoragePrefEnabled
-    },
-    [details],
-  )
-
-  React.useEffect(() => {
-    // The API's initial value is a placeholder, not the user's saved setting.
-    if (!serviceStateLoaded) return
-    handleStoragePrefChange(serviceState.isStoragePrefEnabled)
-  }, [
-    serviceStateLoaded,
-    serviceState.isStoragePrefEnabled,
-    handleStoragePrefChange,
-  ])
-
-  // Rendered state can miss storage being disabled and quickly re-enabled.
-  aiChat.api.useOnStateChanged(
-    (state) => {
-      if (!serviceStateLoaded) return
-      handleStoragePrefChange(state.isStoragePrefEnabled)
-    },
-    [aiChat.api, serviceStateLoaded, handleStoragePrefChange],
-  )
+  aiChat.api.useOnStorageDisabled(() => {
+    // Temporary conversations are never stored, so they aren't deleted.
+    if (!details.api?.getState.current().temporary) {
+      details.createNewConversation()
+    }
+  }, [aiChat.api, details])
 
   // Handle child frame requests we switch to new conversation
   aiChat.api.useRequestNewConversation(() => {

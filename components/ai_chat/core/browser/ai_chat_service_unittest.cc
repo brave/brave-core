@@ -1388,6 +1388,46 @@ TEST_P(AIChatServiceUnitTest, MaybeInitStorage_DisableStoragePref) {
   ExpectConversationsSize(FROM_HERE, 0);
 }
 
+// Live content keeps a closed conversation loaded, but mustn't keep one whose
+// stored data was deleted.
+TEST_P(AIChatServiceUnitTest, DisableStoragePref_DeletesLiveContentChats) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  WaitForSyncBridgeReady();
+
+  NiceMock<MockAssociatedContent> closed_content;
+  closed_content.SetUrl(GURL("https://example.com"));
+  closed_content.SetContentId(1);
+  ConversationHandler* closed_handler =
+      ai_chat_service_->GetOrCreateConversationHandlerForContent(
+          closed_content.content_id(), closed_content.GetWeakPtr());
+  closed_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  const std::string closed_uuid = closed_handler->get_conversation_uuid();
+
+  NiceMock<MockAssociatedContent> open_content;
+  open_content.SetUrl(GURL("https://example2.com"));
+  open_content.SetContentId(2);
+  ConversationHandler* open_handler =
+      ai_chat_service_->GetOrCreateConversationHandlerForContent(
+          open_content.content_id(), open_content.GetWeakPtr());
+  open_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  const std::string open_uuid = open_handler->get_conversation_uuid();
+  auto client = CreateConversationClient(open_handler);
+  ExpectConversationsSize(FROM_HERE, 2u);
+
+  // Re-enabling storage straight away mustn't bring anything back.
+  prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, false);
+  prefs_.SetBoolean(prefs::kBraveChatStorageEnabled, true);
+  EXPECT_FALSE(ai_chat_service_->GetConversation(closed_uuid));
+  EXPECT_TRUE(ai_chat_service_->GetConversation(open_uuid));
+
+  DisconnectConversationClient(client.get());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return !ai_chat_service_->GetConversation(open_uuid); }));
+  ExpectConversationsSize(FROM_HERE, 0u);
+}
+
 TEST_P(AIChatServiceUnitTest, GetConversations_AgainFromLoadCallback) {
   if (IsAIChatHistoryEnabled()) {
     WaitForSyncBridgeReady();

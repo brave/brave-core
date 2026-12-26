@@ -44,49 +44,16 @@ import { stringifyContent } from '../input_box/editable_content'
 function Main() {
   const aiChatContext = useAIChat()
   const conversationContext = useConversation()
-  const { data: serviceState } = aiChatContext.api.useState()
-  const { data: serviceStateLoaded } = aiChatContext.api.useServiceStateLoaded()
   const [isConversationListOpen, setIsConversationsListOpen] =
     React.useState(false)
-  const previousStoragePrefEnabled = React.useRef<boolean | undefined>(
-    undefined,
-  )
   const [isShareDialogOpen, setIsShareDialogOpen] = React.useState(false)
   const [isSharedConversationsDialogOpen, setIsSharedConversationsDialogOpen] =
     React.useState(false)
   const { isDragActive, isDragOver } = conversationContext
 
-  const handleStoragePrefChange = React.useCallback(
-    (isStoragePrefEnabled: boolean) => {
-      if (
-        previousStoragePrefEnabled.current === true
-        && !isStoragePrefEnabled
-      ) {
-        setIsConversationsListOpen(false)
-      }
-      previousStoragePrefEnabled.current = isStoragePrefEnabled
-    },
-    [],
-  )
-
-  React.useEffect(() => {
-    // The API's initial value is a placeholder, not the user's saved setting.
-    if (!serviceStateLoaded) return
-    handleStoragePrefChange(serviceState.isStoragePrefEnabled)
-  }, [
-    serviceStateLoaded,
-    serviceState.isStoragePrefEnabled,
-    handleStoragePrefChange,
-  ])
-
-  // Rendered state can miss storage being disabled and quickly re-enabled.
-  aiChatContext.api.useOnStateChanged(
-    (state) => {
-      if (!serviceStateLoaded) return
-      handleStoragePrefChange(state.isStoragePrefEnabled)
-    },
-    [aiChatContext.api, serviceStateLoaded, handleStoragePrefChange],
-  )
+  aiChatContext.api.useOnStorageDisabled(() => {
+    setIsConversationsListOpen(false)
+  }, [aiChatContext.api])
 
   // Deleting the open conversation, usually from this list, starts a new one.
   // Show it, as starting a new conversation from the list does.

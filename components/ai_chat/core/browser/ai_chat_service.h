@@ -478,6 +478,11 @@ class AIChatService : public KeyedService,
   // std::nullopt if the deletion failed.
   void OnDataDeletedForDisabledStorage(
       std::optional<base::flat_set<GURL>> deleted_workspace_urls);
+  // Deletes the in-memory copies of stored conversations when storage is
+  // disabled. Those with a connected client are deleted once it disconnects.
+  void DeleteConversationsForDisabledStorage();
+  // Deletes conversation |id| unless a client is connected to it.
+  void DeleteConversationIfClosed(const std::string& id);
   mojom::ServiceStatePtr BuildState();
   void OnStateChanged();
   void OnSkillsChanged();
@@ -633,6 +638,10 @@ class AIChatService : public KeyedService,
   // choice before the tools are registered there, and the dedicated agent
   // profile registers the tools without offering a choice.
   bool content_agent_user_selectable_ = false;
+
+  // Conversations that were open when storage was disabled, to delete when
+  // their last client disconnects, even if they have live content.
+  base::flat_set<std::string> conversations_to_delete_when_closed_;
 
   // Background task runner for the database and sync bridge. Created
   // synchronously the first time MaybeInitStorage() succeeds so that a

@@ -7,6 +7,7 @@ import * as Mojom from '../../common/mojom'
 import {
   Closable,
   createInterfaceApi,
+  event,
   state,
   eventsFor,
   endpointsFor,
@@ -169,8 +170,6 @@ export default function createAIChatApi(
         isContentAgentUserSelectable: false,
       }),
 
-      serviceStateLoaded: state<boolean>(false),
-
       // no intial data so we know when the value has been received
       // (undefined until the service responds) to avoid flash
       // of different layout.
@@ -209,6 +208,10 @@ export default function createAIChatApi(
 
     // Events are subscribable data and offer an easy hook to wrap the subscription
     events: {
+      // Disabling storage deletes the stored conversations. Rendered state can
+      // miss it, e.g. if storage is re-enabled before the next render.
+      onStorageDisabled: event<[], []>(() => {}),
+
       // Provide a partial implementation of a receiver,
       // and eventsFor will optionally generate events
       // that are create as subscribables in the API.
@@ -224,7 +227,11 @@ export default function createAIChatApi(
             [uuid: string]: Mojom.ConversationGenerationState
           }) {},
           onStateChanged: (state) => {
+            const wasStorageEnabled = api.state.current().isStoragePrefEnabled
             api.state.update(state)
+            if (wasStorageEnabled && !state.isStoragePrefEnabled) {
+              api.emitEvent('onStorageDisabled', [])
+            }
           },
           onSkillsChanged: (skills) => {
             api.getSkills.update(skills)

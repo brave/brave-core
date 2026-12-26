@@ -299,13 +299,14 @@ describe('ActiveChatProvider routing — global panel mode', () => {
 
 describe('ActiveChatProvider routing — sidebar (non-global panel) mode', () => {
   it.each([
-    ['disabled', [false]],
-    ['disabled and re-enabled before rendering', [false, true]],
-  ])('starts a new conversation when storage is %s', async (_, changes) => {
+    ['disabled', true, [false]],
+    ['disabled and re-enabled before rendering', true, [false, true]],
+    ['disabled before rendering as enabled', false, [true, false]],
+  ])('starts a new chat when storage is %s', async (_, initial, changes) => {
     const { detailsRef, changeStoragePref } = await renderProvider({
       isGlobalPanel: false,
       selectedConversationId: 'standalone-uuid',
-      storageEnabled: true,
+      storageEnabled: initial,
     })
 
     mockedBind.newConversation.mockClear()
@@ -319,6 +320,20 @@ describe('ActiveChatProvider routing — sidebar (non-global panel) mode', () =>
     expect(detailsRef.current!.api).toBe(
       mockedBind.newConversation.mock.results[0].value.api,
     )
+  })
+
+  it('keeps a temporary conversation when storage is disabled', async () => {
+    const { detailsRef, changeStoragePref } = await renderProvider({
+      isGlobalPanel: false,
+      selectedConversationId: 'standalone-uuid',
+      storageEnabled: true,
+    })
+    act(() => detailsRef.current!.api.getState.update({ temporary: true }))
+
+    mockedBind.newConversation.mockClear()
+    changeStoragePref(false)
+
+    expect(mockedBind.newConversation).not.toHaveBeenCalled()
   })
 
   it('keeps the conversation when storage is enabled', async () => {

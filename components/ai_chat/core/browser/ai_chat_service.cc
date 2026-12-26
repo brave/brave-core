@@ -470,6 +470,7 @@ void AIChatService::DeleteConversations(std::optional<base::Time> begin_time,
     conversation_handlers_.clear();
     conversations_.clear();
     content_conversations_.clear();
+    conversations_to_delete_when_closed_.clear();
     if (!std::exchange(conversation_generation_state_, {}).empty()) {
       NotifyConversationGenerationStateChanged();
     }
@@ -617,6 +618,7 @@ void AIChatService::MaybeInitStorage() {
       ai_chat_db.AsyncCall(&AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls)
           .Then(base::BindOnce(&AIChatService::OnDataDeletedForDisabledStorage,
                                weak_ptr_factory_.GetWeakPtr()));
+      DeleteConversationsForDisabledStorage();
     }
   }
   OnStateChanged();
@@ -646,6 +648,41 @@ void AIChatService::OnOsCryptAsyncReady(
   }
 
   MaybeDeleteUnreferencedStoredWorkspaces();
+}
+
+void AIChatService::DeleteConversationsForDisabledStorage() {
+  std::vector<std::string> closed_conversations;
+  for (const auto& [uuid, conversation] : conversations_) {
+    // Only conversations with content are stored, and never temporary ones.
+    if (!conversation->has_content || conversation->temporary) {
+      continue;
+    }
+    const auto* handler = base::FindOrNull(conversation_handlers_, uuid);
+    if (handler && (*handler)->IsAnyClientConnected()) {
+      conversations_to_delete_when_closed_.insert(uuid);
+    } else {
+      closed_conversations.push_back(uuid);
+    }
+  }
+  if (closed_conversations.empty()) {
+    return;
+  }
+
+  base::flat_set<GURL> workspace_urls;
+  for (const auto& uuid : closed_conversations) {
+    base::flat_set<GURL> urls = DeleteConversationWithoutNotifyingList(uuid);
+    workspace_urls.insert(urls.begin(), urls.end());
+  }
+  OnConversationListChanged();
+  DeleteWorkspacesIfUnreferenced(std::move(workspace_urls));
+}
+
+void AIChatService::DeleteConversationIfClosed(const std::string& id) {
+  const auto* handler = base::FindOrNull(conversation_handlers_, id);
+  if (!handler || (*handler)->IsAnyClientConnected()) {
+    return;
+  }
+  DeleteConversation(id);
 }
 
 void AIChatService::OnDataDeletedForDisabledStorage(
@@ -1024,6 +1061,7 @@ void AIChatService::OnAllConversationsDeleted(
 base::flat_set<GURL> AIChatService::DeleteConversationWithoutNotifyingList(
     const std::string& id) {
   base::flat_set<GURL> workspace_urls = GetWorkspaceUrlsForConversation(id);
+  conversations_to_delete_when_closed_.erase(id);
   if (auto node = conversation_handlers_.extract(id)) {
     conversation_observations_.RemoveObservation(node.mapped().get());
     if (ai_chat_metrics_) {
@@ -1610,6 +1648,16 @@ void AIChatService::OnClientConnectionChanged(ConversationHandler* handler) {
   if (ai_chat_metrics_ != nullptr && !handler->IsAnyClientConnected()) {
     ai_chat_metrics_->RecordConversationUnload(
         handler->get_conversation_uuid());
+  }
+  if (!handler->IsAnyClientConnected() &&
+      conversations_to_delete_when_closed_.contains(
+          handler->get_conversation_uuid())) {
+    // Posted as the handler is still notifying its observers.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&AIChatService::DeleteConversationIfClosed,
+                                  weak_ptr_factory_.GetWeakPtr(),
+                                  handler->get_conversation_uuid()));
+    return;
   }
   QueueMaybeUnloadConversation(handler);
 }
