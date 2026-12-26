@@ -551,6 +551,8 @@ source_set("hd_keyring") {
     "secp256k1_hd_keyring.h",
     "solana_keyring.cc",
     "solana_keyring.h",
+    "zcash/zcash_hardware_keyring.cc",
+    "zcash/zcash_hardware_keyring.h",
     "zcash/zcash_keyring.cc",
     "zcash/zcash_keyring.h",
   ]
@@ -859,6 +861,7 @@ source_set("unit_tests") {
     "zcash/v5_zcash_serializer_unittest.cc",
     "zcash/v6_zcash_serializer_unittest.cc",
     "zcash/zcash_grpc_utils_unittest.cc",
+    "zcash/zcash_hardware_keyring_unittest.cc",
     "zcash/zcash_keyring_unittest.cc",
     "zcash/zcash_resolve_transaction_status_task_unittest.cc",
     "zcash/zcash_serializer_utils_unittest.cc",

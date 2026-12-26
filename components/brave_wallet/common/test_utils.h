@@ -91,6 +91,8 @@ inline constexpr mojom::KeyringId kAllKeyrings[] = {
     mojom::KeyringId::kPolkadotTestnet,
     mojom::KeyringId::kPolkadotImport,
     mojom::KeyringId::kPolkadotImportTestnet,
+    mojom::KeyringId::kZCashHardware,
+    mojom::KeyringId::kZCashHardwareTestnet,
 };
 
 // Change calling test's hardcoded value only after it has adequate testing for

@@ -55,6 +55,7 @@
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/solana_keyring.h"
 #include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_hardware_keyring.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 #include "brave/components/brave_wallet/common/bitcoin_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -154,13 +155,11 @@ void SerializeHardwareAccounts(const std::string& device_id,
     mojom::HardwareVendor hardware_vendor = mojom::HardwareVendor::kLedger;
     const std::string* hardware_value = dict.FindString(kHardwareVendor);
     if (hardware_value) {
-      if (*hardware_value == kLedgerPrefValue) {
-        hardware_vendor = mojom::HardwareVendor::kLedger;
-      } else if (*hardware_value == kTrezorPrefValue) {
-        hardware_vendor = mojom::HardwareVendor::kTrezor;
-      } else {
+      auto parsed_vendor = HardwareVendorFromPrefString(*hardware_value);
+      if (!parsed_vendor) {
         continue;
       }
+      hardware_vendor = *parsed_vendor;
     }
 
     std::string name;
@@ -1342,6 +1341,14 @@ void KeyringService::CreateKeyrings(const KeyringSeed& keyring_seed) {
     zcash_hd_testnet_keyring_ = std::make_unique<ZCashKeyring>(
         keyring_seed.seed, KeyringId::kZCashTestnet, is_address_allowed);
   }
+  if (IsKeyringEnabled(KeyringId::kZCashHardware)) {
+    zcash_hardware_mainnet_keyring_ =
+        std::make_unique<ZCashHardwareKeyring>(KeyringId::kZCashHardware);
+  }
+  if (IsKeyringEnabled(KeyringId::kZCashHardwareTestnet)) {
+    zcash_hardware_testnet_keyring_ = std::make_unique<ZCashHardwareKeyring>(
+        KeyringId::kZCashHardwareTestnet);
+  }
 
   if (IsKeyringEnabled(KeyringId::kCardanoMainnet)) {
     cardano_hd_mainnet_keyring_ = std::make_unique<CardanoHDKeyring>(
@@ -1390,6 +1397,8 @@ void KeyringService::ClearKeyrings() {
 
   zcash_hd_mainnet_keyring_.reset();
   zcash_hd_testnet_keyring_.reset();
+  zcash_hardware_mainnet_keyring_.reset();
+  zcash_hardware_testnet_keyring_.reset();
 
   cardano_hd_mainnet_keyring_.reset();
   cardano_hd_testnet_keyring_.reset();
@@ -1486,6 +1495,18 @@ BitcoinImportKeyring* KeyringService::GetKeyring(
     mojom::KeyringId keyring_id) const {
   for (auto* keyring : {bitcoin_import_mainnet_keyring_.get(),
                         bitcoin_import_testnet_keyring_.get()}) {
+    if (keyring && keyring->keyring_id() == keyring_id) {
+      return keyring;
+    }
+  }
+  return nullptr;
+}
+
+template <>
+ZCashHardwareKeyring* KeyringService::GetKeyring(
+    mojom::KeyringId keyring_id) const {
+  for (auto* keyring : {zcash_hardware_mainnet_keyring_.get(),
+                        zcash_hardware_testnet_keyring_.get()}) {
     if (keyring && keyring->keyring_id() == keyring_id) {
       return keyring;
     }
@@ -1637,6 +1658,29 @@ void KeyringService::LoadAccountsFromPrefs(mojom::KeyringId keyring_id) {
       CHECK(hardware_account_info.bitcoin_xpub);
       keyring->AddAccount(hardware_account_info.account_index,
                           *hardware_account_info.bitcoin_xpub);
+    }
+    return;
+  }
+
+  if (IsZCashHardwareKeyring(keyring_id)) {
+    auto* keyring = GetKeyring<ZCashHardwareKeyring>(keyring_id);
+    CHECK(keyring);
+    for (const auto& hardware_account_info :
+         GetHardwareAccountsForKeyring(profile_prefs_, keyring_id)) {
+      // Prefs are untrusted. `FromValue` already drops entries without a
+      // well-formed FVK; skip anything that still fails to load instead of
+      // crashing the browser on unlock.
+      // `GetHardwareAccountsForKeyring` already dropped entries with a
+      // malformed FVK, a non-Keystone vendor, or a duplicate index/FVK, so a
+      // failure here is not expected; skip it rather than crash on unlock.
+      auto fvk = hardware_account_info.zcash_orchard_fvk
+                     ? ZCashHardwareKeyring::DecodeFullViewKeyHex(
+                           *hardware_account_info.zcash_orchard_fvk)
+                     : std::nullopt;
+      if (!fvk ||
+          !keyring->AddAccount(hardware_account_info.account_index, *fvk)) {
+        continue;
+      }
     }
     return;
   }
@@ -2496,6 +2540,12 @@ std::vector<mojom::AccountInfoPtr> KeyringService::GetHardwareAccountsSync(
   }
 
   if (IsZCashKeyring(keyring_id)) {
+    if (IsZCashHardwareKeyring(keyring_id)) {
+      for (auto& hardware_account :
+           GetHardwareAccountsForKeyring(profile_prefs_, keyring_id)) {
+        accounts.push_back(hardware_account.MakeAccountInfo());
+      }
+    }
     return accounts;
   }
 
@@ -2548,12 +2598,15 @@ std::vector<mojom::AccountInfoPtr> KeyringService::AddHardwareAccountsSync(
     }
 
     mojom::KeyringId keyring_id = info->keyring_id;
-    DCHECK(info->hardware_vendor == mojom::HardwareVendor::kLedger ||
-           info->hardware_vendor == mojom::HardwareVendor::kTrezor);
+    // Index-based hardware keyrings (Bitcoin xpub, Zcash FVK) are keyed by
+    // account index and have their own add methods. Never store their key
+    // material as an address-keyed dictionary key here.
+    if (IsBitcoinHardwareKeyring(keyring_id) ||
+        IsZCashHardwareKeyring(keyring_id)) {
+      continue;
+    }
     std::string hardware_vendor_string =
-        info->hardware_vendor == mojom::HardwareVendor::kLedger
-            ? kLedgerPrefValue
-            : kTrezorPrefValue;
+        HardwareVendorToPrefString(info->hardware_vendor);
     const std::string& device_id = info->device_id;
 
     base::DictValue hw_account;
@@ -2629,6 +2682,56 @@ mojom::AccountInfoPtr KeyringService::AddBitcoinHardwareAccountSync(
   return account_info;
 }
 
+mojom::AccountInfoPtr KeyringService::AddZCashHardwareAccountSync(
+    mojom::HardwareWalletAccountPtr info) {
+  if (!IsWalletCreatedSync() || IsLockedSync() || !info ||
+      !IsZCashHardwareKeyring(info->keyring_id)) {
+    return nullptr;
+  }
+
+  // Keystone is the only supported Zcash hardware / viewing-key vendor in
+  // PR 1.
+  if (info->hardware_vendor != mojom::HardwareVendor::kKeystone) {
+    return nullptr;
+  }
+
+  auto* keyring = GetKeyring<ZCashHardwareKeyring>(info->keyring_id);
+  if (!keyring) {
+    return nullptr;
+  }
+
+  // Validate before allocating an index so a rejected import (bad vendor,
+  // malformed FVK, or an FVK already imported into this keyring) leaves prefs
+  // and the next-account index unchanged. The FVK is decoded exactly once.
+  auto fvk = ZCashHardwareKeyring::DecodeFullViewKeyHex(info->address);
+  if (!fvk || keyring->HasFullViewKey(*fvk)) {
+    return nullptr;
+  }
+
+  uint32_t account_index =
+      GenerateNextAccountIndex(profile_prefs_, info->keyring_id);
+
+  if (!keyring->AddAccount(account_index, *fvk)) {
+    return nullptr;
+  }
+
+  HardwareAccountInfo hardware_account_info(
+      info->keyring_id, account_index, info->name, info->hardware_vendor,
+      info->derivation_path, info->device_id);
+  // Store the canonical (upper-case) hex encoding of the decoded FVK.
+  // Note: like a Bitcoin xpub, the FVK is viewing material kept in the
+  // plaintext `kBraveWalletKeyrings` prefs; it reveals all shielded activity
+  // of the account.
+  hardware_account_info.zcash_orchard_fvk = base::HexEncode(*fvk);
+  AddHardwareAccountToPrefs(profile_prefs_, hardware_account_info);
+
+  NotifyAccountsChanged();
+  auto account_info = hardware_account_info.MakeAccountInfo();
+  NotifyAccountsAdded(*account_info);
+
+  return account_info;
+}
+
 bool KeyringService::RemoveHardwareAccountInternal(
     const mojom::AccountId& account_id) {
   if (IsBitcoinHardwareKeyring(account_id.keyring_id)) {
@@ -2637,6 +2740,29 @@ bool KeyringService::RemoveHardwareAccountInternal(
       if (!keyring->RemoveAccount(account_id.account_index)) {
         return false;
       }
+    }
+
+    RemoveHardwareAccountFromPrefs(profile_prefs_, account_id);
+
+    NotifyAccountsChanged();
+    return true;
+  }
+
+  if (IsZCashHardwareKeyring(account_id.keyring_id)) {
+    // Prefs are the source of truth for removal: an entry that was listed
+    // from prefs but not loaded into memory must still be removable.
+    bool removed_in_memory = false;
+    if (auto* keyring =
+            GetKeyring<ZCashHardwareKeyring>(account_id.keyring_id)) {
+      removed_in_memory = keyring->RemoveAccount(account_id.account_index);
+    }
+    const bool in_prefs = std::ranges::any_of(
+        GetHardwareAccountsForKeyring(profile_prefs_, account_id.keyring_id),
+        [&](const HardwareAccountInfo& account) {
+          return account_id == *account.GetAccountId();
+        });
+    if (!removed_in_memory && !in_prefs) {
+      return false;
     }
 
     RemoveHardwareAccountFromPrefs(profile_prefs_, account_id);
@@ -3102,19 +3228,17 @@ bool KeyringService::SetHardwareAccountNameInternal(
     const std::string& name) {
   DCHECK(!name.empty());
 
-  if (IsBitcoinHardwareKeyring(account_id.keyring_id)) {
-    auto accounts =
-        GetHardwareAccountsForKeyring(profile_prefs_, account_id.keyring_id);
-    for (auto& account : accounts) {
-      if (account_id == *account.GetAccountId()) {
-        account.account_name = name;
-        SetHardwareAccountsForKeyring(profile_prefs_, account_id.keyring_id,
-                                      accounts);
-        NotifyAccountsChanged();
-        return true;
-      }
+  if (IsBitcoinHardwareKeyring(account_id.keyring_id) ||
+      IsZCashHardwareKeyring(account_id.keyring_id)) {
+    if (!UpdateHardwareAccountInPrefs(
+            profile_prefs_, account_id,
+            [&](HardwareAccountInfo& account) {
+              account.account_name = name;
+            })) {
+      return false;
     }
-    return false;
+    NotifyAccountsChanged();
+    return true;
   }
 
   ScopedDictPrefUpdate keyrings_update(profile_prefs_, kBraveWalletKeyrings);
@@ -3356,6 +3480,14 @@ std::optional<OrchardAddrRawPart> KeyringService::GetOrchardRawBytes(
 
 std::optional<OrchardFullViewKey> KeyringService::GetOrchardFullViewKey(
     const mojom::AccountIdPtr& account_id) {
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    auto* hw_keyring = GetKeyring<ZCashHardwareKeyring>(account_id->keyring_id);
+    if (!hw_keyring) {
+      return std::nullopt;
+    }
+    return hw_keyring->GetOrchardFullViewKey(account_id->account_index);
+  }
+
   auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
   if (!zcash_keyring) {
     return std::nullopt;
@@ -3366,6 +3498,14 @@ std::optional<OrchardFullViewKey> KeyringService::GetOrchardFullViewKey(
 
 std::optional<OrchardSpendingKey> KeyringService::GetOrchardSpendingKey(
     const mojom::AccountIdPtr& account_id) {
+  // Watch-only / air-gapped hardware accounts never hold a spending key.
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    auto* hw_keyring = GetKeyring<ZCashHardwareKeyring>(account_id->keyring_id);
+    return hw_keyring ? hw_keyring->GetOrchardSpendingKey(
+                            account_id->account_index)
+                      : std::nullopt;
+  }
+
   auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
   if (!zcash_keyring) {
     return std::nullopt;
@@ -3621,6 +3761,18 @@ bool KeyringService::SetZCashAccountBirthday(
     mojom::ZCashAccountShieldBirthdayPtr account_birthday) {
   CHECK(IsZCashAccount(account_id));
 
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    if (!UpdateHardwareAccountInPrefs(
+            profile_prefs_, *account_id, [&](HardwareAccountInfo& account) {
+              account.zcash_account_birthday = {account_birthday->value,
+                                                account_birthday->hash};
+            })) {
+      return false;
+    }
+    NotifyAccountsChanged();
+    return true;
+  }
+
   ScopedDictPrefUpdate keyrings_update(profile_prefs_, kBraveWalletKeyrings);
   base::ListValue& account_metas = GetListPrefForKeyringUpdate(
       keyrings_update, kAccountMetas, account_id->keyring_id);
@@ -3645,6 +3797,13 @@ bool KeyringService::GetZCashIronwoodSyncStateReset(
     const mojom::AccountIdPtr& account_id) {
   CHECK(IsZCashAccount(account_id));
 
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    auto hw_account_info =
+        FindHardwareAccountInPrefs(profile_prefs_, *account_id);
+    return hw_account_info &&
+           hw_account_info->zcash_ironwood_sync_state_reset;
+  }
+
   for (const auto& derived_account_info :
        GetDerivedAccountsForKeyring(profile_prefs_, account_id->keyring_id)) {
     if (account_id == derived_account_info.GetAccountId()) {
@@ -3658,6 +3817,17 @@ bool KeyringService::SetZCashIronwoodSyncStateReset(
     const mojom::AccountIdPtr& account_id,
     bool value) {
   CHECK(IsZCashAccount(account_id));
+
+  if (IsZCashHardwareKeyring(account_id->keyring_id)) {
+    if (!UpdateHardwareAccountInPrefs(
+            profile_prefs_, *account_id, [&](HardwareAccountInfo& account) {
+              account.zcash_ironwood_sync_state_reset = value;
+            })) {
+      return false;
+    }
+    NotifyAccountsChanged();
+    return true;
+  }
 
   ScopedDictPrefUpdate keyrings_update(profile_prefs_, kBraveWalletKeyrings);
   base::ListValue& account_metas = GetListPrefForKeyringUpdate(
@@ -3854,6 +4024,40 @@ mojom::ZCashAccountInfoPtr KeyringService::GetZCashAccountInfo(
   CHECK(IsZCashAccount(account_id));
 
   auto keyring_id = account_id->keyring_id;
+
+  if (IsZCashHardwareKeyring(keyring_id)) {
+    auto* hw_keyring = GetKeyring<ZCashHardwareKeyring>(keyring_id);
+    if (!hw_keyring ||
+        !hw_keyring->GetOrchardFullViewKey(account_id->account_index)) {
+      return {};
+    }
+    if (auto hw_account_info =
+            FindHardwareAccountInPrefs(profile_prefs_, *account_id)) {
+      auto result = mojom::ZCashAccountInfo::New();
+      // PR 1 does not derive transparent receivers for viewing-key accounts
+      // (transparent keys are not part of an Orchard FVK). The transparent
+      // address fields stay non-nullable in `brave_wallet.mojom` because the
+      // wallet UI reads `.addressString` without a null check, so fill them
+      // with empty placeholders. Consumers must test them with
+      // `HasTransparentAddress()`; an empty `address_string` means "no
+      // transparent address".
+      result->next_transparent_receive_address = mojom::ZCashAddress::New(
+          std::string(), mojom::ZCashKeyId::New(account_id->account_index,
+                                                kBitcoinReceiveIndex, 0));
+      result->next_transparent_change_address = mojom::ZCashAddress::New(
+          std::string(),
+          mojom::ZCashKeyId::New(account_id->account_index, kBitcoinChangeIndex,
+                                 0));
+      if (hw_account_info->zcash_account_birthday) {
+        result->account_shield_birthday =
+            mojom::ZCashAccountShieldBirthday::New(
+                hw_account_info->zcash_account_birthday->first,
+                hw_account_info->zcash_account_birthday->second);
+      }
+      return result;
+    }
+    return {};
+  }
 
   auto* zcash_keyring = GetKeyring<ZCashKeyring>(keyring_id);
   if (!zcash_keyring) {

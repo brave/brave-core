@@ -57,6 +57,7 @@ class PolkadotImportKeyring;
 class PolkadotKeyring;
 class SolanaKeyring;
 class SolanaProviderImplUnitTest;
+class ZCashHardwareKeyring;
 class ZCashKeyring;
 struct KeyringSeed;
 
@@ -180,6 +181,11 @@ class KeyringService : public mojom::KeyringService {
       mojom::HardwareWalletAccountPtr info,
       AddBitcoinHardwareAccountCallback callback) override;
   mojom::AccountInfoPtr AddBitcoinHardwareAccountSync(
+      mojom::HardwareWalletAccountPtr info);
+  // Browser-process only in PR 1 (deliberately not a Mojo method): the raw
+  // hex FVK is not structurally validated yet, so no renderer IPC may reach
+  // it before PR 2 validates inside the import.
+  mojom::AccountInfoPtr AddZCashHardwareAccountSync(
       mojom::HardwareWalletAccountPtr info);
   void RemoveAccount(mojom::AccountIdPtr account_id,
                      const std::string& password,
@@ -538,6 +544,8 @@ class KeyringService : public mojom::KeyringService {
 
   std::unique_ptr<ZCashKeyring> zcash_hd_mainnet_keyring_;
   std::unique_ptr<ZCashKeyring> zcash_hd_testnet_keyring_;
+  std::unique_ptr<ZCashHardwareKeyring> zcash_hardware_mainnet_keyring_;
+  std::unique_ptr<ZCashHardwareKeyring> zcash_hardware_testnet_keyring_;
 
   std::unique_ptr<CardanoHDKeyring> cardano_hd_mainnet_keyring_;
   std::unique_ptr<CardanoHDKeyring> cardano_hd_testnet_keyring_;
