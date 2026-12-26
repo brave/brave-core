@@ -10,6 +10,7 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { clearAllDataForTesting } from '$web-common/api'
 import { MockContext } from '../../state/mock_context'
 import * as Mojom from '../../../common/mojom'
+import { defaultServiceState } from '../../api/mock_interfaces'
 import Main from './index'
 
 // The real header opens the conversations list from a menu; a plain button is
@@ -39,19 +40,24 @@ jest.mock('../conversations_list', () => ({
   ),
 }))
 
-async function renderMain(isStandalone: boolean) {
+async function renderMain(isStandalone: boolean, storageEnabled = false) {
   const reportConversationIsVisible = jest.fn()
   const conversationUIObserverRef: {
     current?: Mojom.ConversationUIInterface
   } = {}
+  const serviceObserverRef: { current?: Mojom.ServiceObserverInterface } = {}
   let result: ReturnType<typeof render>
   await act(async () => {
     result = render(
       <MockContext
         initialState={{
           isStandalone,
-          serviceState: { hasAcceptedAgreement: true },
+          serviceState: {
+            hasAcceptedAgreement: true,
+            isStoragePrefEnabled: storageEnabled,
+          },
         }}
+        serviceObserverRef={serviceObserverRef}
         conversationHandler={{ reportConversationIsVisible }}
         conversationUIObserverRef={conversationUIObserverRef}
       >
@@ -67,6 +73,16 @@ async function renderMain(isStandalone: boolean) {
     result: result!,
     reportConversationIsVisible,
     click,
+    // Sends every change before React can render any of them.
+    changeStoragePref: (...changes: boolean[]) =>
+      act(() => {
+        for (const isStoragePrefEnabled of changes) {
+          serviceObserverRef.current!.onStateChanged({
+            ...defaultServiceState,
+            isStoragePrefEnabled,
+          })
+        }
+      }),
     conversationUIObserverRef,
   }
 }
@@ -84,6 +100,21 @@ describe('Main', () => {
     act(() => {
       conversationUIObserverRef.current!.onConversationDeleted()
     })
+
+    await waitFor(() => {
+      expect(result.queryByTestId('conversations-list')).not.toBeInTheDocument()
+    })
+  })
+
+  it.each([
+    ['disabled', [false]],
+    ['disabled and re-enabled before rendering', [false, true]],
+  ])('closes the side panel list when storage is %s', async (_, changes) => {
+    const { result, click, changeStoragePref } = await renderMain(false, true)
+    await click('open list')
+    expect(result.getByTestId('conversations-list')).toBeInTheDocument()
+
+    changeStoragePref(...changes)
 
     await waitFor(() => {
       expect(result.queryByTestId('conversations-list')).not.toBeInTheDocument()

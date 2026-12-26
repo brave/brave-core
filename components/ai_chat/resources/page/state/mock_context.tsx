@@ -37,6 +37,10 @@ export interface MockContextProps {
   dictationHandler?: Partial<Mojom.DictationHandlerInterface>
   conversationHandler?: Partial<Mojom.ConversationHandlerInterface>
 
+  // Receives the observer the browser pushes service events to, so tests can
+  // simulate them.
+  serviceObserverRef?: { current?: Mojom.ServiceObserverInterface }
+
   // Receives the observer the browser pushes conversation events to, so tests
   // can simulate them.
   conversationUIObserverRef?: { current?: Mojom.ConversationUIInterface }
@@ -128,6 +132,7 @@ export function MockContext(props: MockContextProps) {
     dictationHandler,
     initialState = {},
     aiChatOverrides,
+    serviceObserverRef,
     conversationHandler,
     conversationUIObserverRef,
     conversationOverrides,
@@ -156,6 +161,10 @@ export function MockContext(props: MockContextProps) {
       mockMetrics,
       mockDictationHandler,
     )
+
+    if (serviceObserverRef) {
+      serviceObserverRef.current = api.serviceObserver
+    }
 
     return api
   })

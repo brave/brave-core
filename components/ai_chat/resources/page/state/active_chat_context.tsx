@@ -153,19 +153,37 @@ export function ActiveChatProvider({
     ],
   )
 
+  const handleStoragePrefChange = React.useCallback(
+    (isStoragePrefEnabled: boolean) => {
+      if (
+        previousStoragePrefEnabled.current === true
+        && !isStoragePrefEnabled
+      ) {
+        details.createNewConversation()
+      }
+      previousStoragePrefEnabled.current = isStoragePrefEnabled
+    },
+    [details],
+  )
+
   React.useEffect(() => {
     // The API's initial value is a placeholder, not the user's saved setting.
     if (!serviceStateLoaded) return
+    handleStoragePrefChange(serviceState.isStoragePrefEnabled)
+  }, [
+    serviceStateLoaded,
+    serviceState.isStoragePrefEnabled,
+    handleStoragePrefChange,
+  ])
 
-    if (
-      previousStoragePrefEnabled.current === true
-      && !serviceState.isStoragePrefEnabled
-    ) {
-      details.createNewConversation()
-    }
-
-    previousStoragePrefEnabled.current = serviceState.isStoragePrefEnabled
-  }, [serviceStateLoaded, serviceState.isStoragePrefEnabled, details])
+  // Rendered state can miss storage being disabled and quickly re-enabled.
+  aiChat.api.useOnStateChanged(
+    (state) => {
+      if (!serviceStateLoaded) return
+      handleStoragePrefChange(state.isStoragePrefEnabled)
+    },
+    [aiChat.api, serviceStateLoaded, handleStoragePrefChange],
+  )
 
   // Handle child frame requests we switch to new conversation
   aiChat.api.useRequestNewConversation(() => {
