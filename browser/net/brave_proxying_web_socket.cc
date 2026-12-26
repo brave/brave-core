@@ -17,6 +17,7 @@
 #include "brave/components/constants/network_constants.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "net/cookies/site_for_cookies.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
@@ -274,8 +275,17 @@ void BraveProxyingWebSocket<T>::OnAuthRequired(
     return;
   }
 
-  proxy_auth_handler_->OnAuthRequired(auth_info, headers, remote_endpoint,
-                                      std::move(callback));
+  // The network service can challenge us even when Chrome didn't install
+  // an auth handler. Cancel authentication in that case or on disconnect.
+  if (!proxy_auth_handler_) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
+  proxy_auth_handler_->OnAuthRequired(
+      auth_info, headers, remote_endpoint,
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
+                                                  std::nullopt));
 }
 
 template <template <typename> class T>
