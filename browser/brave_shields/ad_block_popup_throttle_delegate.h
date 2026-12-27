@@ -10,7 +10,6 @@
 
 #include "brave/components/brave_shields/content/browser/ad_block_popup_navigation_throttle.h"
 #include "content/public/browser/weak_document_ptr.h"
-#include "url/origin.h"
 
 namespace brave_shields {
 
@@ -28,7 +27,7 @@ class AdBlockPopupThrottleDelegate
   void PrepareRetry(const AdBlockPopupOpener& opener,
                     content::NavigationHandle& handle) override;
   void OnPopupBlocked(content::WeakDocumentPtr opener,
-                      const url::Origin& blocked_origin) override;
+                      content::NavigationHandle& handle) override;
 
  private:
   struct Retry;

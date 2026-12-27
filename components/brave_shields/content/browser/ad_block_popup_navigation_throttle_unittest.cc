@@ -29,7 +29,6 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
-#include "url/origin.h"
 
 namespace brave_shields {
 
@@ -39,7 +38,8 @@ class TestDelegate : public AdBlockPopupNavigationThrottle::Delegate {
  public:
   void PrepareRetry(const AdBlockPopupOpener&,
                     content::NavigationHandle&) override {}
-  void OnPopupBlocked(content::WeakDocumentPtr, const url::Origin&) override {}
+  void OnPopupBlocked(content::WeakDocumentPtr,
+                      content::NavigationHandle&) override {}
 };
 
 }  // namespace

@@ -54,10 +54,10 @@ class AdBlockPopupNavigationThrottle : public content::NavigationThrottle {
     virtual void PrepareRetry(const AdBlockPopupOpener& opener,
                               content::NavigationHandle& handle) = 0;
 
-    // Reports the matching origin before cancellation and popup closure,
-    // even if no retry was prepared. May destroy the throttle.
+    // Reports the match before cancellation and popup closure, even if no
+    // retry was prepared. May destroy the throttle.
     virtual void OnPopupBlocked(content::WeakDocumentPtr opener,
-                                const url::Origin& blocked_origin) = 0;
+                                content::NavigationHandle& handle) = 0;
   };
 
   AdBlockPopupNavigationThrottle(content::NavigationThrottleRegistry& registry,

@@ -43,14 +43,18 @@
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/global_routing_id.h"
+#include "content/public/browser/initiator_navigation_state.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/hit_test_region_observer.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
 #include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -313,6 +317,12 @@ class AdBlockPopupTestBase : public AdBlockServiceTest {
                         const std::string& rel = "",
                         const std::string& target = "_blank") {
     NavigateToURL(Url("a.com"));
+    AddLink(url, rel, target);
+  }
+
+  void AddLink(const GURL& url,
+               const std::string& rel,
+               const std::string& target) {
     ASSERT_TRUE(
         content::ExecJs(web_contents(), content::JsReplace(R"(
           // Match page coordinates to input coordinates on Android.
@@ -974,21 +984,172 @@ IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ClickedLinkRedirect) {
   EXPECT_FALSE(WasRequested("b.com"));
 }
 
-// A popup that loads a page and then navigates itself is checked again.
+// The retry belongs to the popup's document, even after its tab is gone.
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ReopenSelfNavigation) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup,domain=a.com");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  auto* popup = OpenPopup(opener, Url("b.com"));
+  ASSERT_TRUE(popup);
+  const auto token = popup->GetPrimaryMainFrame()->GetGlobalFrameToken();
+  const auto target = Url("c.com");
+  content::ExecuteScriptAsyncWithoutUserGesture(
+      popup, content::JsReplace("location.replace($1)", target));
+  ASSERT_TRUE(WaitForBlocked(popup));
+  EXPECT_FALSE(WasRequested("c.com"));
+  ASSERT_EQ(target, LastBlockedPopupUrl(opener));
+
+  class RetryObserver : public content::TestNavigationObserver {
+   public:
+    using TestNavigationObserver::TestNavigationObserver;
+
+    void NavigationOfInterestDidFinish(
+        content::NavigationHandle* handle) override {
+      EXPECT_TRUE(handle->GetInitiatorNavigationState());
+      EXPECT_TRUE(handle->IsRendererInitiated());
+    }
+  };
+  RetryObserver navigation(target);
+  navigation.StartWatchingNewWebContents();
+  auto* reopened = ReopenBlockedPopup();
+  ASSERT_TRUE(reopened);
+  ASSERT_EQ(target, reopened->GetLastCommittedURL());
+  navigation.Wait();
+  EXPECT_EQ(url::Origin::Create(Url("b.com")),
+            navigation.last_initiator_origin());
+  ASSERT_TRUE(navigation.last_initiator_frame_token());
+  EXPECT_EQ(token, content::GlobalRenderFrameHostToken(
+                       navigation.last_initiator_process_id(),
+                       *navigation.last_initiator_frame_token()));
+  EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+  EXPECT_EQ(true, content::EvalJs(reopened, "window.opener === null"));
+  EXPECT_EQ("", content::EvalJs(reopened, "document.referrer"));
+  const auto requests = RequestsFor(target);
+  ASSERT_EQ(1u, requests.size());
+  EXPECT_EQ(net::test_server::METHOD_GET, requests[0].method);
+  EXPECT_TRUE(requests[0].referrer.empty());
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, ReopenLinkClickedInsidePopup) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  auto* popup = OpenPopup(opener, Url("b.com"));
+  ASSERT_TRUE(popup);
+  ASSERT_TRUE(content::WaitForLoadStop(popup));
+  ASSERT_EQ(popup, web_contents());
+  const auto target = Url("c.com");
+  ASSERT_NO_FATAL_FAILURE(AddLink(target, "", "_self"));
+  content::WebContentsDestroyedWatcher closed(popup);
+  Click("link");
+  closed.Wait();
+  EXPECT_FALSE(WasRequested("c.com"));
+  ASSERT_EQ(target, LastBlockedPopupUrl(opener));
+  auto* reopened = ReopenBlockedPopup();
+  ASSERT_TRUE(reopened);
+  EXPECT_EQ(target, reopened->GetLastCommittedURL());
+  EXPECT_EQ(1u, RequestsFor(target).size());
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest,
+                       SelfNavigationWithoutOpenerHasNoRetry) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  auto* popup = OpenPopup(opener, Url("b.com"));
+  ASSERT_TRUE(popup);
+  ASSERT_TRUE(content::ExecJs(popup, "window.opener = null;"));
+  EXPECT_TRUE(NavigatesItselfIsBlocked(popup, Url("c.com")));
+  EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+  EXPECT_FALSE(WasRequested("c.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, RedirectedSelfNavigationHasNoRetry) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  EXPECT_TRUE(NavigatesItselfIsBlocked(OpenPopup(opener, Url("b.com")),
+                                       RedirectUrl("d.com", "c.com")));
+  EXPECT_TRUE(WasRequested("d.com"));
+  EXPECT_FALSE(WasRequested("c.com"));
+  EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest,
+                       SandboxedPopupHasNoSelfNavigationRetry) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  // Keep a non-opaque origin so only the sandbox rules out a retry.
+  const auto url = embedded_test_server()->GetURL(
+      "b.com",
+      "/set-header?Content-Security-Policy: sandbox allow-scripts "
+      "allow-same-origin");
+  auto* popup = OpenPopup(opener, url);
+  ASSERT_TRUE(popup);
+  ASSERT_FALSE(popup->GetPrimaryMainFrame()->GetLastCommittedOrigin().opaque());
+  EXPECT_TRUE(NavigatesItselfIsBlocked(popup, Url("c.com")));
+  EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+  EXPECT_FALSE(WasRequested("c.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, PopupSubframeCannotQueueRetry) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  auto* popup = OpenPopup(opener, Url("b.com"));
+  ASSERT_TRUE(popup);
+  ASSERT_EQ(popup, web_contents());
+  auto* child = AddFrame(Url("b.com"), "");
+  ASSERT_TRUE(child);
+  content::ExecuteScriptAsync(
+      child, content::JsReplace("top.location = $1", Url("c.com")));
+  EXPECT_TRUE(WaitForBlocked(popup));
+  EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+  EXPECT_FALSE(WasRequested("c.com"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, FormInsidePopupHasNoRetry) {
+  UpdateAdBlockInstanceWithRules("||c.com^$popup");
+  NavigateToURL(Url("a.com"));
+  auto* opener = web_contents();
+  for (const auto* method : {"get", "post"}) {
+    SCOPED_TRACE(method);
+    auto* popup = OpenPopup(opener, Url("b.com"));
+    ASSERT_TRUE(popup);
+    content::ExecuteScriptAsync(popup,
+                                content::JsReplace(R"(
+      const form = document.createElement('form');
+      form.action = $1;
+      form.method = $2;
+      document.body.appendChild(form);
+      form.submit();
+    )",
+                                                   Url("c.com"), method));
+    ASSERT_TRUE(WaitForBlocked(popup));
+    EXPECT_TRUE(LastBlockedPopupUrl(opener).is_empty());
+    EXPECT_FALSE(WasRequested("c.com"));
+  }
+}
+
+// Keep query strings and fragments from the popup out of the opener's UI.
 IN_PROC_BROWSER_TEST_F(AdBlockPopupTest, NavigatesItself) {
   UpdateAdBlockInstanceWithRules("||b.com^$popup");
   NavigateToURL(Url("a.com"));
   auto* tab = web_contents();
-  const GURL target = Url("b.com").Resolve("/simple.html?test=value#marker");
-  EXPECT_TRUE(NavigatesItselfIsBlocked(OpenPopup(tab, Url("c.com")), target));
-  EXPECT_FALSE(WasRequested("b.com"));
-  EXPECT_TRUE(LastBlockedPopupUrl(tab).is_empty());
   auto* observer = BraveShieldsWebContentsObserver::FromWebContents(tab);
   ASSERT_TRUE(observer);
-  EXPECT_TRUE(observer->IsBlockedSubresource(
-      url::Origin::Create(target).GetURL().spec()));
-  EXPECT_FALSE(observer->IsBlockedSubresource(target.spec()));
-  EXPECT_FALSE(observer->IsBlockedSubresource(target.GetWithoutRef().spec()));
+  for (const auto* suffix : {"?test=value", "#marker"}) {
+    const GURL target = Url("b.com").Resolve(suffix);
+    SCOPED_TRACE(target);
+    EXPECT_TRUE(NavigatesItselfIsBlocked(OpenPopup(tab, Url("c.com")), target));
+    EXPECT_FALSE(WasRequested("b.com"));
+    EXPECT_TRUE(LastBlockedPopupUrl(tab).is_empty());
+    EXPECT_TRUE(observer->IsBlockedSubresource(
+        url::Origin::Create(target).GetURL().spec()));
+    EXPECT_FALSE(observer->IsBlockedSubresource(target.spec()));
+    EXPECT_FALSE(observer->IsBlockedSubresource(target.GetWithoutRef().spec()));
+  }
 }
 
 // A blank window is checked when its opener navigates it after it has opened,

@@ -79,6 +79,7 @@ source_set("brave_shields_impl") {
     "//net",
     "//net:net_features",
     "//services/network/public/cpp:cpp_base",
+    "//services/network/public/mojom:mojom_web_sandbox_flags",
     "//third_party/blink/public/common",
   ]
 

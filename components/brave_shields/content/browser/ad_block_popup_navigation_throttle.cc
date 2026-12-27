@@ -257,8 +257,7 @@ void AdBlockPopupNavigationThrottle::OnShouldBlock(bool should_block) {
     delegate_->PrepareRetry(opener_, handle);
   }
   auto weak_this = weak_ptr_factory_.GetWeakPtr();
-  delegate_->OnPopupBlocked(opener_.document,
-                            url::Origin::Create(handle.GetURL()));
+  delegate_->OnPopupBlocked(opener_.document, handle);
   if (!weak_this) {
     return;
   }
