@@ -1,0 +1,18 @@
+diff --git a/third_party/blink/renderer/modules/video_rvfc/video_frame_callback_requester_impl.cc b/third_party/blink/renderer/modules/video_rvfc/video_frame_callback_requester_impl.cc
+index ac891cb7eefc5b7ddb00dc97b54c33aa8f1d9ef9..d08efdbe8e053fdc69a876c943405acb680967c0 100644
+--- a/third_party/blink/renderer/modules/video_rvfc/video_frame_callback_requester_impl.cc
++++ b/third_party/blink/renderer/modules/video_rvfc/video_frame_callback_requester_impl.cc
+@@ -393,11 +393,11 @@ double VideoFrameCallbackRequesterImpl::GetCoarseClampedTimeInSeconds(
+   // stricter.
+   static_assert(
+       kCoarseResolution >=
+-          base::Microseconds(TimeClamper::kCoarseResolutionMicroseconds),
++          base::Microseconds(TimeClamper::kCoarseResolutionMicroseconds_ChromiumImpl),
+       "kCoarseResolution should be at least as coarse as other clock "
+       "resolutions");
+ 
+-  return time.FloorToMultiple(kCoarseResolution).InSecondsF();
++  return time.FloorToMultiple(base::Microseconds(TimeClamper::CoarseResolutionMicroseconds())).InSecondsF();
+ }
+ 
+ int VideoFrameCallbackRequesterImpl::requestVideoFrameCallback(

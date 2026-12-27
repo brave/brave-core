@@ -1,0 +1,15 @@
+diff --git a/third_party/blink/common/performance/time_clamper.cc b/third_party/blink/common/performance/time_clamper.cc
+index 642fc75b0ea25a6eec0198e2e2028c933392cb49..2b9f3e7ff4778cd114a481d5ad564ea5fb125742 100644
+--- a/third_party/blink/common/performance/time_clamper.cc
++++ b/third_party/blink/common/performance/time_clamper.cc
+@@ -41,8 +41,8 @@ base::TimeDelta TimeClamper::ClampTimeResolution(
+   // Determine resolution based on the context's cross-origin isolation
+   // capability. https://w3c.github.io/hr-time/#dfn-coarsen-time
+   int resolution = cross_origin_isolated_capability
+-                       ? kFineResolutionMicroseconds
+-                       : kCoarseResolutionMicroseconds;
++                       ? FineResolutionMicroseconds()
++                       : CoarseResolutionMicroseconds();
+ 
+   // Clamped the time based on the resolution.
+   int64_t clamped_time = time_lower_digits - time_lower_digits % resolution;

@@ -1,0 +1,27 @@
+diff --git a/third_party/blink/public/common/performance/time_clamper.h b/third_party/blink/public/common/performance/time_clamper.h
+index 11d67404f35c26d711e4349febbfa9e6468b7e71..13d494560d11baf4e1521000228d70ad770afc49 100644
+--- a/third_party/blink/public/common/performance/time_clamper.h
++++ b/third_party/blink/public/common/performance/time_clamper.h
+@@ -16,8 +16,8 @@ namespace blink {
+ 
+ class BLINK_COMMON_EXPORT TimeClamper {
+  public:
+-  static constexpr int kCoarseResolutionMicroseconds = 100;
+-  static constexpr int kFineResolutionMicroseconds = 5;
++  static constexpr int kCoarseResolutionMicroseconds_ChromiumImpl = 100;
++  static constexpr int kFineResolutionMicroseconds_ChromiumImpl = 5;
+ 
+   TimeClamper();
+   TimeClamper(const TimeClamper&) = delete;
+@@ -35,6 +35,11 @@ class BLINK_COMMON_EXPORT TimeClamper {
+       base::TimeDelta time,
+       bool cross_origin_isolated_capability) const;
+ 
++  static int CoarseResolutionMicroseconds();
++  static int FineResolutionMicroseconds();
++  static double MaybeRoundMilliseconds(double value);
++  static base::TimeDelta MaybeRoundTimeDelta(base::TimeDelta value);
++
+  private:
+   inline double ThresholdFor(int64_t clamped_time, int resolution) const;
+   static inline double ToDouble(uint64_t value);

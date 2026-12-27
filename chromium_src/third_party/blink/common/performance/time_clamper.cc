@@ -5,17 +5,11 @@
 
 #include "third_party/blink/public/common/performance/time_clamper.h"
 
-#define kFineResolutionMicroseconds FineResolutionMicroseconds()
-#define kCoarseResolutionMicroseconds CoarseResolutionMicroseconds()
-
-#include <third_party/blink/common/performance/time_clamper.cc>
-
-#undef kFineResolutionMicroseconds
-#undef kCoarseResolutionMicroseconds
-
 #include "base/feature_list.h"
 #include "base/time/time.h"
 #include "third_party/blink/public/common/features.h"
+
+#include <third_party/blink/common/performance/time_clamper.cc>
 
 namespace blink {
 

@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Clamp to Brave's clock resolution.
+
+      With `kBraveRoundTimeStamps` on, both resolutions are Brave's 1ms.
+    regex:
+      re_pattern:
+        '(int resolution =
+        cross_origin_isolated_capability\s*\?\s*)kFineResolutionMicroseconds(\s*:\s*)kCoarseResolutionMicroseconds;'
+      replace: '\1FineResolutionMicroseconds()\2CoarseResolutionMicroseconds();'

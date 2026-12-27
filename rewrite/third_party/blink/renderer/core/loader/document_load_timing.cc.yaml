@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include what the rounding below needs.
+    add_include:
+      header:
+        - third_party/blink/public/common/performance/time_clamper.h
+
+  - description: |
+      Round document times when `kBraveRoundTimeStamps` is on.
+    after_function_impl:
+      function_name: DocumentLoadTiming::MonotonicTimeToZeroBasedDocumentTime
+      result_var: document_time
+      code: |-
+        return TimeClamper::MaybeRoundTimeDelta(document_time);
