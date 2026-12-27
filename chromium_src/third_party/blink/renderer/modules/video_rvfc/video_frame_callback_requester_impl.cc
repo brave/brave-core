@@ -6,7 +6,7 @@
 #include "third_party/blink/renderer/modules/video_rvfc/video_frame_callback_requester_impl.h"
 
 #include "third_party/abseil-cpp/absl/container/internal/layout.h"
-#include "third_party/blink/renderer/core/timing/time_clamper.h"
+#include "third_party/blink/public/common/performance/time_clamper.h"
 
 #define FloorToMultiple(X) \
   FloorToMultiple(         \

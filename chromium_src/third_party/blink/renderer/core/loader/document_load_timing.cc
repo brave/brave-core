@@ -12,7 +12,7 @@
 
 #undef MonotonicTimeToZeroBasedDocumentTime
 
-#include "third_party/blink/renderer/core/timing/time_clamper.h"
+#include "third_party/blink/public/common/performance/time_clamper.h"
 
 namespace blink {
 
