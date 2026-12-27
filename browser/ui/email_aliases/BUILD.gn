@@ -25,6 +25,7 @@ source_set("email_aliases") {
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/webui",
     "//components/autofill/content/browser",
+    "//components/autofill/core/common",
     "//ui/web_dialogs",
   ]
 }
