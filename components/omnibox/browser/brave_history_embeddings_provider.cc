@@ -122,7 +122,7 @@ AutocompleteMatch BraveHistoryEmbeddingsProvider::CreateMatch(
   match.destination_url = scored_url_row.row.url();
 
   match.description =
-      AutocompleteMatch::SanitizeString(scored_url_row.row.title());
+      AutocompleteInput::SanitizeString(scored_url_row.row.title());
   match.description_class = ClassifyTermMatches(
       FindTermMatches(input_.text(), match.description),
       match.description.size(), ACMatchClassification::MATCH,
