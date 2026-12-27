@@ -282,6 +282,9 @@ void TorProfileManager::InitTorProfileUserPrefs(Profile* profile) {
     pref_service->SetBoolean(prefs::kHttpsOnlyModeEnabled, true);
   }
 
+  // Disable link pings (`<a ping>`) in Tor windows, like Tor Browser does.
+  pref_service->SetBoolean(prefs::kEnableHyperlinkAuditing, false);
+
   // Disable the automatic translate bubble in Tor because we currently don't
   // support extensions in Tor mode and users cannot disable this through
   // settings page for Tor windows.
