@@ -136,4 +136,8 @@ grd_message_replacements = {
       ''',
         ),
     ],
+    'version_ui_strings.grdp': [
+        ('IDS_VERSION_UI_COPY_LABEL', 'Copy version details'),
+        ('IDS_VERSION_UI_COPY_NOTICE', 'Copied version details to clipboard'),
+    ],
 }

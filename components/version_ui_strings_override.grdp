@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<grit-part>
+  <if expr="is_macosx or is_linux">
+    </if>
+  <if expr="is_macosx">
+    </if>
+  <if expr="is_macosx or is_win or is_linux">
+    </if>
+  <if expr="is_win">
+    </if>
+  <if expr="is_android">
+    </if>
+  <if expr="is_chromeos">
+    </if>
+  <message name="IDS_VERSION_UI_COPY_LABEL" desc="label for the button to copy the version string">Copy version details</message>
+  <message name="IDS_VERSION_UI_COPY_NOTICE" desc="text to be read by a screenreader when the version string is done being copied">Copied version details to clipboard</message>
+  <if expr="is_win">
+    </if>
+</grit-part>
