@@ -43,6 +43,7 @@ class BraveTabStripCollection : public TabStripCollection {
   // Sets the delegate used to override tab strip collection behaviors.
   // Ownership of the |delegate| is transferred to the BraveTabStripCollection.
   void SetDelegate(std::unique_ptr<BraveTabStripCollectionDelegate> delegate);
+  BraveTabStripCollectionDelegate* delegate() { return delegate_.get(); }
 
   // Exposes APIs for delegate to override behaviors ---------------------------
   // Theses methods do what TabStripCollection does on behalf of the delegate,

@@ -6,10 +6,16 @@
 #ifndef BRAVE_BROWSER_UI_TABS_BRAVE_TREE_TAB_STRIP_COLLECTION_DELEGATE_H_
 #define BRAVE_BROWSER_UI_TABS_BRAVE_TREE_TAB_STRIP_COLLECTION_DELEGATE_H_
 
+#include <memory>
+#include <optional>
 #include <set>
+#include <utility>
+#include <vector>
 
+#include "base/auto_reset.h"
 #include "base/containers/flat_set.h"
 #include "base/types/expected.h"
+#include "brave/browser/ui/tabs/tree_tab_drag_hint.h"
 #include "brave/components/tabs/public/brave_tab_strip_collection_delegate.h"
 
 class TreeTabModel;
@@ -70,7 +76,20 @@ class BraveTreeTabStripCollectionDelegate
   void DidAttachTreeTabNodeSubtree(
       tabs::TreeTabNodeTabCollection& subtree_root) override;
 
+  // Sets the nesting hint consumed by MoveTabsRecursive() calls while the
+  // returned object is alive. The hint is reset when it goes out of scope.
+  [[nodiscard]] base::AutoReset<std::optional<TreeTabDragTarget>>
+  SetPendingDragTargetForScope(TreeTabDragTarget target);
+
  private:
+  // Tries to insert |moving_collections| according to |pending_drag_target_|.
+  // Returns false without touching |moving_collections| if there's no pending
+  // drag target. |destination_index| is an index after the moving tabs were
+  // removed.
+  bool MaybeInsertWithDragTarget(
+      std::vector<std::unique_ptr<tabs::TabCollection>>& moving_collections,
+      size_t destination_index);
+
   // Tries to add the tab to the same tree as the opener. Returns base::ok(void)
   // if successful, base::unexpected(tabs::ScopedTab) so that the tab can be
   // reused from the caller
@@ -249,6 +268,13 @@ class BraveTreeTabStripCollectionDelegate
                 const std::set<tabs::TabInterface*>& split_tab_set,
                 size_t destination_index);
 
+  // Returns the collection and the index in it to insert the moving tabs at
+  // for |drag_target|. |destination_index| is the same as in
+  // MaybeInsertWithDragTarget().
+  std::pair<tabs::TabCollection*, size_t> GetDragTargetInsertionPoint(
+      const TreeTabDragTarget& drag_target,
+      size_t destination_index);
+
   // Unpins a split from pinned: wraps the split in a tree node and attaches to
   // the unpinned collection at index 0 for a later MoveTabsRecursive pass.
   void UnpinSplit(tabs::TabInterface* moving_tab) const;
@@ -288,6 +314,8 @@ class BraveTreeTabStripCollectionDelegate
 
   bool in_destruction_ = false;
   bool handling_pinned_state_inconsistency_ = false;
+
+  std::optional<TreeTabDragTarget> pending_drag_target_;
 
   base::WeakPtr<TreeTabModel> tree_tab_model_;
 };
