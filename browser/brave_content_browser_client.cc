@@ -1448,7 +1448,7 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     if (auto* proxy =
             BraveProxyingURLLoaderFactory<base::WeakPtr>::MaybeProxyRequest(
                 browser_context, frame, factory_builder, type,
-                request_initiator, isolation_info, navigation_id,
+                request_initiator, isolation_info,
                 navigation_response_task_runner)) {
       set_bypass_redirect_checks =
           base::BindOnce(&BraveProxyingURLLoaderFactory<
@@ -1461,7 +1461,7 @@ void BraveContentBrowserClient::WillCreateURLLoaderFactory(
     if (auto* proxy = BraveProxyingURLLoaderFactory<
             std::shared_ptr>::MaybeProxyRequest(  // nocheck
             browser_context, frame, factory_builder, type, request_initiator,
-            isolation_info, navigation_id, navigation_response_task_runner)) {
+            isolation_info, navigation_response_task_runner)) {
       set_bypass_redirect_checks = base::BindOnce(
           &BraveProxyingURLLoaderFactory<
               std::shared_ptr>::set_bypass_redirect_checks,  // nocheck
