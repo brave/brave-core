@@ -75,7 +75,8 @@ bool BypassAppliesTo(const NavigationHandle& handle, const GURL& new_url) {
   const auto* target = static_cast<const BypassRedirectChecksTarget*>(
       handle.GetUserData(BypassRedirectChecksTarget::kUserDataKey));
   // Without a target the bypass was set by upstream code, which binds it to
-  // nothing.
+  // nothing. A target still binds a bypass that upstream code sets after it,
+  // before the redirect it was set for arrives, so that case fails closed.
   return !target || target->url() == new_url;
 }
 

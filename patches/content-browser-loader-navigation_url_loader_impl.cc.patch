@@ -1,5 +1,5 @@
 diff --git a/content/browser/loader/navigation_url_loader_impl.cc b/content/browser/loader/navigation_url_loader_impl.cc
-index 1110b9199a818b9df30df540026817e538b8e750..fe3a3e5861a4e7709f3b9b88b220dece3521565f 100644
+index 1110b9199a818b9df30df540026817e538b8e750..eb54f03e171a857fe15fcf1891382f970f1f23e0 100644
 --- a/content/browser/loader/navigation_url_loader_impl.cc
 +++ b/content/browser/loader/navigation_url_loader_impl.cc
 @@ -700,7 +700,9 @@ void NavigationURLLoaderImpl::Start() {
@@ -13,7 +13,17 @@ index 1110b9199a818b9df30df540026817e538b8e750..fe3a3e5861a4e7709f3b9b88b220dece
        FrameTreeNode* frame_tree_node =
            FrameTreeNode::GloballyFindByID(frame_tree_node_id_);
        CHECK(frame_tree_node);
-@@ -2283,6 +2285,13 @@ NavigationURLLoaderImpl::CreateTerminalNonNetworkLoaderFactory(
+@@ -1675,7 +1677,8 @@ void NavigationURLLoaderImpl::OnReceiveRedirect(
+                 frame_tree_node->navigation_request()) {
+           if (nav_request->GetNavigationId() == request_info_->navigation_id) {
+             bypass_redirect_checks =
+-                nav_request->ConsumeBypassRedirectChecksForNextRedirect();
++                nav_request->ConsumeBypassRedirectChecksForRedirectTo(
++                    redirect_info.new_url);
+           }
+         }
+       }
+@@ -2283,6 +2286,13 @@ NavigationURLLoaderImpl::CreateTerminalNonNetworkLoaderFactory(
      return factory_from_client;
    }
  

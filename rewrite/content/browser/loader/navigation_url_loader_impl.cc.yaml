@@ -47,8 +47,7 @@ substitutions:
 
       See NavigationHandle::SetBypassRedirectChecksForNextRedirectTo().
     regex:
-      re_pattern: |-
-        nav_request->ConsumeBypassRedirectChecksForNextRedirect\(\)
+      pattern: 'ConsumeBypassRedirectChecksForNextRedirect()'
       replace: |-
-        nav_request->ConsumeBypassRedirectChecksForRedirectTo(
+        ConsumeBypassRedirectChecksForRedirectTo(
                             redirect_info.new_url)

@@ -1,17 +1,31 @@
 diff --git a/content/public/browser/navigation_handle.h b/content/public/browser/navigation_handle.h
-index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..965f98e1fd2aaae9119e2caf0b3cdfdeaa7ecfb4 100644
+index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..4664c220484273a730dba548f7520d4beaade3bc 100644
 --- a/content/public/browser/navigation_handle.h
 +++ b/content/public/browser/navigation_handle.h
-@@ -993,6 +993,18 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
+@@ -993,6 +993,32 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
    // Returns true if the next redirect should bypass redirect checks, and resets
    // the flag to false.
    virtual bool ConsumeBypassRedirectChecksForNextRedirect() = 0;
 +
-+  // Returns true if the next redirect should bypass redirect checks,
-+  // leaving the flag set for `ConsumeBypassRedirectChecksForNextRedirect`.
++  // Returns true if the next redirect, to `new_url`, should bypass
++  // redirect checks, leaving the flag set for
++  // `ConsumeBypassRedirectChecksForRedirectTo`.
 +  static bool HasBypassRedirectChecksForNextRedirect(
 +      FrameTreeNodeId frame_tree_node_id,
-+      int64_t navigation_id);
++      int64_t navigation_id,
++      const GURL& new_url);
++
++  // Like `SetBypassRedirectChecksForNextRedirect`, but only for a
++  // redirect to `new_url`.
++  static void SetBypassRedirectChecksForNextRedirectTo(
++      FrameTreeNodeId frame_tree_node_id,
++      int64_t navigation_id,
++      const GURL& new_url);
++
++  // `ConsumeBypassRedirectChecksForNextRedirect` for a redirect to
++  // `new_url`. A bypass set for a different URL with
++  // `SetBypassRedirectChecksForNextRedirectTo` does not apply.
++  bool ConsumeBypassRedirectChecksForRedirectTo(const GURL& new_url);
 +
 +  // Whether the navigation moves to a new browsing context group because of
 +  // its page transition (typed, bookmark or search), as opposed to COOP, a

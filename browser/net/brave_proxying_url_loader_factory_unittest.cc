@@ -523,10 +523,18 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   EXPECT_FALSE(
       handle->ConsumeBypassRedirectChecksForRedirectTo(authorized_url));
 
-  // A bypass set by upstream code is not bound to a URL, and a target left
-  // from an earlier bypass must not restrict it.
+  // With no target of ours stored, a bypass set by upstream code is not bound
+  // to a URL.
   handle->SetBypassRedirectChecksForNextRedirect(true);
   EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForRedirectTo(other_url));
+
+  // A target whose redirect never reached the loader still binds a bypass that
+  // upstream code sets before the next redirect. This fails closed.
+  content::NavigationHandle::SetBypassRedirectChecksForNextRedirectTo(
+      main_rfh()->GetFrameTreeNodeId(), handle->GetNavigationId(),
+      authorized_url);
+  handle->SetBypassRedirectChecksForNextRedirect(true);
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForRedirectTo(other_url));
 }
 
 // An inner proxy's redirect to an unsafe URL must still be blocked when the
