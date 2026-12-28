@@ -5,11 +5,14 @@
 
 substitutions:
   - description: |-
-      Keep Linux without a platform location provider.
+      Keep Linux without a platform location provider to avoid crashes.
 
-      Brave defaults `kLocationProviderManagerParam` to `kPlatformOnly`, which
-      on Linux selects `LocationProviderLinuxPortal`, whose D-Bus calls on the
-      session bus CHECKed off the bus origin thread (crbug.com/537480522).
+      When `kLocationProviderManagerParam` is `kPlatformOnly` on Linux, this
+      selects `LocationProviderLinuxPortal`. It issues D-Bus calls from the
+      geolocation thread, but the session bus's origin thread is the UI thread,
+      leading to a crash in CHECK of `dbus::Bus::AssertOnOriginThread()`.
+
+      This is an upstream bug; see crbug.com/537480522 for related work.
     preempt_function_impl:
       function_name: NewSystemLocationProvider
       return_if: '/* DISABLES CODE */ (true)'

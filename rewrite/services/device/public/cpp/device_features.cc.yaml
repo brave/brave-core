@@ -27,6 +27,19 @@ substitutions:
       return_if: '/* DISABLES CODE */ (true)'
       return_value: 'false'
 
+  - description: |-
+      Default the location provider manager to `kPlatformOnly` on macOS.
+
+      Upstream picks `kHybridPlatform`, which falls back to the network
+      location provider when Wi-Fi is off. We want the platform provider only,
+      as it was before the cr153 lift.
+    count: 1
+    regex:
+      re_pattern:
+        '(IS_MAC\)\nconst
+        base::FeatureParam<[^;]*?LocationProviderManagerMode::)kHybridPlatform,'
+      replace: '\1kPlatformOnly,'
+
   - description: 'Ship kSensorsAllowAskBlockPermissionModel enabled.'
     set_feature_flag_default_state:
       feature_name: kSensorsAllowAskBlockPermissionModel

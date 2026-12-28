@@ -410,9 +410,15 @@ TEST(FeatureDefaultsTest, EnabledBlinkRuntimeEnabledFeatures) {
 
 TEST(FeatureDefaultsTest, DefaultFeatureParameters) {
 #if !BUILDFLAG(IS_ANDROID)
-  EXPECT_EQ(features::kLocationProviderManagerParam.default_value,
+#if BUILDFLAG(IS_LINUX)
+  // Linux has no usable platform provider yet, so it uses the network one.
+  EXPECT_EQ(features::GetLocationProviderManagerMode(),
+            device::mojom::LocationProviderManagerMode::kNetworkOnly);
+#else
+  EXPECT_EQ(features::GetLocationProviderManagerMode(),
             device::mojom::LocationProviderManagerMode::kPlatformOnly);
-#endif
+#endif  // BUILDFLAG(IS_LINUX)
+#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 // This feature flag is not exposed in a header file, so we must explicitly test
