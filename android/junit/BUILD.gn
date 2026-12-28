@@ -334,7 +334,10 @@ if (is_android) {
       "src/org/chromium/chrome/browser/app_icon/BraveAppIconManagerTest.java",
     ]
 
-    deps = [ "//chrome/android/junit:chrome_junit_tests_helper" ]
+    deps = [
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/android/intents:java",
+    ]
   }
 
   robolectric_library(
@@ -565,7 +568,10 @@ if (is_android) {
       "src/org/chromium/chrome/browser/multiwindow/BraveLauncherAliasTest.java",
     ]
 
-    deps = [ "//chrome/android/junit:chrome_junit_tests_helper" ]
+    deps = [
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/android/intents:java",
+    ]
   }
 
   robolectric_library("brave_multiwindow_junit_test_utils") {

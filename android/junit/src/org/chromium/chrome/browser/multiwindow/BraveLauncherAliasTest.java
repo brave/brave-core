@@ -17,29 +17,19 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.base.test.BaseRobolectricTestRunner;
-import org.chromium.chrome.browser.ActivityUtils;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
+import org.chromium.chrome.browser.app_icon.BraveAppIconManager;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 
-import java.util.List;
+import java.util.Set;
 
 /** Tasks opened from Brave's launcher aliases must count as tabbed browser tasks. */
 @RunWith(BaseRobolectricTestRunner.class)
 public class BraveLauncherAliasTest {
-    // The aliases declared in brave/android/java/AndroidManifest.xml.
-    private static final List<String> LAUNCHER_ALIASES =
-            List.of(
-                    "org.chromium.chrome.browser.ThreeDLauncherAlias",
-                    "org.chromium.chrome.browser.EightiesLauncherAlias",
-                    "org.chromium.chrome.browser.AquaLauncherAlias",
-                    "org.chromium.chrome.browser.BatLauncherAlias",
-                    "org.chromium.chrome.browser.HoloLauncherAlias",
-                    "org.chromium.chrome.browser.NeonLauncherAlias",
-                    "org.chromium.chrome.browser.NetscapeLauncherAlias",
-                    "org.chromium.chrome.browser.OriginLightLauncherAlias",
-                    "org.chromium.chrome.browser.OriginDarkLauncherAlias",
-                    "org.chromium.chrome.browser.SupernovaLauncherAlias",
-                    "org.chromium.chrome.browser.TerminalLauncherAlias",
-                    "org.chromium.chrome.browser.WindowsLauncherAlias");
+    // Taken from BraveAppIconManager so that a new icon is covered, including by the name-shape
+    // check the BrowserIntentUtils plaster relies on.
+    private static final Set<String> LAUNCHER_ALIASES =
+            BraveAppIconManager.setOfWithBraveLauncherAliases();
 
     @Test
     public void aliasesAreTabbedModeComponents() {
@@ -65,7 +55,7 @@ public class BraveLauncherAliasTest {
     public void aliasComponentsResolveToChromeTabbedActivity() {
         for (String alias : LAUNCHER_ALIASES) {
             Intent intent = new Intent();
-            ActivityUtils.setNonAliasedComponentForMainBrowsingActivity(
+            BrowserIntentUtils.setNonAliasedComponentForMainBrowsingActivity(
                     intent, new ComponentName(ContextUtils.getApplicationContext(), alias));
 
             assertEquals(

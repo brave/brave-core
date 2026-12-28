@@ -11,11 +11,15 @@ substitutions:
       icon reports the alias as its component name. Intents built from it
       should target ChromeTabbedActivity, not an alias that the user may
       disable by choosing another icon.
+
+      This module cannot depend on BraveAppIconManager, so the aliases are
+      recognised by the name shape every one of them has
+      (org.chromium.chrome.browser.<Name>LauncherAlias).
     regex:
       re_pattern: |-
-        (if \(!TextUtils\.equals\(component\.getPackageName\(\), appContext\.getPackageName\(\)\)\) \{\n\s+return;\n\s+\}\n)
-      replace: |
-        \1        if (org.chromium.chrome.browser.app_icon.BraveAppIconManager.isBraveLauncherAlias(component.getClassName())) {
-                    intent.setClass(appContext, ChromeTabbedActivity.class);
-                    return;
-                }
+        (setNonAliasedComponentForMainBrowsingActivity\(.*?if \()(TextUtils\.equals\(component\.getClassName\(\), MAIN_LAUNCHER_ACTIVITY_NAME\))(\) \{)
+      re_flags: [DOTALL]
+      replace: |-
+        \1\2
+                        || (component.getClassName().startsWith("org.chromium.chrome.browser.")
+                                && component.getClassName().endsWith("LauncherAlias"))\3
