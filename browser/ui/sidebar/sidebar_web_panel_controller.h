@@ -11,6 +11,7 @@
 #include "base/memory/weak_ptr.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "components/tabs/public/tab_interface.h"
 
 class BrowserView;
 class BraveMultiContentsView;
@@ -70,6 +71,12 @@ class SidebarWebPanelController : public TabStripModelObserver {
   // Skips unload handlers, so the tab is gone by the time this returns.
   void CloseWebPanelForShutdown();
 
+  // Fills the main pane when a tab removal left it blank with the panel's tab
+  // active. BraveBrowserView::OnActiveTabChanged() calls this after
+  // BrowserView::OnActiveTabChanged(), which is the point where both the
+  // blanking and the skipped refill have already happened.
+  void RefillMainPaneIfBlank();
+
   const SidebarItem& panel_item() const { return panel_item_; }
   const content::WebContents* panel_contents() const {
     return panel_contents_.get();
@@ -100,6 +107,11 @@ class SidebarWebPanelController : public TabStripModelObserver {
   raw_ptr<content::WebContents> panel_contents_ = nullptr;
   sidebar::SidebarItem panel_item_;
   State state_ = State::kClosed;
+
+  // Set by OnTabWillBeRemoved() when the removal may make the panel's tab
+  // active, which would leave the main pane blank. Consumed by
+  // RefillMainPaneIfBlank().
+  tabs::TabHandle pending_main_pane_tab_;
   base::WeakPtrFactory<SidebarWebPanelController> weak_factory_{this};
 };
 

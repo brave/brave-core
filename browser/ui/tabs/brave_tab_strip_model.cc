@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "base/containers/span.h"
@@ -24,6 +25,8 @@
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "components/split_tabs/split_tab_id.h"
+#include "components/tabs/public/tab_collection.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/tabs/public/tab_strip_collection.h"
 #include "components/tabs/public/unpinned_tab_collection.h"
@@ -174,12 +177,50 @@ std::vector<int> BraveTabStripModel::GetTabIndicesForCommandAt(int tab_index) {
   return TabStripModel::GetIndicesForCommand(tab_index);
 }
 
-std::optional<int> BraveTabStripModel::DetermineNewSelectedIndexExcluding(
+tabs::TabInterface* BraveTabStripModel::DetermineReplacementTabExcluding(
     tabs::TabInterface* tab,
     content::WebContents* excluded_contents) const {
-  return DetermineNewSelectedIndex(tab, [this, excluded_contents](int index) {
+  auto is_eligible = [this, excluded_contents](int index) {
     return GetWebContentsAt(index) != excluded_contents;
-  });
+  };
+
+  // The block of tabs that is leaving, as DetermineNewSelectedIndex() sees it.
+  int block_start = GetIndexOfTab(tab);
+  int block_size = 1;
+  std::optional<int> new_index;
+  if (const std::optional<split_tabs::SplitTabId> split = tab->GetSplit()) {
+    // A split leaves as a whole, and the same-collection preference in
+    // DetermineNewSelectedIndex() answers with a split sibling without
+    // consulting the eligibility predicate - so excluding the other halves by
+    // contents would not work. Asking about the split's collection is what
+    // keeps them out of the answer.
+    tabs::TabCollection* collection =
+        contents_data_->GetSplitTabCollection(split.value());
+    block_start = GetIndexOfTab(collection->GetTabAtIndexRecursive(0));
+    block_size = static_cast<int>(collection->TabCountRecursive());
+    new_index = DetermineNewSelectedIndex(collection, is_eligible);
+  } else {
+    new_index = DetermineNewSelectedIndex(tab, is_eligible);
+  }
+
+  if (!new_index.has_value()) {
+    return nullptr;
+  }
+
+  // DetermineNewSelectedIndex() returns an index valid once the block has
+  // actually been removed - this runs before that removal, while the block is
+  // still in the strip, so indices at or after it are still |block_size|
+  // higher than the returned value.
+  const int current_index = new_index.value() >= block_start
+                                ? new_index.value() + block_size
+                                : new_index.value();
+  tabs::TabInterface* replacement = GetTabAtIndex(current_index);
+
+  // The last-resort fallback picks a neighbour without consulting the
+  // eligibility predicate, so it can still land on |excluded_contents| - which
+  // is what happens when the block is everything else in the strip.
+  return replacement->GetContents() == excluded_contents ? nullptr
+                                                         : replacement;
 }
 
 bool BraveTabStripModel::GetAllTabsMuted(

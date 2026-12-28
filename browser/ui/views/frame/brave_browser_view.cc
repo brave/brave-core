@@ -28,6 +28,7 @@
 #include "brave/browser/ui/page_info/features.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -891,6 +892,17 @@ void BraveBrowserView::OnActiveTabChanged(content::WebContents* old_contents,
       IsTabChangeInSplitView(old_contents, new_contents);
 
   BrowserView::OnActiveTabChanged(old_contents, new_contents, index, reason);
+
+  // A removal that makes the panel's tab active leaves the main pane blank:
+  // BrowserView::OnTabDetached() clears it while the panel isn't active yet,
+  // and the panel-active path in BrowserView::OnActiveTabChanged() then skips
+  // refilling it. The guard also keeps GetWebPanelController(), which creates
+  // a controller lazily, out of windows that never opened a panel.
+  if (sidebar::IsWebPanelTab(browser_, new_contents)) {
+    sidebar::SidebarController::From(browser_)
+        ->GetWebPanelController()
+        ->RefillMainPaneIfBlank();
+  }
 
   ObserveBookmarkTabHelper(new_contents);
   active_tab_will_discard_contents_subscription_ = {};

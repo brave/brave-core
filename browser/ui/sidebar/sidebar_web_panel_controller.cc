@@ -274,6 +274,7 @@ void SidebarWebPanelController::CloseWebPanelForShutdown() {
 
 void SidebarWebPanelController::ClearPanelState() {
   state_ = State::kClosed;
+  pending_main_pane_tab_ = tabs::TabHandle::Null();
   GetMultiContentsView()->SetWebPanelContents(nullptr);
   panel_contents_ = nullptr;
   panel_item_ = sidebar::SidebarItem();
@@ -303,23 +304,22 @@ void SidebarWebPanelController::OnTabWillBeRemoved(tabs::TabHandle tab_handle) {
     return;
   }
 
-  // If the panel's tab isn't active, OnActiveTabChanged() already refreshes
-  // the main pane when needed.
-  // OnActveTabChanged() won't be called while the panel tab is active.
-  // And it results in main pane blank so we need to set web contents
-  // in OnTabRemoved() manually.
-  auto* tab_strip_model = browser_view_->browser()->GetTabStripModel();
-  if (tab_strip_model->GetActiveWebContents() != panel_contents_) {
-    return;
-  }
-
   auto* multi_contents_view = GetMultiContentsView();
   auto* main_view = multi_contents_view->GetMainContentsView();
   if (main_view->web_contents() != tab->GetContents()) {
+    // Whatever the main pane shows is staying, so nothing here needs fixing
+    // up. This deliberately leaves |pending_main_pane_tab_| alone: a split is
+    // reported one half at a time, and only the half the main pane shows gets
+    // to decide what replaces it.
     return;
   }
 
-  if (tab->IsSplit() && multi_contents_view->IsInSplitView()) {
+  auto* tab_strip_model = static_cast<BraveTabStripModel*>(
+      browser_view_->browser()->GetTabStripModel());
+  const bool panel_active =
+      tab_strip_model->GetActiveWebContents() == panel_contents_;
+
+  if (panel_active && tab->IsSplit() && multi_contents_view->IsInSplitView()) {
     // |tab| is the split half currently in the main slot, about to be
     // destroyed. BraveBrowserView::OnSplitTabChanged() will collapse the
     // split next via MultiContentsView::CloseSplitView(), which just keeps
@@ -334,23 +334,48 @@ void SidebarWebPanelController::OnTabWillBeRemoved(tabs::TabHandle tab_handle) {
     return;
   }
 
-  std::optional<int> new_index =
-      static_cast<BraveTabStripModel*>(tab_strip_model)
-          ->DetermineNewSelectedIndexExcluding(tab, panel_contents_);
-  content::WebContents* replacement = nullptr;
-  if (new_index.has_value()) {
-    // DetermineNewSelectedIndex() returns an index valid once |tab| has
-    // actually been removed - this fires before that removal, while
-    // |tab_strip_model| still has |tab| in it, so indices at or after
-    // |tab|'s current slot are still one higher than the returned value.
-    const int post_removal_index = new_index.value();
-    const int index = tab_strip_model->GetIndexOfTab(tab);
-    const int current_index = post_removal_index >= index
-                                  ? post_removal_index + 1
-                                  : post_removal_index;
-    replacement = tab_strip_model->GetWebContentsAt(current_index);
+  tabs::TabInterface* replacement =
+      tab_strip_model->DetermineReplacementTabExcluding(tab, panel_contents_);
+
+  if (panel_active) {
+    // OnActveTabChanged() won't be called while the panel tab is active.
+    // And it results in main pane blank so we need to set web contents
+    // in OnTabRemoved() manually.
+    main_view->SetWebContents(replacement ? replacement->GetContents()
+                                          : nullptr);
+    return;
   }
-  main_view->SetWebContents(replacement);
+
+  // |tab| is the active tab, so its removal changes the active tab - and that
+  // can land on the panel: TabDragController::Detach() re-adds the pre-drag
+  // active tab to the selection, so when the panel was active before the drag
+  // it is what survives the removal and becomes active again. Then
+  // BrowserView::OnTabDetached() blanks this pane while the panel still isn't
+  // active, and the panel-active path in BrowserView::OnActiveTabChanged()
+  // leaves it that way. Setting it here would be undone by that blanking, so
+  // just remember the replacement for RefillMainPaneIfBlank().
+  pending_main_pane_tab_ =
+      replacement ? replacement->GetHandle() : tabs::TabHandle::Null();
+}
+
+void SidebarWebPanelController::RefillMainPaneIfBlank() {
+  tabs::TabInterface* replacement =
+      std::exchange(pending_main_pane_tab_, tabs::TabHandle::Null()).Get();
+
+  auto* main_view = GetMultiContentsView()->GetMainContentsView();
+  if (main_view->web_contents()) {
+    return;
+  }
+
+  // Nothing left to show - this window is on its way out, see
+  // DetachingLastTabWithWebPanelClosesWindow.
+  auto* tab_strip_model = browser_view_->browser()->GetTabStripModel();
+  if (!replacement ||
+      tab_strip_model->GetIndexOfTab(replacement) == TabStripModel::kNoTab) {
+    return;
+  }
+
+  main_view->SetWebContents(replacement->GetContents());
 }
 
 }  // namespace sidebar
