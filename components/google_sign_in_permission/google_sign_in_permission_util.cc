@@ -19,6 +19,7 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
+#include "content/public/browser/permission_controller.h"
 #include "content/public/browser/permission_controller_delegate.h"
 #include "content/public/browser/permission_descriptor_util.h"
 #include "content/public/browser/permission_request_description.h"
@@ -120,7 +121,6 @@ blink::mojom::PermissionStatus GetCurrentGoogleSignInPermissionStatus(
 
 void CreateGoogleSignInPermissionRequest(
     bool* defer,
-    content::PermissionControllerDelegate* permission_controller,
     content::RenderFrameHost* rfh,
     const GURL& request_initiator_url,
     base::OnceCallback<void(const std::vector<content::PermissionResult>&)>
@@ -131,14 +131,16 @@ void CreateGoogleSignInPermissionRequest(
   if (defer) {
     *defer = true;
   }
-  permission_controller->RequestPermissionsFromCurrentDocument(
-      rfh,
-      content::PermissionRequestDescription(
-          content::PermissionDescriptorUtil::
-              CreatePermissionDescriptorForPermissionType(
-                  blink::PermissionType::BRAVE_GOOGLE_SIGN_IN),
-          /*user_gesture*/ true),
-      std::move(callback));
+  rfh->GetBrowserContext()
+      ->GetPermissionController()
+      ->RequestPermissionsFromCurrentDocument(
+          rfh,
+          content::PermissionRequestDescription(
+              content::PermissionDescriptorUtil::
+                  CreatePermissionDescriptorForPermissionType(
+                      blink::PermissionType::BRAVE_GOOGLE_SIGN_IN),
+              /*user_gesture*/ true),
+          std::move(callback));
 }
 
 bool GetPermissionAndMaybeCreatePrompt(
@@ -164,8 +166,8 @@ bool GetPermissionAndMaybeCreatePrompt(
 
     case blink::mojom::PermissionStatus::ASK: {
       CreateGoogleSignInPermissionRequest(
-          defer, permission_controller, contents->GetPrimaryMainFrame(),
-          request_initiator_url, std::move(permission_result_callback));
+          defer, contents->GetPrimaryMainFrame(), request_initiator_url,
+          std::move(permission_result_callback));
       return false;
     }
   }
