@@ -491,13 +491,75 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
           net::MutableNetworkTrafficAnnotationTag(),
           loader.BindNewPipeAndPassReceiver(), client.CreateRemote(), nullptr);
 
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  const GURL new_url("https://example.com/redirected");
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForRedirectTo(new_url));
 
-  in_progress_request.AuthorizeBypassRedirectChecks();
+  in_progress_request.AuthorizeBypassRedirectChecks(new_url);
 
-  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForRedirectTo(new_url));
   // Consuming resets the flag until authorized again.
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForRedirectTo(new_url));
+}
+
+// A bypass we authorize for our own internal redirect must not carry over to a
+// redirect elsewhere, e.g. one a service worker produces after answering the
+// navigation in place of our redirect.
+TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
+       AuthorizedBypassOnlyCoversItsRedirectTarget) {
+  auto navigation = content::NavigationSimulator::CreateBrowserInitiated(
+      GURL("https://example.com/"), web_contents());
+  navigation->Start();
+  content::NavigationHandle* handle = navigation->GetNavigationHandle();
+  ASSERT_TRUE(handle);
+
+  const GURL authorized_url("https://example.com/?filtered");
+  const GURL other_url("devtools://devtools/bundled/inspector.html");
+
+  content::NavigationHandle::SetBypassRedirectChecksForNextRedirectTo(
+      main_rfh()->GetFrameTreeNodeId(), handle->GetNavigationId(),
+      authorized_url);
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForRedirectTo(other_url));
+  // The mismatch used up the bypass.
+  EXPECT_FALSE(
+      handle->ConsumeBypassRedirectChecksForRedirectTo(authorized_url));
+
+  // A bypass set by upstream code is not bound to a URL, and a target left
+  // from an earlier bypass must not restrict it.
+  handle->SetBypassRedirectChecksForNextRedirect(true);
+  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForRedirectTo(other_url));
+}
+
+// An inner proxy's redirect to an unsafe URL must still be blocked when the
+// pending bypass was authorized for a different URL.
+TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
+       BlocksUnsafeRedirectWhenBypassIsForAnotherTarget) {
+  const GURL request_url("https://example.com/redirect");
+  const GURL file_url("file:///tmp/test_file.html");
+
+  auto navigation = content::NavigationSimulator::CreateBrowserInitiated(
+      request_url, web_contents());
+  navigation->Start();
+  content::NavigationHandle* handle = navigation->GetNavigationHandle();
+  ASSERT_TRUE(handle);
+
+  AddRedirectResponse(request_url, file_url);
+  auto factory = CreateNavigationFactory(handle->GetNavigationId());
+
+  content::NavigationHandle::SetBypassRedirectChecksForNextRedirectTo(
+      main_rfh()->GetFrameTreeNodeId(), handle->GetNavigationId(),
+      GURL("https://example.com/other"));
+
+  network::TestURLLoaderClient client;
+  mojo::Remote<network::mojom::URLLoader> loader;
+  network::ResourceRequest request;
+  request.url = request_url;
+  factory->CreateLoaderAndStart(loader.BindNewPipeAndPassReceiver(), 1, 0,
+                                request, client.CreateRemote(),
+                                net::MutableNetworkTrafficAnnotationTag());
+  client.RunUntilComplete();
+
+  EXPECT_FALSE(client.has_received_redirect());
+  EXPECT_EQ(net::ERR_UNSAFE_REDIRECT, client.completion_status().error_code);
 }
 
 }  // namespace

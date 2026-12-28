@@ -41,3 +41,14 @@ substitutions:
                       frame_tree_node, url)) {
             return webui;
           }
+
+  - description: |-
+      Only honour a Brave-authorized redirect check bypass for its target.
+
+      See NavigationHandle::SetBypassRedirectChecksForNextRedirectTo().
+    regex:
+      re_pattern: |-
+        nav_request->ConsumeBypassRedirectChecksForNextRedirect\(\)
+      replace: |-
+        nav_request->ConsumeBypassRedirectChecksForRedirectTo(
+                            redirect_info.new_url)

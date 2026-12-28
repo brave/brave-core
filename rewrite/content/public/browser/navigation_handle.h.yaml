@@ -20,11 +20,37 @@ substitutions:
       class_name: NavigationHandle
       code: |-
 
-        // Returns true if the next redirect should bypass redirect checks,
-        // leaving the flag set for `ConsumeBypassRedirectChecksForNextRedirect`.
+        // Returns true if the next redirect, to `new_url`, should bypass
+        // redirect checks, leaving the flag set for
+        // `ConsumeBypassRedirectChecksForRedirectTo`.
         static bool HasBypassRedirectChecksForNextRedirect(
             FrameTreeNodeId frame_tree_node_id,
-            int64_t navigation_id);
+            int64_t navigation_id,
+            const GURL& new_url);
+
+  - description: |
+      Bind a Brave-authorized redirect check bypass to its redirect target.
+
+      Brave's internal redirects authorize the navigation's next redirect to
+      skip redirect checks. That redirect may never reach
+      `NavigationURLLoaderImpl`, e.g. when a service worker answers the
+      navigation instead, which would leave the bypass for whatever redirect
+      comes next. Recording the target limits it to the redirect Brave made.
+    add_to_public:
+      class_name: NavigationHandle
+      code: |-
+
+        // Like `SetBypassRedirectChecksForNextRedirect`, but only for a
+        // redirect to `new_url`.
+        static void SetBypassRedirectChecksForNextRedirectTo(
+            FrameTreeNodeId frame_tree_node_id,
+            int64_t navigation_id,
+            const GURL& new_url);
+
+        // `ConsumeBypassRedirectChecksForNextRedirect` for a redirect to
+        // `new_url`. A bypass set for a different URL with
+        // `SetBypassRedirectChecksForNextRedirectTo` does not apply.
+        bool ConsumeBypassRedirectChecksForRedirectTo(const GURL& new_url);
 
   - description: |
       Declare `NavigationHandle::BrowsingInstanceSwappedForPageTransition()`.

@@ -3,6 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include <memory>
+
+#include "base/supports_user_data.h"
 #include "build/build_config.h"
 #include "content/browser/renderer_host/frame_tree.h"
 #include "content/browser/renderer_host/frame_tree_node.h"
@@ -37,16 +40,54 @@ GURL GetTopDocumentGURL(content::FrameTreeNode* frame_tree_node) {
 
 namespace content {
 
-bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
-    FrameTreeNodeId frame_tree_node_id,
-    int64_t navigation_id) {
+namespace {
+
+// The redirect target for which SetBypassRedirectChecksForNextRedirectTo()
+// authorized the next redirect to bypass redirect checks.
+class BypassRedirectChecksTarget : public base::SupportsUserData::Data {
+ public:
+  explicit BypassRedirectChecksTarget(const GURL& url) : url_(url) {}
+
+  const GURL& url() const { return url_; }
+
+  static constexpr char kUserDataKey[] = "BypassRedirectChecksTarget";
+
+ private:
+  const GURL url_;
+};
+
+NavigationRequest* FindNavigationRequest(FrameTreeNodeId frame_tree_node_id,
+                                         int64_t navigation_id) {
   FrameTreeNode* frame_tree_node =
       FrameTreeNode::GloballyFindByID(frame_tree_node_id);
   if (!frame_tree_node) {
-    return false;
+    return nullptr;
   }
   NavigationRequest* request = frame_tree_node->navigation_request();
   if (!request || request->GetNavigationId() != navigation_id) {
+    return nullptr;
+  }
+  return request;
+}
+
+// Whether a pending bypass, if any, applies to a redirect to `new_url`.
+bool BypassAppliesTo(const NavigationHandle& handle, const GURL& new_url) {
+  const auto* target = static_cast<const BypassRedirectChecksTarget*>(
+      handle.GetUserData(BypassRedirectChecksTarget::kUserDataKey));
+  // Without a target the bypass was set by upstream code, which binds it to
+  // nothing.
+  return !target || target->url() == new_url;
+}
+
+}  // namespace
+
+bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
+    FrameTreeNodeId frame_tree_node_id,
+    int64_t navigation_id,
+    const GURL& new_url) {
+  NavigationRequest* request =
+      FindNavigationRequest(frame_tree_node_id, navigation_id);
+  if (!request) {
     return false;
   }
 
@@ -54,6 +95,30 @@ bool NavigationHandle::HasBypassRedirectChecksForNextRedirect(
   // redirect reaches it, so put it back.
   const bool bypass = request->ConsumeBypassRedirectChecksForNextRedirect();
   request->SetBypassRedirectChecksForNextRedirect(bypass);
+  return bypass && BypassAppliesTo(*request, new_url);
+}
+
+void NavigationHandle::SetBypassRedirectChecksForNextRedirectTo(
+    FrameTreeNodeId frame_tree_node_id,
+    int64_t navigation_id,
+    const GURL& new_url) {
+  NavigationRequest* request =
+      FindNavigationRequest(frame_tree_node_id, navigation_id);
+  if (!request) {
+    return;
+  }
+  request->SetBypassRedirectChecksForNextRedirect(true);
+  request->SetUserData(BypassRedirectChecksTarget::kUserDataKey,
+                       std::make_unique<BypassRedirectChecksTarget>(new_url));
+}
+
+bool NavigationHandle::ConsumeBypassRedirectChecksForRedirectTo(
+    const GURL& new_url) {
+  const bool bypass = ConsumeBypassRedirectChecksForNextRedirect() &&
+                      BypassAppliesTo(*this, new_url);
+  // The target goes with the bypass it was set for, whichever redirect that
+  // turns out to be.
+  RemoveUserData(BypassRedirectChecksTarget::kUserDataKey);
   return bypass;
 }
 
