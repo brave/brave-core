@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/chrome_browser_main_win.cc b/chrome/browser/chrome_browser_main_win.cc
+index e15d919b9e7b5545d7621aba7c6bcd602ef606b4..eb2a28faa37203eece14997c8afcd5aaa53e864e 100644
+--- a/chrome/browser/chrome_browser_main_win.cc
++++ b/chrome/browser/chrome_browser_main_win.cc
+@@ -53,6 +53,7 @@
+ #include "base/win/delayload_helpers.h"
+ #include "base/win/pe_image.h"
+ #include "base/win/wrapped_window_proc.h"
++#include "brave/components/constants/brave_switches.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/about_flags.h"
+@@ -1037,6 +1038,9 @@ base::CommandLine ChromeBrowserMainPartsWin::FilterRendezvousCommandLine(
+   base::CommandLine filtered_command_line(command_line.GetProgram());
+   filtered_command_line.CopySwitchesFrom(command_line,
+                                          chrome::kAllowedRendezvousSwitches);
++  if (command_line.HasSwitch(switches::kTor)) {
++    filtered_command_line.AppendSwitch(switches::kTor);
++  }
+ 
+   // Preserve single-argument provenance from either the fast-notify path
+   // (`--single-argument`) or a secondary process that already converted it to
