@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/image_editor/screenshot_flow.cc b/chrome/browser/image_editor/screenshot_flow.cc
-index 4c30cfe9ca02cfec1eed21d433e3e914e18a55ee..4da187eb407a9695efd04aeca3382381b887096a 100644
+index 4c30cfe9ca02cfec1eed21d433e3e914e18a55ee..edabdf9f0e5be1edadd68aa8567335df6fc25035 100644
 --- a/chrome/browser/image_editor/screenshot_flow.cc
 +++ b/chrome/browser/image_editor/screenshot_flow.cc
 @@ -132,7 +132,7 @@ void ScreenshotFlow::CreateAndAddUIOverlay() {
@@ -11,7 +11,28 @@ index 4c30cfe9ca02cfec1eed21d433e3e914e18a55ee..4da187eb407a9695efd04aeca3382381
    // Capture mouse down and drag events on our window.
    event_capture_.Observe(native_window);
  #endif
-@@ -371,7 +371,7 @@ void ScreenshotFlow::ResetUIOverlayBounds() {
+@@ -229,6 +229,20 @@ void ScreenshotFlow::CancelCapture() {
+ }
+ 
+ void ScreenshotFlow::OnKeyEvent(ui::KeyEvent* event) {
++#if BUILDFLAG(IS_WIN)
++  constexpr int kModifiers = ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN |
++                             ui::EF_ALT_DOWN | ui::EF_COMMAND_DOWN |
++                             ui::EF_ALTGR_DOWN;
++  if (event->type() == ui::EventType::kKeyPressed &&
++      event->key_code() == ui::VKEY_A &&
++      (event->flags() & kModifiers) == ui::EF_CONTROL_DOWN &&
++      IsCaptureModeActive()) {
++    event->StopPropagation();
++    CompleteCapture(ScreenshotCaptureResultCode::SUCCESS,
++                    gfx::Rect(web_contents_->GetSize()));
++    return;
++  }
++#endif
+   if (event->type() == ui::EventType::kKeyPressed &&
+       event->key_code() == ui::VKEY_ESCAPE) {
+     event->StopPropagation();
+@@ -371,7 +385,7 @@ void ScreenshotFlow::ResetUIOverlayBounds() {
    }
  #else
    const gfx::NativeWindow& native_window = web_contents_->GetNativeView();

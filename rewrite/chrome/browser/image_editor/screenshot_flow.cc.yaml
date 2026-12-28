@@ -16,3 +16,22 @@ substitutions:
     regex:
       pattern: 'const gfx::Rect bounds = native_window->bounds();'
       replace: 'const gfx::Rect bounds(native_window->bounds().size());'
+  - description: Capture the full viewport when Ctrl+A is pressed in Windows screenshot mode.
+    regex:
+      re_pattern: '(void ScreenshotFlow::OnKeyEvent\(ui::KeyEvent\* event\) \{)'
+      replace: |-
+        \1
+        #if BUILDFLAG(IS_WIN)
+          constexpr int kModifiers = ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN |
+                                     ui::EF_ALT_DOWN | ui::EF_COMMAND_DOWN |
+                                     ui::EF_ALTGR_DOWN;
+          if (event->type() == ui::EventType::kKeyPressed &&
+              event->key_code() == ui::VKEY_A &&
+              (event->flags() & kModifiers) == ui::EF_CONTROL_DOWN &&
+              IsCaptureModeActive()) {
+            event->StopPropagation();
+            CompleteCapture(ScreenshotCaptureResultCode::SUCCESS,
+                            gfx::Rect(web_contents_->GetSize()));
+            return;
+          }
+        #endif

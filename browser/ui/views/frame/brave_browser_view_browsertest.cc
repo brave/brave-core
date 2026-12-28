@@ -83,6 +83,14 @@
 #include "chrome/browser/ui/fullscreen_util_mac.h"
 #endif  // BUILDFLAG(IS_MAC)
 
+#if BUILDFLAG(IS_WIN)
+#include "base/test/test_future.h"
+#include "chrome/browser/image_editor/screenshot_flow.h"
+#include "ui/events/event.h"
+#include "ui/events/event_handler.h"
+#include "ui/gfx/geometry/rect.h"
+#endif  // BUILDFLAG(IS_WIN)
+
 namespace {
 class TestInfoBarDelegate : public ConfirmInfoBarDelegate {
  public:
@@ -391,6 +399,36 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
   EXPECT_TRUE(browser_view()->AcceleratorPressed(screenshot_accelerator));
   EXPECT_TRUE(button->GetVisible());
 }
+
+#if BUILDFLAG(IS_WIN)
+IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
+                       ScreenshotCtrlASelectsFullViewport) {
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  const gfx::Rect viewport(web_contents->GetSize());
+  ASSERT_FALSE(viewport.IsEmpty());
+
+  image_editor::ScreenshotFlow flow(web_contents);
+  base::test::TestFuture<image_editor::RegionSelectionResult> selection;
+  flow.StartForRegionSelection(
+      selection.GetCallback<const image_editor::RegionSelectionResult&>());
+  ui::EventHandler& event_handler = flow;
+
+  ui::KeyEvent plain_a(ui::EventType::kKeyPressed, ui::VKEY_A, ui::EF_NONE);
+  event_handler.OnKeyEvent(&plain_a);
+  EXPECT_FALSE(plain_a.handled());
+  ASSERT_TRUE(flow.IsCaptureModeActive());
+
+  ui::KeyEvent ctrl_a(ui::EventType::kKeyPressed, ui::VKEY_A,
+                      ui::EF_CONTROL_DOWN);
+  event_handler.OnKeyEvent(&ctrl_a);
+  EXPECT_TRUE(ctrl_a.handled());
+  EXPECT_FALSE(flow.IsCaptureModeActive());
+  ASSERT_TRUE(selection.IsReady());
+  EXPECT_EQ(selection.Get().result_code,
+            image_editor::ScreenshotCaptureResultCode::SUCCESS);
+  EXPECT_EQ(selection.Get().selected_rect, viewport);
+}
+#endif  // BUILDFLAG(IS_WIN)
 
 class BraveBrowserViewScreenshotCommandTest
     : public BraveBrowserViewTest,

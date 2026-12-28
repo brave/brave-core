@@ -182,6 +182,14 @@ source_set("browser_tests") {
     "//ui/views",
   ]
 
+  if (is_win) {
+    deps += [
+      "//chrome/browser/image_editor",
+      "//ui/events",
+      "//ui/gfx/geometry",
+    ]
+  }
+
   if (is_linux) {
     sources += [ "//brave/browser/ui/views/frame/brave_browser_frame_view_linux_browsertest.cc" ]
 
