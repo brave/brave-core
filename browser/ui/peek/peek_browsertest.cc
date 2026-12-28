@@ -389,7 +389,7 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpenInSplitViewSplitsWithSourceTab) {
   views::test::ButtonTestApi(split_view_button).NotifyDefaultMouseClick();
   WaitForMovedToTab(contents);
 
-  // Moved without a reload, next to the source tab and in a split with it.
+  // Moved next to the source tab and in a split with it.
   EXPECT_EQ(target_url, contents->GetLastCommittedURL());
   EXPECT_EQ(2, tab_strip_model()->count());
   tabs::TabInterface* tab = tab_strip_model()->GetActiveTab();
@@ -407,7 +407,7 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpenInSplitViewFromPinnedTab) {
   OpenPeek(GetURL("b.com", "/title2.html"));
   content::WebContents* contents = peek_contents();
 
-  controller()->OpenInSplitView();
+  controller()->OpenInSplitViewForTesting();
   EXPECT_EQ(contents, active_contents());
   tabs::TabInterface* tab = tab_strip_model()->GetActiveTab();
   ASSERT_TRUE(tab->IsSplit());
@@ -426,7 +426,7 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpenInSplitViewFromGroupedTab) {
   OpenPeek(GetURL("b.com", "/title2.html"));
   content::WebContents* contents = peek_contents();
 
-  controller()->OpenInSplitView();
+  controller()->OpenInSplitViewForTesting();
   EXPECT_EQ(contents, active_contents());
   tabs::TabInterface* tab = tab_strip_model()->GetActiveTab();
   ASSERT_TRUE(tab->IsSplit());

@@ -215,7 +215,7 @@ PeekControllerImpl::PeekControllerImpl(BrowserWindowInterface& browser,
 
 PeekControllerImpl::~PeekControllerImpl() = default;
 
-void PeekControllerImpl::OpenInSplitView() {
+void PeekControllerImpl::OpenInSplitViewForTesting() {
   if (Peek* peek = GetActivePeek()) {
     MoveToSplitView(*peek);
   }

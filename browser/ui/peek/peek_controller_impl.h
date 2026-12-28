@@ -47,7 +47,7 @@ class PeekControllerImpl : public PeekController,
   // Moves the active tab's Peek into a tab shown in split view with the active
   // tab, the one the Peek was opened from. Opens a standalone tab instead if
   // the active tab is already in a split.
-  void OpenInSplitView();
+  void OpenInSplitViewForTesting();
 
   // The active tab's Peek view and widget.
   PeekView* peek_view_for_testing();
