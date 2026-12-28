@@ -633,8 +633,8 @@ void BraveVerticalTabStripRegionView::OnScrollBarVisibilityChanged() {
 
 gfx::Size BraveVerticalTabStripRegionView::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
-  auto size = GetPreferredSizeForState(state_, /*include_border=*/true,
-                                       /*ignore_animation=*/false);
+  gfx::Size size = GetPreferredSizeForState(state_, /*include_border=*/true,
+                                            /*ignore_animation=*/false);
   if (size.width()) {
     size.Enlarge(GetScrollBarReservedWidth(), 0);
   }
