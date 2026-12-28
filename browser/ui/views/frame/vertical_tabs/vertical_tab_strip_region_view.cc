@@ -708,12 +708,9 @@ void BraveVerticalTabStripRegionView::Layout(PassKey) {
           contents_bounds.width(),
           std::min(contents_view_max_height, contents_view_preferred_height))));
 
-  // Keep the separator and new tab button aligned with the tabs, not the
-  // scroll bar next to them.
   gfx::Rect separator_bounds(
       region_view_container_->bounds().bottom_left(),
-      gfx::Size(contents_bounds.width() - GetScrollBarReservedWidth(),
-                kSeparatorHeight));
+      gfx::Size(contents_bounds.width(), kSeparatorHeight));
   separator_bounds.Inset(
       gfx::Insets::VH(0, tabs::kMarginForVerticalTabContainers));
   separator_->SetBoundsRect(separator_bounds);

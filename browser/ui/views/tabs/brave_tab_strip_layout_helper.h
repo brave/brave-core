@@ -63,15 +63,22 @@ int GetSplitViewTabCornerRadius(const Tab& tab);
 // plus the tile's padding.
 int GetSplitViewTileCornerRadius(const Tab& tab, bool is_vertical_tab);
 
+// |pinned_tabs_extra_width| widens the pinned tabs without changing how many
+// fit in a row, so the pinned tabs area keeps its height.
 void CalculatePinnedTabsBoundsInGrid(
     const std::vector<TabWidthConstraints>& tabs,
     std::optional<int> width,
-    std::vector<gfx::Rect>* result);
+    std::vector<gfx::Rect>* result,
+    int pinned_tabs_extra_width = 0);
 
+// |pinned_tabs_extra_width| is the width of the vertical scroll bar next to the
+// unpinned tabs. Pinned tabs extend into it, as the scroll bar doesn't span the
+// pinned tabs area.
 std::pair<std::vector<gfx::Rect>, LayoutDomain> CalculateVerticalTabBounds(
     const std::vector<TabWidthConstraints>& tabs,
     std::optional<int> width,
-    bool should_layout_pinned_tabs_in_grid);
+    bool should_layout_pinned_tabs_in_grid,
+    int pinned_tabs_extra_width = 0);
 
 // Core layout for a vertical-tabs drag pile, given the already-resolved drag
 // area width and floating state. Exposed separately from the TabStrip*

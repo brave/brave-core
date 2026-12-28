@@ -74,6 +74,7 @@ int CalculateNestingOffset(int available_width_for_tab,
 
 void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
                              std::optional<int> width,
+                             int pinned_tabs_extra_width,
                              std::vector<gfx::Rect>* result) {
   DCHECK(tabs.size());
   DCHECK(result);
@@ -120,8 +121,11 @@ void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
     rect.set_x(
         kMarginForVerticalTabContainers +
         (tab.is_tab_in_group() ? BraveTabGroupHeader::kPaddingForGroup : 0));
-    rect.set_width(width.value_or(tab.GetPreferredWidth()) - rect.x() -
-                   kMarginForVerticalTabContainers);
+    const int extra_width = width && tab.state().pinned() == TabPinned::kPinned
+                                ? pinned_tabs_extra_width
+                                : 0;
+    rect.set_width(width.value_or(tab.GetPreferredWidth()) + extra_width -
+                   rect.x() - kMarginForVerticalTabContainers);
 
     if (int level = iter->state().nesting_info().level) {
       // In case of a tab has nesting level, we need to adjust the x position
@@ -177,7 +181,8 @@ int GetSplitViewTileCornerRadius(const Tab& tab, bool is_vertical_tab) {
 void CalculatePinnedTabsBoundsInGrid(
     const std::vector<TabWidthConstraints>& tabs,
     std::optional<int> width,
-    std::vector<gfx::Rect>* result) {
+    std::vector<gfx::Rect>* result,
+    int pinned_tabs_extra_width) {
   DCHECK(tabs.size());
   DCHECK(result);
   DCHECK(result->empty());
@@ -205,6 +210,12 @@ void CalculatePinnedTabsBoundsInGrid(
     tabs_in_one_row = (available_width + kVerticalTabsSpacing) /
                       (kVerticalTabMinWidth + kVerticalTabsSpacing);
     tabs_in_one_row = std::min(pinned_tab_count, std::max(1, tabs_in_one_row));
+
+    // The extra width is applied after counting the tabs in a row. Otherwise
+    // the row count, and with it the height of the pinned tabs area, could
+    // change when the scroll bar is shown and make it hide again.
+    width = width.value() + pinned_tabs_extra_width;
+    available_width += pinned_tabs_extra_width;
 
     // 2. Calculate pinned tabs width so that they fit in one row.
     base_pinned_tab_width =
@@ -289,7 +300,8 @@ void CalculatePinnedTabsBoundsInGrid(
 std::pair<std::vector<gfx::Rect>, LayoutDomain> CalculateVerticalTabBounds(
     const std::vector<TabWidthConstraints>& tabs,
     std::optional<int> width,
-    bool should_layout_pinned_tabs_in_grid) {
+    bool should_layout_pinned_tabs_in_grid,
+    int pinned_tabs_extra_width) {
   // We can return LayoutDomain::kInactiveWidthEqualsActiveWidth always because
   // vertical tab uses same width for active and inactive tabs.
   if (tabs.empty()) {
@@ -299,9 +311,10 @@ std::pair<std::vector<gfx::Rect>, LayoutDomain> CalculateVerticalTabBounds(
 
   std::vector<gfx::Rect> bounds;
   if (should_layout_pinned_tabs_in_grid) {
-    CalculatePinnedTabsBoundsInGrid(tabs, width, &bounds);
+    CalculatePinnedTabsBoundsInGrid(tabs, width, &bounds,
+                                    pinned_tabs_extra_width);
   }
-  CalculateVerticalLayout(tabs, width, &bounds);
+  CalculateVerticalLayout(tabs, width, pinned_tabs_extra_width, &bounds);
 
   DCHECK_EQ(tabs.size(), bounds.size());
   return {bounds, LayoutDomain::kInactiveWidthEqualsActiveWidth};

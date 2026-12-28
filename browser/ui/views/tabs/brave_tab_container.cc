@@ -886,7 +886,6 @@ void BraveTabContainer::UpdateScrollBarVisibility() {
   scroll_bar_->GetViewAccessibility().SetIsLeaf(is_scroll_bar_disabled);
 
   UpdateScrollBarBounds();
-  UpdatePinnedUnpinnedSeparator();
 
   if (vertical_tab_strip_region_view_) {
     vertical_tab_strip_region_view_->OnScrollBarVisibilityChanged();
@@ -1950,8 +1949,7 @@ void BraveTabContainer::UpdatePinnedUnpinnedSeparator() {
   // GetPinnedTabsAreaBottom() gives the start of unpinned tabs.
   const int separator_y =
       GetPinnedTabsAreaBottom() - tabs::kPinnedUnpinnedSeparatorHeight;
-  gfx::Rect separator_bounds(0, separator_y,
-                             width() - GetScrollBarReservedWidth(),
+  gfx::Rect separator_bounds(0, separator_y, width(),
                              tabs::kPinnedUnpinnedSeparatorHeight);
   separator_bounds.Inset(
       gfx::Insets::VH(0, tabs::kMarginForVerticalTabContainers));

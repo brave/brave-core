@@ -430,6 +430,11 @@ BraveTabContainer* BraveTabStrip::GetBraveTabContainer() {
   return views::AsViewClass<BraveTabContainer>(tab_container_.get());
 }
 
+int BraveTabStrip::GetScrollBarReservedWidth() {
+  auto* tab_container = GetBraveTabContainer();
+  return tab_container ? tab_container->GetScrollBarReservedWidth() : 0;
+}
+
 void BraveTabStrip::InvalidateTabContainerLayout() {
   tab_container_->InvalidateIdealBounds();
   tab_container_->InvalidateLayout();

@@ -466,6 +466,55 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 }
 
 TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculateVerticalTabBounds_PinnedTabsInGrid_ExtendIntoExtraWidth) {
+  std::vector<TabWidthConstraints> tabs;
+  for (int i = 0; i < 4; ++i) {
+    tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
+  }
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
+
+  // Two pinned tabs fit in a row of 100px. Three would fit in 130px, but the
+  // extra width must not change the row count.
+  constexpr int kAvailableWidth = 100;
+  constexpr int kExtraWidth = 30;
+  auto [bounds, _] = CalculateVerticalTabBounds(
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/true,
+      kExtraWidth);
+
+  ASSERT_EQ(5u, bounds.size());
+  EXPECT_EQ(bounds[0].y(), bounds[1].y());
+  EXPECT_GT(bounds[2].y(), bounds[1].bottom());
+  EXPECT_EQ(bounds[2].y(), bounds[3].y());
+
+  // Pinned tabs fill the extra width, unpinned tabs don't.
+  EXPECT_EQ(kAvailableWidth + kExtraWidth - kMarginForVerticalTabContainers,
+            bounds[1].right());
+  EXPECT_EQ(kAvailableWidth + kExtraWidth - kMarginForVerticalTabContainers,
+            bounds[3].right());
+  EXPECT_EQ(kAvailableWidth - kMarginForVerticalTabContainers,
+            bounds[4].right());
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculateVerticalTabBounds_PinnedTabsNotInGrid_ExtendIntoExtraWidth) {
+  std::vector<TabWidthConstraints> tabs;
+  tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
+
+  constexpr int kAvailableWidth = 200;
+  constexpr int kExtraWidth = 15;
+  auto [bounds, _] = CalculateVerticalTabBounds(
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      kExtraWidth);
+
+  ASSERT_EQ(2u, bounds.size());
+  EXPECT_EQ(kAvailableWidth + kExtraWidth - kMarginForVerticalTabContainers,
+            bounds[0].right());
+  EXPECT_EQ(kAvailableWidth - kMarginForVerticalTabContainers,
+            bounds[1].right());
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
      CalculateVerticalTabBounds_GroupedTabIsIndentedOnLeftOnly) {
   std::vector<TabWidthConstraints> tabs;
   tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned, TabOpen::kOpen,
