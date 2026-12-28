@@ -81,6 +81,12 @@ TEST_F(TorProfileManagerUnitTest, InitTorProfileUserPrefs) {
   EXPECT_FALSE(
       tor_profile->GetPrefs()->GetBoolean(prefs::kSafeBrowsingEnabled));
 
+  // Link pings are disabled in Tor windows only.
+  EXPECT_FALSE(
+      tor_profile->GetPrefs()->GetBoolean(prefs::kEnableHyperlinkAuditing));
+  EXPECT_TRUE(
+      profile()->GetPrefs()->GetBoolean(prefs::kEnableHyperlinkAuditing));
+
   // Check translate.enabled for translate bubble.
   EXPECT_FALSE(tor_profile->GetPrefs()->GetBoolean(
       translate::prefs::kOfferTranslateEnabled));
