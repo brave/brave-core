@@ -1,5 +1,5 @@
 name: brave
-version: 1.104.28
+version: 1.104.29
 grade: stable
 architectures:
   - build-on: amd64
