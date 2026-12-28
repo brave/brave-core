@@ -209,6 +209,14 @@ views::ScrollView::ScrollBarMode BraveTabContainer::GetScrollBarMode() const {
   return views::ScrollView::ScrollBarMode::kEnabled;
 }
 
+int BraveTabContainer::GetScrollBarReservedWidth() const {
+  if (!scroll_bar_ || !scroll_bar_->GetVisible() ||
+      scroll_bar_->OverlapsContent()) {
+    return 0;
+  }
+  return scroll_bar_->GetThickness();
+}
+
 gfx::Size BraveTabContainer::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
   // Note that we check this before checking currently we're in vertical tab
@@ -878,6 +886,11 @@ void BraveTabContainer::UpdateScrollBarVisibility() {
   scroll_bar_->GetViewAccessibility().SetIsLeaf(is_scroll_bar_disabled);
 
   UpdateScrollBarBounds();
+  UpdatePinnedUnpinnedSeparator();
+
+  if (vertical_tab_strip_region_view_) {
+    vertical_tab_strip_region_view_->OnScrollBarVisibilityChanged();
+  }
 }
 
 void BraveTabContainer::UpdateScrollBarBounds() {
@@ -1937,7 +1950,8 @@ void BraveTabContainer::UpdatePinnedUnpinnedSeparator() {
   // GetPinnedTabsAreaBottom() gives the start of unpinned tabs.
   const int separator_y =
       GetPinnedTabsAreaBottom() - tabs::kPinnedUnpinnedSeparatorHeight;
-  gfx::Rect separator_bounds(0, separator_y, width(),
+  gfx::Rect separator_bounds(0, separator_y,
+                             width() - GetScrollBarReservedWidth(),
                              tabs::kPinnedUnpinnedSeparatorHeight);
   separator_bounds.Inset(
       gfx::Insets::VH(0, tabs::kMarginForVerticalTabContainers));

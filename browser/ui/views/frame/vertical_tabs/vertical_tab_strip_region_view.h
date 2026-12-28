@@ -89,6 +89,10 @@ class BraveVerticalTabStripRegionView : public views::View,
 
   int GetAvailableWidthForTabContainer();
 
+  // Called by BraveTabContainer when its scroll bar is shown or hidden. The
+  // strip widens by the scroll bar's width so it doesn't cover the tabs.
+  void OnScrollBarVisibilityChanged();
+
   // This should be called when height of this view or tab strip changes.
   void UpdateNewTabButtonVisibility();
 
@@ -199,6 +203,8 @@ class BraveVerticalTabStripRegionView : public views::View,
   int GetPreferredWidthForState(State state,
                                 bool include_border,
                                 bool ignore_animation) const;
+
+  int GetScrollBarReservedWidth() const;
 
   std::u16string GetShortcutTextForNewTabButton(BrowserView* browser_view);
 

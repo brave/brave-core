@@ -51,6 +51,10 @@ class BraveTabContainer : public TabContainer,
   // Returns the ScrollBarMode for the scroll view used in vertical tab strip.
   views::ScrollView::ScrollBarMode GetScrollBarMode() const;
 
+  // Returns the width the vertical scroll bar needs next to the tabs. Zero
+  // when the scroll bar is hidden or drawn over the tabs (overlay style).
+  int GetScrollBarReservedWidth() const;
+
   // Injected by BraveVerticalTabStripRegionView so this container can query
   // the vertical tab strip's collapsed/expanded/floating state without
   // depending on Browser/BrowserView lookups. Pass nullptr on teardown.
@@ -162,6 +166,8 @@ class BraveTabContainer : public TabContainer,
                            ScrollBarDisabledWhenHorizontal);
   FRIEND_TEST_ALL_PREFIXES(VerticalTabStripBrowserTest,
                            ScrollBarVisibilityWithManyTabs);
+  FRIEND_TEST_ALL_PREFIXES(VerticalTabStripBrowserTest,
+                           ScrollBarDoesNotCoverCollapsedTabs);
   FRIEND_TEST_ALL_PREFIXES(VerticalTabStripBrowserTest,
                            RichAnimationIsDisabled);
   FRIEND_TEST_ALL_PREFIXES(VerticalTabStripBrowserTest,
