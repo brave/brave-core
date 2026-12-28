@@ -59,6 +59,7 @@ TEST(BraveRuntimeEnabledFeaturesTest, DisabledFlags) {
           RUNTIME_FLAG(AISummarizationAPI),
           RUNTIME_FLAG(AIWriterAPI),
           RUNTIME_FLAG(ControlledFrame),
+          RUNTIME_FLAG(ExtendedTextMetrics),
           RUNTIME_FLAG(ExtensionScriptTagging),
           RUNTIME_FLAG(FencedFrames),
           RUNTIME_FLAG(InstallElement),

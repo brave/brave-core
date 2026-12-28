@@ -135,6 +135,11 @@ substitutions:
       feature_name: ControlledFrame
       value: disabled
 
+  - description: 'Ship extended canvas text metrics disabled.'
+    set_blink_runtime_enabled_feature_state:
+      feature_name: ExtendedTextMetrics
+      value: disabled
+
   - description: 'Ship extension content script tagging disabled.'
     set_blink_runtime_enabled_feature_state:
       feature_name: ExtensionScriptTagging

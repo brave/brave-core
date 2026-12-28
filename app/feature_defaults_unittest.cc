@@ -377,6 +377,7 @@ TEST(FeatureDefaultsTest, DisabledBlinkRuntimeEnabledFeatures) {
       &blink::features::kAISummarizationAPI,
       &blink::features::kAIWriterAPI,
       &blink::features::kControlledFrame,
+      &blink::features::kExtendedTextMetrics,
       &blink::features::kExtensionScriptTagging,
       &blink::features::kFencedFramesRuntime,
       &blink::features::kGlobalPrivacyControlApi,
