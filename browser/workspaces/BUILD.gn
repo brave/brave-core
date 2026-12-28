@@ -20,12 +20,15 @@ source_set("impl") {
   deps = [
     ":workspaces",
     "//base",
+    "//brave/browser/ui/tabs:tab_strip",
+    "//brave/browser/ui/tabs:tabs_public",
     "//chrome/browser/ui:browser_manager_service",
     "//chrome/browser/ui:browser_tabrestore",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui:unload_controller",
     "//chrome/browser/ui/browser_window:create_browser_window",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//components/tabs:public",
   ]
 }
 
@@ -78,6 +81,10 @@ source_set("browser_tests") {
     ":workspaces",
     "//base",
     "//base/test:test_support",
+    "//brave/browser/ui/sidebar",
+    "//brave/browser/ui/tabs:tabs_public",
+    "//brave/components/sidebar/browser",
+    "//brave/components/sidebar/common",
     "//chrome/browser/ui:browser_init_state",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui/browser_window",
@@ -86,6 +93,7 @@ source_set("browser_tests") {
     "//chrome/test:test_support",
     "//chrome/test/base:in_process_browser_test",
     "//chrome/test/base:ui_test_utils",
+    "//components/sessions",
     "//components/tab_groups",
     "//components/tabs:public",
     "//content/public/browser",

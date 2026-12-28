@@ -108,6 +108,20 @@ class WorkspaceService : public KeyedService,
   // refused anyway, the delete is abandoned and the workspace kept.
   void DeleteWorkspace(const base::Uuid& id);
 
+  // ---- Tab counts ---------------------------------------------------------
+  //
+  // A workspace's tab count has two possible sources and this is the only
+  // place that chooses between them: a workspace with a window open is counted
+  // off that window's tab strip, and one without is described by the count
+  // saved with it.  Callers must not read WorkspaceMetadata::saved_tab_count.
+
+  // Returns the number of tabs to show for workspace |id|, or 0 if |id| is
+  // unknown.
+  int GetTabCountForWorkspace(const base::Uuid& id) const;
+
+  // Returns the number of tabs to show for |window| itself.
+  int GetTabCountForWindow(BrowserWindowInterface* window) const;
+
   // ---- Paths --------------------------------------------------------------
 
   // Returns the directory that contains all workspace subdirectories.

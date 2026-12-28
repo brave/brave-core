@@ -5,16 +5,29 @@
 
 #include "brave/browser/workspaces/workspace_service.h"
 
+#include <memory>
 #include <optional>
+#include <utility>
+#include <vector>
 
 #include "base/run_loop.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/uuid.h"
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/browser/ui/sidebar/sidebar_model.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/workspaces/features.h"
 #include "brave/browser/workspaces/workspace_metadata.h"
 #include "brave/browser/workspaces/workspace_service_factory.h"
+#include "brave/browser/workspaces/workspace_session_utils.h"
+#include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/common/features.h"
 #include "chrome/browser/ui/browser_init_state.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -324,14 +337,14 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
   std::optional<WorkspaceMetadata> before =
       service()->GetWorkspace(workspace.id);
   ASSERT_TRUE(before);
-  ASSERT_EQ(before->number_of_tabs, 0);
+  ASSERT_EQ(before->saved_tab_count, 0);
 
   service()->SwitchWindowToUnmanaged(workspace_window);
 
   std::optional<WorkspaceMetadata> after =
       service()->GetWorkspace(workspace.id);
   ASSERT_TRUE(after);
-  EXPECT_EQ(after->number_of_tabs, 3)
+  EXPECT_EQ(after->saved_tab_count, 3)
       << "Switching away from a space should have written its tabs";
 }
 
@@ -578,4 +591,239 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
       << "Workspace windows must not be tracked by session restore";
   EXPECT_FALSE(BrowserInitState::From(browser())->omit_from_session_restore())
       << "The unmanaged window is what session restore should bring back";
+}
+
+// A sidebar web panel is backed by a pinned tab, but it is not one of the
+// user's tabs. Chromium's own persistence paths already drop it --
+// pinned_tab_codec.cc filters it out of prefs::kPinnedTabs, and
+// UnloadController::OnWindowClosing() closes it before the session service
+// sees the window -- but neither covers this service, which saves a space when
+// its window merely goes off screen, with the panel still open.
+class WorkspaceServiceWebPanelBrowserTest : public WorkspaceServiceBrowserTest {
+ public:
+  WorkspaceServiceWebPanelBrowserTest() {
+    web_panel_feature_list_.InitAndEnableFeature(
+        sidebar::features::kSidebarWebPanel);
+  }
+
+  // Opens |url| as a web panel in |window|. Call through
+  // ASSERT_NO_FATAL_FAILURE.
+  void OpenWebPanel(BrowserWindowInterface* window, const GURL& url) {
+    auto* sidebar_controller = sidebar::SidebarController::From(window);
+    ASSERT_TRUE(sidebar_controller);
+    auto* sidebar_service =
+        sidebar::SidebarServiceFactory::GetForProfile(window->GetProfile());
+    ASSERT_TRUE(sidebar_service);
+
+    sidebar_service->AddItem(
+        sidebar::SidebarItem::CreateWebPanelItem(url, u"Panel"));
+    sidebar_controller->OnItemPressed(
+        sidebar_controller->model()->GetAllSidebarItems().size() - 1);
+    ASSERT_TRUE(sidebar_controller->GetWebPanelController()->HasOpenPanel());
+  }
+
+  // The panel's own tab, found by the same marker the code under test uses to
+  // tell it apart from the user's.
+  content::WebContents* PanelContents(BrowserWindowInterface* window) {
+    TabStripModel* tabs = window->GetTabStripModel();
+    for (int i = 0; i < tabs->count(); ++i) {
+      content::WebContents* contents = tabs->GetWebContentsAt(i);
+      if (WebPanelMarker::FromWebContents(contents)) {
+        return contents;
+      }
+    }
+    return nullptr;
+  }
+
+  // The URL of |tabs|' active tab, read off the navigation controller because
+  // a restored tab may not have loaded yet.
+  GURL ActiveURL(TabStripModel* tabs) {
+    content::NavigationController& controller =
+        tabs->GetActiveWebContents()->GetController();
+    content::NavigationEntry* entry =
+        controller.GetEntryAtIndex(controller.GetCurrentEntryIndex());
+    return entry ? entry->GetURL() : GURL();
+  }
+
+  bool HasTabWithURL(TabStripModel* tabs, const GURL& url) {
+    for (int i = 0; i < tabs->count(); ++i) {
+      content::NavigationController& controller =
+          tabs->GetWebContentsAt(i)->GetController();
+      content::NavigationEntry* entry =
+          controller.GetEntryAtIndex(controller.GetCurrentEntryIndex());
+      if (entry && entry->GetURL() == url) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+ private:
+  base::test::ScopedFeatureList web_panel_feature_list_;
+};
+
+// The count a space reports is the count of the user's tabs, so opening a
+// panel in its window must not change it.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceWebPanelBrowserTest,
+                       WebPanelIsNotOneOfASpacesTabs) {
+  WorkspaceService* workspaces = service();
+  ASSERT_TRUE(workspaces);
+
+  WorkspaceMetadata workspace =
+      workspaces->CreateWorkspaceInWindow("Work", browser());
+  BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
+  ASSERT_TRUE(workspace_window);
+
+  chrome::AddTabAt(workspace_window, GURL("about:blank"), /*index=*/-1,
+                   /*foreground=*/false);
+  TabStripModel* tabs = workspace_window->GetTabStripModel();
+  ASSERT_EQ(tabs->count(), 2);
+  ASSERT_EQ(workspaces->GetTabCountForWorkspace(workspace.id), 2);
+
+  ASSERT_NO_FATAL_FAILURE(
+      OpenWebPanel(workspace_window, GURL("https://brave.com/")));
+
+  // The panel put a pinned tab in the strip; it gave the user nothing.
+  ASSERT_EQ(tabs->count(), 3);
+  EXPECT_EQ(workspaces->GetTabCountForWorkspace(workspace.id), 2)
+      << "The web panel was counted as one of the space's tabs";
+  EXPECT_EQ(workspaces->GetTabCountForWindow(workspace_window), 2)
+      << "The web panel was counted among the window's own tabs";
+}
+
+// Switching away is the save that matters here: the window stays open, so the
+// panel is still in its strip when the space is written. The window-close path
+// closes the panel first, which is why that one never needed filtering.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceWebPanelBrowserTest,
+                       SwitchingAwayLeavesOutTheWebPanel) {
+  WorkspaceService* workspaces = service();
+  ASSERT_TRUE(workspaces);
+  WorkspaceMetadata workspace =
+      workspaces->CreateWorkspaceInWindow("Work", browser());
+  BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
+  ASSERT_TRUE(workspace_window);
+
+  chrome::AddTabAt(workspace_window, GURL("about:blank"), /*index=*/-1,
+                   /*foreground=*/false);
+  ASSERT_NO_FATAL_FAILURE(
+      OpenWebPanel(workspace_window, GURL("https://brave.com/")));
+  ASSERT_EQ(workspace_window->GetTabStripModel()->count(), 3);
+
+  workspaces->SwitchWindowToUnmanaged(workspace_window);
+
+  std::optional<WorkspaceMetadata> written =
+      workspaces->GetWorkspace(workspace.id);
+  ASSERT_TRUE(written);
+  EXPECT_EQ(written->saved_tab_count, 2)
+      << "The web panel was saved as one of the space's tabs";
+}
+
+// What a space stores is what reopening it replays, so the panel has to be
+// absent from the session itself and not only from the count. Serialized and
+// restored directly: every way of making the window go away saves the space
+// again, which would overwrite the session under test.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceWebPanelBrowserTest,
+                       SavedSessionLeavesOutTheWebPanel) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL first_url = embedded_test_server()->GetURL("/title1.html");
+  const GURL pinned_url = embedded_test_server()->GetURL("/title2.html");
+  const GURL panel_url = embedded_test_server()->GetURL("/title3.html");
+
+  TabStripModel* tabs = browser()->GetTabStripModel();
+
+  // Committed, because a tab with no navigations is dropped on restore and
+  // would make the counts below agree for the wrong reason. The pinned tab is
+  // the user's own, so it proves pinned-ness is not what is being filtered on.
+  ASSERT_TRUE(content::NavigateToURL(tabs->GetWebContentsAt(0), first_url));
+  content::WebContents* pinned =
+      chrome::AddAndReturnTabAt(browser(), pinned_url, /*index=*/0,
+                                /*foreground=*/false, std::nullopt,
+                                /*pinned=*/true);
+  ASSERT_TRUE(content::WaitForLoadStop(pinned));
+
+  ASSERT_NO_FATAL_FAILURE(OpenWebPanel(browser(), panel_url));
+  ASSERT_TRUE(content::WaitForLoadStop(PanelContents(browser())));
+  ASSERT_EQ(tabs->count(), 3);
+
+  WorkspaceMetadata workspace;
+  std::vector<std::unique_ptr<sessions::SessionCommand>> commands =
+      SerializeWindowForWorkspace(browser(), workspace);
+  EXPECT_EQ(workspace.saved_tab_count, 2)
+      << "The saved count has to describe the saved session";
+
+  BrowserWindowInterface* restored_window =
+      CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(restored_window);
+  RestoreWorkspaceIntoWindow(restored_window, std::move(commands));
+  TabStripModel* restored = restored_window->GetTabStripModel();
+
+  EXPECT_EQ(restored->count(), 2)
+      << "The space came back holding a tab that was never the user's";
+  EXPECT_FALSE(HasTabWithURL(restored, panel_url))
+      << "The web panel came back as one of the space's tabs";
+  EXPECT_TRUE(HasTabWithURL(restored, first_url));
+  EXPECT_TRUE(HasTabWithURL(restored, pinned_url));
+  EXPECT_EQ(restored->IndexOfFirstNonPinnedTab(), 1)
+      << "Only the user's own pinned tab should have come back pinned";
+}
+
+// A space hidden while the panel had focus has no saved tab for the panel to
+// point at, so it reopens on whichever tab would have taken over had the panel
+// closed. Checked against the tab that actually does take over, so the two
+// saves a space can get -- one on its way off screen, one on its way out --
+// agree on where it reopens.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceWebPanelBrowserTest,
+                       SavedSessionActivatesTheTabTakingOverFromTheWebPanel) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL pinned_url = embedded_test_server()->GetURL("/title1.html");
+  const GURL behind_url = embedded_test_server()->GetURL("/title2.html");
+  const GURL last_url = embedded_test_server()->GetURL("/simple.html");
+  const GURL panel_url = embedded_test_server()->GetURL("/title3.html");
+
+  TabStripModel* tabs = browser()->GetTabStripModel();
+  ASSERT_TRUE(content::NavigateToURL(tabs->GetWebContentsAt(0), behind_url));
+  content::WebContents* last = chrome::AddAndReturnTabAt(
+      browser(), last_url, /*index=*/-1, /*foreground=*/false);
+  ASSERT_TRUE(content::WaitForLoadStop(last));
+
+  ASSERT_NO_FATAL_FAILURE(OpenWebPanel(browser(), panel_url));
+  ASSERT_TRUE(content::WaitForLoadStop(PanelContents(browser())));
+
+  content::WebContents* pinned =
+      chrome::AddAndReturnTabAt(browser(), pinned_url, /*index=*/0,
+                                /*foreground=*/false, std::nullopt,
+                                /*pinned=*/true);
+  ASSERT_TRUE(content::WaitForLoadStop(pinned));
+  ASSERT_EQ(tabs->count(), 4);
+  ASSERT_EQ(tabs->GetIndexOfWebContents(PanelContents(browser())), 1);
+
+  // Simulates focusing the panel, which makes its tab the active one.
+  tabs->ActivateTabAt(1);
+  ASSERT_EQ(tabs->GetActiveWebContents(), PanelContents(browser()));
+
+  WorkspaceMetadata workspace;
+  std::vector<std::unique_ptr<sessions::SessionCommand>> commands =
+      SerializeWindowForWorkspace(browser(), workspace);
+  ASSERT_EQ(workspace.saved_tab_count, 3);
+
+  // The ground truth: closing the panel is what a window close does first, and
+  // whatever activation lands on then is where this space has to reopen.
+  // Taken from the strip rather than recomputed, so the expectation does not
+  // restate the heuristic under test.
+  sidebar::MaybeCloseWebPanelForShutdown(browser());
+  ASSERT_FALSE(PanelContents(browser()))
+      << "The panel's tab should be gone before the next statement";
+  const GURL took_over = ActiveURL(tabs);
+  ASSERT_NE(took_over, panel_url);
+
+  BrowserWindowInterface* restored_window =
+      CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(restored_window);
+  RestoreWorkspaceIntoWindow(restored_window, std::move(commands));
+  TabStripModel* restored = restored_window->GetTabStripModel();
+
+  ASSERT_EQ(restored->count(), 3);
+  EXPECT_EQ(ActiveURL(restored), took_over)
+      << "The space reopened on a different tab than the one that took over "
+         "from the panel";
 }

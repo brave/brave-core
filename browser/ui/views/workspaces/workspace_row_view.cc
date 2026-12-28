@@ -6,13 +6,13 @@
 #include "brave/browser/ui/views/workspaces/workspace_row_view.h"
 
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
-#include "brave/browser/workspaces/workspace_metadata.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "brave/ui/color/nala/nala_color_id.h"
@@ -37,15 +37,16 @@ namespace {
 
 constexpr int kDeleteWorkspaceCommandId = 1;
 
-std::u16string FormatStats(const WorkspaceMetadata& info) {
+std::u16string FormatStats(int tab_count) {
   return l10n_util::GetPluralStringFUTF16(IDS_WORKSPACE_ROW_STATS_TABS,
-                                          info.number_of_tabs);
+                                          tab_count);
 }
 
 }  // namespace
 
 WorkspaceInfoButton::WorkspaceInfoButton(PressedCallback callback,
-                                         const WorkspaceMetadata& info)
+                                         std::string_view name,
+                                         int tab_count)
     : Button(std::move(callback)) {
   auto* layout = SetLayoutManager(std::make_unique<views::BoxLayout>(
       views::BoxLayout::Orientation::kVertical,
@@ -54,8 +55,8 @@ WorkspaceInfoButton::WorkspaceInfoButton(PressedCallback callback,
   layout->set_cross_axis_alignment(
       views::BoxLayout::CrossAxisAlignment::kStart);
 
-  name_label_ = AddChildView(
-      std::make_unique<views::Label>(base::UTF8ToUTF16(info.name)));
+  name_label_ =
+      AddChildView(std::make_unique<views::Label>(base::UTF8ToUTF16(name)));
   const gfx::FontList& base_font = name_label_->font_list();
   name_label_->SetFontList(
       base_font.Derive(kTitleFontSize - base_font.GetFontSize(),
@@ -63,7 +64,7 @@ WorkspaceInfoButton::WorkspaceInfoButton(PressedCallback callback,
   name_label_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
 
   stats_label_ =
-      AddChildView(std::make_unique<views::Label>(FormatStats(info)));
+      AddChildView(std::make_unique<views::Label>(FormatStats(tab_count)));
   stats_label_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
 }
 
@@ -95,7 +96,8 @@ void WorkspaceInfoButton::UpdateLabelColors() {
 BEGIN_METADATA(WorkspaceInfoButton)
 END_METADATA
 
-WorkspaceRowView::WorkspaceRowView(const WorkspaceMetadata& info,
+WorkspaceRowView::WorkspaceRowView(std::string_view name,
+                                   int tab_count,
                                    RowClickedCallback on_workspace_selected,
                                    RowClickedCallback on_delete_clicked)
     : on_delete_(std::move(on_delete_clicked)) {
@@ -108,7 +110,7 @@ WorkspaceRowView::WorkspaceRowView(const WorkspaceMetadata& info,
       views::BoxLayout::CrossAxisAlignment::kCenter);
 
   info_button_ = AddChildView(std::make_unique<WorkspaceInfoButton>(
-      std::move(on_workspace_selected), info));
+      std::move(on_workspace_selected), name, tab_count));
   row_layout->SetFlexForView(info_button_, 1);
 
   if (!on_delete_) {

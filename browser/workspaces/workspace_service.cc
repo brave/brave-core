@@ -125,7 +125,7 @@ WorkspaceMetadata WorkspaceService::CreateWorkspace(const std::string& name) {
   WorkspaceMetadata workspace{.id = base::Uuid::GenerateRandomV4(),
                               .name = name,
                               .modified_at = base::Time::Now(),
-                              .number_of_tabs = 0};
+                              .saved_tab_count = 0};
   SaveWorkspaceMetadata(workspace);
   return workspace;
 }
@@ -154,7 +154,7 @@ void WorkspaceService::RollBackWorkspaceMetadata(
   // puts a deleted workspace back in the list.
   //
   // Both mutable fields have to be checked. A later save moves modified_at
-  // (carrying number_of_tabs with it), but a rename deliberately leaves
+  // (carrying saved_tab_count with it), but a rename deliberately leaves
   // modified_at alone so the list does not reorder -- so the timestamp alone
   // would not notice one, and rolling back would put the old name back.
   std::optional<WorkspaceMetadata> current = GetWorkspace(previous.id);
@@ -248,6 +248,26 @@ void WorkspaceService::FinishDeletingWorkspace(const base::Uuid& id) {
                                              }
                                            },
                                            GetWorkspacePathForId(id)));
+}
+
+int WorkspaceService::GetTabCountForWindow(
+    BrowserWindowInterface* window) const {
+  return static_cast<int>(GetWorkspaceTabs(window).size());
+}
+
+int WorkspaceService::GetTabCountForWorkspace(const base::Uuid& id) const {
+  // A workspace with a window open is the only one whose tabs can be counted
+  // directly, and its saved count is stale the moment a tab is opened in it.
+  if (std::optional<SessionID> window_id = GetWindowForWorkspace(id)) {
+    if (auto* window = BrowserWindowInterface::FromSessionID(*window_id)) {
+      return GetTabCountForWindow(window);
+    }
+  }
+
+  // Everything else is described by what was written with it, which is the
+  // count of the very tabs reopening it would restore.
+  std::optional<WorkspaceMetadata> workspace = GetWorkspace(id);
+  return workspace ? workspace->saved_tab_count : 0;
 }
 
 base::FilePath WorkspaceService::GetWorkspacePathForId(
