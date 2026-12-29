@@ -31,19 +31,25 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "content/public/test/url_loader_interceptor.h"
 #include "extensions/buildflags/buildflags.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/test_support/test_utils.h"
+#include "net/cookies/site_for_cookies.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/http/http_response_headers.h"
 #include "net/http/http_status_code.h"
+#include "net/http/http_util.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
+#include "net/url_request/redirect_info.h"
 #include "services/network/public/cpp/http_request_headers_update_params.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/mojom/url_loader.mojom.h"
 #include "services/network/public/mojom/url_loader_factory.mojom.h"
+#include "services/network/public/mojom/url_response_head.mojom.h"
 #include "services/network/test/test_url_loader_client.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "ui/base/page_transition_types.h"
@@ -201,6 +207,47 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryBrowserTest,
 }
 
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+
+// BraveProxyingURLLoaderFactory leaves navigation redirect checks to
+// NavigationURLLoaderImpl, which must still reject a redirect to an unsafe
+// scheme that no proxy authorized.
+using BraveProxyingURLLoaderFactoryNavigationRedirectTest = PlatformBrowserTest;
+
+IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryNavigationRedirectTest,
+                       UnauthorizedUnsafeRedirectIsBlocked) {
+  const GURL redirect_url("https://a.test/redirect");
+  const GURL file_url("file:///tmp/unsafe_redirect_target.html");
+
+  // Intercepts below Brave's proxy, so the redirect passes through it like a
+  // network response would.
+  content::URLLoaderInterceptor interceptor(base::BindLambdaForTesting(
+      [&](content::URLLoaderInterceptor::RequestParams* params) {
+        if (params->url_request.url != redirect_url) {
+          return false;
+        }
+        net::RedirectInfo redirect_info;
+        redirect_info.status_code = net::HTTP_FOUND;
+        redirect_info.new_method = "GET";
+        redirect_info.new_url = file_url;
+        redirect_info.new_site_for_cookies =
+            net::SiteForCookies::FromUrl(file_url);
+        auto head = network::mojom::URLResponseHead::New();
+        head->headers = base::MakeRefCounted<net::HttpResponseHeaders>(
+            net::HttpUtil::AssembleRawHeaders(
+                "HTTP/1.1 302 Found\nLocation: " + file_url.spec() + "\n\n"));
+        params->client->OnReceiveRedirect(redirect_info, std::move(head));
+        return true;
+      }));
+
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  content::TestNavigationObserver observer(web_contents);
+  EXPECT_FALSE(content::NavigateToURL(web_contents, redirect_url));
+
+  EXPECT_EQ(net::ERR_UNSAFE_REDIRECT, observer.last_net_error_code());
+  EXPECT_EQ(redirect_url, web_contents->GetLastCommittedURL());
+  EXPECT_TRUE(web_contents->GetPrimaryMainFrame()->IsErrorDocument());
+}
 
 // Test fixture for validation of URLLoader::FollowRedirect() in
 // BraveProxyingURLLoaderFactory. Regression coverage for the hardening ported
