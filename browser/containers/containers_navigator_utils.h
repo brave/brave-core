@@ -12,12 +12,21 @@
 
 struct NavigateParams;
 
+namespace content {
+class SiteInstance;
+}  // namespace content
+
 namespace containers {
 
 // Returns the Containers StoragePartitionConfig a navigation should inherit, or
 // std::nullopt if not applicable.
 std::optional<content::StoragePartitionConfig>
 GetStoragePartitionConfigToInherit(const NavigateParams& params);
+
+// Propagates a Containers StoragePartitionConfig from `site_instance` to
+// `nav_params` when one is not already set.
+void MaybeSetStoragePartitionConfig(content::SiteInstance* site_instance,
+                                    NavigateParams& nav_params);
 
 }  // namespace containers
 
