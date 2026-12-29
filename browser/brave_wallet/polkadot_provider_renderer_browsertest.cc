@@ -18,6 +18,7 @@
 #include "base/path_service.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
@@ -223,8 +224,10 @@ class PolkadotProviderRendererTest : public InProcessBrowserTest {
 
     // The provider is only injected once a wallet exists, so create one before
     // the call to NavigateToURL.
-    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
-        kMnemonicScarePiece, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    GetKeyringService()->RestoreWallet(kMnemonicScarePiece, kTestWalletPassword,
+                                       false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     // Restore this during teardown of the tests.
     old_client_ =

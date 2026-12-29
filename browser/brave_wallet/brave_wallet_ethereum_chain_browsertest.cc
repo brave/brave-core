@@ -8,6 +8,7 @@
 
 #include "base/notreached.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -165,9 +166,11 @@ class BraveWalletEthereumChainTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     // These tests drive window.ethereum, which is only injected once a wallet
     // exists.
-    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
-        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
-        false));
+    base::test::TestFuture<bool> restore_future;
+    GetKeyringService()->RestoreWallet(brave_wallet::kMnemonicScarePiece,
+                                       brave_wallet::kTestWalletPassword, false,
+                                       restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
 

@@ -408,8 +408,10 @@ TEST_F(ZCashWalletServiceUnitTest, GetBalanceWithShielded) {
       features::kBraveWalletZCashFeature,
       {{"zcash_shielded_transactions_enabled", "true"}});
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 1);
@@ -506,8 +508,10 @@ TEST_F(ZCashWalletServiceUnitTest, GetBalanceWithShielded_FeatureDisabled) {
       {{"zcash_shielded_transactions_enabled", "false"},
        {"zcash_ironwood_enabled", "false"}});
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 1);
   keyring_service()->UpdateNextUnusedAddressForZCashAccount(account->account_id,
@@ -608,8 +612,10 @@ TEST_F(ZCashWalletServiceUnitTest, GetBalanceWithShielded_IronwoodEnabled) {
       {{"zcash_shielded_transactions_enabled", "true"},
        {"zcash_ironwood_enabled", "true"}});
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 1);
@@ -721,8 +727,10 @@ TEST_F(ZCashWalletServiceUnitTest, GetBalance_OrchardNotesOverflow) {
       {{"zcash_shielded_transactions_enabled", "true"},
        {"zcash_ironwood_enabled", "false"}});
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kMnemonicDivideCruise, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 1);
@@ -1500,8 +1508,10 @@ TEST_F(ZCashWalletServiceUnitTest, AutoSync) {
       {{"zcash_shielded_transactions_enabled", "true"}});
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kGateJuniorMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account_1 =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id_1 = account_1->account_id.Clone();
@@ -1559,8 +1569,10 @@ TEST_F(ZCashWalletServiceUnitTest, ZCashAccountInfo) {
       {{"zcash_shielded_transactions_enabled", "true"}});
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kGateJuniorMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account_1 =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id_1 = account_1->account_id.Clone();
@@ -2176,8 +2188,10 @@ TEST_F(ZCashWalletServiceUnitTest, MakeAccountShielded) {
       {{"zcash_shielded_transactions_enabled", "true"}});
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kGateJuniorMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account_1 =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_2 =
@@ -3183,8 +3197,10 @@ TEST_F(ZCashWalletServiceUnitTest, ShieldFunds_FailsOnNetworkError) {
   );
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kGateJuniorMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   OrchardBundleManager::OverrideRandomSeedForTesting(
       kShieldFundsNetworkErrorRandomSeed);
   auto account =
@@ -3269,8 +3285,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldFunds) {
   );
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id = account->account_id.Clone();
@@ -3786,8 +3804,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_ShieldAllFunds) {
   );
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id = account->account_id.Clone();
@@ -4232,8 +4252,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_SendShieldedFunds) {
   );
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id = account->account_id.Clone();
@@ -4799,8 +4821,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_OrchardToIronwood) {
   );
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
   auto account_id = account->account_id.Clone();
@@ -5910,8 +5934,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_UnshieldFunds) {
         return base::ok(notes_with_witness);
       });
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   OrchardBundleManager::OverrideRandomSeedForTesting(kUnshieldFundsRandomSeed);
   auto account =
       GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
@@ -6787,8 +6813,10 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_IronwoodUnshieldFunds) {
         return base::ok(notes_with_witness);
       });
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kLuxuryReformMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   // Ironwood bundle creation happens during signing; pin the RNG seed from
   // ironwood_to_transparent_4.txt so the signed tx matches the captured test
   // vector.
@@ -7247,8 +7275,10 @@ TEST_F(ZCashWalletServiceUnitTest, ShieldSync) {
        {"zcash_ironwood_enabled", "false"}});
 
   keyring_service()->Reset();
+  base::test::TestFuture<bool> restore_future;
   keyring_service()->RestoreWallet(kGateJuniorMnemonic, kTestWalletPassword,
-                                   false, base::DoNothing());
+                                   false, restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   GetAccountUtils().EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
 
   keyring_service()->SetZCashAccountBirthday(

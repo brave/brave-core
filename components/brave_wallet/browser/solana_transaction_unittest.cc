@@ -65,8 +65,10 @@ class SolanaTransactionUnitTest : public testing::Test {
                             const std::string& mnemonic,
                             const std::string& password,
                             bool is_legacy_brave_wallet) {
-    return service->RestoreWalletSync(mnemonic, password,
-                                      is_legacy_brave_wallet);
+    base::test::TestFuture<bool> future;
+    service->RestoreWallet(mnemonic, password, is_legacy_brave_wallet,
+                           future.GetCallback());
+    return future.Get();
   }
 
   static mojom::AccountInfoPtr AddAccount(KeyringService* service,

@@ -6,6 +6,7 @@
 #include "brave/browser/ui/webui/brave_wallet/wallet_page/wallet_page_handler.h"
 
 #include "base/functional/bind.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_cross_site_test_base.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -32,8 +33,11 @@ class WalletPageHandlerBrowserTest : public WalletCrossSiteTestBase {
     auto* service =
         BraveWalletServiceFactory::GetServiceForContext(GetProfile());
     ASSERT_TRUE(service);
-    ASSERT_TRUE(service->keyring_service()->RestoreWalletSync(
-        kMnemonicDripCaution, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    service->keyring_service()->RestoreWallet(kMnemonicDripCaution,
+                                              kTestWalletPassword, false,
+                                              restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     ASSERT_TRUE(chrome_test_utils::NavigateToURL(active_contents(),
                                                  GURL(kBraveUIWalletPageURL)));
     ASSERT_TRUE(active_contents()->GetWebUI());

@@ -6,6 +6,7 @@
 #include "brave/components/brave_wallet/browser/test_utils.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "base/check.h"
@@ -16,6 +17,7 @@
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
 #include "brave/components/brave_wallet/browser/bitcoin/bitcoin_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
@@ -108,7 +110,10 @@ AccountUtils::AccountUtils(KeyringService* keyring_service)
 
 void AccountUtils::CreateWallet(const std::string& mnemonic,
                                 const std::string& password) {
-  keyring_service_->CreateWalletInternal(mnemonic, password, false, false);
+  base::test::TestFuture<const std::optional<std::string>&> future;
+  keyring_service_->CreateWalletWithMnemonic(mnemonic, password,
+                                             future.GetCallback());
+  CHECK(future.Get());
 }
 
 mojom::AccountInfoPtr AccountUtils::GetDerivedAccount(

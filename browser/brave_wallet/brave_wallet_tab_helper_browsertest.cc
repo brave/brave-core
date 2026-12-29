@@ -128,12 +128,14 @@ class BraveWalletTabHelperBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     // The panel is opened by a dApp calling window.ethereum, which is only
     // injected once a wallet exists.
-    ASSERT_TRUE(brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
-                    browser()->GetProfile())
-                    ->keyring_service()
-                    ->RestoreWalletSync(brave_wallet::kMnemonicScarePiece,
-                                        brave_wallet::kTestWalletPassword,
-                                        false));
+    base::test::TestFuture<bool> restore_future;
+    brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
+        browser()->GetProfile())
+        ->keyring_service()
+        ->RestoreWallet(brave_wallet::kMnemonicScarePiece,
+                        brave_wallet::kTestWalletPassword, false,
+                        restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
 

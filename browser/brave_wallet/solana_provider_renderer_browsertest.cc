@@ -15,6 +15,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
@@ -548,9 +549,11 @@ class SolanaProviderRendererTest : public InProcessBrowserTest {
         brave_wallet::mojom::DefaultWallet::BraveWallet);
     // The provider is only injected once a wallet exists, so create one before
     // the navigations below.
-    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
-        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
-        false));
+    base::test::TestFuture<bool> restore_future;
+    GetKeyringService()->RestoreWallet(brave_wallet::kMnemonicScarePiece,
+                                       brave_wallet::kTestWalletPassword, false,
+                                       restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
     content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);

@@ -300,9 +300,12 @@ TEST_F(WalletDataFilesInstallerUnitTest, KeyringUnlock_ParsesDeferredLists) {
   RunUntilIdle();
   EXPECT_TRUE(registry()->IsEmptyForTesting());
 
-  // RestoreWalletSync creates an existing wallet without the on-demand path.
-  ASSERT_TRUE(keyring_service()->RestoreWalletSync(kMnemonicDivideCruise,
-                                                   kTestWalletPassword, false));
+  // Restore without the on-demand path so parsing stays deferred until unlock.
+  base::test::TestFuture<bool> restore_future;
+  keyring_service()->RestoreWalletAsync(kMnemonicDivideCruise,
+                                        kTestWalletPassword, false,
+                                        restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
   keyring_service()->Lock();
   EXPECT_TRUE(registry()->IsEmptyForTesting());
 

@@ -8,6 +8,7 @@
 
 #include "base/command_line.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -123,8 +124,10 @@ class BraveWalletSignMessageBrowserTest : public InProcessBrowserTest {
   net::EmbeddedTestServer* https_server() { return &https_server_; }
 
   void RestoreWallet() {
-    ASSERT_TRUE(keyring_service()->RestoreWalletSync(
-        kMnemonicDripCaution, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    keyring_service()->RestoreWallet(kMnemonicDripCaution, kTestWalletPassword,
+                                     false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
   }
   void UserGrantPermission(bool granted) {
     if (granted) {

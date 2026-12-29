@@ -14,6 +14,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_page/wallet_page_ui.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
@@ -237,8 +238,11 @@ class AndroidPageAppearingBrowserTest : public PlatformBrowserTest {
     wallet_service_->asset_ratio_service()->SetAPIRequestHelperForTesting(
         url_loader_factory_.GetSafeWeakWrapper());
 
-    ASSERT_TRUE(wallet_service_->keyring_service()->RestoreWalletSync(
-        kMnemonicDivideCruise, kPasswordBrave, false));
+    base::test::TestFuture<bool> restore_future;
+    wallet_service_->keyring_service()->RestoreWallet(
+        kMnemonicDivideCruise, kPasswordBrave, false,
+        restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     TokenListMap token_list_map;
     ASSERT_TRUE(ParseTokenList(kTokenList, &token_list_map));

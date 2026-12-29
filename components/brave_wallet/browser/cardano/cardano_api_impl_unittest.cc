@@ -145,7 +145,9 @@ class CardanoApiImplTest : public testing::Test {
   }
 
   void UnlockWallet() {
-    ASSERT_TRUE(keyring_service()->UnlockSync(kTestWalletPassword));
+    TestFuture<bool> unlock_future;
+    keyring_service()->Unlock(kTestWalletPassword, unlock_future.GetCallback());
+    ASSERT_TRUE(unlock_future.Get());
   }
 
   CardanoApiImpl* provider() { return provider_.get(); }

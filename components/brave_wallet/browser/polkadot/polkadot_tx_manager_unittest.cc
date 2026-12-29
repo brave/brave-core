@@ -259,8 +259,12 @@ class PolkadotTxManagerUnitTest : public testing::Test {
     keyring_service_->Unlock(kTestWalletPassword, unlock_future.GetCallback());
     ASSERT_TRUE(unlock_future.Take());
 
-    keyring_service_->polkadot_mainnet_keyring_->SetMockRndSeedForTesting();
-    keyring_service_->polkadot_testnet_keyring_->SetMockRndSeedForTesting();
+    keyring_service_
+        ->GetKeyring<PolkadotKeyring>(mojom::KeyringId::kPolkadotMainnet)
+        ->SetMockRndSeedForTesting();
+    keyring_service_
+        ->GetKeyring<PolkadotKeyring>(mojom::KeyringId::kPolkadotTestnet)
+        ->SetMockRndSeedForTesting();
   }
 
   AccountUtils GetAccountUtils() {

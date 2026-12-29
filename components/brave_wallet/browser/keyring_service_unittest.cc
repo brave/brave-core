@@ -409,8 +409,10 @@ class KeyringServiceUnitTest : public testing::Test {
                             const std::string& mnemonic,
                             const std::string& password,
                             bool is_legacy_brave_wallet) {
-    return service->RestoreWalletSync(mnemonic, password,
-                                      is_legacy_brave_wallet);
+    TestFuture<bool> future;
+    service->RestoreWallet(mnemonic, password, is_legacy_brave_wallet,
+                           future.GetCallback());
+    return future.Get();
   }
 
   static mojom::AccountInfoPtr AddAccount(KeyringService* service,
@@ -539,17 +541,17 @@ TEST_F(KeyringServiceUnitTest, CreateWalletWithMnemonic) {
 TEST_F(KeyringServiceUnitTest, CreateWallet_DoubleCall) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
-  base::MockCallback<KeyringService::CreateWalletCallback> callback1;
-  EXPECT_CALL(callback1,
-              Run(Truly([](const std::optional<std::string>& mnemonic) {
-                return mnemonic && bip39::IsValidMnemonic(*mnemonic);
-              })));
-  service.CreateWallet(kTestWalletPassword, callback1.Get());
+  TestFuture<const std::optional<std::string>&> future1;
+  service.CreateWallet(kTestWalletPassword, future1.GetCallback());
 
-  base::MockCallback<KeyringService::CreateWalletCallback> callback2;
+  TestFuture<const std::optional<std::string>&> future2;
   // Does not DCHECK and fails with no mnemonic.
-  EXPECT_CALL(callback2, Run(std::optional<std::string>()));
-  service.CreateWallet(kTestWalletPassword, callback2.Get());
+  service.CreateWallet(kTestWalletPassword, future2.GetCallback());
+  EXPECT_EQ(future2.Get(), std::nullopt);
+
+  auto mnemonic = future1.Take();
+  ASSERT_TRUE(mnemonic);
+  EXPECT_TRUE(bip39::IsValidMnemonic(*mnemonic));
 }
 
 TEST_F(KeyringServiceUnitTest, SetPrefForKeyring) {
@@ -605,11 +607,50 @@ TEST_F(KeyringServiceUnitTest, UnlockResumesDefaultKeyring) {
   }
 }
 
+TEST_F(KeyringServiceUnitTest, LockDuringWalletCreationDropsWallet) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<const std::optional<std::string>&> created;
+  service.CreateWallet(kPasswordBrave, created.GetCallback());
+  // The wallet counts as created only once default accounts are added.
+  ASSERT_FALSE(service.IsWalletCreatedSync());
+  ASSERT_FALSE(created.IsReady());
+
+  service.Lock();
+  EXPECT_FALSE(created.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+  EXPECT_TRUE(GetAccountUtils(&service).AllEthAccounts().empty());
+  EXPECT_FALSE(GetPrefs()->HasPrefPath(kBraveWalletMnemonic));
+
+  // Partially written wallet must not be unlockable.
+  EXPECT_FALSE(Unlock(&service, kPasswordBrave));
+
+  // Wallet can be created again.
+  EXPECT_TRUE(CreateWallet(&service, kPasswordBrave));
+  EXPECT_EQ(1u, GetAccountUtils(&service).AllEthAccounts().size());
+}
+
+TEST_F(KeyringServiceUnitTest, CreateWalletRestrictedAddressWithZCash) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+  BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_restricted(
+      {base::ToLowerASCII("0xf81229FE54D8a20fBc1e1e2a3451D1c7489437Db")});
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<const std::optional<std::string>&> created;
+  service.CreateWalletWithMnemonic(kMnemonicDivideCruise, kPasswordBrave,
+                                   created.GetCallback());
+  EXPECT_FALSE(created.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+}
+
 TEST_F(KeyringServiceUnitTest, UnlockResumesNewKeyring) {
   std::string first_sol_account_address;
   {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-    service.CreateWallet(kTestWalletPassword, base::DoNothing());
+    ASSERT_TRUE(CreateWallet(&service, kTestWalletPassword));
     auto all_sol_accounts = GetAccountUtils(&service).AllSolAccounts();
     ASSERT_EQ(1u, all_sol_accounts.size());
     first_sol_account_address = all_sol_accounts[0]->address;
@@ -2922,18 +2963,32 @@ TEST_F(KeyringServiceUnitTest, FindAccountByUniqueKey) {
 TEST_F(KeyringServiceUnitTest, AddHDAccountForKeyring_RestrictedAddress) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletPolkadotFeature};
-  BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_hd_restricted(
-      {base::ToLowerASCII("0xf81229FE54D8a20fBc1e1e2a3451D1c7489437Db"),
-       base::ToLowerASCII("BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8"),
-       base::ToLowerASCII("f1qjidlytseoouzfhsgzczf3ettbhuaezorczeava"),
-       base::ToLowerASCII("158HHeYTmEXMiMM1XufQt5bEe2CTia3EcVcfrpYBYcXA6bdb")});
+
+  // Restrict the first mainnet account this mnemonic actually derives.
+  auto polkadot_seed = bip39::MnemonicToEntropyToSeed(kMnemonicDivideCruise);
+  ASSERT_TRUE(polkadot_seed);
+  PolkadotKeyring preview_keyring(
+      base::span(*polkadot_seed).first<kPolkadotSeedSize>(),
+      mojom::KeyringId::kPolkadotMainnet,
+      base::BindRepeating([](const std::string&) { return true; }));
+  auto dot_address = preview_keyring.AddNewHDAccount(0);
+  ASSERT_TRUE(dot_address);
+
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   AccountUtils(&service).CreateWallet(kMnemonicDivideCruise, kPasswordBrave);
 
+  // ETH/SOL already have the default account, so the next derived addresses
+  // are restricted. FIL/DOT have no default account yet.
+  BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_hd_restricted(
+      {base::ToLowerASCII("0x00c0f72E601C31DEb7890612cB92Ac0Fb7090EB0"),
+       base::ToLowerASCII("JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"),
+       base::ToLowerASCII("f1qjidlytseoouzfhsgzczf3ettbhuaezorczeava"),
+       base::ToLowerASCII(*dot_address)});
+
   EXPECT_FALSE(AddAccount(&service, mojom::CoinType::ETH,
-                          mojom::KeyringId::kDefault, "Account 1"));
+                          mojom::KeyringId::kDefault, "Account 2"));
   EXPECT_FALSE(AddAccount(&service, mojom::CoinType::SOL,
-                          mojom::KeyringId::kSolana, "Account 1"));
+                          mojom::KeyringId::kSolana, "Account 2"));
   EXPECT_FALSE(AddAccount(&service, mojom::CoinType::FIL,
                           mojom::KeyringId::kFilecoin, "Account 1"));
   EXPECT_FALSE(AddAccount(&service, mojom::CoinType::DOT,
@@ -2949,7 +3004,7 @@ TEST_F(KeyringServiceUnitTest,
       scoped_default_restricted(
           {base::ToLowerASCII("f1qjidlytseoouzfhsgzczf3ettbhuaezorczeava"),
            base::ToLowerASCII(
-               "158HHeYTmEXMiMM1XufQt5bEe2CTia3EcVcfrpYBYcXA6bdb")});
+               "1UC3h7uQVraXVhGhfPqmk6F7syCLrxMSVbJBuQqW7R8SHdK")});
 
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   NiceMock<TestKeyringServiceObserver> observer(service);
@@ -5330,7 +5385,10 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
 
   EXPECT_CALL(observer, AccountsChanged()).Times(2);  // Accounts 3 and 10.
   EXPECT_CALL(observer, WalletRestored()).Times(1);
-  EXPECT_TRUE(service.RestoreWalletSync(saved_mnemonic(), "brave1", false));
+  base::test::TestFuture<bool> restore_future;
+  service.RestoreWallet(saved_mnemonic(), "brave1", false,
+                        restore_future.GetCallback());
+  EXPECT_TRUE(restore_future.Get());
   ASSERT_TRUE(base::test::RunUntil([&] {
     auto* manager = brave_wallet_service.account_discovery_manager();
     return manager &&
@@ -6247,6 +6305,254 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddress) {
           CardanoKeyId::New(kInternal, 9)),
       service.GetCardanoAddress(ada_acc->account_id,
                                 CardanoKeyId::New(kInternal, 9)));
+}
+
+TEST_F(KeyringServiceUnitTest, UnlockWaitsForZCashKeyrings) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  auto zec_acc = GetAccountUtils(&service).EnsureZecAccount(0);
+  ASSERT_TRUE(zec_acc);
+
+  service.Lock();
+  ASSERT_TRUE(service.IsLockedSync());
+
+  TestFuture<bool> unlock_future;
+  service.Unlock("brave", unlock_future.GetCallback());
+  EXPECT_FALSE(unlock_future.IsReady());
+  // Still locked until keyrings are created.
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_FALSE(service.GetZCashAddress(zec_acc->account_id,
+                                       *mojom::ZCashKeyId::New(0, 0, 0)));
+
+  EXPECT_TRUE(unlock_future.Get());
+  EXPECT_FALSE(service.IsLockedSync());
+  auto address = service.GetZCashAddress(zec_acc->account_id,
+                                         *mojom::ZCashKeyId::New(0, 0, 0));
+  ASSERT_TRUE(address);
+  EXPECT_FALSE(address->address_string.empty());
+}
+
+TEST_F(KeyringServiceUnitTest, LockCancelsInFlightZCashKeyringCreation) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+
+  service.Lock();
+  ASSERT_TRUE(service.IsLockedSync());
+
+  TestFuture<bool> unlock_future;
+  service.Unlock("brave", unlock_future.GetCallback());
+  EXPECT_FALSE(unlock_future.IsReady());
+
+  service.Lock();
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_FALSE(unlock_future.Get());
+}
+
+TEST_F(KeyringServiceUnitTest, UnlockRejectedWhileUnlockInProgress) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  service.Lock();
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, Unlocked()).Times(1);
+
+  TestFuture<bool> first;
+  TestFuture<bool> second;
+  service.Unlock("brave", first.GetCallback());
+  service.Unlock("brave", second.GetCallback());
+  EXPECT_FALSE(second.Get());
+  EXPECT_FALSE(first.IsReady());
+
+  EXPECT_TRUE(first.Get());
+  EXPECT_FALSE(service.IsLockedSync());
+  observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, LockCancelsInFlightRestore) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<bool> restore_future;
+  service.RestoreWalletAsync(kMnemonicAbandonAbandon, "brave", false,
+                             restore_future.GetCallback());
+  EXPECT_FALSE(restore_future.IsReady());
+
+  service.Lock();
+  EXPECT_FALSE(restore_future.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+
+  // A new restore is accepted once the cancelled one is gone.
+  EXPECT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  EXPECT_TRUE(service.IsWalletCreatedSync());
+}
+
+TEST_F(KeyringServiceUnitTest, ResetCancelsInFlightRestore) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  TestFuture<bool> restore_future;
+  service.RestoreWalletAsync(kMnemonicAbandonAbandon, "brave", false,
+                             restore_future.GetCallback());
+  EXPECT_FALSE(restore_future.IsReady());
+
+  service.Reset();
+  EXPECT_FALSE(restore_future.Get());
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+}
+
+TEST_F(KeyringServiceUnitTest, LockDuringUnlockDoesNotNotifyLocked) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  service.Lock();
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, Unlocked()).Times(0);
+  EXPECT_CALL(observer, Locked()).Times(0);
+
+  TestFuture<bool> unlock_future;
+  service.Unlock("brave", unlock_future.GetCallback());
+  service.Lock();
+  EXPECT_FALSE(unlock_future.Get());
+  EXPECT_TRUE(service.IsLockedSync());
+  observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletDuringUnlockKeepsPrefs) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  service.Lock();
+  const std::string salt = GetPrefs()->GetString(kBraveWalletEncryptorSalt);
+
+  TestFuture<bool> unlock_future;
+  service.Unlock("brave", unlock_future.GetCallback());
+
+  TestFuture<mojom::RecoverWalletResult> recover_future;
+  service.RecoverWallet(kMnemonicAbandonAbandon, "new_password", false, true,
+                        recover_future.GetCallback());
+  EXPECT_EQ(recover_future.Get(), mojom::RecoverWalletResult::kInternalError);
+  EXPECT_EQ(salt, GetPrefs()->GetString(kBraveWalletEncryptorSalt));
+
+  EXPECT_TRUE(unlock_future.Get());
+  EXPECT_TRUE(ValidatePassword(&service, "brave"));
+}
+
+TEST_F(KeyringServiceUnitTest, UnlockWhileUnlockedKeepsKeyrings) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  ASSERT_FALSE(service.IsLockedSync());
+
+  TestFuture<bool> wrong_password;
+  service.Unlock("wrong", wrong_password.GetCallback());
+  EXPECT_FALSE(wrong_password.Get());
+  EXPECT_FALSE(service.IsLockedSync());
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, Unlocked()).Times(1);
+  TestFuture<bool> unlock_future;
+  service.Unlock("brave", unlock_future.GetCallback());
+  // Keyrings are not rebuilt, so the wallet never looks locked.
+  EXPECT_FALSE(service.IsLockedSync());
+  EXPECT_TRUE(unlock_future.Get());
+  EXPECT_FALSE(service.IsLockedSync());
+  observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, LockWithoutWalletDoesNotNotify) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_FALSE(service.IsWalletCreatedSync());
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, Locked()).Times(0);
+  service.Lock();
+  observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletNotifiesAfterUnlock) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  ASSERT_FALSE(service.IsWalletBackedUpSync());
+  service.Lock();
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  {
+    testing::InSequence sequence;
+    EXPECT_CALL(observer, Unlocked());
+    EXPECT_CALL(observer, BackedUp()).WillOnce([&] {
+      EXPECT_FALSE(service.IsLockedSync());
+    });
+  }
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kSuccess);
+  observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, DestroyDuringRestoreClearsPrefs) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  TestFuture<bool> restore_future;
+  {
+    KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+    service.RestoreWalletAsync(kMnemonicAbandonAbandon, "brave", false,
+                               restore_future.GetCallback());
+    ASSERT_FALSE(restore_future.IsReady());
+    ASSERT_TRUE(GetPrefs()->HasPrefPath(kBraveWalletMnemonic));
+  }
+
+  // The callback is dropped rather than run during destruction.
+  EXPECT_FALSE(restore_future.IsReady());
+  EXPECT_FALSE(GetPrefs()->HasPrefPath(kBraveWalletMnemonic));
+  EXPECT_FALSE(GetPrefs()->HasPrefPath(kBraveWalletEncryptorSalt));
+}
+
+TEST_F(KeyringServiceUnitTest, DestroyDuringUnlockKeepsPrefs) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  {
+    KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+    ASSERT_TRUE(
+        RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  }
+
+  TestFuture<bool> unlock_future;
+  {
+    KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+    service.Unlock("brave", unlock_future.GetCallback());
+    ASSERT_FALSE(unlock_future.IsReady());
+  }
+
+  EXPECT_FALSE(unlock_future.IsReady());
+  EXPECT_TRUE(GetPrefs()->HasPrefPath(kBraveWalletMnemonic));
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  EXPECT_TRUE(service.IsWalletCreatedSync());
 }
 
 }  // namespace brave_wallet

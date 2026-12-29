@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
+#include "base/functional/callback.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key_zip32.h"
 #include "brave/components/brave_wallet/browser/secp256k1_hd_keyring.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
@@ -21,13 +23,18 @@ namespace brave_wallet {
 class ZCashKeyring : public Secp256k1HDKeyring {
  public:
   ZCashKeyring(
-      base::span<const uint8_t> seed,
       mojom::KeyringId keyring_id,
       base::RepeatingCallback<bool(const std::string&)> is_address_allowed);
   ~ZCashKeyring() override;
 
   ZCashKeyring(const ZCashKeyring&) = delete;
   ZCashKeyring& operator=(const ZCashKeyring&) = delete;
+
+  // Derives HD roots from |seed|. Completes through |callback| so later WASM
+  // extraction can stay off the constructor path.
+  void Init(base::span<const uint8_t> seed,
+            base::OnceCallback<void(bool)> callback);
+  bool InitSync(base::span<const uint8_t> seed);
 
   mojom::ZCashAddressPtr GetTransparentAddress(const mojom::ZCashKeyId& key_id);
   std::optional<std::vector<uint8_t>> GetPubkey(

@@ -3,6 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <optional>
+
 #include "base/containers/to_vector.h"
 #include "base/functional/callback_helpers.h"
 #include "base/test/bind.h"
@@ -572,10 +574,9 @@ class KeyringServiceMigrationsLegacyIterationsUnitTest
 TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest, NoMigration) {
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
-  base::MockCallback<KeyringService::CreateWalletCallback> callback;
-  EXPECT_CALL(callback, Run(_));
-  service.CreateWallet(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  service.CreateWallet(kPassword, create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   EXPECT_FALSE(GetPrefs()->GetBoolean(kBraveWalletMnemonicBackedUp));
   EXPECT_TRUE(
@@ -591,10 +592,9 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest, MigrateOnUnlock) {
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
-  base::MockCallback<KeyringService::UnlockCallback> callback;
-  EXPECT_CALL(callback, Run(true));
-  service.Unlock(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -612,9 +612,9 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest,
   EXPECT_TRUE(service.IsLockedSync());
   testing::Mock::VerifyAndClearExpectations(&callback);
 
-  EXPECT_CALL(callback, Run(true));
-  service.Unlock(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -633,10 +633,9 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest,
 
   ValidatePrefs();
 
-  base::MockCallback<KeyringService::UnlockCallback> unlock_callback;
-  EXPECT_CALL(unlock_callback, Run(true));
-  service.Unlock(kPassword, unlock_callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&unlock_callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidateAccounts(service);
 }
@@ -661,10 +660,9 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest,
 
   ValidatePrefs();
 
-  base::MockCallback<KeyringService::UnlockCallback> unlock_callback;
-  EXPECT_CALL(unlock_callback, Run(true));
-  service.Unlock(kPassword, unlock_callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&unlock_callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidateAccounts(service);
 }
@@ -675,8 +673,10 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest,
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
+  base::test::TestFuture<bool> restore_future;
   service.RestoreWallet(kMnemonicDivideCruise, kPassword, false,
-                        base::DoNothing());
+                        restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -690,8 +690,10 @@ TEST_F(KeyringServiceMigrationsLegacyIterationsUnitTest,
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
+  base::test::TestFuture<bool> restore_future;
   service.RestoreWallet(kMnemonicDivideCruise, new_password, false,
-                        base::DoNothing());
+                        restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   EXPECT_EQ(GetWalletMnemonic(new_password, &service), kMnemonicDivideCruise);
   // Just two default accounts.
@@ -791,10 +793,9 @@ class KeyringServiceMigrationsLegacyMnemonicFormatUnitTest
 TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest, NoMigration) {
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
-  base::MockCallback<KeyringService::CreateWalletCallback> callback;
-  EXPECT_CALL(callback, Run(_));
-  service.CreateWallet(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  service.CreateWallet(kPassword, create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   EXPECT_FALSE(GetPrefs()->GetBoolean(kBraveWalletMnemonicBackedUp));
   EXPECT_TRUE(
@@ -810,10 +811,9 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest, MigrateOnUnlock) {
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
-  base::MockCallback<KeyringService::UnlockCallback> callback;
-  EXPECT_CALL(callback, Run(true));
-  service.Unlock(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -831,9 +831,9 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest,
   EXPECT_TRUE(service.IsLockedSync());
   testing::Mock::VerifyAndClearExpectations(&callback);
 
-  EXPECT_CALL(callback, Run(true));
-  service.Unlock(kPassword, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -852,10 +852,9 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest,
 
   ValidatePrefs();
 
-  base::MockCallback<KeyringService::UnlockCallback> unlock_callback;
-  EXPECT_CALL(unlock_callback, Run(true));
-  service.Unlock(kPassword, unlock_callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&unlock_callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidateAccounts(service);
 }
@@ -880,10 +879,9 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest,
 
   ValidatePrefs();
 
-  base::MockCallback<KeyringService::UnlockCallback> unlock_callback;
-  EXPECT_CALL(unlock_callback, Run(true));
-  service.Unlock(kPassword, unlock_callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&unlock_callback);
+  base::test::TestFuture<bool> unlock_future;
+  service.Unlock(kPassword, unlock_future.GetCallback());
+  EXPECT_TRUE(unlock_future.Get());
 
   ValidateAccounts(service);
 }
@@ -894,8 +892,10 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest,
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
+  base::test::TestFuture<bool> restore_future;
   service.RestoreWallet(kMnemonicDivideCruise, kPassword, false,
-                        base::DoNothing());
+                        restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   ValidatePrefs();
   ValidateAccounts(service);
@@ -909,8 +909,10 @@ TEST_F(KeyringServiceMigrationsLegacyMnemonicFormatUnitTest,
 
   KeyringService service(nullptr, GetPrefs(), GetLocalState());
 
+  base::test::TestFuture<bool> restore_future;
   service.RestoreWallet(kMnemonicDivideCruise, new_password, false,
-                        base::DoNothing());
+                        restore_future.GetCallback());
+  ASSERT_TRUE(restore_future.Get());
 
   EXPECT_EQ(GetWalletMnemonic(new_password, &service), kMnemonicDivideCruise);
   // Just two default accounts.

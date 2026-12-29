@@ -12,6 +12,7 @@
 #include "base/functional/callback_helpers.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
@@ -189,9 +190,11 @@ class JSEthereumProviderBrowserTest : public InProcessBrowserTest {
   // Providers are only injected once a wallet exists, so most tests here need
   // one before they navigate.
   void RestoreWallet() {
-    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
-        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
-        false));
+    base::test::TestFuture<bool> restore_future;
+    GetKeyringService()->RestoreWallet(brave_wallet::kMnemonicScarePiece,
+                                       brave_wallet::kTestWalletPassword, false,
+                                       restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
   }
 
  protected:
@@ -314,7 +317,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachIfWalletCreated) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  GetKeyringService()->CreateWallet("password", create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   brave_wallet::SetDefaultEthereumWallet(
       browser()->GetProfile()->GetPrefs(),
@@ -340,7 +345,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachIfWalletCreated) {
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        DoNotAttachIfDefaultWalletNone) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  GetKeyringService()->CreateWallet("password", create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   brave_wallet::SetDefaultEthereumWallet(
       browser()->GetProfile()->GetPrefs(),
@@ -367,7 +374,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, EIP6369) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  GetKeyringService()->CreateWallet("password", create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   brave_wallet::SetDefaultEthereumWallet(
       browser()->GetProfile()->GetPrefs(),
@@ -384,7 +393,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, EIP6369) {
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        EIP6369_MetaMaskAttached) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  GetKeyringService()->CreateWallet("password", create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   scoped_refptr<const extensions::Extension> extension(
       extensions::ExtensionBuilder("MetaMask")
@@ -414,7 +425,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        DoNotAttachIfMetaMaskInstalled) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
+  base::test::TestFuture<const std::optional<std::string>&> create_future;
+  GetKeyringService()->CreateWallet("password", create_future.GetCallback());
+  ASSERT_TRUE(create_future.Get());
 
   scoped_refptr<const extensions::Extension> extension(
       extensions::ExtensionBuilder("MetaMask")

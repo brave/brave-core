@@ -230,8 +230,10 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
   TestTxServiceObserver* observer() { return &observer_; }
 
   void RestoreWallet() {
-    ASSERT_TRUE(keyring_service()->RestoreWalletSync(
-        kMnemonicDripCaution, kTestWalletPassword, false));
+    base::test::TestFuture<bool> restore_future;
+    keyring_service()->RestoreWallet(kMnemonicDripCaution, kTestWalletPassword,
+                                     false, restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     default_account_ =
         keyring_service()->GetAllAccountsSync()->accounts[0]->Clone();

@@ -15,6 +15,7 @@
 #include "base/containers/map_util.h"
 #include "base/files/file_path.h"
 #include "base/notreached.h"
+#include "base/numerics/checked_math.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
@@ -1461,21 +1462,31 @@ void BraveWalletService::OnGetImportInfo(
     return;
   }
 
-  bool is_valid_mnemonic = keyring_service_->RestoreWalletSync(
-      info->mnemonic, new_password, info->is_legacy_crypto_wallets);
-  if (!is_valid_mnemonic) {
+  const size_t extra_eth_accounts =
+      base::CheckSub(info->number_of_accounts, 1u).ValueOrDefault(0u);
+  // Data files component is registered below only on success.
+  keyring_service_->RestoreWalletAsync(
+      info->mnemonic, new_password, info->is_legacy_crypto_wallets,
+      base::BindOnce(&BraveWalletService::OnImportWalletRestored,
+                     weak_ptr_factory_.GetWeakPtr(), extra_eth_accounts,
+                     std::move(callback)));
+}
+
+void BraveWalletService::OnImportWalletRestored(
+    size_t extra_eth_accounts,
+    base::OnceCallback<void(bool, const std::optional<std::string>&)> callback,
+    bool success) {
+  if (!success) {
     std::move(callback).Run(
         false, l10n_util::GetStringUTF8(IDS_WALLET_INVALID_MNEMONIC_ERROR));
     return;
   }
-  if (info->number_of_accounts > 1) {
-    keyring_service_->AddAccountsWithDefaultName(mojom::CoinType::ETH,
-                                                 mojom::KeyringId::kDefault,
-                                                 info->number_of_accounts - 1);
+  if (extra_eth_accounts > 0) {
+    keyring_service_->AddAccountsWithDefaultName(
+        mojom::CoinType::ETH, mojom::KeyringId::kDefault, extra_eth_accounts);
   }
 
   // Only register the component if the import is successful.
-  CHECK(is_valid_mnemonic);
   WalletDataFilesInstaller::GetInstance()
       .MaybeRegisterWalletDataFilesComponentOnDemand(base::BindOnce(
           [](base::OnceCallback<void(bool, const std::optional<std::string>&)>

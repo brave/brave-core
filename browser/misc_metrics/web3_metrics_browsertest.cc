@@ -8,6 +8,7 @@
 #include "base/path_service.h"
 #include "base/test/metrics/histogram_tester.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
@@ -57,9 +58,11 @@ class Web3MetricsBrowserTest : public PlatformBrowserTest {
         brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
             chrome_test_utils::GetProfile(this))
             ->keyring_service();
-    ASSERT_TRUE(keyring_service->RestoreWalletSync(
-        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
-        false));
+    base::test::TestFuture<bool> restore_future;
+    keyring_service->RestoreWallet(brave_wallet::kMnemonicScarePiece,
+                                   brave_wallet::kTestWalletPassword, false,
+                                   restore_future.GetCallback());
+    ASSERT_TRUE(restore_future.Get());
 
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);

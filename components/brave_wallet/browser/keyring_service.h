@@ -13,11 +13,13 @@
 #include <string_view>
 #include <vector>
 
+#include "base/functional/callback.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/cardano/cardano_hd_keyring.h"
+#include "brave/components/brave_wallet/browser/keyring/keyrings_bundle.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_constants.h"
@@ -40,25 +42,15 @@ namespace brave_wallet {
 
 class AccountDiscoveryManager;
 class AssetDiscoveryManagerUnitTest;
-class BitcoinHDKeyring;
-class BitcoinHardwareKeyring;
-class BitcoinImportKeyring;
 class BraveWalletServiceDelegate;
-class CardanoHDKeyring;
 class EthTransaction;
-class EthereumKeyring;
 class EthereumProviderImplUnitTest;
 class FilTransaction;
-class FilecoinKeyring;
 class JsonRpcService;
 class KeyringServiceUnitTest;
+class KeyringsManager;
 class PasswordEncryptor;
-class PolkadotImportKeyring;
-class PolkadotKeyring;
-class SolanaKeyring;
 class SolanaProviderImplUnitTest;
-class ZCashKeyring;
-struct KeyringSeed;
 
 // Allows tests to set a custom nonce generation callback. Caller is expected to
 // keep the callback alive.
@@ -102,9 +94,12 @@ class KeyringService : public mojom::KeyringService {
                      const std::string& password,
                      bool is_legacy_eth_seed_format,
                      RestoreWalletCallback callback) override;
-  bool RestoreWalletSync(const std::string& mnemonic,
-                         const std::string& password,
-                         bool is_legacy_eth_seed_format);
+  // Same as RestoreWallet but does not register the wallet data files
+  // component.
+  void RestoreWalletAsync(const std::string& mnemonic,
+                          const std::string& password,
+                          bool is_legacy_eth_seed_format,
+                          RestoreWalletCallback callback);
   void VerifyMnemonicForRecovery(
       const std::string& mnemonic,
       bool is_legacy_eth_seed_format,
@@ -115,7 +110,6 @@ class KeyringService : public mojom::KeyringService {
                      bool allow_imported_account_removal,
                      RecoverWalletCallback callback) override;
   void Unlock(const std::string& password, UnlockCallback callback) override;
-  bool UnlockSync(const std::string& password);
   void Lock() override;
   void IsLocked(IsLockedCallback callback) override;
   void AddAccount(mojom::CoinType coin,
@@ -402,6 +396,8 @@ class KeyringService : public mojom::KeyringService {
                            ManuallyAddAccount);
   FRIEND_TEST_ALL_PREFIXES(KeyringServiceAccountDiscoveryUnitTest,
                            RestoreWalletTwice);
+  FRIEND_TEST_ALL_PREFIXES(WalletDataFilesInstallerUnitTest,
+                           KeyringUnlock_ParsesDeferredLists);
   FRIEND_TEST_ALL_PREFIXES(AssetDiscoveryManagerUnitTest,
                            KeyringServiceObserver);
   FRIEND_TEST_ALL_PREFIXES(SolanaProviderImplUnitTest,
@@ -458,31 +454,53 @@ class KeyringService : public mojom::KeyringService {
   bool CanResumeWallet(const std::string& mnemonic,
                        const std::string& password,
                        bool is_legacy_eth_seed_format);
-  bool CreateWalletInternal(const std::string& mnemonic,
-                            const std::string& password,
-                            bool is_legacy_eth_seed_format,
-                            bool from_restore);
   std::optional<std::string> GetDefaultEthAccountFromSeed(
       const KeyringSeed& keyring_seed) const;
   mojom::RecoverWalletResult VerifyMnemonicForRecoverySync(
       std::string_view mnemonic,
       bool is_legacy_eth_seed_format);
-  mojom::RecoverWalletResult RecoverWalletSync(
+  void OnRecoverWalletUnlocked(RecoverWalletCallback callback, bool unlocked);
+  // Notifies about the re-encrypted wallet once it is unlocked.
+  void OnRecoverWalletReEncryptedUnlocked(
+      std::vector<mojom::AccountIdPtr> removed_imported_accounts,
+      RecoverWalletCallback callback,
+      bool unlocked);
+  // Returns the imported accounts it removed, or nullopt on failure.
+  std::optional<std::vector<mojom::AccountIdPtr>> ReEncryptWallet(
       const std::string& mnemonic,
       const std::string& new_password,
-      bool is_legacy_eth_seed_format,
-      bool allow_imported_account_removal);
-  bool ReEncryptWallet(const std::string& mnemonic,
-                       const std::string& new_password,
-                       bool is_legacy_eth_seed_format);
-  void CreateKeyringInternal(mojom::KeyringId keyring_id,
-                             const KeyringSeed& keyring_seed);
+      bool is_legacy_eth_seed_format);
   bool IsKeyringEnabled(mojom::KeyringId keyring_id) const;
-  void CreateKeyrings(const KeyringSeed& keyring_seed);
+  bool StartKeyringsCreation(KeyringSeed keyring_seed,
+                             base::OnceCallback<void(bool success)> callback);
+  void OnWalletKeyringsCreated(bool from_restore,
+                               base::OnceCallback<void(bool success)> callback,
+                               bool success);
+  void OnUnlockKeyringsCreated(UnlockCallback callback, bool success);
+  void CancelKeyringsCreation();
+  bool HasPendingWalletCreation();
+  bool HasInFlightKeyringsCreation() const;
+  const KeyringsBundle* GetBundle() const;
+  void FinishUnlock();
+  void FinishCreateWallet(bool from_restore);
   void ClearKeyrings();
   bool CreateDefaultAccounts();
-  void LoadAllAccountsFromPrefs();
   void LoadAccountsFromPrefs(mojom::KeyringId keyring_id);
+  void LoadAllAccountsFromPrefs();
+  bool SetupWalletEncryptor(const std::string& mnemonic,
+                            const std::string& password,
+                            bool is_legacy_eth_seed_format);
+  // Runs `callback` once the wallet is created, or with false on failure.
+  void CreateWalletInternalAsync(
+      const std::string& mnemonic,
+      const std::string& password,
+      bool is_legacy_eth_seed_format,
+      bool from_restore,
+      base::OnceCallback<void(bool success)> callback);
+  void OnCreateWalletFinished(std::string mnemonic,
+                              CreateWalletCallback callback,
+                              bool success);
+  void UnlockInternal(const std::string& password, UnlockCallback callback);
 
   void NotifyAccountsChanged();
   void NotifyAccountsAdded(const mojom::AccountInfo& added_account);
@@ -522,30 +540,7 @@ class KeyringService : public mojom::KeyringService {
 
   std::vector<mojom::KeyringId> enabled_keyrings_;
 
-  std::unique_ptr<EthereumKeyring> ethereum_keyring_;
-
-  std::unique_ptr<SolanaKeyring> solana_keyring_;
-
-  std::unique_ptr<FilecoinKeyring> filecoin_mainnet_keyring_;
-  std::unique_ptr<FilecoinKeyring> filecoin_testnet_keyring_;
-
-  std::unique_ptr<BitcoinHDKeyring> bitcoin_hd_mainnet_keyring_;
-  std::unique_ptr<BitcoinHDKeyring> bitcoin_hd_testnet_keyring_;
-  std::unique_ptr<BitcoinImportKeyring> bitcoin_import_mainnet_keyring_;
-  std::unique_ptr<BitcoinImportKeyring> bitcoin_import_testnet_keyring_;
-  std::unique_ptr<BitcoinHardwareKeyring> bitcoin_hardware_mainnet_keyring_;
-  std::unique_ptr<BitcoinHardwareKeyring> bitcoin_hardware_testnet_keyring_;
-
-  std::unique_ptr<ZCashKeyring> zcash_hd_mainnet_keyring_;
-  std::unique_ptr<ZCashKeyring> zcash_hd_testnet_keyring_;
-
-  std::unique_ptr<CardanoHDKeyring> cardano_hd_mainnet_keyring_;
-  std::unique_ptr<CardanoHDKeyring> cardano_hd_testnet_keyring_;
-
-  std::unique_ptr<PolkadotKeyring> polkadot_mainnet_keyring_;
-  std::unique_ptr<PolkadotKeyring> polkadot_testnet_keyring_;
-  std::unique_ptr<PolkadotImportKeyring> polkadot_import_mainnet_keyring_;
-  std::unique_ptr<PolkadotImportKeyring> polkadot_import_testnet_keyring_;
+  std::unique_ptr<KeyringsManager> keyrings_manager_;
 
   std::unique_ptr<PasswordEncryptor> encryptor_;
 

@@ -477,8 +477,10 @@ class BraveWalletServiceUnitTest : public testing::Test {
   url::Origin GetOrigin() { return url::Origin::Create(GURL(kBraveUrl)); }
 
   void SetupWallet(KeyringService* keyring_service) {
-    keyring_service->CreateWalletInternal(kMnemonicDivideCruise,
-                                          kTestWalletPassword, false, false);
+    base::test::TestFuture<const std::optional<std::string>&> future;
+    keyring_service->CreateWalletWithMnemonic(
+        kMnemonicDivideCruise, kTestWalletPassword, future.GetCallback());
+    ASSERT_TRUE(future.Get());
   }
 
   void SetupWallet() { SetupWallet(keyring_service_); }
