@@ -90,6 +90,7 @@ class NewTabTakeoverDisclosureTooltip {
                         .dismissOnInsideTouch(false)
                         .dismissOnOutsideTouch(true)
                         .backgroundDimDisabled(true)
+                        .invisibleBeforeDismiss(true)
                         .padding(0f)
                         .arrowWidth((float) arrowWidth)
                         .arrowHeight((float) arrowHeight)
