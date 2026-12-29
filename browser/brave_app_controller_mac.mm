@@ -156,6 +156,21 @@ void BraveRestoreProfileMenu() {
   [super application:sender openURLs:urls];
 }
 
+// Stash the Profiles menu until the startup dialog is dealt with, as its items
+// open browser windows that bypass the dialog. This has to follow upstream's
+// setup, which needs the item to be in the main menu.
+- (void)initProfileMenu {
+  [super initProfileMenu];
+
+  NSMenu* mainMenu = [NSApp mainMenu];
+  NSMenuItem* profileMenu = [mainMenu itemWithTag:IDC_PROFILE_MAIN_MENU];
+  if (profileMenu) {
+    _profileMenuIndex = [mainMenu indexOfItem:profileMenu];
+    _profileMenuItem = profileMenu;
+    [mainMenu removeItem:profileMenu];
+  }
+}
+
 - (void)restoreProfileMenu {
   if (_profileMenuItem) {
     [[NSApp mainMenu] insertItem:_profileMenuItem atIndex:_profileMenuIndex];
@@ -166,23 +181,6 @@ void BraveRestoreProfileMenu() {
 
 - (void)mainMenuCreated {
   [super mainMenuCreated];
-
-#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
-  // Stash and remove the Profiles top-level menu. Profile switching, "Manage",
-  // and "Add Profile" all open browser windows that bypass the startup dialog.
-  // restoreProfileMenu re-inserts it. It is called from the startup completion
-  // callback, or immediately if no dialog is needed.
-  {
-    NSMenu* mainMenu = [NSApp mainMenu];
-    NSMenuItem* profileMenu =
-        [mainMenu itemWithTag:IDC_PROFILE_MENU_IN_APP_MENU];
-    if (profileMenu) {
-      _profileMenuIndex = [mainMenu indexOfItem:profileMenu];
-      _profileMenuItem = profileMenu;
-      [mainMenu removeItem:profileMenu];
-    }
-  }
-#endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
   NSMenu* editMenu = [[[NSApp mainMenu] itemWithTag:IDC_EDIT_MENU] submenu];
   _copyMenuItem = [editMenu itemWithTag:IDC_CONTENT_CONTEXT_COPY];
