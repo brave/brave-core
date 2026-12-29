@@ -32,7 +32,8 @@ NSInteger GetErrorCodeForUrl(const GURL& URL);
 // The chrome-untrusted bypass is intentionally scoped to that scheme so two
 // distinct chrome:// WebUIs remain cross-origin-isolated from each other.
 bool IsBraveAllowedCrossHostSubResource(const GURL& URL) {
-  if (URL.DomainIs("image") || URL.DomainIs("favicon2")) {
+  // Exact matches, so that e.g. chrome://evil.image isn't admitted.
+  if (URL.host() == "image" || URL.host() == "favicon2") {
     return true;
   }
   if (URL.SchemeIs("chrome-untrusted") && GetErrorCodeForUrl(URL) == 0) {
