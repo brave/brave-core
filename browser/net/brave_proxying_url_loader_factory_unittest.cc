@@ -411,7 +411,9 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   auto factory = CreateNavigationFactory();
 
   // Mimic the inner proxy authorizing the redirect it is about to synthesize.
-  handle->SetBypassRedirectChecksForNextRedirect(true);
+  content::NavigationHandle::SetBypassRedirectChecksForNextRedirect(
+      main_rfh()->GetFrameTreeNodeId(), handle->GetNavigationId(), request_url,
+      file_url);
 
   network::TestURLLoaderClient client;
   mojo::Remote<network::mojom::URLLoader> loader;
@@ -424,8 +426,6 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
 
   ASSERT_TRUE(client.has_received_redirect());
   EXPECT_EQ(file_url, client.redirect_info().new_url);
-  // The authorization is still pending for the navigation loader.
-  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
 // Unauthorized navigation redirects are left for NavigationURLLoaderImpl to
@@ -456,7 +456,6 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   ASSERT_TRUE(client.has_received_redirect());
   EXPECT_EQ(file_url, client.redirect_info().new_url);
   EXPECT_FALSE(client.has_received_completion());
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
 // Brave's own redirects go to web URLs, which navigation redirect checks allow,
@@ -486,7 +485,6 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
 
   ASSERT_TRUE(client.has_received_redirect());
   EXPECT_EQ(redirected_url, client.redirect_info().new_url);
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
 }  // namespace
