@@ -80,6 +80,7 @@ class PeekView : public views::View {
   // the widget is shown.
   void AnimateOpen();
 
+  views::View* scrim_for_testing() { return scrim_; }
   views::View* card_for_testing() { return card_; }
   views::ImageButton* close_button_for_testing() { return close_button_; }
   views::ImageButton* open_as_tab_button_for_testing() {

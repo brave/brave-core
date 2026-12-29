@@ -283,6 +283,8 @@ void PeekView::AnimateOpen() {
   }
   // The layer is only needed to animate the opacity.
   scrim_->SetPaintToLayer();
+  // The scrim color is translucent, so the page has to show through.
+  scrim_->layer()->SetFillsBoundsOpaquely(false);
   open_animation_pending_ = true;
   InvalidateLayout();
 }

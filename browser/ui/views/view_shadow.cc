@@ -63,6 +63,9 @@ ViewShadow::ViewShadow(views::View* view,
   if (!view_->layer()) {
     view_->SetPaintToLayer();
   }
+  // The host's corners can be rounded, so its layer can't be opaque.
+  // `AddLayerToRegion()` doesn't change that for explicitly created layers.
+  view_->layer()->SetFillsBoundsOpaquely(false);
 
   shadow_layer()->set_delegate(this);
   shadow_layer()->SetFillsBoundsOpaquely(false);
