@@ -15,7 +15,7 @@ use cxx::{let_cxx_string, CxxString, CxxVector};
 use crate::convert::to_blocker_result;
 use crate::ffi::{
     resolve_domain_position, BlockerResult, BoxEngineResult, ContentBlockingRulesResult, DebugInfo,
-    FilterListMetadata, RegexManagerDiscardPolicy, VecStringResult,
+    FilterListMetadata, RegexDiscardPolicy, VecStringResult,
 };
 use crate::filter_set::FilterSet;
 use crate::result::InternalError;
@@ -158,7 +158,7 @@ impl Engine {
         // The following strings are guaranteed to be
         // UTF-8, so unwrapping directly should be okay.
         let result = self.engine.check_network_request_subset(
-            &adblock::request::Request::preparsed(
+            &adblock::request::Request::new_preparsed(
                 url.to_str().unwrap(),
                 hostname.to_str().unwrap(),
                 initiator_hostname.to_str().unwrap(),
@@ -183,7 +183,7 @@ impl Engine {
     ) -> String {
         // The following strings are also UTF-8.
         self.engine
-            .get_csp_directives(&adblock::request::Request::preparsed(
+            .get_csp_directives(&adblock::request::Request::new_preparsed(
                 url.to_str().unwrap(),
                 hostname.to_str().unwrap(),
                 source_hostname.to_str().unwrap(),
@@ -239,7 +239,7 @@ impl Engine {
         self.engine.discard_regex(regex_id)
     }
 
-    pub fn set_regex_discard_policy(&mut self, new_discard_policy: &RegexManagerDiscardPolicy) {
+    pub fn set_regex_discard_policy(&mut self, new_discard_policy: &RegexDiscardPolicy) {
         self.engine.set_regex_discard_policy(new_discard_policy.into())
     }
 }
