@@ -3,19 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import multiprocessing
 import sys
 
-import override_utils
+# Fail loudly on every platform if upstream renames or removes the cap.
+assert hasattr(TaskQueue, '_MAX_WORKERS')  # pylint: disable=undefined-variable
 
-
-@override_utils.override_function(multiprocessing)
-def cpu_count(original_function):
-    result = original_function()
-
-    # Ensure python on MacOS does not hang because of big multiprocessing pool.
-    # https://github.com/brave/brave-browser/issues/22692
-    if sys.platform == 'darwin':
-        return min(result, 4)
-
-    return result
+# Ensure python on MacOS does not hang because of big multiprocessing pool.
+# https://github.com/brave/brave-browser/issues/22692
+if sys.platform == 'darwin':
+    TaskQueue._MAX_WORKERS = 4  # pylint: disable=undefined-variable
