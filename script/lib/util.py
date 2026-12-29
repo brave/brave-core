@@ -143,7 +143,7 @@ def safe_mkdir(path):
             raise
 
 
-def execute(argv, env=os.environ):  # pylint: disable=dangerous-default-value
+def execute(argv, env=None):
     if is_verbose_mode():
         print(' '.join(argv))
     argv_string = argv if isinstance(argv, str) else ' '.join(argv)
@@ -178,8 +178,7 @@ def execute(argv, env=os.environ):  # pylint: disable=dangerous-default-value
         raise e
 
 
-# pylint: disable=dangerous-default-value
-def execute_stdout(argv, env=os.environ):
+def execute_stdout(argv, env=None):
     if is_verbose_mode():
         print(' '.join(argv))
         try:
