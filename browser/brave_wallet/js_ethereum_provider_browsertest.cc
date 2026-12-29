@@ -687,7 +687,10 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                               "!!window.braveEthereum && !!window.braveSolana")
                   .ExtractBool());
 
-  for (const char* property : {"braveEthereum", "braveSolana"}) {
+  // Capturing the safe builtins reads window.Array (exposed to wallet scripts
+  // as $Array). It must happen when the context is created, before the page
+  // can define the getter, not when the providers are installed.
+  for (const char* property : {"braveEthereum", "braveSolana", "Array"}) {
     SCOPED_TRACE(property);
     EXPECT_EQ(0,
               content::EvalJs(primary_main_frame(), absl::StrFormat(R"(

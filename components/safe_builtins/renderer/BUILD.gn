@@ -1,13 +1,23 @@
+# Copyright (c) 2022 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
 source_set("renderer") {
   sources = [
     "safe_builtins.cc",
     "safe_builtins.h",
     "safe_builtins_helpers.cc",
     "safe_builtins_helpers.h",
+    "safe_builtins_render_frame_observer.cc",
+    "safe_builtins_render_frame_observer.h",
   ]
+
+  public_deps = [ "//content/public/renderer" ]
 
   deps = [
     "//base",
+    "//content/public/common",
     "//gin",
     "//third_party/blink/public:blink",
     "//v8",
