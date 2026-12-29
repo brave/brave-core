@@ -241,6 +241,23 @@ constexpr std::string_view kAssetHubSignaturePayloadHex =
     "39d7c3de2fa4d849853e6d5f0df4e03b3fbc104d7937d8e85585fcbafa06290bfb4de081"
     "a900";
 
+// A `balances.transferKeepAlive` that truncates the last byte of its send
+// amount. `0b` in SCALE translates to 6 value bytes, whereas we only present 5
+// as `00e40b5402`. Using our era of 0xc400, our signature payload would
+// erroneously create a transfer of 0b00e40b5402c4 which winds up becoming
+// 21,551.4279044096 DOT.
+constexpr std::string_view kTruncatedTransferMethodHex =
+    "0x0a0300f8224098b97b27e917689228c41f23e2b06cc48666bc6eaec030169b44157840"
+    "0b00e40b5402";
+
+// The same 1 DOT transfer as kTruncatedTransferMethodHex with a byte appended.
+// A `Call`'s decode stops at the end of its arguments and ignores the rest, so
+// this also displays as 1 DOT, but the extra byte displaces every transaction
+// extension behind it.
+constexpr std::string_view kTrailingByteTransferMethodHex =
+    "0x0a0300f8224098b97b27e917689228c41f23e2b06cc48666bc6eaec030169b44157840"
+    "0700e40b5402c4";
+
 // The `partial_fee` in the `RuntimeDispatchInfo` PolkadotMockRpc answers
 // `TransactionPaymentApi_query_info` with.
 constexpr brave_wallet::uint128_t kExpectedPartialFee{15937408476};
@@ -257,6 +274,13 @@ constexpr std::string_view kLargeTipHex = "0x0000000000000000000000746a528800";
 std::string AssetHubPayloadWithTip(std::string_view tip_hex) {
   auto payload = base::test::ParseJsonDict(kAssetHubPayloadJson);
   payload.Set("tip", tip_hex);
+  return base::WriteJson(payload).value();
+}
+
+// `kAssetHubPayloadJson` with `method` swapped out.
+std::string AssetHubPayloadWithMethod(std::string_view method_hex) {
+  auto payload = base::test::ParseJsonDict(kAssetHubPayloadJson);
+  payload.Set("method", method_hex);
   return base::WriteJson(payload).value();
 }
 
@@ -1311,6 +1335,30 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
   const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
   EXPECT_FALSE(GetSignRequestDetails(request_id));
   ExpectNoStoredSignaturePayload(request_id);
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
+                       SignRequestDetailsNonCanonicalMethod) {
+  // Prove the frame refuses a `method` that doesn't re-encode to the bytes it
+  // was handed. @polkadot/types decodes a `Call` leniently, so both of these
+  // decode, and would be displayed, as a transfer of 1 DOT, but neither
+  // occupies exactly the bytes `method` holds. The transaction extensions sit
+  // immediately behind `method` in what we sign, so they don't begin where the
+  // decoded call ended and the bytes we'd sign are not the call we showed.
+  // `PolkadotSignaturePayloadMatchesCall` can't catch this on its own: those
+  // bytes do begin with the `method` the dapp sent.
+
+  ASSERT_TRUE(WaitForPolkadotBridgeBound());
+  InstallMockRpc()->FinalizeSetup();
+
+  for (auto method_hex :
+       {kTruncatedTransferMethodHex, kTrailingByteTransferMethodHex}) {
+    SCOPED_TRACE(method_hex);
+    const int32_t request_id =
+        AddSignRequest(AssetHubPayloadWithMethod(method_hex));
+    EXPECT_FALSE(GetSignRequestDetails(request_id));
+    ExpectNoStoredSignaturePayload(request_id);
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
