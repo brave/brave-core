@@ -19,7 +19,6 @@ include_rules += [
   "+brave/components/brave_vpn/common/buildflags/buildflags.h",
   "+brave/components/brave_wallet/common",
   "+brave/components/cosmetic_filters/renderer",
-  "+brave/components/misc_metrics/renderer",
   "+brave/components/playlist/core/common",
   "+brave/components/psst/buildflags",
   "+brave/components/psst/core/common",

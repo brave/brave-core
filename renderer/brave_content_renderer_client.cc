@@ -19,7 +19,6 @@
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/cosmetic_filters/renderer/cosmetic_filters_js_render_frame_observer.h"
-#include "brave/components/misc_metrics/renderer/web3_metrics_render_frame_observer.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/script_injector/renderer/script_injector_render_frame_observer.h"
@@ -108,26 +107,6 @@ void MaybeRemoveWidevineSupport(
   cb.Run(std::move(key_systems), std::move(pending_key_systems));
 }
 
-class Web3MetricsDelegate
-    : public misc_metrics::Web3MetricsRenderFrameObserver::Delegate {
- public:
-  ~Web3MetricsDelegate() override = default;
-
-  // Whether any wallet provider object is being installed into pages. The web3
-  // metrics proxy has nothing to observe until one is.
-  bool IsWeb3Enabled() override {
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    const auto& dynamic_params = BraveRenderThreadObserver::GetDynamicParams();
-    return dynamic_params.install_window_brave_ethereum_provider ||
-           dynamic_params.install_window_ethereum_provider ||
-           dynamic_params.install_window_brave_cardano_provider ||
-           dynamic_params.brave_use_native_solana_wallet;
-#else
-    return false;
-#endif
-  }
-};
-
 }  // namespace
 
 BraveContentRendererClient::BraveContentRendererClient() = default;
@@ -199,9 +178,6 @@ void BraveContentRendererClient::RenderFrameCreated(
         render_frame, ISOLATED_WORLD_ID_BRAVE_INTERNAL, dynamic_params_closure);
   }
 
-  // The wallet observer must come first. It installs providers without running
-  // page script, which fails on the accessors the metrics observer defines on
-  // window.
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
     new brave_wallet::BraveWalletRenderFrameObserver(
@@ -209,9 +185,6 @@ void BraveContentRendererClient::RenderFrameCreated(
         base::BindRepeating(&BraveRenderThreadObserver::GetDynamicParams));
   }
 #endif
-
-  new misc_metrics::Web3MetricsRenderFrameObserver(
-      render_frame, std::make_unique<Web3MetricsDelegate>());
 
   new script_injector::ScriptInjectorRenderFrameObserver(render_frame);
 
