@@ -85,6 +85,22 @@ struct SignTransactionView: View {
 
   @State private var viewMode: ViewMode = .details
 
+  /// The request whose sign button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != currentRequestId
+  }
+
+  /// Dismissing the warning swaps `Continue` for `Sign` in place, so the step
+  /// is part of the key to make `Sign` wait out its own delay.
+  private var signDelayKey: String {
+    "\(currentRequestId)-\(showWarning)"
+  }
+
   init(
     networkStore: NetworkStore,
     requests: [SignTransactionRequestItem],
@@ -396,6 +412,12 @@ struct SignTransactionView: View {
     .navigationBarTitleDisplayMode(.inline)
     .navigationTitle(Text(navigationTitle))
     .background(Color(.systemGroupedBackground).edgesIgnoringSafeArea(.all))
+    .task(id: signDelayKey) {
+      let requestId = currentRequestId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = requestId
+    }
   }
 
   @ViewBuilder private var buttonsContainer: some View {
@@ -414,16 +436,19 @@ struct SignTransactionView: View {
     if showWarning {
       cancelButton
       Button {  // Continue
+        guard !isSignDelayed else { return }
+        signEnabledRequestId = nil
         showWarning = false
       } label: {
         Text(Strings.Wallet.continueButtonTitle)
       }
       .buttonStyle(.filled)
       .controlSize(.large)
-      .disabled(txIndex != 0)
+      .disabled(txIndex != 0 || isSignDelayed)
     } else {
       cancelButton
       Button {  // approve
+        guard !isSignDelayed else { return }
         switch currentRequest.request {
         case .solana:
           cryptoStore.handleWebpageRequestResponse(
@@ -444,7 +469,7 @@ struct SignTransactionView: View {
       }
       .buttonStyle(.filled)
       .controlSize(.large)
-      .disabled(txIndex != 0)
+      .disabled(txIndex != 0 || isSignDelayed)
     }
   }
 
