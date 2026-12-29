@@ -67,6 +67,12 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.AIChat.UsageWeekly", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.UsedConversationStarter", {}},
     {"Brave.Ads.ClearData", MetricConfig{.ephemeral = true}},
+    // Please keep the names consistent with captcha_rate_metrics.h
+    {"Brave.Captcha.InteractiveRate.Baseline", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
     {"Brave.Core.BookmarkCount", {}},
     {"Brave.Core.CrashReportsEnabled", {}},
     {"Brave.Core.DomainsLoaded.Default", {}},

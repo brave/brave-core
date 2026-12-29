@@ -13,6 +13,7 @@
 #include "base/test/values_test_util.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "brave/browser/misc_metrics/captcha_rate_metrics.h"
 #include "brave/components/misc_metrics/pref_names.h"
 #include "brave/components/p3a_utils/test_event_relay_observer.h"
 #include "components/prefs/testing_pref_service.h"
@@ -51,7 +52,9 @@ class CaptchaMetricsTest : public testing::Test {
 
   void SetUp() override {
     CaptchaMetrics::RegisterPrefs(pref_service_.registry());
-    metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_);
+    metrics_ = std::make_unique<CaptchaMetrics>(
+        &pref_service_,
+        std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr));
     metrics_->EnsureDefaultCaptchaProviders();
 
     // Construction sets last-report time to t=0 without emitting. Events
@@ -102,7 +105,9 @@ TEST_F(CaptchaMetricsTest, DoesNotRecordNonCaptchaUrl) {
 }
 
 TEST_F(CaptchaMetricsTest, DoesNotRereportOnRestartWithinInterval) {
-  metrics_ = std::make_unique<CaptchaMetrics>(&pref_service_);
+  metrics_ = std::make_unique<CaptchaMetrics>(
+      &pref_service_,
+      std::make_unique<CaptchaRateMetrics>(&pref_service_, nullptr));
 
   ExpectNoSamples();
 }
