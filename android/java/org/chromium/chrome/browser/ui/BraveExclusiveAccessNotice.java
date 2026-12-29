@@ -41,10 +41,10 @@ import org.chromium.chrome.R;
 /**
  * Shows the exclusive access notice (fullscreen, keyboard lock, pointer lock) as a small pill at
  * the top center of the window. Unlike the upstream bottom snackbar, it does not cover subtitles or
- * video controls, always hides after {@link #AUTO_HIDE_DELAY_MS}, shows again whenever the window
- * regains focus, and is never shown in picture-in-picture. The user can swipe it away to the left,
- * right or up; this only ends the current showing, like the timeout. The content container spans
- * the whole window, so a swiped-up notice slides out under the status bar.
+ * video controls, hides after {@link #AUTO_HIDE_DELAY_MS} unless the user is touching it, shows
+ * again whenever the window regains focus, and is never shown in picture-in-picture. The user can
+ * swipe it away to the left, right or up; this only ends the current showing, like the timeout. The
+ * content container spans the whole window, so a swiped-up notice slides out under the status bar.
  *
  * <p>The notice is native Android UI above the web content, so a page cannot spoof or suppress it.
  */
