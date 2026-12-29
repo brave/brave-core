@@ -162,6 +162,7 @@ introduce more rewriters. These are the ones we have supported for now.
 | `set_blink_runtime_enabled_feature_state` | `js`      | AST   | Sets a Blink runtime feature's `base_feature_status`. |
 | `inline_chromium_src_override`            | `py`      | AST   | Injects `sys.path` setup and `chromium_src` loader.   |
 | `add_import`                              | `ts`      | AST   | Adds an import to the top of a .ts file.              |
+| `drop_method`                             | `ts`      | AST   | Removes a method from a TypeScript class.             |
 | `drop_custom_element_registration`        | `ts`      | AST   | Removes a WebUI element's `customElements.define`.    |
 
 Use `plaster --help` to discover rewriters and read their full docs:

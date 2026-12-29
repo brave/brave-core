@@ -6428,6 +6428,115 @@ class RewriterFormsTest(unittest.TestCase):
             name='validation.ts',
         )
 
+    # -- ts.drop_method (real ast-grep) -------------------------------------
+
+    _DROP_METHOD_YAML = (
+        'substitutions:\n'
+        '  - description: Remove the unused handler.\n'
+        '    drop_method:\n'
+        '      class_name: Foo\n'
+        '      method_name: handle\n'
+    )
+
+    def test_drop_method_only_in_named_class(self):
+        other = 'class Other { handle() {} }\n'
+        result = self._apply(
+            'element.ts',
+            other + 'export class Foo extends Base {\n'
+            '    protected override handle(): void {\n'
+            '        if (this.enabled) { this.run(); }\n'
+            '    }\n\n'
+            '    handleMore() {}\n'
+            '}\n',
+            self._DROP_METHOD_YAML,
+        )
+        self.assertEqual(
+            result,
+            other + 'export class Foo extends Base {\n    handleMore() {}\n}\n',
+        )
+
+    def test_drop_method_removes_attached_comments(self):
+        before = 'class Foo {\n  keep() {} // Keep this.\n\n  // Section\n\n'
+        after = '  // Next method.\n  next() {}\n}\n'
+        result = self._apply(
+            'comments.ts',
+            before
+            + '  // First line.\n  // Second line.\n  handle() {}\n\n'
+            + after,
+            self._DROP_METHOD_YAML,
+        )
+        self.assertEqual(result, before + after)
+
+    def test_drop_method_removes_jsdoc_and_decorators(self):
+        result = self._apply(
+            'decorators.ts',
+            'class Foo {\n'
+            '  title = "café";\n\n'
+            '  /** A handler for é. */\n'
+            '  @listen(\n'
+            '      "click")\n'
+            '  @bound handle() {}\n\n'
+            '  @keep next() {}\n'
+            '}\n',
+            self._DROP_METHOD_YAML,
+        )
+        self.assertEqual(
+            result, 'class Foo {\n  title = "café";\n\n  @keep next() {}\n}\n'
+        )
+
+    def test_drop_method_preserves_trailing_comment_on_previous_member(self):
+        self.assertEqual(
+            self._apply(
+                'trailing.ts',
+                'class Foo {\n  name = "a"; // Keep.\n  handle() {}\n}\n',
+                self._DROP_METHOD_YAML,
+            ),
+            'class Foo {\n  name = "a"; // Keep.\n}\n',
+        )
+
+    def test_drop_method_literal_name_in_abstract_class(self):
+        self.assertEqual(
+            self._apply(
+                'abstract.ts',
+                'abstract class Foo {\n  abstract $handle(): void;\n'
+                '  handle() {}\n}\n',
+                self._DROP_METHOD_YAML.replace('name: handle', 'name: $handle'),
+            ),
+            'abstract class Foo {\n  handle() {}\n}\n',
+        )
+
+    def test_drop_method_last_member(self):
+        self.assertEqual(
+            self._apply(
+                'last.ts',
+                'class Foo {\n  keep() {}\n\n  handle() {}\n}\n',
+                self._DROP_METHOD_YAML,
+            ),
+            'class Foo {\n  keep() {}\n}\n',
+        )
+
+    def test_drop_method_missing_or_ambiguous(self):
+        for name, source, count in (
+            ('class', 'class Bar { handle() {} }', 0),
+            ('method', 'class Foo { other() {} }', 0),
+            ('duplicate', 'class Foo { handle() {} handle() {} }', 2),
+            ('overload', 'class Foo { handle(): void; handle() {} }', 2),
+        ):
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(
+                    plaster.PlasterApplyError, rf'Foo\.handle.*found {count}'
+                ),
+            ):
+                self._apply(f'{name}.ts', source, self._DROP_METHOD_YAML)
+
+    def test_drop_method_rejects_multiple_matches(self):
+        self._expect_value_error(
+            self._DROP_METHOD_YAML + '    count: 2\n',
+            'does not accept a count other than 1',
+            name='multi.ts',
+        )
+
     # -- ts.drop_custom_element_registration op (real ast-grep) --------------
     #
     # Targets WebUI `.ts` sources, parsed with ast-grep's `ts` grammar. The
