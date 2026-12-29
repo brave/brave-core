@@ -96,7 +96,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 200, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 200, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   // Two pinned tabs should be laid out in grid
   EXPECT_EQ(2u, result.size());
@@ -113,7 +114,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 200, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 200, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   EXPECT_EQ(2u, result.size());
 }
@@ -125,7 +127,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   std::vector<gfx::Rect> result;
   constexpr int kAvailableWidth = 100;
-  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth,
+                                  /*pinned_tabs_extra_width=*/0, &result);
 
   ASSERT_EQ(1u, result.size());
 
@@ -146,7 +149,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // Enough width that allows both tabs to fit in one row
   std::vector<gfx::Rect> result;
   constexpr int kAvailableWidth = 200;
-  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth,
+                                  /*pinned_tabs_extra_width=*/0, &result);
   ASSERT_EQ(2u, result.size());
 
   // Both tabs should be in the same row (y-coordinate should be the same)
@@ -173,7 +177,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // Width that allows all three tabs to fit in one row
   std::vector<gfx::Rect> result;
   constexpr int kAvailableWidth = 200;
-  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth,
+                                  /*pinned_tabs_extra_width=*/0, &result);
 
   ASSERT_EQ(3u, result.size());
 
@@ -205,7 +210,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // Narrow width that forces wrapping - the width is set so that only 2 tabs
   // fit per row
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 100, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 100, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   ASSERT_EQ(4u, result.size());
 
@@ -237,7 +243,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // Then all three tabs should be based on 134 / 3 = 44 pixels each,
   // with 2 extra pixels to distribute, so first two tabs should be 45 pixels
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 150, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 150, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   ASSERT_EQ(3u, result.size());
 
@@ -255,7 +262,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
     for (int i = 0; i < 3; ++i) {
       unsplit_tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
     }
-    CalculatePinnedTabsBoundsInGrid(unsplit_tabs, 150, &expected);
+    CalculatePinnedTabsBoundsInGrid(unsplit_tabs, 150,
+                                    /*pinned_tabs_extra_width=*/0, &expected);
   }
 
   const split_tabs::SplitTabId split = split_tabs::SplitTabId::GenerateNew();
@@ -265,7 +273,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakePinnedSplitTabConstraints(split));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 150, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 150, /*pinned_tabs_extra_width=*/0,
+                                  &result);
   ASSERT_EQ(3u, result.size());
 
   // The tab outside of the split isn't affected.
@@ -291,7 +300,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   constexpr int kAvailableWidth =
       kVerticalTabMinWidth + 2 * kMarginForVerticalTabContainers;
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth,
+                                  /*pinned_tabs_extra_width=*/0, &result);
   ASSERT_EQ(2u, result.size());
 
   EXPECT_EQ(result[0].x(), result[1].x());
@@ -324,7 +334,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
 
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, 200, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, 200, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
   ASSERT_EQ(4u, bounds.size());
 
   // Split tabs have no spacing between them, but grow toward each other to
@@ -344,7 +355,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kPinned, TabOpen::kOpen));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 200, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 200, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   ASSERT_EQ(3u, result.size());
 
@@ -360,7 +372,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, std::nullopt, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, std::nullopt,
+                                  /*pinned_tabs_extra_width=*/0, &result);
 
   ASSERT_EQ(2u, result.size());
 
@@ -375,7 +388,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 100, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 100, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   ASSERT_EQ(1u, result.size());
 
@@ -391,7 +405,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
 
   std::vector<gfx::Rect> result;
-  CalculatePinnedTabsBoundsInGrid(tabs, 200, &result);
+  CalculatePinnedTabsBoundsInGrid(tabs, 200, /*pinned_tabs_extra_width=*/0,
+                                  &result);
 
   ASSERT_EQ(2u, result.size());
 
@@ -410,7 +425,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   constexpr int kAvailableWidth = 200;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(5u, bounds.size());
 
@@ -449,7 +465,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   constexpr int kAvailableWidth = 200;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/true);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/true,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(3u, bounds.size());
 
@@ -524,7 +541,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   constexpr int kAvailableWidth = 200;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(2u, bounds.size());
 
@@ -562,7 +580,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   constexpr int kAvailableWidth = 200;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(3u, bounds.size());
   EXPECT_EQ(kMarginForVerticalTabContainers, bounds[0].x());
@@ -593,7 +612,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // For this width, tree-wide even spacing is less than base offset.
   constexpr int kAvailableWidth = 80;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(3u, bounds.size());
 
@@ -619,7 +639,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // negative available tree width, which should be clamped to 0.
   constexpr int kAvailableWidth = 20;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(1u, bounds.size());
   EXPECT_EQ(kMarginForVerticalTabContainers, bounds[0].x());
@@ -641,7 +662,8 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   // clamped to preserve tab minimum width.
   constexpr int kAvailableWidth = 44;
   auto [bounds, _] = CalculateVerticalTabBounds(
-      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false,
+      /*pinned_tabs_extra_width=*/0);
 
   ASSERT_EQ(1u, bounds.size());
   EXPECT_EQ(kMarginForVerticalTabContainers + 4, bounds[0].x());

@@ -181,8 +181,8 @@ int GetSplitViewTileCornerRadius(const Tab& tab, bool is_vertical_tab) {
 void CalculatePinnedTabsBoundsInGrid(
     const std::vector<TabWidthConstraints>& tabs,
     std::optional<int> width,
-    std::vector<gfx::Rect>* result,
-    int pinned_tabs_extra_width) {
+    int pinned_tabs_extra_width,
+    std::vector<gfx::Rect>* result) {
   DCHECK(tabs.size());
   DCHECK(result);
   DCHECK(result->empty());
@@ -311,8 +311,8 @@ std::pair<std::vector<gfx::Rect>, LayoutDomain> CalculateVerticalTabBounds(
 
   std::vector<gfx::Rect> bounds;
   if (should_layout_pinned_tabs_in_grid) {
-    CalculatePinnedTabsBoundsInGrid(tabs, width, &bounds,
-                                    pinned_tabs_extra_width);
+    CalculatePinnedTabsBoundsInGrid(tabs, width, pinned_tabs_extra_width,
+                                    &bounds);
   }
   CalculateVerticalLayout(tabs, width, pinned_tabs_extra_width, &bounds);
 
