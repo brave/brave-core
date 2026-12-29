@@ -14,6 +14,8 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
+#include "net/base/host_port_pair.h"
+#include "net/base/network_anonymization_key.h"
 #include "net/base/proxy_server.h"
 #include "net/base/schemeful_site.h"
 #include "net/dns/mock_host_resolver.h"
@@ -25,6 +27,7 @@
 #include "net/test/test_with_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 namespace {
 
@@ -276,6 +279,92 @@ TEST_F(ProxyConfigServiceTorTest, SetProxyAuthorization) {
       empty_proxy_rules_config, site_url, network_anonymization_key, service(),
       &info);
   EXPECT_TRUE(info.is_empty());
+}
+
+// A page sandboxed via `Content-Security-Policy: sandbox` has an opaque top
+// frame site. Its requests must use the circuit of the site it came from, not
+// one shared with other sandboxed sites.
+TEST_F(ProxyConfigServiceTorTest, SetProxyAuthorizationOpaqueWithPrecursor) {
+  const GURL site_url("https://www.example.com/");
+  const GURL site_url2("https://brave.com/");
+  const net::SchemefulSite opaque_site(
+      url::Origin::Create(site_url).DeriveNewOpaqueOrigin());
+  const net::SchemefulSite opaque_site2(
+      url::Origin::Create(site_url2).DeriveNewOpaqueOrigin());
+  ASSERT_TRUE(opaque_site.opaque());
+  ASSERT_TRUE(opaque_site2.opaque());
+
+  ProxyConfigServiceTor proxy_config_service(proxy_uri());
+  ProxyConfigWithAnnotation config;
+  proxy_config_service.GetLatestProxyConfig(&config);
+
+  ProxyInfo info;
+  ProxyConfigServiceTor::SetProxyAuthorization(
+      config, site_url,
+      net::NetworkAnonymizationKey::CreateFromFrameSite(opaque_site,
+                                                        opaque_site),
+      service(), &info);
+  CheckProxyServer(FROM_HERE,
+                   info.proxy_chain().GetProxyServer(/*server_index=*/0),
+                   ProxyConfigServiceTor::CircuitAnonymizationKey(site_url));
+
+  ProxyConfigServiceTor::SetProxyAuthorization(
+      config, site_url2,
+      net::NetworkAnonymizationKey::CreateFromFrameSite(opaque_site2,
+                                                        opaque_site2),
+      service(), &info);
+  CheckProxyServer(FROM_HERE,
+                   info.proxy_chain().GetProxyServer(/*server_index=*/0),
+                   ProxyConfigServiceTor::CircuitAnonymizationKey(site_url2));
+}
+
+// An opaque top frame site with no precursor must still get credentials of its
+// own, and never the ones left in the config by SetNewTorCircuit().
+TEST_F(ProxyConfigServiceTorTest, SetProxyAuthorizationOpaqueNoPrecursor) {
+  const GURL site_url("https://check.torproject.org/");
+  const net::SchemefulSite opaque_site{url::Origin()};
+  const net::SchemefulSite opaque_site2{url::Origin()};
+  ASSERT_TRUE(opaque_site.opaque());
+  const auto key = net::NetworkAnonymizationKey::CreateFromFrameSite(
+      opaque_site, opaque_site);
+  const auto key2 = net::NetworkAnonymizationKey::CreateFromFrameSite(
+      opaque_site2, opaque_site2);
+
+  ProxyConfigServiceTor proxy_config_service(proxy_uri());
+  proxy_config_service.SetNewTorCircuit(site_url);
+  ProxyConfigWithAnnotation config;
+  proxy_config_service.GetLatestProxyConfig(&config);
+  const HostPortPair config_host_port = config.value()
+                                            .proxy_rules()
+                                            .single_proxies.First()
+                                            .GetProxyServer(/*chain_index=*/0)
+                                            .host_port_pair();
+
+  ProxyInfo info;
+  ProxyConfigServiceTor::SetProxyAuthorization(config, GURL(), key, service(),
+                                               &info);
+  const HostPortPair host_port =
+      info.proxy_chain().GetProxyServer(/*server_index=*/0).host_port_pair();
+  EXPECT_FALSE(host_port.username().empty());
+  EXPECT_FALSE(host_port.password().empty());
+  EXPECT_NE(host_port.username(), config_host_port.username());
+  EXPECT_NE(host_port.password(), config_host_port.password());
+
+  // The same opaque site keeps the same credentials.
+  ProxyConfigServiceTor::SetProxyAuthorization(config, GURL(), key, service(),
+                                               &info);
+  const HostPortPair host_port_again =
+      info.proxy_chain().GetProxyServer(/*server_index=*/0).host_port_pair();
+  EXPECT_EQ(host_port_again.username(), host_port.username());
+  EXPECT_EQ(host_port_again.password(), host_port.password());
+
+  // A different opaque site gets different credentials.
+  ProxyConfigServiceTor::SetProxyAuthorization(config, GURL(), key2, service(),
+                                               &info);
+  const HostPortPair host_port2 =
+      info.proxy_chain().GetProxyServer(/*server_index=*/0).host_port_pair();
+  EXPECT_NE(host_port2.username(), host_port.username());
+  EXPECT_NE(host_port2.password(), host_port.password());
 }
 
 TEST_F(ProxyConfigServiceTorTest, ClearProxyAuthorization) {
