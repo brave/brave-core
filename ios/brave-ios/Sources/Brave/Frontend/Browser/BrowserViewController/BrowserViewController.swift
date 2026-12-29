@@ -2656,6 +2656,7 @@ extension BrowserViewController: WalletTabHelperDelegate {
       Preferences.Wallet.displayWeb3Notifications.value,
       let tabDappStore = tab.wallet?.tabDappStore
     else {
+      updateURLBarWalletButton()
       return
     }
     let walletNotificaton = WalletNotification(
