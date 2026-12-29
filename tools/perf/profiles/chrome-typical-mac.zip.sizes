@@ -1,10 +1,10 @@
-Total size 90642K
+Total size 89409K
 
-GROUP chromium [66815K total]
+GROUP chromium [65625K total]
   2575K listdata.json 9.8200.9609 [ActorSafetyLists]
      2K Amount Extraction Heuristic Regexes 4 [AmountExtractionHeuristicRegexes]
      2K captcha_providers.json 8.5419.4434 [CaptchaProviders]
-  8556K crl-set-6666099335601994406.data 11009 [CertificateRevocation]
+  7361K crl-set-12232043862949501703.data 11028 [CertificateRevocation]
     31K chromeCommerceHeuristics 2023.3.30.1305 [CommerceHeuristics]
    237K Crowd Deny 2026.11.16.121 [Crowd Deny]
      9K fileTypePolicies 159.0.8152.0 [FileTypePolicies]
@@ -12,7 +12,7 @@ GROUP chromium [66815K total]
   7744K OnDeviceHeadSuggestENUS500000 20251024.824731831.14 [OnDeviceHeadSuggestModel]
     65K Notification Permission Predictions Model 2026.12.16.1601 [OptGuidePredictionModels]
    131K Model Manifest 1.20261214.2 [OptimizationGuideModelsManifest]
-   550K Optimization Hints 799 [OptimizationHints]
+   554K Optimization Hints 803 [OptimizationHints]
      1K Origin Trials Updates 1.0.0.20 [OriginTrials]
    438K pkiMetadata 1868 [PKIMetadata]
      4K sslErrorAssistant 7 [SSLErrorAssistant]
@@ -23,7 +23,7 @@ GROUP chromium [66815K total]
  19942K WidevineCdm 4.10.3112.0 [WidevineCdm]
   1642K zxcvbnData 3 [ZxcvbnData]
 
-GROUP large_files [18161K total]
-  1820K Safe Browsing/ChromeExtMalware.store.32_13442430023335007
-  1086K Safe Browsing/UrlMalware.store.4_13442430023362572
- 15254K Safe Browsing/UrlSoceng.store.4_13442430023551248
+GROUP large_files [18128K total]
+  1819K Safe Browsing/ChromeExtMalware.store.32_13443034710972931
+  1159K Safe Browsing/UrlMalware.store.4_13443034711000691
+ 15148K Safe Browsing/UrlSoceng.store.4_13443034711190473
