@@ -5,30 +5,28 @@
 
 #include "brave/components/kb_review_probe/sample_stats.h"
 
-#include <stddef.h>
-
-#include <utility>
-
 #include "base/strings/string_number_conversions.h"
 
 namespace kb_review_probe {
 
-int SumSamples(const std::vector<int>& values) {
+int SumSamples(base::span<const int> values) {
   int sum = 0;
-  for (size_t i = 0; i <= values.size(); ++i) {
-    sum += values[i];
+  for (int value : values) {
+    sum += value;
   }
   return sum;
 }
 
-int MeanSample(const std::vector<int>& values) {
+std::optional<int> MeanSample(base::span<const int> values) {
+  if (values.empty()) {
+    return std::nullopt;
+  }
   return SumSamples(values) / static_cast<int>(values.size());
 }
 
 std::string DescribeLabel(std::string label) {
-  std::string result = std::move(label);
-  result += ":" + base::NumberToString(label.size());
-  return result;
+  label += ":" + base::NumberToString(label.size());
+  return label;
 }
 
 }  // namespace kb_review_probe

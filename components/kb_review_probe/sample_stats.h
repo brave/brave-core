@@ -6,16 +6,18 @@
 #ifndef BRAVE_COMPONENTS_KB_REVIEW_PROBE_SAMPLE_STATS_H_
 #define BRAVE_COMPONENTS_KB_REVIEW_PROBE_SAMPLE_STATS_H_
 
+#include <optional>
 #include <string>
-#include <vector>
+
+#include "base/containers/span.h"
 
 namespace kb_review_probe {
 
 // The sum of `values`.
-int SumSamples(const std::vector<int>& values);
+int SumSamples(base::span<const int> values);
 
-// The mean of `values`, or 0 when there are none.
-int MeanSample(const std::vector<int>& values);
+// The mean of `values`, or `std::nullopt` when there are none.
+std::optional<int> MeanSample(base::span<const int> values);
 
 // `label` followed by its own length, e.g. "abc:3".
 std::string DescribeLabel(std::string label);
