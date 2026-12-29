@@ -6,9 +6,10 @@
 #ifndef BRAVE_CHROMIUM_SRC_NET_BASE_SCHEMEFUL_SITE_H_
 #define BRAVE_CHROMIUM_SRC_NET_BASE_SCHEMEFUL_SITE_H_
 
-#define IsolationInfo \
-  IsolationInfo;      \
-  friend class HSTSPartitionHashHelper
+#define IsolationInfo                   \
+  IsolationInfo;                        \
+  friend class HSTSPartitionHashHelper; \
+  friend class TorCircuitSiteHelper
 
 #include <net/base/schemeful_site.h>  // IWYU pragma: export
 
