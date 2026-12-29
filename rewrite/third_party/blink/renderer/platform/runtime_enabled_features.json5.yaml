@@ -207,3 +207,12 @@ substitutions:
     regex:
       re_pattern: '(\bname: "WebMCP",[^}]*?status: )"experimental"'
       replace: '\1"stable"'
+
+  - description: |-
+      Disable EditContextBeforeInputForIme by default.
+
+      Remove this rewrite once the Chromium pin includes the disable from
+      https://crrev.com/c/8994877 or its backport.
+    regex:
+      re_pattern: '(\bname: "EditContextBeforeInputForIme",\s+status: )"stable"'
+      replace: '\1"test"'
