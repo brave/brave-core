@@ -192,6 +192,10 @@ void BraveLocationBarView::Layout(PassKey) {
     return;
   }
 
+  if (brave_actions_) {
+    brave_actions_->SetShouldHide(ShouldHideBraveActions());
+  }
+
   LayoutSuperclass<LocationBarView>(this);
 }
 
@@ -205,7 +209,7 @@ void BraveLocationBarView::OnVisibleBoundsChanged() {
 
 void BraveLocationBarView::OnChangedImpl(bool suppress_animations) {
   if (brave_actions_) {
-    brave_actions_->SetShouldHide(ShouldHidePageActionIcons());
+    brave_actions_->SetShouldHide(ShouldHideBraveActions());
   }
 
   if (promotion_controller_) {
@@ -221,7 +225,7 @@ void BraveLocationBarView::OnChangedImpl(bool suppress_animations) {
 
 std::vector<views::View*> BraveLocationBarView::GetRightMostTrailingViews() {
   std::vector<views::View*> views;
-  if (brave_actions_) {
+  if (brave_actions_ && brave_actions_->GetVisible()) {
     views.push_back(brave_actions_);
   }
 
@@ -312,8 +316,7 @@ void BraveLocationBarView::ChildVisibilityChanged(views::View* child) {
   // and re-caculate trailing decorator positions when a child changes.
   if (std::ranges::contains(GetLeftMostTrailingViews(), child) ||
       std::ranges::contains(GetRightMostTrailingViews(), child)) {
-    DeprecatedLayoutImmediately();
-    SchedulePaint();
+    PreferredSizeChanged();
   }
 }
 
@@ -332,6 +335,14 @@ void BraveLocationBarView::SetupShadow() {
 
   shadow_ =
       std::make_unique<ViewShadow>(this, gfx::RoundedCornersF(radius), shadow);
+}
+
+bool BraveLocationBarView::ShouldHideBraveActions() const {
+  if (ShouldHidePageActionIcons()) {
+    return true;
+  }
+  constexpr int kMinPopupWidthForShowingBraveActions = 250;
+  return is_popup_mode_ && width() < kMinPopupWidthForShowingBraveActions;
 }
 
 int BraveLocationBarView::GetBorderRadius() const {

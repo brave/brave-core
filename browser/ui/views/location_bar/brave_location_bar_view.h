@@ -102,6 +102,7 @@ class BraveLocationBarView : public LocationBarView {
   void OnChangedImpl(bool suppress_animations) override;
 
   void SetupShadow();
+  bool ShouldHideBraveActions() const;
 
   // Prevent layout with invalid rect.
   // It also could make omnibox popup have wrong position.
