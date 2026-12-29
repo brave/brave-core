@@ -1,0 +1,33 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include the JNI header of `BraveSigninManager`.
+    regex:
+      re_pattern:
+        '(#include
+        "chrome/browser/signin/services/android/jni_headers/SigninManagerImpl_jni.h"\n)'
+      replace: |
+        \1#include "brave/browser/signin/services/android/jni_headers/BraveSigninManager_jni.h"
+
+  - description: |-
+      Create a `BraveSigninManager` as the Java signin manager.
+
+      Brave doesn't support Google sign-in, so its Java signin manager refuses
+      every sign-in. It implements `SigninManager` without extending
+      `SigninManagerImpl`, so its reference is only re-typed to fit the member.
+    regex:
+      re_pattern: 'SigninManagerImplJni::create\((.*?)\);'
+      re_flags: [DOTALL]
+      replace: 'BraveSigninManagerJni::create(\1).As<JSigninManagerImpl>();'
+
+  - description: |-
+      Destroy the Java signin manager as a `BraveSigninManager`.
+
+      The reference holds a `BraveSigninManager`, which `SigninManagerImpl`'s
+      method can't be called on.
+    regex:
+      pattern: 'java_signin_manager_->destroy('
+      replace: 'java_signin_manager_.As<JBraveSigninManager>()->destroy('
