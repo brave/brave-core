@@ -49,6 +49,8 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     private static final int DEFAULT_ARROW_WIDTH_RES = R.dimen.shields_tooltip_arrow_width;
     private static final int DEFAULT_ARROW_HEIGHT_RES = R.dimen.shields_tooltip_arrow_height;
 
+    private static final long MAX_DELAY_TO_DISMISS_MS = 100;
+
     private final Context mContext;
     private OnDismissListener mOnDismissListener;
     private OnShowListener mOnShowListener;
@@ -59,6 +61,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     private final boolean mDismissOnOutsideTouch;
     private final boolean mModal;
     private final boolean mBackgroundDimDisabled;
+    private final boolean mInvisibleBeforeDismiss;
     private final float mDimAmount;
     private final boolean mContentArrowAtStart;
     private final View mContentView;
@@ -99,6 +102,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         mOnDismissListener = builder.mOnDismissListener;
         mOnShowListener = builder.mOnShowListener;
         mBackgroundDimDisabled = builder.mBackgroundDimDisabled;
+        mInvisibleBeforeDismiss = builder.mInvisibleBeforeDismiss;
         mDimAmount = builder.mDimAmount;
         mContentArrowAtStart = builder.mContentArrowAtStart;
         mParentPaddingHorizontal = builder.mParentPaddingHorizontal;
@@ -143,6 +147,9 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                         } else if (!mDismissOnOutsideTouch
                                 && event.getAction() == MotionEvent.ACTION_OUTSIDE) {
                             return true;
+                        } else if (shouldMakeInvisibleThenDismissOnTouch(v, event)) {
+                            dismiss();
+                            return true;
                         } else if ((event.getAction() == MotionEvent.ACTION_DOWN)
                                 && mDismissOnInsideTouch) {
                             dismiss();
@@ -152,6 +159,27 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                     }
                 });
         mPopupWindow.setClippingEnabled(false);
+    }
+
+    // `PopupWindow` dismisses itself on outside touches, bypassing this class's `dismiss`,
+    // which would remove its window while the tooltip is still visible. Some Android 11 devices
+    // keep a removed popup window on screen, frozen on its last drawn frame, so the tooltip would
+    // stay visible until the app restarts. Handling these touches here routes them through
+    // `dismiss` so the tooltip is made invisible first. See `makeInvisibleThenDismiss`.
+    private boolean shouldMakeInvisibleThenDismissOnTouch(View popupDecorView, MotionEvent event) {
+        if (!mInvisibleBeforeDismiss || !mDismissOnOutsideTouch) {
+            return false;
+        }
+        if (event.getAction() == MotionEvent.ACTION_OUTSIDE) {
+            return true;
+        }
+        final int x = (int) event.getX();
+        final int y = (int) event.getY();
+        return event.getAction() == MotionEvent.ACTION_DOWN
+                && (x < 0
+                        || x >= popupDecorView.getWidth()
+                        || y < 0
+                        || y >= popupDecorView.getHeight());
     }
 
     public void show() {
@@ -302,9 +330,27 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
         mDismissed = true;
         mContentLayout.animate().cancel();
-        if (mPopupWindow != null) {
-            mPopupWindow.dismiss();
+        PopupWindow popup = mPopupWindow;
+        if (popup == null) {
+            return;
         }
+        if (mInvisibleBeforeDismiss && popup.isShowing() && mContentLayout.isAttachedToWindow()) {
+            makeInvisibleThenDismiss(popup);
+            return;
+        }
+        popup.dismiss();
+    }
+
+    // Makes the tooltip invisible and waits for that frame to be committed before removing its
+    // window. Some Android 11 devices keep a removed popup window on screen, frozen on its last
+    // drawn frame, until the app restarts, so the tooltip must be invisible by then. The delayed
+    // dismiss covers windows that never commit another frame. See
+    // https://github.com/brave/brave-browser/issues/62942.
+    private void makeInvisibleThenDismiss(PopupWindow popup) {
+        Runnable dismissPopup = popup::dismiss;
+        mContentLayout.setVisibility(View.INVISIBLE);
+        mContentLayout.getViewTreeObserver().registerFrameCommitCallback(dismissPopup);
+        mContentLayout.postDelayed(dismissPopup, MAX_DELAY_TO_DISMISS_MS);
     }
 
     /** Fades out the whole tooltip (content and arrow together) before dismissing it. */
@@ -482,6 +528,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         private boolean mDismissOnOutsideTouch = true;
         private boolean mModal;
         private boolean mBackgroundDimDisabled;
+        private boolean mInvisibleBeforeDismiss;
         private float mDimAmount;
         private boolean mContentArrowAtStart;
         private View mContentView;
@@ -584,6 +631,11 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
         public Builder backgroundDimDisabled(boolean backgroundDimDisabled) {
             mBackgroundDimDisabled = backgroundDimDisabled;
+            return this;
+        }
+
+        public Builder invisibleBeforeDismiss(boolean invisibleBeforeDismiss) {
+            mInvisibleBeforeDismiss = invisibleBeforeDismiss;
             return this;
         }
 
