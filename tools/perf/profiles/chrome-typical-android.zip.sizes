@@ -1,16 +1,16 @@
-Total size 27864K
+Total size 26666K
 
-GROUP chromium [20876K total]
+GROUP chromium [19674K total]
   2575K listdata.json 9.8200.9609 [ActorSafetyLists]
      2K Amount Extraction Heuristic Regexes 4 [AmountExtractionHeuristicRegexes]
      2K captcha_providers.json 8.5419.4434 [CaptchaProviders]
-  8556K crl-set-6666099335601994406.data 11009 [CertificateRevocation]
+  7361K crl-set-12232043862949501703.data 11028 [CertificateRevocation]
     31K chromeCommerceHeuristics 2023.3.30.1305 [CommerceHeuristics]
    252K Crowd Deny 2026.11.16.121 [Crowd Deny]
      9K fileTypePolicies 159.0.8152.0 [FileTypePolicies]
   7744K OnDeviceHeadSuggestENUS500000 20251024.824731831.14 [OnDeviceHeadSuggestModel]
     65K Notification Permission Predictions Model 2026.12.16.1601 [OptGuidePredictionModels]
-   550K Optimization Hints 799 [OptimizationHints]
+   542K Optimization Hints 804 [OptimizationHints]
      1K Origin Trials Updates 1.0.0.20 [OriginTrials]
    438K pkiMetadata 1868 [PKIMetadata]
     32K real_time_url_checks_allowlist 158.0.8106.0 [RealTimeUrlChecksAllowlist]
