@@ -7,15 +7,12 @@
 #define BRAVE_COMPONENTS_MISC_METRICS_RENDERER_WEB3_METRICS_RENDER_FRAME_OBSERVER_H_
 
 #include <memory>
-#include <optional>
 #include <string>
 
 #include "base/memory/weak_ptr.h"
 #include "brave/components/misc_metrics/common/misc_metrics.mojom.h"
 #include "content/public/renderer/render_frame_observer.h"
 #include "mojo/public/cpp/bindings/remote.h"
-#include "third_party/blink/public/web/web_navigation_type.h"
-#include "url/gurl.h"
 
 namespace content {
 class RenderFrame;
@@ -45,16 +42,12 @@ class Web3MetricsRenderFrameObserver : public content::RenderFrameObserver {
   ~Web3MetricsRenderFrameObserver() override;
 
   // content::RenderFrameObserver:
-  void DidStartNavigation(
-      const GURL& url,
-      std::optional<blink::WebNavigationType> navigation_type) override;
   void DidClearWindowObject() override;
 
  private:
   // content::RenderFrameObserver:
   void OnDestruct() override;
 
-  bool IsPageValid();
   bool CanInjectProxy();
 
   // Invoked from the injected main-world script when a proxied web3 method is
@@ -63,7 +56,6 @@ class Web3MetricsRenderFrameObserver : public content::RenderFrameObserver {
 
   mojom::Web3Metrics& GetWeb3Metrics();
 
-  GURL url_;
   std::unique_ptr<Delegate> delegate_;
   std::string install_proxy_script_;
   mojo::Remote<mojom::Web3Metrics> web3_metrics_;

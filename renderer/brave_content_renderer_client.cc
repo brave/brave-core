@@ -199,9 +199,11 @@ void BraveContentRendererClient::RenderFrameCreated(
         render_frame, ISOLATED_WORLD_ID_BRAVE_INTERNAL, dynamic_params_closure);
   }
 
-  // The wallet observer must come first. It installs providers without running
-  // page script, which fails on the accessors the metrics observer defines on
-  // window.
+  // The wallet observer must come first. It reads and defines its providers on
+  // window with page script disallowed, which fails on the accessors the
+  // metrics observer defines there. Its safe builtins setup can still read
+  // page globals, which a window reused from the initial empty document can
+  // have replaced with getters.
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
     new brave_wallet::BraveWalletRenderFrameObserver(

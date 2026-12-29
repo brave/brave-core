@@ -21,7 +21,7 @@
 #include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "url/origin.h"
-#include "v8/include/v8-microtask-queue.h"
+#include "v8/include/v8-isolate.h"
 
 namespace brave_wallet {
 
@@ -76,8 +76,15 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
   if (context.IsEmpty()) {
     return;
   }
-  v8::MicrotasksScope microtasks(isolate, context->GetMicrotaskQueue(),
-                                 v8::MicrotasksScope::kDoNotRunMicrotasks);
+  // The installers can run page script: the safe builtins setup reads globals
+  // such as `Array`, which the page can already have replaced with getters (a
+  // window reused from the initial empty document keeps them). A microtask
+  // queued by that script mustn't remove the frame mid-install, which Blink
+  // doesn't expect, so microtasks wait until the install is done.
+  // MicrotasksScope::kDoNotRunMicrotasks wouldn't hold them: it doesn't block a
+  // checkpoint.
+  v8::Isolate::SuppressMicrotaskExecutionScope suppress_microtasks(
+      isolate, context->GetMicrotaskQueue());
 
   auto dynamic_params = get_dynamic_params_callback_.Run();
   if (!dynamic_params.install_window_brave_ethereum_provider &&
@@ -93,10 +100,9 @@ void BraveWalletRenderFrameObserver::DidClearWindowObject() {
     NOTREACHED();
   }
 
-  // The installers don't run page script, but if anything removes this frame
-  // while they run, its RenderFrame is destroyed and |this| deleted. The
-  // observer's WeakPtrs are only valid while it is alive, so it must outlive
-  // InstallProviders().
+  // If anything removes this frame while the installers run, its RenderFrame
+  // is destroyed and |this| deleted. The observer's WeakPtrs are only valid
+  // while it is alive, so it must outlive InstallProviders().
   RenderFrameLifetimeObserver frame_lifetime_observer(render_frame());
   InstallProviders(frame_lifetime_observer.GetWeakPtr(),
                    std::move(dynamic_params));
