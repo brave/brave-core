@@ -112,3 +112,12 @@ substitutions:
     regex:
       pattern: 'if (web_ui_) {'
       replace: 'if (HasWebUI()) {'
+  - description: |-
+      Check for a web view directly in sustained page mode
+
+      Our `webViewNavigationProxy` is never nil (see the crw_web_controller.mm
+      override), so it can't tell us whether a web view exists.
+    count: 2
+    regex:
+      re_pattern: 'web_controller_\.webViewNavigationProxy != nil'
+      replace: 'web_controller_.webView != nil'
