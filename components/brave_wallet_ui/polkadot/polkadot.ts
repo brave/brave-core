@@ -134,7 +134,7 @@ class PolkadotBridge implements PolkadotBridgeInterface {
       // short. By ensuring that the method passed to us by the dapp matches
       // what the library produces, we can catch potentially catastrophic
       // signature payloads as a short `balances.transferKeepAlive` can wind up
-      // using tranaction extension bytes as part of its representation.
+      // using transaction extension bytes as part of its representation.
       if (call.toHex() !== extrinsicPayload.method.toHex()) {
         throw new Error(
           `'method' is not a canonical encoding of ${call.section}.`
