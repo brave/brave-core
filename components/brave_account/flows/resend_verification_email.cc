@@ -28,7 +28,6 @@ using endpoint_client::WithHeaders;
 using endpoints::VerifyResend;
 using internal::MakeRequest;
 using internal::MakeServerError;
-using internal::ToServerError;
 
 void ResendVerificationEmail::operator()(
     mojom::VerificationIntentPtr intent,
@@ -64,8 +63,8 @@ void ResendVerificationEmail::OnResponse(
         response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
-  std::move(callback).Run(base::unexpected(ToServerError<Error>(
-      CHECK_DEREF(response.status_code), response.body->error())));
+  std::move(callback).Run(MakeServerError<Error>(
+      CHECK_DEREF(response.status_code), response.body->error()));
 }
 
 }  // namespace brave_account

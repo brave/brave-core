@@ -11,6 +11,7 @@
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
+#include "base/types/expected_macros.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
 #include "brave/components/brave_account/mojom/login.mojom.h"
@@ -28,7 +29,6 @@ using endpoint_client::WithHeaders;
 using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
-using internal::ToServerError;
 
 void Login::Step1(const std::string& email,
                   const std::string& serialized_ke1,
@@ -73,35 +73,26 @@ void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody    ]> ==>
-          // expected<SuccessBody, [LoginErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody        ], LoginErrorPtr> ==>
-          // expected<[LoginStep1ResultPtr], LoginErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::LoginStep1ResultPtr,
-                                          mojom::LoginErrorPtr> {
-            if (success_body.login_token.empty() ||
-                success_body.serialized_ke2.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-            std::string encrypted_login_token =
-                Encrypt(success_body.login_token);
-            if (encrypted_login_token.empty()) {
-              return MakeClientError<Error>(kLoginTokenEncryptionFailed);
-            }
+  if (success_body.login_token.empty() || success_body.serialized_ke2.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-            return mojom::LoginStep1Result::New(
-                std::move(encrypted_login_token),
-                std::move(success_body.serialized_ke2));
-          });
+  std::string encrypted_login_token = Encrypt(success_body.login_token);
+  if (encrypted_login_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kLoginTokenEncryptionFailed));
+  }
 
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(
+      mojom::LoginStep1Result::New(std::move(encrypted_login_token),
+                                   std::move(success_body.serialized_ke2)));
 }
 
 void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
@@ -113,47 +104,29 @@ void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  std::string email;
-  std::string encrypted_authentication_token;
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody    ]> ==>
-          // expected<SuccessBody, [LoginErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody        ], LoginErrorPtr> ==>
-          // expected<[LoginStep2ResultPtr], LoginErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::LoginStep2ResultPtr,
-                                          mojom::LoginErrorPtr> {
-            if (success_body.auth_token.empty() || success_body.email.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  if (success_body.auth_token.empty() || success_body.email.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-            if (encrypted_authentication_token =
-                    Encrypt(success_body.auth_token);
-                encrypted_authentication_token.empty()) {
-              return MakeClientError<Error>(
-                  kAuthenticationTokenEncryptionFailed);
-            }
-
-            email = std::move(success_body.email);
-
-            return mojom::LoginStep2Result::New();
-          });
+  const std::string encrypted_authentication_token =
+      Encrypt(success_body.auth_token);
+  if (encrypted_authentication_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOut ==> LoggedIn (state swap).
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
-
-  if (success) {
-    CHECK(!email.empty());
-    CHECK(!encrypted_authentication_token.empty());
-    account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
-  }
+  std::move(callback).Run(mojom::LoginStep2Result::New());
+  account_state_prefs_->SetLoggedIn(success_body.email,
+                                    encrypted_authentication_token);
 }
 
 }  // namespace brave_account

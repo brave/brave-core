@@ -11,6 +11,7 @@
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/types/expected.h"
+#include "base/types/expected_macros.h"
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
@@ -30,7 +31,6 @@ using endpoints::ServiceToken;
 using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
-using internal::ToServerError;
 
 void GetServiceToken::operator()(
     mojom::Service service,
@@ -70,35 +70,28 @@ void GetServiceToken::OnResponse(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
-  auto result =
-      std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody              ]> ==>
-          // expected<SuccessBody, [GetServiceTokenErrorPtr]>
-          .transform_error([&](auto error_body) {
-            return ToServerError<Error>(status_code, error_body);
-          })
-          // expected<[SuccessBody             ], GetServiceTokenErrorPtr> ==>
-          // expected<[GetServiceTokenResultPtr], GetServiceTokenErrorPtr>
-          .and_then([&](auto success_body)
-                        -> base::expected<mojom::GetServiceTokenResultPtr,
-                                          mojom::GetServiceTokenErrorPtr> {
-            if (success_body.auth_token.empty()) {
-              return MakeServerError<Error>(status_code, kInvalidResponse);
-            }
+  ASSIGN_OR_RETURN(auto success_body, std::move(*response.body),
+                   [&](const auto& error_body) {
+                     std::move(callback).Run(
+                         MakeServerError<Error>(status_code, error_body));
+                   });
 
-            auto encrypted_service_token = Encrypt(success_body.auth_token);
-            if (encrypted_service_token.empty()) {
-              return MakeClientError<Error>(kServiceTokenEncryptionFailed);
-            }
+  if (success_body.auth_token.empty()) {
+    return std::move(callback).Run(
+        MakeServerError<Error>(status_code, kInvalidResponse));
+  }
 
-            account_state_prefs_->CacheServiceToken(
-                service_name, std::move(encrypted_service_token));
+  auto encrypted_service_token = Encrypt(success_body.auth_token);
+  if (encrypted_service_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kServiceTokenEncryptionFailed));
+  }
 
-            return mojom::GetServiceTokenResult::New(
-                std::move(success_body.auth_token));
-          });
+  account_state_prefs_->CacheServiceToken(service_name,
+                                          std::move(encrypted_service_token));
 
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(
+      mojom::GetServiceTokenResult::New(std::move(success_body.auth_token)));
 }
 
 }  // namespace brave_account

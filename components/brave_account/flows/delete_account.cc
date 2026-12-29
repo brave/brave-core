@@ -28,7 +28,6 @@ using endpoint_client::WithHeaders;
 using endpoints::AccountsDelete;
 using internal::MakeRequest;
 using internal::MakeServerError;
-using internal::ToServerError;
 
 void DeleteAccount::operator()(
     mojom::Authentication::DeleteAccountCallback callback) {
@@ -61,8 +60,8 @@ void DeleteAccount::OnResponse(
         response.status_code.value_or(response.net_error), kInvalidResponse));
   }
 
-  std::move(callback).Run(base::unexpected(ToServerError<Error>(
-      CHECK_DEREF(response.status_code), response.body->error())));
+  std::move(callback).Run(MakeServerError<Error>(
+      CHECK_DEREF(response.status_code), response.body->error()));
 }
 
 }  // namespace brave_account
