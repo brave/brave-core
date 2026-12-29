@@ -13,6 +13,7 @@
 #include "base/test/bind.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/time/time.h"
+#include "brave/browser/ui/views/brave_actions/brave_actions_container.h"
 #include "brave/browser/ui/views/location_bar/brave_search_conversion/promotion_button_controller.h"
 #include "brave/browser/ui/views/location_bar/brave_search_conversion/promotion_button_view.h"
 #include "brave/components/brave_search_conversion/features.h"
@@ -22,6 +23,9 @@
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
 #include "chrome/browser/ui/omnibox/omnibox_view.h"
@@ -95,6 +99,16 @@ class BraveLocationBarViewBrowserTest : public InProcessBrowserTest {
 
   content::WebContents* web_contents() {
     return browser()->tab_strip_model()->GetActiveWebContents();
+  }
+
+  BraveLocationBarView* OpenPopupLocationBar() {
+    auto* popup = CreateBrowserWindow(BrowserWindowCreateParams(
+        BrowserWindowInterface::TYPE_POPUP, browser()->GetProfile(), true));
+    BrowserWindow::FromBrowser(popup)->Show();
+
+    auto* popup_browser_view = BrowserView::GetBrowserViewForBrowser(popup);
+    return static_cast<BraveLocationBarView*>(
+        popup_browser_view->toolbar()->location_bar());
   }
 
   // Stores a favicon for `icon_url` and warms the omnibox favicon cache so that
@@ -328,4 +342,30 @@ IN_PROC_BROWSER_TEST_F(BraveLocationBarViewBrowserTest,
   toolbar()->SetBoundsRect(toolbar_bounds);
 
   EXPECT_EQ(1, observer.bounds_changed_count_);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveLocationBarViewBrowserTest,
+                       BraveActionsHiddenInNarrowPopup) {
+  BraveLocationBarView* popup_location_bar = OpenPopupLocationBar();
+  ASSERT_TRUE(popup_location_bar);
+
+  ASSERT_TRUE(popup_location_bar->parent());  // toolbar
+  EXPECT_TRUE(popup_location_bar->parent()->GetVisible());
+  EXPECT_TRUE(popup_location_bar->GetVisible());
+
+  BraveActionsContainer* brave_actions =
+      popup_location_bar->GetBraveActionsContainer();
+  ASSERT_TRUE(brave_actions);
+
+  const int height = popup_location_bar->bounds().height();
+  ASSERT_GT(height, 0);
+
+  popup_location_bar->SetBoundsRect(gfx::Rect(0, 0, 400, height));
+  EXPECT_TRUE(brave_actions->GetVisible());
+
+  popup_location_bar->SetBoundsRect(gfx::Rect(0, 0, 100, height));
+  EXPECT_FALSE(brave_actions->GetVisible());
+
+  popup_location_bar->SetBoundsRect(gfx::Rect(0, 0, 400, height));
+  EXPECT_TRUE(brave_actions->GetVisible());
 }

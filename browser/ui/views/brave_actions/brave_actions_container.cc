@@ -169,8 +169,11 @@ gfx::Size BraveActionsContainer::GetActionSize() const {
 }
 
 void BraveActionsContainer::SetShouldHide(bool should_hide) {
+  if (should_hide_ == should_hide) {
+    return;
+  }
   should_hide_ = should_hide;
-  Update();
+  UpdateVisibility();
 }
 
 void BraveActionsContainer::ChildPreferredSizeChanged(views::View* child) {

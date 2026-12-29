@@ -85,6 +85,7 @@ source_set("browser_tests") {
   deps = [
     ":location_bar",
     "//base",
+    "//brave/browser/ui/views/brave_actions",
     "//brave/components/brave_search_conversion",
     "//chrome/browser",
     "//chrome/browser/favicon",
