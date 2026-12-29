@@ -43,15 +43,24 @@ class Register : public FlowBase {
              mojom::Authentication::RegisterStep3Callback callback);
 
  private:
-  void OnStep1(mojom::Authentication::RegisterStep1Callback callback,
-               endpoints::PasswordInit::Response response);
+  friend class FlowBase;
 
+  using Step1SuccessBody = endpoints::PasswordInit::Response::SuccessBody;
+  using Step2SuccessBody = endpoints::PasswordFinalize::Response::SuccessBody;
+  using Step3SuccessBody = endpoints::VerifyComplete::Response::SuccessBody;
+
+  static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
+  void OnStep1(mojom::Authentication::RegisterStep1Callback callback,
+               Step1SuccessBody success_body);
+
+  static bool IsValidSuccessBody(const Step2SuccessBody& success_body);
   void OnStep2(mojom::Authentication::RegisterStep2Callback callback,
                const std::string& encrypted_verification_token,
-               endpoints::PasswordFinalize::Response response);
+               Step2SuccessBody success_body);
 
+  static bool IsValidSuccessBody(const Step3SuccessBody& success_body);
   void OnStep3(mojom::Authentication::RegisterStep3Callback callback,
-               endpoints::VerifyComplete::Response response);
+               Step3SuccessBody success_body);
 };
 
 }  // namespace brave_account
