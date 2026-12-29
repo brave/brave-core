@@ -21,6 +21,7 @@
 #include "base/i18n/file_util_icu.h"
 #include "base/logging.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/self_deleting.h"
 #include "base/notreached.h"
 #include "base/path_service.h"
 #include "base/strings/stringprintf.h"
@@ -225,10 +226,12 @@ base::FilePath GetDefaultFilepathForBookmarkExport() {
  * be automatically deleted when the dialog is closed, a file is selected, or
  * the dialog is cancelled.
  */
-class BookmarksExportListener : public ui::SelectFileDialog::Listener {
+class BookmarksExportListener : public ui::SelectFileDialog::Listener,
+                                public base::SelfDeleting {
  public:
-  explicit BookmarksExportListener(Profile* profile)
-      : profile_(profile),
+  BookmarksExportListener(Profile* profile, base::SelfDeletingPassKey key)
+      : SelfDeleting(key),
+        profile_(profile),
         file_selector_(ui::SelectFileDialog::Create(this, nullptr)) {}
   void FileSelected(const ui::SelectedFileInfo& file, int index) override {
     bookmark_html_writer::WriteBookmarks(profile_, file.file_path,
@@ -254,6 +257,8 @@ class BookmarksExportListener : public ui::SelectFileDialog::Listener {
   }
 
  private:
+  ~BookmarksExportListener() override = default;
+
   raw_ptr<Profile> profile_;
   scoped_refptr<ui::SelectFileDialog> file_selector_;
 };
@@ -1132,7 +1137,8 @@ void ScrollTabToBottom(BrowserWindowInterface* browser) {
 }
 
 void ExportAllBookmarks(BrowserWindowInterface* browser) {
-  (new BookmarksExportListener(browser->GetProfile()))->ShowFileDialog(browser);
+  base::MakeSelfDeleting<BookmarksExportListener>(browser->GetProfile())
+      ->ShowFileDialog(browser);
 }
 
 void ToggleAllBookmarksButtonVisibility(BrowserWindowInterface* browser) {

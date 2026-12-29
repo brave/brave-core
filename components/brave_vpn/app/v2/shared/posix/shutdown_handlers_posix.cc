@@ -21,6 +21,7 @@
 #include "base/debug/leak_annotations.h"
 #include "base/files/file_util.h"
 #include "base/functional/callback.h"
+#include "base/memory/self_deleting.h"
 #include "base/posix/eintr_wrapper.h"
 #include "base/threading/platform_thread.h"
 
@@ -39,10 +40,14 @@ int g_shutdown_pipe_write_fd = -1;
 // Blocks on the read end of the self-pipe on a dedicated background thread and
 // runs the shutdown callback when the signal handler writes to it. Created
 // non-joinable and deletes itself when done, Chromium-style.
-class ShutdownDetector : public base::PlatformThread::Delegate {
+class ShutdownDetector : public base::PlatformThread::Delegate,
+                         public base::SelfDeleting {
  public:
-  ShutdownDetector(int shutdown_fd, base::OnceClosure shutdown_callback)
-      : shutdown_fd_(shutdown_fd),
+  ShutdownDetector(int shutdown_fd,
+                   base::OnceClosure shutdown_callback,
+                   base::SelfDeletingPassKey key)
+      : SelfDeleting(key),
+        shutdown_fd_(shutdown_fd),
         shutdown_callback_(std::move(shutdown_callback)) {
     CHECK_NE(shutdown_fd_, -1);
     CHECK(shutdown_callback_);
@@ -63,6 +68,8 @@ class ShutdownDetector : public base::PlatformThread::Delegate {
   }
 
  private:
+  ~ShutdownDetector() override = default;
+
   const int shutdown_fd_;
   base::OnceClosure shutdown_callback_;
 };
@@ -106,8 +113,8 @@ bool ShutdownHandlers::Install() {
   g_shutdown_pipe_write_fd = pipefd[1];
 
   // Deletes itself once the pipe is signaled or closed.
-  auto* detector = new ShutdownDetector(g_shutdown_pipe_read_fd,
-                                        std::move(shutdown_callback_));
+  auto* detector = base::MakeSelfDeleting<ShutdownDetector>(
+      g_shutdown_pipe_read_fd, std::move(shutdown_callback_));
   // PlatformThread does not delete its delegate.
   ANNOTATE_LEAKING_OBJECT_PTR(detector);
   CHECK(base::PlatformThread::CreateNonJoinable(0, detector));

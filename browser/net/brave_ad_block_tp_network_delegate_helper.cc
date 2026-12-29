@@ -16,6 +16,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/self_deleting.h"
 #include "base/memory/weak_ptr.h"
 #include "base/metrics/histogram_macros.h"
 #include "base/notreached.h"
@@ -110,7 +111,8 @@ void UseCnameResult(const ResponseCallback& next_callback,
                     std::optional<std::string> cname);
 
 template <template <typename> class T>
-class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
+class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient,
+                                      public base::SelfDeleting {
  private:
   mojo::Receiver<network::mojom::ResolveHostClient> receiver_{this};
   base::OnceCallback<void(std::optional<std::string>)> cb_;
@@ -121,7 +123,9 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
       const ResponseCallback& next_callback,
       T<BraveRequestInfo> ctx,
       base::WeakPtr<content::BrowserContext> browser_context,
-      EngineFlags previous_result) {
+      EngineFlags previous_result,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key) {
     DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
     cb_ = base::BindOnce(&UseCnameResult<T>, std::move(next_callback), ctx,
                          previous_result);
@@ -203,6 +207,9 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
   void OnHostnameResults(const std::vector<net::HostPortPair>& hosts) override {
     NOTREACHED();
   }
+
+ private:
+  ~AdblockCnameResolveHostClient() override = default;
 };
 
 // If `canonical_url` is specified, this will only check if the CNAME-uncloaked
@@ -315,9 +322,9 @@ void OnShouldBlockRequestResult(
         ctx->request_url(), ctx->render_frame_token(), brave_shields::kAds);
   } else if (then_check_uncloaked) {
     // This will be deleted by `AdblockCnameResolveHostClient::OnComplete`.
-    new AdblockCnameResolveHostClient<T>(std::move(next_callback), ctx,
-                                         std::move(browser_context),
-                                         result.engine_flags);
+    base::MakeSelfDeleting<AdblockCnameResolveHostClient<T>>(
+        std::move(next_callback), ctx, std::move(browser_context),
+        result.engine_flags);
     return;
   }
   next_callback.Run();

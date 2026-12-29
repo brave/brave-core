@@ -17,6 +17,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
 #include "base/logging.h"
+#include "base/memory/self_deleting.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/escape.h"
 #include "base/types/expected.h"
@@ -98,11 +99,12 @@ net::NetworkTrafficAnnotationTag GetVideoNetworkTrafficAnnotationTag() {
     )");
 }
 
-class PageContentFetcherInternal {
+class PageContentFetcherInternal : public base::SelfDeleting {
  public:
-  explicit PageContentFetcherInternal(
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory)
-      : url_loader_factory_(url_loader_factory) {}
+  PageContentFetcherInternal(
+      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key), url_loader_factory_(url_loader_factory) {}
 
   void Start(mojo::Remote<mojom::PageContentExtractor> content_extractor,
              std::string_view invalidation_token,
@@ -364,6 +366,8 @@ class PageContentFetcherInternal {
   }
 
  private:
+  ~PageContentFetcherInternal() = default;
+
   void DeleteSelf() { delete this; }
 
   void SendResultAndDeleteSelf(FetchPageContentCallback callback,
@@ -468,7 +472,7 @@ void PageContentFetcher::FetchPageContent(std::string_view invalidation_token,
   }
 #endif
   auto* loader = url_loader_factory_.get();
-  auto* fetcher = new PageContentFetcherInternal(loader);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(loader);
 
   mojo::Remote<mojom::PageContentExtractor> extractor;
   // GetRemoteInterfaces() cannot be null if the render frame is created.
@@ -486,7 +490,7 @@ void PageContentFetcher::GetSearchSummarizerKey(
   auto* primary_rfh = web_contents_->GetPrimaryMainFrame();
   DCHECK(primary_rfh->IsRenderFrameLive());
 
-  auto* fetcher = new PageContentFetcherInternal(nullptr);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(nullptr);
   mojo::Remote<mojom::PageContentExtractor> extractor;
   primary_rfh->GetRemoteInterfaces()->GetInterface(
       extractor.BindNewPipeAndPassReceiver());
@@ -503,7 +507,7 @@ void PageContentFetcher::GetOpenAIChatButtonNonce(
   auto* primary_rfh = web_contents_->GetPrimaryMainFrame();
   DCHECK(primary_rfh->IsRenderFrameLive());
 
-  auto* fetcher = new PageContentFetcherInternal(nullptr);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(nullptr);
   mojo::Remote<mojom::PageContentExtractor> extractor;
   primary_rfh->GetRemoteInterfaces()->GetInterface(
       extractor.BindNewPipeAndPassReceiver());

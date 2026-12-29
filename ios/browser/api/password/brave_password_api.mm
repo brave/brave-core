@@ -6,6 +6,7 @@
 #include "brave/ios/browser/api/password/brave_password_api.h"
 
 #include "base/functional/bind.h"
+#include "base/memory/self_deleting.h"
 #include "base/strings/sys_string_conversions.h"
 #include "brave/ios/browser/api/password/brave_password_observer.h"
 #include "brave/ios/browser/api/password/password_store_listener_ios.h"
@@ -131,17 +132,20 @@ PasswordFormScheme PasswordFormSchemeFromPasswordManagerScheme(
 
 #pragma mark - PasswordStoreConsumerIOS
 
-class PasswordStoreConsumerIOS
-    : public password_manager::PasswordStoreConsumer {
+class PasswordStoreConsumerIOS : public password_manager::PasswordStoreConsumer,
+                                 public base::SelfDeleting {
  public:
   PasswordStoreConsumerIOS(
       base::OnceCallback<void(std::vector<password_manager::PasswordForm>)>
-          callback)
-      : consumer_callback(std::move(callback)) {}
+          callback,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key), consumer_callback(std::move(callback)) {}
 
   base::WeakPtr<PasswordStoreConsumerIOS> GetWeakPtr();
 
  private:
+  ~PasswordStoreConsumerIOS() override = default;
+
   base::OnceCallback<void(std::vector<password_manager::PasswordForm>)>
       consumer_callback;
 
@@ -315,8 +319,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
         completion(credentials);
       };
 
-  auto* password_consumer =
-      new PasswordStoreConsumerIOS(base::BindOnce(fetchCredentialsCallback));
+  auto* password_consumer = base::MakeSelfDeleting<PasswordStoreConsumerIOS>(
+      base::BindOnce(fetchCredentialsCallback));
   password_store_->GetAllLogins(password_consumer->GetWeakPtr());
 }
 
@@ -335,8 +339,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
         completion(credentials);
       };
 
-  auto* password_consumer =
-      new PasswordStoreConsumerIOS(base::BindOnce(fetchCredentialsCallback));
+  auto* password_consumer = base::MakeSelfDeleting<PasswordStoreConsumerIOS>(
+      base::BindOnce(fetchCredentialsCallback));
 
   password_manager::PasswordFormDigest form_digest_args =
       password_manager::PasswordFormDigest(

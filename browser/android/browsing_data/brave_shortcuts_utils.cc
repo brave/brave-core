@@ -6,6 +6,7 @@
 #include <jni.h>
 
 #include "base/android/scoped_java_ref.h"
+#include "base/memory/self_deleting.h"
 #include "chrome/android/chrome_jni_headers/BraveShortcutsUtils_jni.h"
 #include "chrome/browser/autocomplete/shortcuts_backend_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -21,16 +22,18 @@ namespace {
 // OnHistoryDeletions will see an initialized backend and handle shortcuts
 // correctly without any extra workarounds.
 class ShortcutsInitCallbackObserver
-    : public ShortcutsBackend::ShortcutsBackendObserver {
+    : public ShortcutsBackend::ShortcutsBackendObserver,
+      public base::SelfDeleting {
  public:
   ShortcutsInitCallbackObserver(
       scoped_refptr<ShortcutsBackend> backend,
-      base::android::ScopedJavaGlobalRef<jobject> j_callback)
-      : backend_(std::move(backend)), j_callback_(std::move(j_callback)) {
+      base::android::ScopedJavaGlobalRef<jobject> j_callback,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key),
+        backend_(std::move(backend)),
+        j_callback_(std::move(j_callback)) {
     backend_->AddObserver(this);
   }
-  ~ShortcutsInitCallbackObserver() override { backend_->RemoveObserver(this); }
-
   void OnShortcutsLoaded() override {
     jni_zero::RunRunnable(j_callback_);
     delete this;
@@ -38,6 +41,8 @@ class ShortcutsInitCallbackObserver
   void OnShortcutsChanged() override {}
 
  private:
+  ~ShortcutsInitCallbackObserver() override { backend_->RemoveObserver(this); }
+
   scoped_refptr<ShortcutsBackend> backend_;
   base::android::ScopedJavaGlobalRef<jobject> j_callback_;
 };
@@ -54,7 +59,7 @@ void JNI_BraveShortcutsUtils_InitThenRun(
     jni_zero::RunRunnable(j_callback);
     return;
   }
-  new ShortcutsInitCallbackObserver(
+  base::MakeSelfDeleting<ShortcutsInitCallbackObserver>(
       std::move(backend),
       base::android::ScopedJavaGlobalRef<jobject>(j_callback));
 }
