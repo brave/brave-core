@@ -326,6 +326,49 @@ class WatcherTest(unittest.TestCase):
             self.assertEqual(child.wait(timeout=10), -signal.SIGKILL)
 
 
+class FetchTest(unittest.TestCase):
+    def test_script_runs_in_a_container_without_its_neighbors(self):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            open(android_emulator.__file__, "rb") as script,
+        ):
+            result = subprocess.run(
+                [sys.executable, "-I", "-", "fetch", "--help"],
+                cwd=temp,
+                stdin=script,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_finds_each_pinned_emulator_once(self):
+        with tempfile.TemporaryDirectory() as temp:
+            emulator = (
+                '  package_name: "chromium/third_party/android_sdk/public/'
+                'emulator/linux-amd64"\n'
+            )
+            for name, version in (("a", "v1"), ("b", "v1"), ("c", "v2")):
+                (Path(temp) / f"{name}.textpb").write_text(
+                    "emulator_package {\n"
+                    f"{emulator}"
+                    "  # 36.4.9 (Stable)\n"
+                    f'  version: "{version}"\n'
+                    '  dest_path: "emulator"\n'
+                    "}\n"
+                    "system_image_package {\n"
+                    '  package_name: "chromium/system-images/x86_64"\n'
+                    '  version: "image"\n'
+                    "}\n",
+                    encoding="utf-8",
+                )
+            package = emulator.split('"')[1]
+            self.assertEqual(
+                android_emulator.pinned_emulators(temp),
+                [(package, "v1"), (package, "v2")],
+            )
+
+
 class ParseArgsTest(unittest.TestCase):
     def test_rejects_container_names_that_are_paths(self):
         for name in ("..", "dev/../other", "/tmp/dev", ""):

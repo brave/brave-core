@@ -11,7 +11,8 @@ Requirements:
   and access to Brave's remote build service. The Docker daemon needs an x64
   Linux environment with /dev/fuse. The Windows SDK hook requires SYS_ADMIN
   and an unconfined AppArmor profile. Platform SDKs are fetched by the hooks.
-  Keep this script, create_container.py, Dockerfile, and .dockerignore together.
+  Keep this script, create_container.py, android_emulator.py, Dockerfile, and
+  .dockerignore together.
 
 Builds and image tags:
   REF selects an exact brave-core branch or tag (default: master).
@@ -574,6 +575,16 @@ test "$(git rev-parse HEAD)" = "$commit"
                     arch,
                 ],
                 env=env,
+            )
+        # macOS hosts run the Android emulator with programs from the image,
+        # which android_emulator.py fetch downloads.
+        print("Fetching the macOS Android emulator", flush=True)
+        with open(SUPPORT / "android_emulator.py", "rb") as script:
+            subprocess.run(
+                [*command, "exec", "-i", identifier, "python3", "-", "fetch"],
+                env=env,
+                stdin=script,
+                check=True,
             )
         verify_checkout(execute, ref, ref_type, head, env=env)
         subprocess.run([*command, "stop", identifier], check=True, env=env)

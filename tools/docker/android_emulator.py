@@ -16,12 +16,17 @@ its address in the container's /workspace/src/brave/.env, so `pnpm run test`
 in the container asks it for an emulator instead of launching one. A request
 names only an AVD config from tools/android/avd/proto. The service installs that
 config from the container if needed: avd.py downloads the config's CIPD packages
-in the container, the system image and AVD are copied to the host, and the host
-build of the emulator release the config pins and adb come from Google's
-Android repository. It then starts an adb server and the emulator, replies with
-the adb server's port once Android has booted, and stops both when the request's
-connection closes. Each container has its own install, because its Chromium
-release may pin different versions.
+in the container, as a local test run would, and the system image, AVD,
+emulator, and adb are copied to the host. It then starts an adb server and the
+emulator, replies with the adb server's port once Android has booted, and stops
+both when the request's connection closes. Each container has its own install,
+because its Chromium release may pin different versions.
+
+The config's emulator and the checkout's adb are Linux builds. `fetch` downloads
+the macOS builds of each emulator release the checkout's configs pin, and
+macOS's adb, from Google's Android repository into the container; images come
+with them. `fetch --name NAME` runs it in that container from the host, which is
+needed after a sync to a Chromium release that pins a new emulator.
 
 Each emulator has its own adb server, which doesn't scan for emulators, so
 several containers can run tests at the same time without sharing devices. adb
@@ -62,9 +67,10 @@ import time
 import urllib.request
 import zipfile
 
-from build_brave_image import docker_connection
 
 CONTAINER_SRC = "/workspace/src"
+# Host programs that fetch downloads into a container, for each host OS.
+HOST_PROGRAMS = "/home/builder/.cache/brave/android-emulator-host"
 ENV_FILE = f"{CONTAINER_SRC}/brave/.env"
 ENV_KEY = "android_emulator_service"
 REPOSITORY_URL = "https://dl.google.com/android/repository"
@@ -465,44 +471,42 @@ def stage_install(docker, env, name, config, proto, sdk_root, location):
         raise RuntimeError(f"Unexpected gpu_mode {gpu_mode!r}")
 
     log(f"Copying the system image and AVD to {sdk_root}")
-    # CIPD installs symlinks into its cache, so dereference them. The
-    # container's emulator is for Linux; the host's build is downloaded
-    # below.
-    with subprocess.Popen(
-        [
-            docker,
-            "exec",
-            "--workdir",
-            cipd_root,
-            name,
-            "tar",
-            "-chf",
-            "-",
-            "--exclude=./.cipd",
-            "--exclude=./emulator",
-            ".",
-        ],
-        env=env,
-        stdout=subprocess.PIPE,
-    ) as copy:
-        with tarfile.open(fileobj=copy.stdout, mode="r|") as contents:
-            contents.extractall(sdk_root, filter="data")
-    if copy.returncode:
-        raise RuntimeError(f"Copying the AVD out of {name} failed")
-
+    # The config's emulator is the Linux build, which macOS can't run; fetch
+    # puts the macOS build of the same release in the container.
+    exclude = ["--exclude=./emulator"] if os_name == "darwin" else []
+    copy_from_container(
+        docker, env, name, cipd_root, sdk_root, "--exclude=./.cipd", *exclude
+    )
     sysdir = read_properties(next((sdk_root / "avd").glob("*.avd/config.ini")))[
         "image.sysdir.1"
     ]
     check_abi(Path(sysdir).name, arch)
-
-    download_and_extract(emulator_url(os_name, arch, build), sdk_root)
+    if os_name == "darwin":
+        emulator_dir = f"{HOST_PROGRAMS}/darwin/emulator-{build}"
+        tools_dir = f"{HOST_PROGRAMS}/darwin"
+        missing = subprocess.run(
+            [docker, "exec", name, "test", "-d", emulator_dir],
+            env=env,
+            check=False,
+        ).returncode
+        if missing:
+            raise RuntimeError(
+                f"{name} doesn't have the macOS build of emulator {version}; "
+                f"run: python3 tools/docker/android_emulator.py fetch "
+                f"--name {name}"
+            )
+        copy_from_container(docker, env, name, emulator_dir, sdk_root)
+    else:
+        tools_dir = f"{CONTAINER_SRC}/third_party/android_sdk/public"
+    copy_from_container(
+        docker, env, name, tools_dir, sdk_root, "platform-tools"
+    )
     host_version = read_properties(sdk_root / "emulator" / "source.properties")
     if host_version.get("Pkg.Revision") != version:
         raise RuntimeError(
-            f"Downloaded emulator {host_version.get('Pkg.Revision')}, "
+            f"The host's emulator is {host_version.get('Pkg.Revision')}, "
             f"but {proto_path} pins {version}"
         )
-    download_and_extract(platform_tools_url(os_name), sdk_root)
     # The emulator only accepts an SDK root that has this directory too.
     (sdk_root / "platforms").mkdir(exist_ok=True)
     prepare_avd(sdk_root, location=location)
@@ -522,6 +526,122 @@ def stage_install(docker, env, name, config, proto, sdk_root, location):
         encoding="utf-8",
     )
     log(f"Staged {config} with emulator {version} ({build})")
+
+
+def copy_from_container(docker, env, name, directory, destination, *paths):
+    """Copy paths (default: everything) under directory out of a container.
+
+    Takes tar options such as --exclude before the paths. CIPD installs
+    symlinks into its cache, so they are dereferenced.
+    """
+    paths = (
+        paths if any(not p.startswith("-") for p in paths) else (*paths, ".")
+    )
+    with subprocess.Popen(
+        [
+            docker,
+            "exec",
+            "--workdir",
+            directory,
+            name,
+            "tar",
+            "-chf",
+            "-",
+            *paths,
+        ],
+        env=env,
+        stdout=subprocess.PIPE,
+    ) as copy:
+        with tarfile.open(fileobj=copy.stdout, mode="r|") as contents:
+            contents.extractall(destination, filter="data")
+    if copy.returncode:
+        raise RuntimeError(f"Copying {directory} out of {name} failed")
+
+
+def pinned_emulators(proto_dir):
+    """Return the CIPD (package, version) of each emulator AVD configs pin."""
+    pinned = set()
+    for proto in Path(proto_dir).glob("*.textpb"):
+        text = re.sub(r"#[^\n]*", "", proto.read_text(encoding="utf-8"))
+        pinned.update(
+            (package, version)
+            for package, version in re.findall(
+                r'package_name:\s*"([^"]+)"\s*version:\s*"([^"]+)"', text
+            )
+            if "/emulator/" in package
+        )
+    return sorted(pinned)
+
+
+def fetch_here():
+    """Download the host programs the checkout's AVD configs need.
+
+    Runs in a container, for the macOS builds of each pinned emulator release
+    and macOS's adb. Linux hosts use the config's own emulator and the
+    checkout's adb, which are already there.
+    """
+    darwin = Path(HOST_PROGRAMS) / "darwin"
+    darwin.mkdir(parents=True, exist_ok=True)
+    cipd = Path(CONTAINER_SRC) / "third_party/depot_tools/cipd"
+    proto_dir = Path(CONTAINER_SRC) / "tools/android/avd/proto"
+    for package, version in pinned_emulators(proto_dir):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp) / "emulator.zip"
+            subprocess.run(
+                [
+                    str(cipd),
+                    "pkg-fetch",
+                    package,
+                    "-version",
+                    version,
+                    "-out",
+                    str(archive),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            with zipfile.ZipFile(archive) as contents:
+                properties = read_properties_text(
+                    contents.read("emulator/source.properties").decode()
+                )
+        build = properties["Pkg.BuildId"]
+        if not build.isdigit():
+            raise RuntimeError(f"Unexpected emulator build {build!r}")
+        target = darwin / f"emulator-{build}"
+        if not target.exists():
+            staging = Path(tempfile.mkdtemp(dir=darwin, prefix=".emulator-"))
+            download_and_extract(emulator_url("darwin", "x64", build), staging)
+            staging.rename(target)
+        release = properties["Pkg.Revision"]
+        log(f"macOS emulator {release} ({build}) is in {target}")
+    if not (darwin / "platform-tools").exists():
+        staging = Path(tempfile.mkdtemp(dir=darwin, prefix=".platform-tools-"))
+        download_and_extract(platform_tools_url("darwin"), staging)
+        (staging / "platform-tools").rename(darwin / "platform-tools")
+        shutil.rmtree(staging)
+    log(f"macOS adb is in {darwin / 'platform-tools'}")
+
+
+def fetch_in_container(command, identifier, env=None):
+    """Run fetch in a container with this script; command runs Docker."""
+    with open(__file__, "rb") as script:
+        subprocess.run(
+            [*command, "exec", "-i", identifier, "python3", "-", "fetch"],
+            env=env,
+            stdin=script,
+            check=True,
+        )
+
+
+def fetch(args):
+    if args.name is None:
+        fetch_here()
+        return
+    # pylint: disable-next=import-outside-toplevel
+    from build_brave_image import docker_connection
+
+    docker, env = docker_connection(args.docker)
+    fetch_in_container([docker], args.name, env)
 
 
 def read_properties_text(text):
@@ -858,6 +978,9 @@ def serve(args):
 
 
 def serve_container(args):
+    # pylint: disable-next=import-outside-toplevel
+    from build_brave_image import docker_connection
+
     docker, env = docker_connection(args.docker)
     container = json.loads(
         subprocess.run(
@@ -926,9 +1049,19 @@ def parse_args(argv=None):
     serve_parser = commands.add_parser("serve")
     serve_parser.add_argument("--name", required=True, help="Container name")
     serve_parser.set_defaults(func=serve)
+    fetch_parser = commands.add_parser(
+        "fetch",
+        help="Download the macOS emulator and adb in a container",
+    )
+    fetch_parser.add_argument(
+        "--name", help="Container to fetch into (default: this container)"
+    )
+    fetch_parser.set_defaults(func=fetch)
     args = parser.parse_args(argv)
     # The name is a directory under root_dir().
-    if not re.fullmatch(CONTAINER_NAME_PATTERN, args.name):
+    if args.name is not None and not re.fullmatch(
+        CONTAINER_NAME_PATTERN, args.name
+    ):
         parser.error("--name must be a Docker container name")
     return args
 

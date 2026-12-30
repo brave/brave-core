@@ -106,6 +106,14 @@ docker exec --workdir /workspace/src/brave brave-dev \
 `--android_test_emulator_name` picks the emulator, as it does locally. The first
 run for each emulator takes longer, while it's installed on your machine.
 
+On a Mac, the emulator needs a macOS build that the image includes. If you sync
+to a Chromium release that pins a newer emulator, the test run says so; fetch it
+into the container with:
+
+```sh
+python3 tools/docker/android_emulator.py fetch --name brave-dev
+```
+
 The service stops when the container stops. If you start a container with
 `docker start` instead, start its service with:
 
