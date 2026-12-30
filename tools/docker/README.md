@@ -91,24 +91,26 @@ docker exec --workdir /workspace/src/brave brave-dev \
 
 Containers can't run the Android emulator, so it runs on your machine instead.
 When `create_container.py` starts a container, it also starts that container's
-emulator service on your machine, and `pnpm run test` in the container asks it
-for an emulator the same way it would launch one locally. It needs an x64 Mac,
-or x64 Linux with KVM.
+emulator service on your machine. It needs an x64 Mac, or x64 Linux with KVM.
 
-Build the tests for Android x64 in the container, then run them as usual:
+Build the tests for Android x64 in the container, then run them through
+`brave-android-emulator`, which starts an emulator for the AVD config you name
+and stops it when the tests finish:
 
 ```sh
 docker exec --workdir /workspace/src/brave brave-dev \
+  brave-android-emulator --config android_33_google_apis_x64 -- \
   pnpm run test brave_java_unit_tests Static \
-  --target_os=android --target_arch=x64 --filter='PasswordSettingsSearchTest*'
+  --target_os=android --target_arch=x64 --filter='PasswordSettingsSearchTest*' \
+  --manual_android_test_device
 ```
 
-`--android_test_emulator_name` picks the emulator, as it does locally. The first
-run for each emulator takes longer, while it's installed on your machine.
+The config is one from `tools/android/avd/proto`. The first run for each config
+takes longer, while it's installed on your machine.
 
 On a Mac, the emulator needs a macOS build that the image includes. If you sync
-to a Chromium release that pins a newer emulator, the test run says so; fetch it
-into the container with:
+to a Chromium release that pins a newer emulator, `brave-android-emulator` says
+so; fetch it into the container with:
 
 ```sh
 python3 tools/docker/android_emulator.py fetch --name brave-dev

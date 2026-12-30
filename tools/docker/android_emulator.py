@@ -11,10 +11,18 @@ acceleration. `serve --name NAME` runs on the host for one container and starts
 emulators for its Android test runs. create_container.py starts it with the
 container and it exits when the container stops.
 
-The service listens on a localhost port and sets android_emulator_service to
-its address in the container's /workspace/src/brave/.env, so `pnpm run test`
-in the container asks it for an emulator instead of launching one. A request
-names only an AVD config from tools/android/avd/proto. The service installs that
+In the container, `run` starts an emulator for a config and runs a command that
+connects to it, for example:
+
+  brave-android-emulator --config android_33_google_apis_x64 -- \\
+    pnpm run test brave_java_unit_tests Static --target_os=android \\
+    --target_arch=x64 --manual_android_test_device
+
+The service installs this script in its container with that command, which runs
+`run`. It listens on a localhost port and sets
+android_emulator_service to its address in the container's
+/workspace/src/brave/.env, where `run` finds it. A request names only an AVD
+config from tools/android/avd/proto. The service installs that
 config from the container if needed: avd.py downloads the config's CIPD packages
 in the container, as a local test run would, and the system image, AVD,
 emulator, and adb are copied to the host. It then starts an adb server and the
@@ -72,6 +80,9 @@ CONTAINER_SRC = "/workspace/src"
 # Host programs that fetch downloads into a container, for each host OS.
 HOST_PROGRAMS = "/home/builder/.cache/brave/android-emulator-host"
 ENV_FILE = f"{CONTAINER_SRC}/brave/.env"
+# Where images keep this tooling, and the command that runs `run`.
+SUPPORT_IN_IMAGE = "/usr/local/lib/brave-docker"
+RUN_COMMAND = "/usr/local/bin/brave-android-emulator"
 ENV_KEY = "android_emulator_service"
 REPOSITORY_URL = "https://dl.google.com/android/repository"
 
@@ -953,6 +964,35 @@ def listen():
         return listener
 
 
+def install_run_command(docker, env, name):
+    """Give the container this script, with RUN_COMMAND to run `run`."""
+    script = f"{SUPPORT_IN_IMAGE}/android_emulator.py"
+    with open(__file__, "rb") as source:
+        contents = source.read()
+    for destination, data in (
+        (script, contents),
+        (RUN_COMMAND, f'#!/bin/sh\nexec python3 {script} run "$@"\n'.encode()),
+    ):
+        subprocess.run(
+            [
+                docker,
+                "exec",
+                "-i",
+                "--user",
+                "root",
+                name,
+                "sh",
+                "-c",
+                'mkdir -p "$(dirname "$1")" && cat > "$1" && chmod 755 "$1"',
+                "install",
+                destination,
+            ],
+            input=data,
+            env=env,
+            check=True,
+        )
+
+
 def set_container_env(docker, env, name, key, value):
     subprocess.run(
         [docker, "exec", name, "python3", "-c", SET_ENV, ENV_FILE, key, value],
@@ -1011,6 +1051,7 @@ def serve_container(args):
             signal.signal(number, lambda *_: sys.exit(0))
         with listen() as listener:
             address = f"{host}:{listener.getsockname()[1]}"
+            install_run_command(docker, env, args.name)
             set_container_env(docker, env, args.name, ENV_KEY, address)
             log(f"Serving {args.name} on {address}")
             try:
@@ -1032,6 +1073,51 @@ def serve_container(args):
                 if waiter.poll() is None:
                     waiter.kill()
         log(f"Stopped serving {args.name}")
+
+
+def run_with_emulator(args):
+    """Run a command in a container with an emulator from its host service.
+
+    The command connects to the emulator with ADB_SERVER_SOCKET, for example
+    `pnpm run test ... --manual_android_test_device`. The service stops the
+    emulator when this exits.
+    """
+    address = None
+    if os.path.exists(ENV_FILE):
+        address = read_properties(ENV_FILE).get(ENV_KEY)
+    if not address:
+        raise RuntimeError(
+            "This container has no emulator service; start the container "
+            "with tools/docker/create_container.py on the host"
+        )
+    host, port = address.rsplit(":", 1)
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        raise RuntimeError("Give the command to run after --")
+    try:
+        connection = socket.create_connection((host, int(port)))
+    except OSError as error:
+        raise RuntimeError(
+            f"The container's emulator service at {address} isn't running: "
+            f"{error}. Restart the container with create_container.py, or run "
+            "android_emulator.py serve --name NAME on the host"
+        ) from error
+    with connection:
+        log(f"Starting {args.config}")
+        reply(connection, {"config": args.config})
+        with connection.makefile("rb") as stream:
+            response = json.loads(stream.readline() or b"{}")
+        if "adb_port" not in response:
+            raise RuntimeError(
+                response.get("error", "The emulator service didn't reply")
+            )
+        socket_address = f"tcp:{host}:{response['adb_port']}"
+        log(f"Running with ADB_SERVER_SOCKET={socket_address}")
+        return subprocess.run(
+            command,
+            env={**os.environ, "ADB_SERVER_SOCKET": socket_address},
+            check=False,
+        ).returncode
 
 
 def parse_args(argv=None):
@@ -1057,9 +1143,22 @@ def parse_args(argv=None):
         "--name", help="Container to fetch into (default: this container)"
     )
     fetch_parser.set_defaults(func=fetch)
+    run_parser = commands.add_parser(
+        "run",
+        help="In a container, run a command with an emulator for --config",
+    )
+    run_parser.add_argument(
+        "--config",
+        required=True,
+        help="AVD config in tools/android/avd/proto",
+    )
+    run_parser.add_argument(
+        "command", nargs=argparse.REMAINDER, help="-- and the command to run"
+    )
+    run_parser.set_defaults(func=run_with_emulator)
     args = parser.parse_args(argv)
     # The name is a directory under root_dir().
-    if args.name is not None and not re.fullmatch(
+    if getattr(args, "name", None) is not None and not re.fullmatch(
         CONTAINER_NAME_PATTERN, args.name
     ):
         parser.error("--name must be a Docker container name")

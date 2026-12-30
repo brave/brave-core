@@ -28,8 +28,6 @@ import {
   getTestRunArgs,
   getTestRunEnvDefaults,
 } from '../lib/testRunSpec.ts'
-import { startServiceEmulator } from '../lib/androidEmulatorService.ts'
-import type { ServiceEmulator } from '../lib/androidEmulatorService.ts'
 import { isCI, isTeamcity } from '../lib/ciDetect.ts'
 import { getPassthroughArgs } from '../lib/commandsUtils.ts'
 import {
@@ -117,50 +115,6 @@ async function runTests(
     fs.unlinkSync(allResultsFilePath)
   }
 
-  const emulatorService =
-    options.android_emulator_service || config.androidEmulatorService
-  let serviceEmulator: ServiceEmulator | undefined
-  if (
-    config.isAndroid()
-    && emulatorService
-    && !options.manual_android_test_device
-    && testSuitesToRun.some(
-      (testSuite) =>
-        !testSuite.endsWith('_junit_tests')
-        && testSuite !== devtoolsFrontendTestSuite,
-    )
-  ) {
-    try {
-      serviceEmulator = await startServiceEmulator(
-        emulatorService,
-        options.android_test_emulator_name,
-      )
-    } catch (error) {
-      Log.error((error as Error).message)
-      process.exit(1)
-    }
-  }
-
-  try {
-    return runTestSuites(
-      testSuitesToRun,
-      options,
-      passthroughArgs,
-      allResultsFilePath,
-      serviceEmulator,
-    )
-  } finally {
-    serviceEmulator?.release()
-  }
-}
-
-function runTestSuites(
-  testSuitesToRun: string[],
-  options: buildOptions.TestOptions,
-  passthroughArgs: string[],
-  allResultsFilePath: string,
-  serviceEmulator: ServiceEmulator | undefined,
-): boolean {
   // Run the tests
   return testSuitesToRun.every((testSuite) => {
     if (testSuite === devtoolsFrontendTestSuite) {
@@ -218,9 +172,7 @@ function runTestSuites(
         'Only x86 and x64 builds can be run automatically. For other builds please run test device manually and specify manual_android_test_device flag.',
       )
 
-      if (serviceEmulator) {
-        runOptions.env.ADB_SERVER_SOCKET = serviceEmulator.adbServerSocket
-      } else if (!options.manual_android_test_device) {
+      if (!options.manual_android_test_device) {
         const avdConfigPath = path.join(
           config.srcDir,
           'tools/android/avd/proto',
