@@ -4,8 +4,8 @@ These scripts give you a Brave checkout in a Docker container that's already
 synced and built, so you can start working on a branch without waiting for a
 full sync and build.
 
-- `build_brave_image.py` builds an image with a synced checkout and Component
-  builds for Linux, macOS, Windows, and Android (all x64).
+- `build_brave_image.py` builds an image with a synced checkout and builds for
+  Linux, macOS, and Windows (Component) and Android (Static), all x64.
 - `create_container.py` creates a long-lived development container from that
   image.
 - `android_emulator.py` runs an Android emulator on your machine for Android
@@ -22,7 +22,10 @@ You need:
 - Python 3.11 or newer.
 - Brave's remote build credentials in `~/.reclient/engflow.crt` and
   `~/.reclient/engflow.key`.
-- Your GitHub SSH key loaded in your SSH agent (`ssh-add`).
+- Your GitHub SSH key loaded in your SSH agent (`ssh-add`). Without an agent,
+  pass the key to `create_container.py` with `--ssh-key`.
+- GitHub's host keys in `~/.ssh/known_hosts`, for example from connecting to
+  GitHub with `ssh` once.
 - `user.name` and `user.email` set in your Git config. The container uses them
   for commits.
 
