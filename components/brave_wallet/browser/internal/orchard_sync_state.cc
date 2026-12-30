@@ -44,6 +44,13 @@ OrchardSyncState::SpendableNotesBundle&
 OrchardSyncState::SpendableNotesBundle::operator=(
     OrchardSyncState::SpendableNotesBundle&&) = default;
 
+OrchardSyncState::WitnessBundle::WitnessBundle() = default;
+OrchardSyncState::WitnessBundle::~WitnessBundle() = default;
+OrchardSyncState::WitnessBundle::WitnessBundle(
+    OrchardSyncState::WitnessBundle&&) = default;
+OrchardSyncState::WitnessBundle& OrchardSyncState::WitnessBundle::operator=(
+    OrchardSyncState::WitnessBundle&&) = default;
+
 OrchardSyncState::OrchardSyncState(
     const base::FilePath& path_to_database_folder)
     : storage_(OrchardStorage(
@@ -338,6 +345,28 @@ OrchardSyncState::CalculateWitnessForCheckpoint(
     result.push_back(input);
     result.back().witness = std::move(witness.value());
   }
+  return base::ok(std::move(result));
+}
+
+base::expected<OrchardSyncState::WitnessBundle, OrchardStorage::Error>
+OrchardSyncState::CalculateWitnessForLatestAnchor(
+    OrchardPool pool,
+    const mojom::AccountIdPtr& account_id,
+    const OrchardAddrRawPart& change_address,
+    const std::vector<OrchardInput>& notes) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  ASSIGN_OR_RETURN(auto spendable_notes,
+                   GetSpendableNotes(pool, account_id, change_address));
+  if (!spendable_notes || !spendable_notes->anchor_block_id) {
+    return base::unexpected(OrchardStorage::Error{
+        OrchardStorage::ErrorCode::kInternalError, "Failed to select anchor"});
+  }
+
+  WitnessBundle result;
+  result.anchor_block_id = *spendable_notes->anchor_block_id;
+  ASSIGN_OR_RETURN(result.inputs,
+                   CalculateWitnessForCheckpoint(pool, account_id, notes,
+                                                 result.anchor_block_id));
   return base::ok(std::move(result));
 }
 

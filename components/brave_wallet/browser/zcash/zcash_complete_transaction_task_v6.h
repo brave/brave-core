@@ -16,6 +16,7 @@
 
 #include "brave/components/brave_wallet/browser/internal/orchard_bundle_manager.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_storage/orchard_storage.h"
+#include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_action_context.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -61,7 +62,8 @@ class ZCashCompleteTransactionTaskV6 {
   void CalculateWitnessV6(OrchardPool pool);
   void OnWitnessCalculateResultV6(
       OrchardPool pool,
-      base::expected<std::vector<OrchardInput>, OrchardStorage::Error> result);
+      base::expected<OrchardSyncState::WitnessBundle, OrchardStorage::Error>
+          result);
   void GetTreeStateV6(OrchardPool pool);
   void OnGetTreeStateV6(
       OrchardPool pool,

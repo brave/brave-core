@@ -645,6 +645,63 @@ TEST_F(OrchardSyncStateTest, NoWitnessOnWrongCheckpoint) {
   }
 }
 
+TEST_F(OrchardSyncStateTest, CalculateWitnessForLatestAnchor) {
+  EXPECT_TRUE(sync_state()->RegisterAccount(account_id(), 1).has_value());
+
+  OrchardNote note = MakeTestNote(1, 1);
+  note.orchard_commitment_tree_position = 0;
+
+  // Every block has one commitment and one checkpoint.
+  auto scan_blocks = [&](uint32_t from, uint32_t to) {
+    std::vector<OrchardCommitment> commitments;
+    for (uint32_t block = from; block <= to; ++block) {
+      commitments.push_back(CreateCommitment(
+          CreateMockCommitmentValue(block, kDefaultCommitmentSeed),
+          block == note.block_id, block));
+    }
+    OrchardTreeState prior_tree_state;
+    prior_tree_state.block_height = from - 1;
+    prior_tree_state.tree_size = from - 1;
+    auto result = CreateResultForTesting(std::move(prior_tree_state),
+                                         std::move(commitments), to,
+                                         base::NumberToString(to));
+    if (from == note.block_id) {
+      result.orchard.discovered_notes.push_back(note);
+    }
+    return sync_state()->ApplyScanResults(account_id(), std::move(result));
+  };
+
+  OrchardInput input;
+  input.note = note;
+
+  ASSERT_TRUE(scan_blocks(1, 20).has_value());
+  auto witness_result = sync_state()->CalculateWitnessForLatestAnchor(
+      OrchardPool::kOrchard, account_id(), {}, {input});
+  ASSERT_TRUE(witness_result.has_value());
+  EXPECT_EQ(16u, witness_result->anchor_block_id);
+
+  // Testing tree has prune depth of 10, so the previous anchor is pruned.
+  ASSERT_TRUE(scan_blocks(21, 40).has_value());
+  EXPECT_FALSE(sync_state()
+                   ->CalculateWitnessForCheckpoint(OrchardPool::kOrchard,
+                                                   account_id(), {input}, 16)
+                   .has_value());
+  witness_result = sync_state()->CalculateWitnessForLatestAnchor(
+      OrchardPool::kOrchard, account_id(), {}, {input});
+  ASSERT_TRUE(witness_result.has_value());
+  EXPECT_EQ(36u, witness_result->anchor_block_id);
+  ASSERT_EQ(1u, witness_result->inputs.size());
+  EXPECT_TRUE(witness_result->inputs[0].witness.has_value());
+}
+
+TEST_F(OrchardSyncStateTest, CalculateWitnessForLatestAnchor_NoAnchor) {
+  EXPECT_TRUE(sync_state()->RegisterAccount(account_id(), 1).has_value());
+  EXPECT_FALSE(sync_state()
+                   ->CalculateWitnessForLatestAnchor(OrchardPool::kOrchard,
+                                                     account_id(), {}, {})
+                   .has_value());
+}
+
 class OrchardSyncStateRewindTest : public OrchardSyncStateTest {
  public:
   void SetIronwoodEnabled(bool enabled) {
