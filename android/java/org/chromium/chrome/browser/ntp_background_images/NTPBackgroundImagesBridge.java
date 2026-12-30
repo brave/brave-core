@@ -5,17 +5,28 @@
 
 package org.chromium.chrome.browser.ntp_background_images;
 
+import androidx.annotation.VisibleForTesting;
+
 import org.jni_zero.CalledByNative;
+import org.jni_zero.JniType;
 import org.jni_zero.NativeMethods;
 
 import org.chromium.base.Callback;
 import org.chromium.base.ObserverList;
 import org.chromium.base.ThreadUtils;
+import org.chromium.base.task.PostTask;
+import org.chromium.base.task.TaskTraits;
+import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.ntp.SponsoredSite;
 import org.chromium.chrome.browser.ntp_background_images.model.BackgroundImage;
 import org.chromium.chrome.browser.ntp_background_images.model.ImageCredit;
 import org.chromium.chrome.browser.ntp_background_images.model.NTPImage;
 import org.chromium.chrome.browser.ntp_background_images.model.Wallpaper;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.url.GURL;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class NTPBackgroundImagesBridge {
     private long mNativeNTPBackgroundImagesBridge;
@@ -24,6 +35,13 @@ public class NTPBackgroundImagesBridge {
 
     public abstract static class NTPBackgroundImageServiceObserver {
         public abstract void onUpdated();
+
+        /**
+         * Called when sponsored sites data or related prefs change, or when a genuine visit to a
+         * sponsored site is found. Observers should call {@link
+         * NTPBackgroundImagesBridge#getSponsoredSitesForTopSites} again for new results.
+         */
+        public void onSponsoredSitesUpdated() {}
     }
 
     public NTPBackgroundImagesBridge(long nativeNTPBackgroundImagesBridge) {
@@ -59,7 +77,7 @@ public class NTPBackgroundImagesBridge {
         mObservers.removeObserver(observer);
     }
 
-    public static NTPBackgroundImagesBridge getInstance(Profile profile) {
+    public static @Nullable NTPBackgroundImagesBridge getInstance(Profile profile) {
         return NTPBackgroundImagesBridgeJni.get().getInstance(profile);
     }
 
@@ -71,6 +89,27 @@ public class NTPBackgroundImagesBridge {
                         NTPBackgroundImagesBridge.this,
                         callback,
                         allowSponsoredContent);
+    }
+
+    /**
+     * Returns the sponsored sites to show alongside {@code topSites}, each with the top sites it
+     * replaces, asynchronously to {@code callback}.
+     */
+    public void getSponsoredSitesForTopSites(
+            List<GURL> topSites, Callback<List<SponsoredSite>> callback) {
+        ThreadUtils.assertOnUiThread();
+        if (mNativeNTPBackgroundImagesBridge == 0) {
+            List<SponsoredSite> sponsoredSites = new ArrayList<>();
+            PostTask.postTask(TaskTraits.UI_DEFAULT, callback.bind(sponsoredSites));
+            return;
+        }
+
+        NTPBackgroundImagesBridgeJni.get()
+                .getSponsoredSitesForTopSites(
+                        mNativeNTPBackgroundImagesBridge,
+                        NTPBackgroundImagesBridge.this,
+                        topSites,
+                        callback);
     }
 
     public void wallpaperLogoClicked(Wallpaper wallpaper) {
@@ -124,15 +163,29 @@ public class NTPBackgroundImagesBridge {
         }
     }
 
+    @VisibleForTesting
+    @CalledByNative
+    void onSponsoredSitesUpdated() {
+        for (NTPBackgroundImageServiceObserver observer : mObservers) {
+            observer.onSponsoredSitesUpdated();
+        }
+    }
+
     @NativeMethods
     interface Natives {
-        NTPBackgroundImagesBridge getInstance(Profile profile);
+        @Nullable NTPBackgroundImagesBridge getInstance(Profile profile);
 
         void getCurrentWallpaper(
                 long nativeNTPBackgroundImagesBridge,
                 NTPBackgroundImagesBridge caller,
                 Callback<NTPImage> callback,
                 boolean allowSponsoredContent);
+
+        void getSponsoredSitesForTopSites(
+                long nativeNTPBackgroundImagesBridge,
+                NTPBackgroundImagesBridge caller,
+                @JniType("std::vector<GURL>") List<GURL> topSites,
+                Callback<List<SponsoredSite>> callback);
 
         void wallpaperLogoClicked(
                 long nativeNTPBackgroundImagesBridge,

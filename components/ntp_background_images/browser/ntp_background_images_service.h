@@ -18,6 +18,7 @@
 #include "base/observer_list.h"
 #include "base/scoped_observation.h"
 #include "base/types/optional_ref.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom-forward.h"
 #include "brave/components/sponsored_content/sponsored_content_service.h"
 #include "brave/components/sponsored_content/sponsored_content_service_observer.h"
 
@@ -90,6 +91,10 @@ class NTPBackgroundImagesService
   // (e.g. "amazon.png"), or nullopt if unavailable or invalid.
   std::optional<base::FilePath> MaybeGetSponsoredSiteImageFilePath(
       const base::FilePath& request_path) const;
+  // Returns the absolute file path for `site`'s image, or nullopt if
+  // unavailable or invalid.
+  std::optional<base::FilePath> MaybeGetSponsoredSiteImageFilePath(
+      const mojom::SponsoredSite& site) const;
   const std::optional<std::string>& GetSponsoredImagesComponentId() const;
   virtual void RegisterSponsoredImagesComponent();
   virtual void UnregisterSponsoredImagesComponent();
