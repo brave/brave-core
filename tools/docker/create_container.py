@@ -102,6 +102,20 @@ CIPD_DIRECTORIES = (
     "/workspace/src/third_party/depot_tools/*/.cipd",
     "/workspace/src/brave/vendor/depot_tools/*/.cipd",
 )
+WINDOWS_SDK = "/workspace/src/third_party/depot_tools/win_toolchain/vs_files"
+# Waits up to $2 seconds for the Windows SDK at $1 to be mounted, if the
+# container has the cached SDK the entrypoint mounts there.
+WINDOWS_SDK_CHECK = """set -euo pipefail
+sdk=$1
+[[ -d "$sdk.ciopfs" ]] || exit 0
+for _ in $(seq "$2"); do
+  mountpoint -q "$sdk" && exit 0
+  sleep 1
+done
+mountpoint -q "$sdk" && exit 0
+echo "the Windows SDK isn't mounted at $sdk" >&2
+exit 1
+"""
 
 
 def minimum_version(requirement):
@@ -623,12 +637,36 @@ git config --global user.email "$7"
 def start_container(docker, env, name, *, running=False, paused=False):
     """Start a stopped container, retaining running or paused containers.
 
-    Also starts the container's Android emulator service on this host.
+    Waits for the entrypoint to mount the cached Windows SDK, which it does
+    alongside commands run with docker exec, so nothing reads it before it's
+    there. Also starts the container's Android emulator service on this host.
     """
     if paused:
         raise RuntimeError(f"Container {name} is paused")
     if not running:
         subprocess.run([docker, "start", name], check=True, env=env)
+    result = subprocess.run(
+        [
+            docker,
+            "exec",
+            name,
+            "bash",
+            "-c",
+            WINDOWS_SDK_CHECK,
+            "check-windows-sdk",
+            WINDOWS_SDK,
+            "30",
+        ],
+        env=env,
+        text=True,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(
+            f"Container {name} didn't finish starting: "
+            f"{result.stderr.strip()}. See docker logs {name}"
+        )
     start_emulator_service(docker, env, name)
 
 
