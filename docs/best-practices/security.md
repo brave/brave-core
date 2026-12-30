@@ -119,7 +119,7 @@ The absence of this API is not a reason to violate this best-practice.
 
 **Privileged JavaScript that Brave runs in a page's main world MUST run with the
 safe builtins: through `brave::LoadScriptWithSafeBuiltins()` on desktop and
-Android, or with `window.__gSafeBuiltins` on iOS. The script MUST use `$Object`,
+Android, or with the iOS safe builtins. The script MUST use `$Object`,
 `$Function`, and `$Array` instead of the page's builtins, and it MUST NOT do
 anything that implicitly calls code that could be overridden by the page.**
 
@@ -229,12 +229,22 @@ $Object.defineProperty(window, name, {
 return $Function.apply(target, thisArg, args)
 ```
 
-On iOS, import the safe builtins from
-`//brave/ios/web/js_messaging/resources/safe_builtins.js`, or read
-`window.__gSafeBuiltins` in a script that isn't a module.
-`SafeBuiltinsJavaScriptFeature` installs them at document start in every frame.
+iOS has two script models. Both use the iOS calling convention above, and both
+install the safe builtins at document start in every frame.
+
+- Chromium JavaScript features (`web::JavaScriptFeature`) are the model going
+  forward. Currently they are only used when the
+  `UseProfileWebViewConfiguration` feature is enabled. Import the safe builtins
+  from `//brave/ios/web/js_messaging/resources/safe_builtins.js`, or read
+  `window.__gSafeBuiltins` in a script that isn't a module.
+  `SafeBuiltinsJavaScriptFeature` installs them.
+- Legacy user scripts (`WKUserScript`) are used otherwise. Wrap the script in
+  `window.__firefox__.execute()` or `window.__firefox__.includeOnce()`, which
+  pass `$`, `$Object`, `$Function`, and `$Array` to the callback.
+  `__firefox__.js` installs them.
 
 ```ts
+// Chromium JavaScript features
 import {
   $Array,
   $Object,
@@ -250,6 +260,17 @@ for (let i = 0; i < names.length; i++) {
   install(names[i])
 }
 $Object.freeze(provider)
+```
+
+```js
+// ✅ CORRECT - legacy user scripts
+window.__firefox__.execute(function ($, $Object, $Function, $Array) {
+  const names = $Array.of('ethereum', 'solana')
+  for (let i = 0; i < names.length; i++) {
+    install(names[i])
+  }
+  $Object.freeze(provider)
+})
 ```
 
 If the script needs a builtin or method the safe builtins don't provide, add it
