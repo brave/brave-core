@@ -121,7 +121,7 @@ The absence of this API is not a reason to violate this best-practice.
 safe builtins: through `brave::LoadScriptWithSafeBuiltins()` on desktop and
 Android, or with `window.__gSafeBuiltins` on iOS. The script MUST use `$Object`,
 `$Function`, and `$Array` instead of the page's builtins, and it MUST NOT do
-anything that implicitly calls code the page controls.**
+anything that implicitly calls code that could be overridden by the page.**
 
 Privileged JavaScript is any script Brave injects that holds native callbacks or
 provider objects, or whose behavior Brave depends on. The main world is shared
@@ -184,17 +184,28 @@ run page script:
   `filter()`, `slice()`, `splice()`, and `concat()` read `constructor` from the
   array, and `$Object.assign()` runs getters and setters.
 
-In `LoadScriptWithSafeBuiltins()` scripts, prototype methods take the receiver
-as the first argument. The iOS copies use a different calling convention.
+The platforms call prototype methods differently:
+
+- In `LoadScriptWithSafeBuiltins()` scripts, each method is wrapped, and
+  prototype methods take the receiver as the first argument, for example
+  `$Array.forEach(names, fn)`.
+- On iOS, `$Object`, `$Function`, and `$Array` hold the original methods without
+  wrappers. Static methods such as `$Object.freeze()`,
+  `$Object.defineProperty()`, `$Array.of()`, and `$Array.isArray()` work the
+  same as on desktop. NEVER call a prototype method through them, such as
+  `$Array.forEach(names, fn)` or `$Function.apply(target, thisArg, args)`. These
+  use `$Array` or `$Function` itself as the receiver, so they throw a
+  `TypeError` or silently act on the wrong object. Use an indexed loop over an
+  array the script created instead, or add a wrapper to the safe builtins.
 
 ```js
-// ❌ WRONG - each line runs code the page controls
+// ❌ WRONG - each line calls code that could be overridden by the page
 names.forEach(function (name) {})
 var desc = Object.getOwnPropertyDescriptor(window, name)
 Object.defineProperty(window, name, { configurable: true, get: getter })
 return Reflect.apply(...arguments)
 
-// ✅ CORRECT
+// ✅ CORRECT - LoadScriptWithSafeBuiltins() scripts
 $Array.forEach(names, function (name) {})
 var desc = $Object.getOwnPropertyDescriptor(window, name)
 $Object.defineProperty(window, name, {
@@ -203,6 +214,29 @@ $Object.defineProperty(window, name, {
   get: getter,
 })
 return $Function.apply(target, thisArg, args)
+```
+
+On iOS, import the safe builtins from
+`//brave/ios/web/js_messaging/resources/safe_builtins.js`, or read
+`window.__gSafeBuiltins` in a script that isn't a module.
+`SafeBuiltinsJavaScriptFeature` installs them at document start in every frame.
+
+```ts
+import {
+  $Array,
+  $Object,
+} from '//brave/ios/web/js_messaging/resources/safe_builtins.js'
+
+const names = $Array.of('ethereum', 'solana')
+
+// ❌ WRONG - iOS: prototype methods aren't wrapped
+$Array.forEach(names, install)
+
+// ✅ CORRECT - iOS: static methods and an indexed loop
+for (let i = 0; i < names.length; i++) {
+  install(names[i])
+}
+$Object.freeze(provider)
 ```
 
 If the script needs a builtin or method the safe builtins don't provide, add it
