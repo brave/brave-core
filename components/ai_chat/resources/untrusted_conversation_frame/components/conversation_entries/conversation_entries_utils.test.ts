@@ -314,6 +314,8 @@ describe('normalizeMathDelimiters', () => {
     ['solve $f(x)$ for x', 'solve $$f(x)$$ for x'],
     ['given $a + b$ here', 'given $$a + b$$ here'],
     ['so $2+2=4$ holds', 'so $$2+2=4$$ holds'],
+    // A double dual: `**` inside a brace group is math, not bold.
+    ['the dual $V^{**}$ of', 'the dual $$V^{**}$$ of'],
   ])('converts %j', (input, expected) => {
     expect(normalizeMathDelimiters(input)).toBe(expected)
   })
@@ -325,12 +327,26 @@ describe('normalizeMathDelimiters', () => {
     'revenue grew from $1.5M to $2M',
     'discount $10 off $50 orders',
     'set $HOME and $PATH first',
+    'costs $5/$10 for members',
   ])('leaves the dollar amounts in %j alone', (input) => {
     expect(normalizeMathDelimiters(input)).toBe(input)
   })
 
-  // A range leaves the dash hanging at the end of the span, which would
-  // otherwise read as the operator that makes the span an expression.
+  // Bold markers sit right against the dollar signs, so the span between two
+  // bold prices has no padding and its `*` reads as an operator.
+  it.each([
+    'If you are **buying**, aim for **$100 or less** if it has 8GB+ RAM and an'
+      + ' SSD. If you are **selling**, listing it around **$120** is realistic,'
+      + ' but expect offers around $100.',
+    'between **$5** and **$10**',
+    'between __$5__ and __$10__',
+    'apps cost **$4.99** each, or **$.99** on sale',
+  ])('leaves the emphasized dollar amounts in %j alone', (input) => {
+    expect(normalizeMathDelimiters(input)).toBe(input)
+  })
+
+  // The `$` that opens a range's second amount is followed by a digit, so it
+  // can't close a span.
   it.each([
     'the range is $5-$10',
     'salary of $100k-$150k a year',
@@ -341,6 +357,14 @@ describe('normalizeMathDelimiters', () => {
     'the range is $5\u2014$10',
   ])('leaves the dollar range in %j alone', (input) => {
     expect(normalizeMathDelimiters(input)).toBe(input)
+  })
+
+  // Mid-stream nothing follows the second `$` yet, so only the dash marks the
+  // span as the first half of a range.
+  it('leaves a range alone while its second amount streams in', () => {
+    expect(normalizeMathDelimiters('salary of $100k-$')).toBe(
+      'salary of $100k-$',
+    )
   })
 
   // A rejected span must not consume the delimiters after it, or an expression

@@ -255,19 +255,49 @@ export const normalizeCitationSpacing = (text: string): string =>
     return withSeparatedCitations.replace(/(\w|\S)\[(\d+)\]/g, '$1 [$2]')
   })
 
+// Whether `tex` has a markdown `**` or `__` that is not inside a `{…}` group.
+// A backslash escapes the next character, so `\{` and `\}` don't count as
+// braces.
+const hasEmphasisMarkerOutsideBraces = (tex: string): boolean => {
+  let depth = 0
+  for (let i = 0; i < tex.length; i++) {
+    const char = tex[i]
+    if (char === '\\') {
+      i++
+    } else if (char === '{') {
+      depth++
+    } else if (char === '}') {
+      depth = Math.max(0, depth - 1)
+    } else if (
+      depth === 0
+      && (char === '*' || char === '_')
+      && tex[i + 1] === char
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
 /**
  * Decides whether the text between a pair of single `$` delimiters is a math
  * expression rather than prose that happens to sit between two dollar amounts.
  *
  * Single-dollar text math is left off in remark-math (see MATH_REMARK_OPTIONS)
  * because it has no way to tell the two apart: in "costs $5 and $10 total" it
- * reads "5 and " as an expression. These rules do the separating instead, so
- * that the `$a$` and `$180^\circ$` models routinely emit still render:
+ * reads "5 and " as an expression. These rules, together with the closing `$`
+ * rule in convertSingleDollarMath, do the separating instead, so that the `$a$`
+ * and `$180^\circ$` models routinely emit still render:
  * - A padded, empty or multi-line span is prose. Money is nearly always
  *   followed by a space, which puts one at the end of the span.
  * - A bare amount is money, not an expression.
  * - A span left dangling on a dash is the first half of a range, so it is money
- *   too. An expression never ends on an operator with nothing to apply it to.
+ *   too, even mid-stream before the second amount arrives. An expression never
+ *   ends on an operator with nothing to apply it to.
+ * - A span with `**` or `__` outside a brace group is prose between bold
+ *   amounts, as in "**$4.99** or **$.99**". The markers sit against the `$`,
+ *   so the span is not padded, and `*` would pass as an operator. LaTeX has no
+ *   bare `**` or `__`, but `V^{**}` is real math.
  * - Whatever is left has to carry a math construct or no whitespace at all;
  *   prose caught between two amounts always contains a space.
  */
@@ -276,13 +306,20 @@ const isLikelyMath = (tex: string): boolean => {
   // Bare amounts: "5", "1,000.00".
   if (/^[\d.,\s+-]*$/.test(tex)) return false
   // The opening half of a range, joined by a hyphen, en dash or em dash: the
-  // "5-" in "$5-$10", the "100k-" in "$100k-$150k", the "100–" in "$100–$150".
+  // "100k-" in "$100k-$150k", the "100–" in "$100–$150". The digit after the
+  // second `$` rejects a whole range already; this covers the moment before
+  // that digit has streamed in.
   if (/[-\u2013\u2014]$/.test(tex)) return false
+  if (hasEmphasisMarkerOutsideBraces(tex)) return false
   return /[\\^_{}=<>|~+*/-]/.test(tex) || !/\s/.test(tex)
 }
 
 /**
  * Rewrites the inline `$…$` spans that `isLikelyMath` accepts into `$$…$$`.
+ *
+ * As in Pandoc, a `$` followed by a digit can't close a span: it opens the
+ * next amount, like the second `$` in "$5/$10" or "**$5** and **$10**". This
+ * catches the prose between two amounts even when nothing pads it.
  *
  * This is a hand-rolled scan rather than a `String.replace` because rejecting a
  * span has to be cheap to undo. `replace` resumes after whatever the pattern
@@ -314,7 +351,8 @@ const convertSingleDollarMath = (segment: string): string => {
     const close = findDelimiter(open + 1)
     if (close === -1) break
     const tex = segment.slice(open + 1, close)
-    if (!isLikelyMath(tex)) {
+    const opensAmount = /\d/.test(segment.charAt(close + 1))
+    if (opensAmount || !isLikelyMath(tex)) {
       searchFrom = close
       continue
     }
@@ -330,8 +368,9 @@ const convertSingleDollarMath = (segment: string): string => {
  * is configured to recognize:
  * - `\[ … \]` on a line of its own becomes a `$$` fence (display math).
  * - `\( … \)`, and `\[ … \]` that sits inline within a line, become `$$…$$`.
- * - `$ … $` becomes `$$…$$` when it looks like an expression rather than a
- *   pair of dollar amounts (see isLikelyMath).
+ * - `$ … $` becomes `$$…$$` when it looks like an expression rather than
+ *   prose between dollar amounts (see convertSingleDollarMath and
+ *   isLikelyMath).
  *
  * Everything is normalized onto `$$` so that remark-math only ever has to
  * handle one delimiter, and the price-versus-math judgement lives here in one
