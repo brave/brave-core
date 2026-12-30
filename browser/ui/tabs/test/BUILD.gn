@@ -49,6 +49,7 @@ source_set("browser_tests") {
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/browser/ui/views/frame/split_view",
       "//brave/components/resources:scaled_resources",
+      "//brave/components/sidebar/buildflags",
       "//brave/components/sidebar/common",
       "//chrome/browser/prefs:util",
       "//chrome/browser/profiles/keep_alive",

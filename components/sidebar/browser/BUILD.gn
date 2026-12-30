@@ -25,6 +25,8 @@ static_library("browser") {
     "sidebar_service.h",
   ]
 
+  public_deps = [ "//brave/components/sidebar/buildflags" ]
+
   deps = [
     "//base",
     "//brave/components/sidebar/common",

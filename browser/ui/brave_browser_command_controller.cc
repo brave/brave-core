@@ -617,7 +617,6 @@ void BraveBrowserCommandController::UpdateCommandForSidebar() {
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 void BraveBrowserCommandController::UpdateCommandForAIChat() {
-  // AI Chat command implementation needs sidebar
   bool allowed_for_context =
       ai_chat::IsAllowedForContext(browser_->GetProfile());
   UpdateCommandEnabled(

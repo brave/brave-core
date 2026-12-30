@@ -14,9 +14,12 @@
 #include "base/scoped_observation.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 class BrowserWindowInterface;
 class GURL;

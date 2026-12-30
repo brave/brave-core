@@ -26,6 +26,7 @@ source_set("split_view") {
     "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/animations",
     "//brave/browser/ui/views/frame",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/vector_icons",
     "//chrome/browser/devtools",
     "//chrome/browser/profiles:profile",
@@ -50,10 +51,7 @@ source_set("split_view") {
     "//ui/views",
   ]
 
-  public_deps = [
-    "//brave/components/sidebar/buildflags",
-    "//brave/components/speedreader/common/buildflags",
-  ]
+  public_deps = [ "//brave/components/speedreader/common/buildflags" ]
 
   if (enable_sidebar) {
     deps += [ "//brave/browser/ui/sidebar" ]

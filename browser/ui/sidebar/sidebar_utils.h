@@ -12,8 +12,11 @@
 #include "base/containers/span.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/version_info/channel.h"
 #include "ui/views/bubble/bubble_border.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 class BrowserWindowInterface;
 class GURL;

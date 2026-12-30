@@ -696,13 +696,6 @@ source_set("ui") {
       "views/toolbar/brave_browser_app_menu_button.h",
     ]
 
-    if (enable_sidebar) {
-      sources += [
-        "views/toolbar/side_panel_button.cc",
-        "views/toolbar/side_panel_button.h",
-      ]
-    }
-
     deps += [
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
@@ -1159,6 +1152,8 @@ source_set("ui") {
         "views/sidebar/sidebar_items_contents_view.h",
         "views/sidebar/sidebar_items_scroll_view.cc",
         "views/sidebar/sidebar_items_scroll_view.h",
+        "views/toolbar/side_panel_button.cc",
+        "views/toolbar/side_panel_button.h",
       ]
     }
   }

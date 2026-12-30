@@ -12,6 +12,9 @@
 #include "base/containers/span.h"
 #include "base/memory/raw_ptr_exclusion.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
+
+static_assert(BUILDFLAG(ENABLE_SIDEBAR));
 
 class Profile;
 

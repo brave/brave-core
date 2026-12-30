@@ -39,6 +39,7 @@
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
 #include "brave/components/sidebar/buildflags/buildflags.h"
+#include "brave/components/sidebar/common/features.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
@@ -166,10 +167,6 @@
 #if BUILDFLAG(ENABLE_PEEK)
 #include "brave/browser/ui/peek/peek_features.h"
 #endif
-
-#if BUILDFLAG(ENABLE_SIDEBAR)
-#include "brave/components/sidebar/common/features.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
 

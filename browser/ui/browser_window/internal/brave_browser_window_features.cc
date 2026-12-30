@@ -146,9 +146,9 @@ void BraveBrowserWindowFeatures::Init() {
             browser_->GetTabStripModel(), browser_->GetSessionID());
   }
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
   // Created before the window, as `BraveBrowserView` hands the sidebar its view
   // and the side panel registers the Playlist entry while they are built.
+#if BUILDFLAG(ENABLE_SIDEBAR)
   if (sidebar::CanUseSidebar(base::to_address(browser_))) {
     if (sidebar::IsWebPanelFeatureEnabled()) {
       BrowserAnimationController::From(base::to_address(browser_))

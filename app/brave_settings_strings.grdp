@@ -355,9 +355,6 @@
     <message name="IDS_SETTINGS_APPEARNCE_SETTINGS_SIDEBAR_PART_TITLE" desc="Title of sidebar part in settings">
       Sidebar
     </message>
-    <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_SHOW_SIDEBAR_BUTTON" desc="The label for whether the side panel button should be shown or not">
-      Show Sidebar button
-    </message>
   </if>
 
   <if expr="toolkit_views">

@@ -18,6 +18,7 @@
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/l10n/common/test/scoped_default_locale.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/browser/sharing_hub/sharing_hub_features.h"
@@ -250,9 +251,14 @@ TEST_F(ListActionModifiersUnitTest,
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
 
-  // Verify Tab Search is now in Navigation category and follows Side panel
-  // action.
-  auto it = std::ranges::find(modified_actions, ActionId::kShowSidePanel,
+  // Verify Tab Search is now in Navigation category and follows the Side panel
+  // action, or New Incognito Window when the sidebar is disabled
+  auto it = std::ranges::find(modified_actions,
+#if BUILDFLAG(ENABLE_SIDEBAR)
+                              ActionId::kShowSidePanel,
+#else
+                              ActionId::kNewIncognitoWindow,
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
                               &side_panel::customize_chrome::mojom::Action::id);
   ASSERT_NE(it, modified_actions.end());
   ++it;  // Move iterator to next element
@@ -490,28 +496,31 @@ TEST_F(ListActionModifiersUnitTest,
 
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
-  EXPECT_THAT(
-      modified_actions,
-      testing::ElementsAre(
-          EqId(ActionId::kForward), EqId(ActionId::kShowAddBookmarkButton),
-          EqId(ActionId::kNewIncognitoWindow), EqId(ActionId::kShowSidePanel),
-          EqId(ActionId::kTabSearch),
+  EXPECT_THAT(modified_actions,
+              testing::ElementsAre(EqId(ActionId::kForward),
+                                   EqId(ActionId::kShowAddBookmarkButton),
+                                   EqId(ActionId::kNewIncognitoWindow),
+#if BUILDFLAG(ENABLE_SIDEBAR)
+                                   EqId(ActionId::kShowSidePanel),
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+                                   EqId(ActionId::kTabSearch),
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-          EqId(ActionId::kShowWallet),
+                                   EqId(ActionId::kShowWallet),
 #endif
 #if BUILDFLAG(ENABLE_AI_CHAT)
-          EqId(ActionId::kShowAIChat),
+                                   EqId(ActionId::kShowAIChat),
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-          EqId(ActionId::kShowVPN),
+                                   EqId(ActionId::kShowVPN),
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
-          EqId(ActionId::kShowScreenshot), EqId(ActionId::kShowBookmarks),
-          EqId(ActionId::kDevTools),
+                                   EqId(ActionId::kShowScreenshot),
+                                   EqId(ActionId::kShowBookmarks),
+                                   EqId(ActionId::kDevTools),
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-          EqId(ActionId::kShowReward),
+                                   EqId(ActionId::kShowReward),
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
-          EqId(ActionId::kShowBraveNews),
+                                   EqId(ActionId::kShowBraveNews),
 #endif
-          EqId(ActionId::kShowPwaInstall)));
+                                   EqId(ActionId::kShowPwaInstall)));
 }

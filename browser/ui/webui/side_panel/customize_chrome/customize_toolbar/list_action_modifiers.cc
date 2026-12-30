@@ -259,7 +259,7 @@ std::vector<BraveAction> ListBraveSpecificActions(
 
 #if BUILDFLAG(ENABLE_SIDEBAR)
   brave_actions.push_back(kShowSidePanelAction);
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // Followings are dynamic actions: anchor to TabSearchButton and append to
   // action list in reverse order.

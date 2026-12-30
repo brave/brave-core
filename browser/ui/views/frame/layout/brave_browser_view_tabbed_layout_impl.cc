@@ -959,7 +959,6 @@ BraveBrowserViewTabbedLayoutImpl::GetUiAtContentsEdges() const {
   // The sidebar control view and the side panel are separate views sharing the
   // contents' alignment edge. Either one alone puts UI there - in particular
   // the panel can be visible while the control view is hidden.
-#if BUILDFLAG(ENABLE_SIDEBAR)
   if (delegate().IsSidebarControlVisible()) {
     if (delegate().IsSidebarOnLeft()) {
       adjacent_ui.left = true;
@@ -967,7 +966,6 @@ BraveBrowserViewTabbedLayoutImpl::GetUiAtContentsEdges() const {
       adjacent_ui.right = true;
     }
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   if (delegate().IsSidePanelVisible()) {
     // TODO(https://github.com/brave/brave-browser/issues/63224):

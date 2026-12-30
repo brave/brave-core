@@ -328,6 +328,20 @@ views::BubbleBorder::Arrow GetBubbleArrowForSidebar(PrefService* prefs) {
                   : views::BubbleBorder::LEFT_TOP;
 }
 
+void UpdateSidebarItemsState(BrowserWindowInterface* browser) {
+  // SidebarController::From() can return a nullptr in unit tests.
+  auto* sidebar_controller = sidebar::SidebarController::From(browser);
+  if (!sidebar_controller) {
+    return;
+  }
+
+  if (sidebar_controller->sidebar()) {
+    sidebar_controller->sidebar()->UpdateSidebarItemsState();
+  } else {
+    CHECK_IS_TEST();
+  }
+}
+
 void CloseAllWebPanelsForShutdown() {
   ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
       [](BrowserWindowInterface* browser) {
@@ -380,20 +394,6 @@ bool IsWebPanelOnlyTab(BrowserWindowInterface* browser) {
   auto* tab_strip_model = browser->GetTabStripModel();
   return tab_strip_model->count() == 1 &&
          IsWebPanelTab(browser, tab_strip_model->GetWebContentsAt(0));
-}
-
-void UpdateSidebarItemsState(BrowserWindowInterface* browser) {
-  // SidebarController::From() can return a nullptr in unit tests.
-  auto* sidebar_controller = sidebar::SidebarController::From(browser);
-  if (!sidebar_controller) {
-    return;
-  }
-
-  if (sidebar_controller->sidebar()) {
-    sidebar_controller->sidebar()->UpdateSidebarItemsState();
-  } else {
-    CHECK_IS_TEST();
-  }
 }
 
 }  // namespace sidebar

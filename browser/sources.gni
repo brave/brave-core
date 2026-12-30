@@ -716,10 +716,6 @@ if (toolkit_views) {
     "//brave/browser/ui/darker_theme",
     "//brave/browser/ui/views/brave_help_bubble:impl",
   ]
-
-  if (enable_sidebar) {
-    brave_chrome_browser_deps += [ "//brave/components/sidebar/browser" ]
-  }
 }
 
 if (enable_extensions_core) {
@@ -859,7 +855,10 @@ if (toolkit_views) {
   ]
 
   if (enable_sidebar) {
-    brave_chrome_browser_deps += [ "//brave/browser/ui/sidebar" ]
+    brave_chrome_browser_deps += [
+      "//brave/browser/ui/sidebar",
+      "//brave/components/sidebar/browser",
+    ]
   }
 }
 
@@ -901,7 +900,13 @@ brave_chrome_browser_prefs_impl_deps = [
   "//brave/components/brave_news/common/buildflags",
   "//brave/components/brave_wallet/common/buildflags",
   "//brave/components/psst/buildflags",
+  "//brave/components/sidebar/buildflags",
 ]
+
+if (enable_sidebar) {
+  brave_chrome_browser_prefs_impl_deps +=
+      [ "//brave/components/sidebar/browser" ]
+}
 
 if (!is_android) {
   brave_chrome_browser_prefs_impl_deps +=

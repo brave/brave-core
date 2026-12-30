@@ -6,6 +6,7 @@
 #include "base/task/current_thread.h"
 #include "base/test/bind.h"
 #include "base/values.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser_actions.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -168,8 +169,10 @@ IN_PROC_BROWSER_TEST_F(CustomizeChromeSidePanelBrowserTest,
   // Brave-specific actions are added.
   EXPECT_TRUE(ContainsAction(actions, ActionId::kShowAddBookmarkButton,
                              CategoryId::kNavigation));
+#if BUILDFLAG(ENABLE_SIDEBAR)
   EXPECT_TRUE(ContainsAction(actions, ActionId::kShowSidePanel,
                              CategoryId::kNavigation));
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 // This covers disabled upstream's unit test:

@@ -36,6 +36,7 @@ source_set("sidebar") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/playlist/core/common/buildflags",
     "//brave/components/sidebar/browser",
+    "//brave/components/sidebar/buildflags",
     "//chrome/browser/ui/tabs:tab_strip_model_observer",
     "//chrome/browser/ui/tabs:tabs_public",
     "//components/history/core/browser",

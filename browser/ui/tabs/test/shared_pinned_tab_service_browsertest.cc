@@ -22,6 +22,7 @@
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "brave/browser/ui/views/tabs/shared_pinned_tab_dummy_view_views.h"
 #include "brave/components/sidebar/buildflags/buildflags.h"
+#include "brave/components/sidebar/common/features.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabrestore.h"
@@ -66,7 +67,6 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
-#include "brave/components/sidebar/common/features.h"
 #endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
