@@ -20,12 +20,12 @@
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
+#include "ui/views/layout/flex_layout.h"
 
 #if BUILDFLAG(ENABLE_SIDEBAR)
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #endif  // BUILDFLAG(ENABLE_SIDEBAR)
-#include "ui/views/layout/flex_layout.h"
 
 namespace {
 // Upstream keeps its own copy of this file-local, so we cannot share it. The

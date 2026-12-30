@@ -29,7 +29,7 @@ void MaybeUpdateSidebarForUrlChange(BrowserWindowInterface& browser,
   }
 
   sidebar::UpdateSidebarItemsState(&browser);
-#endif
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 }  // namespace
