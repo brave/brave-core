@@ -295,9 +295,9 @@ SetBackground(views::CreateThemedSolidBackground(nala::kColorContainerBackground
 
 <a id="NA-013"></a>
 
-## ❌ Don't Work Around `@brave/leo` npm Problems — File an Issue on brave/leo
+## ❌ Don't Work Around `@brave/nala` npm Problems — File an Issue on brave/leo
 
-**NEVER work around a problem with the `@brave/leo` npm package in brave-core.
+**NEVER work around a problem with the `@brave/nala` npm package in brave-core.
 Post an issue on [brave/leo](https://github.com/brave/leo/issues) that describes
 the problem instead.** This covers any Leo defect: wrong or surprising component
 behavior and timing, bad types, and packaging. Local workarounds hide the bug
@@ -331,10 +331,10 @@ sendRef.current = () => props.onSend(amount)
 # ✅ CORRECT - report it on brave/leo and leave the brave-core code alone
 gh issue create --repo brave/leo \
   --title "<component>: <short description of the problem>" \
-  --body "<steps to reproduce, @brave/leo version, expected vs. actual>"
+  --body "<steps to reproduce, @brave/nala version, expected vs. actual>"
 ```
 
-Include the `@brave/leo` version, the affected component or import path, steps
+Include the `@brave/nala` version, the affected component or import path, steps
 to reproduce, and expected vs. actual behavior so the Leo team can act on the
 issue without follow-up questions.
 
