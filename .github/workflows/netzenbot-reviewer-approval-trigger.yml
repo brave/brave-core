@@ -4,6 +4,9 @@ name: netzenbot-reviewer approval trigger
 # well as reviews so a new commit gets a status saying why it can't merge yet, instead of none.
 # Fork pull requests get a read-only token here, so the status is posted from a workflow_run
 # workflow, which gets a token that can write statuses.
+#
+# The job is always skipped. workflow_run fires whatever the run's conclusion, and a skipped job
+# shows as skipped instead of a green check that reads like netzenbot-reviewer's approval.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -14,7 +17,7 @@ permissions: {}
 
 jobs:
   trigger:
+    if: false
     runs-on: ubuntu-slim
     steps:
-      - name: Trigger the netzenbot-reviewer approval status
-        run: echo "Pull request ${{ github.event.pull_request.number }} at ${{ github.event.pull_request.head.sha }}"
+      - run: "true"
