@@ -19,6 +19,7 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -28,6 +29,7 @@
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_widget_host.h"
+#include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -64,6 +66,11 @@ class RewriteInPlaceBrowserTest : public InProcessBrowserTest {
         browser(), embedded_test_server()->GetURL(
                        "a.com", "/cross_site_iframe_factory.html?a(b)")));
     ASSERT_TRUE(subframe());
+    // Editing commands require the page's view to have keyboard focus.
+    web_contents()->Focus();
+#if !BUILDFLAG(IS_MAC)
+    ASSERT_TRUE(main_frame()->GetView()->HasFocus());
+#endif
     main_frame()->GetRenderWidgetHost()->Focus();
     // A renderer focuses the main frame if its page gains focus with no frame
     // focused. Wait for that so it can't undo the test's focus changes.
