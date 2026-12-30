@@ -10,9 +10,16 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import org.chromium.chrome.browser.suggestions.SiteSuggestion;
+import org.chromium.chrome.browser.suggestions.mostvisited.BraveMostVisitedSites;
 import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.QuickActionSearchAndBookmarkWidgetProvider;
+import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.QuickActionSearchAndBookmarkWidgetProvider.DataManager;
+import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.QuickActionSearchAndBookmarkWidgetProvider.WidgetTile;
 import org.chromium.components.browser_ui.widget.displaystyle.UiConfig;
 import org.chromium.ui.modelutil.PropertyModel;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BraveMostVisitedTilesMediator extends MostVisitedTilesMediator {
     private TileGroup mTileGroup;
@@ -63,8 +70,24 @@ public class BraveMostVisitedTilesMediator extends MostVisitedTilesMediator {
     public void onTileDataChanged() {
         super.onTileDataChanged();
         // Write the new tiles to shared preferences and update the GridView widget
-        QuickActionSearchAndBookmarkWidgetProvider.DataManager.parseTilesAndWriteWidgetTiles(
-                mTileGroup.getTileSections().get(TileSectionType.PERSONALIZED));
+        writeWidgetTiles();
+    }
+
+    private void writeWidgetTiles() {
+        BraveMostVisitedSites mostVisitedSites =
+                BraveMostVisitedSites.from(mTileGroup.getTileSetupDelegate());
+        if (mostVisitedSites == null) {
+            DataManager.parseTilesAndWriteWidgetTiles(
+                    mTileGroup.getTileSections().get(TileSectionType.PERSONALIZED));
+            return;
+        }
+
+        List<WidgetTile> widgetTiles = new ArrayList<>();
+        for (SiteSuggestion suggestion : mostVisitedSites.getDisplayModeSiteSuggestions()) {
+            if (suggestion.sectionType != TileSectionType.PERSONALIZED) continue;
+            widgetTiles.add(new WidgetTile(suggestion.title, suggestion.url));
+        }
+        DataManager.writeWidgetTiles(widgetTiles);
     }
 
     @Override

@@ -9,9 +9,11 @@ import org.jni_zero.CalledByNative;
 import org.jni_zero.JniType;
 
 import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.url.GURL;
 
 import java.util.List;
+import java.util.Objects;
 
 @NullMarked
 public final class SponsoredSite {
@@ -54,5 +56,21 @@ public final class SponsoredSite {
     /** Returns the top sites this sponsored site replaces on the new tab page. */
     public List<GURL> getReplacedTopSites() {
         return mReplacedTopSites;
+    }
+
+    @Override
+    public boolean equals(@Nullable Object other) {
+        if (this == other) return true;
+        if (!(other instanceof SponsoredSite sponsoredSite)) return false;
+        return mTitle.equals(sponsoredSite.mTitle)
+                && mAdDisclosure.equals(sponsoredSite.mAdDisclosure)
+                && mTargetUrl.equals(sponsoredSite.mTargetUrl)
+                && mImagePath.equals(sponsoredSite.mImagePath)
+                && mReplacedTopSites.equals(sponsoredSite.mReplacedTopSites);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(mTitle, mAdDisclosure, mTargetUrl, mImagePath, mReplacedTopSites);
     }
 }
