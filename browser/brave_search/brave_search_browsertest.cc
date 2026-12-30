@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include <algorithm>
 #include <memory>
 
 #include "base/functional/callback.h"
@@ -11,8 +12,11 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
+#include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/brave_search/browser/brave_search_fallback_host.h"
+#include "brave/components/brave_search/browser/prefs.h"
 #include "brave/components/brave_search/common/features.h"
+#include "brave/components/brave_search_conversion/features.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
@@ -353,6 +357,58 @@ IN_PROC_BROWSER_TEST_F(BraveSearchTestDisabled, DefaultAPIInvisibleKnownHost) {
   EXPECT_EQ(url, contents->GetURL());
   EXPECT_EQ(false, content::EvalJs(contents, kScriptDefaultAPIExists));
 }
+
+// Promotion is disabled in origin build.
+#if !BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+class BraveSearchTestEnabledWithPromotion : public BraveSearchTest {
+ public:
+  BraveSearchTestEnabledWithPromotion() {
+    feature_list_.InitWithFeaturesAndParameters(
+        {{brave_search::features::kBraveSearchDefaultAPIFeature,
+          {{brave_search::features::kBraveSearchDefaultAPIDailyLimitName, "3"},
+           {brave_search::features::kBraveSearchDefaultAPITotalLimitName,
+            "10"}}},
+         {brave_search_conversion::features::kNTP, {}}},
+        {});
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(BraveSearchTestEnabledWithPromotion,
+                       DefaultAPICanAlwaysSetDefaultWithMakeDefaultQuery) {
+  auto* profile = browser()->GetProfile();
+  auto* prefs = profile->GetPrefs();
+  auto* template_url_service =
+      TemplateURLServiceFactory::GetForProfile(profile);
+  search_test_utils::WaitForTemplateURLServiceToLoad(template_url_service);
+
+  // Exhaust the total ask limit so getCanSetDefaultSearchProvider() only
+  // returns true if the browser process sets `can_always_set_default_`.
+  const int max_total_limit =
+      brave_search::features::kBraveSearchDefaultAPITotalLimit.Get();
+  prefs->SetInteger(brave_search::prefs::kTotalAsked, max_total_limit);
+
+  GURL url = https_server()->GetURL(kAllowedDomain, "/?action=makeDefault");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  WaitForLoadStop(contents);
+  EXPECT_EQ(url, contents->GetLastCommittedURL());
+  EXPECT_EQ(true, content::EvalJs(contents, kScriptDefaultAPIExists));
+
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return std::ranges::any_of(
+        template_url_service->GetTemplateURLs(), [&](const TemplateURL* t_url) {
+          return t_url->url_ref().GetHost(SearchTermsData()) ==
+                     kAllowedDomain &&
+                 template_url_service->CanMakeDefault(t_url);
+        });
+  })) << "Timeout waiting for a TemplateURL for "
+      << kAllowedDomain << " that can be made default";
+
+  EXPECT_EQ(true, content::EvalJs(contents, kScriptDefaultAPIGetValue));
+}
+
+#endif  // !BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
 IN_PROC_BROWSER_TEST_F(BraveSearchTest,
