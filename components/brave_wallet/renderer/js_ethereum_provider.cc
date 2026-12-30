@@ -84,8 +84,8 @@ JSEthereumProvider::JSEthereumProvider(content::RenderFrame* render_frame,
     : RenderFrameObserver(render_frame),
       isolated_world_id_(isolated_world_id),
       channel_(base::Uuid::GenerateRandomV4().AsLowercaseString()) {
-  // So that chainId is set as early as possible. The connect event is only
-  // emitted once the document has loaded.
+  // So that chainId and isConnected() are set as early as possible. The connect
+  // event is only emitted once the document has loaded.
   if (EnsureConnected()) {
     ethereum_provider_->GetChainId(base::BindOnce(
         &JSEthereumProvider::OnInitialChainId, weak_ptr_factory_.GetWeakPtr()));
@@ -365,11 +365,10 @@ void JSEthereumProvider::OnIsLocked(int id, bool locked) {
 }
 
 void JSEthereumProvider::OnInitialChainId(const std::string& chain_id) {
-  if (chain_id_changed_ || chain_id_ == chain_id) {
-    return;
+  if (!chain_id_changed_) {
+    chain_id_ = chain_id;
   }
-
-  chain_id_ = chain_id;
+  is_connected_ = true;
   ++state_revision_;
   base::DictValue update;
   update.Set("kind", "state");

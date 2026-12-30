@@ -9,7 +9,6 @@
 
 #include "base/check.h"
 #include "base/memory/weak_ptr.h"
-#include "base/notreached.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
 #include "brave/components/brave_wallet/renderer/js_ethereum_provider.h"
@@ -75,9 +74,7 @@ void BraveWalletRenderFrameObserver::DidCreateScriptContext(
   const brave::mojom::DynamicParams& dynamic_params =
       get_dynamic_params_callback_.Run();
   if (!dynamic_params.install_window_brave_ethereum_provider) {
-    if (dynamic_params.install_window_ethereum_provider) {
-      NOTREACHED();
-    }
+    CHECK(!dynamic_params.install_window_ethereum_provider);
     return;
   }
   const bool install_ethereum_provider =

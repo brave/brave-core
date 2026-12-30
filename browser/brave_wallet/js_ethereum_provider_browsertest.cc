@@ -81,9 +81,10 @@ std::string NonWriteableScriptProperty(const std::string& property) {
 
 // Resolves with the provider's chain id once it equals `chain_id`. The check
 // and the listener registration run in one JS task, so a change cannot slip
-// between them. `connect` is needed too: until the provider's first chain id
-// lookup returns, chainId is empty, and that lookup may already see the new
-// chain, which fires `connect` and suppresses the following `chainChanged`.
+// between them. `connect` is needed too: the provider's first chain id lookup
+// may already see the new chain, which suppresses the following `chainChanged`
+// without emitting any event, so the `connect` that follows the document's
+// load is what reports it.
 std::string WaitForChainIdScript(const std::string& provider,
                                  const std::string& chain_id) {
   return absl::StrFormat(
@@ -699,6 +700,58 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
         check('announce', announced);
         check('chainId', provider.chainId === '0x1');
         check('isConnected', provider.isConnected());
+        return failures.join();
+      })())"));
+}
+
+// Request arguments are copied by reading them, so getters and Proxies, such as
+// reactive state, work. Cycles become null, and a getter can make its own
+// request.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, CopiesGettersAndProxies) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+
+  EXPECT_EQ("", content::EvalJs(primary_main_frame(), R"(
+      (async () => {
+        const provider = window.ethereum;
+        const failures = [];
+        const run = async (name, request, ok) => {
+          try {
+            if (!ok(await request())) {
+              failures.push(name);
+            }
+          } catch (error) {
+            failures.push(name + ': ' + JSON.stringify(error));
+          }
+        };
+        const isAccounts = (result) => Array.isArray(result);
+
+        await run('proxy', () => provider.request(
+                      new Proxy({method: 'eth_accounts', params: []}, {})),
+                  isAccounts);
+        const withGetter = {};
+        Object.defineProperty(withGetter, 'method', {
+          get: () => 'eth_accounts',
+          enumerable: true,
+        });
+        await run('getter', () => provider.request(withGetter), isAccounts);
+        await run('proxy params',
+                  () => provider.send('eth_accounts', new Proxy([], {})),
+                  (result) => isAccounts(result.result));
+        const cyclic = {method: 'eth_accounts'};
+        cyclic.self = cyclic;
+        await run('cycle', () => provider.request(cyclic), isAccounts);
+        let reentered;
+        const reentering = {
+          get method() {
+            reentered = provider.request({method: 'eth_accounts'});
+            return 'eth_accounts';
+          },
+        };
+        await run('reentering', () => provider.request(reentering),
+                  isAccounts);
+        await run('reentered', () => reentered, isAccounts);
         return failures.join();
       })())"));
 }

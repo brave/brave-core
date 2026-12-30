@@ -9,13 +9,17 @@
 // calls are posted as JSON strings to the provider in Brave's isolated world,
 // which posts back responses, events and the state that the synchronous
 // properties return. Everything the page could change is captured here,
-// before any page script runs.
+// before any page script runs. The only page code that runs in here is what
+// the page passes in: callbacks, event listeners, and the getters and Proxy
+// traps of request arguments while they're copied.
 
 import EventEmitter from 'events'
 
 const kRequestKey = 'braveEthereumRequest'
 const kUpdateKey = 'braveEthereumUpdate'
 const kUpdatePrefix = '{"' + kUpdateKey + '":'
+// Same as V8ValueConverter, which used to copy the arguments.
+const kMaxCopyDepth = 100
 
 // The send(method) signature is only valid for these methods.
 const kSingleArgumentSendMethods = {
@@ -49,6 +53,11 @@ const startsWith = String.prototype.startsWith
 const PromiseConstructor = Promise
 const CustomEventConstructor = CustomEvent
 const TypeErrorConstructor = TypeError
+const isFiniteNumber = Number.isFinite
+const WeakSetConstructor = WeakSet
+const weakSetHas = WeakSet.prototype.has
+const weakSetAdd = WeakSet.prototype.add
+const weakSetDelete = WeakSet.prototype.delete
 
 const config = braveEthereumConfig
 const channel = config.channel
@@ -95,7 +104,101 @@ function throwInvalidArguments() {
   throw new TypeErrorConstructor('Invalid arguments')
 }
 
-// Throws if `args` aren't plain data.
+// Returned for values that a copy leaves out, as JSON.stringify() does.
+const kOmitted = $Object.freeze({ __proto__: null })
+
+// Copies request arguments into plain data the way V8ValueConverter used to,
+// so that pages can still pass objects with getters and Proxies, such as
+// reactive state. Their getters and Proxy traps run here, which can only
+// change the copy. A getter that throws gives null, and so does a cycle.
+function copyArgument(value, depth, path) {
+  if (depth >= kMaxCopyDepth) {
+    return kOmitted
+  }
+  if (
+    value === null
+    || typeof value === 'boolean'
+    || typeof value === 'string'
+  ) {
+    return value
+  }
+  if (typeof value === 'number') {
+    return isFiniteNumber(value) ? value : kOmitted
+  }
+  // Leaves out undefined, functions, symbols and bigints.
+  if (typeof value !== 'object') {
+    return kOmitted
+  }
+  if ($Function.call(weakSetHas, path, value)) {
+    return null
+  }
+  $Function.call(weakSetAdd, path, value)
+  let isList = false
+  try {
+    isList = $Array.isArray(value)
+  } catch (error) {}
+  const copy = isList
+    ? copyList(value, depth, path)
+    : copyObject(value, depth, path)
+  $Function.call(weakSetDelete, path, value)
+  return copy
+}
+
+function copyList(list, depth, path) {
+  let length = 0
+  try {
+    length = list.length
+  } catch (error) {}
+  const copy = asList([])
+  for (let i = 0; typeof length === 'number' && i < length; i++) {
+    let item = null
+    try {
+      if ($Object.hasOwnProperty(list, i)) {
+        item = copyArgument(list[i], depth + 1, path)
+      }
+    } catch (error) {}
+    $Object.defineProperty(copy, i, {
+      __proto__: null,
+      value: item === kOmitted ? null : item,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    })
+  }
+  return copy
+}
+
+function copyObject(object, depth, path) {
+  const copy = { __proto__: null }
+  let keys
+  try {
+    keys = $Object.keys(object)
+  } catch (error) {
+    return copy
+  }
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]
+    let item = null
+    try {
+      item = copyArgument(object[key], depth + 1, path)
+    } catch (error) {}
+    if (item !== kOmitted) {
+      copy[key] = item
+    }
+  }
+  return copy
+}
+
+// Throws if the value is left out.
+function copyArguments(value) {
+  const copy = copyArgument(value, 0, new WeakSetConstructor())
+  if (copy === kOmitted) {
+    throwInvalidArguments()
+  }
+  return copy
+}
+
+// `args` must already be copied.
 function post(op, args, pendingRequest) {
   const id = nextRequestId++
   const message = $JSON.stringify({
@@ -241,10 +344,13 @@ function onMessage(event) {
 }
 
 function request(args) {
-  if (!isObject(args)) {
+  const copy = isObject(args)
+    ? copyArgument(args, 0, new WeakSetConstructor())
+    : kOmitted
+  if (copy === kOmitted) {
     return undefined
   }
-  return postWithPromise('request', asList([args]))
+  return postWithPromise('request', asList([copy]))
 }
 
 function enable() {
@@ -256,7 +362,7 @@ function sendAsync(payload, callback) {
   if (arguments.length < 2 || typeof callback !== 'function') {
     throwInvalidArguments()
   }
-  postWithCallback('sendAsync', asList([payload]), callback)
+  postWithCallback('sendAsync', asList([copyArguments(payload)]), callback)
 }
 
 // ethereum.send(payload: JsonRpcRequest, callback: JsonRpcCallback): void
@@ -270,7 +376,11 @@ function send(methodOrPayload, paramsOrCallback) {
     if (arguments.length < 2 || typeof paramsOrCallback !== 'function') {
       throwInvalidArguments()
     }
-    postWithCallback('sendAsync', asList([methodOrPayload]), paramsOrCallback)
+    postWithCallback(
+      'sendAsync',
+      asList([copyArguments(methodOrPayload)]),
+      paramsOrCallback,
+    )
     return undefined
   }
   if (typeof methodOrPayload !== 'string') {
@@ -285,7 +395,10 @@ function send(methodOrPayload, paramsOrCallback) {
   if (!$Array.isArray(paramsOrCallback)) {
     throwInvalidArguments()
   }
-  return postWithPromise('send', asList([methodOrPayload, paramsOrCallback]))
+  return postWithPromise(
+    'send',
+    asList([methodOrPayload, copyArguments(paramsOrCallback)]),
+  )
 }
 
 function isConnected() {

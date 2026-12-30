@@ -87,8 +87,9 @@ class JSEthereumProvider final : public gin::Wrappable<JSEthereumProvider>,
       bool install_ethereum_provider,
       bool allow_overwrite_window_ethereum_provider);
 
-  // Called from the isolated world with every string that the window got in a
-  // message event that it posted to itself.
+  // Called from the isolated world with the strings that the window posted to
+  // itself and that start with {"braveEthereumRequest":. The rest of the
+  // string is unvalidated page input.
   void OnMessage(const std::string& message);
   void HandleRequest(int id, std::string_view op, base::ListValue args);
   void OnResponse(int id, mojom::EthereumProviderResponsePtr response);
