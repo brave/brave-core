@@ -2226,23 +2226,16 @@ from the URL in these cases:
 - Sandboxed, `data:`, and `file:` frames: they have opaque origins.
 
 ```cpp
-// ❌ WRONG - a URL-derived origin is the destination for an error page
-url::Origin origin = url::Origin::Create(frame_host->GetLastCommittedURL());
-if (!IsValidDappOrigin(origin)) {
-  return;
+// ❌ WRONG - doesn't work for error pages, about:blank, or sandboxed frames
+if (safelist.Matches(url::Origin::Create(frame->GetLastCommittedURL()))) {
+  // ...
 }
-BindProvider(frame_host);
 
-// ✅ CORRECT - the origin of the frame that requested the provider
-url::Origin origin = frame_host->GetLastCommittedOrigin();
-if (!IsValidDappOrigin(origin)) {
-  return;
+// ✅ CORRECT - the origin of the frame the decision applies to
+if (safelist.Matches(frame->GetLastCommittedOrigin())) {
+  // ...
 }
-BindProvider(frame_host);
 ```
-
-`IsValidDappOrigin()` rejects opaque origins and any scheme other than http or
-https, so error pages and sandboxed frames never receive the provider.
 
 An error page commits in an opaque origin, so an origin-based check does not see
 the failed destination URL. Check the frame the decision applies to, not only
@@ -2252,10 +2245,9 @@ the main frame, because error pages can commit in subframes.
 Use it only with great caution, because opaque origins should generally not
 inherit privileges from their precursor.
 
-Opaque frames default to restricted. For a network request, decide from the
-request's `initiator_origin`. Do not give an opaque frame the privileges of an
-ancestor frame's origin or of its precursor. A sandboxed frame is opaque so that
-it does not get its embedder's privileges.
+Opaque frames default to restricted. Do not give an opaque frame the privileges
+of an ancestor frame's origin or of its precursor. A sandboxed frame is opaque
+so that it does not get its embedder's privileges.
 
 Extension code should use
 `extensions::util::GetURLForExtensionPermissionCheck(rfh)`, the permission-check
