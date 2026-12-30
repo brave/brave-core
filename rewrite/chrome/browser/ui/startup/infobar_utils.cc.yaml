@@ -16,29 +16,18 @@ substitutions:
   - description: |-
       Never show the Google API keys infobar.
 
-      BraveGoogleKeysInfoBarDelegate is defined in the chromium_src shadow,
-      above the re-included upstream file, and its Create() does nothing.
-    rename_class:
-      class_name: GoogleApiKeysInfoBarDelegate
-      rename: BraveGoogleKeysInfoBarDelegate
-
-  - description: |-
-      Show Brave's obsolete system infobar for Windows and Mac.
-
-      BraveObsoleteSystemInfoBarDelegate comes from
-      brave/browser/ui/startup/brave_obsolete_system_infobar_delegate.h, which
-      the chromium_src shadow includes before the upstream file.
-      The PlatformObsoleteSystemInfoBarDelegate alias ensures that the correct
-      delegate is used depending on the platform.
-    rename_class:
-      class_name: ObsoleteSystemInfoBarDelegate
-      rename: PlatformObsoleteSystemInfoBarDelegate
-
-  - description: |-
-      Consider an infobar migrated only if it is migrated upstream and not a
-      Brave legacy startup infobar.
-    count: 5
+      Brave ships without Google API keys on purpose, so there is nothing for
+      users to act on.
     regex:
-      re_pattern: 'infobars::IsInfoBarMigrated\(([^).]*?)\)'
-      replace: |-
-        (infobars::IsInfoBarMigrated(\1) && !IsBraveLegacyStartupInfoBar(\1))
+      pattern: 'if (!google_apis::HasAPIKeyConfigured()) {'
+      replace: 'if (/* DISABLES CODE */ (false)) {'
+
+  - description: |-
+      Show the obsolete system infobar through Brave's wrapper.
+
+      ShowObsoleteSystemInfoBarBrave() is defined in the chromium_src shadow.
+      On Windows and macOS it shows Brave's own infobar, which offers to stop
+      showing it for good.
+    regex:
+      re_pattern: 'manager->Show\(([^;]*OBSOLETE_SYSTEM_INFOBAR_DELEGATE\);)'
+      replace: 'ShowObsoleteSystemInfoBarBrave(manager,\1'

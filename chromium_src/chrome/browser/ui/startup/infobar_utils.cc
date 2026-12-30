@@ -3,42 +3,33 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/startup/brave_obsolete_system_infobar_delegate.h"
 #include "build/build_config.h"
-#include "chrome/browser/infobars/infobar_features.h"
+#include "chrome/browser/infobars/browser_infobar_manager.h"
 #include "chrome/browser/ui/session_crashed_bubble.h"
-#include "chrome/browser/ui/startup/google_api_keys_infobar_delegate.h"
-#include "chrome/browser/ui/startup/obsolete_system_infobar_delegate.h"
-#include "components/infobars/content/content_infobar_manager.h"
+#include "components/infobars/core/infobar_delegate.h"
+#include "components/tabs/public/tab_interface.h"
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-#include "chrome/browser/ui/startup/obsolete_system_infobar_delegate.h"
+#include "brave/browser/ui/startup/brave_obsolete_system_infobar_delegate.h"
+#include "components/infobars/content/content_infobar_manager.h"
 #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-
-class BraveGoogleKeysInfoBarDelegate {
- public:
-  static void Create(infobars::ContentInfoBarManager* infobar_manager) {
-    // lulz
-  }
-};
 
 namespace {
 
-// Upstream shows these two through the centralized infobar framework, which
-// skips our delegates above, so we keep them on the legacy path.
-bool IsBraveLegacyStartupInfoBar(
-    infobars::InfoBarDelegate::InfoBarIdentifier id) {
-  return id == infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE ||
-         id == infobars::InfoBarDelegate::OBSOLETE_SYSTEM_INFOBAR_DELEGATE;
+// Windows and macOS show Brave's obsolete system infobar, which the
+// centralized infobar framework can't host, in place of upstream's.
+void ShowObsoleteSystemInfoBarBrave(
+    infobars::BrowserInfoBarManager* manager,
+    tabs::TabInterface* tab,
+    infobars::InfoBarDelegate::InfoBarIdentifier identifier) {
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+  BraveObsoleteSystemInfoBarDelegate::Create(
+      infobars::ContentInfoBarManager::FromWebContents(tab->GetContents()));
+#else
+  manager->Show(tab, identifier);
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 }
 
 }  // namespace
-
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-using PlatformObsoleteSystemInfoBarDelegate =
-    BraveObsoleteSystemInfoBarDelegate;
-#else
-using PlatformObsoleteSystemInfoBarDelegate = ObsoleteSystemInfoBarDelegate;
-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 
 #include <chrome/browser/ui/startup/infobar_utils.cc>
