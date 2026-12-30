@@ -10,9 +10,12 @@ import contextlib
 import io
 from pathlib import Path
 import shutil
+import signal
 import stat
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -161,6 +164,9 @@ class PrepareAvdTest(unittest.TestCase):
             )
 
 
+CONFIG = "android_33_google_apis_x64"
+
+
 class InstallTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
@@ -171,75 +177,165 @@ class InstallTest(unittest.TestCase):
                 {"BRAVE_ANDROID_EMULATOR_DIR": str(self.root)},
             )
         )
-        self.sdk_root = self.root / "dev" / android_emulator.DEFAULT_CONFIG
+        self.sdk_root = self.root / "dev" / CONFIG
         self.sdk_root.mkdir(parents=True)
-        (self.sdk_root / "install.json").write_text("old", encoding="utf-8")
-        self.args = android_emulator.parse_args(["install", "--name", "dev"])
-
-    def leftovers(self):
-        return [
-            path
-            for path in self.sdk_root.parent.iterdir()
-            if path != self.sdk_root
-        ]
+        (self.sdk_root / "install.json").write_text("{}", encoding="utf-8")
+        # The container's config, which differs from the installed one.
+        self.enterContext(
+            patch.object(
+                android_emulator, "container_output", return_value="avd {}"
+            )
+        )
 
     def test_failed_reinstalls_keep_the_previous_install(self):
-        def fail(_args, staging):
-            (staging / "partial").write_text("partial", encoding="utf-8")
+        def fail(*args):
+            (args[5] / "partial").write_text("partial", encoding="utf-8")
             raise RuntimeError("copy failed")
 
         with (
             patch.object(android_emulator, "stage_install", side_effect=fail),
             self.assertRaisesRegex(RuntimeError, "copy failed"),
         ):
-            android_emulator.install(self.args)
+            android_emulator.install("docker", {}, "dev", CONFIG)
         self.assertEqual(
-            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "old"
+            (self.sdk_root / "install.json").read_text(encoding="utf-8"), "{}"
         )
-        self.assertEqual(self.leftovers(), [])
+        self.assertEqual(list(self.sdk_root.parent.iterdir()), [self.sdk_root])
 
 
-class HostAddressTest(unittest.TestCase):
-    ROUTES = (
-        "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\n"
-        "eth0\t000011AC\t00000000\t0001\t0\t0\t0\t0000FFFF\n"
-        "eth0\t00000000\t010011AC\t0003\t0\t0\t0\t00000000\n"
-    )
+class ContainAvdPathsTest(unittest.TestCase):
+    BOT_ROOT = "/b/s/w/ir/cache/builder/src/.android_emulator/test"
 
-    def test_prefers_host_docker_internal(self):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        self.sdk_root = self.root / "staging"
+        self.location = self.root / "final"
+        self.avd = self.sdk_root / "avd" / "test.avd"
+        (self.avd / "snapshots" / "default_boot").mkdir(parents=True)
+        (self.avd / "config.ini").write_text(
+            "image.sysdir.1 = system-images/android-33/google_apis/x86_64/\n",
+            encoding="utf-8",
+        )
+        (self.avd / "snapshots" / "default_boot" / "hardware.ini").write_text(
+            f"android.sdk.root = {self.BOT_ROOT}\n"
+            f"kernel.path = {self.BOT_ROOT}/system-images/kernel-ranchu\n"
+            f"disk.dataPartition.path = {self.BOT_ROOT}/avd/../avd/test.avd/"
+            "userdata-qemu.img\n",
+            encoding="utf-8",
+        )
+        # qemu-img info for disk images without backing files.
+        qemu_img = self.sdk_root / "emulator" / "qemu-img"
+        qemu_img.parent.mkdir()
+        qemu_img.write_text("#!/bin/sh\necho '{}'\n", encoding="utf-8")
+        qemu_img.chmod(0o755)
+        (self.avd / "userdata-qemu.img.qcow2").write_text("", encoding="utf-8")
+
+    def contain(self):
+        android_emulator.contain_avd_paths(self.sdk_root, self.location)
+
+    def test_moves_paths_from_the_making_machine_into_the_install(self):
+        self.contain()
+        values = android_emulator.read_properties(
+            self.avd / "snapshots" / "default_boot" / "hardware.ini"
+        )
+        self.assertEqual(values["android.sdk.root"], str(self.location))
         self.assertEqual(
-            android_emulator.host_address(
-                "0.250.250.254   host.docker.internal\n", self.ROUTES
+            values["kernel.path"],
+            f"{self.location}/system-images/kernel-ranchu",
+        )
+
+    def test_rejects_paths_outside_the_install(self):
+        for value in ("/etc/passwd", "../../outside", "avd/../../outside"):
+            with self.subTest(value=value):
+                (self.avd / "config.ini").write_text(
+                    f"hw.sdCard.path = {value}\n", encoding="utf-8"
+                )
+                with self.assertRaisesRegex(
+                    RuntimeError, "outside the install"
+                ):
+                    self.contain()
+
+    def test_rejects_disk_images_backed_by_outside_files(self):
+        (self.sdk_root / "emulator" / "qemu-img").write_text(
+            "#!/bin/sh\necho '{\"backing-filename\": \"/etc/passwd\"}'\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(RuntimeError, "backed by a file outside"):
+            self.contain()
+
+
+class SetEnvTest(unittest.TestCase):
+    def set_env(self, contents, value="host.docker.internal:20000"):
+        with tempfile.TemporaryDirectory() as temp:
+            env = Path(temp) / ".env"
+            env.write_text(contents, encoding="utf-8")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    android_emulator.SET_ENV,
+                    str(env),
+                    android_emulator.ENV_KEY,
+                    value,
+                ],
+                check=True,
+            )
+            return env.read_text(encoding="utf-8")
+
+    def test_replaces_the_address_and_keeps_other_lines(self):
+        self.assertEqual(
+            self.set_env(
+                "use_remoteexec=true\n"
+                "android_emulator_service=host.docker.internal:30000\n"
+                "quiet=true\n"
+                "android_emulator_service=stale:1\n"
             ),
-            "host.docker.internal",
+            "use_remoteexec=true\n"
+            "android_emulator_service=host.docker.internal:20000\n"
+            "quiet=true\n",
         )
 
-    def test_falls_back_to_the_default_gateway(self):
+    def test_adds_the_address_when_missing(self):
         self.assertEqual(
-            android_emulator.host_address("", self.ROUTES), "172.17.0.1"
+            self.set_env("use_remoteexec=true\n"),
+            "use_remoteexec=true\n"
+            "android_emulator_service=host.docker.internal:20000\n",
         )
+
+
+class WatcherTest(unittest.TestCase):
+    def test_kills_the_children_when_the_service_is_killed(self):
+        sleeper = [sys.executable, "-c", "import time; time.sleep(60)"]
+        with (
+            subprocess.Popen(sleeper) as service,
+            subprocess.Popen(sleeper, start_new_session=True) as child,
+        ):
+            with subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    android_emulator.WATCHER,
+                    str(service.pid),
+                    str(child.pid),
+                ]
+            ) as watcher:
+                time.sleep(1)
+                service.kill()
+                self.assertEqual(watcher.wait(timeout=10), 0)
+            self.assertEqual(child.wait(timeout=10), -signal.SIGKILL)
 
 
 class ParseArgsTest(unittest.TestCase):
-    def test_rejects_names_that_are_paths(self):
-        config = android_emulator.DEFAULT_CONFIG
-        for config_name, container in (
-            ("../outside", "dev"),
-            ("/tmp/avd", "dev"),
-            ("name;true", "dev"),
-            ("", "dev"),
-            (config, ".."),
-            (config, "dev/../other"),
-        ):
+    def test_rejects_container_names_that_are_paths(self):
+        for name in ("..", "dev/../other", "/tmp/dev", ""):
             with (
-                self.subTest(config=config_name, name=container),
+                self.subTest(name=name),
                 self.assertRaises(SystemExit),
                 contextlib.redirect_stderr(io.StringIO()),
             ):
-                android_emulator.parse_args(
-                    ["--config", config_name, "install", "--name", container]
-                )
-        args = android_emulator.parse_args(["install", "--name", "brave-dev.1"])
+                android_emulator.parse_args(["serve", "--name", name])
+        args = android_emulator.parse_args(["serve", "--name", "brave-dev.1"])
         self.assertEqual(args.name, "brave-dev.1")
 
 

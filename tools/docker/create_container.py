@@ -621,11 +621,46 @@ git config --global user.email "$7"
 
 
 def start_container(docker, env, name, *, running=False, paused=False):
-    """Start a stopped container, retaining running or paused containers."""
+    """Start a stopped container, retaining running or paused containers.
+
+    Also starts the container's Android emulator service on this host.
+    """
     if paused:
         raise RuntimeError(f"Container {name} is paused")
     if not running:
         subprocess.run([docker, "start", name], check=True, env=env)
+    start_emulator_service(docker, env, name)
+
+
+def start_emulator_service(docker, env, name):
+    """Start android_emulator.py's service for the container in the background.
+
+    It exits by itself if the container already has one, and once the
+    container stops.
+    """
+    # Host-only: the image's copy of this script runs without it.
+    import android_emulator  # pylint: disable=import-outside-toplevel
+
+    directory = android_emulator.container_dir(name)
+    directory.mkdir(parents=True, exist_ok=True)
+    with open(directory / "service.log", "a", encoding="utf-8") as log:
+        # Outlives this command.
+        subprocess.Popen(  # pylint: disable=consider-using-with
+            [
+                sys.executable,
+                str(Path(android_emulator.__file__).resolve()),
+                "--docker",
+                docker,
+                "serve",
+                "--name",
+                name,
+            ],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
 
 
 def copy_cipd_metadata(docker, identifier, *, env=None):

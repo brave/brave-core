@@ -407,6 +407,14 @@ export class Config {
     this.#set('gitCachePath', value)
   }
 
+  // The `host:port` of a service that starts Android emulators for tests, such
+  // as tools/docker/android_emulator.py for a development container.
+  get androidEmulatorService(): string {
+    return this.#value('androidEmulatorService', () =>
+      this.#envConfig.getString(['android_emulator_service'], ''),
+    )
+  }
+
   get rbeService(): string {
     return this.#value('rbeService', () =>
       this.#envConfig.getString(['rbe_service'], ''),

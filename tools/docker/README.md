@@ -89,36 +89,29 @@ docker exec --workdir /workspace/src/brave brave-dev \
 
 ## Run Android tests
 
-Containers can't run the Android emulator, so `android_emulator.py` runs it on
-your machine and connects the container's tests to it. It needs an x64 Mac, or
-x64 Linux with KVM. Build the tests for Android x64 in the container first.
+Containers can't run the Android emulator, so it runs on your machine instead.
+When `create_container.py` starts a container, it also starts that container's
+emulator service on your machine, and `pnpm run test` in the container asks it
+for an emulator the same way it would launch one locally. It needs an x64 Mac,
+or x64 Linux with KVM.
 
-Set up the emulator for your container once:
-
-```sh
-python3 tools/docker/android_emulator.py install --name brave-dev
-```
-
-Start it in a separate terminal, and leave it running:
+Build the tests for Android x64 in the container, then run them as usual:
 
 ```sh
-python3 tools/docker/android_emulator.py start --name brave-dev
-```
-
-Once it says the emulator is up, run tests from another terminal:
-
-```sh
-python3 tools/docker/android_emulator.py exec --name brave-dev -- \
+docker exec --workdir /workspace/src/brave brave-dev \
   pnpm run test brave_java_unit_tests Static \
-  --target_os=android --target_arch=x64 \
-  --filter='PasswordSettingsSearchTest*' --manual_android_test_device
+  --target_os=android --target_arch=x64 --filter='PasswordSettingsSearchTest*'
 ```
 
-Press Ctrl-C in the `start` terminal to stop the emulator.
+`--android_test_emulator_name` picks the emulator, as it does locally. The first
+run for each emulator takes longer, while it's installed on your machine.
 
-To run a second emulator at the same time, start it on other ports, such as
-`--server-port 5042 --console-port 6006`, and pass the same `--server-port` to
-`exec`.
+The service stops when the container stops. If you start a container with
+`docker start` instead, start its service with:
+
+```sh
+python3 tools/docker/android_emulator.py serve --name brave-dev &
+```
 
 On Linux, the container needs to have been created by the current
 `create_container.py` to reach the emulator. Recreate older containers.

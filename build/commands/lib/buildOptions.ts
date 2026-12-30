@@ -281,6 +281,12 @@ export function supportTestOptions<
       'android_33_google_apis_x64',
     )
     .option(
+      '--android_emulator_service <host:port>',
+      'have the service at <host:port> start the Android emulator for tests, '
+        + 'such as the host service of a development container '
+        + '(default: android_emulator_service in .env)',
+    )
+    .option(
       '--ios_xcode_build_version <build_version>',
       'xcode build version for ios',
     )

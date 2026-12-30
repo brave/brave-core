@@ -4,62 +4,55 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Run Chromium's Android test emulators on the host for a build container.
+"""Start Android test emulators on the host for a development container.
 
-`pnpm run test` on Android launches the AVD described by a config in
-tools/android/avd/proto, but development containers can't run an emulator: they
-have no hardware acceleration. This runs the same AVD on the host, and the
-container's tests connect to it through an adb server on the host.
+Development containers can't run the Android emulator: they have no hardware
+acceleration. `serve --name NAME` runs on the host for one container and starts
+emulators for its Android test runs. create_container.py starts it with the
+container and it exits when the container stops.
 
-  install  Download the config's CIPD packages in the container with avd.py,
-           copy the system image and AVD to the host, download the host build
-           of the emulator release the config pins from Google's Android
-           repository, and prepare the AVD the way avd.py installs it. adb
-           comes from the same repository's platform-tools. Each container has
-           its own install, because its Chromium release may pin different
-           versions.
-  start    Run an adb server on its own port and the emulator with avd.py's
-           launch flags, wait for boot, and apply avd.py's system settings.
-           It keeps running until Ctrl-C, SIGTERM, or either process exits,
-           and then stops both.
-  exec     Run a command in the container with ADB_SERVER_SOCKET pointing at
-           start's adb server, for example:
-             exec --name dev -- pnpm run test brave_java_unit_tests Static \\
-               --target_os=android --target_arch=x64 \\
-               --filter='PasswordSettingsSearchTest*' \\
-               --manual_android_test_device
+The service listens on a localhost port and sets android_emulator_service to
+its address in the container's /workspace/src/brave/.env, so `pnpm run test`
+in the container asks it for an emulator instead of launching one. A request
+names only an AVD config from tools/android/avd/proto. The service installs that
+config from the container if needed: avd.py downloads the config's CIPD packages
+in the container, the system image and AVD are copied to the host, and the host
+build of the emulator release the config pins and adb come from Google's
+Android repository. It then starts an adb server and the emulator, replies with
+the adb server's port once Android has booted, and stops both when the request's
+connection closes. Each container has its own install, because its Chromium
+release may pin different versions.
 
-Each start has its own adb server, which doesn't scan for emulators, and an
-emulator on ports above the range adb servers scan. So each server sees only
-its own emulator, and several containers can run tests at the same time
-without sharing devices or killing each other's server.
+Each emulator has its own adb server, which doesn't scan for emulators, so
+several containers can run tests at the same time without sharing devices. adb
+servers and the service listen only on localhost. On macOS, Docker forwards
+host.docker.internal to the host's localhost; on Linux, containers use host
+networking, which create_container.py sets up there.
 
 Requires an x86_64 Linux host with KVM or an x86_64 macOS host, because every
-Chromium AVD config uses an x86 or x86_64 system image. adb servers listen
-only on localhost, because they don't authenticate clients. On macOS, Docker
-forwards host.docker.internal to the host's localhost. On Linux, containers
-reach it through host networking, which create_container.py sets up there;
---host-address overrides the address the container uses.
+Chromium AVD config uses an x86 or x86_64 system image. The prebuilt AVD's boot
+snapshot was saved on Linux with KVM. Other hypervisors, such as macOS's, can't
+load it, so the emulator boots the same AVD from scratch, which takes about a
+minute longer.
 
-The prebuilt AVD's boot snapshot was saved on Linux with KVM. Other
-hypervisors, such as macOS's, can't load it, so the emulator boots the same AVD
-from scratch, which takes about a minute longer.
-
-Installs live in ~/.cache/brave-android-emulator/NAME/CONFIG, under
-BRAVE_ANDROID_EMULATOR_DIR when it is set.
-Docker uses DOCKER_HOST and DOCKER_CONTEXT as usual.
+Installs and logs live in ~/.cache/brave-android-emulator/NAME, under
+BRAVE_ANDROID_EMULATOR_DIR when it is set. Docker uses DOCKER_HOST and
+DOCKER_CONTEXT as usual.
 """
 
 import argparse
-import ctypes
-import ipaddress
+import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
 import platform
+import random
 import re
+import select
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -72,23 +65,21 @@ import zipfile
 from build_brave_image import docker_connection
 
 CONTAINER_SRC = "/workspace/src"
+ENV_FILE = f"{CONTAINER_SRC}/brave/.env"
+ENV_KEY = "android_emulator_service"
 REPOSITORY_URL = "https://dl.google.com/android/repository"
-DEFAULT_CONFIG = "android_33_google_apis_x64"
-DEFAULT_SERVER_PORT = 5040
-DEFAULT_CONSOLE_PORT = 6004
 
-# adb servers look for emulators on ports 5555-5585 by default.
-LAST_SCANNED_PORT = 5585
+# Ports start here, above the 5555-5585 range adb servers scan for emulators.
+FIRST_PORT = 20000
 
-# Seconds to wait for an adb command that isn't bounded by --boot-timeout.
+# Seconds to wait for an adb command that isn't bounded by BOOT_TIMEOUT.
 ADB_TIMEOUT = 60
+BOOT_TIMEOUT = 600
 
-AVD_CONFIG_PATTERN = r"[A-Za-z0-9_]+"
+# Requests name a config, which becomes a directory on the host.
+CONFIG_PATTERN = r"[A-Za-z0-9_]+"
 # Docker's own rule for container names.
 CONTAINER_NAME_PATTERN = r"[a-zA-Z0-9][a-zA-Z0-9_.-]*"
-
-# From linux/prctl.h.
-PR_SET_PDEATHSIG = 1
 
 # From build/android/pylib/local/emulator/avd.py.
 DEFAULT_GPU_MODE = "swiftshader_indirect"
@@ -99,6 +90,52 @@ BACKING_FILES = ("system.img", "vendor.img")
 
 # System image ABIs each host architecture can run with acceleration.
 HOST_ABIS = {"x64": ("x86", "x86_64")}
+
+# Kills the process groups given after the process given first exits, so a
+# service that is killed doesn't leave its adb server and emulator running.
+WATCHER = """
+import os, select, signal, sys
+parent, groups = int(sys.argv[1]), [int(group) for group in sys.argv[2:]]
+try:
+    if sys.platform == "darwin":
+        queue = select.kqueue()
+        event = select.kevent(parent, select.KQ_FILTER_PROC,
+                              select.KQ_EV_ADD, select.KQ_NOTE_EXIT)
+        queue.control([event], 1)
+    else:
+        select.select([os.pidfd_open(parent)], [], [])
+except ProcessLookupError:
+    pass
+for group in groups:
+    try:
+        os.killpg(group, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+"""
+
+# Sets one key in a .env file in the container, keeping its other lines.
+SET_ENV = """
+import os, sys, tempfile
+path, key, value = sys.argv[1:]
+lines = []
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as env:
+        lines = env.read().splitlines()
+entry = f"{key}={value}"
+matches = [i for i, line in enumerate(lines)
+           if line.split("=", 1)[0].strip() == key]
+if matches:
+    lines[matches[0]] = entry
+    lines = [line for i, line in enumerate(lines) if i not in matches[1:]]
+else:
+    lines.append(entry)
+mode = os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o644
+fd, temporary = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".env.")
+with os.fdopen(fd, "w", encoding="utf-8") as output:
+    output.write("\\n".join(lines) + "\\n")
+os.chmod(temporary, mode)
+os.replace(temporary, path)
+"""
 
 
 def log(message):
@@ -289,28 +326,86 @@ def container_output(docker, env, name, *command, workdir=CONTAINER_SRC):
     ).stdout
 
 
-def sdk_root_dir(args):
-    """Return the container's install of args.config.
+def container_dir(name):
+    return root_dir() / name
 
-    Containers can check out Chromium releases that pin different emulator and
-    system image versions for the same config, so each gets its own install.
+
+def inside(path, root):
+    path, root = os.path.normpath(path), os.path.normpath(root)
+    return os.path.commonpath([path, root]) == root
+
+
+def contain_avd_paths(sdk_root, location):
+    """Point every path in the AVD's files at location, or reject the AVD.
+
+    The files come from the container and the host emulator reads them.
+    prepare_avd() rewrites the paths avd.py knows about. The emulator's own
+    configs hold absolute paths under the android.sdk.root of the machine that
+    made the AVD, so those are moved under location. Any path that still points
+    outside location, and any disk image backed by a file outside the install,
+    rejects it.
     """
-    return root_dir() / args.name / args.config
+    sdk_root, location = Path(sdk_root), Path(location)
+    for ini in (sdk_root / "avd").rglob("*.ini"):
+        values = read_properties(ini)
+        old_root = values.get("android.sdk.root", "").rstrip("/")
+        updates = {}
+        for key, value in values.items():
+            if old_root and (
+                value == old_root or value.startswith(old_root + "/")
+            ):
+                value = str(location) + value[len(old_root) :]
+                updates[key] = value
+            if "/" in value and not inside(location / value, location):
+                raise RuntimeError(
+                    f"{ini.name} sets {key} outside the install: {value}"
+                )
+        if updates:
+            update_ini(ini, updates)
+    qemu_img = sdk_root / "emulator" / "qemu-img"
+    for image in (sdk_root / "avd").rglob("*.qcow2"):
+        info = json.loads(
+            subprocess.run(
+                [str(qemu_img), "info", "--output=json", str(image)],
+                check=True,
+                text=True,
+                stdout=subprocess.PIPE,
+            ).stdout
+        )
+        backing = info.get("backing-filename")
+        if backing and not inside(image.parent / backing, sdk_root):
+            raise RuntimeError(
+                f"{image.name} is backed by a file outside the install"
+            )
 
 
-def install(args):
-    sdk_root = sdk_root_dir(args)
-    sdk_root.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(
-        tempfile.mkdtemp(dir=sdk_root.parent, prefix=f".{args.config}.")
-    )
+def install(docker, env, name, config):
+    """Install config from container name, unless its install is current."""
     try:
-        stage_install(args, staging)
+        proto = container_output(
+            docker, env, name, "cat", f"tools/android/avd/proto/{config}.textpb"
+        )
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"{name} has no AVD config {config}") from error
+    digest = hashlib.sha256(proto.encode()).hexdigest()
+    sdk_root = container_dir(name) / config
+    installed = sdk_root / "install.json"
+    if (
+        installed.exists()
+        and json.loads(installed.read_text(encoding="utf-8")).get("proto")
+        == digest
+    ):
+        return sdk_root
+    sdk_root.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(dir=sdk_root.parent, prefix=f".{config}."))
+    try:
+        stage_install(docker, env, name, config, proto, staging, sdk_root)
         replace_install(staging, sdk_root)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
-    log(f"Installed {args.config} for {args.name} in {sdk_root}")
+    log(f"Installed {config} in {sdk_root}")
+    return sdk_root
 
 
 def replace_install(staging, sdk_root):
@@ -329,46 +424,45 @@ def replace_install(staging, sdk_root):
         shutil.rmtree(previous)
 
 
-def stage_install(args, sdk_root):
-    """Install args.config in sdk_root, an empty directory.
+def stage_install(docker, env, name, config, proto, sdk_root, location):
+    """Install config in sdk_root, an empty directory.
 
-    Configs point at sdk_root_dir(args), where install() moves it.
+    Configs point at location, where install() moves it.
     """
     os_name, arch = host_platform()
-    docker, env = docker_connection(args.docker)
-    proto = f"tools/android/avd/proto/{args.config}.textpb"
-    cipd_root = f"{CONTAINER_SRC}/.android_emulator/{args.config}"
+    proto_path = f"tools/android/avd/proto/{config}.textpb"
+    cipd_root = f"{CONTAINER_SRC}/.android_emulator/{config}"
 
-    log(f"Installing {proto}'s CIPD packages in {args.name}")
+    log(f"Installing {proto_path}'s CIPD packages in {name}")
     subprocess.run(
         [
             docker,
             "exec",
             "--workdir",
             CONTAINER_SRC,
-            args.name,
+            name,
             "bash",
             "-c",
             "export PATH=$PWD/third_party/depot_tools:$PATH; "
-            f'tools/android/avd/avd.py install --avd-config "{proto}"',
+            f'tools/android/avd/avd.py install --avd-config "{proto_path}"',
         ],
         env=env,
         check=True,
     )
-    emulator = {}
-    for line in container_output(
-        docker, env, args.name, "cat", f"{cipd_root}/emulator/source.properties"
-    ).splitlines():
-        if "=" in line:
-            key, value = line.split("=", 1)
-            emulator[key.strip()] = value.strip()
+    emulator = read_properties_text(
+        container_output(
+            docker, env, name, "cat", f"{cipd_root}/emulator/source.properties"
+        )
+    )
     version, build = emulator["Pkg.Revision"], emulator["Pkg.BuildId"]
+    if not build.isdigit():
+        raise RuntimeError(f"Unexpected emulator build {build!r}")
     gpu_mode = DEFAULT_GPU_MODE
-    for line in container_output(
-        docker, env, args.name, "cat", proto
-    ).splitlines():
+    for line in proto.splitlines():
         if line.strip().startswith("gpu_mode:"):
             gpu_mode = line.split(":", 1)[1].strip().strip('"')
+    if not re.fullmatch(r"[a-z_]+", gpu_mode):
+        raise RuntimeError(f"Unexpected gpu_mode {gpu_mode!r}")
 
     log(f"Copying the system image and AVD to {sdk_root}")
     # CIPD installs symlinks into its cache, so dereference them. The
@@ -380,7 +474,7 @@ def stage_install(args, sdk_root):
             "exec",
             "--workdir",
             cipd_root,
-            args.name,
+            name,
             "tar",
             "-chf",
             "-",
@@ -394,7 +488,7 @@ def stage_install(args, sdk_root):
         with tarfile.open(fileobj=copy.stdout, mode="r|") as contents:
             contents.extractall(sdk_root, filter="data")
     if copy.returncode:
-        raise RuntimeError(f"Copying the AVD out of {args.name} failed")
+        raise RuntimeError(f"Copying the AVD out of {name} failed")
 
     sysdir = read_properties(next((sdk_root / "avd").glob("*.avd/config.ini")))[
         "image.sysdir.1"
@@ -406,16 +500,18 @@ def stage_install(args, sdk_root):
     if host_version.get("Pkg.Revision") != version:
         raise RuntimeError(
             f"Downloaded emulator {host_version.get('Pkg.Revision')}, "
-            f"but {proto} pins {version}"
+            f"but {proto_path} pins {version}"
         )
     download_and_extract(platform_tools_url(os_name), sdk_root)
     # The emulator only accepts an SDK root that has this directory too.
     (sdk_root / "platforms").mkdir(exist_ok=True)
-    prepare_avd(sdk_root, location=sdk_root_dir(args))
+    prepare_avd(sdk_root, location=location)
+    contain_avd_paths(sdk_root, location)
     (sdk_root / "install.json").write_text(
         json.dumps(
             {
-                "config": args.config,
+                "config": config,
+                "proto": hashlib.sha256(proto.encode()).hexdigest(),
                 "emulator_version": version,
                 "emulator_build": build,
                 "gpu_mode": gpu_mode,
@@ -425,7 +521,16 @@ def stage_install(args, sdk_root):
         + "\n",
         encoding="utf-8",
     )
-    log(f"Staged {args.config} with emulator {version} ({build})")
+    log(f"Staged {config} with emulator {version} ({build})")
+
+
+def read_properties_text(text):
+    entries = {}
+    for line in text.splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            entries[key.strip()] = value.strip()
+    return entries
 
 
 def adb(binary, port, *args, serial=None, check=True, timeout=ADB_TIMEOUT):
@@ -453,7 +558,7 @@ def remaining(deadline):
     """Return the seconds left before deadline, a time.monotonic() value."""
     left = deadline - time.monotonic()
     if left <= 0:
-        raise RuntimeError("The emulator didn't start within --boot-timeout")
+        raise RuntimeError("The emulator didn't boot in time")
     return left
 
 
@@ -487,99 +592,65 @@ def ensure_system_settings(binary, port, serial, deadline):
     run("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
 
-def die_with_parent():
-    """Have the kernel kill this child if start exits, even by SIGKILL.
+class Emulator:
+    """An adb server and emulator this process started, and their watcher."""
 
-    Runs in the child before exec. Linux only; macOS has no equivalent.
-    """
-    if platform.system() != "Linux":
-        return
-    parent = os.getppid()
-    libc = ctypes.CDLL(None, use_errno=True)
-    libc.prctl(PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0)
-    # start may have exited before prctl took effect.
-    if os.getppid() != parent:
-        os._exit(1)
+    def __init__(self, sdk_root, logs):
+        self.sdk_root = Path(sdk_root)
+        self.logs = Path(logs)
+        self.adb_binary = self.sdk_root / "platform-tools" / "adb"
+        self.server = self.process = self.watcher = None
+        self.port = self.serial = None
 
-
-def stop_children(binary, key, serial, server, process):
-    """Shut down the emulator, then its adb server."""
-    if process is not None and process.poll() is None:
-        adb(binary, key, "emu", "kill", serial=serial, check=False)
-        try:
-            process.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-    if server is not None and server.poll() is None:
-        server.terminate()
-        try:
-            server.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            server.kill()
-            server.wait()
-
-
-def start(args):
-    """Run an adb server and emulator until interrupted or either exits."""
-    # preexec_fn is unsafe with threads, and this script has none.
-    # pylint: disable=subprocess-popen-preexec-fn
-    sdk_root = sdk_root_dir(args)
-    installed = sdk_root / "install.json"
-    if not installed.exists():
-        raise RuntimeError(
-            f"{args.config} isn't installed for {args.name}; run install first"
+    def start(self):
+        """Start on free ports and wait for boot; return the adb port."""
+        installed = json.loads(
+            (self.sdk_root / "install.json").read_text(encoding="utf-8")
         )
-    gpu_mode = (
-        args.gpu
-        or json.loads(installed.read_text(encoding="utf-8"))["gpu_mode"]
-    )
-    key = str(args.server_port)
-    adb_binary = sdk_root / "platform-tools" / "adb"
-    emulator = sdk_root / "emulator" / "emulator"
-    check = subprocess.run(
-        [str(emulator), "-accel-check"],
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    if check.returncode:
-        raise RuntimeError(
-            "The emulator can't use hardware acceleration on this host "
-            f"(on Linux, check /dev/kvm):\n{check.stdout}{check.stderr}"
+        emulator = self.sdk_root / "emulator" / "emulator"
+        check = subprocess.run(
+            [str(emulator), "-accel-check"],
+            text=True,
+            capture_output=True,
+            check=False,
         )
+        if check.returncode:
+            raise RuntimeError(
+                "The emulator can't use hardware acceleration on this host "
+                f"(on Linux, check /dev/kvm):\n{check.stdout}{check.stderr}"
+            )
+        deadline = time.monotonic() + BOOT_TIMEOUT
+        # Each attempt takes three ports: the adb server's, then the
+        # emulator's console port, which must be even, and its adb port.
+        for _ in range(5):
+            first = random.randrange(FIRST_PORT + 1, 65534, 2)
+            if self.launch(emulator, installed["gpu_mode"], first, deadline):
+                return self.port
+            self.stop()
+        raise RuntimeError(f"The emulator didn't start; see {self.logs}")
 
-    name = avd_name(sdk_root)
-    logs = root_dir() / "logs"
-    logs.mkdir(parents=True, exist_ok=True)
-    server_log_path = logs / f"adb_server_{key}.log"
-    serial = f"emulator-{args.console_port}"
-    server = process = None
-    # SIGTERM and closing the terminal stop the children like Ctrl-C does.
-    handlers = {
-        number: signal.signal(number, lambda *_: sys.exit(0))
-        for number in (signal.SIGTERM, signal.SIGHUP)
-    }
-    try:
-        with open(server_log_path, "w", encoding="utf-8") as server_log:
-            # Their own sessions keep Ctrl-C from reaching the children
-            # before the emulator is shut down through adb.
-            server = subprocess.Popen(  # pylint: disable=consider-using-with
-                [str(adb_binary), "-P", key, "nodaemon", "server"],
+    def launch(self, emulator, gpu_mode, first, deadline):
+        """Start on ports from first; False if a port was taken."""
+        self.port, console = str(first), first + 1
+        self.serial = f"emulator-{console}"
+        server_log = self.logs / f"adb_server_{self.port}.log"
+        with open(server_log, "w", encoding="utf-8") as output:
+            # Their own sessions keep signals for the service from reaching
+            # the children before the emulator is shut down through adb.
+            # pylint: disable-next=consider-using-with
+            self.server = subprocess.Popen(
+                [str(self.adb_binary), "-P", self.port, "nodaemon", "server"],
                 env={**os.environ, "ADB_LOCAL_TRANSPORT_MAX_PORT": "5554"},
-                stdout=server_log,
+                stdout=output,
                 stderr=subprocess.STDOUT,
                 start_new_session=True,
-                preexec_fn=die_with_parent,
             )
+        self.watch()
         time.sleep(2)
-        # A server that can't bind its port exits, and adb commands would
-        # then reach whichever server already has it.
-        if server.poll() is not None:
-            raise RuntimeError(
-                f"The adb server on port {key} exited; another process may "
-                f"be using the port. See {server_log_path}"
-            )
+        # A server that can't bind its port exits.
+        if self.server.poll() is not None:
+            return False
+        name = avd_name(self.sdk_root)
         # avd.py's _AvdInstance.Start() with its defaults, plus -ports and
         # ANDROID_ADB_SERVER_PORT to keep the emulator off other adb servers.
         command = [
@@ -595,157 +666,249 @@ def start(args):
             gpu_mode,
             "-no-window",
             "-ports",
-            f"{args.console_port},{args.console_port + 1}",
+            f"{console},{console + 1}",
         ]
-        emulator_env = {
-            **os.environ,
-            "ANDROID_SDK_ROOT": str(sdk_root),
-            "ANDROID_HOME": str(sdk_root),
-            "ANDROID_AVD_HOME": str(sdk_root / "avd"),
-            "ANDROID_EMULATOR_HOME": str(sdk_root),
-            "ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL": "1",
-            "ANDROID_SNAPSHOT_COMPRESS": "1",
-            "ANDROID_ADB_SERVER_PORT": key,
-            "XDG_CONFIG_DIRS": str(sdk_root / "xdg-config"),
-        }
-        emulator_log = logs / f"emulator_{name}_{key}.log"
+        emulator_log = self.logs / f"emulator_{name}_{self.port}.log"
         log(f"Starting {' '.join(command)}")
         with open(emulator_log, "w", encoding="utf-8") as output:
-            process = subprocess.Popen(  # pylint: disable=consider-using-with
+            # pylint: disable-next=consider-using-with
+            self.process = subprocess.Popen(
                 command,
-                env=emulator_env,
+                env={
+                    **os.environ,
+                    "ANDROID_SDK_ROOT": str(self.sdk_root),
+                    "ANDROID_HOME": str(self.sdk_root),
+                    "ANDROID_AVD_HOME": str(self.sdk_root / "avd"),
+                    "ANDROID_EMULATOR_HOME": str(self.sdk_root),
+                    "ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL": "1",
+                    "ANDROID_SNAPSHOT_COMPRESS": "1",
+                    "ANDROID_ADB_SERVER_PORT": self.port,
+                    "XDG_CONFIG_DIRS": str(self.sdk_root / "xdg-config"),
+                },
                 stdout=output,
                 stderr=subprocess.STDOUT,
                 start_new_session=True,
-                preexec_fn=die_with_parent,
             )
+        self.watch()
+        booted = False
+        while not booted:
+            if (
+                self.process.poll() is not None
+                or self.server.poll() is not None
+            ):
+                # An emulator whose console port is taken exits right away.
+                return False
+            booted = (
+                adb(
+                    self.adb_binary,
+                    self.port,
+                    "shell",
+                    "getprop",
+                    "sys.boot_completed",
+                    serial=self.serial,
+                    check=False,
+                    timeout=remaining(deadline),
+                )
+                == "1"
+            )
+            if not booted:
+                remaining(deadline)
+                time.sleep(3)
+        ensure_system_settings(
+            self.adb_binary, self.port, self.serial, deadline
+        )
+        log(f"{self.serial} is up on adb port {self.port}")
+        return True
 
-        deadline = time.monotonic() + args.boot_timeout
-        while (
+    def watch(self):
+        """Replace the watcher so it covers every child started so far."""
+        groups = [
+            str(child.pid)
+            for child in (self.server, self.process)
+            if child is not None
+        ]
+        previous = self.watcher
+        self.watcher = subprocess.Popen(  # pylint: disable=consider-using-with
+            [sys.executable, "-c", WATCHER, str(os.getpid()), *groups],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        if previous is not None:
+            previous.kill()
+            previous.wait()
+
+    def alive(self):
+        return self.process.poll() is None and self.server.poll() is None
+
+    def stop(self):
+        """Shut down the emulator, then its adb server and the watcher."""
+        if self.process is not None and self.process.poll() is None:
             adb(
-                adb_binary,
-                key,
-                "shell",
-                "getprop",
-                "sys.boot_completed",
-                serial=serial,
+                self.adb_binary,
+                self.port,
+                "emu",
+                "kill",
+                serial=self.serial,
                 check=False,
-                timeout=remaining(deadline),
             )
-            != "1"
-        ):
-            if process.poll() is not None:
-                raise RuntimeError(f"{serial} didn't boot; see {emulator_log}")
-            remaining(deadline)
-            time.sleep(3)
-        ensure_system_settings(adb_binary, key, serial, deadline)
+            try:
+                self.process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass
+        for child in (self.process, self.server):
+            if child is not None:
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                child.wait()
+        if self.watcher is not None:
+            self.watcher.kill()
+            self.watcher.wait()
+        self.server = self.process = self.watcher = None
 
-        release = adb(
-            adb_binary,
-            key,
-            "shell",
-            "getprop",
-            "ro.build.version.release",
-            serial=serial,
-        )
-        build_id = adb(
-            adb_binary, key, "shell", "getprop", "ro.build.id", serial=serial
-        )
-        snapshot = (
-            "loaded the boot snapshot"
-            if "Successfully loaded snapshot"
-            in emulator_log.read_text(errors="replace", encoding="utf-8")
-            else "booted without the snapshot"
-        )
-        log(f"{serial} is up: Android {release} ({build_id}), {snapshot}")
-        log("Press Ctrl-C or end this process to stop it")
-        while server.poll() is None and process.poll() is None:
-            time.sleep(1)
-        exited = "emulator" if process.poll() is not None else "adb server"
-        raise RuntimeError(f"The {exited} on port {key} exited; see {logs}")
-    except KeyboardInterrupt:
-        log(f"Stopping {serial}")
+
+def read_request(connection):
+    connection.settimeout(30)
+    with connection.makefile("rb") as stream:
+        line = stream.readline(4096)
+    connection.settimeout(None)
+    return json.loads(line)
+
+
+def reply(connection, message):
+    connection.sendall(json.dumps(message).encode() + b"\n")
+
+
+def serve_request(connection, docker, env, name, stopped):
+    """Handle one connection; return whether the container has stopped."""
+    try:
+        request = read_request(connection)
+    except (OSError, ValueError) as error:
+        log(f"Ignoring a request that couldn't be read: {error}")
+        return False
+    config = request.get("config")
+    if not isinstance(config, str) or not re.fullmatch(CONFIG_PATTERN, config):
+        reply(connection, {"error": "config must be an AVD config name"})
+        return False
+    logs = container_dir(name) / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    emulator = None
+    try:
+        emulator = Emulator(install(docker, env, name, config), logs)
+        reply(connection, {"adb_port": int(emulator.start())})
+        # Run until the test run closes its connection, the emulator exits,
+        # or the container stops.
+        while emulator.alive():
+            ready, _, _ = select.select([connection, stopped], [], [], 1)
+            if stopped in ready:
+                return True
+            if connection in ready and not connection.recv(4096):
+                return False
+        log(f"The emulator for {config} exited; see {logs}")
+        return False
+    except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+        log(f"Couldn't start {config}: {error}")
+        try:
+            reply(connection, {"error": str(error)})
+        except OSError:
+            pass
+        return False
     finally:
-        stop_children(adb_binary, key, serial, server, process)
-        for number, handler in handlers.items():
-            signal.signal(number, handler)
+        if emulator is not None:
+            emulator.stop()
 
 
-def host_address(getent_output, route_table):
-    """Pick the address a container uses to reach its Docker host.
-
-    getent_output is `getent hosts host.docker.internal` from the container,
-    and route_table is the container's /proc/net/route.
-    """
-    if getent_output.strip():
-        return "host.docker.internal"
-    for line in route_table.splitlines()[1:]:
-        fields = line.split()
-        if len(fields) > 2 and fields[1] == "00000000":
-            return str(ipaddress.IPv4Address(bytes.fromhex(fields[2])[::-1]))
-    raise RuntimeError("Can't find the Docker host from the container")
+def listen():
+    """Listen on a free localhost port from FIRST_PORT."""
+    while True:
+        listener = socket.socket()
+        try:
+            listener.bind(("127.0.0.1", random.randrange(FIRST_PORT, 65536)))
+        except OSError:
+            listener.close()
+            continue
+        listener.listen()
+        return listener
 
 
-def exec_command(args):
-    key = str(args.server_port)
-    docker, env = docker_connection(args.docker)
-    address = args.host_address
-    network = subprocess.run(
-        [
-            docker,
-            "inspect",
-            "--format",
-            "{{.HostConfig.NetworkMode}}",
-            args.name,
-        ],
+def set_container_env(docker, env, name, key, value):
+    subprocess.run(
+        [docker, "exec", name, "python3", "-c", SET_ENV, ENV_FILE, key, value],
         env=env,
-        text=True,
-        capture_output=True,
         check=True,
-    ).stdout.strip()
-    if address is None and network == "host":
-        address = "127.0.0.1"
-    elif address is None and platform.system() == "Linux":
-        raise RuntimeError(
-            f"{args.name} doesn't use host networking, so it can't reach the "
-            "adb server on this host's localhost. Recreate it with "
-            "create_container.py, or pass --host-address"
-        )
-    if address is None:
-        getent = subprocess.run(
-            [
-                docker,
-                "exec",
-                args.name,
-                "getent",
-                "hosts",
-                "host.docker.internal",
-            ],
+    )
+
+
+def serve(args):
+    """Serve emulator requests for one container until it stops."""
+    host_platform()
+    directory = container_dir(args.name)
+    directory.mkdir(parents=True, exist_ok=True)
+    # Held while this process runs, so a container has one service; the OS
+    # releases it even if the process is killed.
+    with open(directory / "service.lock", "w", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log(f"{args.name} already has an emulator service")
+            return
+        serve_container(args)
+
+
+def serve_container(args):
+    docker, env = docker_connection(args.docker)
+    container = json.loads(
+        subprocess.run(
+            [docker, "container", "inspect", args.name],
             env=env,
+            check=True,
             text=True,
-            capture_output=True,
-            check=False,
+            stdout=subprocess.PIPE,
         ).stdout
-        routes = container_output(
-            docker, env, args.name, "cat", "/proc/net/route"
-        )
-        address = host_address(getent, routes)
-    socket = f"tcp:{address}:{key}"
-    log(f"Running in {args.name} with ADB_SERVER_SOCKET={socket}")
-    return subprocess.run(
-        [
-            docker,
-            "exec",
-            "--workdir",
-            f"{CONTAINER_SRC}/brave",
-            "--env",
-            f"ADB_SERVER_SOCKET={socket}",
-            args.name,
-            *args.command,
-        ],
+    )[0]
+    if platform.system() == "Linux":
+        if container["HostConfig"]["NetworkMode"] != "host":
+            raise RuntimeError(
+                f"{args.name} doesn't use host networking, so it can't reach "
+                "this host's localhost. Recreate it with create_container.py"
+            )
+        host = "127.0.0.1"
+    else:
+        host = "host.docker.internal"
+    with subprocess.Popen(
+        [docker, "wait", container["Id"]],
         env=env,
-        check=False,
-    ).returncode
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as waiter:
+        # SIGTERM and closing the terminal stop emulators like Ctrl-C does.
+        for number in (signal.SIGTERM, signal.SIGHUP):
+            signal.signal(number, lambda *_: sys.exit(0))
+        with listen() as listener:
+            address = f"{host}:{listener.getsockname()[1]}"
+            set_container_env(docker, env, args.name, ENV_KEY, address)
+            log(f"Serving {args.name} on {address}")
+            try:
+                while True:
+                    ready, _, _ = select.select(
+                        [listener, waiter.stdout], [], []
+                    )
+                    if waiter.stdout in ready:
+                        break
+                    connection, _ = listener.accept()
+                    with connection:
+                        if serve_request(
+                            connection, docker, env, args.name, waiter.stdout
+                        ):
+                            break
+            except KeyboardInterrupt:
+                pass
+            finally:
+                if waiter.poll() is None:
+                    waiter.kill()
+        log(f"Stopped serving {args.name}")
 
 
 def parse_args(argv=None):
@@ -755,65 +918,18 @@ def parse_args(argv=None):
         allow_abbrev=False,
     )
     parser.add_argument(
-        "--config",
-        default=DEFAULT_CONFIG,
-        help="Config name in tools/android/avd/proto "
-        f"(default: {DEFAULT_CONFIG})",
-    )
-    parser.add_argument(
         "--docker",
         metavar="EXECUTABLE",
         help="Docker executable (default: docker from PATH)",
     )
     commands = parser.add_subparsers(dest="command_name", required=True)
-
-    install_parser = commands.add_parser("install")
-    install_parser.add_argument("--name", required=True, help="Container name")
-    install_parser.set_defaults(func=install)
-
-    server_port = {
-        "type": int,
-        "default": DEFAULT_SERVER_PORT,
-        "help": "The instance's adb server port "
-        f"(default: {DEFAULT_SERVER_PORT})",
-    }
-    start_parser = commands.add_parser("start")
-    start_parser.add_argument("--name", required=True, help="Container name")
-    start_parser.add_argument("--server-port", **server_port)
-    start_parser.add_argument(
-        "--console-port",
-        type=int,
-        default=DEFAULT_CONSOLE_PORT,
-        help="Even emulator console port above 5585; adb uses the next port "
-        f"(default: {DEFAULT_CONSOLE_PORT})",
-    )
-    start_parser.add_argument("--gpu", help="Override the config's gpu_mode")
-    start_parser.add_argument("--boot-timeout", type=int, default=600)
-    start_parser.set_defaults(func=start)
-
-    exec_parser = commands.add_parser("exec")
-    exec_parser.add_argument("--name", required=True, help="Container name")
-    exec_parser.add_argument("--server-port", **server_port)
-    exec_parser.add_argument(
-        "--host-address", help="Address the container uses to reach this host"
-    )
-    exec_parser.add_argument("command", nargs="+", help="Command to run")
-    exec_parser.set_defaults(func=exec_command)
-
+    serve_parser = commands.add_parser("serve")
+    serve_parser.add_argument("--name", required=True, help="Container name")
+    serve_parser.set_defaults(func=serve)
     args = parser.parse_args(argv)
-    # install and start use both names as directories under root_dir().
-    if not re.fullmatch(AVD_CONFIG_PATTERN, args.config):
-        parser.error(
-            "--config must be a config name, such as " + DEFAULT_CONFIG
-        )
+    # The name is a directory under root_dir().
     if not re.fullmatch(CONTAINER_NAME_PATTERN, args.name):
         parser.error("--name must be a Docker container name")
-    if args.command_name == "start" and (
-        args.console_port % 2 or args.console_port <= LAST_SCANNED_PORT
-    ):
-        parser.error(
-            f"--console-port must be even and above {LAST_SCANNED_PORT}"
-        )
     return args
 
 
