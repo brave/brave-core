@@ -302,7 +302,6 @@ source_set("browser_tests") {
     if (enable_sidebar) {
       deps += [
         "//brave/browser/ui/sidebar",
-        "//brave/browser/ui/sidebar:sidebar_impl",
         "//brave/components/sidebar/browser",
       ]
     }

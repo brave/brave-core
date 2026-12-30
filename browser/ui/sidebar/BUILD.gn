@@ -13,7 +13,7 @@ import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//extensions/buildflags/buildflags.gni")
 
-assert(enable_sidebar)
+assert(enable_sidebar && toolkit_views)
 
 source_set("sidebar") {
   sources = [

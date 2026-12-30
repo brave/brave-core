@@ -1003,10 +1003,9 @@ if (!is_android) {
 
     data = [ "//brave/test/data/" ]
 
-    if (enable_sidebar) {
+    if (enable_sidebar && toolkit_views) {
       deps += [
         "//brave/browser/ui/sidebar",
-        "//brave/browser/ui/sidebar:sidebar_impl",
         "//brave/components/sidebar/browser",
       ]
     }

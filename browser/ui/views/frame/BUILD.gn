@@ -188,10 +188,7 @@ source_set("browser_tests") {
   ]
 
   if (enable_sidebar) {
-    deps += [
-      "//brave/browser/ui/sidebar:sidebar_impl",
-      "//brave/browser/ui/views/sidebar",
-    ]
+    deps += [ "//brave/browser/ui/views/sidebar" ]
   }
 
   if (is_linux) {

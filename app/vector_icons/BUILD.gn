@@ -28,7 +28,7 @@ aggregate_vector_icons("brave_vector_icons") {
     "web_discovery_infobar_close_button.icon",
   ]
 
-  if (enable_sidebar) {
+  if (enable_sidebar && toolkit_views) {
     sources += [
       "sidebar_edit.icon",
       "sidebar_item_added_check.icon",

@@ -36,14 +36,14 @@
 #include "services/network/public/cpp/network_switches.h"
 #include "testing/gmock/include/gmock/gmock.h"
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_model.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
 #include "brave/components/playlist/core/common/features.h"
@@ -61,12 +61,12 @@ namespace {
 //   --test-launcher-timeout: should be able to fit the total sum of timeouts.
 constexpr base::TimeDelta kMaxTimeoutPerLoadedURL = base::Seconds(30);
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 // The Leo panel crashes the renderer a few seconds after loading. Audit it with
 // a shorter window rather than skipping it entirely, so its requests are still
 // captured.
 constexpr base::TimeDelta kTimeoutForLeoPanel = base::Seconds(1);
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 
 void WaitForTimeout(base::TimeDelta timeout) {
   base::test::ScopedRunLoopTimeout file_download_timeout(
@@ -168,7 +168,7 @@ IN_PROC_BROWSER_TEST_F(BraveNetworkAuditTest, BasicTests) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("brave://wallet")));
   WaitForTimeout(kMaxTimeoutPerLoadedURL);
 
-#if BUILDFLAG(ENABLE_SIDEBAR)
+#if BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
   // Collet our default builtin panel ids.
   auto* sidebar_model = sidebar::SidebarController::From(browser())->model();
   std::vector<SidePanelEntryId> panel_ids;
@@ -187,7 +187,7 @@ IN_PROC_BROWSER_TEST_F(BraveNetworkAuditTest, BasicTests) {
     WaitForTimeout(id == SidePanelEntryId::kChatUI ? kTimeoutForLeoPanel
                                                    : kMaxTimeoutPerLoadedURL);
   }
-#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+#endif  // BUILDFLAG(ENABLE_SIDEBAR) && defined(TOOLKIT_VIEWS)
 }
 
 }  // namespace
