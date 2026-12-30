@@ -16,6 +16,7 @@
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom.h"
@@ -63,6 +64,7 @@ inline constexpr BraveAction kShowAddBookmarkButton = {
     .pref_name = kShowBookmarksButton,
     .icon = kLeoBrowserBookmarkNormalIcon};
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
 inline constexpr BraveAction kShowSidePanelAction = {
     .id = side_panel::customize_chrome::mojom::ActionId::kShowSidePanel,
     .display_name_resource_id = IDS_CUSTOMIZE_TOOLBAR_TOGGLE_SIDEBAR,
@@ -71,6 +73,7 @@ inline constexpr BraveAction kShowSidePanelAction = {
     .category = side_panel::customize_chrome::mojom::CategoryId::kNavigation,
     .pref_name = kShowSidePanelButton,
     .icon = kLeoBrowserSidebarRightIcon};
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 inline constexpr BraveAction kShowWalletAction = {
@@ -157,7 +160,9 @@ inline constexpr auto kBraveActions =
     base::MakeFixedFlatMap<side_panel::customize_chrome::mojom::ActionId,
                            const BraveAction*>({
         {kShowAddBookmarkButton.id, &kShowAddBookmarkButton},
+#if BUILDFLAG(ENABLE_SIDEBAR)
         {kShowSidePanelAction.id, &kShowSidePanelAction},
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
         {kShowScreenshotAction.id, &kShowScreenshotAction},
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
         {kShowWalletAction.id, &kShowWalletAction},
