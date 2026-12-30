@@ -5,9 +5,11 @@
 
 #include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
+#include "base/barrier_callback.h"
 #include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/task/bind_post_task.h"
@@ -65,6 +67,10 @@ std::vector<std::string> HostVariants(const std::string& domain) {
   return {domain, "www." + domain};
 }
 
+bool WasHostVisited(const history::HistoryLastVisitResult& result) {
+  return result.success && !result.last_visit.is_null();
+}
+
 }  // namespace
 
 SponsoredSitesProvider::SponsoredSitesProvider(
@@ -78,6 +84,7 @@ SponsoredSitesProvider::SponsoredSitesProvider(
     ntp_background_images_service_observation_.Observe(
         background_images_service_);
   }
+  history_service_observation_.Observe(&history_service);
 }
 
 SponsoredSitesProvider::~SponsoredSitesProvider() = default;
@@ -119,6 +126,23 @@ void SponsoredSitesProvider::OnSponsoredSitesDataDidUpdate() {
   }
 }
 
+void SponsoredSitesProvider::OnHistoryDeletions(
+    history::HistoryService* /*history_service*/,
+    const history::DeletionInfo& deletion_info) {
+  if (deletion_info.is_from_expiration() || genuine_visit_domains_.empty()) {
+    return;
+  }
+
+  RevalidateGenuineVisits();
+}
+
+void SponsoredSitesProvider::HistoryServiceBeingDeleted(
+    history::HistoryService* /*history_service*/) {
+  history_service_observation_.Reset();
+  history_task_tracker_.TryCancelAll();
+  genuine_visit_revalidation_task_tracker_.TryCancelAll();
+}
+
 bool SponsoredSitesProvider::IsEligible() const {
   return IsEnabled() && IsNewTabPageAdsEnabled() && !IsRewardsWalletConnected();
 }
@@ -147,6 +171,10 @@ bool SponsoredSitesProvider::IsRewardsWalletConnected() const {
 
 void SponsoredSitesProvider::QueryGenuineVisits(
     const std::vector<mojom::SponsoredSitePtr>& sites) {
+  if (!history_service_observation_.IsObserving()) {
+    return;
+  }
+
   history_task_tracker_.TryCancelAll();
   for (auto& site : sites) {
     if (site->has_genuine_visit) {
@@ -176,11 +204,45 @@ void SponsoredSitesProvider::OnGenuineVisitQueried(
     history::HistoryLastVisitResult result) {
   // Never downgrades: a false result from one host variant doesn't rule
   // out a confirming visit from the other, still-pending variant.
-  if (!result.success || result.last_visit.is_null()) {
+  if (!WasHostVisited(result)) {
     return;
   }
 
   if (!genuine_visit_domains_.insert(advertiser_domain).second) {
+    return;
+  }
+
+  if (updated_callback_) {
+    updated_callback_.Run();
+  }
+}
+
+void SponsoredSitesProvider::RevalidateGenuineVisits() {
+  genuine_visit_revalidation_task_tracker_.TryCancelAll();
+  for (const auto& domain : genuine_visit_domains_) {
+    const std::vector<std::string> hosts = HostVariants(domain);
+    const auto barrier_callback =
+        base::BarrierCallback<history::HistoryLastVisitResult>(
+            hosts.size(),
+            base::BindOnce(&SponsoredSitesProvider::OnGenuineVisitRevalidated,
+                           weak_factory_.GetWeakPtr(), domain));
+    for (const auto& host : hosts) {
+      history_service_->GetLastVisitToHost(
+          host, base::Time(), base::Time::Max(),
+          history::VisitQuery404sPolicy::kInclude404s, barrier_callback,
+          &genuine_visit_revalidation_task_tracker_);
+    }
+  }
+}
+
+void SponsoredSitesProvider::OnGenuineVisitRevalidated(
+    const std::string& advertiser_domain,
+    std::vector<history::HistoryLastVisitResult> results) {
+  if (std::ranges::any_of(results, WasHostVisited)) {
+    return;
+  }
+
+  if (!genuine_visit_domains_.erase(advertiser_domain)) {
     return;
   }
 
