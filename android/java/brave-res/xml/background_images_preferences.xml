@@ -19,6 +19,11 @@
             android:key="show_sponsored_images"
             android:title="@string/show_sponsored_images" />
 
+        <Preference
+            android:key="customize_background_images"
+            android:title="@string/customize_background_images"
+            android:fragment="org.chromium.chrome.browser.settings.CustomizeBackgroundImagesPreferences" />
+
         <org.chromium.chrome.browser.settings.BraveTextButtonPreference
             android:key="sponsored_images_learn_more"
             android:title="@string/sponsored_images_learn_more" />

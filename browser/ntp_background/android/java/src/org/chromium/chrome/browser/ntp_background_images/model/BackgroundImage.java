@@ -11,6 +11,9 @@ public class BackgroundImage extends NTPImage {
     private final int mCenterPointY;
     private String mImagePath;
     private ImageCredit mImageCredit;
+    // Set when the user has selected a solid color instead of an image; mutually exclusive
+    // with mImagePath/mImageDrawable. Format is a "#RRGGBB" css hex string.
+    private String mColor;
 
     public BackgroundImage(
             int imageDrawable, int centerPointX, int centerPointY, ImageCredit imageCredit) {
@@ -36,6 +39,14 @@ public class BackgroundImage extends NTPImage {
         mCenterPointY = centerPointY;
     }
 
+    /** Creates a flat-color background (no image). */
+    public BackgroundImage(String color) {
+        mImageDrawable = 0;
+        mCenterPointX = 0;
+        mCenterPointY = 0;
+        mColor = color;
+    }
+
     public int getImageDrawable() {
         return mImageDrawable;
     }
@@ -54,5 +65,14 @@ public class BackgroundImage extends NTPImage {
 
     public ImageCredit getImageCredit() {
         return mImageCredit;
+    }
+
+    /** Returns the selected solid color as a "#RRGGBB" string, or null if this is an image. */
+    public String getColor() {
+        return mColor;
+    }
+
+    public boolean isColor() {
+        return mColor != null;
     }
 }

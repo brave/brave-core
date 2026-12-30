@@ -1750,7 +1750,7 @@ test("brave_browser_tests") {
     }
   }
 
-  if (enable_custom_background) {
+  if (enable_custom_background && !is_android) {
     deps += [ "//brave/browser/ntp_background:browser_tests" ]
   }
 

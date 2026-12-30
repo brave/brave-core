@@ -87,6 +87,13 @@ BASE_FEATURE(kBraveAndroidMergeInstallPwaAndCreateShortcut,
 
 // Enable browser extensions on Android.
 BASE_FEATURE(kBraveAndroidExtensions, base::FEATURE_DISABLED_BY_DEFAULT);
+
+// Enable custom NTP background images/colors on Android (parity with
+// desktop's background customization), gated separately from the shared
+// `enable_custom_background` buildflag so the native UI can be killed
+// remotely if needed.
+BASE_FEATURE(kBraveNtpCustomBackgroundAndroid,
+             base::FEATURE_ENABLED_BY_DEFAULT);
 #endif  // BUILDFLAG(IS_ANDROID)
 
 // The variant of the "day zero" experiment. i.e. A, B, C, D, etc.

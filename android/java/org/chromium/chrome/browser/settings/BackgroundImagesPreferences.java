@@ -13,6 +13,7 @@ import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.PreferenceCategory;
 
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
@@ -25,6 +26,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveRelaunchUtils;
 import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.app.BraveActivity;
+import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.ntp.BraveFreshNtpHelper;
 import org.chromium.chrome.browser.ntp.NtpUtil;
 import org.chromium.chrome.browser.preferences.BravePref;
@@ -57,12 +59,14 @@ public class BackgroundImagesPreferences extends BravePreferenceFragment
     public static final String PREF_OPENING_SCREEN_CATEGORY = "opening_screen";
 
     public static final String PREF_SPONSORED_CONTENT_LEARN_MORE = "sponsored_images_learn_more";
+    public static final String PREF_CUSTOMIZE_BACKGROUND_IMAGES = "customize_background_images";
 
     public static final String NEW_TAB_TAKEOVER_LEARN_MORE_LINK_URL =
             "https://support.brave.app/hc/en-us/articles/35182999599501";
 
     private ChromeSwitchPreference mShowBackgroundImagesPref;
     private ChromeSwitchPreference mShowSponsoredContentPref;
+    private @Nullable Preference mCustomizeBackgroundImagesPref;
     private ChromeSwitchPreference mShowBraveStatsPref;
     private ChromeSwitchPreference mShowTopSitesPref;
     private BraveRadioButtonGroupTopSitesDisplayModePreference mTopSitesDisplayModePref;
@@ -114,6 +118,18 @@ public class BackgroundImagesPreferences extends BravePreferenceFragment
                     UserPrefs.get(getProfile()).getBoolean(BravePref.SPONSORED_ENABLED));
             mShowSponsoredContentPref.setOnPreferenceChangeListener(this);
         }
+        mCustomizeBackgroundImagesPref = findPreference(PREF_CUSTOMIZE_BACKGROUND_IMAGES);
+        if (mCustomizeBackgroundImagesPref != null) {
+            if (!ChromeFeatureList.isEnabled(
+                    BraveFeatureList.BRAVE_NTP_CUSTOM_BACKGROUND_ANDROID)) {
+                mCustomizeBackgroundImagesPref.setVisible(false);
+            } else {
+                mCustomizeBackgroundImagesPref.setEnabled(
+                        UserPrefs.get(getProfile())
+                                .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE));
+            }
+        }
+
         mLearnMorePreference =
                 (BraveTextButtonPreference) findPreference(PREF_SPONSORED_CONTENT_LEARN_MORE);
         if (mLearnMorePreference != null && rewardsDisabledByPolicy) {
@@ -216,6 +232,9 @@ public class BackgroundImagesPreferences extends BravePreferenceFragment
         if (PREF_SHOW_BACKGROUND_IMAGES.equals(key)) {
             if (mShowSponsoredContentPref != null) {
                 mShowSponsoredContentPref.setEnabled((boolean) newValue);
+            }
+            if (mCustomizeBackgroundImagesPref != null) {
+                mCustomizeBackgroundImagesPref.setEnabled((boolean) newValue);
             }
             UserPrefs.get(getProfile())
                     .setBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE, (boolean) newValue);

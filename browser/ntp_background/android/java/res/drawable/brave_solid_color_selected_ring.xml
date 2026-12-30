@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!-- Selection ring drawn around (not on top of) a solid-color swatch; the swatch itself is a
+     smaller child view centered inside this one, leaving a visible gap. -->
+<!-- colorControlActivated (not a direct color resource) so this follows the same dynamic
+     Material You accent the RadioButton checked-state widgets pick up elsewhere on this
+     screen, rather than a color fixed regardless of theme. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval" >
+    <stroke
+        android:width="2dp"
+        android:color="?attr/colorControlActivated" />
+</shape>

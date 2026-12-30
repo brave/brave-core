@@ -1,13 +1,12 @@
 /**
- * Copyright (c) 2020 The Brave Authors. All rights reserved.
- * This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2020 The Brave Authors. All rights reserved. This Source Code Form is subject to
+ * the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with
+ * this file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-
 package org.chromium.chrome.browser.util;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -19,11 +18,13 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
 
 import org.chromium.base.ContextUtils;
-import org.chromium.chrome.R;
+import org.chromium.chrome.browser.settings.R;
 
 public class ImageUtils {
     public static Bitmap topOffset(Bitmap src, int offsetY) {
-        Bitmap outputimage = Bitmap.createBitmap(src.getWidth(), src.getHeight() + offsetY, Bitmap.Config.ARGB_8888);
+        Bitmap outputimage =
+                Bitmap.createBitmap(
+                        src.getWidth(), src.getHeight() + offsetY, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(outputimage);
         canvas.drawBitmap(src, 0, offsetY, null);
         return outputimage;
@@ -56,16 +57,22 @@ public class ImageUtils {
         Context context = ContextUtils.getApplicationContext();
         int w = src.getWidth();
         int h = src.getHeight();
-        Bitmap result = Bitmap.createBitmap(src,0,0,w,h);
+        Bitmap result = Bitmap.createBitmap(src, 0, 0, w, h);
         Canvas canvas = new Canvas(result);
 
         // Top gradient
         int height;
 
-        if(ConfigurationUtils.isLandscape(context)) {
-            height = ((2*h)/3);
+        // Inlined from ConfigurationUtils.isLandscape() - that class is shared across many
+        // unrelated features and stays in chrome_java, so pulling it in here would mean this
+        // (feature-local) module depending back on chrome_java for one line of logic.
+        boolean isLandscape =
+                context.getResources().getConfiguration().orientation
+                        == Configuration.ORIENTATION_LANDSCAPE;
+        if (isLandscape) {
+            height = ((2 * h) / 3);
         } else {
-            height = (h/3);
+            height = (h / 3);
         }
 
         Paint topPaint = new Paint();
@@ -75,14 +82,14 @@ public class ImageUtils {
                         0,
                         0,
                         height,
-                        context.getColor(R.color.black_alpha_50),
+                        context.getColor(R.color.ntp_background_black_alpha_50),
                         Color.TRANSPARENT,
                         Shader.TileMode.CLAMP);
         topPaint.setShader(topShader);
         topPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DARKEN));
-        canvas.drawRect(0,0,w,height,topPaint);
+        canvas.drawRect(0, 0, w, height, topPaint);
 
-        //Bottom gradient
+        // Bottom gradient
         Paint bottomPaint = new Paint();
         LinearGradient bottomShader =
                 new LinearGradient(
@@ -91,11 +98,11 @@ public class ImageUtils {
                         0,
                         h,
                         Color.TRANSPARENT,
-                        context.getColor(R.color.black_alpha_30),
+                        context.getColor(R.color.ntp_background_black_alpha_30),
                         Shader.TileMode.CLAMP);
         bottomPaint.setShader(bottomShader);
         bottomPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DARKEN));
-        canvas.drawRect(0,2*(h/3),w,h,bottomPaint);
+        canvas.drawRect(0, 2 * (h / 3), w, h, bottomPaint);
 
         return result;
     }

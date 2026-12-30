@@ -156,7 +156,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable-nodpi/app_icon_supernova_background.webp",
     "java/brave-res/drawable-nodpi/app_icon_terminal_background.webp",
     "java/brave-res/drawable-nodpi/app_icon_windows_background.webp",
-    "java/brave-res/drawable-nodpi/dylan_malval_sea_min.webp",
     "java/brave-res/drawable-nodpi/eth.png",
     "java/brave-res/drawable-nodpi/ic_quick_action_search_and_bookmark_widget_preview.png",
     "java/brave-res/drawable-xhdpi/brave_ads_launch_graphic.png",
@@ -739,11 +738,13 @@ android_resources("java_resources") {
     "java/brave-res/xml/brave_wallet_networks_preference.xml",
     "java/brave-res/xml/brave_wallet_preferences.xml",
     "java/brave-res/xml/brave_webrtc_policy_preferences.xml",
+    "java/brave-res/xml/customize_background_images_preferences.xml",
     "java/brave-res/xml/ens_preferences.xml",
     "java/brave-res/xml/media_preferences.xml",
     "java/brave-res/xml/qa_preferences.xml",
     "java/brave-res/xml/quick_action_search_and_bookmark_widget_info.xml",
     "java/brave-res/xml/sns_preferences.xml",
+    "java/brave-res/xml/solid_colors_preferences.xml",
     "java/brave-res/xml/unstoppable_domains_preferences.xml",
   ]
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!-- Local copies of brave_colors.xml's black_alpha_30/black_alpha_50, scoped to this module so
+     it doesn't need to depend back on chrome's whole shared resource bundle for two generic
+     alpha-black constants. Keep in sync if those values ever change. -->
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <color name="ntp_background_black_alpha_30">#4D000000</color>
+    <color name="ntp_background_black_alpha_50">#80000000</color>
+</resources>

@@ -6,9 +6,9 @@
 package org.chromium.chrome.browser.ntp_background_images.util;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ntp_background_images.model.BackgroundImage;
 import org.chromium.chrome.browser.ntp_background_images.model.ImageCredit;
+import org.chromium.chrome.browser.settings.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" >
+
+    <PreferenceCategory
+        android:key="background_images_type"
+        android:title="@string/background_images">
+
+        <org.chromium.chrome.browser.settings.BraveSelectableRowPreference
+            android:key="brave_backgrounds"
+            android:title="@string/brave_backgrounds" />
+
+        <org.chromium.chrome.browser.settings.BraveSelectableRowPreference
+            android:key="upload_an_image"
+            android:title="@string/upload_an_image"
+            android:icon="@drawable/file_upload" />
+
+        <org.chromium.chrome.browser.settings.BraveSelectableRowPreference
+            android:key="solid_colors"
+            android:title="@string/solid_colors"
+            android:fragment="org.chromium.chrome.browser.settings.SolidColorsPreferences" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

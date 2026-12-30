@@ -626,6 +626,15 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
       FEATURE_VALUE_TYPE(                                                  \
           brave_sync::features::kBraveAndroidSyncPasswordsInProfileStore), \
   })
+#define BRAVE_NTP_CUSTOM_BACKGROUND_ANDROID                                 \
+  EXPAND_FEATURE_ENTRIES({                                                  \
+      "brave-ntp-custom-background-android",                                \
+      "NTP custom background images/colors",                                \
+      "Enable choosing a custom uploaded image or solid color for the New " \
+      "Tab Page background, matching desktop.",                             \
+      kOsAndroid,                                                           \
+      FEATURE_VALUE_TYPE(features::kBraveNtpCustomBackgroundAndroid),       \
+  })
 #else
 #define BRAVE_BACKGROUND_VIDEO_PLAYBACK_ANDROID
 #define BRAVE_YOUTUBE_FULLSCREEN_SETTINGS_WORKAROUND_ANDROID
@@ -637,6 +646,7 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
 #define BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT
 #define BRAVE_ANDROID_EXTENSIONS
 #define BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE
+#define BRAVE_NTP_CUSTOM_BACKGROUND_ANDROID
 #endif  // BUILDFLAG(IS_ANDROID)
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -1852,6 +1862,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT                          \
   BRAVE_ANDROID_EXTENSIONS                                                     \
   BRAVE_ANDROID_SYNC_PASSWORDS_IN_PROFILE_STORE                                \
+  BRAVE_NTP_CUSTOM_BACKGROUND_ANDROID                                          \
   BRAVE_CUSTOM_PROFILE_IMAGE_FEATURE_ENTRY                                     \
   BRAVE_CUSTOM_SEARCH_ENGINES                                                  \
   BRAVE_CHANGE_ACTIVE_TAB_ON_SCROLL_EVENT_FEATURE_ENTRIES                      \

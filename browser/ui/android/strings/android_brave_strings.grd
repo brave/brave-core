@@ -1419,6 +1419,24 @@ Are you sure you want to do this?
       <message name="IDS_SPONSORED_IMAGES_LEARN_MORE" desc="Title of learn more about new tab page ads.">
         Learn more about new tab page ads
       </message>
+      <message name="IDS_CUSTOMIZE_BACKGROUND_IMAGES" desc="Title of the setting that opens the new tab page background customization screen, and title of that screen.">
+        Customize background images
+      </message>
+      <message name="IDS_BRAVE_BACKGROUNDS" desc="Title of the option to use Brave's default new tab page background photos.">
+        Brave backgrounds
+      </message>
+      <message name="IDS_UPLOAD_AN_IMAGE" desc="Title of the option to upload a custom new tab page background image.">
+        Upload an image
+      </message>
+      <message name="IDS_SOLID_COLORS" desc="Title of the option to use a solid color new tab page background, and title of the solid color picker screen.">
+        Solid colors
+      </message>
+      <message name="IDS_REFRESH_BACKGROUND_ON_EVERY_NEW_TAB" desc="Title of the toggle that randomizes the selected new tab page background on every new tab.">
+        Refresh on every new tab
+      </message>
+      <message name="IDS_CUSTOM_BACKGROUND_IMAGE_UPLOAD_FAILED" desc="Toast/error message shown when uploading a custom new tab page background image fails.">
+        Couldn't upload this image
+      </message>
       <message name="IDS_WIDGETS" desc ="Categary of Widget option.">
         Widgets
       </message>

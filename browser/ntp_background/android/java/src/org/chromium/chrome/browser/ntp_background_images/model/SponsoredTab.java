@@ -14,6 +14,11 @@ public class SponsoredTab {
     private final NTPBackgroundImagesBridge mNTPBackgroundImagesBridge;
     private NTPImage mNtpImage;
     private boolean mNTPImageReady;
+    // The bridge's background revision at the time |mNtpImage| was cached. Compared on every
+    // access so a tab that resolved its background before the user changed the background
+    // selection in Settings picks up the change, instead of keeping it for the tab's whole
+    // lifetime (see NTPBackgroundImagesBridge#getBackgroundRevision).
+    private int mCachedBackgroundRevision = -1;
 
     public SponsoredTab(
             NTPBackgroundImagesBridge mNTPBackgroundImagesBridge, boolean allowSponsoredContent) {
@@ -21,11 +26,14 @@ public class SponsoredTab {
     }
 
     public void getNTPImage(boolean allowSponsoredContent, Callback<NTPImage> callback) {
-        // Return cached NTP image if available. We maintain only one NTP image per tab.
-        if (mNTPImageReady) {
+        // Return cached NTP image if available and still fresh. We maintain only one NTP image
+        // per tab, but it must be re-resolved once the background selection changes.
+        int backgroundRevision = mNTPBackgroundImagesBridge.getBackgroundRevision();
+        if (mNTPImageReady && mCachedBackgroundRevision == backgroundRevision) {
             callback.onResult(mNtpImage);
             return;
         }
+        mCachedBackgroundRevision = backgroundRevision;
 
         NTPImageUtil.getNTPImage(
                 mNTPBackgroundImagesBridge,
