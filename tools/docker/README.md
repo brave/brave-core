@@ -84,7 +84,7 @@ it, then sync before you build:
 ```sh
 python3 tools/docker/create_container.py --setup-toolchain --name brave-dev
 docker exec --workdir /workspace/src/brave brave-dev \
-  pnpm run sync --target_os linux,ios,mac,win,android --target_arch x64,arm64
+  pnpm run sync
 ```
 
 ## Run Android tests
