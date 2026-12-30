@@ -137,9 +137,11 @@ untrusted, and treat everything it sends to native code as untrusted input. Keep
 main-world code to a thin shim. Run any non-trivial logic in an isolated
 environment, ideally an isolated world or otherwise something like a web worker,
 and communicate with it through `postMessage()` using serialized data only.
-Everything MUST be passed by copy: NEVER share objects or functions by reference
-between the main world and the isolated environment, and NEVER use the
-`postMessage()` transfer list.
+Everything MUST be serialized and passed by copy, so that nothing one side
+receives is still reachable from the other. NEVER pass anything that is shared
+or moved instead of copied. Examples include objects or functions passed by
+reference, anything in the `postMessage()` transfer list such as a `MessagePort`
+or an `ArrayBuffer`, a `SharedArrayBuffer`, and a shared `WebAssembly.Memory`.
 
 The safe builtins for a context are copied from its globals the first time any
 caller uses them in that context. A feature that uses
