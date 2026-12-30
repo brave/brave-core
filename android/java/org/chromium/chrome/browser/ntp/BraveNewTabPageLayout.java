@@ -1596,6 +1596,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     }
 
     private void initilizeSponsoredTab() {
+        if (mNTPBackgroundImagesBridge == null) {
+            return;
+        }
         if (TabAttributes.from(getTab()).get(String.valueOf(getTab().getId())) == null) {
             SponsoredTab sponsoredTab =
                     new SponsoredTab(mNTPBackgroundImagesBridge, /* allowSponsoredContent= */ true);

@@ -11,6 +11,8 @@ import org.jni_zero.NativeMethods;
 import org.chromium.base.Callback;
 import org.chromium.base.ObserverList;
 import org.chromium.base.ThreadUtils;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp_background_images.model.BackgroundImage;
 import org.chromium.chrome.browser.ntp_background_images.model.ImageCredit;
 import org.chromium.chrome.browser.ntp_background_images.model.NTPImage;
@@ -18,6 +20,7 @@ import org.chromium.chrome.browser.ntp_background_images.model.Wallpaper;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BraveSolidColorGridPreference;
 
+@NullMarked
 public class NTPBackgroundImagesBridge {
     private long mNativeNTPBackgroundImagesBridge;
     private final ObserverList<NTPBackgroundImageServiceObserver> mObservers =
@@ -73,7 +76,8 @@ public class NTPBackgroundImagesBridge {
         return mBackgroundRevision;
     }
 
-    public void getCurrentWallpaper(boolean allowSponsoredContent, Callback<NTPImage> callback) {
+    public void getCurrentWallpaper(
+            boolean allowSponsoredContent, Callback<@Nullable NTPImage> callback) {
         ThreadUtils.assertOnUiThread();
         NTPBackgroundImagesBridgeJni.get()
                 .getCurrentWallpaper(
@@ -172,8 +176,8 @@ public class NTPBackgroundImagesBridge {
             String imagePath,
             int focalPointX,
             int focalPointY,
-            String logoPath,
-            String logoDestinationUrl,
+            @Nullable String logoPath,
+            @Nullable String logoDestinationUrl,
             boolean isSponsored,
             String creativeInstanceId,
             String wallpaperId,
@@ -210,7 +214,7 @@ public class NTPBackgroundImagesBridge {
         void getCurrentWallpaper(
                 long nativeNTPBackgroundImagesBridge,
                 NTPBackgroundImagesBridge caller,
-                Callback<NTPImage> callback,
+                Callback<@Nullable NTPImage> callback,
                 boolean allowSponsoredContent);
 
         void wallpaperLogoClicked(
@@ -218,7 +222,7 @@ public class NTPBackgroundImagesBridge {
                 NTPBackgroundImagesBridge caller,
                 String wallpaperId,
                 String creativeInstanceId,
-                String destinationUrl,
+                @Nullable String destinationUrl,
                 int metricType);
 
         int getSelectedBackgroundType(

@@ -63,8 +63,8 @@ class NTPBackgroundImagesBridge
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
   // Background customization (Brave backgrounds / custom image / solid
   // color), used by the "Customize background images" settings screens.
-  jint GetSelectedBackgroundType(JNIEnv* env,
-                                 const base::android::JavaRef<jobject>& obj);
+  int32_t GetSelectedBackgroundType(JNIEnv* env,
+                                    const base::android::JavaRef<jobject>& obj);
   base::android::ScopedJavaLocalRef<jstring> GetSelectedColor(
       JNIEnv* env,
       const base::android::JavaRef<jobject>& obj);

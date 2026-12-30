@@ -5,4 +5,7 @@
 
 package org.chromium.chrome.browser.ntp_background_images.model;
 
+import org.chromium.build.annotations.NullMarked;
+
+@NullMarked
 public class NTPImage {}

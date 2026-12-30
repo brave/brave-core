@@ -9,7 +9,6 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -24,6 +23,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge.BackgroundType;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
+import org.chromium.ui.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;

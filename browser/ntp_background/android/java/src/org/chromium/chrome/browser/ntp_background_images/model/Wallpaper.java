@@ -6,13 +6,16 @@
 package org.chromium.chrome.browser.ntp_background_images.model;
 
 import org.chromium.brave_ads.mojom.NewTabPageAdMetricType;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 
+@NullMarked
 public class Wallpaper extends NTPImage {
     private final String mImagePath;
     private final int mFocalPointX;
     private final int mFocalPointY;
-    private final String mLogoPath;
-    private final String mLogoDestinationUrl;
+    private final @Nullable String mLogoPath;
+    private final @Nullable String mLogoDestinationUrl;
     private final boolean mIsSponsored;
     private final String mCreativeInstanceId;
     private final String mWallpaperId;
@@ -24,8 +27,8 @@ public class Wallpaper extends NTPImage {
             String imagePath,
             int focalPointX,
             int focalPointY,
-            String logoPath,
-            String logoDestinationUrl,
+            @Nullable String logoPath,
+            @Nullable String logoDestinationUrl,
             boolean isSponsored,
             String creativeInstanceId,
             String wallpaperId,
@@ -57,11 +60,11 @@ public class Wallpaper extends NTPImage {
         return mFocalPointY;
     }
 
-    public String getLogoPath() {
+    public @Nullable String getLogoPath() {
         return mLogoPath;
     }
 
-    public String getLogoDestinationUrl() {
+    public @Nullable String getLogoDestinationUrl() {
         return mLogoDestinationUrl;
     }
 

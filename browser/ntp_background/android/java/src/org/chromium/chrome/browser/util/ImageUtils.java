@@ -1,8 +1,8 @@
-/**
- * Copyright (c) 2020 The Brave Authors. All rights reserved. This Source Code Form is subject to
- * the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with
- * this file, You can obtain one at https://mozilla.org/MPL/2.0/.
- */
+/* Copyright (c) 2020 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 package org.chromium.chrome.browser.util;
 
 import android.content.Context;
@@ -18,8 +18,10 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Shader;
 
 import org.chromium.base.ContextUtils;
+import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.settings.R;
 
+@NullMarked
 public class ImageUtils {
     public static Bitmap topOffset(Bitmap src, int offsetY) {
         Bitmap outputimage =

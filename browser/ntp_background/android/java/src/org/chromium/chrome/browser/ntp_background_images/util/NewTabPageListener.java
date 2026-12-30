@@ -5,10 +5,12 @@
 
 package org.chromium.chrome.browser.ntp_background_images.util;
 
+import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.ntp_background_images.model.TopSite;
 
 import java.util.List;
 
+@NullMarked
 public interface NewTabPageListener {
     void updateInteractableFlag(boolean isFromBottomSheet);
 

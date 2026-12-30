@@ -6,13 +6,16 @@
 package org.chromium.chrome.browser.ntp_background_images.model;
 
 import org.chromium.base.Callback;
+import org.chromium.build.annotations.NullMarked;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.ntp_background_images.util.NTPImageUtil;
 import org.chromium.chrome.browser.ntp_background_images.util.SponsoredContentUtil;
 
+@NullMarked
 public class SponsoredTab {
     private final NTPBackgroundImagesBridge mNTPBackgroundImagesBridge;
-    private NTPImage mNtpImage;
+    private @Nullable NTPImage mNtpImage;
     private boolean mNTPImageReady;
     // The bridge's background revision at the time |mNtpImage| was cached. Compared on every
     // access so a tab that resolved its background before the user changed the background
@@ -29,8 +32,11 @@ public class SponsoredTab {
         // Return cached NTP image if available and still fresh. We maintain only one NTP image
         // per tab, but it must be re-resolved once the background selection changes.
         int backgroundRevision = mNTPBackgroundImagesBridge.getBackgroundRevision();
-        if (mNTPImageReady && mCachedBackgroundRevision == backgroundRevision) {
-            callback.onResult(mNtpImage);
+        NTPImage cachedImage = mNtpImage;
+        if (mNTPImageReady
+                && cachedImage != null
+                && mCachedBackgroundRevision == backgroundRevision) {
+            callback.onResult(cachedImage);
             return;
         }
         mCachedBackgroundRevision = backgroundRevision;
@@ -41,19 +47,20 @@ public class SponsoredTab {
                 ntpImage -> getNTPImageCallback(ntpImage, callback));
     }
 
-    private void getNTPImageCallback(NTPImage ntpImage, Callback<NTPImage> callback) {
-        mNtpImage = ntpImage;
+    private void getNTPImageCallback(@Nullable NTPImage ntpImage, Callback<NTPImage> callback) {
+        NTPImage resolvedImage = ntpImage;
 
-        if (mNtpImage == null) {
-            mNtpImage = SponsoredContentUtil.getBackgroundImage();
-        } else if (mNtpImage instanceof Wallpaper) {
-            Wallpaper wallpaper = (Wallpaper) mNtpImage;
+        if (resolvedImage == null) {
+            resolvedImage = SponsoredContentUtil.getBackgroundImage();
+        } else if (resolvedImage instanceof Wallpaper) {
+            Wallpaper wallpaper = (Wallpaper) resolvedImage;
             if (wallpaper == null) {
-                mNtpImage = SponsoredContentUtil.getBackgroundImage();
+                resolvedImage = SponsoredContentUtil.getBackgroundImage();
             }
         }
 
+        mNtpImage = resolvedImage;
         mNTPImageReady = true;
-        callback.onResult(mNtpImage);
+        callback.onResult(resolvedImage);
     }
 }

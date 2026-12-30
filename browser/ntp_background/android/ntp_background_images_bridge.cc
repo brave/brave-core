@@ -149,14 +149,14 @@ NTPBackgroundImagesBridge::CreateWallpaper(const base::DictValue& data) {
   // A custom (user-selected) background: either a flat color, or an
   // uploaded image addressed by a `chrome://custom-wallpaper/<name>` URL
   // rather than a plain file path.
-  if (auto* wallpaper_type =
-          data.FindString(ntp_background_images::kWallpaperTypeKey)) {
+  if (auto wallpaper_type =
+          data.FindStr(ntp_background_images::kWallpaperTypeKey)) {
     if (*wallpaper_type == "color") {
       // When random, |kWallpaperColorKey| holds a sentinel value (e.g.
       // "solid"), not a real color - desktop's WebUI picks a random color
       // itself in that case instead of rendering it directly. Let Java do the
       // equivalent pick.
-      auto* color = data.FindString(ntp_background_images::kWallpaperColorKey);
+      auto color = data.FindStr(ntp_background_images::kWallpaperColorKey);
       const bool random =
           data.FindBool(ntp_background_images::kWallpaperRandomKey)
               .value_or(false);
@@ -166,8 +166,7 @@ NTPBackgroundImagesBridge::CreateWallpaper(const base::DictValue& data) {
 
     if (*wallpaper_type == "image") {
       std::string image_path;
-      if (auto* url =
-              data.FindString(ntp_background_images::kWallpaperURLKey)) {
+      if (auto url = data.FindStr(ntp_background_images::kWallpaperURLKey)) {
         if (auto* custom_background_service =
                 BraveNTPCustomBackgroundServiceFactory::GetForContext(
                     profile_)) {
@@ -299,10 +298,11 @@ void NTPBackgroundImagesBridge::GetCurrentWallpaperCallback(
 }
 
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
-jint NTPBackgroundImagesBridge::GetSelectedBackgroundType(
+int32_t NTPBackgroundImagesBridge::GetSelectedBackgroundType(
     JNIEnv* env,
     const JavaRef<jobject>& obj) {
-  return static_cast<jint>(NTPBackgroundPrefs(profile_->GetPrefs()).GetType());
+  return static_cast<int32_t>(
+      NTPBackgroundPrefs(profile_->GetPrefs()).GetType());
 }
 
 base::android::ScopedJavaLocalRef<jstring>
