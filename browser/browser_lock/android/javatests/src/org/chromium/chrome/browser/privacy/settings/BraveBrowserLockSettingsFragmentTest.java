@@ -36,9 +36,11 @@ import org.robolectric.annotation.Config;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.chrome.browser.device_reauth.BiometricStatus;
 import org.chromium.chrome.browser.device_reauth.DeviceAuthAvailabilityCheckerBridge;
 import org.chromium.chrome.browser.device_reauth.ReauthenticatorBridge;
+import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.preferences.Pref;
@@ -65,6 +67,7 @@ import org.chromium.components.user_prefs.UserPrefs;
  */
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
+@DisableFeatures(ChromeFeatureList.INCOGNITO_SCREENSHOT)
 public class BraveBrowserLockSettingsFragmentTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
@@ -157,9 +160,9 @@ public class BraveBrowserLockSettingsFragmentTest {
 
     @Test
     public void screenshotModeRadio_defaultsToPrivateTabsOnly() {
-        // Fresh Robolectric environment: no FeatureOverrides set, native uninitialized, so
-        // ChromeFeatureList.sIncognitoScreenshot falls back to its own disabled-by-default value
-        // — migrating to PRIVATE_TABS_ONLY, matching what every fresh install already had.
+        // Native uninitialized, and the class disables ChromeFeatures.IncognitoScreenshot as its
+        // C++ default does (the field trial testing config would turn it on), so the mode
+        // migrates to PRIVATE_TABS_ONLY, matching what every fresh install already had.
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {

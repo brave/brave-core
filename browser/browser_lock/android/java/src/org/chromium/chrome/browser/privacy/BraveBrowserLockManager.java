@@ -29,7 +29,7 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
-import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.flags.ChromeFeatures;
 import org.chromium.chrome.browser.incognito.reauth.BraveBrowserLockCoordinator;
 import org.chromium.chrome.browser.incognito.reauth.BraveIncognitoReauthManager;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
@@ -364,13 +364,13 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
      *
      * <p>The first time this is read (pref key absent — i.e. an upgrade from before this tri-state
      * setting existed, or a fresh install), the value is migrated from the pre-existing {@link
-     * ChromeFeatureList#sIncognitoScreenshot} feature so an upgrading user's prior choice carries
-     * over: feature enabled ("allow incognito screenshots") maps to {@code ALLOW}; disabled (the
-     * upstream default, and what every fresh install already has) maps to {@code
-     * PRIVATE_TABS_ONLY}. {@code EVERYTHING} has no pre-existing equivalent, so it is never
-     * auto-selected — it is purely opt-in. The migrated value is only persisted once native is
-     * initialized, since the feature flag's Java wrapper cannot report the real value before then;
-     * otherwise a pre-native caller would permanently lock in an unreliable guess.
+     * ChromeFeatures#IncognitoScreenshot} feature so an upgrading user's prior choice carries over:
+     * feature enabled ("allow incognito screenshots") maps to {@code ALLOW}; disabled (the upstream
+     * default, and what every fresh install already has) maps to {@code PRIVATE_TABS_ONLY}. {@code
+     * EVERYTHING} has no pre-existing equivalent, so it is never auto-selected — it is purely
+     * opt-in. The migrated value is only persisted once native is initialized, since the feature
+     * flag's Java wrapper cannot report the real value before then; otherwise a pre-native caller
+     * would permanently lock in an unreliable guess.
      */
     public static int getScreenshotMode() {
         ThreadUtils.assertOnUiThread();
@@ -379,7 +379,7 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
             return prefs.readInt(BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE);
         }
         int migrated =
-                ChromeFeatureList.sIncognitoScreenshot.isEnabled()
+                ChromeFeatures.IncognitoScreenshot.isEnabled()
                         ? BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_ALLOW
                         : BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY;
         if (FeatureList.isNativeInitialized()) {
@@ -473,9 +473,9 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
      * <p>Used by Brave's plaster of upstream's {@code ScreenshotProtectionController} so the
      * decision is driven directly by {@link #getScreenshotMode()} — instantly, via the pref —
      * instead of upstream's own logic, which depends on {@link
-     * org.chromium.chrome.browser.flags.ChromeFeatureList#sIncognitoScreenshot}. That flag is only
-     * read from a cache populated at native-init time, so it stays stale (reflecting whatever mode
-     * was active at the last relaunch) until the user restarts the app — meaning PRIVATE_TABS_ONLY
+     * org.chromium.chrome.browser.flags.ChromeFeatures#IncognitoScreenshot}. That flag is only read
+     * from a cache populated at native-init time, so it stays stale (reflecting whatever mode was
+     * active at the last relaunch) until the user restarts the app — meaning PRIVATE_TABS_ONLY
      * protection would otherwise silently not apply to a just-selected mode until relaunch.
      */
     public static boolean shouldSecureForIncognitoVisibility(boolean isShowingIncognito) {

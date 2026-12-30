@@ -67,6 +67,6 @@ substitutions:
       after a relaunch. The mode itself starts from the feature's state.
     regex:
       re_pattern: |-
-        (boolean shouldBlockIncognito\(boolean isIncognito\) \{\s+return isIncognito && )!ChromeFeatureList\.sIncognitoScreenshot\.isEnabled\(\);
+        (boolean shouldBlockIncognito\(boolean isIncognito\) \{\s+return isIncognito && )!ChromeFeatures\.IncognitoScreenshot\.isEnabled\(\);
       replace: |-
         \1BraveBrowserLockManager.shouldSecureForIncognitoVisibility(true);

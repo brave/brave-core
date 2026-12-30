@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java b/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
-index c466ebd8b03f93063c8a1282d535c4d71dc42e8e..102cd8ebbfb428e2232d899eb318940cf7d7f48e 100644
+index 839551bc3294e3622dc439839f9dab278b782846..3f82a9cff528aaa40d9248665e12869c44604d6e 100644
 --- a/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
 +++ b/chrome/browser/android/screenshot_protection/java/src/org/chromium/chrome/browser/screenshot_protection/ScreenshotProtectionController.java
 @@ -4,6 +4,7 @@
@@ -31,7 +31,7 @@ index c466ebd8b03f93063c8a1282d535c4d71dc42e8e..102cd8ebbfb428e2232d899eb318940c
      }
  
      private static boolean shouldBlockIncognito(boolean isIncognito) {
--        return isIncognito && !ChromeFeatureList.sIncognitoScreenshot.isEnabled();
+-        return isIncognito && !ChromeFeatures.IncognitoScreenshot.isEnabled();
 +        return isIncognito && BraveBrowserLockManager.shouldSecureForIncognitoVisibility(true);
      }
  
