@@ -16,7 +16,9 @@
 #include "content/public/renderer/render_frame.h"
 #include "third_party/blink/public/platform/web_isolated_world_info.h"
 #include "third_party/blink/public/platform/web_url.h"
+#include "third_party/blink/public/web/web_document_loader.h"
 #include "third_party/blink/public/web/web_local_frame.h"
+#include "url/gurl.h"
 
 namespace cosmetic_filters {
 
@@ -66,12 +68,6 @@ CosmeticFiltersJsRenderFrameObserver::CosmeticFiltersJsRenderFrameObserver(
 CosmeticFiltersJsRenderFrameObserver::~CosmeticFiltersJsRenderFrameObserver() =
     default;
 
-void CosmeticFiltersJsRenderFrameObserver::DidStartNavigation(
-    const GURL& url,
-    std::optional<blink::WebNavigationType> navigation_type) {
-  url_ = url;
-}
-
 void CosmeticFiltersJsRenderFrameObserver::ReadyToCommitNavigation(
     blink::WebDocumentLoader* document_loader) {
   ready_ = std::make_unique<base::OneShotEvent>();
@@ -79,25 +75,31 @@ void CosmeticFiltersJsRenderFrameObserver::ReadyToCommitNavigation(
   // previous url load
   weak_factory_.InvalidateWeakPtrs();
 
+  // Use the committing URL, not the one the navigation started with, so rules
+  // of a redirecting host aren't applied to the redirect target.
+  GURL url = document_loader->GetUrl();
+
   // There could be empty, invalid and "about:blank" URLs,
   // they should fallback to the main frame rules
-  if (url_.is_empty() || !url_.is_valid() || url_.spec() == "about:blank")
-    url_ = url::Origin(render_frame()->GetWebFrame()->GetSecurityOrigin())
-               .GetURL();
+  if (url.is_empty() || !url.is_valid() || url.spec() == "about:blank") {
+    url = url::Origin(render_frame()->GetWebFrame()->GetSecurityOrigin())
+              .GetURL();
+  }
 
-  if (!url_.SchemeIsHTTPOrHTTPS())
+  if (!url.SchemeIsHTTPOrHTTPS()) {
     return;
+  }
 
   if (base::FeatureList::IsEnabled(
           ::brave_shields::features::kCosmeticFilteringSyncLoad)) {
-    if (native_javascript_handle_->ProcessURL(url_, std::nullopt)) {
+    if (native_javascript_handle_->ProcessURL(url, std::nullopt)) {
       ready_->Signal();
     }
   } else {
     native_javascript_handle_->ProcessURL(
-        url_, std::make_optional(base::BindOnce(
-                  &CosmeticFiltersJsRenderFrameObserver::OnProcessURL,
-                  weak_factory_.GetWeakPtr())));
+        url, std::make_optional(base::BindOnce(
+                 &CosmeticFiltersJsRenderFrameObserver::OnProcessURL,
+                 weak_factory_.GetWeakPtr())));
   }
 }
 
