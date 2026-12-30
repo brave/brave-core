@@ -1,0 +1,55 @@
+name: netzenbot-reviewer approval
+
+# netzenbot-reviewer has read access only, so its approvals don't count toward required reviews and
+# its "Request changes" blocks nothing. This job turns its latest review into a status check that can
+# be made required: the check passes only when that review approves the pull request's head commit.
+#
+# It runs on review events only, so a push leaves the new head commit without this check, and the
+# pull request waits until netzenbot-reviewer reviews that commit. The job only reads the pull
+# request's reviews, so the read-only token that fork pull requests get is enough.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  netzenbot-reviewer-approval:
+    runs-on: ubuntu-slim
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_SHA: ${{ github.event.pull_request.head.sha }}
+      REVIEWER: netzenbot-reviewer
+    steps:
+      - name: Check that netzenbot-reviewer approved the head commit
+        run: |
+          shopt -s inherit_errexit
+          set -eEo pipefail
+
+          status() { echo "::${1:?}::${2:?}"; echo "$2" >>"${GITHUB_STEP_SUMMARY:?}"; }
+
+          # Reviews are listed oldest first. Comment-only reviews don't change the verdict.
+          reviews="$(gh api --paginate "repos/${GITHUB_REPOSITORY:?}/pulls/${PR_NUMBER:?}/reviews" \
+              -q '.[]|select(.user.login == $ENV.REVIEWER and .state != "COMMENTED")|"\(.state) \(.commit_id)"')"
+          latest="$(tail -n1 <<<"$reviews")"
+          state="${latest%% *}"
+          commit_id="${latest#* }"
+
+          if [[ -z "$latest" ]]; then
+              status error "No review from $REVIEWER yet"
+              exit 1
+          elif [[ "$commit_id" != "${PR_SHA:?}" ]]; then
+              status error "The latest review from $REVIEWER ($state) is for ${commit_id:0:10}, not the head commit ${PR_SHA:0:10}"
+              exit 1
+          elif [[ "$state" != APPROVED ]]; then
+              status error "The latest review from $REVIEWER is $state"
+              exit 1
+          fi
+
+          status notice "$REVIEWER approved ${PR_SHA:0:10}"
