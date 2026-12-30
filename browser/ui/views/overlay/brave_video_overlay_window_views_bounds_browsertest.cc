@@ -6,6 +6,7 @@
 #include <cstdlib>
 
 #include "base/location.h"
+#include "build/build_config.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -25,6 +26,10 @@
 #include "ui/display/screen.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size_conversions.h"
+
+#if BUILDFLAG(IS_MAC)
+#include "brave/browser/ui/views/overlay/mac_pip/mac_pip_behavior.h"
+#endif  // BUILDFLAG(IS_MAC)
 
 namespace {
 
@@ -107,6 +112,33 @@ class BraveVideoOverlayWindowViewsBoundsBrowserTest
     return window->GetBounds();
   }
 };
+
+#if BUILDFLAG(IS_MAC)
+// A browser-requested tuck (e.g. for a file chooser) must take precedence
+// over manual gestures, even across reuse of the same overlay widget.
+IN_PROC_BROWSER_TEST_F(BraveVideoOverlayWindowViewsBoundsBrowserTest,
+                       ManualTuckingYieldsToBrowserAndStopsOnHide) {
+  content::WebContents* tab = OpenTab(browser());
+  ASSERT_TRUE(tab);
+  ASSERT_NO_FATAL_FAILURE(EnterPictureInPicture(tab));
+  auto* window = GetOverlayWindow(tab);
+  ASSERT_TRUE(mac_pip::CanTuckForTesting(window));
+  const gfx::Rect bounds = window->GetBounds();
+
+  window->SetForcedTucking(true);
+  EXPECT_FALSE(mac_pip::CanTuckForTesting(window));
+  window->FinishTuckAnimationForTesting();
+  window->SetForcedTucking(false);
+  window->FinishTuckAnimationForTesting();
+  EXPECT_TRUE(mac_pip::CanTuckForTesting(window));
+  EXPECT_EQ(bounds, window->GetBounds());
+
+  ASSERT_NO_FATAL_FAILURE(ExitPictureInPicture(tab));
+  EXPECT_FALSE(mac_pip::CanTuckForTesting(GetOverlayWindow(tab)));
+  ASSERT_NO_FATAL_FAILURE(EnterPictureInPicture(tab));
+  EXPECT_TRUE(mac_pip::CanTuckForTesting(GetOverlayWindow(tab)));
+}
+#endif  // BUILDFLAG(IS_MAC)
 
 // Reopening Picture-in-Picture from a different tab reuses the bounds from the
 // previous Picture-in-Picture window instead of resetting to the defaults.

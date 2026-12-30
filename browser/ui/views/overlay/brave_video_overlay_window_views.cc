@@ -46,6 +46,10 @@
 #include "components/tabs/public/tab_interface.h"
 #endif  // BUILDFLAG(IS_LINUX)
 
+#if BUILDFLAG(IS_MAC)
+#include "brave/browser/ui/views/overlay/mac_pip/mac_pip_behavior.h"
+#endif  // BUILDFLAG(IS_MAC)
+
 namespace {
 
 constexpr int kTopControlIconSize = 20;
@@ -133,7 +137,35 @@ void BraveVideoOverlayWindowViews::Init(views::Widget::InitParams params) {
 void BraveVideoOverlayWindowViews::ShowInactive() {
   MaybeRestoreCachedBounds();
   VideoOverlayWindowViews::ShowInactive();
+#if BUILDFLAG(IS_MAC)
+  mac_pip::Configure(this, is_tucking_forced_);
+  mac_pip::SetOverlayVisible(this, IsOverlayViewShown());
+#endif  // BUILDFLAG(IS_MAC)
 }
+
+#if BUILDFLAG(IS_MAC)
+void BraveVideoOverlayWindowViews::SetForcedTucking(bool tuck) {
+  // Restore the visible frame before Chromium records its own return point.
+  mac_pip::SetForcedTucking(this, tuck);
+  VideoOverlayWindowViews::SetForcedTucking(tuck);
+}
+
+void BraveVideoOverlayWindowViews::OnViewVisibilityChanged(
+    views::View* observed_view,
+    views::View* starting_view,
+    bool visible) {
+  if (starting_view == overlay_view_) {
+    mac_pip::SetOverlayVisible(this, IsOverlayViewShown());
+  }
+  VideoOverlayWindowViews::OnViewVisibilityChanged(observed_view, starting_view,
+                                                   visible);
+}
+
+void BraveVideoOverlayWindowViews::OnAutoPipSettingOverlayViewHidden() {
+  VideoOverlayWindowViews::OnAutoPipSettingOverlayViewHidden();
+  mac_pip::SetOverlayVisible(this, IsOverlayViewShown());
+}
+#endif  // BUILDFLAG(IS_MAC)
 
 void BraveVideoOverlayWindowViews::Hide() {
   MaybeCacheBounds();
@@ -165,6 +197,12 @@ void BraveVideoOverlayWindowViews::OnUpdateControlsBounds() {
 }
 
 void BraveVideoOverlayWindowViews::MaybeCacheBounds() {
+#if BUILDFLAG(IS_MAC)
+  // All three teardown paths come through here. Finish any pending restore
+  // before sharing bounds with the next tab in this profile.
+  mac_pip::Detach(this);
+#endif  // BUILDFLAG(IS_MAC)
+
   // Bounds set while the window is hidden are placeholders computed before it
   // is shown, and tucked bounds are mostly off-screen on purpose.
   if (!IsVisible() || is_tucking_forced_) {
