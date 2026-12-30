@@ -81,11 +81,9 @@ std::string NonWriteableScriptProperty(const std::string& property) {
 
 // Resolves with the provider's chain id once it equals `chain_id`. The check
 // and the listener registration run in one JS task, so a change cannot slip
-// between them. The event arguments are used because the provider updates its
-// cached chainId after firing the events. `connect` is needed too: until the
-// provider's first chain id lookup returns, chainId is empty, and that lookup
-// may already see the new chain, which fires `connect` and suppresses the
-// following `chainChanged`.
+// between them. `connect` is needed too: until the provider's first chain id
+// lookup returns, chainId is empty, and that lookup may already see the new
+// chain, which fires `connect` and suppresses the following `chainChanged`.
 std::string WaitForChainIdScript(const std::string& provider,
                                  const std::string& chain_id) {
   return absl::StrFormat(
@@ -601,6 +599,200 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, OnlyWriteOwnProperty) {
             "0x89");
 }
 
+// The provider's internals live in an isolated world, so the main world only
+// has the facade's script functions.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, NoNativeCodeInMainWorld) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+
+  EXPECT_EQ("", content::EvalJs(primary_main_frame(), R"(
+      (() => {
+        const provider = window.ethereum;
+        const toString = Function.prototype.toString;
+        const isNative = (f) => typeof f === 'function' &&
+            toString.call(f).includes('[native code]');
+        for (const name of Object.getOwnPropertyNames(provider)) {
+          const d = Object.getOwnPropertyDescriptor(provider, name);
+          if (isNative(d.value) || isNative(d.get) || isNative(d.set)) {
+            return name;
+          }
+        }
+        if (isNative(provider._metamask.isUnlocked)) {
+          return 'isUnlocked';
+        }
+        return Object.getPrototypeOf(provider) === Object.prototype ?
+            '' : 'prototype';
+      })())"));
+}
+
+// The facade captures what it uses before page script runs, so changing
+// builtins, prototypes and DOM methods afterwards doesn't affect it.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
+                       WorksAfterPrototypePollution) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0x1")),
+            "0x1");
+
+  EXPECT_EQ("", content::EvalJs(primary_main_frame(), R"(
+      (async () => {
+        const provider = window.ethereum;
+        const stringify = JSON.stringify;
+        const apply = Reflect.apply;
+        const isArray = Array.isArray;
+        const listen = EventTarget.prototype.addEventListener;
+        const dispatch = EventTarget.prototype.dispatchEvent;
+        const define = Object.defineProperty;
+        const poison = () => {
+          throw new Error('page code ran');
+        };
+        // Resolving a promise with an array would run this.
+        define(Array.prototype, 'then', {get: poison, configurable: true});
+        define(MessageEvent.prototype, 'data', {get: poison});
+        define(MessageEvent.prototype, 'source', {get: poison});
+        Function.prototype.call = poison;
+        Function.prototype.apply = poison;
+        JSON.parse = poison;
+        JSON.stringify = poison;
+        String.prototype.startsWith = poison;
+        Object.prototype.hasOwnProperty = poison;
+        Object.getOwnPropertyDescriptor = poison;
+        Object.setPrototypeOf = poison;
+        Object.freeze = poison;
+        Object.defineProperty = poison;
+        Array.isArray = poison;
+        window.postMessage = poison;
+        EventTarget.prototype.addEventListener = poison;
+        EventTarget.prototype.dispatchEvent = poison;
+        window.CustomEvent = poison;
+        window.Promise = poison;
+
+        const failures = [];
+        const check = (name, ok) => {
+          if (!ok) {
+            failures[failures.length] = name;
+          }
+        };
+        const run = async (name, request, ok) => {
+          try {
+            check(name, ok(await request()));
+          } catch (error) {
+            check(name + ': ' + stringify(error), false);
+          }
+        };
+        await run('web3_clientVersion',
+                  () => provider.request({method: 'web3_clientVersion'}),
+                  (result) => typeof result === 'string');
+        await run('eth_accounts',
+                  () => provider.request({method: 'eth_accounts'}),
+                  (result) => isArray(result) && result.length === 0);
+        await run('send', () => provider.send('eth_accounts'),
+                  (result) => isArray(result.result));
+        let announced = false;
+        apply(listen, window, ['eip6963:announceProvider', (event) => {
+          announced = event.detail.provider === provider;
+        }]);
+        apply(dispatch, window, [new Event('eip6963:requestProvider')]);
+        check('announce', announced);
+        check('chainId', provider.chainId === '0x1');
+        check('isConnected', provider.isConnected());
+        return failures.join();
+      })())"));
+}
+
+// The provider only takes requests that the window posted to itself, so other
+// frames can't make requests on its behalf.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
+                       IgnoresRequestsFromOtherFrames) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("a.com", "/iframe.html")));
+  ASSERT_TRUE(NavigateIframeToURL(
+      web_contents(), "test", https_server_.GetURL("b.com", "/simple.html")));
+
+  // Records the message that a request posts, and counts the responses to it.
+  const std::string request = content::EvalJs(primary_main_frame(), R"(
+          new Promise((resolve) => {
+            window.responses = 0;
+            let id;
+            window.addEventListener('message', (event) => {
+              if (typeof event.data !== 'string') {
+                return;
+              }
+              if (event.data.startsWith('{"braveEthereumRequest":') &&
+                  id === undefined) {
+                id = JSON.parse(event.data).braveEthereumRequest.id;
+                resolve(event.data);
+              } else if (event.data.startsWith('{"braveEthereumUpdate":')) {
+                const update = JSON.parse(event.data).braveEthereumUpdate;
+                if (update.kind === 'response' && update.id === id) {
+                  ++window.responses;
+                }
+              }
+            });
+            window.ethereum.request({method: 'eth_accounts'});
+          }))")
+                                  .ExtractString();
+
+  // A later request is answered after any answer to the posted one.
+  constexpr char kCountResponses[] = R"(
+      window.posted
+          .then(() => window.ethereum.request({method: 'eth_accounts'}))
+          .then(() => window.responses))";
+
+  // The same message from the child frame is ignored.
+  ASSERT_TRUE(content::ExecJs(primary_main_frame(), R"(
+      window.posted = new Promise((resolve) => {
+        window.addEventListener('message', (event) => {
+          if (event.data === 'done') {
+            resolve();
+          }
+        });
+      }))",
+                              content::EXECUTE_SCRIPT_NO_RESOLVE_PROMISES));
+  ASSERT_TRUE(
+      content::ExecJs(ChildFrameAt(primary_main_frame(), 0),
+                      content::JsReplace("parent.postMessage($1, '*');"
+                                         "parent.postMessage('done', '*');",
+                                         request)));
+  EXPECT_EQ(1, content::EvalJs(primary_main_frame(), kCountResponses));
+
+  // But the window can post it again itself.
+  ASSERT_TRUE(
+      content::ExecJs(primary_main_frame(),
+                      content::JsReplace("window.postMessage($1, '/');"
+                                         "window.posted = Promise.resolve();",
+                                         request)));
+  EXPECT_EQ(2, content::EvalJs(primary_main_frame(), kCountResponses));
+}
+
+// The synchronous properties are updated before the events that change them
+// are emitted.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, PropertiesMatchEvents) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0x1")),
+            "0x1");
+
+  ASSERT_TRUE(content::ExecJs(primary_main_frame(), R"(
+      window.chainChanged = new Promise((resolve) => {
+        window.ethereum.on('chainChanged', (chainId) => {
+          resolve([chainId, window.ethereum.chainId,
+                   window.ethereum.networkVersion].join());
+        });
+      }))",
+                              content::EXECUTE_SCRIPT_NO_RESOLVE_PROMISES));
+  ASSERT_TRUE(GetJsonRpcService()->SetNetwork(
+      "0xaa36a7", brave_wallet::mojom::CoinType::ETH, std::nullopt));
+  EXPECT_EQ("0xaa36a7,0xaa36a7,11155111",
+            content::EvalJs(primary_main_frame(), "window.chainChanged"));
+}
+
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   RestoreWallet();
   constexpr char kEvalEthereumUndefined[] =
@@ -742,8 +934,8 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
       content::EvalJs(primary_main_frame(), kEvalEthereum).ExtractBool());
 }
 
-// The installer is called directly, not from DidClearWindowObject(), so that a
-// frame removed by the test doesn't also reach Blink code that doesn't expect
+// The installer is called directly, not from DidCreateScriptContext(), so that
+// a frame removed by the test doesn't also reach Blink code that doesn't expect
 // it.
 class EthereumFrameRemovalTest : public content::RenderViewTest {
  public:
@@ -783,7 +975,8 @@ class EthereumFrameRemovalTest : public content::RenderViewTest {
 
     brave_wallet::JSEthereumProvider::Install(
         /*install_ethereum_provider=*/true,
-        /*allow_overwrite_window_ethereum_provider=*/false, frame);
+        /*allow_overwrite_window_ethereum_provider=*/false,
+        ISOLATED_WORLD_ID_BRAVE_WALLET, frame);
 
     EXPECT_NE(nullptr, frame.get());
     int runs = -1;
@@ -813,5 +1006,6 @@ TEST_F(EthereumFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
 
   brave_wallet::JSEthereumProvider::Install(
       /*install_ethereum_provider=*/true,
-      /*allow_overwrite_window_ethereum_provider=*/false, frame);
+      /*allow_overwrite_window_ethereum_provider=*/false,
+      ISOLATED_WORLD_ID_BRAVE_WALLET, frame);
 }

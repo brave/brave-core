@@ -18,12 +18,19 @@ class BraveWalletRenderFrameObserver : public content::RenderFrameObserver {
   using GetDynamicParamsCallback =
       base::RepeatingCallback<const brave::mojom::DynamicParams&()>;
 
-  explicit BraveWalletRenderFrameObserver(
+  // `ethereum_isolated_world_id` is where the Ethereum provider's native
+  // bindings live. Nothing else may use it.
+  BraveWalletRenderFrameObserver(
       content::RenderFrame* render_frame,
+      int32_t ethereum_isolated_world_id,
       GetDynamicParamsCallback get_dynamic_params_callback);
   ~BraveWalletRenderFrameObserver() override;
 
   // RenderFrameObserver implementation.
+  // Installs the Ethereum provider, whose facade runs in the main world, so it
+  // must be installed before page script can change the builtins.
+  void DidCreateScriptContext(v8::Local<v8::Context> context,
+                              int32_t world_id) override;
   void DidClearWindowObject() override;
 
  private:
@@ -38,6 +45,7 @@ class BraveWalletRenderFrameObserver : public content::RenderFrameObserver {
       base::WeakPtr<content::RenderFrame> weak_render_frame,
       brave::mojom::DynamicParams dynamic_params);
 
+  const int32_t ethereum_isolated_world_id_;
   GetDynamicParamsCallback get_dynamic_params_callback_;
 };
 

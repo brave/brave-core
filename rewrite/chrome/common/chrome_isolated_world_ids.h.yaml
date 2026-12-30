@@ -26,3 +26,14 @@ substitutions:
       max_value: ISOLATED_WORLD_ID_EXTENSIONS
       entries:
         - ISOLATED_WORLD_ID_BRAVE_PSST
+  - description: |
+      Add a separate isolated world ID for the Brave Wallet Ethereum provider
+
+      The provider's native bindings live in their own isolated world so that
+      neither page script nor the scripts of other Brave features can reach
+      them.
+    add_enum_entries:
+      enum_name: ChromeIsolatedWorldIDs
+      max_value: ISOLATED_WORLD_ID_EXTENSIONS
+      entries:
+        - ISOLATED_WORLD_ID_BRAVE_WALLET
