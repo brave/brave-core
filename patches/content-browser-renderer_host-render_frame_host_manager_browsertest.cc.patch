@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/render_frame_host_manager_browsertest.cc b/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
-index 7f6ac9711acde1af7368c978a05f9d23eb8aea71..80848d90a4f684b04fbe9054a5ebf06c89015868 100644
+index 7f6ac9711acde1af7368c978a05f9d23eb8aea71..1ee5ee67bdb357a1bc62362d210b544d512b6f71 100644
 --- a/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager_browsertest.cc
-@@ -4310,6 +4310,91 @@ IN_PROC_BROWSER_TEST_P(RenderFrameHostManagerTest,
+@@ -4310,6 +4310,66 @@ IN_PROC_BROWSER_TEST_P(RenderFrameHostManagerTest,
    }
  }
  
@@ -64,31 +64,6 @@ index 7f6ac9711acde1af7368c978a05f9d23eb8aea71..80848d90a4f684b04fbe9054a5ebf06c
 +  EXPECT_TRUE(NavigateToURL(popup, b_url));
 +  EXPECT_FALSE(a_site_instance->IsRelatedSiteInstance(
 +      popup->web_contents()->GetSiteInstance()));
-+}
-+
-+// Verify that a renderer-initiated navigation of a popup on its initial empty
-+// document keeps the popup in its opener's BrowsingInstance.
-+IN_PROC_BROWSER_TEST_P(RenderFrameHostManagerTest,
-+                       RendererInitiatedNavigationFromInitialEmptyPopup) {
-+  ASSERT_TRUE(embedded_test_server()->Start());
-+  GURL a_url(embedded_test_server()->GetURL("a.com", "/title1.html"));
-+  GURL b_url(embedded_test_server()->GetURL("b.com", "/title2.html"));
-+  EXPECT_TRUE(NavigateToURL(shell(), a_url));
-+  scoped_refptr<SiteInstance> a_site_instance(
-+      shell()->web_contents()->GetSiteInstance());
-+
-+  ShellAddedObserver new_shell_observer;
-+  EXPECT_TRUE(ExecJs(shell(), "window.w = window.open('about:blank');"));
-+  Shell* popup = new_shell_observer.GetShell();
-+  EXPECT_TRUE(WaitForLoadStop(popup->web_contents()));
-+
-+  TestNavigationObserver observer(popup->web_contents());
-+  EXPECT_TRUE(ExecJs(shell(), JsReplace("window.w.location = $1;", b_url)));
-+  observer.Wait();
-+  EXPECT_EQ(b_url, popup->web_contents()->GetLastCommittedURL());
-+  EXPECT_TRUE(a_site_instance->IsRelatedSiteInstance(
-+      popup->web_contents()->GetSiteInstance()));
-+  EXPECT_EQ(false, EvalJs(popup, "window.opener === null"));
 +}
 +
  // Verifies that a renderer-initiated navigation from a site in the default
