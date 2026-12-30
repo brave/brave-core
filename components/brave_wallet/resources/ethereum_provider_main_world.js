@@ -133,10 +133,12 @@ function copyArgument(value, depth, path) {
     return null
   }
   $Function.call(weakSetAdd, path, value)
-  let isList = false
+  let isList
   try {
     isList = $Array.isArray(value)
-  } catch (error) {}
+  } catch (error) {
+    isList = false
+  }
   const copy = isList
     ? copyList(value, depth, path)
     : copyObject(value, depth, path)
@@ -145,18 +147,22 @@ function copyArgument(value, depth, path) {
 }
 
 function copyList(list, depth, path) {
-  let length = 0
+  let length
   try {
     length = list.length
-  } catch (error) {}
+  } catch (error) {
+    length = 0
+  }
   const copy = asList([])
   for (let i = 0; typeof length === 'number' && i < length; i++) {
-    let item = null
+    let item
     try {
-      if ($Object.hasOwnProperty(list, i)) {
-        item = copyArgument(list[i], depth + 1, path)
-      }
-    } catch (error) {}
+      item = $Object.hasOwnProperty(list, i)
+        ? copyArgument(list[i], depth + 1, path)
+        : null
+    } catch (error) {
+      item = null
+    }
     $Object.defineProperty(copy, i, {
       __proto__: null,
       value: item === kOmitted ? null : item,
@@ -178,10 +184,12 @@ function copyObject(object, depth, path) {
   }
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]
-    let item = null
+    let item
     try {
       item = copyArgument(object[key], depth + 1, path)
-    } catch (error) {}
+    } catch (error) {
+      item = null
+    }
     if (item !== kOmitted) {
       copy[key] = item
     }
