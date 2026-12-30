@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
-index dce2f67bd5e6a37b01d40297e49e547d7b49b974..9e1cd93f09f22dac54b34a8cb36a566ac8bd2545 100644
+index 740266328507c338082e8b227235e6da7595aca6..4d99114f117eb83971a8be3e6bbce6376e4d3b1b 100644
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/LocationBarFocusScrimHandler.java
-@@ -134,6 +134,9 @@ public class LocationBarFocusScrimHandler {
+@@ -4,6 +4,7 @@
+ 
+ package org.chromium.chrome.browser.omnibox;
+ 
++import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import android.content.Context;
+ import android.graphics.Color;
+ import android.view.View;
+@@ -134,6 +135,9 @@ public class LocationBarFocusScrimHandler {
                      mScrimModel.set(ScrimProperties.TOP_MARGIN, newHeight);
                  };
          mTabStripHeightSupplier.addSyncObserverAndPostIfNonNull(mTabStripHeightChangeCallback);
@@ -12,7 +20,7 @@ index dce2f67bd5e6a37b01d40297e49e547d7b49b974..9e1cd93f09f22dac54b34a8cb36a566a
      }
  
      /** Compute and apply property updates needed for accurate visual representation of scrim. */
-@@ -153,6 +156,9 @@ public class LocationBarFocusScrimHandler {
+@@ -153,6 +157,9 @@ public class LocationBarFocusScrimHandler {
          mScrimModel.set(
                  ScrimProperties.BOTTOM_MARGIN,
                  mBottomControlsStacker.getHeightFromLayerToBottom(LayerType.BOTTOM_CHIN));

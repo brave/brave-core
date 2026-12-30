@@ -5,6 +5,18 @@
 
 substitutions:
   - description: |-
+      Import ChromeFeatureList for the substitutions below.
+
+      They read the cached `sAndroidBottomBar` flag, which holds the last
+      run's state before native is initialised.
+    regex:
+      re_pattern: '^(package [^;]+;\n)'
+      re_flags: [MULTILINE]
+      replace: |-
+        \1
+        import org.chromium.chrome.browser.flags.ChromeFeatureList;
+
+  - description: |-
       Apply the omnibox focus scrim to the navigation bar.
 
       Brave hides its bottom toolbar while the omnibox is focused. The system
