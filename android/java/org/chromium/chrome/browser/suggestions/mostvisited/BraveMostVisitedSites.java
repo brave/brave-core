@@ -206,7 +206,7 @@ public class BraveMostVisitedSites implements MostVisitedSites {
 
     @Override
     public boolean addCustomLink(String name, @Nullable GURL url, @Nullable Integer pos) {
-        return mBridge.addCustomLink(name, url, pos);
+        return mBridge.addCustomLink(name, url, pos == null ? null : toStoredPosition(pos));
     }
 
     @Override
@@ -226,7 +226,7 @@ public class BraveMostVisitedSites implements MostVisitedSites {
 
     @Override
     public boolean reorderCustomLink(GURL keyUrl, int newPos) {
-        return mBridge.reorderCustomLink(keyUrl, newPos);
+        return mBridge.reorderCustomLink(keyUrl, toStoredPosition(newPos));
     }
 
     /**
@@ -298,12 +298,19 @@ public class BraveMostVisitedSites implements MostVisitedSites {
             replacedTopSites.addAll(sponsoredSite.getReplacedTopSites());
         }
 
+        List<SiteSuggestion> keptSuggestions = new ArrayList<>(suggestions.size());
+        for (SiteSuggestion suggestion : suggestions) {
+            if (!replacedTopSites.contains(suggestion.url)) {
+                keptSuggestions.add(suggestion);
+            }
+        }
+
         boolean haveSponsoredSitesChanged = !mSponsoredSites.equals(sponsoredSites);
         mSponsoredSites = Collections.unmodifiableList(sponsoredSites);
         mReplacedTopSites = Collections.unmodifiableSet(replacedTopSites);
         mDisplayModeSiteSuggestions = Collections.unmodifiableList(suggestions);
         mOuterObserver.onSiteSuggestionsAvailable(
-                isUserTriggered || haveSponsoredSitesChanged, suggestions);
+                isUserTriggered || haveSponsoredSitesChanged, keptSuggestions);
     }
 
     /**

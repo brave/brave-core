@@ -82,7 +82,7 @@ public class BraveNtpWidgetMenu {
         }
     }
 
-    private static class NoOpNavigationDelegate implements NativePageNavigationDelegate {
+    static class NoOpNavigationDelegate implements NativePageNavigationDelegate {
         @Override
         public boolean isOpenInIncognitoEnabled() {
             return false;
