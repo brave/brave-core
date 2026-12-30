@@ -3,3 +3,4 @@
 !Dockerfile
 !create_container.py
 !build_brave_image.py
+!android_emulator_test_wrapper.py

@@ -11,8 +11,8 @@ Requirements:
   and access to Brave's remote build service. The Docker daemon needs an x64
   Linux environment with /dev/fuse. The Windows SDK hook requires SYS_ADMIN
   and an unconfined AppArmor profile. Platform SDKs are fetched by the hooks.
-  Keep this script, create_container.py, android_emulator.py, Dockerfile, and
-  .dockerignore together.
+  Keep this script, create_container.py, android_emulator_service.py,
+  android_emulator_test_wrapper.py, Dockerfile, and .dockerignore together.
 
 Builds and image tags:
   REF selects an exact brave-core branch or tag (default: master).
@@ -81,6 +81,13 @@ import tempfile
 import traceback
 
 SUPPORT = Path(__file__).resolve().parent
+# Where containers keep copies of the scripts they run from this tooling.
+CONTAINER_TOOLING = "/usr/local/lib/brave-docker"
+CONTAINER_SCRIPTS = (
+    "create_container.py",
+    "build_brave_image.py",
+    "android_emulator_test_wrapper.py",
+)
 
 REPOSITORY = "https://github.com/brave/brave-core.git"
 PLATFORMS = (
@@ -327,9 +334,13 @@ def build_checkout(command, env, seed, head, git_cache_path=None):
     subprocess.run([*arguments, str(SUPPORT)], check=True, env=env)
 
 
-def configure_toolchain(docker, env, identifier):
-    """Install from the current container checkout, including older images."""
-    directory = "/usr/local/lib/brave-docker"
+def copy_tooling(docker, env, identifier):
+    """Copy this tooling's container-side scripts into a container.
+
+    Containers run these copies, never their checkout's tools/docker, so the
+    scripts match the host's and nothing in the container changes what the
+    host runs.
+    """
     subprocess.run(
         [
             *docker,
@@ -339,22 +350,27 @@ def configure_toolchain(docker, env, identifier):
             identifier,
             "mkdir",
             "-p",
-            directory,
+            CONTAINER_TOOLING,
         ],
         check=True,
         env=env,
     )
-    for name in ("create_container.py", "build_brave_image.py"):
+    for name in CONTAINER_SCRIPTS:
         subprocess.run(
             [
                 *docker,
                 "cp",
-                str(Path(__file__).with_name(name)),
-                f"{identifier}:{directory}/{name}",
+                str(SUPPORT / name),
+                f"{identifier}:{CONTAINER_TOOLING}/{name}",
             ],
             check=True,
             env=env,
         )
+
+
+def configure_toolchain(docker, env, identifier):
+    """Install from the current container checkout, including older images."""
+    copy_tooling(docker, env, identifier)
     subprocess.run(
         [
             *docker,
@@ -365,7 +381,7 @@ def configure_toolchain(docker, env, identifier):
             "/workspace/src/brave",
             identifier,
             "python3",
-            directory + "/create_container.py",
+            CONTAINER_TOOLING + "/create_container.py",
             "--install-toolchain",
         ],
         check=True,
@@ -577,9 +593,9 @@ test "$(git rev-parse HEAD)" = "$commit"
                 env=env,
             )
         # macOS hosts run the Android emulator with programs from the image,
-        # which android_emulator.py fetch downloads.
+        # which android_emulator_service.py fetch downloads.
         print("Fetching the macOS Android emulator", flush=True)
-        with open(SUPPORT / "android_emulator.py", "rb") as script:
+        with open(SUPPORT / "android_emulator_service.py", "rb") as script:
             subprocess.run(
                 [*command, "exec", "-i", identifier, "python3", "-", "fetch"],
                 env=env,

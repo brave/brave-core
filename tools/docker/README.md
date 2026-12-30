@@ -8,8 +8,8 @@ full sync and build.
   Linux, macOS, and Windows (Component) and Android (Static), all x64.
 - `create_container.py` creates a long-lived development container from that
   image.
-- `android_emulator.py` runs an Android emulator on your machine for Android
-  tests in a container.
+- `android_emulator_service.py` runs an Android emulator on your machine for
+  Android tests in a container.
 
 Run them from your brave-core checkout. Each script's `--help` has the details.
 
@@ -93,13 +93,14 @@ Containers can't run the Android emulator, so it runs on your machine instead.
 When `create_container.py` starts a container, it also starts that container's
 emulator service on your machine. It needs an x64 Mac, or x64 Linux with KVM.
 
-Build the tests for Android x64 in the container, then run them through
-`brave-android-emulator`, which starts an emulator for the AVD config you name
-and stops it when the tests finish:
+Build the tests for Android x64 in the container, then run them through the
+emulator test wrapper, which starts an emulator for the AVD config you name and
+stops it when the tests finish:
 
 ```sh
 docker exec --workdir /workspace/src/brave brave-dev \
-  brave-android-emulator --config android_33_google_apis_x64 -- \
+  python3 /usr/local/lib/brave-docker/android_emulator_test_wrapper.py \
+  --config android_33_google_apis_x64 -- \
   pnpm run test brave_java_unit_tests Static \
   --target_os=android --target_arch=x64 --filter='PasswordSettingsSearchTest*' \
   --manual_android_test_device
@@ -109,18 +110,18 @@ The config is one from `tools/android/avd/proto`. The first run for each config
 takes longer, while it's installed on your machine.
 
 On a Mac, the emulator needs a macOS build that the image includes. If you sync
-to a Chromium release that pins a newer emulator, `brave-android-emulator` says
-so; fetch it into the container with:
+to a Chromium release that pins a newer emulator, the wrapper says so; fetch it
+into the container with:
 
 ```sh
-python3 tools/docker/android_emulator.py fetch --name brave-dev
+python3 tools/docker/android_emulator_service.py fetch --name brave-dev
 ```
 
 The service stops when the container stops. If you start a container with
 `docker start` instead, start its service with:
 
 ```sh
-python3 tools/docker/android_emulator.py serve --name brave-dev &
+python3 tools/docker/android_emulator_service.py serve --name brave-dev &
 ```
 
 On Linux, the container needs to have been created by the current

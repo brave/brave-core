@@ -102,7 +102,8 @@ RUN git clone https://github.com/brave/brave-core.git src/brave \
     && git -C src/brave checkout --detach "${BRAVE_HEAD}"
 
 WORKDIR /workspace/src/brave
-COPY create_container.py build_brave_image.py /usr/local/lib/brave-docker/
+COPY create_container.py build_brave_image.py android_emulator_test_wrapper.py \
+  /usr/local/lib/brave-docker/
 USER root
 RUN python3 /usr/local/lib/brave-docker/create_container.py --install-toolchain
 USER builder

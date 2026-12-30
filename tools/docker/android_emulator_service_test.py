@@ -20,7 +20,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-import android_emulator
+import android_emulator_service as android_emulator
 
 
 class ExtractZipTest(unittest.TestCase):

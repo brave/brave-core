@@ -34,7 +34,7 @@ set. Register the selected public key with GitHub as a signing key for verified
 signatures.
 The container requires /dev/fuse, SYS_ADMIN, and an unconfined AppArmor profile
 for the Windows SDK hook. On Linux hosts it uses host networking, so tests can
-reach android_emulator.py's adb servers, which listen only on the host's
+reach android_emulator_service.py's adb servers, which listen only on the host's
 localhost. It keeps the image's checkout unchanged and does not
 fetch refs, synchronize sources, or run builds. Failed setup retains the
 development container for diagnosis; development containers and build outputs
@@ -77,6 +77,7 @@ import uuid
 from build_brave_image import (
     IMAGE_FORMAT,
     configure_toolchain,
+    copy_tooling,
     credential_mounts,
     credentials,
     docker_connection,
@@ -639,7 +640,8 @@ def start_container(docker, env, name, *, running=False, paused=False):
 
     Waits for the entrypoint to mount the cached Windows SDK, which it does
     alongside commands run with docker exec, so nothing reads it before it's
-    there. Also starts the container's Android emulator service on this host.
+    there. Then copies this tooling's container-side scripts into it and starts
+    its Android emulator service on this host.
     """
     if paused:
         raise RuntimeError(f"Container {name} is paused")
@@ -667,26 +669,27 @@ def start_container(docker, env, name, *, running=False, paused=False):
             f"Container {name} didn't finish starting: "
             f"{result.stderr.strip()}. See docker logs {name}"
         )
+    copy_tooling([docker], env, name)
     start_emulator_service(docker, env, name)
 
 
 def start_emulator_service(docker, env, name):
-    """Start android_emulator.py's service for the container in the background.
+    """Start the container's Android emulator service in the background.
 
     It exits by itself if the container already has one, and once the
     container stops.
     """
     # Host-only: the image's copy of this script runs without it.
-    import android_emulator  # pylint: disable=import-outside-toplevel
+    import android_emulator_service  # pylint: disable=import-outside-toplevel
 
-    directory = android_emulator.container_dir(name)
+    directory = android_emulator_service.container_dir(name)
     directory.mkdir(parents=True, exist_ok=True)
     with open(directory / "service.log", "a", encoding="utf-8") as log:
         # Outlives this command.
         subprocess.Popen(  # pylint: disable=consider-using-with
             [
                 sys.executable,
-                str(Path(android_emulator.__file__).resolve()),
+                str(Path(android_emulator_service.__file__).resolve()),
                 "--docker",
                 docker,
                 "serve",
