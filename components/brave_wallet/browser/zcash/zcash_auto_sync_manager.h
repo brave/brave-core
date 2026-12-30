@@ -15,7 +15,7 @@ namespace brave_wallet {
 inline constexpr base::TimeDelta kZCashAutoSyncRefreshInterval =
     base::Minutes(5);
 inline constexpr uint32_t kZCashAutoSyncMaxBlocksDelta =
-    1152u * 7u;  // Equals to a week
+    3456u * 7u;  // Equals to a week
 
 class ZCashWalletService;
 
