@@ -144,6 +144,17 @@ or moved instead of copied. Examples include objects or functions passed by
 reference, anything in the `postMessage()` transfer list such as a `MessagePort`
 or an `ArrayBuffer`, a `SharedArrayBuffer`, and a shared `WebAssembly.Memory`.
 
+Apart from calling functions that the page passed to it, such as callbacks and
+event listeners, Brave's main-world script may only run page code while a shim
+that holds no native callbacks, provider objects, or anything else that Brave
+depends on copies values that the page passed to it. This lets pages pass
+objects with getters or Proxies, for example as request arguments. That page
+code can only change the copy, which the page could have forged anyway. Copy
+into objects created with `__proto__: null`, send only the copy, and finish
+copying before the shim changes its own state, so that page code that calls back
+into the shim can't break it. Everything else in the shim still follows the
+rules below.
+
 The safe builtins for a context are copied from its globals the first time any
 caller uses them in that context. A feature that uses
 `LoadScriptWithSafeBuiltins()` MUST call it from `DidCreateScriptContext()` for
