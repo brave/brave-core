@@ -24,6 +24,7 @@ import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
 import org.chromium.chrome.browser.brave_news.BraveNewsPolicy;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.flags.ChromeFeatures;
 import org.chromium.chrome.browser.incognito.IncognitoUtils;
 import org.chromium.chrome.browser.multiwindow.BraveMultiWindowUtils;
 import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
@@ -428,7 +429,7 @@ public class BraveCustomizeMenuItems {
         }
 
         // Paint Preview
-        if (ChromeFeatureList.sPaintPreviewDemo.isEnabled()) {
+        if (ChromeFeatures.PaintPreviewDemo.isEnabled()) {
             addItem(modelList, R.id.paint_preview_show_id, R.string.menu_paint_preview_show);
         }
 
