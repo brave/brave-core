@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/resources/history/app.html.ts b/chrome/browser/resources/history/app.html.ts
-index c7153f45bba8978572e5b479849764d9e0128d4c..1d3db1e1d8929d8f2a11c92378c49f13c228797b 100644
+index c7153f45bba8978572e5b479849764d9e0128d4c..7adb7a0c6f096380d33b8909e6c3c44fc9a9ad38 100644
 --- a/chrome/browser/resources/history/app.html.ts
 +++ b/chrome/browser/resources/history/app.html.ts
 @@ -2,6 +2,7 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-+import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
++import {loadTimeData} from 'ui/webui/resources/js/load_time_data.js';
  import type {HistoryAppElement} from 'chrome/browser/resources/history/app.js';
  import {html} from 'ui/webui/resources/cr_elements/i18n_html.js';
  

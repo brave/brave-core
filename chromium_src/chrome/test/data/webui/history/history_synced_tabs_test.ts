@@ -5,15 +5,15 @@
 
 import './history_synced_tabs_test-chromium.js'
 
-import type {HistorySyncedDeviceManagerElement} from 'chrome://history/history.js'
+import type {HistorySyncedDeviceManagerElement} from 'chrome/browser/resources/history/history.js'
 import {
   BrowserProxyImpl,
   foreignSessionBrowserProxyFactory,
   HistorySignInState,
   SyncState,
-} from 'chrome://history/history.js'
-import {assertEquals, assertTrue} from 'chrome://webui-test/chai_assert.js'
-import {microtasksFinished} from 'chrome://webui-test/test_util.js'
+} from 'chrome/browser/resources/history/history.js'
+import {assertEquals, assertTrue} from 'chrome/test/data/webui/chai_assert.js'
+import {microtasksFinished} from 'chrome/test/data/webui/test_util.js'
 
 import {FakeForeignSessionPageHandler} from './fake_foreign_session_page_handler.js'
 import {TestHistoryBrowserProxy} from './test_browser_proxy.js'
