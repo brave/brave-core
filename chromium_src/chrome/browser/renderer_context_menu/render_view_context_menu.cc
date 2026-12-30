@@ -14,7 +14,6 @@
 #include "base/feature_list.h"
 #include "base/logging.h"
 #include "base/notimplemented.h"
-#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/autocomplete/brave_autocomplete_scheme_classifier.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
@@ -60,6 +59,7 @@
 #endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/browser/ai_chat/ai_chat_rewrite_in_place_session.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/ai_chat/utils.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
@@ -73,6 +73,7 @@
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
+#include "content/public/browser/weak_document_ptr.h"
 #endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -158,12 +159,6 @@ void OnGetImageForTextCopy(base::WeakPtr<content::WebContents> web_contents,
 #endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
-constexpr char kAIChatRewriteDataKey[] = "ai_chat_rewrite_data";
-
-struct AIChatRewriteData : public base::SupportsUserData::Data {
-  std::string accumulated_text;
-};
-
 // Opens (or focuses) AI Chat for `conversation` from a context-menu action on
 // `web_contents`. With the global side panel, open the panel directly on this
 // exact conversation (the one the selected text is submitted to). With a
@@ -243,79 +238,38 @@ GetActionTypeAndP3A(int command) {
   return kActionTypeMap.at(command);
 }
 
-void OnRewriteSuggestionDataReceived(
-    base::WeakPtr<content::WebContents> web_contents,
-    const std::string& suggestion) {
+// Shows a failed in-place rewrite's error in the Leo side panel.
+void OnRewriteInPlaceFailed(base::WeakPtr<content::WebContents> web_contents,
+                            const std::string& selected_text,
+                            ai_chat::mojom::ActionType action_type,
+                            ai_chat::mojom::APIError error) {
   if (!web_contents) {
     return;
   }
 
-  auto* rewrite_data = static_cast<AIChatRewriteData*>(
-      web_contents->GetUserData(kAIChatRewriteDataKey));
-  if (!rewrite_data) {
+  ai_chat::AIChatService* ai_chat_service =
+      ai_chat::AIChatServiceFactory::GetForBrowserContext(
+          web_contents.get()->GetBrowserContext());
+  if (!ai_chat_service) {
     return;
   }
-
-  if (!rewrite_data->accumulated_text.empty()) {
-    // Subsequent data received, undo previous streaming result.
-    web_contents->Undo();
-  }
-
-  // Accumulate the delta to build the full text.
-  base::StrAppend(&rewrite_data->accumulated_text, {suggestion});
-  web_contents->Replace(base::UTF8ToUTF16(rewrite_data->accumulated_text));
-}
-
-void OnRewriteSuggestionCompleted(
-    base::WeakPtr<content::WebContents> web_contents,
-    const std::string& selected_text,
-    ai_chat::mojom::ActionType action_type,
-    ai_chat::EngineConsumer::GenerationResult result) {
-  if (!web_contents) {
+  ai_chat::AIChatTabHelper* helper = ai_chat::AIChatTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents.get()));
+  if (!helper) {
     return;
   }
-
-  if (!result.has_value()) {
-    // If the content has been rewritten by previous streaming result, undo to
-    // get back to original text.
-    auto* rewrite_data = static_cast<AIChatRewriteData*>(
-        web_contents->GetUserData(kAIChatRewriteDataKey));
-    if (!rewrite_data) {
-      return;
-    }
-
-    if (!rewrite_data->accumulated_text.empty()) {
-      web_contents->Undo();
-    }
-
-    // Show the error in Leo side panel UI.
-    ai_chat::AIChatService* ai_chat_service =
-        ai_chat::AIChatServiceFactory::GetForBrowserContext(
-            web_contents.get()->GetBrowserContext());
-    if (!ai_chat_service) {
-      return;
-    }
-    ai_chat::AIChatTabHelper* helper = ai_chat::AIChatTabHelper::From(
-        tabs::TabInterface::MaybeGetFromContents(web_contents.get()));
-    if (!helper) {
-      return;
-    }
-    ai_chat::ConversationHandler* conversation =
-        ai_chat_service->GetOrCreateConversationHandlerForContent(
-            helper->web_contents_content().content_id(),
-            helper->web_contents_content().GetWeakPtr());
-    if (!conversation) {
-      return;
-    }
-    conversation->MaybeUnlinkAssociatedContent();
-
-    OpenAIChatForContextMenuConversation(web_contents.get(), conversation);
-
-    conversation->AddSubmitSelectedTextError(selected_text, action_type,
-                                             result.error().api_error);
+  ai_chat::ConversationHandler* conversation =
+      ai_chat_service->GetOrCreateConversationHandlerForContent(
+          helper->web_contents_content().content_id(),
+          helper->web_contents_content().GetWeakPtr());
+  if (!conversation) {
+    return;
   }
+  conversation->MaybeUnlinkAssociatedContent();
 
-  web_contents->RemoveUserData(kAIChatRewriteDataKey);
+  OpenAIChatForContextMenuConversation(web_contents.get(), conversation);
+
+  conversation->AddSubmitSelectedTextError(selected_text, action_type, error);
 }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 
@@ -509,13 +463,21 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
   // 6) Not in the case of MimeHandlerView (ex: PDF) where
   // embedder_web_contents_ is different from source_web_contents_.
   // 7) There's no in-progress in-place rewrite.
+  // 8) The document the menu was opened on, which `params_` records in
+  // `form_field_dom_node_id`, still has focus and has an editable element
+  // focused. The rewrite is written there.
+  const content::WeakDocumentPtr& menu_document =
+      params_.form_field_dom_node_id.document;
   bool rewrite_in_place =
       params_.is_editable &&
       ai_chat::HasUserOptedIn(GetProfile()->GetPrefs()) &&
       ai_chat::features::IsContextMenuRewriteInPlaceEnabled() &&
       ai_chat::features::kAIChatSSE.Get() && IsRewriteCommand(command) &&
       source_web_contents_ == embedder_web_contents_ &&
-      !source_web_contents_->GetUserData(kAIChatRewriteDataKey);
+      !ai_chat::AIChatRewriteInPlaceSession::FromWebContents(
+          source_web_contents_) &&
+      ai_chat::AIChatRewriteInPlaceSession::CanStart(*source_web_contents_,
+                                                     menu_document);
 
   auto [action_type, p3a_action] = GetActionTypeAndP3A(command);
   auto selected_text = base::UTF16ToUTF8(params_.selection_text);
@@ -535,19 +497,16 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
   }
 
   if (rewrite_in_place) {
-    source_web_contents_->SetUserData(kAIChatRewriteDataKey,
-                                      std::make_unique<AIChatRewriteData>());
     if (!ai_engine_) {
       ai_engine_ = ai_chat::AIChatServiceFactory::GetForBrowserContext(
                        source_web_contents_->GetBrowserContext())
                        ->GetDefaultAIEngine();
     }
-    ai_engine_->GenerateRewriteSuggestion(
-        selected_text, action_type,
-        ai_chat::BindParseRewriteReceivedData(
-            base::BindRepeating(&OnRewriteSuggestionDataReceived,
-                                source_web_contents_->GetWeakPtr())),
-        base::BindOnce(&OnRewriteSuggestionCompleted,
+    // The session owns the engine, so the rewrite outlives this menu.
+    ai_chat::AIChatRewriteInPlaceSession::Start(
+        *source_web_contents_, menu_document, selected_text, action_type,
+        std::move(ai_engine_),
+        base::BindOnce(&OnRewriteInPlaceFailed,
                        source_web_contents_->GetWeakPtr(), selected_text,
                        action_type));
   } else {

@@ -126,6 +126,8 @@ static_library("ai_chat") {
       "ai_chat_notification_handler.h",
       "ai_chat_notification_helper.cc",
       "ai_chat_notification_helper.h",
+      "ai_chat_rewrite_in_place_session.cc",
+      "ai_chat_rewrite_in_place_session.h",
     ]
     deps += [
       "//brave/components/vector_icons",
@@ -378,6 +380,17 @@ source_set("unit_tests") {
   if (enable_ai_chat_tab_management_tool) {
     sources += [ "tools/tab_management_tool_unittest.cc" ]
     deps += [ "//brave/browser/ai_chat:ai_chat_tab_management_tool_impl" ]
+  }
+
+  if (!is_android) {
+    sources += [ "ai_chat_rewrite_in_place_session_unittest.cc" ]
+    deps += [
+      "//brave/app:command_ids",
+      "//brave/components/ai_chat/core/browser:test_support",
+      "//chrome/browser/renderer_context_menu",
+      "//third_party/blink/public/common",
+      "//ui/gfx/geometry",
+    ]
   }
 
   if (enable_pdf) {

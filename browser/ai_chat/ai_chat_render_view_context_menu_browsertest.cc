@@ -6,12 +6,14 @@
 #include <memory>
 #include <string>
 
+#include "base/command_line.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
+#include "brave/browser/ai_chat/ai_chat_rewrite_in_place_session.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
@@ -45,6 +47,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -66,6 +69,13 @@ void ExecuteRewriteCommand(RenderViewContextMenu* context_menu) {
   // Calls EngineConsumer::GenerateRewriteSuggestion
   context_menu->ExecuteCommand(IDC_AI_CHAT_CONTEXT_SHORTEN, 0);
   context_menu->Cancel();
+}
+
+EngineConsumer::GenerationResultData CompletionData(const std::string& text) {
+  return EngineConsumer::GenerationResultData(
+      mojom::ConversationEntryEvent::NewCompletionEvent(
+          mojom::CompletionEvent::New(text)),
+      std::nullopt /* model_key */);
 }
 
 class MockConversationHandlerClient : public mojom::ConversationUI {
@@ -172,6 +182,11 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(https_server_.Start());
   }
 
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    InProcessBrowserTest::SetUpCommandLine(command_line);
+    mock_cert_verifier_.SetUpCommandLine(command_line);
+  }
+
   void SetUpInProcessBrowserTestFixture() override {
     InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
     mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
@@ -190,15 +205,19 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
 
   net::EmbeddedTestServer* https_server() { return &https_server_; }
 
-  void TestRewriteInPlace(
+  struct RewriteCallbacks {
+    EngineConsumer::GenerationDataCallback data_callback;
+    EngineConsumer::GenerationCompletedCallback completed_callback;
+  };
+
+  // Selects the text of `element_id`, opens a context menu on it and runs a
+  // rewrite command. Returns the engine's callbacks, to stream the response.
+  RewriteCallbacks RunRewriteCommand(
       content::WebContents* web_contents,
       const std::string& element_id,
-      const std::string& expected_selected_text,
-      const std::vector<std::string>& received_data,
-      base::expected<std::string, mojom::APIError> completed_result,
-      const std::string& expected_updated_text) {
+      const std::string& expected_selected_text) {
     base::RunLoop run_loop;
-    MockEngineConsumer* ai_engine;
+    RewriteCallbacks callbacks;
 
     // Select text in the element and create context menu to execute a rewrite
     // command.
@@ -219,9 +238,11 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
         base::BindLambdaForTesting([&](RenderViewContextMenu* context_menu) {
           context_menu->SetAIEngineForTesting(
               std::make_unique<MockEngineConsumer>());
-          ai_engine = static_cast<MockEngineConsumer*>(
+          auto* ai_engine = static_cast<MockEngineConsumer*>(
               context_menu->GetAIEngineForTesting());
-          // Verify that rewrite is requested
+          // Verify that rewrite is requested. The rewrite session takes the
+          // engine, and gMock verifies this expectation when the session
+          // deletes the engine.
           EXPECT_CALL(*ai_engine, GenerateRewriteSuggestion(_, _, _, _))
               .WillOnce(
                   [&](const std::string& text, mojom::ActionType action_type,
@@ -229,27 +250,7 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
                       EngineConsumer::GenerationCompletedCallback callback) {
                     ASSERT_TRUE(callback);
                     ASSERT_TRUE(data_callback);
-                    for (const auto& data : received_data) {
-                      auto event =
-                          mojom::ConversationEntryEvent::NewCompletionEvent(
-                              mojom::CompletionEvent::New(data));
-                      data_callback.Run(EngineConsumer::GenerationResultData(
-                          std::move(event), std::nullopt /* model_key */));
-                    }
-
-                    if (completed_result.has_value()) {
-                      auto event =
-                          mojom::ConversationEntryEvent::NewCompletionEvent(
-                              mojom::CompletionEvent::New(
-                                  completed_result.value()));
-                      std::move(callback).Run(
-                          base::ok(EngineConsumer::GenerationResultData(
-                              std::move(event), std::nullopt /* model_key */)));
-                    } else {
-                      std::move(callback).Run(
-                          base::unexpected(completed_result.error()));
-                    }
-
+                    callbacks = {std::move(data_callback), std::move(callback)};
                     run_loop.Quit();
                   });
           base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
@@ -262,8 +263,28 @@ class AIChatRenderViewContextMenuBrowserTest : public InProcessBrowserTest {
         ->ShowContextMenuAtPoint(gfx::Point(x, y),
                                  ui::mojom::MenuSourceType::kMouse);
     run_loop.Run();
-    EXPECT_NE(ai_engine, nullptr);
-    testing::Mock::VerifyAndClearExpectations(ai_engine);
+    return callbacks;
+  }
+
+  void TestRewriteInPlace(
+      content::WebContents* web_contents,
+      const std::string& element_id,
+      const std::string& expected_selected_text,
+      const std::vector<std::string>& received_data,
+      base::expected<std::string, mojom::APIError> completed_result,
+      const std::string& expected_updated_text) {
+    auto [data_callback, completed_callback] =
+        RunRewriteCommand(web_contents, element_id, expected_selected_text);
+    for (const auto& data : received_data) {
+      data_callback.Run(CompletionData(data));
+    }
+    if (completed_result.has_value()) {
+      std::move(completed_callback)
+          .Run(base::ok(CompletionData(completed_result.value())));
+    } else {
+      std::move(completed_callback)
+          .Run(base::unexpected(completed_result.error()));
+    }
 
     // Verify that the text is rewritten as expected.
     // NOTE: Replace() is an IPC to the renderer that updates the DOM
@@ -431,6 +452,55 @@ IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
   // Test rewriting contenteditable.
   TestRewriteInPlace(contents, "contenteditable", "I'm contenteditable.",
                      {"OK4"}, "", "OK4");
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
+                       RewriteInPlace_StopsWhenFocusLeavesTargetFrame) {
+  // Mimic user opt-in by setting pref.
+  SetUserOptedIn(GetPrefs(), true);
+
+  GURL url = https_server()->GetURL("a.test", "/rewrite.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  auto* contents = web_contents();
+
+  // Add a cross-site iframe with its own textarea.
+  GURL iframe_url = https_server()->GetURL("b.test", "/rewrite.html");
+  content::TestNavigationObserver iframe_observer(iframe_url);
+  iframe_observer.WatchExistingWebContents();
+  ASSERT_TRUE(content::ExecJs(contents, content::JsReplace(R"(
+      const frame = document.createElement('iframe');
+      frame.src = $1;
+      document.body.appendChild(frame);
+  )",
+                                                           iframe_url)));
+  iframe_observer.Wait();
+  content::RenderFrameHost* iframe =
+      content::ChildFrameAt(contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(iframe);
+  ASSERT_EQ(iframe->GetLastCommittedURL(), iframe_url);
+  ASSERT_TRUE(iframe->IsCrossProcessSubframe());
+
+  auto [data_callback, completed_callback] =
+      RunRewriteCommand(contents, "textarea", "I'm textarea.");
+  data_callback.Run(CompletionData("OK"));
+  EXPECT_EQ("OK", content::EvalJs(contents, "wait_for_text('textarea', 'OK')"));
+
+  // The iframe takes focus before the next chunk arrives.
+  ASSERT_TRUE(
+      content::ExecJs(iframe, "document.getElementById('textarea').focus()"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return contents->GetFocusedFrame() == iframe; }));
+
+  data_callback.Run(CompletionData(" 2"));
+  std::move(completed_callback).Run(base::ok(CompletionData("")));
+  EXPECT_FALSE(AIChatRewriteInPlaceSession::FromWebContents(contents));
+
+  // Neither field received the dropped chunk.
+  content::RunUntilInputProcessed(iframe->GetRenderWidgetHost());
+  content::RunUntilInputProcessed(
+      contents->GetPrimaryMainFrame()->GetRenderWidgetHost());
+  EXPECT_EQ("I'm textarea.", content::EvalJs(iframe, "get_text('textarea')"));
+  EXPECT_EQ("OK", content::EvalJs(contents, "get_text('textarea')"));
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatRenderViewContextMenuBrowserTest,
