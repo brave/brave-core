@@ -131,6 +131,16 @@ such as `Array.prototype.forEach`. Each of these runs page script in the middle
 of Brave's script. That page script can change what Brave's script does, or
 remove the frame and destroy the native objects that are running the script.
 
+Safe builtins make main-world code harder to subvert, but they don't make it
+trusted. Treat all code running in the main world, including Brave's, as
+untrusted, and treat everything it sends to native code as untrusted input. Keep
+main-world code to a thin shim. Run any non-trivial logic in an isolated
+environment, ideally an isolated world or otherwise something like a web worker,
+and communicate with it through `postMessage()` using serialized data only.
+Everything MUST be passed by copy: NEVER share objects or functions by reference
+between the main world and the isolated environment, and NEVER use the
+`postMessage()` transfer list.
+
 The safe builtins for a context are copied from its globals the first time any
 caller uses them in that context. A feature that uses
 `LoadScriptWithSafeBuiltins()` MUST call it from `DidCreateScriptContext()` for
