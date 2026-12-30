@@ -28,8 +28,8 @@ substitutions:
     regex:
       re_pattern:
         '(public void onActivityStateChange\(Activity activity, int
-        newState\)\s+\{\n\s+if \(newState == ActivityState\.STOPPED &&
-        mExitFullscreenOnStop\)\s+\{)'
+        newState\)\s+\{\s+if \(newState ==
+        ActivityState\.STOPPED\s+&&\s+mExitFullscreenOnStop\b[^{]*\)\s+\{)'
       replace: |-
         \1
                     if (BraveFullscreenHtmlApiHandlerBase.class.cast(FullscreenHtmlApiHandlerBase.this)
