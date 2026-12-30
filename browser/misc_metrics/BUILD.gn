@@ -5,7 +5,6 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
-import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//extensions/buildflags/buildflags.gni")
 
 source_set("misc_metrics") {
@@ -256,11 +255,6 @@ source_set("browser_tests") {
     "fingerprint_frequency_metrics_browsertest.cc",
   ]
 
-  # The web3 proxy is only injected alongside a wallet provider.
-  if (enable_brave_wallet) {
-    sources += [ "web3_metrics_browsertest.cc" ]
-  }
-
   if (!is_android) {
     sources += [ "vertical_tab_metrics_browsertest.cc" ]
   }
@@ -272,7 +266,6 @@ source_set("browser_tests") {
     "//brave/browser/misc_metrics",
     "//brave/browser/misc_metrics:misc_metrics_impl",
     "//brave/browser/ui:brave_tab_prefs",
-    "//brave/components/constants",
     "//brave/components/misc_metrics",
     "//chrome/browser:browser_process",
     "//chrome/browser/page_load_metrics",
@@ -294,14 +287,6 @@ source_set("browser_tests") {
     deps += [
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui:browser_window_header",
-    ]
-  }
-
-  if (enable_brave_wallet) {
-    deps += [
-      "//brave/browser/brave_wallet",
-      "//brave/components/brave_wallet/browser",
-      "//brave/components/brave_wallet/browser:test_support",
     ]
   }
 

@@ -121,10 +121,6 @@ serp_metrics::SerpMetricsP3A* ProcessMiscMetrics::serp_metrics_p3a() {
   return serp_metrics_p3a_.get();
 }
 
-Web3Metrics& ProcessMiscMetrics::web3_metrics() {
-  return web3_metrics_;
-}
-
 void ProcessMiscMetrics::ReportSimpleMetrics() {
   UMA_HISTOGRAM_BOOLEAN(kWidevineEnabledHistogramName,
                         local_state_->GetBoolean(kWidevineEnabled));

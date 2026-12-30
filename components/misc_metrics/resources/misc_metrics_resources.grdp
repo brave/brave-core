@@ -9,7 +9,4 @@ You can obtain one at https://mozilla.org/MPL/2.0/.
   <include name="IDR_MISC_METRICS_FINGERPRINT_STABILITY_JS"
            file="../misc_metrics/resources/fingerprint_stability.js"
            type="BINDATA" />
-  <include name="IDR_MISC_METRICS_WEB3_INSTALL_PROXY_JS"
-           file="../misc_metrics/resources/web3_metrics_install_proxy.js"
-           type="BINDATA" />
 </grit-part>
