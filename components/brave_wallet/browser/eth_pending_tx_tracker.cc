@@ -107,7 +107,8 @@ bool EthPendingTxTracker::IsNonceTaken(const EthTxMeta& meta) {
   for (const auto& confirmed_transaction : confirmed_transactions) {
     auto* eth_confirmed_transaction =
         static_cast<EthTxMeta*>(confirmed_transaction.get());
-    if (eth_confirmed_transaction->tx()->nonce() == meta.tx()->nonce() &&
+    if (eth_confirmed_transaction->from()->address == meta.from()->address &&
+        eth_confirmed_transaction->tx()->nonce() == meta.tx()->nonce() &&
         eth_confirmed_transaction->id() != meta.id()) {
       return true;
     }
