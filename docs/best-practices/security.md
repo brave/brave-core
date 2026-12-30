@@ -125,11 +125,12 @@ anything that implicitly calls code that could be overridden by the page.**
 
 Privileged JavaScript is any script Brave injects that holds native callbacks or
 provider objects, or whose behavior Brave depends on. The main world is shared
-with the page. The page can replace globals such as `Object` and `Array`, add
-getters and setters to `window` and to builtin prototypes, and replace methods
-such as `Array.prototype.forEach`. Each of these runs page script in the middle
-of Brave's script. That page script can change what Brave's script does, or
-remove the frame and destroy the native objects that are running the script.
+with the page, so this script is exposed to prototype pollution. The page can
+replace globals such as `Object` and `Array`, add getters and setters to
+`window` and to builtin prototypes, and replace methods such as
+`Array.prototype.forEach`. Each of these runs page script in the middle of
+Brave's script. That page script can change what Brave's script does, or remove
+the frame and destroy the native objects that are running the script.
 
 Safe builtins make main-world code harder to subvert, but they don't make it
 trusted. Treat all code running in the main world, including Brave's, as
