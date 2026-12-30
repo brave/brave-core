@@ -61,9 +61,9 @@ public abstract class BraveFullscreenHtmlApiHandlerPictureInPictureTestBase {
     @Mock private TabBrowserControlsConstraintsHelper mTabBrowserControlsConstraintsHelper;
     @Mock private Tab mTab;
     @Mock private WebContents mWebContents;
-    @Mock private ContentView mContentView;
 
     private TestActivity mActivity;
+    private ContentView mContentView;
     private FullscreenHtmlApiHandlerBase mHandler;
     private SettableNonNullObservableSupplier<Boolean> mAreControlsHidden;
 
@@ -111,6 +111,7 @@ public abstract class BraveFullscreenHtmlApiHandlerPictureInPictureTestBase {
     @Before
     public void setUp() {
         mActivity = Robolectric.buildActivity(TestActivity.class).setup().get();
+        mContentView = ContentView.createContentView(mActivity, /* webContents= */ null);
         doReturn(new UserDataHost()).when(mTab).getUserDataHost();
         doReturn(true).when(mTab).isUserInteractable();
         mAreControlsHidden = ObservableSuppliers.createNonNull(false);
