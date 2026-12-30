@@ -102,7 +102,7 @@ class BraveVpnNativeWorker {
                            jlong session_end_time_ms);
 
  private:
-  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_vpn_native_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef<> weak_java_brave_vpn_native_worker_;
   base::WeakPtrFactory<BraveVpnNativeWorker> weak_factory_;
 };
 }  // namespace android

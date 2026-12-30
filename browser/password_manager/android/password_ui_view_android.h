@@ -168,7 +168,7 @@ class PasswordUiViewAndroid
       credential_provider_for_testing_ = nullptr;
 
   // Java side of UI controller.
-  jni_zero::ScopedJavaGlobalWeakRef weak_java_ui_controller_;
+  jni_zero::ScopedJavaGlobalWeakRef<> weak_java_ui_controller_;
 
   // Used to open the view/edit/delete UI.
   std::unique_ptr<CredentialEditBridge> credential_edit_bridge_;

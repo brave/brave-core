@@ -46,7 +46,7 @@ class BraveSyncDevicesAndroid : public syncer::DeviceInfoTracker::Observer {
                           syncer::DeviceInfoTracker::Observer>
       device_info_tracker_observer_{this};
 
-  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_sync_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef<> weak_java_brave_sync_worker_;
   raw_ptr<Profile> profile_ = nullptr;
 };
 

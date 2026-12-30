@@ -258,7 +258,7 @@ class BraveRewardsNativeWorker
 
   void OnGetAdsAccountStatement(brave_ads::mojom::StatementInfoPtr statement);
 
-  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_rewards_native_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef<> weak_java_brave_rewards_native_worker_;
   raw_ptr<brave_rewards::RewardsService> brave_rewards_service_ = nullptr;
   raw_ptr<brave_adaptive_captcha::BraveAdaptiveCaptchaService>
       adaptive_captcha_service_ = nullptr;

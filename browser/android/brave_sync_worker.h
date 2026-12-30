@@ -68,7 +68,7 @@ class BraveSyncWorker : public syncer::SyncServiceObserver {
   void SetEncryptionPassphrase(syncer::SyncService* service);
   void SetDecryptionPassphrase(syncer::SyncService* service);
 
-  jni_zero::ScopedJavaGlobalWeakRef weak_java_brave_sync_worker_;
+  jni_zero::ScopedJavaGlobalWeakRef<> weak_java_brave_sync_worker_;
   raw_ptr<Profile> profile_ = nullptr;
 
   std::string passphrase_;
