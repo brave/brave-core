@@ -85,6 +85,7 @@ source_set("browser_tests") {
     "//base/test:test_support",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/components/sidebar/buildflags",
+    "//brave/components/sidebar/common",
     "//chrome/browser/ui:browser_init_state",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui/browser_window",
@@ -108,7 +109,6 @@ source_set("browser_tests") {
     deps += [
       "//brave/browser/ui/sidebar",
       "//brave/components/sidebar/browser",
-      "//brave/components/sidebar/common",
     ]
   }
 }

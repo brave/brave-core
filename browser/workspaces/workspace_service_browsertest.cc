@@ -21,6 +21,7 @@
 #include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/browser/workspaces/workspace_session_utils.h"
 #include "brave/components/sidebar/buildflags/buildflags.h"
+#include "brave/components/sidebar/common/features.h"
 #include "chrome/browser/ui/browser_init_state.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -53,7 +54,6 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
 #include "brave/components/sidebar/browser/sidebar_service.h"
-#include "brave/components/sidebar/common/features.h"
 #endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 // Covers the behaviour a workspace switch has to get right: tabs are never
