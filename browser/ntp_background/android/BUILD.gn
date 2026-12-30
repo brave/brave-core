@@ -86,3 +86,19 @@ android_resources("java_resources") {
 generate_jni("jni_headers") {
   sources = [ "java/src/org/chromium/chrome/browser/ntp_background_images/NTPBackgroundImagesBridge.java" ]
 }
+
+robolectric_library("junit") {
+  resources_package = "org.chromium.chrome.browser.settings"
+  sources = [
+    "javatests/src/org/chromium/chrome/browser/ntp_background_images/model/SponsoredTabTest.java",
+    "javatests/src/org/chromium/chrome/browser/settings/BraveSolidColorGridPreferenceTest.java",
+    "javatests/src/org/chromium/chrome/browser/util/ImageUtilsTest.java",
+  ]
+
+  deps = [
+    ":java",
+    ":java_resources",
+    "//base:base_java",
+    "//chrome/android/junit:chrome_junit_tests_helper",
+  ]
+}
