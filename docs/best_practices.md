@@ -18,7 +18,7 @@ section links to a detailed document.
   classes
 - **[Security](./best-practices/security.md)** - Security-sensitive code: trust
   boundaries, untrusted input and IPC, privileged operations, blocking
-  connections
+  connections, safe builtins for privileged main-world JavaScript
 - **[C++ Coding Standards](./best-practices/coding-standards.md)** - IWYU,
   naming conventions, CHECK vs DCHECK, style, comments, logging
 - **[C++ Memory, Lifetime & Threading](./best-practices/coding-standards-memory.md)** -

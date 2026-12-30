@@ -112,3 +112,98 @@ headers, so WebUI served through it may need a `chromium_src` override or patch
 (for example, an `OverrideConnectionAllowlist()` modeled on
 `OverrideCrossOriginOpenerPolicy()`) before it can send `Connection-Allowlist`.
 The absence of this API is not a reason to violate this best-practice.
+
+<a id="SEC-003"></a>
+
+## ✅ Run Privileged Main-World JavaScript With Safe Builtins
+
+**Privileged JavaScript that Brave runs in a page's main world MUST run with the
+safe builtins: through `brave::LoadScriptWithSafeBuiltins()` on desktop and
+Android, or with `window.__gSafeBuiltins` on iOS. The script MUST use `$Object`,
+`$Function`, and `$Array` instead of the page's builtins, and it MUST NOT do
+anything that implicitly calls code the page controls.**
+
+Privileged JavaScript is any script Brave injects that holds native callbacks or
+provider objects, or whose behavior Brave depends on. The main world is shared
+with the page. The page can replace globals such as `Object` and `Array`, add
+getters and setters to `window` and to builtin prototypes, and replace methods
+such as `Array.prototype.forEach`. Each of these runs page script in the middle
+of Brave's script. That page script can change what Brave's script does, or
+remove the frame and destroy the native objects that are running the script.
+
+The safe builtins for a context are copied from its globals the first time any
+caller uses them in that context. A feature that uses
+`LoadScriptWithSafeBuiltins()` MUST call it from `DidCreateScriptContext()` for
+the main world, before any page script can run. NEVER call it from
+`DidClearWindowObject()`. That also runs when a new document reuses an existing
+window, after page script may have changed the builtins.
+
+```cpp
+// ❌ WRONG - can run after page script has changed the builtins
+void MyRenderFrameObserver::DidClearWindowObject() {
+  brave::LoadScriptWithSafeBuiltins(render_frame()->GetWebFrame(), kScript);
+}
+
+// ✅ CORRECT - runs before any page script in the new context
+void MyRenderFrameObserver::DidCreateScriptContext(
+    v8::Local<v8::Context> context,
+    int32_t world_id) {
+  if (world_id != content::ISOLATED_WORLD_ID_GLOBAL) {
+    return;
+  }
+  brave::LoadScriptWithSafeBuiltins(render_frame()->GetWebFrame(), kScript);
+}
+```
+
+The safe builtins only stop the page from replacing the methods they wrap. NEVER
+do any of the following in privileged main-world script, because each one can
+run page script:
+
+- Reading globals other than the safe builtins, such as `Object`, `Reflect`,
+  `Proxy`, `JSON`, or `window.foo`.
+- Calling methods through a prototype, such as `array.forEach()`, `fn.call()`,
+  or `string.split()`.
+- Using array or argument spread, `for...of`, or array destructuring, which use
+  the array iterator. Object spread runs getters.
+- Passing an object literal to a builtin that reads optional fields, such as a
+  property descriptor. Missing fields are looked up on `Object.prototype`, so
+  create the object with `__proto__: null`.
+- Reading properties of objects the page can reach, such as `window` or an
+  event, or any property that isn't an own data property. The lookup can run a
+  getter or a proxy trap.
+- Writing a property that isn't already an own data property, including array
+  elements and `$Array.push()`. The write can run a setter on the prototype
+  chain. Use `$Object.defineProperty()` or objects created with
+  `__proto__: null`.
+- Converting objects to strings or numbers, for example in template literals,
+  `+`, `==`, or `$Array.join()`. This calls `toString`, `valueOf`, or
+  `Symbol.toPrimitive`.
+- Using `instanceof`, which calls `Symbol.hasInstance`, or Promises and `await`,
+  which call `then`.
+- Using wrapped methods that make their own implicit calls: `$Array.map()`,
+  `filter()`, `slice()`, `splice()`, and `concat()` read `constructor` from the
+  array, and `$Object.assign()` runs getters and setters.
+
+In `LoadScriptWithSafeBuiltins()` scripts, prototype methods take the receiver
+as the first argument. The iOS copies use a different calling convention.
+
+```js
+// ❌ WRONG - each line runs code the page controls
+names.forEach(function (name) {})
+var desc = Object.getOwnPropertyDescriptor(window, name)
+Object.defineProperty(window, name, { configurable: true, get: getter })
+return Reflect.apply(...arguments)
+
+// ✅ CORRECT
+$Array.forEach(names, function (name) {})
+var desc = $Object.getOwnPropertyDescriptor(window, name)
+$Object.defineProperty(window, name, {
+  __proto__: null,
+  configurable: true,
+  get: getter,
+})
+return $Function.apply(target, thisArg, args)
+```
+
+If the script needs a builtin or method the safe builtins don't provide, add it
+to the safe builtins. NEVER fall back to the page's version.
