@@ -606,10 +606,17 @@ if (is_android) {
 
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.fullscreen") {
-    sources = [ "src/org/chromium/chrome/browser/fullscreen/BraveFullscreenHtmlApiHandlerBaseTest.java" ]
+    sources = [
+      "src/org/chromium/chrome/browser/fullscreen/BraveFullscreenHtmlApiHandlerBaseTest.java",
+      "src/org/chromium/chrome/browser/fullscreen/BraveFullscreenHtmlApiHandlerCompatTest.java",
+      "src/org/chromium/chrome/browser/fullscreen/BraveFullscreenHtmlApiHandlerLegacyTest.java",
+      "src/org/chromium/chrome/browser/fullscreen/BraveFullscreenHtmlApiHandlerPictureInPictureTestBase.java",
+    ]
 
     deps = [
+      "//base:base_java",
       "//brave/browser/media/android:java",
+      "//chrome/android:chrome_java",
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/fullscreen/android:java",
       "//content/public/android:content_java",
