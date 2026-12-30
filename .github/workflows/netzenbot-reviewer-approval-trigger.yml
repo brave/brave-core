@@ -1,0 +1,20 @@
+name: netzenbot-reviewer approval trigger
+
+# Starts the "netzenbot-reviewer approval" workflow, which posts the status. It runs on pushes as
+# well as reviews so a new commit gets a status saying why it can't merge yet, instead of none.
+# Fork pull requests get a read-only token here, so the status is posted from a workflow_run
+# workflow, which gets a token that can write statuses.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Trigger the netzenbot-reviewer approval status
+        run: echo "Pull request ${{ github.event.pull_request.number }} at ${{ github.event.pull_request.head.sha }}"

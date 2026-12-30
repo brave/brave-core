@@ -1,21 +1,26 @@
 name: netzenbot-reviewer approval
 
 # netzenbot-reviewer has read access only, so its approvals don't count toward required reviews and
-# its "Request changes" blocks nothing. This job turns its latest review into a status check that can
-# be made required: the check passes only when that review approves the pull request's head commit.
+# its "Request changes" blocks nothing. This posts its latest review as the netzenbot-reviewer-approval
+# commit status on the pull request's head commit, so the status can be made required:
 #
-# It runs on review events only, so a push leaves the new head commit without this check, and the
-# pull request waits until netzenbot-reviewer reviews that commit. The job only reads the pull
-# request's reviews, so the read-only token that fork pull requests get is enough.
+#   success  netzenbot-reviewer approved the head commit
+#   failure  netzenbot-reviewer requested changes on the head commit
+#   pending  anything else: no review yet, a review of an older commit, or a dismissed review
+#
+# An approval of an older commit stays visible on the pull request, so the pending description says
+# which commit was approved and that the newer commits still need a review.
 on:
-  pull_request_review:
-    types: [submitted, dismissed]
+  workflow_run:
+    workflows: [netzenbot-reviewer approval trigger]
+    types: [completed]
 
 permissions:
   pull-requests: read
+  statuses: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
@@ -23,33 +28,55 @@ jobs:
     runs-on: ubuntu-slim
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      PR_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
       REVIEWER: netzenbot-reviewer
+      CONTEXT: netzenbot-reviewer-approval
     steps:
-      - name: Check that netzenbot-reviewer approved the head commit
+      - name: Post netzenbot-reviewer's verdict on the head commit
         run: |
           shopt -s inherit_errexit
           set -eEo pipefail
 
-          status() { echo "::${1:?}::${2:?}"; echo "$2" >>"${GITHUB_STEP_SUMMARY:?}"; }
-
-          # Reviews are listed oldest first. Comment-only reviews don't change the verdict.
-          reviews="$(gh api --paginate "repos/${GITHUB_REPOSITORY:?}/pulls/${PR_NUMBER:?}/reviews" \
-              -q '.[]|select(.user.login == $ENV.REVIEWER and .state != "COMMENTED")|"\(.state) \(.commit_id)"')"
-          latest="$(tail -n1 <<<"$reviews")"
-          state="${latest%% *}"
-          commit_id="${latest#* }"
-
-          if [[ -z "$latest" ]]; then
-              status error "No review from $REVIEWER yet"
-              exit 1
-          elif [[ "$commit_id" != "${PR_SHA:?}" ]]; then
-              status error "The latest review from $REVIEWER ($state) is for ${commit_id:0:10}, not the head commit ${PR_SHA:0:10}"
-              exit 1
-          elif [[ "$state" != APPROVED ]]; then
-              status error "The latest review from $REVIEWER is $state"
-              exit 1
+          if [[ -z "${HEAD_OWNER:-}" || -z "${HEAD_BRANCH:-}" ]]; then
+              echo "::notice::The head repository is gone, nothing to do"
+              exit 0
           fi
 
-          status notice "$REVIEWER approved ${PR_SHA:0:10}"
+          prs="$(gh api "repos/${GITHUB_REPOSITORY:?}/pulls?state=open&head=${HEAD_OWNER}:${HEAD_BRANCH}" \
+              -q '.[]|"\(.number) \(.head.sha) \(.html_url)"')"
+          if [[ -z "$prs" ]]; then
+              echo "::notice::No open pull request for ${HEAD_OWNER}:${HEAD_BRANCH}"
+              exit 0
+          fi
+
+          while read -r pr head_sha pr_url; do
+              # Reviews are listed oldest first. Comment-only reviews don't change the verdict.
+              latest="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/reviews" \
+                  -q '.[]|select(.user.login == $ENV.REVIEWER and .state != "COMMENTED")|"\(.state) \(.commit_id) \(.html_url)"' \
+                  |tail -n1)"
+              state="" commit_id="" review_url=""
+              [[ -z "$latest" ]] || read -r state commit_id review_url <<<"$latest"
+
+              head="${head_sha:0:7}"
+              reviewed="${commit_id:0:7}"
+              if [[ -z "$state" ]]; then
+                  result=pending description="Waiting for a review from $REVIEWER"
+              elif [[ "$state" == DISMISSED ]]; then
+                  result=pending description="The review from $REVIEWER was dismissed. Waiting for a new review of $head"
+              elif [[ "$commit_id" != "$head_sha" && "$state" == APPROVED ]]; then
+                  result=pending description="$REVIEWER approved $reviewed, not the latest commit $head. The new commits need its review"
+              elif [[ "$commit_id" != "$head_sha" ]]; then
+                  result=pending description="$REVIEWER requested changes on $reviewed. Waiting for its review of the latest commit $head"
+              elif [[ "$state" == APPROVED ]]; then
+                  result=success description="Approved by $REVIEWER at $head"
+              else
+                  result=failure description="$REVIEWER requested changes on $head"
+              fi
+
+              echo "::notice::#${pr}: ${result}: ${description}"
+              echo "#${pr}: ${result}: ${description}" >>"${GITHUB_STEP_SUMMARY:?}"
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${head_sha}" \
+                  -f state="$result" -f context="$CONTEXT" -f description="$description" \
+                  -f target_url="${review_url:-$pr_url}" >/dev/null
+          done <<<"$prs"
