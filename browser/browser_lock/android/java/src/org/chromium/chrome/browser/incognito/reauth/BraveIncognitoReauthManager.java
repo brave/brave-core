@@ -5,9 +5,8 @@
 
 package org.chromium.chrome.browser.incognito.reauth;
 
-import android.app.Activity;
-
 import androidx.annotation.VisibleForTesting;
+import androidx.fragment.app.FragmentActivity;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.device_reauth.ReauthenticatorBridge;
@@ -28,7 +27,7 @@ import org.chromium.chrome.browser.profiles.Profile;
 public class BraveIncognitoReauthManager extends IncognitoReauthManager {
     private boolean mFlowInProgress;
 
-    public BraveIncognitoReauthManager(Activity activity, Profile profile) {
+    public BraveIncognitoReauthManager(FragmentActivity activity, Profile profile) {
         super(activity, profile);
     }
 

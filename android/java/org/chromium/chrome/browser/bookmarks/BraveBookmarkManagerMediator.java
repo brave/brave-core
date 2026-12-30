@@ -18,7 +18,7 @@ import android.os.Build;
 import android.os.Environment;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.LifecycleOwner;
+import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
 
@@ -67,8 +67,7 @@ class BraveBookmarkManagerMediator extends BookmarkManagerMediator
     private static final String IMPORTED_BOOKMARKS_TEMP_FILENAME = "ImportedBookmarks";
 
     BraveBookmarkManagerMediator(
-            Activity activity,
-            LifecycleOwner lifecycleOwner,
+            FragmentActivity activity,
             ModalDialogManager modalDialogManager,
             BookmarkModel bookmarkModel,
             BookmarkOpener bookmarkOpener,
@@ -94,7 +93,6 @@ class BraveBookmarkManagerMediator extends BookmarkManagerMediator
             Clipboard clipboard) {
         super(
                 activity,
-                lifecycleOwner,
                 modalDialogManager,
                 bookmarkModel,
                 bookmarkOpener,

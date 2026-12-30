@@ -17,6 +17,7 @@ import android.view.WindowManager;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.VisibleForTesting;
+import androidx.fragment.app.FragmentActivity;
 
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationState;
@@ -517,7 +518,9 @@ public class BraveBrowserLockManager implements ApplicationStatus.ActivityStateL
             return; // No profiles, bail out.
         }
         Profile profile = profiles.get(0);
-        IncognitoReauthManager reauthManager = new BraveIncognitoReauthManager(activity, profile);
+        // The biometric prompt needs a FragmentActivity.
+        IncognitoReauthManager reauthManager =
+                new BraveIncognitoReauthManager((FragmentActivity) activity, profile);
         BraveBrowserLockCoordinator coordinator = createCoordinator(activity, reauthManager);
         mActiveLocks.put(activity, new ActiveLock(coordinator, reauthManager));
         dismissModalDialogsIfPresent(activity);

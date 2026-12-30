@@ -27,7 +27,7 @@ import android.view.ViewGroup;
 import android.widget.RadioGroup;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.LifecycleOwner;
+import androidx.fragment.app.FragmentActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceViewHolder;
@@ -2019,7 +2019,7 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/bookmarks/BookmarkManagerCoordinator",
                         "org/chromium/chrome/browser/bookmarks/BraveBookmarkManagerCoordinator",
                         WindowAndroid.class,
-                        Activity.class,
+                        FragmentActivity.class,
                         boolean.class,
                         SnackbarManager.class,
                         Supplier.class,
@@ -2037,8 +2037,7 @@ public class BytecodeTest {
                 constructorsMatch(
                         "org/chromium/chrome/browser/bookmarks/BookmarkManagerMediator",
                         "org/chromium/chrome/browser/bookmarks/BraveBookmarkManagerMediator",
-                        Activity.class,
-                        LifecycleOwner.class,
+                        FragmentActivity.class,
                         ModalDialogManager.class,
                         BookmarkModel.class,
                         BookmarkOpener.class,
@@ -2082,7 +2081,7 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/bookmarks/BookmarkPage",
                         "org/chromium/chrome/browser/bookmarks/BraveBookmarkPage",
                         WindowAndroid.class,
-                        Activity.class,
+                        FragmentActivity.class,
                         SnackbarManager.class,
                         Supplier.class,
                         ActivityResultTracker.class,
