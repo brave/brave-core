@@ -25,8 +25,8 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
-#include "base/task/single_thread_task_runner.h"
 #include "base/test/gmock_callback_support.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
@@ -535,8 +535,10 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
 class BraveAdsTabHelperPinnedRetryDelayTest : public BraveAdsTabHelperTest {
  public:
   BraveAdsTabHelperPinnedRetryDelayTest() {
+    // Never fires during a test, so a pending retry can be inspected without
+    // racing the clock.
     scoped_feature_list_.InitAndEnableFeatureWithParameters(
-        kOrderFetcherFeature, {{"order_fetch_retry_initial_delay", "100ms"}});
+        kOrderFetcherFeature, {{"order_fetch_retry_initial_delay", "1h"}});
   }
 };
 
@@ -2478,30 +2480,20 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperPinnedRetryDelayTest,
   std::move(first_page_callback).Run(std::move(mojom_order_patterns));
   EXPECT_TRUE(retry_scheduled_test_future.Wait());
 
-  // Queued after the mock's reply, so waiting on it confirms the retry is
-  // scheduled before navigating away.
-  base::test::TestFuture<void> mojo_reply_delivered_test_future;
-  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, mojo_reply_delivered_test_future.GetCallback());
-  EXPECT_TRUE(mojo_reply_delivered_test_future.Wait());
+  AdsTabHelper* const ads_tab_helper = AdsTabHelper::From(
+      tabs::TabInterface::GetFromContents(GetActiveWebContents()));
+  ASSERT_TRUE(ads_tab_helper);
+  ASSERT_TRUE(base::test::RunUntil([ads_tab_helper]() {
+    return ads_tab_helper->IsOrderFetchRetryTimerRunningForTesting();
+  }));
   ::testing::Mock::VerifyAndClearExpectations(&order_extractor);
-
-  // Falls back to this for any later call, since gmock matches the most
-  // recently declared expectation first, with no gap in between.
-  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns).Times(0);
 
   // Act: navigate to a page order extraction is never allowed for, while
   // the first page's retry timer is still pending.
   SimulateHttpStatusCodePage(net::HTTP_NOT_FOUND);
 
-  // Assert: wait past the pinned delay so a cancelled retry would already
-  // have fired; the MaybeGetOrderPatterns Times(0) expectation covers it.
-  base::test::TestFuture<void> delay_elapsed_test_future;
-  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, delay_elapsed_test_future.GetCallback(),
-      base::Milliseconds(500));
-  EXPECT_TRUE(delay_elapsed_test_future.Wait(
-      base::RunLoop::Type::kNestableTasksAllowed));
+  // Assert
+  EXPECT_FALSE(ads_tab_helper->IsOrderFetchRetryTimerRunningForTesting());
 }
 
 IN_PROC_BROWSER_TEST_F(
