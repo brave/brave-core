@@ -5,12 +5,15 @@
 
 #include "chrome/browser/permissions/permission_manager_factory.h"
 
-#include "brave/browser/geolocation/brave_geolocation_permission_context_delegate.h"
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
 #include "brave/browser/permissions/permission_lifetime_manager_factory.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/permissions/contexts/brave_google_sign_in_permission_context.h"
 #include "brave/components/permissions/contexts/brave_open_ai_chat_permission_context.h"
 #include "brave/components/permissions/permission_lifetime_manager.h"
+#include "chrome/browser/profiles/profile.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "components/permissions/features.h"
 #include "components/permissions/permission_manager.h"
 
@@ -18,23 +21,11 @@
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #endif
 
-#define GeolocationPermissionContextDelegate \
-  BraveGeolocationPermissionContextDelegate
+namespace {
 
-#define BuildServiceInstanceForBrowserContext \
-  BuildServiceInstanceForBrowserContext_ChromiumImpl
-
-#include <chrome/browser/permissions/permission_manager_factory.cc>
-
-#undef GeolocationPermissionContextDelegate
-#undef BuildServiceInstanceForBrowserContext
-
-std::unique_ptr<KeyedService>
-PermissionManagerFactory::BuildServiceInstanceForBrowserContext(
-    content::BrowserContext* context) const {
-  Profile* profile = Profile::FromBrowserContext(context);
-  auto permission_contexts = CreatePermissionContexts(profile);
-
+void AddBravePermissionContexts(
+    Profile* profile,
+    permissions::PermissionManager::PermissionContextMap& permission_contexts) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   permission_contexts[ContentSettingsType::BRAVE_ETHEREUM] =
       std::make_unique<permissions::BraveWalletPermissionContext>(
@@ -63,7 +54,8 @@ PermissionManagerFactory::BuildServiceInstanceForBrowserContext(
       permission_context.second->SetPermissionLifetimeManagerFactory(factory);
     }
   }
-
-  return std::make_unique<permissions::PermissionManager>(
-      profile, std::move(permission_contexts));
 }
+
+}  // namespace
+
+#include <chrome/browser/permissions/permission_manager_factory.cc>

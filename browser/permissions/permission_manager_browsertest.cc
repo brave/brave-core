@@ -419,7 +419,7 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, GetCanonicalOrigin) {
 
       EXPECT_EQ(origin->GetURL(),
                 permissions::PermissionUtil::GetCanonicalOrigin(
-                    test_case.type, origin->GetURL(),
+                    *browser()->GetProfile(), test_case.type, origin->GetURL(),
                     GetLastCommitedOrigin().GetURL()))
           << "GetCanonicalOrigin should return requesting_origin for Ethereum "
              "permission.";

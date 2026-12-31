@@ -128,9 +128,11 @@ PermissionType PermissionUtil::ContentSettingsTypeToPermissionType(
   }
 }
 
-GURL PermissionUtil::GetCanonicalOrigin(ContentSettingsType permission,
-                                        const GURL& requesting_origin,
-                                        const GURL& embedding_origin) {
+GURL PermissionUtil::GetCanonicalOrigin(
+    content::BrowserContext& browser_context,
+    ContentSettingsType permission,
+    const GURL& requesting_origin,
+    const GURL& embedding_origin) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   // Use requesting_origin which will have the account identifier info.
   if (permission == ContentSettingsType::BRAVE_ETHEREUM ||
@@ -142,7 +144,7 @@ GURL PermissionUtil::GetCanonicalOrigin(ContentSettingsType permission,
 #endif
 
   return PermissionUtil_ChromiumImpl::GetCanonicalOrigin(
-      permission, requesting_origin, embedding_origin);
+      browser_context, permission, requesting_origin, embedding_origin);
 }
 
 // static

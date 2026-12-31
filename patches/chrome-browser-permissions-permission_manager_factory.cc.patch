@@ -1,0 +1,29 @@
+diff --git a/chrome/browser/permissions/permission_manager_factory.cc b/chrome/browser/permissions/permission_manager_factory.cc
+index 68e5020d07c1b3f33d6794a8c55e4c7ddaf82031..376ebe525b6f11354ac3f6bb7552a09dbba0ad2a 100644
+--- a/chrome/browser/permissions/permission_manager_factory.cc
++++ b/chrome/browser/permissions/permission_manager_factory.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/permissions/permission_manager_factory.h"
+ 
++#include "brave/browser/geolocation/brave_geolocation_permission_context_delegate.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+ #include "chrome/browser/background_fetch/background_fetch_permission_context.h"
+@@ -90,7 +91,7 @@ permissions::PermissionManager::PermissionContextMap CreatePermissionContexts(
+       std::make_unique<GeolocationPermissionContextDelegateAndroid>(profile);
+ #else
+   delegates.geolocation_permission_context_delegate =
+-      std::make_unique<GeolocationPermissionContextDelegate>(profile);
++      std::make_unique<BraveGeolocationPermissionContextDelegate>(profile);
+ #endif  // BUILDFLAG(IS_ANDROID)
+ #if BUILDFLAG(OS_LEVEL_GEOLOCATION_PERMISSION_SUPPORTED)
+   if (features::IsOsLevelGeolocationPermissionSupportEnabled()) {
+@@ -209,6 +210,7 @@ permissions::PermissionManager::PermissionContextMap CreatePermissionContexts(
+   permission_contexts[ContentSettingsType::WEB_PRINTING] =
+       std::make_unique<WebPrintingPermissionContext>(profile);
+ #endif  // BUILDFLAG(IS_CHROMEOS) && BUILDFLAG(USE_CUPS)
++  AddBravePermissionContexts(profile, permission_contexts);
+ 
+   return permission_contexts;
+ }

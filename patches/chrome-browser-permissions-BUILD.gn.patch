@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/permissions/BUILD.gn b/chrome/browser/permissions/BUILD.gn
-index f5a3beda6054f701025d008728a8eda872bfb996..54ca9aa8d2539d410f108b67b9a22a6f3759762f 100644
+index 1a36c060b5ad8b3bfc8d89c3402dd448a9d7385b..30128317dd64b0e9ebe66420c247abc5a801045b 100644
 --- a/chrome/browser/permissions/BUILD.gn
 +++ b/chrome/browser/permissions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,11 +10,14 @@ index f5a3beda6054f701025d008728a8eda872bfb996..54ca9aa8d2539d410f108b67b9a22a6f
  import("//build/config/ui.gni")
  import("//components/safe_browsing/buildflags.gni")
  import("//device/vr/buildflags/buildflags.gni")
-@@ -215,6 +216,13 @@ source_set("permissions") {
+@@ -219,6 +220,16 @@ source_set("permissions") {
        "prediction_service/contextual_notification_permission_ui_selector.h",
      ]
    }
-+  deps += [ "//brave/components/brave_wallet/common/buildflags" ]
++  deps += [
++    "//brave/browser/geolocation",
++    "//brave/components/brave_wallet/common/buildflags",
++  ]
 +  if (enable_brave_wallet) {
 +    deps += [
 +      "//brave/components/brave_wallet/common",

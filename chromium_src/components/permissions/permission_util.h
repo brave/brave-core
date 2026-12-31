@@ -22,7 +22,8 @@ class PermissionUtil : public PermissionUtil_ChromiumImpl {
   static blink::PermissionType ContentSettingsTypeToPermissionType(
       ContentSettingsType permission);
 
-  static GURL GetCanonicalOrigin(ContentSettingsType permission,
+  static GURL GetCanonicalOrigin(content::BrowserContext& browser_context,
+                                 ContentSettingsType permission,
                                  const GURL& requesting_origin,
                                  const GURL& embedding_origin);
 

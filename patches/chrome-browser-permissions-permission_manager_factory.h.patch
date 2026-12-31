@@ -1,0 +1,34 @@
+diff --git a/chrome/browser/permissions/permission_manager_factory.h b/chrome/browser/permissions/permission_manager_factory.h
+index a717fe3b3b14c57f61e1078734cc20d52ef53726..1b0f81b0db79f0a493ba5dea7c1e5262539bcfc9 100644
+--- a/chrome/browser/permissions/permission_manager_factory.h
++++ b/chrome/browser/permissions/permission_manager_factory.h
+@@ -8,6 +8,17 @@
+ #include "base/no_destructor.h"
+ #include "chrome/browser/profiles/profile_keyed_service_factory.h"
+ 
++namespace brave_wallet {
++class BraveWalletServiceDelegateImplUnitTest;
++class CardanoProviderImplUnitTest;
++class EthereumProviderImplUnitTest;
++class SolanaProviderImplUnitTest;
++}  // namespace brave_wallet
++
++namespace permissions {
++class BraveWalletPermissionContextUnitTest;
++}  // namespace permissions
++
+ namespace content {
+ class BrowserContext;
+ }
+@@ -27,6 +38,11 @@ class PermissionManagerFactory : public ProfileKeyedServiceFactory {
+   PermissionManagerFactory& operator=(const PermissionManagerFactory&) = delete;
+ 
+  private:
++  friend class brave_wallet::BraveWalletServiceDelegateImplUnitTest;
++  friend class brave_wallet::CardanoProviderImplUnitTest;
++  friend class brave_wallet::EthereumProviderImplUnitTest;
++  friend class brave_wallet::SolanaProviderImplUnitTest;
++  friend class permissions::BraveWalletPermissionContextUnitTest;
+   friend base::NoDestructor<PermissionManagerFactory>;
+ 
+   PermissionManagerFactory();

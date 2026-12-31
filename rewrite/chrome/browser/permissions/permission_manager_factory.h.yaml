@@ -1,0 +1,33 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Forward declare the Brave tests befriended below.
+    add_after_includes:
+      code: |-
+        namespace brave_wallet {
+        class BraveWalletServiceDelegateImplUnitTest;
+        class CardanoProviderImplUnitTest;
+        class EthereumProviderImplUnitTest;
+        class SolanaProviderImplUnitTest;
+        }  // namespace brave_wallet
+
+        namespace permissions {
+        class BraveWalletPermissionContextUnitTest;
+        }  // namespace permissions
+
+  - description: |-
+      Let Brave Wallet tests build the permission manager.
+
+      They build it for their test profiles through the private
+      `BuildServiceInstanceForBrowserContext()`.
+    add_friend:
+      class_name: PermissionManagerFactory
+      friend_type:
+        - class brave_wallet::BraveWalletServiceDelegateImplUnitTest
+        - class brave_wallet::CardanoProviderImplUnitTest
+        - class brave_wallet::EthereumProviderImplUnitTest
+        - class brave_wallet::SolanaProviderImplUnitTest
+        - class permissions::BraveWalletPermissionContextUnitTest
