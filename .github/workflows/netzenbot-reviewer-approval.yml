@@ -1,4 +1,4 @@
-name: netzenbot-reviewer approval
+name: netzenbot-reviewer
 
 # netzenbot-reviewer has read access only, so its approvals don't count toward required reviews and
 # its "Request changes" blocks nothing. This copies its latest review into the
@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   copy-status:
-    name: Copy netzenbot-reviewer's review to the netzenbot-reviewer-approval status
+    name: Update netzenbot-reviewer-approval commit status
     # A fork's token can't write statuses. The fork's CI copy runs this instead.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-slim
@@ -46,7 +46,7 @@ jobs:
       REVIEWER: netzenbot-reviewer
       CONTEXT: netzenbot-reviewer-approval
     steps:
-      - name: Copy netzenbot-reviewer's latest review to the netzenbot-reviewer-approval status
+      - name: Update netzenbot-reviewer-approval commit status from netzenbot-reviewer's latest review
         run: |
           shopt -s inherit_errexit
           set -eEo pipefail
