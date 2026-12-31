@@ -51,7 +51,10 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_STATE: ${{ github.event.pull_request.state }}
       PR_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_REF: ${{ github.event.pull_request.head.ref }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
       REVIEWER: netzenbot-reviewer
       CONTEXT: netzenbot-reviewer-approval
     steps:
@@ -65,49 +68,57 @@ jobs:
               gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${1:?}" \
                   -f state="${2:?}" -f context="$CONTEXT" -f description="${3:?}" -f target_url="${4:?}" >/dev/null
           }
-          pull() {
-              local info
-              info="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${1:?}" \
-                  -q '"\(.state) \(.head.sha) \(.html_url) \(.head.repo.full_name // "-") \(.head.ref)"')"
-              read -r pr_state head_sha pr_url head_repo head_ref <<<"$info"
-          }
+          # A review can still be submitted on a closed pull request.
+          if [[ "${PR_STATE:?}" != open ]]; then
+              echo "::notice::#${PR_NUMBER} is ${PR_STATE}, nothing to do"
+              exit 0
+          fi
 
           # Replace any earlier verdict first, so a run that fails below leaves the commit pending
           # instead of keeping an approval that a later review took back.
           post "${PR_SHA:?}" pending "Checking the latest review from $REVIEWER" "$run_url"
 
-          pr="${PR_NUMBER:?}"
-          pull "$pr"
+          # The pull request comes from the event. A push after the event queues its own run in the
+          # same concurrency group, which posts for the new head.
+          pr="${PR_NUMBER:?}" head_sha="$PR_SHA" pr_url="${PR_URL:?}"
 
           # The CI copy of a contributor's pull request is never reviewed or merged. Report the
           # contributor's pull request: the open fork pull request whose contributor-<owner>-<branch>
           # name is the copy's branch.
-          if [[ "$head_ref" == contributor-* ]]; then
+          if [[ "${PR_REF:?}" == contributor-* ]]; then
               copy="$pr"
-              fork_prs="$(COPY_BRANCH="$head_ref" gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
+              fork_prs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
                   -q '.[]|select(.head.repo != null and .head.repo.full_name != .base.repo.full_name)
-                      |select("contributor-\(.head.repo.owner.login)-\(.head.ref)" == $ENV.COPY_BRANCH)|.number')"
-              found="${fork_prs//$'\n'/ }"
-              [[ "$fork_prs" =~ ^[0-9]+$ ]] || { echo "::error::No single open contributor pull request for ${head_ref}: ${found:-none}"; exit 1; }
-              pr="$fork_prs"
+                      |select("contributor-\(.head.repo.owner.login)-\(.head.ref)" == $ENV.PR_REF)
+                      |"\(.number) \(.head.sha) \(.html_url)"')"
+              [[ "$fork_prs" =~ ^[0-9]+\ [0-9a-f]+\ [^[:space:]]+$ ]] || {
+                  found="$(cut -d' ' -f1 <<<"$fork_prs" | paste -sd' ' -)"
+                  echo "::error::No single open contributor pull request for ${PR_REF}: ${found:-none}"
+                  exit 1
+              }
+              read -r pr head_sha pr_url <<<"$fork_prs"
               echo "::notice::#${copy} is the CI copy of #${pr}"
-              pull "$pr"
           fi
 
-          if [[ "$pr_state" != open ]]; then
-              echo "::notice::#${pr} is ${pr_state}, nothing to do"
-              exit 0
-          fi
-
-          # Reviews are listed oldest first. Comment-only reviews don't change the verdict.
-          latest="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr}/reviews" \
-              -q '.[]|select(.user.login == $ENV.REVIEWER and .state != "COMMENTED")|"\(.state) \(.commit_id) \(.html_url)"' \
-              |tail -n1)"
+          # netzenbot-reviewer's latest review that isn't only a comment.
+          latest="$(gh api graphql -F number="$pr" -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+              -f reviewer="$REVIEWER" -f query='
+                query($owner: String!, $name: String!, $number: Int!, $reviewer: String!) {
+                  repository(owner: $owner, name: $name) {
+                    pullRequest(number: $number) {
+                      reviews(author: $reviewer, last: 1, states: [APPROVED, CHANGES_REQUESTED, DISMISSED]) {
+                        nodes { state commit { oid } url }
+                      }
+                    }
+                  }
+                }' \
+              -q '.data.repository.pullRequest.reviews.nodes[]|"\(.state) \(.commit.oid // "-") \(.url)"')"
           state="" commit_id="" review_url=""
           [[ -z "$latest" ]] || read -r state commit_id review_url <<<"$latest"
 
           head="${head_sha:0:7}"
-          reviewed="${commit_id:0:7}"
+          # The reviewed commit is missing when it was force-pushed out of the pull request.
+          if [[ "$commit_id" == - ]]; then reviewed="a commit no longer in the pull request"; else reviewed="${commit_id:0:7}"; fi
           if [[ -z "$state" ]]; then
               result=pending description="Waiting for a review from $REVIEWER"
           elif [[ "$state" == DISMISSED ]]; then
