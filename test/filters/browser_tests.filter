@@ -3977,6 +3977,23 @@
 # run.
 -ContextualTasksExtensionMochaTest.*
 
+# #no-javascript-icon
+# These tests look up the JavaScript content setting icon, which we remove from
+# the location bar.
+-LocationBarViewBrowserTest.ContentSettingIconBoundsAndSpacingMatchPageActions
+-LocationBarViewBrowserTest.ScriptBlockedIcon
+
+# #location-bar-laid-out-twice
+# `BraveToolbarView::Layout()` sets the location bar's bounds a second time when
+# the address bar isn't wide, so the observer is notified twice.
+# https://github.com/brave/brave-browser/issues/48810
+-LocationBarViewBrowserTest.BoundsObserver
+
+# #transparent-location-icon
+# Expects a visible location icon background while the omnibox is focused. Ours
+# is transparent (`kColorOmniboxIconBackground`).
+-LocationBarViewFullWebUIPopupAppearanceTest.KeepsFocusedLookUnderFullPopupAndNotAimPopup
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -All/DeclarativeNetRequestBrowserTest.RendererCacheCleared/*

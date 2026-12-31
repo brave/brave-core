@@ -3,12 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "chrome/browser/profiles/profile_avatar_icon_util.h"
-
 #include "base/memory/raw_ptr.h"
 #include "base/values.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "build/build_config.h"
+#include "chrome/browser/profiles/profile_avatar_icon_util.h"
 #include "chrome/grit/theme_resources.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "chrome/test/base/testing_profile.h"
@@ -24,8 +23,8 @@ TEST(ProfileUtilTest, KeepChromiumChoice) {
   // still display the chromium avatar
   size_t chromium_avatar_index = 42;
   int expected = IDR_PROFILE_AVATAR_42;
-  int actual = profiles::GetDefaultAvatarIconResourceIDAtIndex(
-      chromium_avatar_index);
+  int actual =
+      profiles::GetDefaultAvatarIconResourceIDAtIndex(chromium_avatar_index);
   EXPECT_EQ(actual, expected);
 }
 
@@ -38,8 +37,7 @@ TEST(ProfileUtilTest, BraveAvatarIconChoices) {
   const size_t actual_selectable_avatar_count = avatars.size();
 
   // Avatars are Brave's, not Chromium's
-  EXPECT_EQ(actual_selectable_avatar_count,
-      expected_selectable_avatar_count);
+  EXPECT_EQ(actual_selectable_avatar_count, expected_selectable_avatar_count);
 }
 
 TEST(ProfileUtilTest, RandomIconNeverFirstIcon) {

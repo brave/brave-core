@@ -1,9 +1,7 @@
-/* Copyright (c) 2019 The Brave Authors. All rights reserved.
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-#include "components/translate/core/browser/translate_manager.h"
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <memory>
 #include <utility>
@@ -22,6 +20,7 @@
 #include "components/translate/core/browser/mock_translate_ranker.h"
 #include "components/translate/core/browser/translate_client.h"
 #include "components/translate/core/browser/translate_download_manager.h"
+#include "components/translate/core/browser/translate_manager.h"
 #include "components/translate/core/browser/translate_pref_names.h"
 #include "components/translate/core/browser/translate_prefs.h"
 #include "components/translate/core/browser/translate_url_fetcher.h"
@@ -100,8 +99,8 @@ struct ProfilePrefRegistration {
     language::LanguagePrefs::RegisterProfilePrefs(prefs->registry());
     prefs->SetString(translate::testing::accept_languages_prefs, std::string());
 #if BUILDFLAG(IS_CHROMEOS)
-    prefs->SetString(
-        translate::testing::preferred_languages_prefs, std::string());
+    prefs->SetString(translate::testing::preferred_languages_prefs,
+                     std::string());
 #endif
     TranslatePrefs::RegisterProfilePrefs(prefs->registry());
     // TODO(groby): Figure out RegisterProfilePrefs() should register this.
@@ -144,7 +143,7 @@ class TranslateManagerTest : public ::testing::Test {
   void SetHasLanguageChanged(bool has_language_changed) {
     translate_manager_->GetLanguageState()->LanguageDetermined("de", true);
     translate_manager_->GetLanguageState()->DidNavigate(false, true, false,
-                                                       std::string(), false);
+                                                        std::string(), false);
     translate_manager_->GetLanguageState()->LanguageDetermined(
         has_language_changed ? "en" : "de", true);
     EXPECT_EQ(has_language_changed,

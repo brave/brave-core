@@ -3,6 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+// We intentionally override upstream's tests here: we never offer to upload
+// cards to Google Payments, so most of them would fail.
+
 #include "components/autofill/core/browser/studies/autofill_experiments.h"
 
 #include "base/test/scoped_feature_list.h"

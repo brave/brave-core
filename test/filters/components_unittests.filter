@@ -437,6 +437,14 @@
 -All/SyncSessionDurationsMetricsRecorderRefreshTokensTest.*
 -SyncSessionDurationsMetricsRecorderTest.*
 
+# #auto-translate-disabled
+# These tests expect automatic translation, which we disable
+# (`kBraveEnableAutoTranslate`).
+-TranslateManagerTest.GetTargetLanguageFromRecentTargetLanguage
+-TranslateManagerTest.GetTargetLanguage_AutoTranslatedSource
+-TranslateManagerTest.PredefinedTargetLanguage_UserSpecifiedAutoTranslation
+-TranslateManagerTest.SupportAutoTranslate
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AccountInvestigatorTest.*

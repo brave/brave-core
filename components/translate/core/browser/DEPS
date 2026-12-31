@@ -3,3 +3,14 @@ include_rules = [
   "+services/network/public",
   "+services/network/test",
 ]
+
+specific_include_rules = {
+  "brave_translate_manager_unittest[.]cc": [
+    "+components/language/core",
+    "+components/pref_registry",
+    "+components/sync_preferences",
+    "+components/translate/core/common",
+    "+components/variations",
+    "+google_apis",
+  ],
+}

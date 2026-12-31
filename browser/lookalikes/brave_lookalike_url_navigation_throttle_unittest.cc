@@ -4,7 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "chrome/browser/lookalikes/lookalike_url_navigation_throttle.h"
-
 #include "chrome/test/base/chrome_render_view_host_test_harness.h"
 #include "components/lookalikes/core/safety_tip_test_utils.h"
 #include "components/url_formatter/spoof_checks/idn_spoof_checker.h"

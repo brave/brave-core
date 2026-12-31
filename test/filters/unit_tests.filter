@@ -1615,6 +1615,17 @@
 # switches::kSyncEnableBookmarksInTransportMode
 -DinoBookmarkIphControllerTest.SavesBookmarkToAccountBookmarkBarWhenAvailable
 
+# #lookalike-throttle-disabled
+# These tests expect `LookalikeUrlNavigationThrottle`, which we never create.
+-LookalikeThrottleTest.RedirectFromWeakerLookalikeToInterstitial
+-LookalikeThrottleTest.SpoofsBlocked
+-LookalikeThrottleTest.SpoofsBlockedForBlobUrls
+
+# #brave-placeholder-avatar
+# Expects the placeholder avatar to be small enough for the title bar to use it
+# unresized. Ours is 288x288, where upstream's is 38x31.
+-ProfileInfoUtilTest.TitleBarIcon
+
 # #custom-profile-avatar
 # These tests fail because we override IsUsingGAIAPicture() to require a saved
 # custom avatar image.
