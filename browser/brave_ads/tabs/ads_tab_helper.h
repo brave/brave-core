@@ -64,6 +64,10 @@ class AdsTabHelper final :
 
   void SetAdsServiceForTesting(AdsService* ads_service);
 
+  bool IsOrderFetchRetryTimerRunningForTesting() const {
+    return order_fetch_retry_timer_.IsRunning();
+  }
+
  private:
   // Starts tracking the tab's current contents, as if this were a new helper.
   void Initialize();
