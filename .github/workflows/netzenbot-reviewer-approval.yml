@@ -27,9 +27,11 @@ permissions:
   pull-requests: read
   statuses: write
 
+# One run at a time per pull request, so the last run posts the latest state. Runs aren't cancelled
+# in progress: a cancelled job shows as a failed check.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   copy-status:
