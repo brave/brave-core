@@ -24,8 +24,6 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_avatar_icon_util.h"
 #include "chrome/browser/profiles/profile_manager.h"
-#include "chrome/common/pref_names.h"
-#include "components/prefs/pref_service.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkImageInfo.h"
 #include "ui/gfx/codec/png_codec.h"
@@ -50,16 +48,11 @@ void ReplyLater(Callback callback, Result result) {
       FROM_HERE, base::BindOnce(std::move(callback), result));
 }
 
-// Matches upstream's Settings action for the GAIA picture. ProfileImpl copies
-// these prefs into the entry whenever any avatar pref changes, so the prefs
-// must be set; the entry is also set so the change does not depend on that.
-void SetSelected(Profile& profile, ProfileAttributesEntry& entry, bool value) {
-  PrefService* prefs = profile.GetPrefs();
+// Matches upstream's Settings action for the GAIA picture.
+void SetSelected(ProfileAttributesEntry& entry, bool value) {
   if (value) {
-    prefs->SetBoolean(prefs::kProfileUsingDefaultAvatar, false);
     entry.SetIsUsingDefaultAvatar(false);
   }
-  prefs->SetBoolean(prefs::kProfileUsingGAIAAvatar, value);
   entry.SetIsUsingGAIAPicture(value);
 }
 
@@ -105,7 +98,7 @@ void Replace(Profile& profile, const SkBitmap& bitmap, Callback callback) {
     return;
   }
   copy.setImmutable();
-  SetSelected(profile, *entry, true);
+  SetSelected(*entry, true);
   // The storage skips a save whose URL matches the stored one while a picture
   // is cached, so each save needs its own. A random token avoids keeping a
   // hash of the image.
@@ -125,7 +118,7 @@ void Remove(Profile& profile, Callback callback) {
   if (HasSavedImage(*entry)) {
     entry->SetGAIAPicture(std::string(), gfx::Image());
   }
-  SetSelected(profile, *entry, false);
+  SetSelected(*entry, false);
   ReplyLater(std::move(callback), Result::kSuccess);
 }
 
@@ -139,7 +132,7 @@ void Select(Profile& profile, Callback callback) {
     ReplyLater(std::move(callback), Result::kFileError);
     return;
   }
-  SetSelected(profile, *entry, true);
+  SetSelected(*entry, true);
   ReplyLater(std::move(callback), Result::kSuccess);
 }
 
