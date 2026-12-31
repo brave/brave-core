@@ -98,21 +98,13 @@ BACKING_FILES = ("system.img", "vendor.img")
 # System image ABIs each host architecture can run with acceleration.
 HOST_ABIS = {"x64": ("x86", "x86_64")}
 
-# Kills the process groups given after the process given first exits, so a
+# Kills the process groups given once its parent, given first, exits, so a
 # service that is killed doesn't leave its adb server and emulator running.
 WATCHER = """
-import os, select, signal, sys
+import os, signal, sys, time
 parent, groups = int(sys.argv[1]), [int(group) for group in sys.argv[2:]]
-try:
-    if sys.platform == "darwin":
-        queue = select.kqueue()
-        event = select.kevent(parent, select.KQ_FILTER_PROC,
-                              select.KQ_EV_ADD, select.KQ_NOTE_EXIT)
-        queue.control([event], 1)
-    else:
-        select.select([os.pidfd_open(parent)], [], [])
-except ProcessLookupError:
-    pass
+while os.getppid() == parent:
+    time.sleep(1)
 for group in groups:
     try:
         os.killpg(group, signal.SIGKILL)

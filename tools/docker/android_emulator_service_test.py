@@ -307,22 +307,25 @@ class SetEnvTest(unittest.TestCase):
 class WatcherTest(unittest.TestCase):
     def test_kills_the_children_when_the_service_is_killed(self):
         sleeper = [sys.executable, "-c", "import time; time.sleep(60)"]
-        with (
-            subprocess.Popen(sleeper) as service,
-            subprocess.Popen(sleeper, start_new_session=True) as child,
-        ):
+        # Starts the watcher as its child, as the service does.
+        service = (
+            "import os, subprocess, sys, time\n"
+            "subprocess.Popen([sys.executable, '-c', sys.argv[1], "
+            "str(os.getpid()), sys.argv[2]])\n"
+            "time.sleep(60)\n"
+        )
+        with subprocess.Popen(sleeper, start_new_session=True) as child:
             with subprocess.Popen(
                 [
                     sys.executable,
                     "-c",
+                    service,
                     android_emulator.WATCHER,
-                    str(service.pid),
                     str(child.pid),
                 ]
-            ) as watcher:
+            ) as watched:
                 time.sleep(1)
-                service.kill()
-                self.assertEqual(watcher.wait(timeout=10), 0)
+                watched.kill()
             self.assertEqual(child.wait(timeout=10), -signal.SIGKILL)
 
 
