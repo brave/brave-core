@@ -2122,7 +2122,8 @@ context.
 
 For an error page, the last committed URL is still the failed destination, not
 the error page. Do not use it on its own for security, authorization, or
-permission checks. See [ARCH-078](#ARCH-078).
+permission checks. Use the frame's `RenderFrameHost::GetLastCommittedOrigin()`
+instead, and default to restricted when it is opaque.
 
 Visible-URL names (do not use for feature state):
 
