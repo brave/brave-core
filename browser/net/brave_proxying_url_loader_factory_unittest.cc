@@ -109,9 +109,8 @@ class BraveProxyingURLLoaderFactoryTest : public testing::Test {
         content::ContentBrowserClient::URLLoaderFactoryType::
             kDocumentSubResource,
         url::Origin::Create(GURL("https://factory-initiator.example")),
-        net::IsolationInfo(), std::nullopt,
-        base::MakeRefCounted<RequestIDGenerator>(), base::DoNothing(),
-        std::move(task_runner));
+        net::IsolationInfo(), base::MakeRefCounted<RequestIDGenerator>(),
+        base::DoNothing(), std::move(task_runner));
 
     mojo::Remote<network::mojom::URLLoaderFactory> factory;
     std::move(builder).Finish(factory.BindNewPipeAndPassReceiver(),
@@ -340,8 +339,8 @@ TEST_F(BraveProxyingURLLoaderFactoryTest,
   EXPECT_EQ(net::OK, client.completion_status().error_code);
 }
 
-// Coverage for AuthorizeBypassRedirectChecks() and for redirects authorized by
-// an inner proxy.
+// Coverage for navigation redirects, including ones authorized by an inner
+// proxy.
 class BraveProxyingURLLoaderFactoryNavigationTest
     : public ChromeRenderViewHostTestHarness {
  public:
@@ -358,18 +357,17 @@ class BraveProxyingURLLoaderFactoryNavigationTest
   }
 
  protected:
-  // Creates a navigation factory for `navigation_id` on the main frame, with
-  // `test_factory_` as the target factory.
-  mojo::Remote<network::mojom::URLLoaderFactory> CreateNavigationFactory(
-      int64_t navigation_id) {
+  // Creates a navigation factory on the main frame, with `test_factory_` as
+  // the target factory.
+  mojo::Remote<network::mojom::URLLoaderFactory> CreateNavigationFactory() {
     network::URLLoaderFactoryBuilder builder;
     proxy_ = std::make_unique<BraveProxyingURLLoaderFactory<std::shared_ptr>>(
         *request_handler_, browser_context(), main_rfh()->GetGlobalFrameToken(),
         builder,
         content::ContentBrowserClient::URLLoaderFactoryType::kNavigation,
         url::Origin::Create(GURL("https://factory-initiator.example")),
-        net::IsolationInfo(), navigation_id,
-        base::MakeRefCounted<RequestIDGenerator>(), base::DoNothing(), nullptr);
+        net::IsolationInfo(), base::MakeRefCounted<RequestIDGenerator>(),
+        base::DoNothing(), nullptr);
 
     mojo::Remote<network::mojom::URLLoaderFactory> factory;
     std::move(builder).Finish(factory.BindNewPipeAndPassReceiver(),
@@ -410,7 +408,7 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   ASSERT_TRUE(handle);
 
   AddRedirectResponse(request_url, file_url);
-  auto factory = CreateNavigationFactory(handle->GetNavigationId());
+  auto factory = CreateNavigationFactory();
 
   // Mimic the inner proxy authorizing the redirect it is about to synthesize.
   handle->SetBypassRedirectChecksForNextRedirect(true);
@@ -430,8 +428,10 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
+// Unauthorized navigation redirects are left for NavigationURLLoaderImpl to
+// reject; see BraveProxyingURLLoaderFactoryNavigationRedirectTest.
 TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
-       BlocksUnsafeNavigationRedirectWithoutAuthorization) {
+       ForwardsUnsafeNavigationRedirectWithoutAuthorization) {
   const GURL request_url("https://example.com/redirect");
   const GURL file_url("file:///tmp/test_file.html");
 
@@ -442,7 +442,7 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   ASSERT_TRUE(handle);
 
   AddRedirectResponse(request_url, file_url);
-  auto factory = CreateNavigationFactory(handle->GetNavigationId());
+  auto factory = CreateNavigationFactory();
 
   network::TestURLLoaderClient client;
   mojo::Remote<network::mojom::URLLoader> loader;
@@ -451,52 +451,41 @@ TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
   factory->CreateLoaderAndStart(loader.BindNewPipeAndPassReceiver(), 1, 0,
                                 request, client.CreateRemote(),
                                 net::MutableNetworkTrafficAnnotationTag());
-  client.RunUntilComplete();
+  client.RunUntilRedirectReceived();
 
-  EXPECT_FALSE(client.has_received_redirect());
-  EXPECT_EQ(net::ERR_UNSAFE_REDIRECT, client.completion_status().error_code);
+  ASSERT_TRUE(client.has_received_redirect());
+  EXPECT_EQ(file_url, client.redirect_info().new_url);
+  EXPECT_FALSE(client.has_received_completion());
+  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
+// Brave's own redirects go to web URLs, which navigation redirect checks allow,
+// so they don't authorize a bypass.
 TEST_F(BraveProxyingURLLoaderFactoryNavigationTest,
-       AuthorizeBypassRedirectChecksMarksNavigationHandle) {
+       InternalRedirectDoesNotAuthorizeBypassRedirectChecks) {
+  const GURL request_url("https://example.com/page?param=1");
+  const GURL redirected_url("https://example.com/page");
+
   auto navigation = content::NavigationSimulator::CreateBrowserInitiated(
-      GURL("https://example.com/"), web_contents());
+      request_url, web_contents());
   navigation->Start();
   content::NavigationHandle* handle = navigation->GetNavigationHandle();
   ASSERT_TRUE(handle);
 
-  content::RenderFrameHost* rfh = main_rfh();
-  ASSERT_TRUE(rfh);
+  request_handler_->SetRedirect(request_url, redirected_url);
+  auto factory = CreateNavigationFactory();
 
-  network::URLLoaderFactoryBuilder builder;
-  network::TestURLLoaderFactory test_factory;
-  BraveProxyingURLLoaderFactory<std::shared_ptr> factory(
-      *request_handler_, browser_context(), rfh->GetGlobalFrameToken(), builder,
-      content::ContentBrowserClient::URLLoaderFactoryType::kNavigation,
-      url::Origin::Create(GURL("https://factory-initiator.example")),
-      net::IsolationInfo(), handle->GetNavigationId(),
-      base::MakeRefCounted<RequestIDGenerator>(), base::DoNothing(), nullptr);
-  mojo::Remote<network::mojom::URLLoaderFactory> factory_remote;
-  std::move(builder).Finish(factory_remote.BindNewPipeAndPassReceiver(),
-                            test_factory.GetSafeWeakWrapper());
-
-  network::ResourceRequest request;
-  request.url = GURL("https://example.com/");
-  mojo::Remote<network::mojom::URLLoader> loader;
   network::TestURLLoaderClient client;
-  BraveProxyingURLLoaderFactory<std::shared_ptr>::InProgressRequest
-      in_progress_request(
-          factory, /*request_id=*/1, /*network_service_request_id=*/1,
-          rfh->GetGlobalFrameToken(), /*options=*/0, request, browser_context(),
-          net::MutableNetworkTrafficAnnotationTag(),
-          loader.BindNewPipeAndPassReceiver(), client.CreateRemote(), nullptr);
+  mojo::Remote<network::mojom::URLLoader> loader;
+  network::ResourceRequest request;
+  request.url = request_url;
+  factory->CreateLoaderAndStart(loader.BindNewPipeAndPassReceiver(), 1, 0,
+                                request, client.CreateRemote(),
+                                net::MutableNetworkTrafficAnnotationTag());
+  client.RunUntilRedirectReceived();
 
-  EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
-
-  in_progress_request.AuthorizeBypassRedirectChecks();
-
-  EXPECT_TRUE(handle->ConsumeBypassRedirectChecksForNextRedirect());
-  // Consuming resets the flag until authorized again.
+  ASSERT_TRUE(client.has_received_redirect());
+  EXPECT_EQ(redirected_url, client.redirect_info().new_url);
   EXPECT_FALSE(handle->ConsumeBypassRedirectChecksForNextRedirect());
 }
 
