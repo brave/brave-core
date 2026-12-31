@@ -16,7 +16,16 @@ name: netzenbot-reviewer
 # Workflows never run on a contributor's fork pull request. Its checks run on the CI copy that
 # sync-pr-from-fork.yml opens at the same commit on a contributor-<owner>-<branch> branch, and a
 # commit status belongs to the commit, so a run for the copy posts the fork pull request's verdict.
-# A review that lands after the copy was synced is picked up the next time the copy runs.
+#
+# The copy only runs this when it is synced, so a review on the fork pull request that lands after
+# the sync, on the same commit, runs nothing and the status keeps what the copy posted:
+#
+#   - netzenbot-reviewer approves after the sync: the status stays pending.
+#   - netzenbot-reviewer requests changes, or its approval is dismissed, after the copy posted
+#     success: the status stays success.
+#
+# Syncing the same commit again runs nothing either, since the copy's branch doesn't move. Re-run
+# the copy's latest run of this workflow to update the status.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
