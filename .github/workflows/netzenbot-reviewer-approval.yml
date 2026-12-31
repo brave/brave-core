@@ -1,41 +1,50 @@
 name: netzenbot-reviewer approval
 
 # netzenbot-reviewer has read access only, so its approvals don't count toward required reviews and
-# its "Request changes" blocks nothing. This posts its latest review as the netzenbot-reviewer-approval
-# commit status on the pull request's head commit, so the status can be made required:
+# its "Request changes" blocks nothing. This copies its latest review into the
+# netzenbot-reviewer-approval commit status on the pull request's head commit, so the status can be
+# made required:
 #
 #   success  netzenbot-reviewer approved the head commit
 #   failure  netzenbot-reviewer requested changes on the head commit
 #   pending  anything else: no review yet, a review of an older commit, or a dismissed review
 #
 # An approval of an older commit stays visible on the pull request, so the pending description says
-# which commit was approved and that the newer commits still need a review.
+# which commit was approved and that the newer commits still need a review. The job's own check only
+# says whether the copy worked; the status is what says whether netzenbot-reviewer approved.
+#
+# Workflows never run on a contributor's fork pull request. Its checks run on the CI copy that
+# sync-pr-from-fork.yml opens at the same commit on a contributor-<owner>-<branch> branch, and a
+# commit status belongs to the commit, so a run for the copy posts the fork pull request's verdict.
+# A review that lands after the copy was synced is picked up the next time the copy runs.
 on:
-  workflow_run:
-    workflows: [netzenbot-reviewer approval trigger]
-    types: [completed]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   pull-requests: read
   statuses: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.workflow_run.display_title }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  netzenbot-reviewer-approval:
+  copy-status:
+    name: Copy netzenbot-reviewer's review to the netzenbot-reviewer-approval status
+    # A fork's token can't write statuses. The fork's CI copy runs this instead.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-slim
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RUN_TITLE: ${{ github.event.workflow_run.display_title }}
-      RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-      HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
-      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_SHA: ${{ github.event.pull_request.head.sha }}
       REVIEWER: netzenbot-reviewer
       CONTEXT: netzenbot-reviewer-approval
     steps:
-      - name: Post netzenbot-reviewer's verdict on the head commit
+      - name: Copy netzenbot-reviewer's latest review to the netzenbot-reviewer-approval status
         run: |
           shopt -s inherit_errexit
           set -eEo pipefail
@@ -45,24 +54,35 @@ jobs:
               gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${1:?}" \
                   -f state="${2:?}" -f context="$CONTEXT" -f description="${3:?}" -f target_url="${4:?}" >/dev/null
           }
-
-          # sync-pr-from-fork.yml opens a "CI run for contributor PR" copy of a fork's pull request at
-          # the same commit. A commit status belongs to the commit, not the pull request, so a status
-          # for the copy, which is never reviewed or merged, would replace the fork pull request's.
-          if [[ "${HEAD_REPO:-}" == "$GITHUB_REPOSITORY" && "${HEAD_BRANCH:-}" == contributor-* ]]; then
-              echo "::notice::${HEAD_BRANCH} is a CI copy of a contributor pull request, nothing to do"
-              exit 0
-          fi
+          pull() {
+              local info
+              info="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${1:?}" \
+                  -q '"\(.state) \(.head.sha) \(.html_url) \(.head.repo.full_name // "-") \(.head.ref)"')"
+              read -r pr_state head_sha pr_url head_repo head_ref <<<"$info"
+          }
 
           # Replace any earlier verdict first, so a run that fails below leaves the commit pending
           # instead of keeping an approval that a later review took back.
-          post "${RUN_SHA:?}" pending "Checking the latest review from $REVIEWER" "$run_url"
+          post "${PR_SHA:?}" pending "Checking the latest review from $REVIEWER" "$run_url"
 
-          [[ "${RUN_TITLE:-}" =~ ^PR\ \#([0-9]+)$ ]] || { echo "::error::No pull request number in run name: ${RUN_TITLE:-}"; exit 1; }
-          pr="${BASH_REMATCH[1]}"
+          pr="${PR_NUMBER:?}"
+          pull "$pr"
 
-          pr_info="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr}" -q '"\(.state) \(.head.sha) \(.html_url)"')"
-          read -r pr_state head_sha pr_url <<<"$pr_info"
+          # The CI copy of a contributor's pull request is never reviewed or merged. Report the
+          # contributor's pull request: the open fork pull request whose contributor-<owner>-<branch>
+          # name is the copy's branch.
+          if [[ "$head_ref" == contributor-* ]]; then
+              copy="$pr"
+              fork_prs="$(COPY_BRANCH="$head_ref" gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
+                  -q '.[]|select(.head.repo != null and .head.repo.full_name != .base.repo.full_name)
+                      |select("contributor-\(.head.repo.owner.login)-\(.head.ref)" == $ENV.COPY_BRANCH)|.number')"
+              found="${fork_prs//$'\n'/ }"
+              [[ "$fork_prs" =~ ^[0-9]+$ ]] || { echo "::error::No single open contributor pull request for ${head_ref}: ${found:-none}"; exit 1; }
+              pr="$fork_prs"
+              echo "::notice::#${copy} is the CI copy of #${pr}"
+              pull "$pr"
+          fi
+
           if [[ "$pr_state" != open ]]; then
               echo "::notice::#${pr} is ${pr_state}, nothing to do"
               exit 0
