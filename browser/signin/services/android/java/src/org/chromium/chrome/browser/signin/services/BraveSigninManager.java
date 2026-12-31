@@ -111,9 +111,6 @@ public class BraveSigninManager implements SigninManager {
     void destroy() {}
 
     @Override
-    public void wipeSyncUserData(Runnable wipeDataCallback) {}
-
-    @Override
     public void signin(
             CoreAccountInfo coreAccountInfo,
             @SigninAccessPoint int accessPoint,
