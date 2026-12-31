@@ -39,4 +39,4 @@ substitutions:
       code: |-
         BraveClearShieldsMetadata(
             GetHostContentSettingsMap(jbrowser_context_handle),
-            GURL(ConvertJavaStringToUTF8(env, jorigin)));
+            GURL(origin));

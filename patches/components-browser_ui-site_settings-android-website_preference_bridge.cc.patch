@@ -1,5 +1,5 @@
 diff --git a/components/browser_ui/site_settings/android/website_preference_bridge.cc b/components/browser_ui/site_settings/android/website_preference_bridge.cc
-index 300e7477957c717dc12f7f5bc7780ae1a65383cf..221acc612c7d396ededf3ff3865cba3469892b07 100644
+index 300e7477957c717dc12f7f5bc7780ae1a65383cf..6d6ade11a77a7a950aa1a97d29db7da265f89b9c 100644
 --- a/components/browser_ui/site_settings/android/website_preference_bridge.cc
 +++ b/components/browser_ui/site_settings/android/website_preference_bridge.cc
 @@ -911,6 +911,7 @@ static void JNI_WebsitePreferenceBridge_ClearStorageData(
@@ -17,7 +17,7 @@ index 300e7477957c717dc12f7f5bc7780ae1a65383cf..221acc612c7d396ededf3ff3865cba34
 +  }();
 +  BraveClearShieldsMetadata(
 +      GetHostContentSettingsMap(jbrowser_context_handle),
-+      GURL(ConvertJavaStringToUTF8(env, jorigin)));
++      GURL(origin));
  }
  
  static void JNI_WebsitePreferenceBridge_ClearBannerData(
