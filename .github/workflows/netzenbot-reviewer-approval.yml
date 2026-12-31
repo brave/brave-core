@@ -1,0 +1,138 @@
+name: netzenbot-reviewer
+
+# netzenbot-reviewer has read access only, so its approvals don't count toward required reviews and
+# its "Request changes" blocks nothing. This copies its latest review into the
+# netzenbot-reviewer-approval commit status on the pull request's head commit, so the status can be
+# made required:
+#
+#   success  netzenbot-reviewer approved the head commit
+#   failure  netzenbot-reviewer requested changes on the head commit
+#   pending  anything else: no review yet, a review of an older commit, or a dismissed review
+#
+# An approval of an older commit stays visible on the pull request, so the pending description says
+# which commit was approved and that the newer commits still need a review. The job's own check only
+# says whether the copy worked; the status is what says whether netzenbot-reviewer approved.
+#
+# Workflows never run on a contributor's fork pull request. Its checks run on the CI copy that
+# sync-pr-from-fork.yml opens at the same commit on a contributor-<owner>-<branch> branch, and a
+# commit status belongs to the commit, so a run for the copy posts the fork pull request's verdict.
+#
+# The copy only runs this when it is synced, so a review on the fork pull request that lands after
+# the sync, on the same commit, runs nothing and the status keeps what the copy posted:
+#
+#   - netzenbot-reviewer approves after the sync: the status stays pending.
+#   - netzenbot-reviewer requests changes, or its approval is dismissed, after the copy posted
+#     success: the status stays success.
+#
+# Syncing the same commit again runs nothing either, since the copy's branch doesn't move. Re-run
+# the copy's latest run of this workflow to update the status.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+# One run at a time per pull request, so the last run posts the latest state. Runs aren't cancelled
+# in progress: a cancelled job shows as a failed check.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  copy-status:
+    name: Update netzenbot-reviewer-approval commit status
+    # A fork's token can't write statuses. The fork's CI copy runs this instead.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-slim
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_STATE: ${{ github.event.pull_request.state }}
+      PR_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_REF: ${{ github.event.pull_request.head.ref }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      REVIEWER: netzenbot-reviewer
+      CONTEXT: netzenbot-reviewer-approval
+    steps:
+      - name: Update netzenbot-reviewer-approval commit status from netzenbot-reviewer's latest review
+        run: |
+          shopt -s inherit_errexit
+          set -eEo pipefail
+
+          run_url="${GITHUB_SERVER_URL:?}/${GITHUB_REPOSITORY:?}/actions/runs/${GITHUB_RUN_ID:?}"
+          post() {
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${1:?}" \
+                  -f state="${2:?}" -f context="$CONTEXT" -f description="${3:?}" -f target_url="${4:?}" >/dev/null
+          }
+          # A review can still be submitted on a closed pull request.
+          if [[ "${PR_STATE:?}" != open ]]; then
+              echo "::notice::#${PR_NUMBER} is ${PR_STATE}, nothing to do"
+              exit 0
+          fi
+
+          # Replace any earlier verdict first, so a run that fails below leaves the commit pending
+          # instead of keeping an approval that a later review took back.
+          post "${PR_SHA:?}" pending "Checking the latest review from $REVIEWER" "$run_url"
+
+          # The pull request comes from the event. A push after the event queues its own run in the
+          # same concurrency group, which posts for the new head.
+          pr="${PR_NUMBER:?}" head_sha="$PR_SHA" pr_url="${PR_URL:?}"
+
+          # The CI copy of a contributor's pull request is never reviewed or merged. Report the
+          # contributor's pull request: the open fork pull request whose contributor-<owner>-<branch>
+          # name is the copy's branch.
+          if [[ "${PR_REF:?}" == contributor-* ]]; then
+              copy="$pr"
+              fork_prs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
+                  -q '.[]|select(.head.repo != null and .head.repo.full_name != .base.repo.full_name)
+                      |select("contributor-\(.head.repo.owner.login)-\(.head.ref)" == $ENV.PR_REF)
+                      |"\(.number) \(.head.sha) \(.html_url)"')"
+              [[ "$fork_prs" =~ ^[0-9]+\ [0-9a-f]+\ [^[:space:]]+$ ]] || {
+                  found="$(cut -d' ' -f1 <<<"$fork_prs" | paste -sd' ' -)"
+                  echo "::error::No single open contributor pull request for ${PR_REF}: ${found:-none}"
+                  exit 1
+              }
+              read -r pr head_sha pr_url <<<"$fork_prs"
+              echo "::notice::#${copy} is the CI copy of #${pr}"
+          fi
+
+          # netzenbot-reviewer's latest review that isn't only a comment.
+          latest="$(gh api graphql -F number="$pr" -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+              -f reviewer="$REVIEWER" -f query='
+                query($owner: String!, $name: String!, $number: Int!, $reviewer: String!) {
+                  repository(owner: $owner, name: $name) {
+                    pullRequest(number: $number) {
+                      reviews(author: $reviewer, last: 1, states: [APPROVED, CHANGES_REQUESTED, DISMISSED]) {
+                        nodes { state commit { oid } url }
+                      }
+                    }
+                  }
+                }' \
+              -q '.data.repository.pullRequest.reviews.nodes[]|"\(.state) \(.commit.oid // "-") \(.url)"')"
+          state="" commit_id="" review_url=""
+          [[ -z "$latest" ]] || read -r state commit_id review_url <<<"$latest"
+
+          head="${head_sha:0:7}"
+          # The reviewed commit is missing when it was force-pushed out of the pull request.
+          if [[ "$commit_id" == - ]]; then reviewed="a commit no longer in the pull request"; else reviewed="${commit_id:0:7}"; fi
+          if [[ -z "$state" ]]; then
+              result=pending description="Waiting for a review from $REVIEWER"
+          elif [[ "$state" == DISMISSED ]]; then
+              result=pending description="The review from $REVIEWER was dismissed. Waiting for a new review of $head"
+          elif [[ "$commit_id" != "$head_sha" && "$state" == APPROVED ]]; then
+              result=pending description="$REVIEWER approved $reviewed, not the latest commit $head. The new commits need its review"
+          elif [[ "$commit_id" != "$head_sha" ]]; then
+              result=pending description="$REVIEWER requested changes on $reviewed. Waiting for its review of the latest commit $head"
+          elif [[ "$state" == APPROVED ]]; then
+              result=success description="Approved by $REVIEWER at $head"
+          else
+              result=failure description="$REVIEWER requested changes on $head"
+          fi
+
+          echo "::notice::#${pr}: ${result}: ${description}"
+          echo "#${pr}: ${result}: ${description}" >>"${GITHUB_STEP_SUMMARY:?}"
+          post "$head_sha" "$result" "$description" "${review_url:-$pr_url}"
