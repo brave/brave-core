@@ -26,11 +26,29 @@ name: netzenbot-reviewer
 #
 # Syncing the same commit again runs nothing either, since the copy's branch doesn't move. Re-run
 # the copy's latest run of this workflow to update the status.
+#
+# It can also be run by hand from the default branch, for one pull request or for every open one:
+#
+#   gh workflow run netzenbot-reviewer-approval.yml --ref master -f pr=<number>
+#   gh workflow run netzenbot-reviewer-approval.yml --ref master
+#
+# With no number it updates the status of every open pull request into the default branch that
+# isn't a draft or a CI copy, contributor pull requests included, and skips the ones already up to
+# date. This is for pull requests opened before this workflow was added: they have no status until
+# their next push, and a review doesn't run this for them either, because review events use the
+# workflow from the pull request's last test merge with the base branch, which can be older than
+# this workflow. A review that lands while it runs can be overwritten with the earlier verdict; run
+# it again for that pull request.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   pull_request_review:
     types: [submitted, dismissed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number. Leave empty for every open pull request.
+        required: false
 
 permissions:
   pull-requests: read
@@ -39,14 +57,14 @@ permissions:
 # One run at a time per pull request, so the last run posts the latest state. Runs aren't cancelled
 # in progress: a cancelled job shows as a failed check.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr || 'all' }}
   cancel-in-progress: false
 
 jobs:
   copy-status:
     name: Update netzenbot-reviewer-approval commit status
     # A fork's token can't write statuses. The fork's CI copy runs this instead.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-slim
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,6 +73,8 @@ jobs:
       PR_SHA: ${{ github.event.pull_request.head.sha }}
       PR_REF: ${{ github.event.pull_request.head.ref }}
       PR_URL: ${{ github.event.pull_request.html_url }}
+      INPUT_PR: ${{ inputs.pr }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       REVIEWER: netzenbot-reviewer
       CONTEXT: netzenbot-reviewer-approval
     steps:
@@ -68,6 +88,89 @@ jobs:
               gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${1:?}" \
                   -f state="${2:?}" -f context="$CONTEXT" -f description="${3:?}" -f target_url="${4:?}" >/dev/null
           }
+
+          # Sets result and description from netzenbot-reviewer's latest review that isn't only a
+          # comment: its state (empty for none), the commit it reviewed ("-" when that commit was
+          # force-pushed out of the pull request), and the pull request's head commit.
+          verdict() {
+              local state="$1" commit_id="$2" head_sha="$3" head="${3:0:7}" reviewed
+              if [[ "$commit_id" == - ]]; then reviewed="a commit no longer in the pull request"; else reviewed="${commit_id:0:7}"; fi
+              if [[ -z "$state" ]]; then
+                  result=pending description="Waiting for a review from $REVIEWER"
+              elif [[ "$state" == DISMISSED ]]; then
+                  result=pending description="The review from $REVIEWER was dismissed. Waiting for a new review of $head"
+              elif [[ "$commit_id" != "$head_sha" && "$state" == APPROVED ]]; then
+                  result=pending description="$REVIEWER approved $reviewed, not the latest commit $head. The new commits need its review"
+              elif [[ "$commit_id" != "$head_sha" ]]; then
+                  result=pending description="$REVIEWER requested changes on $reviewed. Waiting for its review of the latest commit $head"
+              elif [[ "$state" == APPROVED ]]; then
+                  result=success description="Approved by $REVIEWER at $head"
+              else
+                  result=failure description="$REVIEWER requested changes on $head"
+              fi
+          }
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -z "${INPUT_PR:-}" ]]; then
+              # Every open pull request into the default branch, with netzenbot-reviewer's latest
+              # review and the head commit's current status, 50 to a query. Fork pull requests are
+              # handled directly, so their CI copies are skipped. Only the final status is posted,
+              # and only when it changes.
+              prs="$(gh api graphql --paginate -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+                  -f reviewer="$REVIEWER" -f context="$CONTEXT" -f query='
+                    query($owner: String!, $name: String!, $reviewer: String!, $context: String!, $endCursor: String) {
+                      repository(owner: $owner, name: $name) {
+                        pullRequests(states: OPEN, first: 50, after: $endCursor) {
+                          pageInfo { hasNextPage endCursor }
+                          nodes {
+                            number isDraft baseRefName headRefName headRefOid url
+                            headRepository { nameWithOwner }
+                            reviews(author: $reviewer, last: 1, states: [APPROVED, CHANGES_REQUESTED, DISMISSED]) {
+                              nodes { state commit { oid } url }
+                            }
+                            commits(last: 1) {
+                              nodes { commit { oid status { context(name: $context) { state description } } } }
+                            }
+                          }
+                        }
+                      }
+                    }' \
+                  -q '.data.repository.pullRequests.nodes[]
+                      |select((.isDraft|not) and .baseRefName == $ENV.DEFAULT_BRANCH)
+                      |select(((.headRepository.nameWithOwner // "") == $ENV.GITHUB_REPOSITORY and (.headRefName|startswith("contributor-")))|not)
+                      |(.reviews.nodes[0] // {}) as $r
+                      |(.commits.nodes[0].commit // {}) as $c
+                      |(if $c.oid == .headRefOid then $c.status.context // {} else {} end) as $s
+                      |"\(.number) \(.headRefOid) \($r.state // "-") \($r.commit.oid // "-") \($r.url // .url) \($s.state // "-" | ascii_downcase) \($s.description // "")"')"
+              failed=0 posted=0 current=0
+              while read -r pr head_sha state commit_id review_url current_state current_description; do
+                  [[ -n "$pr" ]] || continue
+                  [[ "$state" != - ]] || state=""
+                  verdict "$state" "$commit_id" "$head_sha"
+                  if [[ "$current_state" == "$result" && "$current_description" == "$description" ]]; then
+                      current=$((current + 1))
+                      continue
+                  fi
+                  if post "$head_sha" "$result" "$description" "$review_url"; then
+                      echo "#${pr}: ${result}: ${description}" >>"${GITHUB_STEP_SUMMARY:?}"
+                      posted=$((posted + 1))
+                  else
+                      echo "::error::#${pr}: couldn't post the status"
+                      failed=1
+                  fi
+                  # GitHub allows about 80 writes a minute.
+                  sleep 1
+              done <<<"$prs"
+              echo "::notice::Posted the status for ${posted} pull requests, ${current} were already up to date"
+              exit "$failed"
+          fi
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              [[ "$INPUT_PR" =~ ^#?([0-9]+)$ ]] || { echo "::error::Not a pull request number: $INPUT_PR"; exit 1; }
+              info="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${BASH_REMATCH[1]}" \
+                  -q '"\(.number) \(.state) \(.head.sha) \(.head.ref) \(.html_url)"')"
+              read -r PR_NUMBER PR_STATE PR_SHA PR_REF PR_URL <<<"$info"
+          fi
+
           # A review can still be submitted on a closed pull request.
           if [[ "${PR_STATE:?}" != open ]]; then
               echo "::notice::#${PR_NUMBER} is ${PR_STATE}, nothing to do"
@@ -78,8 +181,8 @@ jobs:
           # instead of keeping an approval that a later review took back.
           post "${PR_SHA:?}" pending "Checking the latest review from $REVIEWER" "$run_url"
 
-          # The pull request comes from the event. A push after the event queues its own run in the
-          # same concurrency group, which posts for the new head.
+          # The pull request comes from the event, or from the API for a manual run. A push after
+          # that queues its own run in the same concurrency group, which posts for the new head.
           pr="${PR_NUMBER:?}" head_sha="$PR_SHA" pr_url="${PR_URL:?}"
 
           # The CI copy of a contributor's pull request is never reviewed or merged. Report the
@@ -116,22 +219,7 @@ jobs:
           state="" commit_id="" review_url=""
           [[ -z "$latest" ]] || read -r state commit_id review_url <<<"$latest"
 
-          head="${head_sha:0:7}"
-          # The reviewed commit is missing when it was force-pushed out of the pull request.
-          if [[ "$commit_id" == - ]]; then reviewed="a commit no longer in the pull request"; else reviewed="${commit_id:0:7}"; fi
-          if [[ -z "$state" ]]; then
-              result=pending description="Waiting for a review from $REVIEWER"
-          elif [[ "$state" == DISMISSED ]]; then
-              result=pending description="The review from $REVIEWER was dismissed. Waiting for a new review of $head"
-          elif [[ "$commit_id" != "$head_sha" && "$state" == APPROVED ]]; then
-              result=pending description="$REVIEWER approved $reviewed, not the latest commit $head. The new commits need its review"
-          elif [[ "$commit_id" != "$head_sha" ]]; then
-              result=pending description="$REVIEWER requested changes on $reviewed. Waiting for its review of the latest commit $head"
-          elif [[ "$state" == APPROVED ]]; then
-              result=success description="Approved by $REVIEWER at $head"
-          else
-              result=failure description="$REVIEWER requested changes on $head"
-          fi
+          verdict "$state" "$commit_id" "$head_sha"
 
           echo "::notice::#${pr}: ${result}: ${description}"
           echo "#${pr}: ${result}: ${description}" >>"${GITHUB_STEP_SUMMARY:?}"
