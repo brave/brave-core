@@ -7,6 +7,11 @@ name: netzenbot-reviewer approval trigger
 #
 # The job is always skipped. workflow_run fires whatever the run's conclusion, and a skipped job
 # shows as skipped instead of a green check that reads like netzenbot-reviewer's approval.
+#
+# The run name carries the pull request number: workflow_run lists no pull requests for a fork's
+# run, and the status workflow reads the number from the run's display_title instead.
+run-name: "PR #${{ github.event.pull_request.number }}"
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
