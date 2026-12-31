@@ -18,6 +18,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
+#include "base/memory/self_deleting.h"
 #include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
@@ -104,13 +105,16 @@ namespace {
 // The lifetime of this class is tied to the WebContents it is observing - it
 // will be destroyed when |WebContentsDestroyed| is called, or when the
 // Navigation finishes, whichever happens first.
-class WaitForCommit : public content::WebContentsObserver {
+class WaitForCommit : public content::WebContentsObserver,
+                      public base::SelfDeleting {
  public:
   WaitForCommit(
       content::WebContents* contents,
-      base::OnceCallback<void(content::WebContents* contents)> on_loaded)
-      : WebContentsObserver(contents), on_loaded_(std::move(on_loaded)) {}
-  ~WaitForCommit() override = default;
+      base::OnceCallback<void(content::WebContents* contents)> on_loaded,
+      base::SelfDeletingPassKey key)
+      : WebContentsObserver(contents),
+        SelfDeleting(key),
+        on_loaded_(std::move(on_loaded)) {}
 
   void DidFinishNavigation(content::NavigationHandle* handle) override {
     if (handle->IsInMainFrame() && handle->HasCommitted()) {
@@ -122,6 +126,8 @@ class WaitForCommit : public content::WebContentsObserver {
   void WebContentsDestroyed() override { delete this; }
 
  private:
+  ~WaitForCommit() override = default;
+
   base::OnceCallback<void(content::WebContents* contents)> on_loaded_;
 };
 
@@ -136,7 +142,7 @@ void EnsureWebContentsLoaded(
   }
 
   // Deletes when the load completes or the WebContents is destroyed
-  new WaitForCommit(contents, std::move(on_loaded));
+  base::MakeSelfDeleting<WaitForCommit>(contents, std::move(on_loaded));
   contents->GetController().LoadIfNecessary();
 }
 

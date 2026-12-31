@@ -10,6 +10,7 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "base/memory/self_deleting.h"
 #include "base/no_destructor.h"
 #include "base/scoped_observation.h"
 #include "base/task/task_traits.h"
@@ -87,15 +88,19 @@ AdBlockSubscriptionDownloadManager* MaybeGetDownloadManager() {
 // AdBlockSubscriptionDownloadManager once it's available, and deletes itself
 // on completion.
 class AdBlockSubscriptionDownloadManagerGetterImpl
-    : public ProfileManagerObserver {
+    : public ProfileManagerObserver,
+      public base::SelfDeleting {
  public:
-  explicit AdBlockSubscriptionDownloadManagerGetterImpl(
-      base::OnceCallback<void(AdBlockSubscriptionDownloadManager*)> callback)
-      : callback_(std::move(callback)) {
+  AdBlockSubscriptionDownloadManagerGetterImpl(
+      base::OnceCallback<void(AdBlockSubscriptionDownloadManager*)> callback,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key), callback_(std::move(callback)) {
     profile_manager_observer_.Observe(g_browser_process->profile_manager());
   }
 
  private:
+  ~AdBlockSubscriptionDownloadManagerGetterImpl() override = default;
+
   void OnProfileAdded(Profile* profile) override {
     if (auto* download_manager = MaybeGetDownloadManager()) {
       std::move(callback_).Run(download_manager);
@@ -126,6 +131,7 @@ AdBlockSubscriptionDownloadManagerGetter() {
           return;
         }
         // Self deletes when the download manager is retrieved.
-        new AdBlockSubscriptionDownloadManagerGetterImpl(std::move(callback));
+        base::MakeSelfDeleting<AdBlockSubscriptionDownloadManagerGetterImpl>(
+            std::move(callback));
       });
 }

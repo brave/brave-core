@@ -12,6 +12,7 @@
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/functional/callback_helpers.h"
+#include "base/memory/self_deleting.h"
 #include "base/scoped_observation.h"
 #include "brave/browser/tor/tor_profile_service_factory.h"
 #include "brave/components/constants/pref_names.h"
@@ -89,7 +90,8 @@ TorProfileManager& TorProfileManager::GetInstance() {
 }
 
 class TorTabNavigator final : public content::WebContentsObserver,
-                              public TorLauncherObserver {
+                              public TorLauncherObserver,
+                              public base::SelfDeleting {
  public:
   static void Navigate(BrowserWindowInterface* tor_browser,
                        const GURL& url,
@@ -108,20 +110,22 @@ class TorTabNavigator final : public content::WebContentsObserver,
       // Wait for the NTP to load and then go to the specified URL.
       // TorNavigationThrottle defers navigation until Tor is connected, so the
       // user can see the connection status.
-      new TorTabNavigator(tab, url, initiator_origin);
+      base::MakeSelfDeleting<TorTabNavigator>(tab, url, initiator_origin);
     }
   }
 
- private:
   TorTabNavigator(content::WebContents* web_contents,
                   const GURL& url,
-                  const std::optional<url::Origin>& initiator_origin)
+                  const std::optional<url::Origin>& initiator_origin,
+                  base::SelfDeletingPassKey key)
       : content::WebContentsObserver(web_contents),
+        SelfDeleting(key),
         url_(url),
         initiator_origin_(initiator_origin) {
     TorLauncherFactory::GetInstance()->AddObserver(this);
   }
 
+ private:
   ~TorTabNavigator() final {
     TorLauncherFactory::GetInstance()->RemoveObserver(this);
   }

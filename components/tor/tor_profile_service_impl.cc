@@ -16,6 +16,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
+#include "base/memory/self_deleting.h"
 #include "base/task/thread_pool.h"
 #include "brave/components/tor/brave_tor_pluggable_transport_updater.h"
 #include "brave/components/tor/pref_names.h"
@@ -76,21 +77,24 @@ class NewTorCircuitTracker : public WebContentsObserver {
   }
 };
 
-class TorProxyLookupClient : public network::mojom::ProxyLookupClient {
+class TorProxyLookupClient : public network::mojom::ProxyLookupClient,
+                             public base::SelfDeleting {
  public:
+  TorProxyLookupClient(NewTorCircuitCallback callback,
+                       base::SelfDeletingPassKey key)
+      : SelfDeleting(key), callback_(std::move(callback)) {}
+
   TorProxyLookupClient(const TorProxyLookupClient&) = delete;
   TorProxyLookupClient& operator=(const TorProxyLookupClient&) = delete;
 
   static mojo::PendingRemote<network::mojom::ProxyLookupClient>
   CreateTorProxyLookupClient(NewTorCircuitCallback callback) {
-    auto* lookup_client = new TorProxyLookupClient(std::move(callback));
+    auto* lookup_client =
+        base::MakeSelfDeleting<TorProxyLookupClient>(std::move(callback));
     return lookup_client->GetProxyLookupClient();
   }
 
  private:
-  explicit TorProxyLookupClient(NewTorCircuitCallback callback)
-      : callback_(std::move(callback)) {}
-
   ~TorProxyLookupClient() override { receiver_.reset(); }
 
   mojo::PendingRemote<network::mojom::ProxyLookupClient>
