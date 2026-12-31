@@ -93,6 +93,7 @@ import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.chrome.browser.suggestions.tile.BraveMostVisitedTilesLayoutBase;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabAttributes;
+import org.chromium.chrome.browser.tab.TabObserver;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelUtils;
 import org.chromium.components.browser_ui.settings.SettingsNavigation;
@@ -101,6 +102,7 @@ import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
 import org.chromium.ui.base.WindowAndroid;
+import org.chromium.url.GURL;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,6 +148,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
     private @Nullable NewTabTakeoverDisclosureTooltipController mDisclosureTooltipController;
     private boolean mShouldAutoDisplayNewTabTakeoverDisclosureTooltip;
+    private @Nullable TabObserver mTabObserver;
 
     private @Nullable PopupWindowTooltip mTopSitesTooltip;
     private boolean mTopSitesTooltipScrolledAway;
@@ -358,6 +361,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             initilizeSponsoredTab();
         }
         getAndShowNTPImage();
+        addTabObserver();
 
         if (OnboardingPrefManager.getInstance().isFromNotification()) {
             ((BraveActivity) mActivity).showOnboardingV2(false);
@@ -949,6 +953,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         if (mDisclosureTooltipController != null) {
             mDisclosureTooltipController.dismiss();
         }
+        removeTabObserver();
 
         if (mWorkerTask != null && mWorkerTask.getStatus() == AsyncTask.Status.RUNNING) {
             mWorkerTask.cancel(true);
@@ -1559,6 +1564,28 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     }
                 }
             };
+
+    private void addTabObserver() {
+        removeTabObserver();
+        mTabObserver =
+                new TabObserver() {
+                    @Override
+                    public void onPageLoadStarted(Tab tab, GURL url) {
+                        if (mDisclosureTooltipController != null) {
+                            mDisclosureTooltipController.dismiss();
+                        }
+                    }
+                };
+        getTab().addObserver(mTabObserver);
+    }
+
+    private void removeTabObserver() {
+        if (mTabObserver == null) {
+            return;
+        }
+        getTab().removeObserver(mTabObserver);
+        mTabObserver = null;
+    }
 
     public void setTab(Tab tab) {
         mTab = tab;
