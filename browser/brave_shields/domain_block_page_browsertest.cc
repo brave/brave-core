@@ -20,12 +20,15 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/prefs/pref_service.h"
 #include "components/security_interstitials/content/security_interstitial_tab_helper.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 
 using brave_shields::ControlType;
@@ -427,6 +430,39 @@ IN_PROC_BROWSER_TEST_F(DomainBlockTest, ProceedDoesNotAffectOtherDomains) {
   BlockDomainByURL(url_b);
   NavigateTo(url_b);
   ASSERT_TRUE(IsShowingInterstitial());
+}
+
+// A browser-initiated navigation (bookmark, typed URL, home page, ...) that
+// the throttle restarts with a rewritten URL must not show the rewritten URL
+// as a pending entry in the omnibox (address bar spoofing).
+IN_PROC_BROWSER_TEST_F(DomainBlockTest,
+                       RewrittenNavigationDoesNotSpoofOmnibox) {
+  UpdateCustomAdBlockInstanceWithRules("*$document,removeparam=evil");
+
+  const GURL url_a = embedded_test_server()->GetURL("a.com", "/simple.html");
+  const GURL url_b = embedded_test_server()->GetURL("b.com", "/simple.html");
+  const GURL url_b_with_param =
+      embedded_test_server()->GetURL("b.com", "/simple.html?evil=true");
+  SetCosmeticFilteringControlType(content_settings(), ControlType::BLOCK,
+                                  url_b);
+
+  for (const ui::PageTransition transition :
+       {ui::PAGE_TRANSITION_AUTO_BOOKMARK, ui::PAGE_TRANSITION_TYPED,
+        ui::PAGE_TRANSITION_HOME_PAGE}) {
+    NavigateTo(url_a);
+
+    content::TestNavigationManager landing_manager(web_contents(), url_b);
+    content::NavigationController::LoadURLParams params(url_b_with_param);
+    params.transition_type = transition;
+    web_contents()->GetController().LoadURLWithParams(params);
+    ASSERT_TRUE(landing_manager.WaitForRequestStart());
+
+    EXPECT_EQ(web_contents()->GetLastCommittedURL(), url_a);
+    EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+              url_a);
+
+    ASSERT_TRUE(landing_manager.WaitForNavigationFinished());
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(DomainBlockTest,

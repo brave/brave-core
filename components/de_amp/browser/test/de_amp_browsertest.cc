@@ -46,6 +46,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/base/page_transition_types.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "content/public/common/content_features.h"
@@ -372,6 +373,49 @@ IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ReloadCanonicalDoesNotSpoofOmnibox) {
   EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(), first);
 }
 
+// Browser-initiated loads (typed URL, bookmark, home page, link from another
+// app) of an AMP page must not show the pending canonical URL either. Each
+// transition runs in a fresh browser because the canonical request hangs.
+class DeAmpBrowserInitiatedTest
+    : public DeAmpBrowserTest,
+      public testing::WithParamInterface<ui::PageTransition> {};
+
+INSTANTIATE_TEST_SUITE_P(
+    All,
+    DeAmpBrowserInitiatedTest,
+    testing::Values(ui::PAGE_TRANSITION_TYPED,
+                    ui::PAGE_TRANSITION_AUTO_BOOKMARK,
+                    ui::PAGE_TRANSITION_HOME_PAGE,
+                    ui::PAGE_TRANSITION_GENERATED,
+                    ui::PAGE_TRANSITION_LINK,
+                    ui::PageTransitionFromInt(ui::PAGE_TRANSITION_LINK |
+                                              ui::PAGE_TRANSITION_FROM_API)));
+
+IN_PROC_BROWSER_TEST_P(DeAmpBrowserInitiatedTest,
+                       CanonicalDoesNotSpoofOmnibox) {
+  TogglePref(true);
+  SetRequestHandler(kTestSimpleNonAmpPage, Canonical());
+  SetRequestHandler(kTestAmpPage, Amp(kTestHungCanonicalPage));
+  SetHungRequestHandler(kTestHungCanonicalPage);
+  StartServer();
+
+  const GURL simple = https_server_->GetURL(kTestHost, kTestSimpleNonAmpPage);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), simple));
+
+  const GURL amp_url = https_server_->GetURL(kTestHost, kTestAmpPage);
+  const GURL hung_canonical_url(Location(kTestHungCanonicalPage));
+  content::TestNavigationManager canonical_manager(web_contents(),
+                                                   hung_canonical_url);
+  content::NavigationController::LoadURLParams params(amp_url);
+  params.transition_type = GetParam();
+  web_contents()->GetController().LoadURLWithParams(params);
+  ASSERT_TRUE(canonical_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), simple);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+            simple);
+}
+
 IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ContentDispositionAttachment) {
   TogglePref(true);
   // AMP page served with Content-Disposition: attachment should not be
@@ -589,11 +633,16 @@ IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, AmpURLNotStoredInHistory) {
 
   StartServer();
 
+  // The De-AMPed navigation is renderer-initiated, so a user activation on the
+  // page being left keeps it from being skipped by the history manipulation
+  // intervention.
   // Go to any page
   NavigateToURLAndWaitForRedirects("/simple", "/simple");
+  ASSERT_TRUE(content::ExecJs(web_contents(), "true"));
 
   // Now go to an AMP page
   NavigateToURLAndWaitForRedirects("/amp_1", "/canonical_1");
+  ASSERT_TRUE(content::ExecJs(web_contents(), "true"));
 
   // Go to another AMP page
   NavigateToURLAndWaitForRedirects("/amp_2", "/canonical_2");
