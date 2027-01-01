@@ -127,8 +127,22 @@ class PolkadotBridge implements PolkadotBridgeInterface {
       applyExtensionTypes(registry, metadata)
 
       const call = registry.createType('Call', payload.method)
-      const extrinsic = buildMockExtrinsic(registry, payload)
       const extrinsicPayload = buildExtrinsicPayload(registry, payload)
+
+      // @polkadot/types has somewhat lenient parsing for method calls. As an
+      // example it'll zero-pad Compact numbers whose binary representation is
+      // short. By ensuring that the method passed to us by the dapp matches
+      // what the library produces, we can catch potentially catastrophic
+      // signature payloads as a short `balances.transferKeepAlive` can wind up
+      // using transaction extension bytes as part of its representation.
+      if (call.toHex() !== extrinsicPayload.method.toHex()) {
+        throw new Error(
+          `'method' is not a canonical encoding of ${call.section}.`
+            + `${call.method}: it decodes to one encoding as ${call.toHex()}`,
+        )
+      }
+
+      const extrinsic = buildMockExtrinsic(registry, payload)
 
       // `toU8a(true)` sets polkadot-js's bare flag, which encodes `method`
       // without its compact length prefix. That is what a signer signs, so
