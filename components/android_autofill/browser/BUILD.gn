@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(is_android)
+
+source_set("browser") {
+  sources = [
+    "brave_android_autofill_fallback_controller.cc",
+    "brave_android_autofill_fallback_controller.h",
+  ]
+
+  deps = [
+    "//brave/components/android_autofill",
+    "//components/android_autofill/browser",
+    "//components/autofill/content/browser",
+    "//components/autofill/core/browser",
+    "//components/prefs",
+    "//components/user_prefs",
+    "//content/public/browser",
+  ]
+}

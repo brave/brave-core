@@ -1,0 +1,34 @@
+diff --git a/components/autofill/core/browser/foundations/autofill_manager.cc b/components/autofill/core/browser/foundations/autofill_manager.cc
+index 4c07d5a04dcc15661498905a12a471f099434c16..9448e726d73a04ee56342ad8539aeba4a9ddfcfa 100644
+--- a/components/autofill/core/browser/foundations/autofill_manager.cc
++++ b/components/autofill/core/browser/foundations/autofill_manager.cc
+@@ -1182,4 +1182,29 @@ void AutofillManager::SubscribeToMlModelChanges(
+   }
+ }
+ 
++bool AutofillManager::has_server_prediction(FormGlobalId form) const {
++  return false;
++}
++
++void AutofillManager::ApplyPlatformAutofillFill(
++    mojom::ActionPersistence action_persistence,
++    FormData form,
++    const url::Origin& triggered_origin) {
++  std::vector<FormFieldData> fields = form.ExtractFields();
++  std::erase_if(fields, [&](const FormFieldData& field) {
++    return !field.is_autofilled_according_to_renderer() ||
++           field.value().empty() ||
++           (!field.is_focusable() && !field.IsSelectElement());
++  });
++  absl::flat_hash_map<FieldGlobalId, FieldType> field_type_map;
++  field_type_map.reserve(fields.size());
++  for (const FormFieldData& field : fields) {
++    field_type_map.emplace(field.global_id(), UNKNOWN_TYPE);
++  }
++  driver().ApplyFormAction(mojom::FormActionType::kFill, action_persistence,
++                           fields, FillId::Create(),
++                           /*supports_refill=*/false, triggered_origin,
++                           field_type_map);
++}
++
+ }  // namespace autofill

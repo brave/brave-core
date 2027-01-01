@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Define the default has_server_prediction() declared in
+      autofill_manager.h.yaml.
+    add_before_line:
+      line: '}  // namespace autofill'
+      code: "bool AutofillManager::has_server_prediction(FormGlobalId form) const {\n  return false;\n}\n"
+
+  - description: |-
+      Define the default ApplyPlatformAutofillFill() declared in
+      autofill_manager.h.yaml: the same renderer-fill logic
+      AndroidAutofillManager's (renamed) override already used, minus its
+      Android-only credit-card-type refinement.
+    add_before_line:
+      line: '}  // namespace autofill'
+      code: "void AutofillManager::ApplyPlatformAutofillFill(\n    mojom::ActionPersistence action_persistence,\n    FormData form,\n    const url::Origin& triggered_origin) {\n  std::vector<FormFieldData> fields = form.ExtractFields();\n  std::erase_if(fields, [&](const FormFieldData& field) {\n    return !field.is_autofilled_according_to_renderer() ||\n           field.value().empty() ||\n           (!field.is_focusable() && !field.IsSelectElement());\n  });\n  absl::flat_hash_map<FieldGlobalId, FieldType> field_type_map;\n  field_type_map.reserve(fields.size());\n  for (const FormFieldData& field : fields) {\n    field_type_map.emplace(field.global_id(), UNKNOWN_TYPE);\n  }\n  driver().ApplyFormAction(mojom::FormActionType::kFill, action_persistence,\n                           fields, FillId::Create(),\n                           /*supports_refill=*/false, triggered_origin,\n                           field_type_map);\n}\n"

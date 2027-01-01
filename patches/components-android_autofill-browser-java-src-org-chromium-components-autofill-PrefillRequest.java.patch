@@ -1,0 +1,26 @@
+diff --git a/components/android_autofill/browser/java/src/org/chromium/components/autofill/PrefillRequest.java b/components/android_autofill/browser/java/src/org/chromium/components/autofill/PrefillRequest.java
+index e23f869924f94440379cc01b3417a4a707a89b3f..7d94a09239fa9c1cce3f6ecdcdc48db5a5d26ffd 100644
+--- a/components/android_autofill/browser/java/src/org/chromium/components/autofill/PrefillRequest.java
++++ b/components/android_autofill/browser/java/src/org/chromium/components/autofill/PrefillRequest.java
+@@ -55,11 +55,16 @@ class PrefillRequest {
+             int virtualFieldId = FormData.toFieldVirtualId(mForm.mSessionId, i);
+             // We need to send them as lower case as this is not handled
+             // in the first version of Android U.
+-            String joinedServerPredictions =
+-                    mForm.mFields
+-                            .get(i)
+-                            .getServerPredictionsString()
+-                            .toLowerCase(Locale.getDefault());
++            FormFieldData prefillField = mForm.mFields.get(i);
++            String[] serverPredictions = prefillField.getServerPredictions();
++            String hints = prefillField.getServerPredictionsString();
++            if (serverPredictions == null || serverPredictions.length == 0) {
++                String overallType = prefillField.getOverallType();
++                if (overallType != null && !overallType.isEmpty()) {
++                    hints = overallType;
++                }
++            }
++            String joinedServerPredictions = hints.toLowerCase(Locale.getDefault());
+             virtualViewsInfo.append(
+                     virtualFieldId,
+                     new VirtualViewFillInfo.Builder()

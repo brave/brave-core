@@ -33,6 +33,10 @@
 #include "brave/components/email_aliases/pref_names.h"
 #endif
 
+#if BUILDFLAG(IS_ANDROID)
+#include "brave/components/android_autofill/browser/brave_android_autofill_fallback_controller.h"
+#endif
+
 namespace autofill {
 
 namespace {

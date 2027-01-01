@@ -1,0 +1,46 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Forward-declare url::Origin for the new ApplyPlatformAutofillFill()
+      virtual below.
+    add_after_includes:
+      code: |-
+        namespace url {
+        class Origin;
+        }  // namespace url
+
+  - description: |-
+      Give every AutofillManager (not just AndroidAutofillManager) a default
+      answer, so AndroidAutofillProvider's widened interface (see
+      autofill_provider.h.yaml) can query it through the base pointer.
+      AndroidAutofillManager's existing matching method becomes a real
+      override of this. Declared here, defined in the .cc (chromium-style
+      disallows a non-empty inline virtual body).
+    add_to_public:
+      class_name: AutofillManager
+      code: 'virtual bool has_server_prediction(FormGlobalId form) const;'
+
+  - description: |-
+      Give every AutofillManager a default (no-op) implementation, so
+      AndroidAutofillProvider's widened interface can call it through the
+      base pointer. AndroidAutofillManager's existing matching method becomes
+      a real override of this.
+    add_to_public:
+      class_name: AutofillManager
+      code: 'virtual void OnDidShowSuggestions(const FormGlobalId& form_id, const FieldGlobalId& field_id) {}'
+
+  - description: |-
+      Give every AutofillManager a generic way to push an externally-chosen
+      (e.g. platform-autofill-service-chosen) fill into the page. Named
+      distinctly from BrowserAutofillManager's own, differently-shaped
+      FillOrPreviewForm() to avoid hiding it (-Woverloaded-virtual).
+      AndroidAutofillManager's FillOrPreviewForm() is renamed to this and
+      becomes a real override; every other manager gets this simple
+      default. Declared here, defined in the .cc.
+    add_to_public:
+      class_name: AutofillManager
+      code: 'virtual void ApplyPlatformAutofillFill(mojom::ActionPersistence action_persistence, FormData form, const url::Origin& triggered_origin);'

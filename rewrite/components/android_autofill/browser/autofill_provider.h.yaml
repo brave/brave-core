@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept any AutofillManager. Only ~4 call sites in the concrete
+      AndroidAutofillProvider actually need anything AndroidAutofillManager-
+      specific (see android_autofill_provider.h.yaml/.cc.yaml); everything
+      else -- including the fill-back call -- only needs the base interface,
+      which BrowserAutofillManager already satisfies. This lets Brave's
+      local-password-manager-mode drive the same provider Chrome's
+      platform-autofill mode does, instead of needing a parallel shadow
+      manager.
+    count: 12
+    regex:
+      pattern: 'AndroidAutofillManager* manager'
+      replace: 'AutofillManager* manager'
+
+  - description: Accept any AutofillManager for the by-reference override.
+    count: 1
+    regex:
+      pattern: 'AndroidAutofillManager& manager'
+      replace: 'AutofillManager& manager'

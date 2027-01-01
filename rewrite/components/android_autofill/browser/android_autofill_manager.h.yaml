@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      has_server_prediction() now overrides a new base AutofillManager
+      virtual (see autofill_manager.h.yaml); mark it so, and move its body
+      out of line since chromium-style disallows a non-empty inline virtual.
+    regex:
+      pattern: "  bool has_server_prediction(FormGlobalId form) const {\n    return forms_with_server_predictions_.contains(form);\n  }"
+      replace: "  bool has_server_prediction(FormGlobalId form) const override;"
+
+  - description: |-
+      OnDidShowSuggestions() now overrides a new base AutofillManager
+      virtual (see autofill_manager.h.yaml); mark it so.
+    regex:
+      pattern: "  void OnDidShowSuggestions(const FormGlobalId& form_id,\n                            const FieldGlobalId& field_id);"
+      replace: "  void OnDidShowSuggestions(const FormGlobalId& form_id,\n                            const FieldGlobalId& field_id) override;"
+
+  - description: |-
+      Rename to override the new base AutofillManager virtual of the same
+      purpose (see autofill_manager.h.yaml) -- renamed there, rather than
+      reusing the name FillOrPreviewForm, to avoid hiding
+      BrowserAutofillManager's own, differently-shaped overload of that name.
+    regex:
+      pattern: "  void FillOrPreviewForm(mojom::ActionPersistence action_persistence,\n                         FormData form,\n                         const url::Origin& triggered_origin);"
+      replace: "  void ApplyPlatformAutofillFill(mojom::ActionPersistence action_persistence,\n                                 FormData form,\n                                 const url::Origin& triggered_origin) override;"

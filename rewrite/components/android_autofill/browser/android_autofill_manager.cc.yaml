@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Define has_server_prediction(), now declared out of line in
+      android_autofill_manager.h.yaml.
+    add_before_line:
+      line: '}  // namespace autofill'
+      code: "bool AndroidAutofillManager::has_server_prediction(FormGlobalId form) const {\n  return forms_with_server_predictions_.contains(form);\n}\n"
+
+  - description: |-
+      Match the rename in android_autofill_manager.h.yaml.
+    regex:
+      pattern: 'AndroidAutofillManager::FillOrPreviewForm'
+      replace: 'AndroidAutofillManager::ApplyPlatformAutofillFill'

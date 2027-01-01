@@ -1,0 +1,67 @@
+diff --git a/components/android_autofill/browser/android_autofill_provider_unittest.cc b/components/android_autofill/browser/android_autofill_provider_unittest.cc
+index 9e02d6f517bddf59806bd9d47d2f125a5019891e..95addc7259274552ce9bdf7724abb25dcd121a2d 100644
+--- a/components/android_autofill/browser/android_autofill_provider_unittest.cc
++++ b/components/android_autofill/browser/android_autofill_provider_unittest.cc
+@@ -732,7 +732,7 @@ TEST_F(AndroidAutofillProviderTest,
+       .field(0)
+       .set_is_autofilled_according_to_renderer(true);
+   test_api(filled_address_form).field(0).set_value(u"Jane");
+-  android_autofill_manager().FillOrPreviewForm(
++  android_autofill_manager().ApplyPlatformAutofillFill(
+       mojom::ActionPersistence::kFill, filled_address_form,
+       address_form.main_frame_origin());
+ 
+@@ -780,7 +780,7 @@ TEST_F(AndroidAutofillProviderTest,
+   test_api(filled_form).field(0).set_value(u"user@example.com");
+   test_api(filled_form).field(1).set_is_autofilled_according_to_renderer(true);
+   test_api(filled_form).field(1).set_value(u"secret");
+-  android_autofill_manager().FillOrPreviewForm(mojom::ActionPersistence::kFill,
++  android_autofill_manager().ApplyPlatformAutofillFill(mojom::ActionPersistence::kFill,
+                                                filled_form,
+                                                login_form.main_frame_origin());
+ 
+@@ -871,7 +871,7 @@ TEST_F(AndroidAutofillProviderTest,
+       .field(cc_field_index)
+       .set_is_autofilled_according_to_renderer(true);
+   test_api(filled_form).field(cc_field_index).set_value(u"Jane Doe");
+-  android_autofill_manager().FillOrPreviewForm(
++  android_autofill_manager().ApplyPlatformAutofillFill(
+       mojom::ActionPersistence::kFill, filled_form,
+       combined_form.main_frame_origin());
+ 
+@@ -905,7 +905,7 @@ TEST_F(AndroidAutofillProviderTest,
+   FormData filled_form = postal_form;
+   test_api(filled_form).field(0).set_is_autofilled_according_to_renderer(true);
+   test_api(filled_form).field(0).set_value(u"Jane Doe");
+-  android_autofill_manager().FillOrPreviewForm(mojom::ActionPersistence::kFill,
++  android_autofill_manager().ApplyPlatformAutofillFill(mojom::ActionPersistence::kFill,
+                                                filled_form,
+                                                postal_form.main_frame_origin());
+ 
+@@ -939,7 +939,7 @@ TEST_F(AndroidAutofillProviderTest,
+   FormData filled_form = email_form;
+   test_api(filled_form).field(0).set_is_autofilled_according_to_renderer(true);
+   test_api(filled_form).field(0).set_value(u"jane@example.com");
+-  android_autofill_manager().FillOrPreviewForm(mojom::ActionPersistence::kFill,
++  android_autofill_manager().ApplyPlatformAutofillFill(mojom::ActionPersistence::kFill,
+                                                filled_form,
+                                                email_form.main_frame_origin());
+ 
+@@ -977,7 +977,7 @@ TEST_F(AndroidAutofillProviderTest,
+   FormData filled_form = postal_form;
+   test_api(filled_form).field(0).set_is_autofilled_according_to_renderer(true);
+   test_api(filled_form).field(0).set_value(u"Jane Doe");
+-  android_autofill_manager().FillOrPreviewForm(mojom::ActionPersistence::kFill,
++  android_autofill_manager().ApplyPlatformAutofillFill(mojom::ActionPersistence::kFill,
+                                                filled_form,
+                                                postal_form.main_frame_origin());
+ 
+@@ -3376,7 +3376,7 @@ class AndroidAutofillManagerSecurityPolicyTypesTest
+     EXPECT_CALL(driver(), ApplyFormAction)
+         .WillOnce(
+             DoAll(SaveArg<6>(&types), Return(base::flat_set<FieldGlobalId>())));
+-    manager().FillOrPreviewForm(mojom::ActionPersistence::kFill, filled_form,
++    manager().ApplyPlatformAutofillFill(mojom::ActionPersistence::kFill, filled_form,
+                                 triggered_origin);
+     return types;
+   }

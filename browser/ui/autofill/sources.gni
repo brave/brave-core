@@ -3,5 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-brave_chrome_browser_ui_autofill_deps =
-    [ "//brave/browser/autofill/android:jni_headers" ]
+brave_chrome_browser_ui_autofill_deps = [
+  "//brave/browser/autofill/android:jni_headers",
+  "//brave/components/android_autofill/browser",
+]

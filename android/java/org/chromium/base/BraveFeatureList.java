@@ -52,4 +52,6 @@ public abstract class BraveFeatureList {
             "BraveAndroidMergeInstallPwaAndCreateShortcut";
     public static final String BRAVE_ANDROID_EXTENSIONS = "BraveAndroidExtensions";
     public static final String BRAVE_RECAP = "BraveRecap";
+    public static final String BRAVE_ANDROID_AUTOFILL_OS_FALLBACK =
+            "BraveAndroidAutofillOsFallback";
 }

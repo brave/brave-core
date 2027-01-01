@@ -5,7 +5,9 @@
 
 substitutions:
   - description: |-
-      Construct BraveChromeAutofillClient instead of ChromeAutofillClient.
+      Construct BraveChromeAutofillClient instead of ChromeAutofillClient, and
+      on Android, also offer the OS autofill service as a fallback fill
+      suggestion source alongside the local client.
 
       BraveChromeAutofillClient is defined earlier in the chromium_src
       override, ahead of this file's #include of the upstream .cc.
@@ -17,4 +19,8 @@ substitutions:
               UserDataKey(),
               base::WrapUnique(new BraveChromeAutofillClient(web_contents)));
         }
+        #if BUILDFLAG(IS_ANDROID)
+        brave_autofill::BraveAndroidAutofillFallbackController::
+            MaybeCreateForWebContents(web_contents);
+        #endif
         return;
