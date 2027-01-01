@@ -9,7 +9,8 @@ import("//testing/test.gni")
 
 source_set("brave_shields") {
   sources = [
-    "ad_block_pref_service_factory.h",
+    "ad_block_cname_proxy_config_service.h",
+    "ad_block_cname_proxy_config_service_factory.h",
     "ad_block_subscription_download_manager_getter.h",
     "brave_shields_settings_service_factory.h",
     "brave_shields_tab_helper.h",
@@ -32,6 +33,7 @@ source_set("brave_shields") {
     "//components/prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//net",
     "//ui/base/unowned_user_data",
     "//url",
   ]
@@ -39,7 +41,8 @@ source_set("brave_shields") {
 
 source_set("brave_shields_impl") {
   sources = [
-    "ad_block_pref_service_factory.cc",
+    "ad_block_cname_proxy_config_service.cc",
+    "ad_block_cname_proxy_config_service_factory.cc",
     "ad_block_subscription_download_manager_getter.cc",
     "brave_shields_settings_service_factory.cc",
     "brave_shields_tab_helper.cc",

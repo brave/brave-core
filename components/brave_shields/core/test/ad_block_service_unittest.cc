@@ -598,4 +598,50 @@ TEST_F(AdBlockServiceDATCacheDisabledTest,
   EXPECT_TRUE(result.matched);
 }
 
+class AdBlockServiceProfilePrefsMigrationTest : public testing::Test {
+ protected:
+  void SetUp() override {
+    RegisterPrefsForAdBlockService(local_state_.registry());
+    RegisterPrefsForAdBlockServiceForMigration(local_state_.registry());
+    RegisterProfilePrefsForAdBlockServiceForMigration(
+        profile_prefs_.registry());
+  }
+
+  TestingPrefServiceSimple local_state_;
+  TestingPrefServiceSimple profile_prefs_;
+};
+
+TEST_F(AdBlockServiceProfilePrefsMigrationTest, MigratesUserSetValues) {
+  profile_prefs_.SetBoolean("brave.fb_embed_default", false);
+  profile_prefs_.SetBoolean("brave.linkedin_embed_default", true);
+
+  MigrateObsoleteProfilePrefsForAdBlockService(&profile_prefs_, &local_state_);
+
+  EXPECT_FALSE(local_state_.GetBoolean(prefs::kFBEmbedControlType));
+  EXPECT_TRUE(local_state_.GetBoolean(prefs::kLinkedInEmbedControlType));
+  EXPECT_FALSE(local_state_.HasPrefPath(prefs::kTwitterEmbedControlType));
+  EXPECT_TRUE(local_state_.GetBoolean(
+      prefs::kMigratedAdblockSocialMediaBlockingSettings));
+}
+
+TEST_F(AdBlockServiceProfilePrefsMigrationTest, DoesNotMigrateDefaultValues) {
+  MigrateObsoleteProfilePrefsForAdBlockService(&profile_prefs_, &local_state_);
+
+  EXPECT_FALSE(local_state_.HasPrefPath(prefs::kFBEmbedControlType));
+  EXPECT_FALSE(local_state_.HasPrefPath(prefs::kTwitterEmbedControlType));
+  EXPECT_FALSE(local_state_.HasPrefPath(prefs::kLinkedInEmbedControlType));
+  EXPECT_TRUE(local_state_.GetBoolean(
+      prefs::kMigratedAdblockSocialMediaBlockingSettings));
+}
+
+TEST_F(AdBlockServiceProfilePrefsMigrationTest, MigratesOnlyOnce) {
+  MigrateObsoleteProfilePrefsForAdBlockService(&profile_prefs_, &local_state_);
+
+  // Settings of profiles loaded after the migration are not migrated.
+  profile_prefs_.SetBoolean("brave.fb_embed_default", false);
+  MigrateObsoleteProfilePrefsForAdBlockService(&profile_prefs_, &local_state_);
+
+  EXPECT_FALSE(local_state_.HasPrefPath(prefs::kFBEmbedControlType));
+}
+
 }  // namespace brave_shields
