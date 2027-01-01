@@ -199,6 +199,9 @@ class ConversationHandler : public mojom::ConversationHandler,
   void OnArchiveContentUpdated(mojom::ConversationArchivePtr conversation_data);
 
   bool IsAnyClientConnected();
+  // Tells every connected client that this conversation is deleted, so that
+  // they stop showing it.
+  void OnConversationDeleted();
   // Hidden clients still count as connected.
   bool IsAnyClientVisible() const;
   bool HasAnyHistory();
@@ -627,7 +630,6 @@ class ConversationHandler : public mojom::ConversationHandler,
       std::vector<mojom::ConversationTurnPtr> entries);
 
   void OnModelDataChanged();
-  void OnConversationDeleted();
   void OnHistoryUpdate(mojom::ConversationTurnPtr entry);
   void OnConversationThreadUpdate(const mojom::Thread& thread);
   void OnConversationThreadRemoved(const std::string& thread_uuid);
