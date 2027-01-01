@@ -19,6 +19,7 @@ import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
+import org.chromium.chrome.browser.customtabs.CustomTabLauncherImpl;
 import org.chromium.chrome.browser.util.TabUtils;
 
 import java.nio.ByteBuffer;
@@ -122,6 +123,6 @@ public class WalletUtils {
 
     public static void openWalletHelpCenter(@Nullable Context context) {
         if (context == null) return;
-        TabUtils.openUrlInCustomTab(context, WalletConstants.WALLET_HELP_CENTER);
+        new CustomTabLauncherImpl().openUrlInCct(context, WalletConstants.WALLET_HELP_CENTER);
     }
 }
