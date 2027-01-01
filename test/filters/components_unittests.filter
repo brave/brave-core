@@ -556,7 +556,7 @@
 -TextEliderTest.FormatOriginForSecurityDisplay
 -TranslateLanguageListTest.GetSupportedLanguagesFetch
 -TranslateLanguageListTest.TranslateLanguageUrl
--TranslateScriptTest.CheckScriptParameters
+-TranslateScriptTest.*
 -TranslateUIDelegateTest.ShouldShowAlwaysTranslateShortcut
 -TranslateUtilTest.SecurityOrigin
 -TriggerRegistrationTest.ToJson

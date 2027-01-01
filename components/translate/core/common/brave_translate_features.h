@@ -18,6 +18,11 @@ extern const base::FeatureParam<bool> kReplaceSecurityOriginParam;
 
 BASE_DECLARE_FEATURE(kBraveEnableAutoTranslate);
 
+// Desktop and Android inject the bundled Firefox page script instead of
+// downloading element.js. Disabled restores the previous element.js path.
+// iOS ignores this and keeps its own script.
+BASE_DECLARE_FEATURE(kUseMozillaTranslateScript);
+
 // The translate engine can work the folowing ways:
 // 1. IsBraveTranslateGoAvailable() == true: The internal translation engine
 //    is used to translate the pages.
@@ -36,6 +41,9 @@ bool UseGoogleTranslateEndpoint();
 // True if automatic translation logic is enabled.
 // Includes core logic and UI elements.
 bool IsBraveAutoTranslateEnabled();
+
+// True when desktop/Android should inject the bundled Mozilla page script.
+bool IsMozillaTranslateScriptEnabled();
 
 }  // namespace translate
 

@@ -50,6 +50,32 @@ void TranslateScript::Request(RequestCallback callback,
         FROM_HERE, base::BindOnce(std::move(callback), false));
     return;
   }
+#if !BUILDFLAG(IS_IOS)
+  if (IsMozillaTranslateScriptEnabled()) {
+    // Inject the bundled Mozilla page script + adapter instead of
+    // downloading element.js.
+    script_fetch_start_time_ =
+        base::Time::Now().InMillisecondsFSinceUnixEpoch();
+    callback_list_.AddUnsafe(std::move(callback));
+    if (fetcher_) {
+      return;
+    }
+    // A mock fetcher to be destroyed in OnScriptFetchComplete().
+    fetcher_ =
+        std::make_unique<TranslateURLFetcherImpl>(net::HttpRequestHeaders());
+    const auto& bundle = ui::ResourceBundle::GetSharedInstance();
+    const std::string script = base::StrCat(
+        {"(() => {'use strict';\n",
+         bundle.LoadDataResourceString(IDR_MOZILLA_TRANSLATIONS_DOCUMENT_JS),
+         bundle.LoadDataResourceString(IDR_MOZILLA_TRANSLATE_ADAPTER_JS),
+         "\n})();"});
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(&ChromiumTranslateScript::OnScriptFetchComplete,
+                       weak_method_factory_.GetWeakPtr(), true, script));
+    return;
+  }
+#endif
   ChromiumTranslateScript::Request(std::move(callback), is_incognito, prefs);
 }
 
@@ -62,7 +88,8 @@ void TranslateScript::OnScriptFetchComplete(bool success,
                        kBraveTranslateStaticPath),
        ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
            IDR_BRAVE_TRANSLATE_JS),
-       data});
+       // brave_translate.js has no trailing semicolon.
+       ";\n", data});
   ChromiumTranslateScript::OnScriptFetchComplete(success, new_data);
 }
 

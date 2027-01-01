@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <grit-part>
   <include name="IDR_BRAVE_TRANSLATE_JS" file="../translate/core/browser/resources/brave_translate.js" type="BINDATA" />
+  <if expr="not is_ios">
+    <include name="IDR_MOZILLA_TRANSLATIONS_DOCUMENT_JS" file="../../third_party/mozilla_translations/translations_document.js" type="BINDATA" compress="gzip" />
+    <include name="IDR_MOZILLA_TRANSLATE_ADAPTER_JS" file="../translate/core/browser/resources/mozilla_translate_adapter.js" type="BINDATA" />
+  </if>
 </grit-part>
