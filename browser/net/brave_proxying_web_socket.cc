@@ -28,9 +28,12 @@ BraveProxyingWebSocket<T>::BraveProxyingWebSocket(
     content::BrowserContext* browser_context,
     scoped_refptr<RequestIDGenerator> request_id_generator,
     BraveRequestHandler<T>& handler,
-    DisconnectCallback on_disconnect)
+    DisconnectCallback on_disconnect,
+    std::optional<brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin)
     : request_handler_(handler),
       render_frame_token_(render_frame_token),
+      document_settings_origin_(std::move(document_settings_origin)),
       factory_(std::move(factory)),
       browser_context_(browser_context),
       request_id_generator_(std::move(request_id_generator)),
@@ -64,19 +67,26 @@ BraveProxyingWebSocket<T>* BraveProxyingWebSocket<T>::ProxyWebSocket(
     content::ContentBrowserClient::WebSocketFactory factory,
     const GURL& url,
     const net::SiteForCookies& site_for_cookies,
-    const std::optional<std::string>& user_agent) {
+    const std::optional<std::string>& user_agent,
+    std::optional<brave_shields::ShieldsSettingsOrigin>
+        document_settings_origin) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
   return ResourceContextData<T>::CreateProxyingWebSocket(
       std::move(factory), url, site_for_cookies, user_agent, browser_context,
-      render_frame_token, initiator_origin);
+      render_frame_token, initiator_origin,
+      std::move(document_settings_origin));
 }
 
 template <>
 void BraveProxyingWebSocket<std::shared_ptr>::CreateBraveRequestInfo() {
   CHECK(!ctx_owned_);
   ctx_ = brave::BraveRequestInfo::MakeCTX(
-      request_, render_frame_token_, request_id_, browser_context_, ctx_.get());
+      request_, render_frame_token_, request_id_, browser_context_, ctx_.get(),
+      /*original_request_initiator=*/std::nullopt,
+      /*url_loader_factory_type=*/std::nullopt,
+      /*factory_request_initiator=*/std::nullopt,
+      /*factory_isolation_info=*/std::nullopt, document_settings_origin_);
 }
 
 template <>
@@ -84,9 +94,12 @@ void BraveProxyingWebSocket<base::WeakPtr>::CreateBraveRequestInfo() {
   if (ctx_) {
     request_handler_->OnURLRequestDestroyed(ctx_);
   }
-  ctx_owned_ = brave::BraveRequestInfo::MakeCTX(request_, render_frame_token_,
-                                                request_id_, browser_context_,
-                                                ctx_owned_.get());
+  ctx_owned_ = brave::BraveRequestInfo::MakeCTX(
+      request_, render_frame_token_, request_id_, browser_context_,
+      ctx_owned_.get(), /*original_request_initiator=*/std::nullopt,
+      /*url_loader_factory_type=*/std::nullopt,
+      /*factory_request_initiator=*/std::nullopt,
+      /*factory_isolation_info=*/std::nullopt, document_settings_origin_);
   ctx_ = ctx_owned_->AsWeakPtr();
 }
 

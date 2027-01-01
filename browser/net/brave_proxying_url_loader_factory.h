@@ -24,6 +24,7 @@
 #include "base/timer/elapsed_timer.h"
 #include "brave/browser/net/resource_context_data.h"
 #include "brave/browser/net/url_context.h"
+#include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
@@ -224,7 +225,9 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
       const net::IsolationInfo& isolation_info,
       scoped_refptr<RequestIDGenerator> request_id_generator,
       DisconnectCallback on_disconnect,
-      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner);
+      scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner,
+      std::optional<brave_shields::ShieldsSettingsOrigin>
+          document_settings_origin = std::nullopt);
 
   BraveProxyingURLLoaderFactory(const BraveProxyingURLLoaderFactory&) = delete;
   BraveProxyingURLLoaderFactory& operator=(
@@ -279,6 +282,11 @@ class BraveProxyingURLLoaderFactory : public network::mojom::URLLoaderFactory {
       url_loader_factory_type_;
   const url::Origin request_initiator_;
   const net::IsolationInfo isolation_info_;
+  // The key of the document the factory was created for, captured when it was
+  // created. Unset for an outermost main frame's navigations and for requests
+  // without a frame.
+  const std::optional<brave_shields::ShieldsSettingsOrigin>
+      document_settings_origin_;
   bool bypass_redirect_checks_ = false;
 
   mojo::ReceiverSet<network::mojom::URLLoaderFactory> proxy_receivers_;

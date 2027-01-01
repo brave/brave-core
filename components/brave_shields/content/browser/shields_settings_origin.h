@@ -6,8 +6,17 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
 
+#include "base/types/optional_ref.h"
 #include "base/types/pass_key.h"
 #include "url/gurl.h"
+
+namespace net {
+class IsolationInfo;
+}
+
+namespace network {
+struct ResourceRequest;
+}
 
 namespace url {
 class Origin;
@@ -63,6 +72,31 @@ class ShieldsSettingsOrigin {
   static ShieldsSettingsOrigin ForCommittingDocument(
       content::NavigationHandle& handle);
 
+  // Returns the key for every request from a URLLoaderFactory or WebSocket
+  // created for the document in `frame`. Call when the factory or WebSocket is
+  // created: `frame` can later host another document, or none, but the key of
+  // the document that created it doesn't change. While a navigation commits
+  // into a reused outermost main frame RenderFrameHost, a factory created for
+  // that frame is for the committing document, so it gets that document's key.
+  static ShieldsSettingsOrigin ForDocumentRequests(
+      content::RenderFrameHost& frame);
+
+  // Returns the key for one hop of an outermost main-frame navigation: its
+  // destination's origin. Network navigations load http(s) URLs, which are
+  // always keys.
+  static ShieldsSettingsOrigin ForMainFrameNavigationRequest(
+      const network::ResourceRequest& request);
+
+  // Returns the key for a request without a frame, such as from a shared or
+  // service worker: the isolation info's top-frame origin, or the origin it was
+  // derived from if it is opaque. Without one, the profile defaults apply.
+  //
+  // TODO(https://github.com/brave/brave-browser/issues/63031): This is a
+  // temporary approximation. These requests should use the key of the
+  // document that created the worker, once that key is carried to them.
+  static ShieldsSettingsOrigin ForFramelessRequest(
+      base::optional_ref<const net::IsolationInfo> isolation_info);
+
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
   const GURL& GetURL() const { return url_; }
@@ -93,12 +127,16 @@ class ShieldsSettingsOrigin {
                                   content::RenderFrameHost& current_frame_host);
 
   // Caches the committing document's values on the navigation and installs
-  // them on a new RenderFrameHost before its document can make requests.
+  // them on a new RenderFrameHost before its document can make requests. For a
+  // reused RenderFrameHost, records the committing document's key for the
+  // factories created for it before it commits.
   static void OnReadyToCommitNavigation(ObserverPassKey,
                                         content::NavigationHandle* handle);
 
   // Sets the values when the commit reused the RenderFrameHost, and saves
-  // them on the document's NavigationEntry for history and session restore.
+  // them on the document's NavigationEntry for history and session restore. A
+  // navigation that doesn't commit drops the key recorded for the factories of
+  // its committing document.
   static void OnNavigationFinished(ObserverPassKey,
                                    content::NavigationHandle* handle);
 
