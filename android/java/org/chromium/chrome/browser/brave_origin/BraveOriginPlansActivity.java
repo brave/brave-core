@@ -25,8 +25,9 @@ import org.chromium.chrome.browser.init.ActivityProfileProvider;
 import org.chromium.chrome.browser.init.AsyncInitializationActivity;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
-import org.chromium.chrome.browser.util.TabUtils;
 
 /**
  * Activity for displaying Brave Origin one-time purchase plan and handling purchases.
@@ -86,9 +87,12 @@ public class BraveOriginPlansActivity extends AsyncInitializationActivity {
         // Set up click listener for get login code button
         getLoginCodeButton.setOnClickListener(
                 v -> {
-                    TabUtils.openURLWithBraveActivity(
-                            LinkSubscriptionUtils.getBraveAccountRecoverUrl(
-                                    InAppPurchaseWrapper.SubscriptionProduct.ORIGIN));
+                    new ChromeAsyncTabLauncher(
+                                    /* incognito= */ false, BraveOriginPlansActivity.this)
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountRecoverUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.ORIGIN),
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         onInitialLayoutInflationComplete();

@@ -25,7 +25,8 @@ import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionI
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
 import org.chromium.components.embedder_support.util.UrlConstants;
@@ -121,7 +122,8 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
         if (preference == null) return;
         preference.setOnPreferenceClickListener(
                 p -> {
-                    TabUtils.openURLWithBraveActivity(url);
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                            .launchUrl(url, TabLaunchType.FROM_CHROME_UI);
                     return true;
                 });
     }
@@ -214,8 +216,12 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
 
                             @Override
                             public void showSitePermissions() {
-                                TabUtils.openURLWithBraveActivity(
-                                        UrlConstants.CHROME_EXTENSIONS_URL + "sitePermissions");
+                                new ChromeAsyncTabLauncher(
+                                                /* incognito= */ false, requireActivity())
+                                        .launchUrl(
+                                                UrlConstants.CHROME_EXTENSIONS_URL
+                                                        + "sitePermissions",
+                                                TabLaunchType.FROM_CHROME_UI);
                             }
 
                             @Override
@@ -226,7 +232,10 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
                             @Override
                             public void showOptions() {
                                 if (info.optionsUrl != null) {
-                                    TabUtils.openURLWithBraveActivity(info.optionsUrl);
+                                    new ChromeAsyncTabLauncher(
+                                                    /* incognito= */ false, requireActivity())
+                                            .launchUrl(
+                                                    info.optionsUrl, TabLaunchType.FROM_CHROME_UI);
                                 }
                             }
 

@@ -22,8 +22,6 @@ import android.widget.PopupMenu;
 
 import androidx.browser.customtabs.CustomTabsIntent;
 
-import org.jni_zero.CalledByNative;
-
 import org.chromium.base.IntentUtils;
 import org.chromium.base.Log;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
@@ -132,24 +130,6 @@ public class TabUtils {
         braveActivityIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         braveActivityIntent.setAction(Intent.ACTION_VIEW);
         activity.startActivity(braveActivityIntent);
-    }
-
-    /**
-     * Opens a URL in a new or existing tab using BraveActivity. This method attempts to open the
-     * URL in BraveActivity and bring it to the foreground. If BraveActivity cannot be found, logs
-     * an error.
-     *
-     * @param url The URL to open in BraveActivity
-     */
-    @CalledByNative
-    public static void openURLWithBraveActivity(String url) {
-        try {
-            BraveActivity activity = BraveActivity.getBraveActivity();
-            activity.openNewOrSelectExistingTab(url, true);
-            TabUtils.bringChromeTabbedActivityToTheTop(activity);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "openURLWithBraveActivity error", e);
-        }
     }
 
     /**
