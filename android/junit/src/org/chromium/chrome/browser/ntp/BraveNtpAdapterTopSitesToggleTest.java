@@ -6,6 +6,7 @@
 package org.chromium.chrome.browser.ntp;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
@@ -69,6 +70,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
                         mActivity,
                         /* profile= */ null,
                         mPrefService,
+                        mock(NewTabPageManager.class),
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),
