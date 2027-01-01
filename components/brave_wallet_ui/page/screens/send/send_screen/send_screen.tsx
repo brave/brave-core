@@ -31,6 +31,7 @@ import { MAX_ZCASH_MEMO_LENGTH } from '../constants/magics'
 import { getLocale } from '../../../../../common/locale'
 import Amount from '../../../../utils/amount'
 import { getBalance } from '../../../../utils/balance-utils'
+import { getUtf8ByteLength } from '../../../../utils/string-utils'
 import { isValidFilAddress } from '../../../../utils/address-utils'
 import { makeSendRoute } from '../../../../utils/routes-utils'
 import {
@@ -730,7 +731,7 @@ export const SendScreen = React.memo(() => {
     ? getLocale(S.BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE)
     : transactionProcessFailedMessage
   const isReviewButtonDisabled =
-    memoText.length > MAX_ZCASH_MEMO_LENGTH
+    getUtf8ByteLength(memoText) > MAX_ZCASH_MEMO_LENGTH
     || !toAddressOrUrl
     || insufficientFundsError
     || sendAmount === ''

@@ -358,3 +358,7 @@ export const reduceInt = (integerString: string) => {
   const reduced = firstHalf.concat('...', secondHalf)
   return reduced
 }
+
+export const getUtf8ByteLength = (input: string) => {
+  return new TextEncoder().encode(input).length
+}
