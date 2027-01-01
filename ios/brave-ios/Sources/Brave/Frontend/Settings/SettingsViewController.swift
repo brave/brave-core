@@ -10,6 +10,7 @@ import BraveStore
 import BraveUI
 import BraveVPN
 import BraveWallet
+import CertificateUtilities
 import Combine
 import Data
 import DataImporter
@@ -77,6 +78,7 @@ class SettingsViewController: TableViewController {
   private let keyringStore: KeyringStore?
   private let cryptoStore: CryptoStore?
   private let windowProtection: WindowProtection?
+  private let clientCertificateStore: ClientCertificateStore
   private let altIconsModel = AltIconsModel()
 
   private let featureSectionUUID: UUID = .init()
@@ -97,6 +99,7 @@ class SettingsViewController: TableViewController {
     braveCore: BraveProfileController,
     localState: any PrefService,
     attributionManager: AttributionManager,
+    clientCertificateStore: ClientCertificateStore,
     keyringStore: KeyringStore? = nil,
     cryptoStore: CryptoStore? = nil
   ) {
@@ -113,6 +116,7 @@ class SettingsViewController: TableViewController {
     self.syncProfileServices = braveCore.syncProfileService
     self.p3aUtilities = p3aUtils
     self.attributionManager = attributionManager
+    self.clientCertificateStore = clientCertificateStore
     self.keyringStore = keyringStore
     self.cryptoStore = cryptoStore
 
@@ -1225,7 +1229,20 @@ class SettingsViewController: TableViewController {
           },
           image: UIImage(braveSystemNamed: "leo.key"),
           accessory: .disclosureIndicator
-        )
+        ),
+        Row(
+          text: Strings.ClientCertificates.settingsTitle,
+          selection: { [unowned self] in
+            let controller = UIHostingController(
+              rootView: ClientCertificatesSettingsView(
+                viewModel: ClientCertificatesSettingsViewModel(store: clientCertificateStore)
+              )
+            )
+            navigationController?.pushViewController(controller, animated: true)
+          },
+          image: UIImage(braveSystemNamed: "leo.certificate.valid"),
+          accessory: .disclosureIndicator
+        ),
       ]
     )
   }()

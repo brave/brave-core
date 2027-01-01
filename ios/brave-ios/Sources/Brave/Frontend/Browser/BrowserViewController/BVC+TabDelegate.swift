@@ -5,12 +5,14 @@
 
 import BraveCore
 import BraveShared
+import CertificateUtilities
 import Data
 import DesignSystem
 import Foundation
 import Preferences
 import Shared
 import Strings
+import SwiftUI
 import UIKit
 import UserAgent
 import Web
@@ -620,16 +622,125 @@ extension BrowserViewController {
     didRequestHTTPAuthFor protectionSpace: URLProtectionSpace,
     proposedCredential credential: URLCredential?
   ) async -> URLCredential? {
-    let host = protectionSpace.host
+    await withCrossOriginPromptProtection(tab: tab, host: protectionSpace.host) {
+      do {
+        let resolvedCredential = try await Authenticator.handleAuthRequest(
+          self,
+          credential: credential,
+          protectionSpace: protectionSpace
+        ).credentials
+        return resolvedCredential
+      } catch {
+        return nil
+      }
+    }
+  }
 
+  public func tab(
+    _ tab: some TabState,
+    didRequestClientCertificateFor protectionSpace: URLProtectionSpace
+  ) async -> SecIdentity? {
+    let certificates = clientCertificateStore.certificates
+    // Nothing to offer, so continue without a certificate as before rather than showing a prompt.
+    guard !certificates.isEmpty else { return nil }
+
+    // Private tabs never use or store remembered choices.
+    let isPrivate = tab.isPrivate
+    if !isPrivate,
+      let remembered = clientCertificateStore.rememberedCertificate(for: protectionSpace)
+    {
+      return remembered.identity
+    }
+
+    // Private and normal tabs keep separate "don't ask again for now" state.
+    let site = (isPrivate ? "private:" : "") + ClientCertificateStore.siteKey(for: protectionSpace)
+    let choice = await clientCertificatePrompts.choice(for: site) { [weak self] in
+      guard let self else { return .noCertificate }
+      return await withCrossOriginPromptProtection(tab: tab, host: protectionSpace.host) {
+        await self.presentClientCertificatePicker(
+          host: protectionSpace.host,
+          certificates: certificates,
+          allowsRemembering: !isPrivate
+        )
+      }
+    }
+    if let certificate = choice.certificate, choice.remember, !isPrivate {
+      clientCertificateStore.remember(certificate, for: protectionSpace)
+    }
+    return choice.certificate?.identity
+  }
+
+  private func presentClientCertificatePicker(
+    host: String,
+    certificates: [ClientCertificate],
+    allowsRemembering: Bool
+  ) async -> ClientCertificatePromptQueue.Choice {
+    await withCheckedContinuation { continuation in
+      var didResume = false
+      var didRequestDismissal = false
+      weak var presentedPicker: UIViewController?
+      func finish(_ certificate: ClientCertificate?, remember: Bool) {
+        guard !didResume else { return }
+        didResume = true
+        continuation.resume(returning: .init(certificate: certificate, remember: remember))
+      }
+      let controller = UIHostingController(
+        rootView: ClientCertificatePickerView(
+          host: host,
+          certificates: certificates,
+          allowsRemembering: allowsRemembering
+        ) { certificate, remember in
+          // Answer once the sheet is gone, so the next prompt never overlaps this one. Later calls
+          // (another tap, or onDisappear) are ignored while it closes.
+          guard !didRequestDismissal else { return }
+          if let picker = presentedPicker, picker.presentingViewController != nil,
+            !picker.isBeingDismissed
+          {
+            didRequestDismissal = true
+            picker.dismiss(animated: true) { finish(certificate, remember: remember) }
+          } else {
+            // Already swiped away.
+            finish(certificate, remember: remember)
+          }
+        }
+      )
+      presentedPicker = controller
+      if let sheet = controller.sheetPresentationController {
+        sheet.detents = [.medium(), .large()]
+        sheet.prefersGrabberVisible = true
+      }
+      // Present above anything already shown (e.g. settings). If that is still animating away,
+      // present once it's gone, as UIKit can't present on a controller being dismissed.
+      func presentOnTop() {
+        var presenter: UIViewController = self
+        while let presented = presenter.presentedViewController, !presented.isBeingDismissed {
+          presenter = presented
+        }
+        if let dismissing = presenter.presentedViewController,
+          let coordinator = dismissing.transitionCoordinator
+        {
+          coordinator.animate(alongsideTransition: nil) { _ in presentOnTop() }
+          return
+        }
+        presenter.present(controller, animated: true)
+      }
+      presentOnTop()
+    }
+  }
+
+  /// Shows `tab` while `prompt` runs. When `host` isn't the page's host, the page and its URL are
+  /// hidden so neither can be mistaken for the origin making the request.
+  private func withCrossOriginPromptProtection<T>(
+    tab: some TabState,
+    host: String,
+    _ prompt: () async -> T
+  ) async -> T {
     // The challenge may come from a background tab, so ensure it's the one visible.
     tabManager.selectTab(tab)
 
     let isHidden = tab.view.isHidden
     defer { tab.view.isHidden = isHidden }
 
-    // Hide the page and its URL when a different origin is requesting credentials so that neither
-    // can be mistaken for the origin making the request
     if host != tab.visibleURL?.host {
       tab.view.isHidden = true
       tab.isDisplayingCrossOriginBasicAuthPrompt = true
@@ -641,16 +752,7 @@ extension BrowserViewController {
         tabManager.selectedTab?.browserData?.isDisplayingCrossOriginBasicAuthPrompt == true
     }
 
-    do {
-      let resolvedCredential = try await Authenticator.handleAuthRequest(
-        self,
-        credential: credential,
-        protectionSpace: protectionSpace
-      ).credentials
-      return resolvedCredential
-    } catch {
-      return nil
-    }
+    return await prompt()
   }
 
   public func tab(
