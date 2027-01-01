@@ -6,40 +6,33 @@
 #ifndef BRAVE_BROWSER_UI_WEBUI_EMAIL_ALIASES_EMAIL_ALIASES_SETTINGS_UI_ANDROID_H_
 #define BRAVE_BROWSER_UI_WEBUI_EMAIL_ALIASES_EMAIL_ALIASES_SETTINGS_UI_ANDROID_H_
 
+#include "brave/browser/brave_account/brave_account_service_factory.h"
+#include "brave/browser/email_aliases/email_aliases_service_factory.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-#include "brave/components/email_aliases/email_aliases.mojom-forward.h"
+#include "brave/components/email_aliases/email_aliases_settings_ui_base.h"
 #include "content/public/browser/web_ui_controller.h"
+#include "content/public/browser/web_ui_data_source.h"
 #include "content/public/browser/webui_config.h"
-#include "mojo/public/cpp/bindings/pending_receiver.h"
-#include "mojo/public/cpp/bindings/receiver.h"
+
+namespace content {
+class WebUI;
+}  // namespace content
 
 class EmailAliasesSettingsUIAndroid
-    : public content::WebUIController,
-      public brave_account::mojom::SettingsOpener {
+    : public EmailAliasesSettingsUIBase<
+          content::WebUIDataSource,
+          email_aliases::EmailAliasesServiceFactory,
+          brave_account::BraveAccountServiceFactory>,
+      public content::WebUIController {
  public:
-  explicit EmailAliasesSettingsUIAndroid(content::WebUI* web_ui);
-  EmailAliasesSettingsUIAndroid(const EmailAliasesSettingsUIAndroid&) = delete;
-  EmailAliasesSettingsUIAndroid& operator=(
-      const EmailAliasesSettingsUIAndroid&) = delete;
-  ~EmailAliasesSettingsUIAndroid() override;
+  using EmailAliasesSettingsUIBase::BindInterface;
 
-  void BindInterface(
-      mojo::PendingReceiver<email_aliases::mojom::EmailAliasesService>
-          receiver);
-  void BindInterface(
-      mojo::PendingReceiver<email_aliases::mojom::EmailAliasesMetrics>
-          receiver);
-  void BindInterface(
-      mojo::PendingReceiver<brave_account::mojom::Authentication> receiver);
-  void BindInterface(mojo::PendingReceiver<brave_account::mojom::SettingsOpener>
-                         pending_receiver);
+  explicit EmailAliasesSettingsUIAndroid(content::WebUI* web_ui);
+  ~EmailAliasesSettingsUIAndroid() override;
 
  private:
   // brave_account::mojom::SettingsOpener:
   void OpenSettings(brave_account::mojom::SettingsPage page) override;
-
-  mojo::Receiver<brave_account::mojom::SettingsOpener>
-      settings_opener_receiver_{this};
 
  public:
   WEB_UI_CONTROLLER_TYPE_DECL();
