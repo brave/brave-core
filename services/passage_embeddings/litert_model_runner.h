@@ -19,26 +19,36 @@
 
 namespace passage_embeddings {
 
-// Runs an embeddings model through LiteRT's CompiledModel on the CPU. This is
-// the execution engine only: it knows nothing about
+// Runs an embeddings model through LiteRT's CompiledModel on the CPU, or on the
+// GPU when asked and available. This is the execution engine only: it knows
+// nothing about
 // //services/passage_embeddings, which owns tokenization and caching. Callers
 // pass tokens already laid out for the model's input window (e.g. via
 // GemmaModelExecutor::FormatInput); the runner just writes them and runs the
 // model.
 class LitertModelRunner {
  public:
+  enum class Accelerator {
+    kCpu,
+    // Falls back to the CPU when the build has no GPU accelerator or the model
+    // does not compile for the GPU.
+    kGpu,
+  };
+
   // Builds from the in-memory `.tflite`; nullptr on failure. `num_threads`
   // sizes the CPU backend's intra-op thread pool and is fixed for the life of
   // the runner, because LiteRT bakes it into the model at compile time.
   static std::unique_ptr<LitertModelRunner> Create(
       base::span<const uint8_t> tflite_model,
-      int num_threads);
+      int num_threads,
+      Accelerator accelerator = Accelerator::kCpu);
 
   // Maps the `.tflite` in `model_file` and builds a runner for it, or returns
   // nullptr if the file or the model is unusable.
   static std::unique_ptr<LitertModelRunner> CreateFromFile(
       base::File& model_file,
-      int num_threads);
+      int num_threads,
+      Accelerator accelerator = Accelerator::kCpu);
 
   ~LitertModelRunner();
 
@@ -52,12 +62,22 @@ class LitertModelRunner {
   // The model's input token window (for reporting and input sizing).
   size_t window() const { return input_window_size_; }
 
+  // The accelerator the model was compiled for, after any CPU fallback.
+  Accelerator accelerator() const { return accelerator_; }
+
  private:
   LitertModelRunner();
 
   // `tflite_model` is aliased, not copied: litert wraps the pointer for as long
   // as model_ lives. Callers pass `mapped_model_` or `owned_model_`.
-  bool Init(base::span<const uint8_t> tflite_model, int num_threads);
+  bool Init(base::span<const uint8_t> tflite_model,
+            int num_threads,
+            Accelerator accelerator);
+
+  // Init() for `accelerator`, retried on the CPU if that fails on the GPU.
+  bool InitWithFallback(base::span<const uint8_t> tflite_model,
+                        int num_threads,
+                        Accelerator accelerator);
 
   // Backing storage for the model bytes; exactly one is populated. Keep these
   // declared before model_, which aliases them and so must be destroyed first.
@@ -68,6 +88,7 @@ class LitertModelRunner {
   std::optional<litert::Environment> environment_;
   std::optional<litert::CompiledModel> model_;
   size_t input_window_size_ = 0;
+  Accelerator accelerator_ = Accelerator::kCpu;
 };
 
 }  // namespace passage_embeddings

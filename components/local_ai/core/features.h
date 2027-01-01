@@ -17,6 +17,9 @@ BASE_DECLARE_FEATURE(kBraveOnDeviceSpeechRecognition);
 COMPONENT_EXPORT(LOCAL_AI_FEATURES)
 BASE_DECLARE_FEATURE(kBraveOnDeviceSpeechMultilingual);
 
+COMPONENT_EXPORT(LOCAL_AI_FEATURES)
+BASE_DECLARE_FEATURE(kBraveEmbeddingsGpuAcceleration);
+
 }  // namespace local_ai
 
 #endif  // BRAVE_COMPONENTS_LOCAL_AI_CORE_FEATURES_H_

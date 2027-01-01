@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//third_party/litert/features.gni")
 
 # Implements the hook the chromium_src passage_embedder_impl.cc override
 # forward-declares.
@@ -19,15 +20,18 @@ source_set("chromium_impl") {
   # configuration, which is what gn check verifies.
   if (enable_local_ai) {
     sources = [ "litert_executor.cc" ]
-    deps += [ ":litert_model_runner" ]
+    deps += [
+      ":litert_model_runner",
+      "//brave/components/local_ai/core:features",
+    ]
   } else {
     sources = [ "litert_executor_stub.cc" ]
   }
 }
 
-# Runs EmbeddingGemma through LiteRT's CompiledModel on the CPU. Knows nothing
-# about //services/passage_embeddings; :chromium_impl adapts it to upstream's
-# PassageEmbedderExecutor interface.
+# Runs EmbeddingGemma through LiteRT's CompiledModel on the CPU or the GPU.
+# Knows nothing about //services/passage_embeddings; :chromium_impl adapts it to
+# upstream's PassageEmbedderExecutor interface.
 source_set("litert_model_runner") {
   sources = [
     "litert_model_runner.cc",
@@ -42,6 +46,9 @@ source_set("litert_model_runner") {
   ]
 
   deps = [
+    "//third_party/dawn/src/dawn/native",
+    "//third_party/litert:buildflags",
+
     # No source here includes TFLite, but LiteRT is built with
     # use_litert_tflite=false, so its runtime links TFLite's op resolver and C
     # API from here. Matches upstream's other LiteRT consumers
@@ -49,6 +56,10 @@ source_set("litert_model_runner") {
     "//third_party/tflite",
     "//third_party/tflite:tflite_builtin_op_resolver",
   ]
+
+  if (build_litert_with_ml_drift) {
+    deps += [ "//third_party/litert:ml_drift_webgpu_accelerator" ]
+  }
 }
 
 source_set("unit_tests") {
@@ -68,6 +79,7 @@ source_set("unit_tests") {
   deps = [
     ":litert_model_runner",
     "//base",
+    "//base/test:test_support",
     "//testing/gtest",
   ]
 }
