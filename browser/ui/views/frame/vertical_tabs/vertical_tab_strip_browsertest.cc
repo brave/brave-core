@@ -759,6 +759,78 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   EXPECT_TRUE(brave_tab_container->scroll_bar_->GetVisible());
 }
 
+IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
+                       ScrollBarDoesNotCoverCollapsedTabs) {
+  const gfx::AnimationTestApi::RenderModeResetter render_mode_resetter =
+      gfx::AnimationTestApi::SetRichAnimationRenderMode(
+          gfx::Animation::RichAnimationRenderMode::FORCE_DISABLED);
+  ToggleVerticalTabStrip();
+
+  // The scroll bar is hidden while collapsed in floating mode.
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
+
+  auto* region_view = browser_view()
+                          ->vertical_tab_strip_container_view()
+                          ->vertical_tab_strip_region_view();
+  ASSERT_EQ(BraveVerticalTabStripRegionView::State::kCollapsed,
+            region_view->state());
+
+  auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
+      views::AsViewClass<BraveTabStrip>(
+          browser_view()->horizontal_tab_strip_for_testing())
+          ->GetTabContainerForTesting());
+  ASSERT_TRUE(brave_tab_container);
+  ASSERT_FALSE(brave_tab_container->scroll_bar_->GetVisible());
+  EXPECT_EQ(0, brave_tab_container->GetScrollBarReservedWidth());
+  const int width_without_scroll_bar = region_view->GetPreferredSize().width();
+
+  for (int i = 0; i < 50; i++) {
+    AppendTab(browser());
+  }
+  browser()->tab_strip_model()->SetTabPinned(0, true);
+  browser_view()->horizontal_tab_strip_for_testing()->StopAnimating();
+
+  auto* scroll_bar = brave_tab_container->scroll_bar_.get();
+  ASSERT_TRUE(scroll_bar->GetVisible());
+  const int reserved_width =
+      scroll_bar->OverlapsContent() ? 0 : scroll_bar->GetThickness();
+  EXPECT_EQ(reserved_width, brave_tab_container->GetScrollBarReservedWidth());
+
+  // The strip widens by the scroll bar's width.
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return region_view->GetPreferredSize().width() ==
+           width_without_scroll_bar + reserved_width;
+  }));
+
+  // Unpinned tabs keep their collapsed width and stay clear of the scroll bar.
+  // The scroll bar doesn't span the pinned tabs, which extend into its space.
+  const Tab* pinned_tab = brave_tab_container->GetTabAtModelIndex(0);
+  const Tab* unpinned_tab = brave_tab_container->GetTabAtModelIndex(
+      browser()->tab_strip_model()->count() - 1);
+  ASSERT_TRUE(pinned_tab->data().pinned);
+  if (reserved_width) {
+    ASSERT_TRUE(base::test::RunUntil([&]() {
+      return unpinned_tab->bounds().right() <= scroll_bar->x() &&
+             pinned_tab->bounds().right() ==
+                 brave_tab_container->width() -
+                     tabs::kMarginForVerticalTabContainers;
+    }));
+    EXPECT_LE(pinned_tab->bounds().bottom(), scroll_bar->y());
+  }
+  EXPECT_EQ(tabs::kVerticalTabMinWidth, unpinned_tab->width());
+  EXPECT_EQ(tabs::kVerticalTabMinWidth + reserved_width, pinned_tab->width());
+
+  // The strip goes back to its width once the scroll bar is hidden.
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, false);
+  EXPECT_EQ(0, brave_tab_container->GetScrollBarReservedWidth());
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return region_view->GetPreferredSize().width() == width_without_scroll_bar;
+  }));
+}
+
 // Due to flakiness, this test is disabled
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
                        DISABLED_ScrollBarBoundsWithPinnedTabs) {

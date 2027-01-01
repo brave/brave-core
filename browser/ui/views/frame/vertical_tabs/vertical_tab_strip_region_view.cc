@@ -19,6 +19,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/strings/string_split.h"
+#include "base/task/sequenced_task_runner.h"
 #include "brave/app/vector_icons/vector_icons.h"
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
@@ -621,10 +622,23 @@ int BraveVerticalTabStripRegionView::GetAvailableWidthForTabContainer() {
                                    /*ignore_animation=*/false);
 }
 
+void BraveVerticalTabStripRegionView::OnScrollBarVisibilityChanged() {
+  // This is called while the tab container updates its ideal bounds. Resizing
+  // the strip synchronously would lay out the tab container re-entrantly.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(&BraveVerticalTabStripRegionView::PreferredSizeChanged,
+                     weak_factory_.GetWeakPtr()));
+}
+
 gfx::Size BraveVerticalTabStripRegionView::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
-  return GetPreferredSizeForState(state_, /*include_border=*/true,
-                                  /*ignore_animation=*/false);
+  gfx::Size size = GetPreferredSizeForState(state_, /*include_border=*/true,
+                                            /*ignore_animation=*/false);
+  if (size.width()) {
+    size.Enlarge(GetScrollBarReservedWidth(), 0);
+  }
+  return size;
 }
 
 gfx::Size BraveVerticalTabStripRegionView::GetMinimumSize() const {
@@ -651,6 +665,12 @@ gfx::Size BraveVerticalTabStripRegionView::GetMinimumSize() const {
                                        /*ignore_animation=*/true);
   if (size.IsZero()) {
     return size;
+  }
+
+  // While floating, the host keeps the collapsed width, which has no scroll
+  // bar.
+  if (target_state == state_) {
+    size.Enlarge(GetScrollBarReservedWidth(), 0);
   }
 
   // Add the non-floating border width -- zero with rounded corners, where the
@@ -875,7 +895,8 @@ void BraveVerticalTabStripRegionView::OnBoundsChanged(
   }
 
   if (previous_bounds.size() != size()) {
-    if (GetAvailableWidthForTabContainer() != tab_strip()->width()) {
+    if (GetAvailableWidthForTabContainer() + GetScrollBarReservedWidth() !=
+        tab_strip()->width()) {
       // During/After the drag and drop session, tab strip container might have
       // ignored Layout() request. As the container bounds changed, we should
       // force it to layout.
@@ -904,7 +925,7 @@ void BraveVerticalTabStripRegionView::OnResize(int resize_amount,
   auto dest_width =
       (*vertical_tab_on_right_ ? bounds_in_screen.right() - cursor_position
                                : cursor_position - bounds_in_screen.x()) -
-      *resize_offset_ - GetInsets().width();
+      *resize_offset_ - GetInsets().width() - GetScrollBarReservedWidth();
   // Passed |true| but it doesn't have any meaning becuase we always use same
   // width.
   dest_width =
@@ -1142,6 +1163,12 @@ int BraveVerticalTabStripRegionView::GetPreferredWidthForState(
   CHECK_EQ(state, State::kCollapsed) << "If a new state was added, "
                                      << __FUNCTION__ << " should be revisited.";
   return calculate_collapsed_width();
+}
+
+int BraveVerticalTabStripRegionView::GetScrollBarReservedWidth() const {
+  const auto* container =
+      views::AsViewClass<BraveTabContainer>(tab_strip()->tab_container_);
+  return container ? container->GetScrollBarReservedWidth() : 0;
 }
 
 bool BraveVerticalTabStripRegionView::IsFloatingVerticalTabsEnabled() const {

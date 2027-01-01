@@ -35,6 +35,10 @@ class BraveTabStrip : public TabStrip {
 
   bool ShouldShowPinnedTabsInGrid() const;
 
+  // Returns the width the vertical tab strip's scroll bar takes next to the
+  // unpinned tabs. See BraveTabContainer::GetScrollBarReservedWidth().
+  int GetScrollBarReservedWidth();
+
   TabContainer* GetTabContainerForTesting();
 
   BraveTabContainer* GetBraveTabContainer();

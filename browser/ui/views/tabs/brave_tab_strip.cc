@@ -422,6 +422,11 @@ bool BraveTabStrip::IsHorizontalScrollingEnabled() const {
       controller_->GetBrowserWindowInterface()->GetProfile()->GetPrefs());
 }
 
+int BraveTabStrip::GetScrollBarReservedWidth() {
+  auto* tab_container = GetBraveTabContainer();
+  return tab_container ? tab_container->GetScrollBarReservedWidth() : 0;
+}
+
 TabContainer* BraveTabStrip::GetTabContainerForTesting() {
   return tab_container_.get();  // IN-TEST
 }
