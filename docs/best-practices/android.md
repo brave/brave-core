@@ -321,12 +321,11 @@ See `BraveDynamicColors.java` for an existing example of this pattern.
 
 <a id="AND-013"></a>
 
-## ✅ Use Direct Java Patches When Bytecode Patching Fails
+## Replaced: Use Direct Java Patches When Bytecode Patching Fails
 
-**Bytecode (class adapter) patching fails when a class has two constructors.**
-In these cases, use direct `.java.patch` files instead. Also use direct
-`BUILD.gn` patches to add sources when circular dependencies prevent using
-`java_sources.gni`.
+**Replaced by [PLSTR-007](./plaster.md#PLSTR-007).** This link is only for
+existing review comments that cite this ID. NEVER cite or apply this entry in
+reviews.
 
 ---
 
@@ -575,12 +574,11 @@ have no upstream anchor that might change.
 
 <a id="AND-032"></a>
 
-## ✅ Patches Are Acceptable for Anonymous Inner Classes
+## Replaced: Patches Are Acceptable for Anonymous Inner Classes
 
-**When the Brave override system cannot handle anonymous inner classes in
-upstream Chromium Java code, a `.patch` file is the accepted fallback.**
-Document the reason in the PR and link to the tracking issue for better override
-support.
+**Replaced by [PLSTR-007](./plaster.md#PLSTR-007).** This link is only for
+existing review comments that cite this ID. NEVER cite or apply this entry in
+reviews.
 
 ---
 
