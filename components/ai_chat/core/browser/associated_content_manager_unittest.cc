@@ -3,15 +3,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <algorithm>
+#include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
+#include "base/memory/weak_ptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -19,11 +24,13 @@
 #include "base/test/test_future.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_credential_manager.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/associated_archive_content.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/engine/mock_engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
 #include "brave/components/ai_chat/core/browser/test/mock_associated_content.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
+#include "brave/components/ai_chat/core/browser/tools/page_screenshot_tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
@@ -39,6 +46,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest-death-test.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -383,6 +391,31 @@ TEST_F(AssociatedContentManagerUnitTest,
   auto content_screenshots = future.Take();
   ASSERT_EQ(content_screenshots.size(), 1u);
   EXPECT_EQ(content_screenshots[0].first, other_content.uuid());
+}
+
+TEST_F(AssociatedContentManagerUnitTest, GetScreenshottablePageUuids) {
+  auto* manager = conversation_handler_->associated_content_manager();
+  NiceMock<MockAssociatedContent> with_text;
+  with_text.SetTextContent("Some text");
+  // Pages with no text are screenshotted automatically instead.
+  NiceMock<MockAssociatedContent> without_text;
+  without_text.SetTextContent(" \n ");
+  NiceMock<MockAssociatedContent> video;
+  video.SetTextContent("Transcript");
+  video.SetIsVideo(true);
+  manager->AddContent(&with_text);
+  manager->AddContent(&without_text);
+  manager->AddContent(&video);
+  // An archive has no page left to capture.
+  manager->AddOwnedContent(std::make_unique<AssociatedArchiveContent>(
+      GURL("https://example.com/archived"), "Archived text", u"Archived",
+      /*is_video=*/false, "archived-uuid"));
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return manager->GetContentUuidsRequiringScreenshots().size() == 1u;
+  }));
+
+  EXPECT_THAT(manager->GetScreenshottablePageUuids(),
+              testing::ElementsAre(with_text.uuid()));
 }
 
 TEST_F(AssociatedContentManagerUnitTest, RemoveContentAssociatedWithTurns) {
@@ -1832,6 +1865,355 @@ TEST_F(AssociatedContentManagerUnitTest,
 
   ASSERT_TRUE(
       base::test::RunUntil([&] { return page_tools.probe_count() == 5; }));
+}
+
+namespace {
+
+mojom::ModelPtr CreateToolModel(bool vision_support, bool is_leo_model) {
+  auto model = mojom::Model::New();
+  model->key = "test-model";
+  model->supports_tools = true;
+  model->vision_support = vision_support;
+  model->options = is_leo_model ? mojom::ModelOptions::NewLeoModelOptions(
+                                      mojom::LeoModelOptions::New())
+                                : mojom::ModelOptions::NewCustomModelOptions(
+                                      mojom::CustomModelOptions::New());
+  return model;
+}
+
+// |count| screenshots, each holding |tag|, or its own index without one.
+std::vector<mojom::UploadedFilePtr> CreateScreenshots(
+    size_t count,
+    std::optional<uint8_t> tag = std::nullopt) {
+  std::vector<mojom::UploadedFilePtr> screenshots;
+  for (size_t i = 0; i < count; ++i) {
+    screenshots.push_back(mojom::UploadedFile::New(
+        "screenshot.png", 1,
+        std::vector<uint8_t>{tag.value_or(static_cast<uint8_t>(i))},
+        mojom::UploadedFileType::kScreenshot, std::nullopt));
+  }
+  return screenshots;
+}
+
+}  // namespace
+
+class AssociatedContentManagerPageScreenshotToolTest
+    : public AssociatedContentManagerUnitTest {
+ public:
+  void SetUp() override {
+    AssociatedContentManagerUnitTest::SetUp();
+    content_.SetTextContent("Some text");
+    manager()->AddContent(&content_);
+    ASSERT_TRUE(base::test::RunUntil(
+        [&]() { return !manager()->GetScreenshottablePageUuids().empty(); }));
+    tool_ = GetPageScreenshotTool();
+    ASSERT_TRUE(tool_);
+  }
+
+  AssociatedContentManager* manager() {
+    return conversation_handler_->associated_content_manager();
+  }
+
+  base::WeakPtr<Tool> GetPageScreenshotTool() {
+    for (auto& tool : manager()->GetTools()) {
+      if (tool && tool->Name() == mojom::kPageScreenshotToolName) {
+        return tool;
+      }
+    }
+    return nullptr;
+  }
+
+  // Sends the page with a human entry, as the tool is only used once the
+  // page has been sent.
+  // |uploaded_files| are ones the user attached to the entry.
+  void CreateHumanTurn(std::optional<std::vector<mojom::UploadedFilePtr>>
+                           uploaded_files = std::nullopt) {
+    std::vector<mojom::ConversationTurnPtr> history;
+    history.push_back(mojom::ConversationTurn::New(
+        "human-turn-uuid", std::nullopt /* thread_uuid */,
+        mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Question",
+        std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
+        std::nullopt, std::move(uploaded_files), nullptr /* skill */, false,
+        std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
+    conversation_handler_->SetChatHistoryForTesting(std::move(history));
+  }
+
+  // Returns the text the tool replies with.
+  std::string UseTool() {
+    base::test::TestFuture<Tool::ToolResult, Tool::ToolArtifacts> future;
+    tool_->UseTool("{}", future.GetCallback());
+    auto output = std::get<Tool::ToolResult>(future.Take());
+    EXPECT_EQ(1u, output.size());
+    return output.empty() || !output[0]->is_text_content_block()
+               ? ""
+               : output[0]->get_text_content_block()->text;
+  }
+
+ protected:
+  NiceMock<MockAssociatedContent> content_;
+  base::WeakPtr<Tool> tool_;
+};
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       OnlyOfferedToVisionModels) {
+  EXPECT_TRUE(tool_->IsSupportedByModel(
+      *CreateToolModel(/*vision_support=*/true, /*is_leo_model=*/true), {}));
+  EXPECT_TRUE(tool_->IsSupportedByModel(
+      *CreateToolModel(/*vision_support=*/true, /*is_leo_model=*/false), {}));
+  EXPECT_FALSE(tool_->IsSupportedByModel(
+      *CreateToolModel(/*vision_support=*/false, /*is_leo_model=*/true), {}));
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       OnlyOfferedWithAPageToScreenshot) {
+  manager()->RemoveContent(&content_);
+  EXPECT_FALSE(GetPageScreenshotTool());
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       OnlySupportsConversationsWhereScreenshotsCanBeTaken) {
+#if BUILDFLAG(IS_IOS)
+  // No content on iOS can take screenshots.
+  EXPECT_FALSE(tool_->SupportsConversation(false, true, {}));
+#else
+  EXPECT_TRUE(tool_->SupportsConversation(false, true, {}));
+#endif
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       AddsScreenshotsToTheUsersMessage) {
+  CreateHumanTurn();
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(2));
+          });
+
+  // Tool results can't hold images, so they join the user's message and the
+  // tool only says so.
+  EXPECT_EQ(kPageScreenshotToolAdded, UseTool());
+  const auto& history = conversation_handler_->GetConversationHistory();
+  ASSERT_EQ(1u, history.size());
+  ASSERT_TRUE(history[0]->uploaded_files);
+  ASSERT_EQ(2u, history[0]->uploaded_files->size());
+  EXPECT_EQ(mojom::UploadedFileType::kScreenshot,
+            history[0]->uploaded_files->at(0)->type);
+
+  // The page isn't captured again.
+  EXPECT_CALL(content_, GetScreenshots).Times(0);
+  EXPECT_EQ(kPageScreenshotToolAlreadyAdded, UseTool());
+  EXPECT_EQ(2u, history[0]->uploaded_files->size());
+}
+
+namespace {
+
+std::vector<mojom::UploadedFilePtr> CreateUploadedImages(size_t count) {
+  std::vector<mojom::UploadedFilePtr> images;
+  for (size_t i = 0; i < count; ++i) {
+    images.push_back(mojom::UploadedFile::New(
+        "image.png", 1, std::vector<uint8_t>{1},
+        mojom::UploadedFileType::kImage, std::nullopt));
+  }
+  return images;
+}
+
+}  // namespace
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       AddsAtMostItsShareOfImagesPerCall) {
+  // A long page gives a screenshot per viewport, more than the tool adds.
+  CreateHumanTurn();
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(mojom::MAX_IMAGES + 1));
+          });
+
+  EXPECT_EQ(kPageScreenshotToolAddedSome, UseTool());
+  const auto& history = conversation_handler_->GetConversationHistory();
+  ASSERT_TRUE(history[0]->uploaded_files);
+  EXPECT_EQ(ConversationHandler::kMaxToolScreenshotsPerCall,
+            history[0]->uploaded_files->size());
+  // The first screenshots of the page are kept.
+  EXPECT_EQ(std::vector<uint8_t>{0}, history[0]->uploaded_files->at(0)->data);
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest, KeepsImagesForTheUser) {
+  // The user's images leave room for one screenshot before the images kept
+  // for the user.
+  CreateHumanTurn(CreateUploadedImages(
+      mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser - 1));
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(2));
+          });
+
+  UseTool();
+  const auto& history = conversation_handler_->GetConversationHistory();
+  ASSERT_TRUE(history[0]->uploaded_files);
+  EXPECT_EQ(mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser,
+            history[0]->uploaded_files->size());
+  EXPECT_EQ(mojom::UploadedFileType::kScreenshot,
+            history[0]->uploaded_files->back()->type);
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       DoesNothingWithoutRoomForImages) {
+  // Only the images kept for the user are left.
+  CreateHumanTurn(CreateUploadedImages(
+      mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser));
+  EXPECT_CALL(content_, GetScreenshots).Times(0);
+
+  EXPECT_EQ(kPageScreenshotToolImageLimitReached, UseTool());
+  EXPECT_EQ(mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser,
+            conversation_handler_->GetConversationHistory()[0]
+                ->uploaded_files->size());
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       CapturesAPageSentWithAnotherPagesScreenshots) {
+  // A page with no text, sent with the same entry, was screenshotted
+  // automatically.
+  NiceMock<MockAssociatedContent> image_only;
+  image_only.SetContentId(2);
+  image_only.SetUrl(GURL("https://example.com/image.png"));
+  image_only.SetTextContent("");
+  manager()->AddContent(&image_only);
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return manager()->GetContentUuidsRequiringScreenshots().size() == 1u;
+  }));
+  CreateHumanTurn();
+  AssociatedContentManager::ContentScreenshots automatic;
+  automatic.emplace_back(image_only.uuid(), CreateScreenshots(1));
+  conversation_handler_->OnAutoScreenshotsTakenForTesting(std::move(automatic));
+
+  // The page with text has none of its own, so it's still captured.
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(1));
+          });
+  EXPECT_EQ(kPageScreenshotToolAdded, UseTool());
+  EXPECT_EQ(2u, conversation_handler_->GetConversationHistory()[0]
+                    ->uploaded_files->size());
+}
+
+namespace {
+
+// A page with text, attached after the fixture's own page, whose capture gives
+// |screenshot_count| screenshots tagged with |tag|.
+class ExtraPage {
+ public:
+  ExtraPage(AssociatedContentManager& manager,
+            int content_id,
+            size_t screenshot_count,
+            uint8_t tag) {
+    content_.SetContentId(content_id);
+    content_.SetUrl(
+        GURL(absl::StrFormat("https://example.com/%d", content_id)));
+    content_.SetTextContent("Some text");
+    EXPECT_CALL(content_, GetScreenshots)
+        .WillOnce([screenshot_count,
+                   tag](mojom::ConversationHandler::GetScreenshotsCallback cb) {
+          std::move(cb).Run(CreateScreenshots(screenshot_count, tag));
+        });
+    manager.AddContent(&content_);
+  }
+
+ private:
+  NiceMock<MockAssociatedContent> content_;
+};
+
+// The number of screenshots in |files| tagged with |tag|.
+size_t CountTagged(const std::vector<mojom::UploadedFilePtr>& files,
+                   uint8_t tag) {
+  return static_cast<size_t>(
+      std::ranges::count_if(files, [tag](const mojom::UploadedFilePtr& file) {
+        return file->data == std::vector<uint8_t>{tag};
+      }));
+}
+
+}  // namespace
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       SharesTheBudgetAcrossPages) {
+  // A long page, attached first, and a short one.
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(20, 0xA));
+          });
+  ExtraPage short_page(*manager(), 2, 2, 0xB);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return manager()->GetScreenshottablePageUuids().size() == 2u; }));
+  CreateHumanTurn();
+
+  // The short page gets all of its screenshots, rather than none.
+  EXPECT_EQ(kPageScreenshotToolAddedSome, UseTool());
+  const auto& history = conversation_handler_->GetConversationHistory();
+  ASSERT_TRUE(history[0]->uploaded_files);
+  const auto& files = *history[0]->uploaded_files;
+  EXPECT_EQ(ConversationHandler::kMaxToolScreenshotsPerCall - 2,
+            CountTagged(files, 0xA));
+  EXPECT_EQ(2u, CountTagged(files, 0xB));
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       SaysSoWhenPagesAreLeftOut) {
+  // Room for 2 screenshots, and 3 pages.
+  CreateHumanTurn(CreateUploadedImages(
+      mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser - 2));
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(CreateScreenshots(3));
+          });
+  ExtraPage second_page(*manager(), 2, 3, 0xB);
+  ExtraPage third_page(*manager(), 3, 3, 0xC);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&]() { return manager()->GetScreenshottablePageUuids().size() == 3u; }));
+  // The pages were sent with the entry.
+  manager()->AssociateUnsentContentWithTurn(
+      conversation_handler_->GetConversationHistory()[0]);
+
+  // Each of the first two pages gets its first screenshot, and the model is
+  // told a page was left out.
+  EXPECT_EQ(kPageScreenshotToolAddedSomePages, UseTool());
+  const auto& files =
+      *conversation_handler_->GetConversationHistory()[0]->uploaded_files;
+  EXPECT_EQ(mojom::MAX_IMAGES - ConversationHandler::kImagesKeptForUser,
+            files.size());
+  EXPECT_EQ(1u, CountTagged(files, 0xB));
+  EXPECT_EQ(0u, CountTagged(files, 0xC));
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       DoesNotCaptureAPageTheUserScreenshotted) {
+  // Screenshots the user took are of every page attached at the time.
+  std::vector<mojom::UploadedFilePtr> user_screenshots;
+  user_screenshots.push_back(mojom::UploadedFile::New(
+      "screenshot.png", 1, std::vector<uint8_t>{1},
+      mojom::UploadedFileType::kScreenshot, std::nullopt));
+  CreateHumanTurn(std::move(user_screenshots));
+  EXPECT_CALL(content_, GetScreenshots).Times(0);
+
+  EXPECT_EQ(kPageScreenshotToolAlreadyAdded, UseTool());
+}
+
+TEST_F(AssociatedContentManagerPageScreenshotToolTest,
+       SaysSoWhenNoScreenshotsAreTaken) {
+  CreateHumanTurn();
+  EXPECT_CALL(content_, GetScreenshots)
+      .WillOnce(
+          [](mojom::ConversationHandler::GetScreenshotsCallback callback) {
+            std::move(callback).Run(std::nullopt);
+          });
+
+  EXPECT_EQ(kPageScreenshotToolNone, UseTool());
+  EXPECT_FALSE(
+      conversation_handler_->GetConversationHistory()[0]->uploaded_files);
 }
 
 }  // namespace ai_chat
