@@ -43,7 +43,8 @@ import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs.Cre
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.policy.BravePolicyConstants;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
@@ -168,9 +169,11 @@ public class BraveOriginPreferences extends BravePreferenceFragment
 
             linkPurchase.setOnPreferenceClickListener(
                     preference -> {
-                        TabUtils.openURLWithBraveActivity(
-                                LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                                        InAppPurchaseWrapper.SubscriptionProduct.ORIGIN));
+                        new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                .launchUrl(
+                                        LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                                InAppPurchaseWrapper.SubscriptionProduct.ORIGIN),
+                                        TabLaunchType.FROM_CHROME_UI);
                         return true;
                     });
         }
@@ -436,7 +439,8 @@ public class BraveOriginPreferences extends BravePreferenceFragment
                     new ClickableSpan() {
                         @Override
                         public void onClick(View widget) {
-                            TabUtils.openURLWithBraveActivity(BRAVE_SUPPORT_URL);
+                            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                    .launchUrl(BRAVE_SUPPORT_URL, TabLaunchType.FROM_CHROME_UI);
                         }
                     },
                     start,

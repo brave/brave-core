@@ -22,18 +22,6 @@ void GoPremium(content::WebContents* web_contents) {
       base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
-void ManagePremium(content::WebContents* web_contents) {
-  Java_BraveLeoSettingsLauncherHelper_managePremium(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
-}
-
-void OpenURL(const std::string& url) {
-  Java_BraveLeoSettingsLauncherHelper_openURL(
-      base::android::AttachCurrentThread(),
-      base::android::ConvertUTF8ToJavaString(
-          base::android::AttachCurrentThread(), url));
-}
-
 void HandleVoiceRecognition(content::WebContents* web_contents,
                             const std::string& conversation_uuid) {
   Java_BraveLeoSettingsLauncherHelper_handleVoiceRecognition(

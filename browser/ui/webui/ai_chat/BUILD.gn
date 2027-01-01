@@ -106,6 +106,7 @@ source_set("ai_chat") {
   } else {
     deps += [
       "//brave/browser/ui/android/ai_chat",
+      "//chrome/browser:primitives",
       "//chrome/browser/android:tabs_public",
       "//chrome/browser/ui/android/tab_model",
     ]
