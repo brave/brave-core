@@ -269,6 +269,7 @@ void SidebarService::UpdateSidebarItemsToPrefStore() {
   }
   prefs_->SetList(kSidebarHiddenBuiltInItems, std::move(builtin_items));
 }
+
 void SidebarService::LoadNotes() {
   notes_.clear();
   const base::ListValue& list = prefs_->GetList(kSidebarNotes);
@@ -277,16 +278,16 @@ void SidebarService::LoadNotes() {
     if (!dict) {
       continue;
     }
-    const auto* id = dict->FindString(kNoteIdKey);
+    const auto id = dict->FindStr(kNoteIdKey);
     if (!id || id->empty()) {
       continue;
     }
     Notes note;
     note.id = *id;
-    if (const auto* title = dict->FindString(kNoteTitleKey)) {
+    if (const auto title = dict->FindStr(kNoteTitleKey)) {
       note.title = *title;
     }
-    if (const auto* content = dict->FindString(kNoteContentKey)) {
+    if (const auto content = dict->FindStr(kNoteContentKey)) {
       note.content = *content;
     }
     // base::DictValue doesn't store native int64_t, so timestamps are
@@ -321,18 +322,12 @@ void SidebarService::RemoveObserver(Observer* observer) {
 
 void SidebarService::AddNote(const Notes& note) {
   notes_.push_back(note);
-  for (Observer& obs : observers_) {
-    obs.OnNoteAdded(note);
-  }
+  observers_.Notify(&Observer::OnNoteAdded, note);
   UpdateNotesToPrefStore();
 }
 
 void SidebarService::UpdateNote(const Notes& updated_note) {
-  const auto it =
-      std::find_if(notes_.begin(), notes_.end(),
-                   [&updated_note](const Notes& note) {
-                     return note.id == updated_note.id;
-                   });
+  const auto it = std::ranges::find(notes_, updated_note.id, &Notes::id);
   if (it == notes_.end()) {
     return;
   }
@@ -340,9 +335,7 @@ void SidebarService::UpdateNote(const Notes& updated_note) {
   it->title = updated_note.title;
   it->content = updated_note.content;
   it->timestamp = updated_note.timestamp;
-  for (Observer& obs : observers_) {
-    obs.OnNoteUpdated(*it);
-  }
+  observers_.Notify(&Observer::OnNoteUpdated, *it);
   UpdateNotesToPrefStore();
 }
 
@@ -350,9 +343,7 @@ void SidebarService::DeleteNote(const std::string& id) {
   const size_t erased = std::erase_if(
       notes_, [&id](const Notes& note) { return note.id == id; });
   if (erased > 0) {
-    for (Observer& obs : observers_) {
-      obs.OnNoteDeleted(id);
-    }
+    observers_.Notify(&Observer::OnNoteDeleted, id);
     UpdateNotesToPrefStore();
   }
 }

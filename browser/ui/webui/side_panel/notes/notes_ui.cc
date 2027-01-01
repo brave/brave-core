@@ -1,16 +1,16 @@
-// Copyright (c) 2026 The Brave Authors. All rights reserved.
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this file,
-// You can obtain one at https://mozilla.org/MPL/2.0/.
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "brave/browser/ui/webui/side_panel/notes/notes_ui.h"
 
 #include <utility>
 
 #include "base/containers/span.h"
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/grit/notes_resources.h"
 #include "brave/grit/notes_resources_map.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
