@@ -16,6 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/sequence_checker.h"
 #include "base/types/optional_ref.h"
+#include "base/values.h"
 #include "content/public/browser/content_browser_client.h"
 #include "content/public/browser/global_routing_id.h"
 #include "net/base/isolation_info.h"
@@ -186,6 +187,12 @@ class BraveRequestInfo {
   const std::optional<std::string>& devtools_request_id() const;
   void set_devtools_request_id(const std::optional<std::string>& value);
 
+  // The adblock `$replace` rules found for the response, to be attached to
+  // the response head. Each item is a dictionary with "pattern", "replacement"
+  // and "flags" keys.
+  void set_replace_rules(std::optional<base::ListValue> value);
+  std::optional<base::ListValue> TakeReplaceRules();
+
   // Builds request context using |original_request_initiator| when provided;
   // otherwise uses |request.request_initiator|, with
   // |factory_request_initiator| as a worker-factory fallback when neither is
@@ -275,6 +282,8 @@ class BraveRequestInfo {
   std::string upload_data_;
 
   std::optional<std::string> devtools_request_id_;
+
+  std::optional<base::ListValue> replace_rules_;
 
   raw_ptr<GURL, DanglingUntriaged> new_url_ = nullptr;
 

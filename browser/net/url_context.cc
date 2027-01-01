@@ -6,7 +6,9 @@
 #include "brave/browser/net/url_context.h"
 
 #include <memory>
+#include <optional>
 #include <string>
+#include <utility>
 
 #include "base/notreached.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
@@ -437,6 +439,16 @@ void BraveRequestInfo::set_devtools_request_id(
     const std::optional<std::string>& value) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   devtools_request_id_ = value;
+}
+
+void BraveRequestInfo::set_replace_rules(std::optional<base::ListValue> value) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  replace_rules_ = std::move(value);
+}
+
+std::optional<base::ListValue> BraveRequestInfo::TakeReplaceRules() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return std::exchange(replace_rules_, std::nullopt);
 }
 
 GURL* BraveRequestInfo::new_url() const {
