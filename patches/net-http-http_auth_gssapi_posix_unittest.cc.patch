@@ -1,0 +1,43 @@
+diff --git a/net/http/http_auth_gssapi_posix_unittest.cc b/net/http/http_auth_gssapi_posix_unittest.cc
+index 4cbbbd483d56d7f5489cc82110b2c15d76995601..1b7fd04adf7b2c60a334e65b52086b2a5a721833 100644
+--- a/net/http/http_auth_gssapi_posix_unittest.cc
++++ b/net/http/http_auth_gssapi_posix_unittest.cc
+@@ -71,8 +71,11 @@ void EstablishInitialContext(test::MockGSSAPILibrary* library) {
+       1,                                   // Locally initiated
+       0);                                  // Open
+   gss_buffer_desc in_buffer = {0, nullptr};
+-  gss_buffer_desc out_buffer = {std::size(kInitialAuthResponse),
+-                                const_cast<char*>(kInitialAuthResponse)};
++  // `gss_buffer_desc` is also `#pragma pack(2)` on x86 macOS; keep any lowered
++  // `__DATA,__const` initializer 8-byte aligned so `value` cannot straddle a
++  // page boundary.
++  alignas(8) gss_buffer_desc out_buffer = {
++      std::size(kInitialAuthResponse), const_cast<char*>(kInitialAuthResponse)};
+   library->ExpectSecurityContext(
+       "Negotiate",
+       GSS_S_CONTINUE_NEEDED,
+@@ -372,9 +375,10 @@ TEST(HttpAuthGSSAPITest, OidToValue_NIL) {
+ }
+ 
+ TEST(HttpAuthGSSAPITest, OidToValue_Known) {
+-  gss_OID_desc known = {6, const_cast<char*>("\x2b\x06\01\x05\x06\x03")};
++  PaddedOidDesc known = {
++      .desc = {6, const_cast<char*>("\x2b\x06\01\x05\x06\x03")}};
+ 
+-  auto actual = OidToValue(const_cast<const gss_OID>(&known));
++  auto actual = OidToValue(const_cast<const gss_OID>(&known.desc));
+   auto expected = base::JSONReader::Read(R"(
+       {
+         "oid"   : "GSS_C_NT_ANONYMOUS",
+@@ -388,8 +392,9 @@ TEST(HttpAuthGSSAPITest, OidToValue_Known) {
+ }
+ 
+ TEST(HttpAuthGSSAPITest, OidToValue_Unknown) {
+-  gss_OID_desc unknown = {6, const_cast<char*>("\x2b\x06\01\x05\x06\x05")};
+-  auto actual = OidToValue(const_cast<const gss_OID>(&unknown));
++  PaddedOidDesc unknown = {
++      .desc = {6, const_cast<char*>("\x2b\x06\01\x05\x06\x05")}};
++  auto actual = OidToValue(const_cast<const gss_OID>(&unknown.desc));
+   auto expected = base::JSONReader::Read(R"(
+       {
+         "length": 6,
