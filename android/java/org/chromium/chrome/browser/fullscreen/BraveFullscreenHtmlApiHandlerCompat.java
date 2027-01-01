@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.fullscreen;
 
 import android.app.Activity;
 
+import org.chromium.base.ActivityState;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.chrome.browser.multiwindow.MultiWindowModeStateDispatcher;
 
@@ -27,12 +28,43 @@ public class BraveFullscreenHtmlApiHandlerCompat extends FullscreenHtmlApiHandle
             boolean exitFullscreenOnStop,
             MultiWindowModeStateDispatcher multiWindowDispatcher) {
         super(activity, areControlsHidden, exitFullscreenOnStop, multiWindowDispatcher);
+        BraveFullscreenHtmlApiHandlerBase.class
+                .cast(this)
+                .observePictureInPicture(
+                        activity, () -> mTabInFullscreen, this::exitAfterPictureInPicture);
+    }
+
+    @Override
+    public void onActivityStateChange(Activity activity, int newState) {
+        BraveFullscreenHtmlApiHandlerBase brave =
+                BraveFullscreenHtmlApiHandlerBase.class.cast(this);
+        if (newState == ActivityState.RESUMED
+                && brave.shouldFinishExitAfterPictureInPicture(
+                        activity, activity.isInPictureInPictureMode(), mTabInFullscreen)) {
+            exitAfterPictureInPicture();
+        } else if (newState == ActivityState.DESTROYED) {
+            brave.stopObservingPictureInPicture(activity);
+        }
+        super.onActivityStateChange(activity, newState);
+    }
+
+    @Override
+    public void destroy() {
+        BraveFullscreenHtmlApiHandlerBase.class.cast(this).stopObservingPictureInPicture(mActivity);
+        super.destroy();
+    }
+
+    // Skips the picture-in-picture check of exitPersistentFullscreenMode(), which can still report
+    // picture-in-picture here.
+    private void exitAfterPictureInPicture() {
+        super.exitPersistentFullscreenMode();
     }
 
     @Override
     public void exitPersistentFullscreenMode() {
-        if (!mActivity.isInPictureInPictureMode()
-                || BraveFullscreenHtmlApiHandlerBase.class.cast(this).mTabHiddenByChangedTabs) {
+        if (BraveFullscreenHtmlApiHandlerBase.class
+                .cast(this)
+                .shouldExitPersistentFullscreen(mActivity, getPersistentFullscreenMode())) {
             super.exitPersistentFullscreenMode();
         }
     }
